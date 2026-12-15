@@ -3303,7 +3303,7 @@ lore = ["Nessun contraccolpo mentre costruisci ponti", "Blocchi di altezza di ca
 
 [adapt.architect.chalk_line]
 masterwork = "La Bacchetta di gesso e il Metro a nastro fissano punti su blocchi fino a 48 blocchi di distanza quando fai clic nell'aria."
-usage = "Scambia mano con la bacchetta per cambiare modalità, accovacciato per tornare indietro; accovacciati e clic nell'aria per cancellare"
+usage = "Scambia le mani per cambiare modalità. Fai clic in aria da accovacciato per cancellare. Con il gesso nella mano secondaria, fai clic destro sulla guida con dei blocchi per continuare."
 name = "Linea di gesso"
 description = "Crea una bacchetta di gesso che traccia guide di blocchi come linee, polilinee, cerchi, archi, sfere e scatole, e un metro a nastro che misura distanza e dimensioni tra due blocchi. Il livello 1 sblocca le modalità linea e polilinea della bacchetta e il metro, il livello 2 cerchi, archi, sfere e cubi."
 lore1 = "Le nuove ricette delle bacchette appaiono nel tuo ricettario vanilla"
@@ -3704,7 +3704,7 @@ description = "Sblocca la distillazione di pozioni di Saturazione, che ripristin
 
 [adapt.chronos.time_in_a_bottle]
 masterwork = "Clic destro con la bottiglia su un mob rallentato per spendere i secondi accumulati e fermarlo del tutto per un attimo."
-usage = "Tieni la bottiglia e usala su un bersaglio per spendere il tempo conservato."
+usage = "Tieni la bottiglia e usala su un bersaglio per spendere il tempo conservato. Attiva la durata estesa nelle preferenze. Ogni secondo in più costa il doppio del precedente."
 name = "Tempo in Bottiglia"
 description = "Una bottiglia che conserva il tempo e lo spende per accelerare blocchi a tempo, piante in crescita e animali piccoli. Si fabbrica con un orologio, una pozione di Velocità qualsiasi e una bottiglia di vetro."
 lore1 = "Secondi accumulati per tick"
@@ -3727,15 +3727,13 @@ lore_cost_hunger = "Costo in fame per colpo"
 
 [adapt.chronos.instant_recall]
 masterwork = "I mob vicini al punto da cui sei sparito vengono rallentati."
-usage = "Attiva con la combinazione mostrata sull'oggetto, come un clic con l'orologio."
+usage = "Porta una bottiglia di tempo carica. Usa Richiamo o fai clic con un orologio riutilizzabile."
 name = "Richiamo Istantaneo"
-description = "Torna a un momento recente con salute e fame ripristinate. Costa l'orologio e parte della salute rimasta, ma non ti uccide mai."
+description = "Torna indietro fino a 15 secondi recuperando salute e fame. Ogni secondo costa 12 secondi in bottiglia, fino a 3 minuti."
 lore1 = "Quanto riavvolgi"
 lore2 = "Tempo di recupero"
 lore3 = "Il tuo inventario non viene riavvolto"
 lore = ["Quanto riavvolgi", "Tempo di recupero", "Il tuo inventario non viene riavvolto"]
-lore_cost_clock = "Consuma l'orologio al richiamo"
-lore_cost_health = "della salute rimanente persa al richiamo"
 trigger_none = "Attivazione: nessuna"
 trigger = "Attivazione: {combo}"
 trigger_clock = "Orologio"
@@ -3751,6 +3749,8 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Il Lampo manuale ha la priorità sul Richiamo con doppio salto"
+lore_bottle = "Costo massimo per richiamo"
+shortfall = "Servono {cost} di tempo in bottiglia"
 
 [adapt.chronos.time_bomb]
 masterwork = "Il tuo stesso campo non rallenta e non affatica più te."
@@ -3769,11 +3769,13 @@ needs = "Richiede {adaptation}"
 [adapt.chronos.temporal_echo]
 masterwork = "Un'eco che colpisce un mob già sotto tempo rallentato lo immobilizza sul posto."
 name = "Eco temporale"
-description = "Frecce, palle di neve, uova e perle ender si ripetono una volta dopo un breve ritardo con forza ridotta."
+description = "Un’ombra ripete il colpo con meno forza o rilancia il proiettile."
 lore1 = "Ritardo dell'eco"
 lore2 = "Velocità dell'eco"
 lore3 = "Tempo di recupero dell'eco"
 lore = ["Ritardo dell'eco", "Velocità dell'eco", "Tempo di recupero dell'eco"]
+usage = "Colpisci da accovacciato con un orologio nella mano secondaria. Il bersaglio torna in quel punto dopo due secondi."
+melee = "Ripeti i colpi in mischia"
 
 [adapt.chronos.stasis_field]
 masterwork = "Ogni mob che uccidi dentro il tuo campo lo mantiene attivo un po' più a lungo."
@@ -3793,13 +3795,32 @@ lore_cost_shard = "Consuma il frammento di ametista all'attivazione"
 masterwork = "Tornare di scatto al tuo segno cancella anche il danno di Tempo in prestito che devi ancora."
 usage = "Accovacciati + scambia mani per segnare, ripeti entro la finestra per tornare indietro."
 name = "Riavvolgimento"
-description = "Segna un momento, poi torna lì con salute e fame ripristinate. Ogni riavvolgimento costa fame."
+description = "Se un colpo riduce la salute alla soglia scelta, torni al segno o fino a tre secondi indietro consumando fame."
 lore1 = "Tempo per riavvolgere dopo aver marcato"
 lore2 = "Tempo di recupero dopo un riavvolgimento"
 lore = ["Tempo per tornare indietro dopo il segno", "Tempo di ricarica dopo un riavvolgimento"]
 lore_cost_hunger = "Costo in fame per riavvolgimento"
 usage_trace = "Accovacciati + scambia mani per tornare indietro."
-description_trace = "Ripercorri all'indietro il tuo percorso degli ultimi secondi con salute e fame ripristinate. Ogni riavvolgimento costa fame."
+description_trace = "Se un colpo riduce la salute alla soglia scelta, torni al segno o fino a tre secondi indietro consumando fame."
+lore_history = "Percorso disponibile per il salvataggio"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Salvataggio automatico"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Solo manuale"
+critical = "Al 25% di salute"
+half = "Al 50% di salute"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Prolunga campo di stasi e bomba temporale"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Conserva il tempo"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 masterwork = "Ogni colpo che metti a segno su un mob rallentato o immobilizzato salda in anticipo un impulso del tuo debito."
@@ -9137,7 +9158,6 @@ preference_items_blocks = "Solo blocchi"
 preference_items_food = "Solo cibo"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Particelle delle anime"
 preference_speed = "Velocità furtiva massima"
 preference_step_down = "Discesa automatica dei gradini"
 preference_step_up = "Salita automatica dei gradini"
@@ -30286,30 +30306,6 @@ description = ["Durata di rinnovo dell'invisibilità del proprietario mentre un'
 label = "Amplificatore dell'invisibilità del proprietario"
 description = ["Amplificatore dell'effetto Invisibilità temporaneo.", "Effetto: la maggior parte dei server dovrebbe lasciarlo a 0."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Particelle della scia del proprietario"
-description = ["Particelle di fumo emesse intorno al proprietario invisibile a ogni tick mentre l'esca è attiva.", "Effetto: valori più alti creano una scia visibile più marcata."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Dispersione orizzontale della scia del proprietario"
-description = ["Dispersione orizzontale della scia di fumo del proprietario.", "Effetto: valori più alti rendono la scia più larga."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Dispersione verticale della scia del proprietario"
-description = ["Dispersione verticale della scia di fumo del proprietario.", "Effetto: valori più alti rendono la scia più alta."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Scostamento Y della scia del proprietario"
-description = ["Scostamento verticale del punto di generazione della scia di fumo.", "Effetto: regolalo per avvicinare la scia ai piedi o al busto."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Velocità della scia del proprietario"
-description = ["Velocità delle particelle della scia di fumo del proprietario.", "Effetto: valori più alti rendono il movimento della scia più turbolento."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Intervallo della scia del proprietario (ms)"
-description = ["Millisecondi tra le emissioni di particelle della scia del proprietario mentre l'esca è attiva.", "Effetto: valori più bassi rendono più densa la scia del proprietario; valori più alti riducono il costo in particelle."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Reinvio dell'occultamento dell'equipaggiamento del proprietario (ms)"
 description = ["Ogni quanto vengono reinviati i pacchetti di occultamento dell'equipaggiamento del proprietario mentre è invisibile, in millisecondi.", "Effetto: valori più bassi mantengono gli effetti visivi più precisi per chi entra, valori più alti riducono il traffico di pacchetti."]
@@ -30685,18 +30681,6 @@ description = ["Permette alla velocità furtiva di funzionare mentre il giocator
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Soglia velocità di movimento"
 description = ["Velocità orizzontale minima usata per considerare il giocatore in movimento per effetti e statistiche.", "Effetto: valori più alti riducono gli effetti quando sei quasi fermo."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Mostra particelle di anime"
-description = ["Mostra una lieve particella di anime vicino ai piedi del giocatore mentre la velocità furtiva è attiva.", "Effetto: riscontro visivo visibile solo al giocatore potenziato."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Probabilità delle particelle di anime"
-description = ["Probabilità per tick di generare una particella di anime in movimento.", "Effetto: valori più alti rendono l'effetto più denso; valori più bassi sono più discreti."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Scostamento Y delle particelle di anime"
-description = ["Scostamento verticale dell'effetto delle particelle di anime.", "Effetto: piccoli valori positivi mantengono le particelle intorno al livello del suolo."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Volume del suono di attivazione"

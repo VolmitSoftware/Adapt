@@ -3302,7 +3302,7 @@ lore = ["Sin retroceso al construir puentes", "Bloques de altura de caída segur
 masterwork = "Subir en columna recto mientras te agachas cuenta como construir puentes."
 
 [adapt.architect.chalk_line]
-usage = "Cambia de mano con la vara para cambiar de modo, agachado para retroceder; agáchate y haz clic al aire para borrar"
+usage = "Cambia de mano para cambiar de modo. Agáchate y pulsa en el aire para borrar. Con la tiza en la mano secundaria, haz clic derecho en la guía con bloques para seguir construyendo."
 name = "Línea de tiza"
 description = "Fabrica una vara de tiza que dibuja guías de bloques como líneas, polilíneas, círculos, arcos, esferas y cajas, y una cinta métrica que mide la distancia y el tamaño entre dos bloques. El nivel 1 desbloquea los modos de línea y polilínea de la vara y la cinta; el nivel 2, círculos, arcos, esferas y cubos."
 lore1 = "Las nuevas recetas de varitas aparecen en tu libro de recetas normal"
@@ -3703,7 +3703,7 @@ description = "Desbloquea la preparación de pociones de Saturación, que restau
 masterwork = "Beber tu propio brebaje de Saturación también elimina el Hambre."
 
 [adapt.chronos.time_in_a_bottle]
-usage = "Sostén la botella y úsala en un objetivo para gastar el tiempo almacenado."
+usage = "Sostén la botella y úsala en un objetivo para gastar el tiempo almacenado. Activa la extensión en los ajustes. Cada segundo adicional cuesta el doble que el anterior."
 name = "Tiempo en una Botella"
 description = "Una botella que almacena tiempo y lo gasta para acelerar bloques con temporizador, plantas en crecimiento y crías de animales. Fabrícala con un reloj, cualquier poción de rapidez y un frasco de cristal."
 lore1 = "Segundos almacenados cargados cada tick"
@@ -3726,15 +3726,13 @@ masterwork = "Cuando cinco acumulaciones inmovilizan a una criatura, cada otro h
 lore_cost_hunger = "Coste de hambre por golpe"
 
 [adapt.chronos.instant_recall]
-usage = "Actívalo con la combinación que muestra el objeto, como un clic con el reloj."
+usage = "Lleva una botella de tiempo cargada. Usa Retorno o haz clic con un reloj reutilizable."
 name = "Retorno instantáneo"
-description = "Rebobina a un momento reciente con la salud y el hambre restaurados. Cuesta el reloj y parte de tu salud restante, pero nunca te mata."
+description = "Retrocede hasta 15 segundos y recupera salud y hambre. Cada segundo cuesta 12 segundos embotellados, hasta 3 minutos."
 lore1 = "Cuánto retrocedes"
 lore2 = "Tiempo de recarga"
 lore3 = "Tu inventario no se rebobina"
 lore = ["Cuánto retrocedes", "Tiempo de recarga", "Tu inventario no se rebobina"]
-lore_cost_clock = "Consume el reloj al usar el retorno"
-lore_cost_health = "de la salud restante perdida al usar el retorno"
 trigger_none = "Activación: ninguna"
 trigger = "Activación: {combo}"
 trigger_clock = "Reloj"
@@ -3751,6 +3749,8 @@ trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "El Parpadeo manual tiene prioridad sobre el Retorno con doble salto"
 masterwork = "Las criaturas cerca del lugar donde desapareciste quedan ralentizadas."
+lore_bottle = "Coste máximo por retorno"
+shortfall = "Necesitas {cost} de tiempo embotellado"
 
 [adapt.chronos.time_bomb]
 usage = "Haz clic derecho con la bomba para lanzarla."
@@ -3768,12 +3768,14 @@ needs = "Necesita {adaptation}"
 
 [adapt.chronos.temporal_echo]
 name = "Eco Temporal"
-description = "Las flechas, bolas de nieve, huevos y perlas de ender se repiten una vez tras un breve retraso con menos fuerza."
+description = "Una sombra repite tu golpe con menos fuerza o vuelve a lanzar tu proyectil."
 lore1 = "Retraso del eco"
 lore2 = "Velocidad del eco"
 lore3 = "Tiempo de recarga del eco"
 lore = ["Retraso del eco", "Velocidad del eco", "Tiempo de recarga del eco"]
 masterwork = "Un eco que golpea a una criatura ya bajo tiempo ralentizado la inmoviliza en el sitio."
+usage = "Agáchate y golpea con un reloj en la mano secundaria. El objetivo volverá a ese punto dos segundos después."
+melee = "Repetir golpes cuerpo a cuerpo"
 
 [adapt.chronos.stasis_field]
 usage = "Agáchate + clic derecho con un fragmento de amatista."
@@ -3792,14 +3794,33 @@ masterwork = "Cada criatura que matas dentro de tu propio campo lo mantiene acti
 [adapt.chronos.rewind]
 usage = "Agáchate + cambia de mano para marcar; repítelo dentro del plazo para rebobinar."
 name = "Rebobinar"
-description = "Marca un momento y vuelve a él con la salud y el hambre restaurados. Cada rebobinado cuesta hambre."
+description = "Si un golpe te baja la salud hasta el umbral elegido, vuelves a tu marca o retrocedes hasta tres segundos a cambio de hambre."
 lore1 = "Tiempo para rebobinar tras marcar"
 lore2 = "Tiempo de recarga tras un rebobinado"
 lore = ["Tiempo para rebobinar tras marcar", "Tiempo de recarga tras un rebobinado"]
 lore_cost_hunger = "Coste de hambre por rebobinado"
 masterwork = "Volver a tu marca también borra el daño de Tiempo prestado que aún debas."
 usage_trace = "Agáchate + cambia de mano para volver atrás."
-description_trace = "Vuelve atrás por tu camino de los últimos segundos con la salud y el hambre restauradas. Cada rebobinado cuesta hambre."
+description_trace = "Si un golpe te baja la salud hasta el umbral elegido, vuelves a tu marca o retrocedes hasta tres segundos a cambio de hambre."
+lore_history = "Recorrido disponible para el rescate"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Rescate automático"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Solo manual"
+critical = "Al 25% de salud"
+half = "Al 50% de salud"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Prolongar el campo de estasis y la bomba temporal"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Guardar el tiempo"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 name = "Tiempo prestado"
@@ -9137,7 +9158,6 @@ preference_items_blocks = "Solo bloques"
 preference_items_food = "Solo comida"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Partículas de almas"
 preference_speed = "Velocidad máxima en sigilo"
 preference_step_down = "Bajar escalones automáticamente"
 preference_step_up = "Subir escalones automáticamente"
@@ -30286,30 +30306,6 @@ description = ["Duración de renovación de la invisibilidad del propietario mie
 label = "Amplificador de invisibilidad del propietario"
 description = ["Amplificador del efecto temporal de invisibilidad.", "Efecto: La mayoría de los servidores deberían dejarlo en 0."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Partículas de estela del propietario"
-description = ["Partículas de humo emitidas alrededor del propietario invisible en cada tick mientras el señuelo está activo.", "Efecto: Los valores más altos crean una estela más visible."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Dispersión horizontal de la estela del propietario"
-description = ["Dispersión horizontal de la estela de humo del propietario.", "Efecto: Los valores más altos hacen la estela más ancha."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Dispersión vertical de la estela del propietario"
-description = ["Dispersión vertical de la estela de humo del propietario.", "Efecto: Los valores más altos hacen la estela más alta."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Desplazamiento Y de la estela del propietario"
-description = ["Desplazamiento vertical del punto de aparición de la estela de humo.", "Efecto: Ajústalo para acercar la estela a los pies o al torso."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Velocidad de la estela del propietario"
-description = ["Velocidad de las partículas de la estela de humo del propietario.", "Efecto: Los valores más altos hacen más turbulento el movimiento de la estela."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Intervalo de la estela del propietario (ms)"
-description = ["Milisegundos entre ráfagas de partículas de la estela del propietario mientras el señuelo está activo.", "Efecto: Los valores más bajos hacen más densa la estela; los más altos reducen el coste de partículas."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Reenvío de ocultación del equipo del propietario (ms)"
 description = ["Cada cuánto se reenvían los paquetes que ocultan el equipo del propietario mientras es invisible, en milisegundos.", "Efecto: Los valores más bajos mantienen los efectos visuales más precisos para quienes se unen; los más altos reducen el tráfico de paquetes."]
@@ -30685,18 +30681,6 @@ description = ["Permite que la velocidad sigilosa funcione mientras el jugador e
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Umbral de velocidad de movimiento"
 description = ["Velocidad horizontal mínima para considerar que el jugador se mueve a efectos de efectos visuales y estadísticas.", "Efecto: Los valores más altos reducen los efectos cuando estás casi quieto."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Mostrar partículas de alma"
-description = ["Muestra una sutil partícula de alma cerca de los pies del jugador mientras la velocidad sigilosa está activa.", "Efecto: Indicador visual que solo ve el jugador potenciado."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Probabilidad de partícula de alma"
-description = ["Probabilidad por tick de generar una partícula de alma al moverte.", "Efecto: Los valores más altos hacen el efecto más denso; los más bajos lo hacen más sutil."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Desplazamiento Y de la partícula de alma"
-description = ["Desplazamiento vertical del efecto de partícula de alma.", "Efecto: Los valores positivos pequeños mantienen las partículas a ras de suelo."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Volumen del sonido de activación"

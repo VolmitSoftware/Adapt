@@ -3302,7 +3302,7 @@ lore = ["Kein Rückstoß beim Brückenbauen", "Blöcke zusätzlicher sicherer Fa
 masterwork = "Schleichend senkrecht nach oben bauen zählt als Brückenbau."
 
 [adapt.architect.chalk_line]
-usage = "Mit dem Stab die Hände tauschen wechselt den Modus, schleichend zurück; schleichend in die Luft klicken löscht"
+usage = "Handwechsel ändert den Modus. Schleichend in die Luft klicken löscht den Plan. Mit Kreide in der Zweithand und Blöcken in der Haupthand per Rechtsklick auf die Linie weiterbauen."
 name = "Kreidelinie"
 description = "Stelle einen Kreidestab her, der Blockhilfslinien als Linien, Polylinien, Kreise, Bögen, Kugeln und Quader zeichnet, und ein Maßband, das Abstand und Größe zwischen zwei Blöcken anzeigt. Stufe 1 schaltet die Linien- und Polylinienmodi des Stabs und das Maßband frei, Stufe 2 Kreise, Bögen, Kugeln und Quader."
 lore1 = "Neue Stab-Rezepte erscheinen in deinem Vanilla-Rezeptbuch"
@@ -3703,7 +3703,7 @@ description = "Schaltet das Brauen von Tränken der Sättigung frei, die Hunger 
 masterwork = "Trinkst du dein eigenes Sättigungs-Gebräu, wird auch Hunger entfernt."
 
 [adapt.chronos.time_in_a_bottle]
-usage = "Die Flasche halten und auf ein Ziel anwenden, um gespeicherte Zeit auszugeben."
+usage = "Die Flasche halten und auf ein Ziel anwenden, um gespeicherte Zeit auszugeben. Verlängere Felder in den Einstellungen. Jede zusätzliche Sekunde kostet doppelt so viel wie die vorige."
 name = "Zeit in einer Flasche"
 description = "Eine Flasche, die Zeit speichert und sie ausgibt, um zeitgesteuerte Blöcke, wachsende Pflanzen und Jungtiere zu beschleunigen. Herstellung aus einer Uhr, einem beliebigen Trank der Schnelligkeit und einer Glasflasche."
 lore1 = "Gespeicherte Sekunden pro Tick aufgeladen"
@@ -3726,15 +3726,13 @@ masterwork = "Wurzeln fünf Stapel einen Mob fest, erhält jeder andere feindlic
 lore_cost_hunger = "Hungerkosten pro Treffer"
 
 [adapt.chronos.instant_recall]
-usage = "Mit der auf dem Gegenstand angezeigten Kombination auslösen, etwa einem Uhrklick."
+usage = "Trage eine geladene Zeitflasche. Nutze Rückruf oder klicke mit einer wiederverwendbaren Uhr."
 name = "Sofortige Rückkehr"
-description = "Spule zu einem jüngsten Moment zurück, mit wiederhergestellter Gesundheit und Nahrung. Kostet die Uhr und einen Teil deiner restlichen Gesundheit, tötet dich aber nie."
+description = "Spule mit Leben und Hunger bis zu 15 Sekunden zurück. Jede Sekunde kostet 12 gespeicherte Sekunden, höchstens 3 Minuten."
 lore1 = "Wie weit du zurückspulst"
 lore2 = "Abklingzeit"
 lore3 = "Dein Inventar wird nicht zurückgespult"
 lore = ["Wie weit du zurückspulst", "Abklingzeit", "Dein Inventar wird nicht zurückgespult"]
-lore_cost_clock = "Verbraucht die Uhr bei der Rückkehr"
-lore_cost_health = "der verbleibenden Gesundheit gehen bei der Rückkehr verloren"
 trigger_none = "Auslöser: keine"
 trigger = "Auslöser: {combo}"
 trigger_clock = "Uhr"
@@ -3751,6 +3749,8 @@ trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Manuelles Blinzeln hat Vorrang vor der Rückkehr per Doppelsprung"
 masterwork = "Mobs nahe der Stelle, an der du verschwunden bist, werden verlangsamt."
+lore_bottle = "Maximale Zeitkosten je Rückruf"
+shortfall = "Der Rückruf braucht {cost} gespeicherte Zeit"
 
 [adapt.chronos.time_bomb]
 usage = "Rechtsklick mit der Bombe, um sie zu werfen."
@@ -3768,12 +3768,14 @@ needs = "Braucht {adaptation}"
 
 [adapt.chronos.temporal_echo]
 name = "Zeitliches Echo"
-description = "Pfeile, Schneebälle, Eier und Enderperlen wiederholen sich nach kurzer Verzögerung einmal mit verringerter Stärke."
+description = "Ein Schatten wiederholt deinen Nahkampftreffer schwächer oder wirft dein Geschoss erneut."
 lore1 = "Echo-Verzögerung"
 lore2 = "Echo-Geschwindigkeit"
 lore3 = "Echo-Abklingzeit"
 lore = ["Echo-Verzögerung", "Echo-Geschwindigkeit", "Echo-Abklingzeit"]
 masterwork = "Ein Echo, das einen Mob unter verlangsamter Zeit trifft, wurzelt ihn fest."
+usage = "Schleiche mit einer Uhr in der Zweithand und triff ein Ziel. Nach zwei Sekunden kehrt es an diese Stelle zurück."
+melee = "Nahkampftreffer wiederholen"
 
 [adapt.chronos.stasis_field]
 usage = "Schleichen + Rechtsklick mit einer Amethystscherbe."
@@ -3792,14 +3794,33 @@ masterwork = "Jeder Mob, den du in deinem eigenen Feld tötest, hält das Feld e
 [adapt.chronos.rewind]
 usage = "Schleichen + Hände tauschen zum Markieren, innerhalb des Zeitfensters wiederholen zum Zurückspulen."
 name = "Zurückspulen"
-description = "Markiere einen Moment und springe dann mit wiederhergestellter Gesundheit und Nahrung dorthin zurück. Jedes Zurückspulen kostet Hunger."
+description = "Sinkt dein Leben auf die gewählte Schwelle, kehrst du gegen Hunger zur Marke oder bis zu drei Sekunden zurück."
 lore1 = "Zeit zum Zurückspulen nach dem Markieren"
 lore2 = "Abklingzeit nach dem Zurückspulen"
 lore = ["Zeit zum Zurückspulen nach dem Markieren", "Abklingzeit nach einem Zurückspulen"]
 lore_cost_hunger = "Hungerkosten pro Zurückspulen"
 masterwork = "Springst du zu deiner Markierung zurück, wird auch aller noch offene Schaden aus Geliehener Zeit gelöscht."
 usage_trace = "Schleichen + Hände tauschen zum Zurücklaufen."
-description_trace = "Laufe deinen Weg der letzten Sekunden zurück, mit wiederhergestellter Gesundheit und Hunger. Jedes Zurückspulen kostet Hunger."
+description_trace = "Sinkt dein Leben auf die gewählte Schwelle, kehrst du gegen Hunger zur Marke oder bis zu drei Sekunden zurück."
+lore_history = "Weg vor der Rettung"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Automatische Rettung"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Nur manuell"
+critical = "Bei 25% Leben"
+half = "Bei 50% Leben"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Stasisfeld und Zeitbombe verlängern"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Zeit aufsparen"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 name = "Geliehene Zeit"
@@ -9137,7 +9158,6 @@ preference_items_blocks = "Nur Blöcke"
 preference_items_food = "Nur Nahrung"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Seelenpartikel"
 preference_speed = "Maximale Schleichgeschwindigkeit"
 preference_step_down = "Automatisch hinabsteigen"
 preference_step_up = "Automatisch hinaufsteigen"
@@ -30286,30 +30306,6 @@ description = ["Auffrischdauer der Unsichtbarkeit des Besitzers, solange ein Kö
 label = "Verstärker der Besitzer-Unsichtbarkeit"
 description = ["Verstärker des vorübergehenden Unsichtbarkeitseffekts.", "Auswirkung: Die meisten Server sollten dies bei 0 belassen."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Spurpartikel des Besitzers"
-description = ["Rauchpartikel um den unsichtbaren Besitzer pro Tick, solange der Köder aktiv ist.", "Auswirkung: Höhere Werte erzeugen eine stärker sichtbare Spur."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Horizontale Streuung der Besitzerspur"
-description = ["Horizontale Streuung der Rauchspur des Besitzers.", "Auswirkung: Höhere Werte machen die Spur breiter."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Vertikale Streuung der Besitzerspur"
-description = ["Vertikale Streuung der Rauchspur des Besitzers.", "Auswirkung: Höhere Werte machen die Spur höher."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Y-Versatz der Besitzerspur"
-description = ["Vertikaler Versatz des Entstehungsorts der Rauchspur.", "Auswirkung: Passe ihn an, um die Spur näher an Füße oder Oberkörper zu bringen."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Geschwindigkeit der Besitzerspur"
-description = ["Partikelgeschwindigkeit der Rauchspur des Besitzers.", "Auswirkung: Höhere Werte machen die Spurbewegung turbulenter."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Intervall der Besitzerspur (ms)"
-description = ["Millisekunden zwischen Partikelstößen der Besitzerspur, solange der Köder aktiv ist.", "Auswirkung: Niedrigere Werte machen die Besitzerspur dichter; höhere Werte verringern die Partikelkosten."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Erneutes Senden der Ausrüstungsverbergung (ms)"
 description = ["Wie oft Pakete zum Verbergen der Ausrüstung des Besitzers während der Unsichtbarkeit erneut gesendet werden, in Millisekunden.", "Auswirkung: Niedrigere Werte halten die Darstellung für neu hinzukommende Betrachter genauer, höhere Werte verringern den Paketverkehr."]
@@ -30685,18 +30681,6 @@ description = ["Erlaubt die Schleichgeschwindigkeit, während der Spieler im Was
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Bewegungsgeschwindigkeits-Schwelle"
 description = ["Mindestgeschwindigkeit horizontal, damit der Spieler für Effekte und Statistiken als in Bewegung zählt.", "Auswirkung: Höhere Werte verringern Effekte im Fast-Stillstand."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Seelenpartikel anzeigen"
-description = ["Zeigt einen dezenten Seelenpartikel an den Füßen des Spielers, solange die Schleichgeschwindigkeit aktiv ist.", "Auswirkung: Visuelle Rückmeldung, die nur der verstärkte Spieler sieht."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Seelenpartikel-Chance"
-description = ["Chance pro Tick, beim Bewegen einen Seelenpartikel zu erzeugen.", "Auswirkung: Höhere Werte machen den Effekt dichter; niedrigere Werte sind dezenter."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Y-Versatz der Seelenpartikel"
-description = ["Vertikaler Versatz des Seelenpartikel-Effekts.", "Auswirkung: Kleine positive Werte halten Partikel auf Bodenhöhe."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Lautstärke des Aktivierungssounds"

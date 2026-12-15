@@ -3303,7 +3303,7 @@ lore = ["Ei tönäisyä siltaa rakentaessa", "Lisälohkoja turvallista putoamisk
 
 [adapt.architect.chalk_line]
 masterwork = "Liitusauva ja mittanauha asettavat pisteitä enintään 48 lohkon päähän, kun napsautat ilmaa."
-usage = "Vaihda kättä sauvalla vaihtaaksesi tilaa, hiipien taaksepäin; napsauta ilmaa hiipien tyhjentääksesi"
+usage = "Vaihda tilaa vaihtamalla kättä. Tyhjennä napsauttamalla ilmaa hiipien. Pidä liitu toisessa kädessä ja jatka rakentamista napsauttamalla viivaa oikealla painikkeella palikka kädessä."
 name = "Liituviiva"
 description = "Valmista liitusauva, joka piirtää palikkaoppaita viivoina, murtoviivoina, ympyröinä, kaarina, palloina ja laatikoina, sekä mittanauha, joka näyttää kahden palikan välisen etäisyyden ja koon. Taso 1 avaa sauvan viiva- ja murtoviivatilat sekä mittanauhan, taso 2 ympyrät, kaaret, pallot ja kuutiot."
 lore1 = "Uudet sauvareseptit näkyvät vanilla-reseptikirjassasi"
@@ -3704,7 +3704,7 @@ description = "Avaa Kylläisyyden taikajuomien haudutuksen; ne palauttavat nälk
 
 [adapt.chronos.time_in_a_bottle]
 masterwork = "Napsauta hidastettua olentoa pullolla oikealla käyttääksesi talletettuja sekunteja ja pysäyttääksesi sen hetkeksi kokonaan."
-usage = "Pidä pulloa kädessä ja käytä sitä kohteeseen käyttääksesi varastoitua aikaa."
+usage = "Pidä pulloa kädessä ja käytä sitä kohteeseen käyttääksesi varastoitua aikaa. Ota pidennys käyttöön asetuksista. Jokainen lisäsekunti maksaa kaksi kertaa edellisen verran."
 name = "Aikaa pullossa"
 description = "Pullo, joka varastoi aikaa ja käyttää sitä nopeuttaakseen ajastettuja lohkoja, kasvavia kasveja ja nuoria eläimiä. Valmista se kellosta, mistä tahansa Nopeuden taikajuomasta ja lasipullosta."
 lore1 = "Joka tikillä kertyvät varastoidut sekunnit"
@@ -3727,15 +3727,13 @@ lore_cost_hunger = "Nälkäkustannus osumaa kohden"
 
 [adapt.chronos.instant_recall]
 masterwork = "Katoamiskohdan lähellä olevat olennot hidastuvat."
-usage = "Laukaise esineessä näkyvällä yhdistelmällä, kuten kellon napsautuksella."
+usage = "Pidä mukana ladattu aikapullo. Käytä paluuta tai napsauta uudelleen käytettävällä kellolla."
 name = "Pikakelaus"
-description = "Kelaa taaksepäin äskeiseen hetkeen terveys ja nälkä palautettuina. Maksaa kellon ja osan jäljellä olevasta terveydestäsi, mutta ei koskaan tapa sinua."
+description = "Kelaa aikaa taaksepäin enintään 15 sekuntia ja palauta terveys ja nälkä. Sekunti maksaa 12 sekuntia pullotettua aikaa, yhteensä enintään 3 minuuttia."
 lore1 = "Kuinka kauas taaksepäin kelaat"
 lore2 = "Jäähyaika"
 lore3 = "Tavaraluetteloasi ei kelata"
 lore = ["Kuinka kauas taaksepäin kelaat", "Jäähyaika", "Tavaraluetteloasi ei kelata"]
-lore_cost_clock = "Kuluttaa kellon kelatessa"
-lore_cost_health = "jäljellä olevasta terveydestä menetetään kelatessa"
 trigger_none = "Laukaisin: ei mitään"
 trigger = "Laukaisin: {combo}"
 trigger_clock = "Kello"
@@ -3751,6 +3749,8 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Manuaalinen välähdys on etusijalla tuplahypyn takaisinkelaukseen nähden"
+lore_bottle = "Paluun enimmäishinta"
+shortfall = "Paluu vaatii {cost} pullotettua aikaa"
 
 [adapt.chronos.time_bomb]
 masterwork = "Oma kenttäsi ei enää hidasta tai väsytä sinua."
@@ -3769,11 +3769,13 @@ needs = "Tarvitsee: {adaptation}"
 [adapt.chronos.temporal_echo]
 masterwork = "Kaiku, joka osuu jo hidastetun ajan alaiseen olentoon, juurruttaa sen paikalleen."
 name = "Ajallinen kaiku"
-description = "Nuolet, lumipallot, munat ja Ender-helmet toistuvat kerran lyhyen viiveen jälkeen heikompina."
+description = "Varjo toistaa iskusi heikompana tai ampuu ammuksesi uudelleen."
 lore1 = "Kaiun viive"
 lore2 = "Kaiun nopeus"
 lore3 = "Kaiun jäähyaika"
 lore = ["Kaiun viive", "Kaiun nopeus", "Kaiun jäähyaika"]
+usage = "Lyö hiipien kello toisessa kädessä. Kohde palaa samaan paikkaan kahden sekunnin kuluttua."
+melee = "Toista lähitaisteluiskut"
 
 [adapt.chronos.stasis_field]
 masterwork = "Jokainen oman kenttäsi sisällä tappamasi olento pitää kentän yllä hieman pidempään."
@@ -3793,13 +3795,32 @@ lore_cost_shard = "Kuluttaa ametistinsirpaleen käytettäessä"
 masterwork = "Merkkiin palaaminen pyyhkii myös kaiken Laina-ajan vahingon, jota vielä olet velkaa."
 usage = "Hiivi + vaihda kädet merkitäksesi, toista ikkunan aikana kelataksesi."
 name = "Takaisinkelaus"
-description = "Merkitse hetki ja palaa siihen terveys ja nälkä palautettuina. Jokainen kelaus maksaa nälkää."
+description = "Jos isku laskee terveyden valitulle rajalle, palaat merkkiin tai enintään kolme sekuntia taaksepäin nälkäpisteitä vastaan."
 lore1 = "Taaksekelauksen aika merkitsemisen jälkeen"
 lore2 = "Jäähyaika kelauksen jälkeen"
 lore = ["Taaksekelauksen aika merkitsemisen jälkeen", "Latausaika kelauksen jälkeen"]
 lore_cost_hunger = "Nälkäkustannus kelausta kohden"
 usage_trace = "Hiivi + vaihda kättä juostaksesi takaisin."
-description_trace = "Juokse takaisin viime sekuntien reittiäsi pitkin terveys ja nälkä palautettuina. Jokainen taaksekelaus maksaa nälkää."
+description_trace = "Jos isku laskee terveyden valitulle rajalle, palaat merkkiin tai enintään kolme sekuntia taaksepäin nälkäpisteitä vastaan."
+lore_history = "Pelastukseen käytettävä reitti"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Automaattinen pelastus"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Vain käsin"
+critical = "Kun terveyttä on 25%"
+half = "Kun terveyttä on 50%"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Pidennä pysäytyskenttää ja aikapommia"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Säästä aika"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 masterwork = "Jokainen osumasi hidastettuun tai juurrutettuun olentoon maksaa yhden velkapulssin etuajassa."
@@ -9137,7 +9158,6 @@ preference_items_blocks = "Vain lohkot"
 preference_items_food = "Vain ruoka"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Sielupartikkelit"
 preference_speed = "Hiipimisen enimmäisnopeus"
 preference_step_down = "Automaattinen askel alas"
 preference_step_up = "Automaattinen askel ylös"
@@ -30286,30 +30306,6 @@ description = ["Omistajan näkymättömyyden päivityskesto houkuttimen ollessa 
 label = "Omistajan näkymättömyyden voimakkuus"
 description = ["Väliaikaisen näkymättömyysefektin voimakkuus.", "Vaikutus: Useimpien palvelimien tulisi jättää tämä arvoon 0."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Omistajan jälkipartikkelit"
-description = ["Savupartikkelit, jotka syntyvät näkymättömän omistajan ympärille joka tikki houkuttimen ollessa aktiivinen.", "Vaikutus: Suuremmat arvot luovat voimakkaamman näkyvän jäljen."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Omistajan jäljen vaakaleviäminen"
-description = ["Omistajan savujäljen vaakasuuntainen leviäminen.", "Vaikutus: Suuremmat arvot tekevät jäljestä leveämmän."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Omistajan jäljen pystyleviäminen"
-description = ["Omistajan savujäljen pystysuuntainen leviäminen.", "Vaikutus: Suuremmat arvot tekevät jäljestä korkeamman."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Omistajan jäljen Y-siirtymä"
-description = ["Savujäljen syntymiskohdan pystysiirtymä.", "Vaikutus: Säädä siirtääksesi jälkeä lähemmäs jalkoja tai vartaloa."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Omistajan jäljen nopeus"
-description = ["Omistajan savujäljen partikkelinopeus.", "Vaikutus: Suuremmat arvot tekevät jäljen liikkeestä pyörteisempää."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Omistajan jäljen väli (ms)"
-description = ["Millisekunnit omistajan jälkipartikkelipurskeiden välillä houkuttimen ollessa aktiivinen.", "Vaikutus: Pienemmät arvot tekevät omistajan jäljestä tiheämmän; suuremmat vähentävät partikkelikustannusta."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Omistajan varusteiden piilotuksen uudelleenlähetys (ms)"
 description = ["Kuinka usein omistajan varusteiden piilotuspaketit lähetetään uudelleen näkymättömänä, millisekunteina.", "Vaikutus: Pienemmät arvot pitävät visuaalit tiiviimpinä liittyville katsojille, suuremmat vähentävät pakettiliikennettä."]
@@ -30685,18 +30681,6 @@ description = ["Sallii hiipimisnopeuden toimia pelaajan ollessa vedessä.", "Vai
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Liikenopeuden kynnys"
 description = ["Vähimmäisvaakanopeus, jolla pelaaja lasketaan liikkuvaksi efektien ja tilastojen seurannassa.", "Vaikutus: Suuremmat arvot vähentävät efektejä lähes paikallaan ollessa."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Näytä sielupartikkelit"
-description = ["Näyttää hienovaraisen sielupartikkelin pelaajan jalkojen lähellä hiipimisnopeuden ollessa aktiivinen.", "Vaikutus: Visuaalinen palaute näkyy vain tehostetulle pelaajalle."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Sielupartikkelin todennäköisyys"
-description = ["Todennäköisyys tikkiä kohden luoda sielupartikkeli liikkuessa.", "Vaikutus: Suuremmat arvot tekevät efektistä tiheämmän; pienemmät ovat hienovaraisempia."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Sielupartikkelin Y-siirtymä"
-description = ["Sielupartikkeliefektin pystysiirtymä.", "Vaikutus: Pienet positiiviset arvot pitävät partikkelit lattian tasolla."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Aktivointiäänen voimakkuus"

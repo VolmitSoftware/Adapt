@@ -3298,7 +3298,7 @@ lore = ["Aucun recul en construisant au-dessus du vide", "Blocs de hauteur de ch
 masterwork = "Monter tout droit en pilier en étant accroupi compte comme construire un pont."
 
 [adapt.architect.chalk_line]
-usage = "Échange de main avec la baguette pour changer de mode, accroupi pour revenir ; accroupi + clic dans le vide pour effacer"
+usage = "Changez de main pour changer de mode. Accroupissez-vous et cliquez dans le vide pour effacer. Craie en main secondaire, faites un clic droit sur le tracé avec des blocs pour continuer."
 name = "Cordeau à Tracer"
 description = "Fabrique une Baguette à Tracer qui dessine des guides de blocs en lignes, polylignes, cercles, arcs, sphères et boîtes, et un Mètre ruban qui mesure la distance et la taille entre deux blocs. Le niveau 1 débloque les modes ligne et polyligne de la baguette ainsi que le mètre, le niveau 2 les cercles, arcs, sphères et cubes."
 lore1 = "De nouvelles recettes de baguettes apparaissent dans votre livre de recettes vanilla"
@@ -3699,7 +3699,7 @@ description = "Débloque l'infusion de potions de saturation, qui restaurent la 
 masterwork = "Boire votre propre infusion de Saturation dissipe aussi la Faim."
 
 [adapt.chronos.time_in_a_bottle]
-usage = "Tenez la fiole et utilisez-la sur une cible pour dépenser le temps stocké."
+usage = "Tenez la fiole et utilisez-la sur une cible pour dépenser le temps stocké. Activez la prolongation dans les préférences. Chaque seconde de plus coûte le double de la précédente."
 name = "Temps en Flacon"
 description = "Une fiole qui stocke du temps et le dépense pour accélérer les blocs à minuterie, les plantes qui poussent et les jeunes animaux. Fabriquez-la avec une horloge, n'importe quelle potion de rapidité et une fiole vide."
 lore1 = "Secondes stockées par tick"
@@ -3722,15 +3722,13 @@ masterwork = "Quand cinq cumuls immobilisent un monstre, chaque autre hostile pr
 lore_cost_hunger = "Coût en faim par coup"
 
 [adapt.chronos.instant_recall]
-usage = "Déclenchez-le avec la combinaison affichée sur l'objet, comme un clic d'horloge."
+usage = "Gardez une bouteille de temps chargée. Utilisez Rappel ou cliquez avec une horloge réutilisable."
 name = "Rappel Instantané"
-description = "Revenez à un moment récent avec vie et faim restaurées. Coûte l'horloge et une partie de votre vie restante, mais ne vous tue jamais."
+description = "Remontez jusqu’à 15 secondes en retrouvant vie et faim. Chaque seconde coûte 12 secondes en bouteille, au maximum 3 minutes."
 lore1 = "Durée du rembobinage"
 lore2 = "Temps de recharge"
 lore3 = "Votre inventaire n'est pas rembobiné"
 lore = ["Durée du rembobinage", "Temps de recharge", "Votre inventaire n'est pas rembobiné"]
-lore_cost_clock = "Consomme l'horloge lors du rappel"
-lore_cost_health = "de la vie restante perdue lors du rappel"
 trigger_none = "Déclencheur : aucun"
 trigger = "Déclencheur : {combo}"
 trigger_clock = "Horloge"
@@ -3747,6 +3745,8 @@ trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "L'activation manuelle de Saut de Faille est prioritaire sur Rappel Instantané par double saut"
 masterwork = "Les monstres près de l'endroit où vous avez disparu sont ralentis."
+lore_bottle = "Coût maximal par rappel"
+shortfall = "Il faut {cost} de temps en bouteille"
 
 [adapt.chronos.time_bomb]
 usage = "Clic droit avec la bombe pour la lancer."
@@ -3764,12 +3764,14 @@ needs = "Nécessite {adaptation}"
 
 [adapt.chronos.temporal_echo]
 name = "Écho Temporel"
-description = "Flèches, boules de neige, œufs et perles de l'Ender se rejouent une fois après un court délai, à puissance réduite."
+description = "Une ombre répète votre coup avec moins de force ou relance votre projectile."
 lore1 = "Délai de l'écho"
 lore2 = "Vitesse de l'écho"
 lore3 = "Temps de recharge de l'écho"
 lore = ["Délai de l'écho", "Vitesse de l'écho", "Temps de recharge de l'écho"]
 masterwork = "Un écho qui touche un monstre déjà sous temps ralenti l'immobilise sur place."
+usage = "Accroupissez-vous et frappez avec une horloge en main secondaire. La cible revient à cet endroit deux secondes plus tard."
+melee = "Répéter les coups au corps à corps"
 
 [adapt.chronos.stasis_field]
 usage = "Accroupi + clic droit avec un éclat d'améthyste."
@@ -3788,14 +3790,33 @@ masterwork = "Chaque monstre tué dans votre propre champ le maintient un peu pl
 [adapt.chronos.rewind]
 usage = "Accroupi + échanger de main pour marquer, répétez dans le délai pour rembobiner."
 name = "Rembobinage"
-description = "Marquez un moment, puis revenez-y avec vie et faim restaurées. Chaque rembobinage coûte de la faim."
+description = "Si un coup fait tomber votre vie au seuil choisi, revenez à la marque ou jusqu’à trois secondes en arrière au prix de points de faim."
 lore1 = "Temps pour rembobiner après le marquage"
 lore2 = "Temps de recharge après un rembobinage"
 lore = ["Temps pour rembobiner après le marquage", "Temps de recharge après un rembobinage"]
 lore_cost_hunger = "Coût en faim par rembobinage"
 masterwork = "Revenir à votre marque efface aussi les dégâts de Temps Emprunté que vous devez encore."
 usage_trace = "Accroupi + échanger de main pour revenir en arrière."
-description_trace = "Revenez en arrière le long de votre trajet des dernières secondes, santé et faim restaurées. Chaque rembobinage coûte de la faim."
+description_trace = "Si un coup fait tomber votre vie au seuil choisi, revenez à la marque ou jusqu’à trois secondes en arrière au prix de points de faim."
+lore_history = "Trajet disponible pour le sauvetage"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Sauvetage automatique"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Manuel uniquement"
+critical = "À 25% de vie"
+half = "À 50% de vie"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Prolonger le champ de stase et la bombe temporelle"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Conserver le temps"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 name = "Temps Emprunté"
@@ -9133,7 +9154,6 @@ preference_items_blocks = "Blocs uniquement"
 preference_items_food = "Nourriture uniquement"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Particules d'âmes"
 preference_speed = "Vitesse furtive maximale"
 preference_step_down = "Descente automatique des marches"
 preference_step_up = "Montée automatique des marches"
@@ -30282,30 +30302,6 @@ description = ["Durée de rafraîchissement de l'invisibilité du propriétaire 
 label = "Amplificateur d'invisibilité du propriétaire"
 description = ["Amplificateur de l'effet d'Invisibilité temporaire.", "Effet : la plupart des serveurs devraient le laisser à 0."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Particules de traînée du propriétaire"
-description = ["Particules de fumée émises autour du propriétaire invisible à chaque tick tant que le leurre est actif.", "Effet : des valeurs plus élevées créent une traînée plus visible."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Dispersion horizontale de la traînée du propriétaire"
-description = ["Dispersion horizontale de la traînée de fumée du propriétaire.", "Effet : des valeurs plus élevées élargissent la traînée."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Dispersion verticale de la traînée du propriétaire"
-description = ["Dispersion verticale de la traînée de fumée du propriétaire.", "Effet : des valeurs plus élevées rendent la traînée plus haute."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Décalage Y de la traînée du propriétaire"
-description = ["Décalage vertical du point d'apparition de la traînée de fumée.", "Effet : ajustez-le pour rapprocher la traînée des pieds ou du torse."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Vitesse de la traînée du propriétaire"
-description = ["Vitesse des particules de la traînée de fumée du propriétaire.", "Effet : des valeurs plus élevées rendent le mouvement de la traînée plus turbulent."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Intervalle de la traînée du propriétaire (ms)"
-description = ["Millisecondes entre deux salves de particules de la traînée du propriétaire tant que le leurre est actif.", "Effet : des valeurs plus basses densifient la traînée du propriétaire ; des valeurs plus élevées réduisent le coût en particules."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Renvoi du masquage de l'équipement du propriétaire (ms)"
 description = ["Fréquence de renvoi des paquets de masquage de l'équipement du propriétaire pendant l'invisibilité, en millisecondes.", "Effet : des valeurs plus basses gardent les visuels plus cohérents pour les observateurs qui arrivent, des valeurs plus élevées réduisent le trafic de paquets."]
@@ -30681,18 +30677,6 @@ description = ["Permet à la vitesse furtive de s'appliquer lorsque le joueur es
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Seuil de vitesse de mouvement"
 description = ["Vélocité horizontale minimale pour considérer le joueur en mouvement pour les effets et le suivi des statistiques.", "Effet : des valeurs plus élevées réduisent les effets quand vous êtes presque immobile."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Afficher les particules d'âme"
-description = ["Affiche une discrète particule d'âme près des pieds du joueur tant que la vitesse furtive est active.", "Effet : retour visuel visible uniquement par le joueur bénéficiant du bonus."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Chance de particule d'âme"
-description = ["Chance par tick de faire apparaître une particule d'âme en se déplaçant.", "Effet : des valeurs plus élevées densifient l'effet ; des valeurs plus basses le rendent plus discret."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Décalage Y des particules d'âme"
-description = ["Décalage vertical de l'effet de particules d'âme.", "Effet : de petites valeurs positives gardent les particules au niveau du sol."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Volume du son d'activation"

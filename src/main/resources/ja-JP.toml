@@ -3303,7 +3303,7 @@ lore = ["橋渡し中はノックバック無効", "追加で安全な落下の�
 
 [adapt.architect.chalk_line]
 masterwork = "チョークワンドとメジャーで空中をクリックすると、最大48ブロック先のブロックに点を置ける。"
-usage = "杖を持って持ち替えでモード切替、スニークで戻る。スニークしながら空中をクリックで消去"
+usage = "持ち替えでモード変更。スニークしながら空中をクリックして消去。オフハンドにチョークを持ち、ブロックで線を右クリックして順に設置します。"
 name = "チョーク線"
 description = "線、折れ線、円、円弧、球、箱のブロックガイドを描くチョークの杖と、2つのブロック間の距離と大きさを測るメジャーを作れる。レベル1で杖の直線・折れ線モードとメジャー、レベル2で円、円弧、球、立方体が解放される。"
 lore1 = "新しい杖レシピをバニラのレシピブックへ表示"
@@ -3704,7 +3704,7 @@ description = "満腹度を回復する満腹のポーションを醸造でき�
 
 [adapt.chronos.time_in_a_bottle]
 masterwork = "鈍化したモブをボトルで右クリックすると、溜めた秒数を使ってしばらく完全に止める。"
-usage = "ボトルを持って対象に使い、蓄えた時間を消費する。"
+usage = "ボトルを持って対象に使い、蓄えた時間を消費する。 設定で延長を有効にします。追加の1秒ごとに費用が倍になります。"
 name = "時のボトル"
 description = "時間を蓄えるボトル。蓄えた時間で時間制のブロック、成長中の植物、子どもの動物を加速させる。時計、任意の俊敏のポーション、ガラス瓶からクラフトする。"
 lore1 = "ティックごとの蓄積秒数"
@@ -3727,15 +3727,13 @@ lore_cost_hunger = "1回の攻撃あたりの空腹コスト"
 
 [adapt.chronos.instant_recall]
 masterwork = "消えた地点の近くのモブが鈍化する。"
-usage = "アイテムに表示された操作で発動する。時計のクリックなど。"
+usage = "時間をためた瓶を持ち、呼び戻しキーを押すか、何度でも使える時計でクリックします。"
 name = "インスタントリコール"
-description = "体力と満腹度を回復した状態で少し前の瞬間へ巻き戻る。時計と残り体力の一部を消費するが、これで死ぬことはない。"
+description = "最大15秒前に戻り、体力と満腹度を復元します。1秒につき瓶の時間を12秒、最大3分消費します。"
 lore1 = "巻き戻す時間"
 lore2 = "クールダウン"
 lore3 = "インベントリは巻き戻らない"
 lore = ["巻き戻す時間", "クールダウン", "インベントリは巻き戻らない"]
-lore_cost_clock = "リコールで時計を消費する"
-lore_cost_health = "リコール時に失う残り体力"
 trigger_none = "トリガー:なし"
 trigger = "トリガー: {combo}"
 trigger_clock = "時計"
@@ -3751,6 +3749,8 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "手動のブリンクは2段ジャンプのリコールより優先されます"
+lore_bottle = "巻き戻し1回の最大消費時間"
+shortfall = "巻き戻すには瓶の時間が{cost}必要です"
 
 [adapt.chronos.time_bomb]
 masterwork = "自分の領域で自分が鈍化や疲労を受けなくなる。"
@@ -3769,11 +3769,13 @@ needs = "{adaptation} が必要"
 [adapt.chronos.temporal_echo]
 masterwork = "すでに鈍化しているモブに残響が当たると、その場に縛りつける。"
 name = "時間の残響"
-description = "矢、雪玉、卵、エンダーパールが少し遅れて、弱まった威力でもう一度再生される。"
+description = "影が威力を抑えて近接攻撃を繰り返すか、飛び道具を再発射します。"
 lore1 = "残響遅延"
 lore2 = "残響の速度"
 lore3 = "残響クールダウン"
 lore = ["残響遅延", "残響の速度", "残響クールダウン"]
+usage = "オフハンドに時計を持ち、スニークして攻撃すると、2秒後に相手がその場所に戻ります。"
+melee = "近接攻撃を繰り返す"
 
 [adapt.chronos.stasis_field]
 masterwork = "自分の領域内でモブを倒すたびに、領域が少し長く続く。"
@@ -3793,13 +3795,32 @@ lore_cost_shard = "発動時にアメジストの欠片を消費"
 masterwork = "マークに戻ると、借りた時間のまだ払っていないダメージも消える。"
 usage = "スニーク + 持ち替えでマークし、時間内にもう一度行うと巻き戻す。"
 name = "巻き戻し"
-description = "瞬間をマークし、体力と満腹度を回復した状態でそこへ戻る。巻き戻すたびに満腹度を消費する。"
+description = "攻撃で体力が設定値まで減ると、満腹度を消費して印の場所か最大3秒前に戻ります。"
 lore1 = "マークしてから巻き戻せる時間"
 lore2 = "巻き戻し後のクールダウン"
 lore = ["マーク後に巻き戻せる時間", "巻き戻し後のクールタイム"]
 lore_cost_hunger = "巻き戻しごとの満腹度コスト"
 usage_trace = "スニーク + 持ち替えで来た道を戻る。"
-description_trace = "直前の数秒間に通った道を、体力と満腹度を回復した状態で戻る。巻き戻すたびに空腹を消費する。"
+description_trace = "攻撃で体力が設定値まで減ると、満腹度を消費して印の場所か最大3秒前に戻ります。"
+lore_history = "救出に使える移動経路"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "自動救出"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "手動のみ"
+critical = "体力25%で発動"
+half = "体力50%で発動"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "静止領域と時限爆弾を延長"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "時間を温存"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 masterwork = "鈍化または拘束されたモブに攻撃を当てるたびに、借りの1回分を前倒しで返す。"
@@ -9137,7 +9158,6 @@ preference_items_blocks = "ブロックのみ"
 preference_items_food = "食料のみ"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "ソウルのパーティクル"
 preference_speed = "隠密時の最大速度"
 preference_step_down = "自動で段差を降りる"
 preference_step_up = "自動で段差を上る"
@@ -30286,30 +30306,6 @@ description = ["囮が有効な間の、持ち主の透明化の更新の持続�
 label = "使用者の透明化の増幅"
 description = ["一時的な透明化効果の増幅。", "効果: ほとんどのサーバーでは0のままにしておく。"]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "使用者の軌跡パーティクル"
-description = ["囮が有効な間、見えない持ち主の周りにティックごとに出る煙のパーティクル。", "効果: 値を大きくすると、目に見える跡が濃くなる。"]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "使用者の軌跡の水平方向の広がり"
-description = ["持ち主の煙の跡の水平方向の広がり。", "効果: 値を大きくすると、跡が広くなる。"]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "使用者の軌跡の垂直方向の広がり"
-description = ["持ち主の煙の跡の垂直方向の広がり。", "効果: 値を大きくすると、跡が高くなる。"]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "使用者の軌跡のYオフセット"
-description = ["煙の跡が出る位置の垂直方向のずれ。", "効果: 調整して、跡を足元や胴体に近づける。"]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "使用者の軌跡の速度"
-description = ["持ち主の煙の跡のパーティクルの速さ。", "効果: 値を大きくすると、跡の動きがより乱れる。"]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "使用者の軌跡の間隔（ミリ秒）"
-description = ["囮が有効な間の、持ち主の跡のパーティクルの噴出の間隔（ミリ秒）。", "効果: 値を小さくすると持ち主の跡が濃くなり、大きくするとパーティクルの負荷が減る。"]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "使用者の装備非表示の再送間隔（ミリ秒）"
 description = ["透明化している間に持ち主の装備を隠すパケットを再送する頻度（ミリ秒）。", "効果: 値を小さくすると新たに見始めた人にも見た目が正確に保たれ、大きくするとパケットの通信量が減る。"]
@@ -30685,18 +30681,6 @@ description = ["プレイヤーが水中にいる間も隠密の速度が動く�
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "移動速度のしきい値"
 description = ["演出や統計の追跡でプレイヤーが移動中とみなすのに使う最小の水平速度。", "効果: 値を大きくすると、ほぼ静止しているときの演出が減る。"]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "魂のパーティクルを表示"
-description = ["隠密の速度が有効な間、プレイヤーの足元近くに控えめな魂のパーティクルを表示する。", "効果: ブーストを受けたプレイヤーにだけ見える視覚的な合図。"]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "魂のパーティクルの確率"
-description = ["移動中にティックごとに魂のパーティクルを出す確率。", "効果: 値を大きくすると演出が濃くなり、小さくすると控えめになる。"]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "魂のパーティクルのYオフセット"
-description = ["魂のパーティクルの演出の垂直方向のずれ。", "効果: 小さな正の値では、パーティクルが床の高さ付近に留まる。"]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "発動音の音量"

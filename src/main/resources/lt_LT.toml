@@ -3303,7 +3303,7 @@ lore = ["Jokio atmetimo tiesiant tiltą", "Papildomo saugaus kritimo aukščio b
 
 [adapt.architect.chalk_line]
 masterwork = "Spustelėjus orą, kreidos lazdelė ir matavimo juosta žymi taškus ant blokų iki 48 blokų atstumu."
-usage = "Sukeiskite rankas su lazdele, kad pakeistumėte režimą, sėlindami grįžkite atgal; sėlindami spustelėkite orą, kad išvalytumėte"
+usage = "Sukeisk rankas režimui pakeisti. Sėlindamas spustelėk ore, kad išvalytum. Laikyk kreidą kitoje rankoje ir dešiniuoju pelės mygtuku spustelėk kontūrą su blokais."
 name = "Kreidos linija"
 description = "Pasigaminkite kreidos lazdelę, kuri braižo blokų gaires kaip linijas, laužtes, apskritimus, lankus, sferas ir dėžes, ir matavimo juostą, kuri parodo atstumą ir dydį tarp dviejų blokų. 1 lygis atrakina lazdelės linijos ir laužtės režimus bei juostą, 2 lygis apskritimus, lankus, sferas ir kubus."
 lore1 = "Nauji lazdelių receptai atsiranda jūsų įprastoje receptų knygoje"
@@ -3704,7 +3704,7 @@ description = "Atrakina Sotumo eliksyrų virimą, kurie atkuria alkį."
 
 [adapt.chronos.time_in_a_bottle]
 masterwork = "Dešiniu pelės mygtuku spustelėkite sulėtintą padarą buteliu, kad išleistumėte sukauptas sekundes ir akimirkai jį visiškai sustabdytumėte."
-usage = "Laikykite butelį ir panaudokite jį ant taikinio, kad išleistumėte sukauptą laiką."
+usage = "Laikykite butelį ir panaudokite jį ant taikinio, kad išleistumėte sukauptą laiką. Nustatymuose įjunk pratęsimą. Kiekviena papildoma sekundė kainuoja dvigubai daugiau."
 name = "Laikas butelyje"
 description = "Butelis, kuris kaupia laiką ir naudoja jį laiko blokams, augantiems augalams ir jauniems gyvūnams pagreitinti. Pagaminkite jį iš laikrodžio, bet kurio Greitumo eliksyro ir stiklinio butelio."
 lore1 = "Kiekvieną tiksėjimą kaupiamos sekundės"
@@ -3727,15 +3727,13 @@ lore_cost_hunger = "Alkio kaina už smūgį"
 
 [adapt.chronos.instant_recall]
 masterwork = "Padarai prie vietos, iš kurios išnykote, sulėtinami."
-usage = "Suaktyvinkite daikte nurodytu deriniu, pavyzdžiui, laikrodžio paspaudimu."
+usage = "Turėk įkrautą laiko butelį. Naudok grįžimą arba spustelėk laikrodžiu. Laikrodis liks."
 name = "Akimirksnio sugrįžimas"
-description = "Atsukite laiką į neseną akimirką, atkūrę gyvybę ir alkį. Kainuoja laikrodį ir dalį likusios gyvybės, bet niekada jūsų nenužudo."
+description = "Atsuk iki 15 sekundžių ir atkurk sveikatą bei sotumą. Sekundė kainuoja 12 sekundžių iš butelio, iš viso iki 3 minučių."
 lore1 = "Kiek atgal atsukate laiką"
 lore2 = "Pakartotinio naudojimo laikas"
 lore3 = "Jūsų inventorius neatsukamas"
 lore = ["Kiek atgal atsukate laiką", "Pakartotinio naudojimo laikas", "Jūsų inventorius neatsukamas"]
-lore_cost_clock = "Sugrįžimo metu sunaudojamas laikrodis"
-lore_cost_health = "likusios sveikatos prarandama sugrįžtant"
 trigger_none = "Suaktyvinimas: nėra"
 trigger = "Suaktyvinimas: {combo}"
 trigger_clock = "Laikrodis"
@@ -3751,6 +3749,8 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Rankinis blykstelėjimas turi pirmenybę prieš dvigubo šuolio sugrįžimą"
+lore_bottle = "Didžiausia grįžimo kaina"
+shortfall = "Grįžimui reikia {cost} laiko iš butelio"
 
 [adapt.chronos.time_bomb]
 masterwork = "Jūsų pačių laukas jūsų nebelėtina ir nevargina."
@@ -3769,11 +3769,13 @@ needs = "Reikia {adaptation}"
 [adapt.chronos.temporal_echo]
 masterwork = "Aidas, pataikęs į jau sulėtinto laiko paveiktą padarą, prikausto jį vietoje."
 name = "Laiko aidas"
-description = "Strėlės, sniego gniūžtės, kiaušiniai ir Enderio perlai po trumpo delsimo pasikartoja vieną kartą silpnesne jėga."
+description = "Šešėlis silpniau pakartoja smūgį arba vėl paleidžia sviedinį."
 lore1 = "Aido delsa"
 lore2 = "Aido greitis"
 lore3 = "Aido pakartotinio naudojimo laikas"
 lore = ["Aido delsa", "Aido greitis", "Aido pakartotinio naudojimo laikas"]
+usage = "Smūgiuok sėlinant su laikrodžiu kitoje rankoje. Po dviejų sekundžių taikinys grįš į tą vietą."
+melee = "Kartoti artimos kovos smūgius"
 
 [adapt.chronos.stasis_field]
 masterwork = "Kiekvienas jūsų lauke nužudytas padaras šiek tiek pratęsia lauką."
@@ -3793,13 +3795,32 @@ lore_cost_shard = "Panaudojus sunaudojama ametisto šukė"
 masterwork = "Grįžimas prie žymos taip pat panaikina visą dar skolingą Pasiskolinto laiko žalą."
 usage = "Sėlinimas + rankų keitimas, kad pažymėtumėte; pakartokite per langą, kad atsuktumėte."
 name = "Atsukimas"
-description = "Pažymėkite akimirką, tada grįžkite į ją su atkurta gyvybe ir alkiu. Kiekvienas atsukimas kainuoja alkio."
+description = "Jei smūgis sumažins sveikatą iki pasirinktos ribos, už sotumo taškus grįši prie žymės arba iki trijų sekundžių atgal."
 lore1 = "Laikas atsukti po pažymėjimo"
 lore2 = "Pakartotinio naudojimo laikas po atsukimo"
 lore = ["Laikas atsukti po pažymėjimo", "Atsistatymo laikas po atsukimo"]
 lore_cost_hunger = "Alkio kaina už atsukimą"
 usage_trace = "Sėlinimas + rankų sukeitimas, kad bėgtumėte atgal."
-description_trace = "Grįžkite savo paskutinių kelių sekundžių keliu su atkurta gyvybe ir alkiu. Kiekvienas atsukimas kainuoja alkio."
+description_trace = "Jei smūgis sumažins sveikatą iki pasirinktos ribos, už sotumo taškus grįši prie žymės arba iki trijų sekundžių atgal."
+lore_history = "Gelbėjimo kelias"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Automatinis gelbėjimas"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Tik rankiniu būdu"
+critical = "Likus 25% sveikatos"
+half = "Likus 50% sveikatos"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Pratęsti sąstingio lauką ir laiko bombą"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Taupyti laiką"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 masterwork = "Kiekvienas jūsų smūgis sulėtintam ar prikaustytam padarui anksčiau padengia vieną skolos impulsą."
@@ -9137,7 +9158,6 @@ preference_items_blocks = "Tik blokai"
 preference_items_food = "Tik maistas"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Sielų dalelės"
 preference_speed = "Didžiausias sėlinimo greitis"
 preference_step_down = "Automatinis nulipimas"
 preference_step_up = "Automatinis užlipimas"
@@ -30286,30 +30306,6 @@ description = ["Savininko nematomumo atnaujinimo trukmė, kol masalas aktyvus.",
 label = "Savininko nematomumo stiprintuvas"
 description = ["Laikino nematomumo poveikio stiprintuvas.", "Poveikis: daugumoje serverių palikite 0."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Savininko pėdsako dalelės"
-description = ["Dūmų dalelės, kurias kas tiką skleidžia nematomas savininkas, kol masalas aktyvus.", "Poveikis: didesnės reikšmės sukuria stipresnį matomą pėdsaką."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Savininko pėdsako horizontali sklaida"
-description = ["Savininko dūmų pėdsako horizontali sklaida.", "Poveikis: didesnės reikšmės padaro pėdsaką platesnį."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Savininko pėdsako vertikali sklaida"
-description = ["Savininko dūmų pėdsako vertikali sklaida.", "Poveikis: didesnės reikšmės padaro pėdsaką aukštesnį."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Savininko pėdsako Y poslinkis"
-description = ["Vertikalus dūmų pėdsako atsiradimo vietos poslinkis.", "Poveikis: pakoreguokite, kad pėdsakas būtų arčiau pėdų ar liemens."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Savininko pėdsako greitis"
-description = ["Savininko dūmų pėdsako dalelių greitis.", "Poveikis: didesnės reikšmės padaro pėdsako judėjimą audringesnį."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Savininko pėdsako intervalas milisekundėmis"
-description = ["Milisekundės tarp savininko pėdsako dalelių pliūpsnių, kol masalas aktyvus.", "Poveikis: mažesnės reikšmės padaro savininko pėdsaką tankesnį; didesnės sumažina dalelių kainą."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Savininko įrangos slėpimo pakartotinio siuntimo milisekundės"
 description = ["Kaip dažnai, kol savininkas nematomas, pakartotinai siunčiami jo įrangos slėpimo paketai, milisekundėmis.", "Poveikis: mažesnės reikšmės geriau išlaiko vaizdą prisijungiantiems žiūrovams, didesnės sumažina paketų srautą."]
@@ -30685,18 +30681,6 @@ description = ["Leidžia sėlinimo greičiui veikti, kol žaidėjas yra vandenyj
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Judėjimo greičio riba"
 description = ["Mažiausias horizontalus greitis, kuriam esant žaidėjas laikomas judančiu efektų ir statistikos sekimui.", "Poveikis: didesnės reikšmės sumažina efektus beveik stovint."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Rodyti sielų daleles"
-description = ["Rodo subtilią sielų dalelę prie žaidėjo pėdų, kol aktyvus sėlinimo greitis.", "Poveikis: vaizdinis grįžtamasis ryšys, matomas tik sustiprintam žaidėjui."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Sielų dalelių tikimybė"
-description = ["Tikimybė per tiką sukurti sielų dalelę judant.", "Poveikis: didesnės reikšmės padaro efektą tankesnį; mažesnės subtilesnį."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Sielų dalelių Y poslinkis"
-description = ["Vertikalus sielų dalelių efekto poslinkis.", "Poveikis: mažos teigiamos reikšmės išlaiko daleles prie grindų lygio."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Aktyvinimo garso garsumas"

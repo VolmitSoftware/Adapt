@@ -3303,7 +3303,7 @@ lore = ["다리 놓는 동안 밀려남 없음", "추가로 안전한 낙하 높
 
 [adapt.architect.chalk_line]
 masterwork = "분필 지팡이와 줄자로 허공을 클릭하면 최대 48블록 떨어진 블록에 지점을 찍습니다."
-usage = "지팡이를 든 채 손을 바꾸면 모드 전환, 웅크리면 이전 모드; 웅크려 허공을 클릭하면 지웁니다"
+usage = "손 바꾸기로 모드를 전환합니다. 웅크려 허공을 클릭하면 지웁니다. 보조 손에 분필을 들고 블록으로 선을 우클릭해 이어 지으세요."
 name = "분필 선"
 description = "선, 폴리라인, 원, 호, 구, 상자 모양의 블록 안내선을 그리는 분필 지팡이와 두 블록 사이의 거리와 크기를 재는 줄자를 제작합니다. 레벨 1은 지팡이의 직선과 폴리라인 모드, 줄자를, 레벨 2는 원, 호, 구, 정육면체를 해금합니다."
 lore1 = "새 지팡이 제작법이 바닐라 제작법 책에 표시됩니다"
@@ -3704,7 +3704,7 @@ description = "허기를 회복하는 포화의 물약 양조를 해금합니다
 
 [adapt.chronos.time_in_a_bottle]
 masterwork = "느려진 몹을 병으로 우클릭하면 저장된 초를 써서 잠시 완전히 멈춥니다."
-usage = "병을 들고 대상에게 사용해 저장된 시간을 씁니다."
+usage = "병을 들고 대상에게 사용해 저장된 시간을 씁니다. 설정에서 연장을 켜세요. 추가로 1초마다 비용이 두 배가 됩니다."
 name = "시간을 담은 병"
 description = "시간을 저장했다가 써서 시간이 걸리는 블록, 자라는 식물, 새끼 동물을 가속하는 병. 시계, 아무 신속의 물약, 유리병으로 제작합니다."
 lore1 = "틱마다 충전되는 저장 초"
@@ -3727,15 +3727,13 @@ lore_cost_hunger = "타격당 허기 소모"
 
 [adapt.chronos.instant_recall]
 masterwork = "내가 사라진 자리 근처의 몹이 느려집니다."
-usage = "시계 클릭처럼 아이템에 표시된 조작으로 발동합니다."
+usage = "시간을 채운 병을 소지하고 회귀 키를 누르거나 재사용 가능한 시계로 클릭하세요."
 name = "즉시 회귀"
-description = "체력과 허기가 회복된 채 최근의 순간으로 되감습니다. 시계와 남은 체력 일부를 소모하지만 절대 죽지 않습니다."
+description = "최대 15초 전으로 돌아가 체력과 허기를 복원합니다. 1초마다 병 속 시간 12초를 소모하며 최대 3분까지 씁니다."
 lore1 = "되감는 시간"
 lore2 = "재사용 대기시간"
 lore3 = "인벤토리는 되감기지 않음"
 lore = ["되감는 시간", "재사용 대기시간", "인벤토리는 되감기지 않음"]
-lore_cost_clock = "회귀 시 시계를 소모합니다"
-lore_cost_health = "회귀 시 잃는 남은 체력"
 trigger_none = "발동: 없음"
 trigger = "발동: {combo}"
 trigger_clock = "시계"
@@ -3751,6 +3749,8 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "수동 점멸이 더블 점프 회귀보다 우선합니다"
+lore_bottle = "회귀 1회 최대 소모 시간"
+shortfall = "회귀에 병 속 시간 {cost} 필요"
 
 [adapt.chronos.time_bomb]
 masterwork = "내 영역이 더 이상 나를 느리게 하거나 지치게 하지 않습니다."
@@ -3769,11 +3769,13 @@ needs = "{adaptation} 필요"
 [adapt.chronos.temporal_echo]
 masterwork = "이미 구속에 걸린 몹에게 메아리가 맞으면 그 자리에 묶습니다."
 name = "시간의 메아리"
-description = "화살, 눈덩이, 달걀, 엔더 진주가 잠시 뒤 약해진 힘으로 한 번 더 재현됩니다."
+description = "그림자가 약해진 근접 공격을 반복하거나 투사체를 다시 발사합니다."
 lore1 = "메아리 지연"
 lore2 = "메아리 속도"
 lore3 = "메아리 재사용 대기시간"
 lore = ["메아리 지연", "메아리 속도", "메아리 재사용 대기시간"]
+usage = "보조 손에 시계를 들고 웅크려 공격하면 2초 뒤 대상이 그 자리로 돌아옵니다."
+melee = "근접 공격 반복"
 
 [adapt.chronos.stasis_field]
 masterwork = "내 영역 안에서 몹을 처치할 때마다 영역이 조금 더 오래 유지됩니다."
@@ -3793,13 +3795,32 @@ lore_cost_shard = "사용 시 자수정 조각을 소모합니다"
 masterwork = "표식으로 되돌아가면 아직 갚지 않은 빌린 시간 피해도 사라집니다."
 usage = "웅크리기 + 손 바꾸기로 표시하고, 시간 안에 반복하면 되감기."
 name = "되감기"
-description = "한 순간을 표시했다가 체력과 허기가 회복된 채 그때로 돌아갑니다. 되감을 때마다 허기를 소모합니다."
+description = "피격으로 체력이 설정한 기준까지 떨어지면 허기를 소모해 표시한 곳이나 최대 3초 전으로 돌아갑니다."
 lore1 = "표시 후 되감을 수 있는 시간"
 lore2 = "되감기 후 재사용 대기시간"
 lore = ["표시 후 되감을 수 있는 시간", "되감기 후 재사용 대기시간"]
 lore_cost_hunger = "되감기당 허기 소모"
 usage_trace = "웅크리기 + 손 바꾸기로 되돌아가기."
-description_trace = "지난 몇 초간의 경로를 따라 되돌아가며 체력과 허기를 회복합니다. 되감기마다 허기를 소모합니다."
+description_trace = "피격으로 체력이 설정한 기준까지 떨어지면 허기를 소모해 표시한 곳이나 최대 3초 전으로 돌아갑니다."
+lore_history = "구조에 사용할 이동 경로"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "자동 구조"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "수동만"
+critical = "체력 25%일 때"
+half = "체력 50%일 때"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "정지장과 시간 폭탄 지속 시간 연장"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "시간 아끼기"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 masterwork = "느려지거나 묶인 몹을 때릴 때마다 빚의 한 박자를 미리 갚습니다."
@@ -9137,7 +9158,6 @@ preference_items_blocks = "블록만"
 preference_items_food = "음식만"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "영혼 입자"
 preference_speed = "최대 은신 속도"
 preference_step_down = "자동 내려가기"
 preference_step_up = "자동 올라가기"
@@ -30286,30 +30306,6 @@ description = ["미끼가 활성화된 동안 소유자 투명화의 갱신 지�
 label = "소유자 투명화 증폭"
 description = ["임시 투명화 효과의 증폭입니다.", "효과: 대부분의 서버는 0으로 두면 됩니다."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "소유자 궤적 입자"
-description = ["미끼가 활성화된 동안 틱마다 투명한 소유자 주변에 나오는 연기 입자입니다.", "효과: 값을 높이면 궤적이 더 뚜렷하게 보입니다."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "소유자 궤적 수평 퍼짐"
-description = ["소유자 연기 궤적의 수평 퍼짐입니다.", "효과: 값을 높이면 궤적이 넓어집니다."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "소유자 궤적 수직 퍼짐"
-description = ["소유자 연기 궤적의 수직 퍼짐입니다.", "효과: 값을 높이면 궤적이 높아집니다."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "소유자 궤적 Y 오프셋"
-description = ["연기 궤적 생성 위치의 수직 오프셋입니다.", "효과: 궤적을 발이나 몸통에 더 가깝게 옮기려면 조정합니다."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "소유자 궤적 속도"
-description = ["소유자 연기 궤적의 입자 속도입니다.", "효과: 값을 높이면 궤적의 움직임이 더 요동칩니다."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "소유자 궤적 간격(밀리초)"
-description = ["미끼가 활성화된 동안 소유자 궤적 입자 분출 사이의 시간(밀리초)입니다.", "효과: 값을 낮추면 소유자 궤적이 더 촘촘해지고, 높이면 입자 비용이 줄어듭니다."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "소유자 장비 숨김 재전송(밀리초)"
 description = ["투명한 동안 소유자 장비 숨김 패킷을 다시 보내는 주기(밀리초)입니다.", "효과: 값을 낮추면 새로 들어온 시청자에게 시각 효과가 더 정확하게 유지되고, 높이면 패킷 트래픽이 줄어듭니다."]
@@ -30685,18 +30681,6 @@ description = ["플레이어가 물속에 있는 동안 은신 속도가 실행�
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "이동 속도 기준값"
 description = ["효과/통계 추적에서 플레이어가 움직이는 것으로 보는 최소 수평 속도입니다.", "효과: 값을 높이면 거의 멈춰 있을 때 효과가 줄어듭니다."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "영혼 입자 표시"
-description = ["은신 속도가 활성화된 동안 플레이어 발 근처에 은은한 영혼 입자를 표시합니다.", "효과: 강화받는 플레이어에게만 보이는 시각적 피드백입니다."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "영혼 입자 확률"
-description = ["움직이는 동안 틱마다 영혼 입자를 생성할 확률입니다.", "효과: 값을 높이면 효과가 더 촘촘해지고, 낮추면 더 은은해집니다."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "영혼 입자 Y 오프셋"
-description = ["영혼 입자 효과의 수직 오프셋입니다.", "효과: 작은 양수 값은 입자를 바닥 높이 근처에 유지합니다."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "발동 소리 음량"
