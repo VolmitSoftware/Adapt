@@ -3302,7 +3302,7 @@ lore = ["Köprü kurarken geri savrulma yok", "Ek güvenli düşüş yüksekliğ
 masterwork = "Eğilirken dümdüz yukarı sütun yapmak köprü kurmak sayılır."
 
 [adapt.architect.chalk_line]
-usage = "Kipi değiştirmek için asayla el değiştir, geri gitmek için eğil; temizlemek için eğilip havaya tıkla"
+usage = "Mod için ellerini değiştir. Silmek için eğilip havaya tıkla. Tebeşir diğer elindeyken blokla çizgiye sağ tıklayarak devam et."
 name = "Tebeşir Çizgisi"
 description = "Blok kılavuzlarını çizgi, çoklu çizgi, çember, yay, küre ve kutu olarak çizen bir Tebeşir Asası ve iki blok arasındaki mesafeyi ve boyutu ölçen bir Şerit Metre üret. Seviye 1 asanın çizgi ve çoklu çizgi kiplerini ve metreyi, seviye 2 çember, yay, küre ve küpü açar."
 lore1 = "Yeni asa tarifleri vanilya tarif kitabında görünür"
@@ -3703,7 +3703,7 @@ description = "Açlığı gideren Doygunluk İksirleri demlemeyi açar."
 masterwork = "Kendi Doygunluk demini içmek Açlık'ı da temizler."
 
 [adapt.chronos.time_in_a_bottle]
-usage = "Biriken zamanı harcamak için şişeyi tut ve bir hedefte kullan."
+usage = "Biriken zamanı harcamak için şişeyi tut ve bir hedefte kullan. Ayarlardan uzatmayı aç. Her ek saniyenin bedeli öncekinin iki katıdır."
 name = "Şişedeki Zaman"
 description = "Zaman biriktiren ve onu zamanlı blokları, büyüyen bitkileri ve yavru hayvanları hızlandırmak için harcayan bir şişe. Saat, herhangi bir Hız iksiri ve cam şişeden üret."
 lore1 = "Her tikte doldurulan depolanmış saniye"
@@ -3726,15 +3726,13 @@ masterwork = "Beş yığın bir yaratığı yerinde kilitlediğinde, yakındaki 
 lore_cost_hunger = "Vuruş başına açlık bedeli"
 
 [adapt.chronos.instant_recall]
-usage = "Eşyada gösterilen kombinasyonla tetikle, örneğin saatle tıklama."
+usage = "Dolu bir zaman şişesi taşı. Dönüşü kullan veya tekrar kullanılabilen saatle tıkla."
 name = "Anında Geri Çağırma"
-description = "Canın ve açlığın yenilenmiş olarak yakın bir ana geri sar. Saate ve kalan canının bir kısmına mal olur ama seni asla öldürmez."
+description = "Canını ve tokluğunu geri kazanarak 15 saniyeye kadar geri sar. Her saniye şişeden 12 saniye harcar, toplam bedel en fazla 3 dakikadır."
 lore1 = "Ne kadar geriye sarılırsın"
 lore2 = "Bekleme süresi"
 lore3 = "Envanterin geri sarılmaz"
 lore = ["Ne kadar geriye sarılırsın", "Bekleme süresi", "Envanterin geri sarılmaz"]
-lore_cost_clock = "Geri çağırmada saati tüketir"
-lore_cost_health = "kalan can geri çağırmada kaybedilir"
 trigger_none = "Tetikleyici: yok"
 trigger = "Tetikleyici: {combo}"
 trigger_clock = "Saat"
@@ -3751,6 +3749,8 @@ trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Elle Işınlanma, çift zıplamalı Geri Çağırmadan önceliklidir"
 masterwork = "Kaybolduğun noktanın yakınındaki yaratıklar yavaşlar."
+lore_bottle = "Dönüş başına en yüksek bedel"
+shortfall = "Dönüş için şişede {cost} zaman gerek"
 
 [adapt.chronos.time_bomb]
 usage = "Fırlatmak için bombayla sağ tıkla."
@@ -3768,12 +3768,14 @@ needs = "{adaptation} gerekli"
 
 [adapt.chronos.temporal_echo]
 name = "Zamansal Yankı"
-description = "Oklar, kartopları, yumurtalar ve ender incileri kısa bir gecikmeden sonra daha zayıf olarak bir kez yeniden oynar."
+description = "Bir gölge vuruşunu daha zayıf tekrarlar veya atışını yineler."
 lore1 = "Yankı Gecikmesi"
 lore2 = "Yankı Hızı"
 lore3 = "Yankı Bekleme Süresi"
 lore = ["Yankı Gecikmesi", "Yankı Hızı", "Yankı Bekleme Süresi"]
 masterwork = "Zaten yavaşlatılmış zaman altındaki bir yaratığa çarpan yankı onu yerinde kilitler."
+usage = "Diğer elinde saatle eğilerek vur. Hedef iki saniye sonra aynı yere döner."
+melee = "Yakın dövüş vuruşlarını tekrarla"
 
 [adapt.chronos.stasis_field]
 usage = "Ametist parçasıyla eğil + sağ tıkla."
@@ -3792,14 +3794,33 @@ masterwork = "Kendi alanında öldürdüğün her yaratık alanı biraz daha uzu
 [adapt.chronos.rewind]
 usage = "İşaretlemek için eğil + el değiştir, geri sarmak için süre içinde tekrarla."
 name = "Geri Sarma"
-description = "Bir anı işaretle, sonra canın ve açlığın yenilenmiş olarak ona geri dön. Her geri sarma açlığa mal olur."
+description = "Bir darbe canını seçilen eşiğe düşürürse tokluk harcayarak işarete veya üç saniyeye kadar geriye dönersin."
 lore1 = "İşaretten sonra geri sarma süresi"
 lore2 = "Geri sarmadan sonraki bekleme süresi"
 lore = ["İşaretten sonra geri sarma süresi", "Geri sarmadan sonraki bekleme süresi"]
 lore_cost_hunger = "Geri sarma başına açlık bedeli"
 masterwork = "İşaretine geri dönmek, hâlâ borçlu olduğun Ödünç Zaman hasarını da siler."
 usage_trace = "Geri koşmak için eğil + elleri değiştir."
-description_trace = "Son birkaç saniyedeki yolunda can ve açlığın yenilenmiş olarak geri koş. Her geri sarma açlık harcar."
+description_trace = "Bir darbe canını seçilen eşiğe düşürürse tokluk harcayarak işarete veya üç saniyeye kadar geriye dönersin."
+lore_history = "Kurtarma için son rota"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Otomatik kurtarma"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Yalnızca elle"
+critical = "Can %25 olunca"
+half = "Can %50 olunca"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Durgunluk alanını ve zaman bombasını uzat"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Zamanı sakla"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 name = "Ödünç Zaman"
@@ -9137,7 +9158,6 @@ preference_items_blocks = "Yalnızca bloklar"
 preference_items_food = "Yalnızca yiyecek"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Ruh parçacıkları"
 preference_speed = "Maksimum gizlilik hızı"
 preference_step_down = "Otomatik aşağı inme"
 preference_step_up = "Otomatik yukarı çıkma"
@@ -30286,30 +30306,6 @@ description = ["Bir yem etkinken sahibin görünmezliği için yenileme süresi.
 label = "Sahip Görünmezliği Güçlendirici Seviyesi"
 description = ["Geçici Görünmezlik etkisi için güçlendirici seviyesi.", "Etki: Çoğu sunucu bunu 0'da bırakmalıdır."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Sahip İzi Parçacıkları"
-description = ["Yem etkinken her tick görünmez sahibin çevresinde yayılan duman parçacıkları.", "Etki: Daha yüksek değerler daha belirgin görünür bir iz oluşturur."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Sahip İzi Yatay Yayılımı"
-description = ["Sahibin duman izi için yatay yayılım.", "Etki: Daha yüksek değerler izi daha geniş yapar."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Sahip İzi Dikey Yayılımı"
-description = ["Sahibin duman izi için dikey yayılım.", "Etki: Daha yüksek değerler izi daha uzun yapar."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Sahip İzi Y Ofseti"
-description = ["Duman izinin oluşma konumu için dikey ofset.", "Etki: İzi ayaklara veya gövdeye yaklaştırmak için ayarlayın."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Sahip İzi Hızı"
-description = ["Sahibin duman izi için parçacık hızı.", "Etki: Daha yüksek değerler iz hareketini daha çalkantılı yapar."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Sahip İzi Aralığı Milisaniye"
-description = ["Yem etkinken sahip izi parçacık patlamaları arasındaki milisaniye.", "Etki: Daha düşük değerler sahip izini daha yoğun yapar; daha yüksek değerler parçacık maliyetini azaltır."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Sahip Ekipmanı Gizleme Yeniden Gönderme Milisaniye"
 description = ["Görünmezken sahip ekipmanını gizleme paketlerinin milisaniye cinsinden ne sıklıkla yeniden gönderildiği.", "Etki: Daha düşük değerler katılan izleyiciler için görselleri daha tutarlı tutar, daha yüksek değerler paket trafiğini azaltır."]
@@ -30685,18 +30681,6 @@ description = ["Oyuncu sudayken gizlilik hızının çalışmasına izin verir."
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Hareket Hızı Eşiği"
 description = ["Oyuncuyu efekt/istatistik takibi için hareket ediyor saymakta kullanılan asgari yatay hız.", "Etki: Daha yüksek değerler neredeyse hareketsizken efektleri azaltır."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Ruh Parçacıklarını Göster"
-description = ["Gizlilik hızı etkinken oyuncunun ayaklarının yakınında hafif bir ruh parçacığı gösterir.", "Etki: Yalnızca hızlandırılan oyuncunun görebildiği görsel geri bildirim."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Ruh Parçacığı Olasılığı"
-description = ["Hareket ederken tick başına bir ruh parçacığı oluşturma olasılığı.", "Etki: Daha yüksek değerler efekti daha yoğun yapar; daha düşük değerler daha hafiftir."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Ruh Parçacığı Y Ofseti"
-description = ["Ruh parçacığı efekti için dikey ofset.", "Etki: Küçük pozitif değerler parçacıkları zemin seviyesi civarında tutar."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Etkinleşme Sesi Ses Düzeyi"

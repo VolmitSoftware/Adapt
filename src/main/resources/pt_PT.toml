@@ -3303,7 +3303,7 @@ lore = ["Sem repulsão ao construir pontes", "Blocos de Altura de Queda Segura E
 
 [adapt.architect.chalk_line]
 masterwork = "A Varinha de Giz e a Fita Métrica marcam pontos em blocos até 48 blocos de distância quando clicas no ar."
-usage = "Troca de mão com a varinha para mudar de modo, agachado para recuar; agachado, clica no ar para limpar"
+usage = "Troca de mão para mudar de modo. Agacha-te e clica no ar para apagar. Com o giz na mão secundária, clica com o botão direito na guia com blocos para continuar."
 name = "Linha de Giz"
 description = "Fabrica uma varinha de giz que desenha guias de blocos como linhas, polilinhas, círculos, arcos, esferas e caixas, e uma fita métrica que mede a distância e o tamanho entre dois blocos. O nível 1 desbloqueia os modos de linha e polilinha da varinha e a fita, o nível 2 círculos, arcos, esferas e cubos."
 lore1 = "As novas receitas de varinhas aparecem no teu livro de receitas vanilla"
@@ -3704,7 +3704,7 @@ description = "Desbloqueia a preparação de Poções de Saturação, que restau
 
 [adapt.chronos.time_in_a_bottle]
 masterwork = "Clique direito num mob abrandado com a garrafa para gastar segundos guardados e pará-lo de vez por um momento."
-usage = "Segura a garrafa e usa-a num alvo para gastar o tempo guardado."
+usage = "Segura a garrafa e usa-a num alvo para gastar o tempo guardado. Ativa a extensão nas preferências. Cada segundo adicional custa o dobro do anterior."
 name = "Tempo Numa Garrafa"
 description = "Uma garrafa que guarda tempo e o gasta para acelerar blocos temporizados, plantas a crescer e animais jovens. Fabrica-a com um relógio, qualquer poção de Rapidez e um frasco de vidro."
 lore1 = "Segundos armazenados carregados por tick"
@@ -3727,15 +3727,13 @@ lore_cost_hunger = "Custo de fome por golpe"
 
 [adapt.chronos.instant_recall]
 masterwork = "Os mobs perto do sítio de onde desapareceste ficam abrandados."
-usage = "Ativa com a combinação indicada no item, como um clique com o relógio."
+usage = "Leva uma garrafa de tempo carregada. Usa Regresso ou clica com um relógio reutilizável."
 name = "Retorno Instantâneo"
-description = "Volta a um momento recente com a vida e a fome restauradas. Custa o relógio e parte da vida que te resta, mas nunca te mata."
+description = "Recua até 15 segundos e recupera vida e fome. Cada segundo custa 12 segundos engarrafados, até 3 minutos."
 lore1 = "Quanto tempo para trás rebobinas"
 lore2 = "Tempo de recarga"
 lore3 = "O teu inventário não é rebobinado"
 lore = ["Quanto tempo para trás rebobinas", "Tempo de recarga", "O teu inventário não é rebobinado"]
-lore_cost_clock = "Consome o relógio ao retornar"
-lore_cost_health = "da vida restante perdida ao retornar"
 trigger_none = "Ativação: nenhuma"
 trigger = "Ativação: {combo}"
 trigger_clock = "Relógio"
@@ -3751,6 +3749,8 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "O Piscar manual tem prioridade sobre o Retorno por salto duplo"
+lore_bottle = "Custo máximo por regresso"
+shortfall = "Precisas de {cost} de tempo engarrafado"
 
 [adapt.chronos.time_bomb]
 masterwork = "O teu próprio campo já não te abranda nem te cansa."
@@ -3769,11 +3769,13 @@ needs = "Precisa de {adaptation}"
 [adapt.chronos.temporal_echo]
 masterwork = "Um eco que atinge um mob já sob tempo abrandado imobiliza-o no lugar."
 name = "Eco Temporal"
-description = "Flechas, bolas de neve, ovos e pérolas do ender repetem-se uma vez após um curto atraso, com força reduzida."
+description = "Uma sombra repete o golpe com menos força ou volta a lançar o projétil."
 lore1 = "Atraso do Eco"
 lore2 = "Velocidade do eco"
 lore3 = "Tempo de Recarga do Eco"
 lore = ["Atraso do Eco", "Velocidade do eco", "Tempo de Recarga do Eco"]
+usage = "Agacha-te e ataca com um relógio na mão secundária. O alvo regressa a esse ponto dois segundos depois."
+melee = "Repetir golpes corpo a corpo"
 
 [adapt.chronos.stasis_field]
 masterwork = "Cada mob que matas dentro do teu campo mantém-no ativo um pouco mais."
@@ -3793,13 +3795,32 @@ lore_cost_shard = "Consome o fragmento de ametista ao ativar"
 masterwork = "Voltar de repente à tua marca também apaga o dano de Tempo Emprestado que ainda deves."
 usage = "Agachar + trocar de mãos para marcar; repete dentro do intervalo para retroceder."
 name = "Rebobinar"
-description = "Marca um momento e depois volta a ele com a vida e a fome restauradas. Cada retrocesso custa fome."
+description = "Se um golpe reduzir a tua vida até ao limite escolhido, regressas à marca ou recuas até três segundos à custa de fome."
 lore1 = "Tempo para retroceder após marcar"
 lore2 = "Tempo de recarga após uma rebobinagem"
 lore = ["Tempo para retroceder após marcar", "Tempo de recarga após um retrocesso"]
 lore_cost_hunger = "Custo de fome por rebobinagem"
 usage_trace = "Agacha-te + troca de mãos para recuar."
-description_trace = "Recua pelo teu caminho dos últimos segundos com vida e fome restauradas. Cada retrocesso custa fome."
+description_trace = "Se um golpe reduzir a tua vida até ao limite escolhido, regressas à marca ou recuas até três segundos à custa de fome."
+lore_history = "Percurso disponível para o resgate"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Resgate automático"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Apenas manual"
+critical = "Com 25% de vida"
+half = "Com 50% de vida"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Prolongar o campo de estase e a bomba temporal"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Guardar o tempo"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 masterwork = "Cada golpe que acertas num mob abrandado ou imobilizado paga antecipadamente um pulso da tua dívida."
@@ -9137,7 +9158,6 @@ preference_items_blocks = "Só blocos"
 preference_items_food = "Só comida"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Partículas de alma"
 preference_speed = "Velocidade furtiva máxima"
 preference_step_down = "Descer degraus automaticamente"
 preference_step_up = "Subir degraus automaticamente"
@@ -30286,30 +30306,6 @@ description = ["Duração da renovação da invisibilidade do dono enquanto um e
 label = "Amplificador da Invisibilidade do Dono"
 description = ["Amplificador do efeito de invisibilidade temporário.", "Efeito: A maioria dos servidores deve deixar isto em 0."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Partículas do Rasto do Dono"
-description = ["Partículas de fumo emitidas à volta do dono invisível em cada tick enquanto o engodo está ativo.", "Efeito: Valores mais altos criam um rasto visível mais forte."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Dispersão Horizontal do Rasto do Dono"
-description = ["Dispersão horizontal do rasto de fumo do dono.", "Efeito: Valores mais altos tornam o rasto mais largo."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Dispersão Vertical do Rasto do Dono"
-description = ["Dispersão vertical do rasto de fumo do dono.", "Efeito: Valores mais altos tornam o rasto mais alto."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Desvio Y do Rasto do Dono"
-description = ["Desvio vertical do local onde o rasto de fumo é gerado.", "Efeito: Ajusta para aproximar o rasto dos pés ou do tronco."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Velocidade do Rasto do Dono"
-description = ["Velocidade das partículas do rasto de fumo do dono.", "Efeito: Valores mais altos tornam o movimento do rasto mais turbulento."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Intervalo do Rasto do Dono (ms)"
-description = ["Milissegundos entre rajadas de partículas do rasto do dono enquanto o engodo está ativo.", "Efeito: Valores mais baixos tornam o rasto do dono mais denso; valores mais altos reduzem o custo em partículas."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Reenvio da Ocultação do Equipamento do Dono (ms)"
 description = ["Frequência com que os pacotes de ocultação do equipamento do dono são reenviados enquanto está invisível, em milissegundos.", "Efeito: Valores mais baixos mantêm os visuais mais rigorosos para quem entra a ver; valores mais altos reduzem o tráfego de pacotes."]
@@ -30685,18 +30681,6 @@ description = ["Permite que a velocidade furtiva funcione enquanto o jogador est
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Limiar de Velocidade de Movimento"
 description = ["Velocidade horizontal mínima usada para contar o jogador como em movimento para efeitos visuais e estatísticas.", "Efeito: Valores mais altos reduzem os efeitos quando estás quase parado."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Mostrar Partículas de Alma"
-description = ["Mostra uma partícula de alma subtil junto aos pés do jogador enquanto a velocidade furtiva está ativa.", "Efeito: Feedback visual visível apenas para o jogador reforçado."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Probabilidade de Partícula de Alma"
-description = ["Probabilidade por tick de gerar uma partícula de alma em movimento.", "Efeito: Valores mais altos tornam o efeito mais denso; valores mais baixos são mais subtis."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Desvio Y das Partículas de Alma"
-description = ["Desvio vertical do efeito de partículas de alma.", "Efeito: Valores positivos pequenos mantêm as partículas perto do chão."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Volume do Som de Ativação"

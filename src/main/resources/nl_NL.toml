@@ -3303,7 +3303,7 @@ lore = ["Geen terugslag tijdens het bruggen bouwen", "Blokken extra veilige valh
 
 [adapt.architect.chalk_line]
 masterwork = "De Krijtstaf en het Meetlint zetten punten op blokken tot 48 blokken verderop als je in de lucht klikt."
-usage = "Wissel van hand met de staf om van modus te wisselen, sluipend terug; sluip en klik in de lucht om te wissen"
+usage = "Wissel van hand om de modus te wijzigen. Klik sluipend in de lucht om te wissen. Houd krijt in je andere hand en rechtsklik met blokken op de lijn om verder te bouwen."
 name = "Krijtlijn"
 description = "Maak een krijtstaf die blokgidsen tekent als lijnen, polylijnen, cirkels, bogen, bollen en kubussen, en een meetlint dat de afstand en grootte tussen twee blokken toont. Niveau 1 ontgrendelt de lijn- en polylijnmodus van de staf en het meetlint, niveau 2 cirkels, bogen, bollen en kubussen."
 lore1 = "Nieuwe stafrecepten verschijnen in je vanilla receptenboek"
@@ -3704,7 +3704,7 @@ description = "Ontgrendelt het brouwen van Drankjes van Verzadiging, die honger 
 
 [adapt.chronos.time_in_a_bottle]
 masterwork = "Rechtsklik met de fles op een vertraagde mob om opgeslagen seconden te besteden en hem even helemaal stil te zetten."
-usage = "Houd de fles vast en gebruik hem op een doel om opgeslagen tijd te besteden."
+usage = "Houd de fles vast en gebruik hem op een doel om opgeslagen tijd te besteden. Zet de verlenging aan in je voorkeuren. Elke extra seconde kost het dubbele van de vorige."
 name = "Tijd in een Fles"
 description = "Een fles die tijd opslaat en besteedt om getimede blokken, groeiende planten en jonge dieren te versnellen. Maak hem van een klok, een snelheidsdrankje en een glazen fles."
 lore1 = "Opgeslagen seconden opgeladen per tick"
@@ -3727,15 +3727,13 @@ lore_cost_hunger = "Hongerkosten per treffer"
 
 [adapt.chronos.instant_recall]
 masterwork = "Mobs bij de plek waar je verdween worden vertraagd."
-usage = "Activeer met de combo op het voorwerp, zoals een klik met de klok."
+usage = "Draag een gevulde tijdfles. Gebruik Terugkeer of klik met een herbruikbare klok."
 name = "Directe Terugroeping"
-description = "Spoel terug naar een recent moment met herstelde gezondheid en honger. Kost de klok en een deel van je resterende gezondheid, maar doodt je nooit."
+description = "Ga tot 15 seconden terug met herstel van leven en honger. Elke seconde kost 12 seconden uit flessen, maximaal 3 minuten."
 lore1 = "Hoe ver je terugspoelt"
 lore2 = "Afkoeltijd"
 lore3 = "Je inventaris wordt niet teruggespoeld"
 lore = ["Hoe ver je terugspoelt", "Afkoeltijd", "Je inventaris wordt niet teruggespoeld"]
-lore_cost_clock = "Verbruikt de klok bij terugroepen"
-lore_cost_health = "van de resterende gezondheid verloren bij terugroepen"
 trigger_none = "Activering: geen"
 trigger = "Activering: {combo}"
 trigger_clock = "Klok"
@@ -3751,6 +3749,8 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Handmatig flitsen gaat voor terugroepen met dubbelspringen"
+lore_bottle = "Maximale kosten per terugkeer"
+shortfall = "Je hebt {cost} tijd uit flessen nodig"
 
 [adapt.chronos.time_bomb]
 masterwork = "Je eigen veld vertraagt of vermoeit jou niet meer."
@@ -3769,11 +3769,13 @@ needs = "Vereist {adaptation}"
 [adapt.chronos.temporal_echo]
 masterwork = "Een echo die een mob raakt die al onder vertraagde tijd staat, zet hem vast op zijn plek."
 name = "Temporele Echo"
-description = "Pijlen, sneeuwballen, eieren en enderparels worden na een korte vertraging één keer herhaald met minder kracht."
+description = "Een schaduw herhaalt je slag met minder kracht of vuurt je projectiel opnieuw af."
 lore1 = "Echovertraging"
 lore2 = "Echosnelheid"
 lore3 = "Afkoeltijd echo"
 lore = ["Echovertraging", "Echosnelheid", "Afkoeltijd echo"]
+usage = "Sla terwijl je sluipt met een klok in je andere hand. Het doel keert twee seconden later terug naar die plek."
+melee = "Slagen herhalen"
 
 [adapt.chronos.stasis_field]
 masterwork = "Elke mob die je in je eigen veld doodt, houdt het veld iets langer actief."
@@ -3793,13 +3795,32 @@ lore_cost_shard = "Verbruikt de amethistscherf bij gebruik"
 masterwork = "Terugschieten naar je markering wist ook alle Geleende Tijd-schade die je nog verschuldigd bent."
 usage = "Sluipen + handen wisselen om te markeren, herhaal binnen het venster om terug te spoelen."
 name = "Terugspoelen"
-description = "Markeer een moment en spring er dan naar terug met herstelde gezondheid en honger. Elke terugspoeling kost honger."
+description = "Als een klap je gezondheid tot de gekozen grens verlaagt, keer je terug naar je markering of tot drie seconden terug. Dit kost hongerpunten."
 lore1 = "Tijd om terug te spoelen na het markeren"
 lore2 = "Afkoeltijd na terugspoelen"
 lore = ["Tijd om terug te spoelen na het markeren", "Hersteltijd na een terugspoeling"]
 lore_cost_hunger = "Hongerkosten per terugspoelen"
 usage_trace = "Sluip + wissel van hand om terug te rennen."
-description_trace = "Ren terug langs je pad van de laatste paar seconden met herstelde gezondheid en honger. Elke terugspoeling kost honger."
+description_trace = "Als een klap je gezondheid tot de gekozen grens verlaagt, keer je terug naar je markering of tot drie seconden terug. Dit kost hongerpunten."
+lore_history = "Beschikbare route voor redding"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Automatische redding"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Alleen handmatig"
+critical = "Bij 25% gezondheid"
+half = "Bij 50% gezondheid"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Stasisveld en tijdbom verlengen"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Tijd bewaren"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 masterwork = "Elke treffer op een vertraagde of vastgezette mob lost vroegtijdig één puls van je schuld af."
@@ -9137,7 +9158,6 @@ preference_items_blocks = "Alleen blokken"
 preference_items_food = "Alleen voedsel"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Zielendeeltjes"
 preference_speed = "Maximale sluipsnelheid"
 preference_step_down = "Automatisch afstappen"
 preference_step_up = "Automatisch opstappen"
@@ -30286,30 +30306,6 @@ description = ["Verversingsduur van de onzichtbaarheid van de eigenaar zolang ee
 label = "Versterker onzichtbaarheid eigenaar"
 description = ["Versterker voor het tijdelijke onzichtbaarheidseffect.", "Effect: De meeste servers moeten dit op 0 laten."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Spoordeeltjes eigenaar"
-description = ["Rookdeeltjes die elke tick rond de onzichtbare eigenaar worden uitgezonden zolang het lokaas actief is.", "Effect: Hogere waarden maken een sterker zichtbaar spoor."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Horizontale spreiding spoor eigenaar"
-description = ["Horizontale spreiding voor het rookspoor van de eigenaar.", "Effect: Hogere waarden maken het spoor breder."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Verticale spreiding spoor eigenaar"
-description = ["Verticale spreiding voor het rookspoor van de eigenaar.", "Effect: Hogere waarden maken het spoor hoger."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Y-offset spoor eigenaar"
-description = ["Verticale offset voor de spawnlocatie van het rookspoor.", "Effect: Pas aan om het spoor dichter bij de voeten of de romp te brengen."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Spoorsnelheid eigenaar"
-description = ["Deeltjessnelheid voor het rookspoor van de eigenaar.", "Effect: Hogere waarden maken de beweging van het spoor onrustiger."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Spoorinterval eigenaar in millis"
-description = ["Milliseconden tussen deeltjesuitbarstingen van het spoor van de eigenaar zolang het lokaas actief is.", "Effect: Lagere waarden maken het spoor van de eigenaar dichter; hogere waarden verminderen deeltjeskosten."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Opnieuw verzenden uitrustingsverberging eigenaar in millis"
 description = ["Hoe vaak pakketten om de uitrusting van de eigenaar te verbergen opnieuw worden verzonden zolang die onzichtbaar is, in milliseconden.", "Effect: Lagere waarden houden visuals strakker voor kijkers die erbij komen, hogere waarden verminderen pakketverkeer."]
@@ -30685,18 +30681,6 @@ description = ["Staat toe dat de Stealth-snelheid werkt terwijl de speler in het
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Drempel bewegingssnelheid"
 description = ["Minimale horizontale snelheid om de speler als bewegend te tellen voor effecten en statistieken.", "Effect: Hogere waarden verminderen effecten wanneer je bijna stilstaat."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Zieldeeltjes tonen"
-description = ["Toont een subtiel zieldeeltje bij de voeten van de speler zolang de Stealth-snelheid actief is.", "Effect: Visuele feedback die alleen zichtbaar is voor de versnelde speler."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Kans op zieldeeltje"
-description = ["Kans per tick om tijdens het bewegen een zieldeeltje te laten verschijnen.", "Effect: Hogere waarden maken het effect dichter; lagere waarden zijn subtieler."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Y-offset zieldeeltje"
-description = ["Verticale offset voor het zieldeeltjeseffect.", "Effect: Kleine positieve waarden houden deeltjes rond vloerniveau."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Volume activeringsgeluid"

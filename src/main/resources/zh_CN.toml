@@ -3303,7 +3303,7 @@ lore = ["搭桥时免疫击退", "额外安全下落高度（方块）"]
 
 [adapt.architect.chalk_line]
 masterwork = "对空气点击时，粉笔杖和卷尺可在最远 48 格外的方块上设点。"
-usage = "手持粉笔杖切换副手以更换模式，潜行时反向切换；潜行并点击空气以清除"
+usage = "切换手持物品以切换模式。潜行点击空气可清除。副手拿粉笔，主手拿方块右击轮廓即可依次放置。"
 name = "粉笔辅助线"
 description = "制作一根粉笔杖，可将方块辅助线画成直线、折线、圆、弧、球体和方框；以及一把卷尺，显示两个方块之间的距离和尺寸。1 级解锁粉笔杖的直线与折线模式和卷尺，2 级解锁圆、弧、球体和立方体。"
 lore1 = "新工具配方会出现在原版配方书中"
@@ -3704,7 +3704,7 @@ description = "解锁酿造饱和药水，恢复饥饿值。"
 
 [adapt.chronos.time_in_a_bottle]
 masterwork = "手持时光之瓶右键一个被减速的生物，消耗储存的秒数让它瞬间定住片刻。"
-usage = "手持瓶子对目标使用，消耗储存的时间。"
+usage = "手持瓶子对目标使用，消耗储存的时间。 在偏好设置中开启延长。每多延长一秒，费用翻倍。"
 name = "时光之瓶"
 description = "储存时间的瓶子，可消耗时间来加速计时方块、生长中的植物和幼年动物。用时钟、任意迅捷药水和玻璃瓶合成。"
 lore1 = "每游戏刻储存的秒数"
@@ -3727,15 +3727,13 @@ lore_cost_hunger = "每次攻击的饥饿消耗"
 
 [adapt.chronos.instant_recall]
 masterwork = "你消失处附近的生物会被减速。"
-usage = "用物品上显示的组合键触发，例如点击时钟。"
+usage = "携带已充能的时间瓶，使用回溯键或用可重复使用的钟点击。"
 name = "瞬间回溯"
-description = "回溯到不久前的某一刻，并恢复生命值和饥饿值。消耗时钟和部分剩余生命值，但绝不会致死。"
+description = "最多回到15秒前并恢复当时的生命值和饱食度。每回溯1秒消耗12秒瓶中时间，最多3分钟。"
 lore1 = "回溯的时间长度"
 lore2 = "冷却时间"
 lore3 = "背包不会被回溯"
 lore = ["回溯的时间长度", "冷却时间", "背包不会被回溯"]
-lore_cost_clock = "回溯时消耗时钟"
-lore_cost_health = "回溯时扣除的剩余生命值比例"
 trigger_none = "触发方式：无"
 trigger = "触发方式：{combo}"
 trigger_clock = "时钟"
@@ -3751,6 +3749,8 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger}（{surface}）"
 
 blink_priority = "手动闪现优先于二段跳回溯"
+lore_bottle = "每次回溯最多消耗的时间"
+shortfall = "回溯需要 {cost} 瓶中时间"
 
 [adapt.chronos.time_bomb]
 masterwork = "你自己的领域不再让你减速或疲劳。"
@@ -3769,11 +3769,13 @@ needs = "需要 {adaptation}"
 [adapt.chronos.temporal_echo]
 masterwork = "回声命中已处于时间减速中的生物时，会将其定身。"
 name = "时间回声"
-description = "箭、雪球、鸡蛋和末影珍珠会在短暂延迟后以较弱的强度重放一次。"
+description = "影子会以较低威力重复近战攻击或再次发射投射物。"
 lore1 = "回声延迟"
 lore2 = "回响速度"
 lore3 = "回声冷却时间"
 lore = ["回声延迟", "回响速度", "回声冷却时间"]
+usage = "副手持钟，潜行攻击。两秒后目标会回到原处。"
+melee = "重复近战攻击"
 
 [adapt.chronos.stasis_field]
 masterwork = "每在自己的领域内击杀一个生物，领域就会多维持一会儿。"
@@ -3793,13 +3795,32 @@ lore_cost_shard = "施放时消耗紫水晶碎片"
 masterwork = "倒流回标记点时，还会抹去你尚欠的所有借来的时间伤害。"
 usage = "潜行 + 交换主副手进行标记，在时限内再次操作即可倒流。"
 name = "时光倒流"
-description = "标记一个时刻，然后瞬间回到那一刻，并恢复生命值和饥饿值。每次倒流消耗饥饿值。"
+description = "受击后生命值降至设定值时，消耗饱食度返回标记处或最多3秒前的位置。"
 lore1 = "标记后可倒带的时间"
 lore2 = "倒流后的冷却时间"
 lore = ["标记后可倒流的时长", "倒流后的冷却时间"]
 lore_cost_hunger = "每次倒流的饥饿值消耗"
 usage_trace = "潜行 + 切换副手以沿原路折返。"
-description_trace = "沿你最近几秒的路径折返，并恢复生命值和饥饿值。每次时光倒流都会消耗饥饿值。"
+description_trace = "受击后生命值降至设定值时，消耗饱食度返回标记处或最多3秒前的位置。"
+lore_history = "可用于救援的近期路径"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "自动救援"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "仅手动"
+critical = "生命值降至 25% 时"
+half = "生命值降至 50% 时"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "延长静滞力场和时间炸弹"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "保留时间"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 masterwork = "每次命中被减速或定身的生物，都会提前偿还一次债务脉冲。"
@@ -9137,7 +9158,6 @@ preference_items_blocks = "仅方块"
 preference_items_food = "仅食物"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "灵魂粒子"
 preference_speed = "潜行速度上限"
 preference_step_down = "自动下台阶"
 preference_step_up = "自动上台阶"
@@ -30286,30 +30306,6 @@ description = ["诱饵生效期间主人隐身的刷新持续时间。", "效果
 label = "主人隐身效果等级"
 description = ["临时隐身效果的效果等级。", "效果：大多数服务器应保持为 0。"]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "主人轨迹粒子"
-description = ["诱饵生效期间每刻在隐身主人周围产生的烟雾粒子。", "效果：值越高，可见拖尾越明显。"]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "主人轨迹水平扩散"
-description = ["主人烟雾拖尾的水平扩散。", "效果：值越高，拖尾越宽。"]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "主人轨迹垂直扩散"
-description = ["主人烟雾拖尾的垂直扩散。", "效果：值越高，拖尾越高。"]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "主人轨迹 Y 偏移"
-description = ["烟雾拖尾生成位置的垂直偏移。", "效果：调整可使拖尾更靠近脚部或躯干。"]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "主人轨迹速度"
-description = ["主人烟雾拖尾的粒子速度。", "效果：值越高，拖尾运动越紊乱。"]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "主人轨迹间隔（毫秒）"
-description = ["诱饵生效期间两次主人拖尾粒子爆发之间的毫秒数。", "效果：值越低，主人拖尾越密集；值越高，粒子开销越小。"]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "主人装备隐藏重发间隔（毫秒）"
 description = ["隐身期间重发主人装备隐藏数据包的频率（毫秒）。", "效果：值越低，对新加入的观察者视觉越准确；值越高，数据包流量越少。"]
@@ -30685,18 +30681,6 @@ description = ["允许玩家在水中时运行潜行加速。", "效果：False 
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "移动速度阈值"
 description = ["用于判定玩家在移动的最低水平速度，用于特效/统计追踪。", "效果：值越高，几乎静止时的特效越少。"]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "显示灵魂粒子"
-description = ["潜行加速生效时在玩家脚边显示细微的灵魂粒子。", "效果：视觉反馈仅对获得加速的玩家可见。"]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "灵魂粒子概率"
-description = ["移动时每刻生成灵魂粒子的概率。", "效果：值越高，效果越密集；值越低越细微。"]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "灵魂粒子 Y 偏移"
-description = ["灵魂粒子效果的垂直偏移。", "效果：较小的正值使粒子保持在地面高度附近。"]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "激活音效音量"

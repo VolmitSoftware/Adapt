@@ -3302,7 +3302,7 @@ lore = ["Không bị hất lùi khi bắc cầu", "Số khối độ cao rơi an
 masterwork = "Xây cột thẳng lên khi cúi người được tính là bắc cầu."
 
 [adapt.architect.chalk_line]
-usage = "Đổi tay khi cầm đũa để đổi chế độ, cúi người để lùi lại; cúi người và nhấp vào không khí để xóa"
+usage = "Đổi tay để đổi chế độ. Cúi và nhấp vào không khí để xóa. Cầm phấn ở tay phụ và nhấp chuột phải bằng khối vào đường vẽ để xây tiếp."
 name = "Đường Phấn"
 description = "Chế tạo một Đũa Phấn vẽ đường dẫn khối dạng đường thẳng, đường gấp khúc, đường tròn, cung, hình cầu và hình hộp, cùng một Thước Dây đo khoảng cách và kích thước giữa hai khối. Cấp 1 mở khóa chế độ đường thẳng và đường gấp khúc của đũa cùng thước dây, cấp 2 mở khóa đường tròn, cung, hình cầu và hình lập phương."
 lore1 = "Công thức đũa mới xuất hiện trong sách công thức mặc định"
@@ -3703,7 +3703,7 @@ description = "Mở khóa pha thuốc Bão Hòa, hồi phục thanh đói."
 masterwork = "Uống thuốc Bão Hòa do bạn pha cũng xóa Đói."
 
 [adapt.chronos.time_in_a_bottle]
-usage = "Cầm chai và dùng lên mục tiêu để tiêu thời gian đã tích."
+usage = "Cầm chai và dùng lên mục tiêu để tiêu thời gian đã tích. Bật kéo dài trong tùy chọn. Mỗi giây thêm tốn gấp đôi giây trước."
 name = "Thời Gian Trong Chai"
 description = "Một chiếc chai tích trữ thời gian và tiêu nó để tăng tốc khối hẹn giờ, cây đang lớn và thú non. Chế tạo từ đồng hồ, bất kỳ Thuốc Tốc Độ nào và một chai thủy tinh."
 lore1 = "Số giây tích trữ mỗi tick"
@@ -3726,15 +3726,13 @@ masterwork = "Khi năm tầng ghim chặt một sinh vật, mọi sinh vật th�
 lore_cost_hunger = "Độ no tiêu hao mỗi đòn"
 
 [adapt.chronos.instant_recall]
-usage = "Kích hoạt bằng tổ hợp hiện trên vật phẩm, như nhấp đồng hồ."
+usage = "Mang chai thời gian đã nạp. Dùng kỹ năng trở về hoặc nhấp bằng đồng hồ dùng lại được."
 name = "Quay Về Tức Thì"
-description = "Tua ngược về một khoảnh khắc gần đây, hồi lại máu và thanh đói. Tốn đồng hồ và một phần máu còn lại, nhưng không bao giờ giết bạn."
+description = "Quay lại tối đa 15 giây và phục hồi máu cùng độ no. Mỗi giây tốn 12 giây trong chai, tối đa 3 phút."
 lore1 = "Tua ngược được bao xa"
 lore2 = "Thời gian hồi"
 lore3 = "Túi đồ của bạn không bị tua ngược"
 lore = ["Tua ngược được bao xa", "Thời gian hồi", "Túi đồ của bạn không bị tua ngược"]
-lore_cost_clock = "Tiêu hao đồng hồ khi quay về"
-lore_cost_health = "máu còn lại bị mất khi quay về"
 trigger_none = "Kích hoạt: không có"
 trigger = "Kích hoạt: {combo}"
 trigger_clock = "Đồng hồ"
@@ -3751,6 +3749,8 @@ trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Dịch chuyển chớp nhoáng thủ công được ưu tiên hơn Quay Về bằng nhảy đôi"
 masterwork = "Sinh vật gần chỗ bạn biến mất bị làm chậm."
+lore_bottle = "Chi phí tối đa mỗi lần trở về"
+shortfall = "Cần {cost} thời gian trong chai để trở về"
 
 [adapt.chronos.time_bomb]
 usage = "Nhấp chuột phải bằng quả bom để ném."
@@ -3768,12 +3768,14 @@ needs = "Cần {adaptation}"
 
 [adapt.chronos.temporal_echo]
 name = "Tiếng Vọng Thời Gian"
-description = "Mũi tên, quả cầu tuyết, trứng và ngọc ender lặp lại một lần sau một khoảng ngắn với sức mạnh giảm."
+description = "Bóng của bạn lặp lại đòn đánh yếu hơn hoặc bắn lại vật phóng."
 lore1 = "Độ Trễ Tiếng Vọng"
 lore2 = "Tốc độ tiếng vọng"
 lore3 = "Hồi Chiêu Tiếng Vọng"
 lore = ["Độ Trễ Tiếng Vọng", "Tốc độ tiếng vọng", "Hồi Chiêu Tiếng Vọng"]
 masterwork = "Tiếng vọng trúng sinh vật đang chịu thời gian chậm sẽ ghim chặt nó tại chỗ."
+usage = "Cúi người và đánh khi tay phụ cầm đồng hồ. Sau hai giây mục tiêu trở về chỗ đó."
+melee = "Lặp lại đòn cận chiến"
 
 [adapt.chronos.stasis_field]
 usage = "Cúi người + nhấp chuột phải bằng mảnh thạch anh tím."
@@ -3792,14 +3794,33 @@ masterwork = "Mỗi sinh vật bạn hạ trong trường của mình giữ trư
 [adapt.chronos.rewind]
 usage = "Cúi người + đổi tay để đánh dấu, lặp lại trong khoảng thời gian cho phép để tua ngược."
 name = "Tua Ngược"
-description = "Đánh dấu một khoảnh khắc, rồi quay về đó với máu và thanh đói được hồi lại. Mỗi lần tua ngược tốn thanh đói."
+description = "Nếu đòn đánh khiến máu giảm đến ngưỡng đã chọn, bạn tiêu hao độ no để trở về dấu mốc hoặc lùi tối đa ba giây."
 lore1 = "Thời gian để tua ngược sau khi đánh dấu"
 lore2 = "Hồi chiêu sau khi tua ngược"
 lore = ["Thời gian để tua ngược sau khi đánh dấu", "Hồi chiêu sau khi tua ngược"]
 lore_cost_hunger = "Thanh đói tiêu hao mỗi lần tua ngược"
 masterwork = "Quay về dấu mốc cũng xóa mọi sát thương Thời Gian Vay Mượn bạn còn nợ."
 usage_trace = "Cúi người + đổi tay để chạy ngược lại."
-description_trace = "Chạy ngược lại theo đường đi trong vài giây vừa qua, hồi lại máu và độ no. Mỗi lần tua ngược tốn độ no."
+description_trace = "Nếu đòn đánh khiến máu giảm đến ngưỡng đã chọn, bạn tiêu hao độ no để trở về dấu mốc hoặc lùi tối đa ba giây."
+lore_history = "Đường đi có thể quay lại"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Tự động cứu"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Chỉ thủ công"
+critical = "Khi còn 25% máu"
+half = "Khi còn 50% máu"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Kéo dài trường ngưng đọng và bom thời gian"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Giữ thời gian"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 name = "Thời Gian Vay Mượn"
@@ -9137,7 +9158,6 @@ preference_items_blocks = "Chỉ khối"
 preference_items_food = "Chỉ thức ăn"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Hạt linh hồn"
 preference_speed = "Tốc độ rón rén tối đa"
 preference_step_down = "Tự động bước xuống"
 preference_step_up = "Tự động bước lên"
@@ -30286,30 +30306,6 @@ description = ["Thời lượng làm mới hiệu ứng tàng hình của chủ 
 label = "Cấp độ Tàng Hình của chủ"
 description = ["Cấp độ của hiệu ứng tàng hình tạm thời.", "Tác dụng: Hầu hết máy chủ nên để giá trị này là 0."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Hạt vệt của chủ"
-description = ["Số hạt khói phát ra quanh chủ nhân đang vô hình mỗi tick khi mồi nhử hoạt động.", "Tác dụng: Giá trị cao hơn tạo vệt dễ thấy hơn."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Độ tỏa ngang vệt của chủ"
-description = ["Độ tản ngang của vệt khói chủ nhân.", "Tác dụng: Giá trị cao hơn làm vệt rộng hơn."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Độ tỏa dọc vệt của chủ"
-description = ["Độ tản dọc của vệt khói chủ nhân.", "Tác dụng: Giá trị cao hơn làm vệt cao hơn."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Độ lệch Y vệt của chủ"
-description = ["Độ lệch dọc của vị trí sinh vệt khói.", "Tác dụng: Điều chỉnh để đưa vệt gần chân hoặc thân hơn."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Tốc độ vệt của chủ"
-description = ["Tốc độ hạt của vệt khói chủ nhân.", "Tác dụng: Giá trị cao hơn làm chuyển động của vệt hỗn loạn hơn."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Chu kỳ vệt của chủ (ms)"
-description = ["Số mili giây giữa các đợt hạt vệt của chủ nhân khi mồi nhử hoạt động.", "Tác dụng: Giá trị thấp hơn làm vệt của chủ nhân dày hơn; giá trị cao hơn giảm chi phí hạt."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Chu kỳ gửi lại ẩn trang bị của chủ (ms)"
 description = ["Tần suất gửi lại gói ẩn trang bị của chủ nhân khi vô hình, tính bằng mili giây.", "Tác dụng: Giá trị thấp hơn giữ hình ảnh chính xác hơn cho người xem mới vào, giá trị cao hơn giảm lưu lượng gói tin."]
@@ -30685,18 +30681,6 @@ description = ["Cho phép tốc độ rón rén chạy khi người chơi ở tr
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Ngưỡng vận tốc di chuyển"
 description = ["Vận tốc ngang tối thiểu dùng để tính người chơi đang di chuyển cho hiệu ứng/theo dõi thống kê.", "Tác dụng: Giá trị cao hơn giảm hiệu ứng khi gần như đứng yên."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Hiện hạt linh hồn"
-description = ["Hiện hạt linh hồn nhẹ gần chân người chơi khi tốc độ rón rén hoạt động.", "Tác dụng: Phản hồi hình ảnh chỉ người chơi được tăng tốc nhìn thấy."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Xác suất hạt linh hồn"
-description = ["Xác suất mỗi tick sinh một hạt linh hồn khi di chuyển.", "Tác dụng: Giá trị cao hơn làm hiệu ứng dày hơn; giá trị thấp hơn nhẹ nhàng hơn."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Độ lệch Y hạt linh hồn"
-description = ["Độ lệch dọc của hiệu ứng hạt linh hồn.", "Tác dụng: Giá trị dương nhỏ giữ hạt quanh mặt đất."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Âm lượng âm thanh kích hoạt"

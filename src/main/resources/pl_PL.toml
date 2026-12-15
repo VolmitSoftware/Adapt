@@ -3303,7 +3303,7 @@ lore = ["Brak odrzutu podczas mostkowania", "Bloki dodatkowej bezpiecznej wysoko
 
 [adapt.architect.chalk_line]
 masterwork = "Kredowa Różdżka i Taśma Miernicza ustawiają punkty na blokach do 48 bloków dalej po kliknięciu w powietrze."
-usage = "Zamień ręce z różdżką, aby zmienić tryb, skradając się, aby wrócić; skradając się, kliknij w powietrze, aby wyczyścić"
+usage = "Zamień ręce, aby zmienić tryb. Kliknij w powietrze podczas skradania, aby wyczyścić. Z kredą w drugiej ręce kliknij linię prawym przyciskiem, trzymając bloki, aby budować dalej."
 name = "Kredowa Linia"
 description = "Stwórz kredową różdżkę, która rysuje prowadnice z bloków jako linie, łamane, okręgi, łuki, kule i prostopadłościany, oraz taśmę mierniczą, która pokazuje odległość i rozmiar między dwoma blokami. Poziom 1 odblokowuje tryby linii i łamanej oraz taśmę, poziom 2 okręgi, łuki, kule i sześciany."
 lore1 = "Nowe przepisy na różdżki pojawiają się w zwykłej księdze receptur"
@@ -3704,7 +3704,7 @@ description = "Odblokowuje warzenie Mikstur Nasycenia, które przywracają głó
 
 [adapt.chronos.time_in_a_bottle]
 masterwork = "Kliknij prawym butelką spowolnionego moba, by wydać zebrane sekundy i na chwilę go zatrzymać."
-usage = "Trzymaj butelkę i użyj jej na celu, by wydać zgromadzony czas."
+usage = "Trzymaj butelkę i użyj jej na celu, by wydać zgromadzony czas. Włącz wydłużenie w ustawieniach. Każda dodatkowa sekunda kosztuje dwa razy więcej od poprzedniej."
 name = "Czas w Butelce"
 description = "Butelka, która gromadzi czas i wydaje go, by przyspieszać bloki czasowe, rosnące rośliny i młode zwierzęta. Wytwórz ją z zegara, dowolnej mikstury szybkości i szklanej butelki."
 lore1 = "Zgromadzone sekundy ładowane co tick"
@@ -3727,15 +3727,13 @@ lore_cost_hunger = "Koszt głodu za trafienie"
 
 [adapt.chronos.instant_recall]
 masterwork = "Moby przy miejscu, z którego zniknąłeś, zostają spowolnione."
-usage = "Wyzwól kombinacją pokazaną na przedmiocie, np. kliknięciem zegara."
+usage = "Noś naładowaną butelkę czasu. Użyj powrotu lub kliknij zegarem wielokrotnego użytku."
 name = "Natychmiastowe Przywołanie"
-description = "Cofnij się do niedawnej chwili z przywróconym zdrowiem i głodem. Kosztuje zegar i część pozostałego zdrowia, ale nigdy cię nie zabije."
+description = "Cofnij się o maksymalnie 15 sekund i odzyskaj zdrowie oraz sytość. Każda sekunda kosztuje 12 sekund z butelki, do 3 minut."
 lore1 = "Jak daleko cofasz czas"
 lore2 = "Czas odnowienia"
 lore3 = "Twój ekwipunek nie jest przewijany"
 lore = ["Jak daleko cofasz czas", "Czas odnowienia", "Twój ekwipunek nie jest przewijany"]
-lore_cost_clock = "Zużywa zegar przy przywołaniu"
-lore_cost_health = "pozostałego zdrowia tracone przy przywołaniu"
 trigger_none = "Wyzwalacz: brak"
 trigger = "Wyzwalacz: {combo}"
 trigger_clock = "Zegar"
@@ -3751,6 +3749,8 @@ trigger_join = "{first} + {second}"
 trigger_surface = "{trigger} ({surface})"
 
 blink_priority = "Ręczne mignięcie ma pierwszeństwo przed przywołaniem podwójnym skokiem"
+lore_bottle = "Maksymalny koszt powrotu"
+shortfall = "Powrót wymaga {cost} czasu z butelki"
 
 [adapt.chronos.time_bomb]
 masterwork = "Twoje własne pole już cię nie spowalnia ani nie męczy."
@@ -3769,11 +3769,13 @@ needs = "Wymaga: {adaptation}"
 [adapt.chronos.temporal_echo]
 masterwork = "Echo, które trafi moba pod wpływem spowolnionego czasu, unieruchamia go w miejscu."
 name = "Echo Czasu"
-description = "Strzały, śnieżki, jajka i perły kresu powtarzają się raz po krótkim opóźnieniu ze zmniejszoną siłą."
+description = "Cień powtarza twój cios z mniejszą siłą lub ponownie wystrzeliwuje pocisk."
 lore1 = "Opóźnienie echa"
 lore2 = "Prędkość echa"
 lore3 = "Czas odnowienia echa"
 lore = ["Opóźnienie echa", "Prędkość echa", "Czas odnowienia echa"]
+usage = "Uderz podczas skradania z zegarem w drugiej ręce. Po dwóch sekundach cel wróci w to miejsce."
+melee = "Powtórz ciosy wręcz"
 
 [adapt.chronos.stasis_field]
 masterwork = "Każdy mob zabity w twoim polu wydłuża trochę czas jego trwania."
@@ -3793,13 +3795,32 @@ lore_cost_shard = "Zużywa odłamek ametystu przy użyciu"
 masterwork = "Powrót do znacznika kasuje też dług obrażeń z Pożyczonego Czasu."
 usage = "Skradanie + zamiana rąk, by oznaczyć; powtórz w oknie czasowym, by się cofnąć."
 name = "Przewinięcie"
-description = "Oznacz chwilę, a potem wróć do niej z przywróconym zdrowiem i głodem. Każde przewinięcie kosztuje głód."
+description = "Gdy cios obniży zdrowie do wybranego progu, kosztem sytości wrócisz do znacznika lub cofniesz się o maksymalnie trzy sekundy."
 lore1 = "Czas na przewinięcie po oznaczeniu"
 lore2 = "Czas odnowienia po przewinięciu"
 lore = ["Czas na przewinięcie po oznaczeniu", "Czas odnowienia po przewinięciu"]
 lore_cost_hunger = "Koszt głodu za przewinięcie"
 usage_trace = "Skradanie + zamiana rąk, by cofnąć się po śladzie."
-description_trace = "Cofnij się po swojej ścieżce z ostatnich kilku sekund z przywróconym zdrowiem i głodem. Każde przewinięcie kosztuje głód."
+description_trace = "Gdy cios obniży zdrowie do wybranego progu, kosztem sytości wrócisz do znacznika lub cofniesz się o maksymalnie trzy sekundy."
+lore_history = "Trasa dostępna podczas ratunku"
+
+[adapt.chronos.rewind.preference.rescue]
+name = "Automatyczny ratunek"
+
+[adapt.chronos.rewind.preference.rescue.choice]
+manual = "Tylko ręcznie"
+critical = "Przy 25% zdrowia"
+half = "Przy 50% zdrowia"
+
+[adapt.chronos.time_in_a_bottle.preference.extension]
+name = "Wydłuż pole zastoju i bombę czasową"
+
+[adapt.chronos.time_in_a_bottle.preference.extension.choice]
+off = "Zachowaj czas"
+one = "+1 s (12 s)"
+two = "+2 s (36 s)"
+three = "+3 s (84 s)"
+four = "+4 s (180 s)"
 
 [adapt.chronos.borrowed_time]
 masterwork = "Każde trafienie w spowolnionego lub unieruchomionego moba spłaca wcześniej jeden impuls długu."
@@ -9137,7 +9158,6 @@ preference_items_blocks = "Tylko bloki"
 preference_items_food = "Tylko jedzenie"
 
 [adapt.stealthspeed.preferences]
-preference_particles = "Cząsteczki dusz"
 preference_speed = "Maksymalna szybkość skradania"
 preference_step_down = "Automatyczne schodzenie w dół"
 preference_step_up = "Automatyczne wchodzenie w górę"
@@ -30286,30 +30306,6 @@ description = ["Czas odświeżania niewidzialności właściciela, gdy wabik jes
 label = "Wzmocnienie niewidzialności właściciela"
 description = ["Wzmocnienie tymczasowego efektu niewidzialności.", "Efekt: Większość serwerów powinna zostawić tu 0."]
 
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailParticles]
-label = "Cząsteczki smugi właściciela"
-description = ["Cząsteczki dymu emitowane wokół niewidzialnego właściciela w każdym ticku, gdy wabik jest aktywny.", "Efekt: Wyższe wartości tworzą lepiej widoczną smugę."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailHorizontalSpread]
-label = "Poziomy rozrzut smugi właściciela"
-description = ["Poziomy rozrzut smugi dymu właściciela.", "Efekt: Wyższe wartości poszerzają smugę."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailVerticalSpread]
-label = "Pionowy rozrzut smugi właściciela"
-description = ["Pionowy rozrzut smugi dymu właściciela.", "Efekt: Wyższe wartości wydłużają smugę w pionie."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailYOffset]
-label = "Przesunięcie Y smugi właściciela"
-description = ["Pionowe przesunięcie miejsca pojawiania się smugi dymu.", "Efekt: Dostosuj, aby przesunąć smugę bliżej stóp lub tułowia."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailSpeed]
-label = "Szybkość smugi właściciela"
-description = ["Szybkość cząsteczek smugi dymu właściciela.", "Efekt: Wyższe wartości czynią ruch smugi bardziej burzliwym."]
-
-[adapt.config.fields.adaptations.stealth.shadow_decoy.ownerTrailIntervalMillis]
-label = "Interwał smugi właściciela (ms)"
-description = ["Liczba milisekund między seriami cząsteczek smugi właściciela, gdy wabik jest aktywny.", "Efekt: Niższe wartości zagęszczają smugę właściciela; wyższe zmniejszają koszt cząsteczek."]
-
 [adapt.config.fields.adaptations.stealth.shadow_decoy.ownerEquipmentHideResendMillis]
 label = "Ponowne ukrywanie wyposażenia właściciela (ms)"
 description = ["Jak często ponownie wysyłane są pakiety ukrywające wyposażenie właściciela, gdy jest niewidzialny, w milisekundach.", "Efekt: Niższe wartości utrzymują dokładniejszy obraz dla dołączających obserwatorów, wyższe zmniejszają ruch pakietów."]
@@ -30685,18 +30681,6 @@ description = ["Pozwala działać szybkości skradania, gdy gracz jest w wodzie.
 [adapt.config.fields.adaptations.stealth.speed.movementVelocityThreshold]
 label = "Próg prędkości ruchu"
 description = ["Minimalna prędkość pozioma, od której gracz liczy się jako poruszający się na potrzeby efektów i statystyk.", "Efekt: Wyższe wartości ograniczają efekty przy niemal bezruchu."]
-
-[adapt.config.fields.adaptations.stealth.speed.showSoulParticles]
-label = "Pokazuj cząsteczki dusz"
-description = ["Pokazuje subtelną cząsteczkę duszy przy stopach gracza, gdy szybkość skradania jest aktywna.", "Efekt: Wizualna informacja widoczna tylko dla wzmocnionego gracza."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleChance]
-label = "Szansa na cząsteczkę duszy"
-description = ["Szansa na tick na pojawienie się cząsteczki duszy podczas ruchu.", "Efekt: Wyższe wartości zagęszczają efekt; niższe są subtelniejsze."]
-
-[adapt.config.fields.adaptations.stealth.speed.soulParticleYOffset]
-label = "Przesunięcie Y cząsteczki duszy"
-description = ["Pionowe przesunięcie efektu cząsteczki duszy.", "Efekt: Małe wartości dodatnie utrzymują cząsteczki na wysokości podłoża."]
 
 [adapt.config.fields.adaptations.stealth.speed.activationSoundVolume]
 label = "Głośność dźwięku aktywacji"
