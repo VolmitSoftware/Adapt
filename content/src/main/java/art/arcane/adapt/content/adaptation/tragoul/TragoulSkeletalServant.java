@@ -494,12 +494,8 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       refuse(p, 0.6F, Text.key(REFUSE_BONES).with("count", bonesNeeded));
       return;
     }
-    AtomicBoolean bonesTaken = new AtomicBoolean();
-    AbilityCharge charge = creative ? null : payItemCostDeferred(p, "summon", bone(1), boneCost, () -> {
-      p.inventory().removeSimilar(bone(1), boneCost);
-      bonesTaken.set(true);
-      return true;
-    });
+    AbilityCharge charge = creative ? null : payItemCostDeferred(p, "summon", bone(1), boneCost,
+        () -> TragoulMarrow.takeBones(p, bone(1), boneCost));
     if (charge != null && !charge.allowed()) {
       refuse(p, 0.6F, null);
       return;
@@ -511,8 +507,8 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     if (raise(p, at, level, lifetime(level, getDurationTicks(level, golemancyLevel)), false, evicted) == null) {
       if (charge != null) {
         refundCost(charge.activationId(), AbilityRefundReason.ACTIVATION_FAILED);
-        if (bonesTaken.get()) {
-          p.inventory().addItem(bone(boneCost));
+        if (!charge.defaultCostSuppressed() && boneCost > 0) {
+          TragoulMarrow.giveBones(p, bone(1), boneCost);
         }
       }
       refuse(p, 0.6F, null);

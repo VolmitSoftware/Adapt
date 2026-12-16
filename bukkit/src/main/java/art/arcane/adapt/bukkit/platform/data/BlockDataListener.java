@@ -113,10 +113,12 @@ public final class BlockDataListener implements Listener {
         moves.add(new Move(block, block.getRelative(direction), data));
       }
     }
-    for (int index = moves.size() - 1; index >= 0; index--) {
-      Move move = moves.get(index);
-      BlockDataStore.edit(plugin, move.to(), (PersistentDataContainer target) -> PdcDataHolder.copy(move.data(), target));
+    // A destination can be another source. Don't rely on the order of slime or honey block branches.
+    for (Move move : moves) {
       BlockDataStore.clear(plugin, move.from());
+    }
+    for (Move move : moves) {
+      BlockDataStore.edit(plugin, move.to(), (PersistentDataContainer target) -> PdcDataHolder.copy(move.data(), target));
     }
   }
 

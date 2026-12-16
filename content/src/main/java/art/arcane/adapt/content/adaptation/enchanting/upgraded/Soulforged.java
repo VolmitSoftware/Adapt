@@ -24,6 +24,7 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingTomeRebinding;
+import art.arcane.adapt.content.adaptation.enchanting.SoulDropsEvent;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
@@ -159,10 +160,8 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerDeathEvent e) {
-    if (e.platformCancelled()) {
-      return;
-    }
+  public void on(SoulDropsEvent dropsEvent) {
+    PlayerDeathEvent e = dropsEvent.death();
 
     PlayerRef p = e.player();
     int level = getActiveDeathLevel(p);

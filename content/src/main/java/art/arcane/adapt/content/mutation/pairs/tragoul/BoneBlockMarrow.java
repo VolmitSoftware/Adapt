@@ -50,7 +50,7 @@ public final class BoneBlockMarrow extends PairAbility<BoneBlockMarrow.Config> {
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef player) || e.finalDamage() < getConfig().minimumDamage
         || getActiveLevel(player) <= 0 || MarrowSpends.level(player) <= 0 || !MarrowSpends.outOfBones(player)
-        || (charges(player) <= 0 && MarrowSpends.count(player, BONE_BLOCK) <= 0)) {
+        || (charges(player) <= 0 && !player.inventory().containsAtLeast(AdaptApi.platform().host().items().create(BONE_BLOCK), 1))) {
       return;
     }
     fire(player, null, player.location(), false, e);
@@ -66,11 +66,9 @@ public final class BoneBlockMarrow extends PairAbility<BoneBlockMarrow.Config> {
     }
     int charges = charges(player);
     if (charges <= 0) {
-      if (MarrowSpends.count(player, BONE_BLOCK) <= 0) {
+      if (player.gameMode() != GameMode.CREATIVE
+          && player.inventory().removeSimilar(AdaptApi.platform().host().items().create(BONE_BLOCK), 1) != 1) {
         return Outcome.MISSED;
-      }
-      if (player.gameMode() != GameMode.CREATIVE) {
-        player.inventory().removeSimilar(AdaptApi.platform().host().items().create(BONE_BLOCK), 1);
       }
       charges = CHARGES_PER_BLOCK;
     }

@@ -16,6 +16,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.crafting.CraftingProvisioner;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -71,7 +72,7 @@ public final class HomegrownPortions extends PairAbility<HomegrownPortions.Confi
         || !FoodMarks.food(e.currentItem(), getConfig().dishes) || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, player.location(), false, e.currentItem().type());
+    SkillCrafting.afterCraft(e, receipt -> fire(player, null, player.location(), false, receipt.result()));
   }
 
   @Handle(priority = EventPriority.LOW)

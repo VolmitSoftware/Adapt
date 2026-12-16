@@ -37,8 +37,6 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
-import java.util.concurrent.ThreadLocalRandom;
-
 /** Pickaxes leading Ranged, second ability: Ore Chisel's air click sends a stone chip to chisel a far ore. */
 public final class ChiselShot extends PairAbility<ChiselShot.Config> {
   static final double ARM_REACH = 5D;
@@ -61,7 +59,7 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerInteractEvent e) {
-    if (e.action() != InteractAction.RIGHT_CLICK_AIR
+    if (e.action() != InteractAction.RIGHT_CLICK_AIR || e.isUseDenied()
         || (e.hand() != null && e.hand() != Hand.MAIN_HAND)) {
       return;
     }
@@ -107,7 +105,7 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
     TradeLooks.chips(this, eye.add(0D, -0.3D, 0D), center, target.type(), 4, 8, FxKind.AESTHETIC, player);
     fx(eye, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.6F);
-    if (ThreadLocalRandom.current().nextDouble() < getConfig().chipChance) {
+    if (PickaxeChisel.claimChip(target, getConfig().chipChance)) {
       target.world().dropItemNaturally(center.position(), chip);
       fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
           .particle(Particles.itemCrack(chip), 10, 0, 0, 0, 0.1D, 0.1D)
@@ -123,23 +121,28 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
     if (path.lengthSquared() < 1.0E-6D) {
       return false;
     }
+    Id ore = target.type();
     BoltSpec spec = BoltSpec.builder(AdaptIds.EntityStyles.BOLT)
         .gravity(0.01D)
         .lifetimeTicks(30)
         .trail(AdaptParticles.ROCK_CHIP.type())
         .onHit((BoltHit hit) -> {
           hit.bolt().remove();
-          if (hit.block() != null && ThreadLocalRandom.current().nextDouble() < getConfig().chipChance) {
-            hit.block().world().dropItemNaturally(center.position(), chip);
-            cue(hit.at(), new FxCue(PickaxesDeclarations.CUE_CHIP_POP, FxArgs.builder().id("block", hit.block().type())
+          BlockRef struck = hit.block();
+          if (struck == null || !player.isOnline() || !player.location().sameWorld(center)
+              || !struck.location().equals(target.location()) || !ore.equals(struck.type())
+              || !canBlockBreak(player, struck.location()) || !PickaxeChisel.admits(player, struck, tool)) {
+            return;
+          }
+          if (PickaxeChisel.claimChip(struck, getConfig().chipChance)) {
+            struck.world().dropItemNaturally(center.position(), chip);
+            cue(hit.at(), new FxCue(PickaxesDeclarations.CUE_CHIP_POP, FxArgs.builder().id("block", ore)
                     .vector("toward", eye.position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
                 (FxEmitter fallback) -> fallback
                 .particle(Particles.itemCrack(chip), 10, 0, 0, 0, 0.1D, 0.1D)
                 .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F));
           }
-          if (hit.block() != null && player.isOnline()) {
-            PickaxeChisel.crack(player, target, tool);
-          }
+          PickaxeChisel.crack(player, struck, tool);
         })
         .build();
     if (BoltPort.current().fire(player, eye, path.normalize().multiply(1.6D), spec).isEmpty()) {

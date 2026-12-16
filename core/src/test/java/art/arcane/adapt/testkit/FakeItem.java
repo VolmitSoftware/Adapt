@@ -273,6 +273,14 @@ public final class FakeItem implements ItemRef {
   public boolean clearStoredItems() {
     boolean had = !storedItems.isEmpty();
     storedItems.clear();
+    if (bundle != null && !bundle.isEmpty()) {
+      bundle.clear();
+      had = true;
+    }
+    if (container != null && container.stream().anyMatch(item -> !item.isEmpty())) {
+      setContainerContents(List.of());
+      had = true;
+    }
     return had;
   }
 

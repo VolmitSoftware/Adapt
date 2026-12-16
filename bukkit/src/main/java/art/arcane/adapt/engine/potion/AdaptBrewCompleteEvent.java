@@ -19,10 +19,12 @@
 package art.arcane.adapt.engine.potion;
 
 import art.arcane.adapt.api.item.BrewingRecipe;
+import art.arcane.adapt.platform.item.ItemRef;
 import org.bukkit.block.Block;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -33,12 +35,24 @@ public final class AdaptBrewCompleteEvent extends Event {
   private final BrewingRecipe recipe;
   private final UUID brewerId;
   private final int brewedPotions;
+  private final ItemRef ingredient;
 
   public AdaptBrewCompleteEvent(Block block, BrewingRecipe recipe, UUID brewerId, int brewedPotions) {
+    this(block, recipe, brewerId, brewedPotions, null);
+  }
+
+  public AdaptBrewCompleteEvent(Block block, BrewingRecipe recipe, UUID brewerId, int brewedPotions,
+                                @Nullable ItemRef ingredient) {
     this.block = block;
     this.recipe = recipe;
     this.brewerId = brewerId;
     this.brewedPotions = brewedPotions;
+    this.ingredient = ingredient == null ? null : ingredient.copy();
+  }
+
+  /** A copy of the single ingredient consumed by this brew, or null for a report without that information. */
+  public @Nullable ItemRef getIngredient() {
+    return ingredient == null ? null : ingredient.copy();
   }
 
   public Block getBlock() {

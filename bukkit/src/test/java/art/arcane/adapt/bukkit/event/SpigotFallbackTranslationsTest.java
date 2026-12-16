@@ -11,10 +11,14 @@ import art.arcane.adapt.platform.event.entity.EntityWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.value.Vec3;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Statistic;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
+import org.bukkit.event.inventory.CraftItemEvent;
+import org.bukkit.inventory.CraftingInventory;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +49,44 @@ class SpigotFallbackTranslationsTest {
   void tearDown() {
     refs.close();
     assertThat(failures).isEmpty();
+  }
+
+  @Test
+  void unchangedOrPartiallyMovedGridsDoNotConfirmAnInferredCraft() {
+    ItemStack stack = mock(ItemStack.class);
+    when(stack.getType()).thenReturn(Material.SAND);
+    when(stack.getAmount()).thenReturn(2);
+    when(stack.isSimilar(stack)).thenReturn(true);
+    ItemStack[] before = {stack, stack, stack, stack};
+
+    assertThat(InferredCraft.gridSpent(before, before)).isFalse();
+    assertThat(InferredCraft.gridSpent(before, new ItemStack[]{null, stack, stack, stack})).isFalse();
+    assertThat(InferredCraft.gridSpent(before, new ItemStack[4])).isTrue();
+    assertThat(InferredCraft.gridSpent(new ItemStack[4], new ItemStack[4])).isFalse();
+  }
+
+  @Test
+  void clearingTheGridOnTheNextClickCannotConfirmTheFirstClick() {
+    CraftItemEvent click = mock(CraftItemEvent.class);
+    Player player = mock(Player.class);
+    CraftingInventory inventory = mock(CraftingInventory.class);
+    when(click.getWhoClicked()).thenReturn(player);
+    when(click.getInventory()).thenReturn(inventory);
+    ItemStack sand = mock(ItemStack.class);
+    when(sand.getType()).thenReturn(Material.SAND);
+    when(sand.getAmount()).thenReturn(1);
+    when(sand.clone()).thenReturn(sand);
+    when(sand.isSimilar(sand)).thenReturn(true);
+    ItemStack[] grid = {sand};
+    when(inventory.getMatrix()).thenReturn(grid);
+
+    InferredCraft missed = InferredCraft.track(click);
+    assertThat(InferredCraft.track(click)).isSameAs(missed);
+    InferredCraft.finishBefore(player, new Object());
+    InferredCraft paid = InferredCraft.track(click);
+    grid[0] = null;
+    assertThat(missed.getAsBoolean()).isFalse();
+    assertThat(paid.getAsBoolean()).isTrue();
   }
 
   @Test

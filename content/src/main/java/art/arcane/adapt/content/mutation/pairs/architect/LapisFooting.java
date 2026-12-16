@@ -101,10 +101,9 @@ public final class LapisFooting extends PairAbility<LapisFooting.Config> {
     PlayerRef player = use.player();
     int left = laid.getOrDefault(player.uuid(), 0);
     if (left <= 0) {
-      if (!player.inventory().contains(LAPIS, 1)) {
+      if (player.inventory().removeItem(LAPIS, 1) != 1) {
         return Outcome.MISSED;
       }
-      player.inventory().removeItem(LAPIS, 1);
       left = byLevel(getConfig().blocksPerLapisByLevel, use.level());
     }
     if (!glass.raise(player, Footing.under(player), (int) (getConfig().lastsMillis / 50L))) {

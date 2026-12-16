@@ -27,6 +27,24 @@ public final class TragoulMarrow {
     this.clickFx = clickFx;
   }
 
+  /** Take only plain storage bones. A short payment goes back without granting the summon. */
+  public static boolean takeBones(PlayerRef player, ItemRef unit, int amount) {
+    int taken = player.inventory().removeSimilar(unit, amount);
+    if (taken == amount) {
+      return true;
+    }
+    if (taken > 0) {
+      giveBones(player, unit, taken);
+    }
+    return false;
+  }
+
+  public static void giveBones(PlayerRef player, ItemRef unit, int amount) {
+    for (ItemRef left : player.inventory().addItem(unit.copyWithAmount(amount))) {
+      player.world().dropItem(player.location().position(), left);
+    }
+  }
+
   /**
    * Absorbs {@code fraction} of the hit when a bone could be spent, passing the absorbed damage to {@code onAbsorbed}.
    * Returns false when no bone was spent.
@@ -42,10 +60,7 @@ public final class TragoulMarrow {
       return false;
     }
 
-    if (!owner.payItemCost(p, "absorb", bone, 1, () -> {
-      p.inventory().removeSimilar(bone, 1);
-      return true;
-    })) {
+    if (!owner.payItemCost(p, "absorb", bone, 1, () -> p.inventory().removeSimilar(bone, 1) == 1)) {
       return false;
     }
     double absorbed = e.damage() * fraction;

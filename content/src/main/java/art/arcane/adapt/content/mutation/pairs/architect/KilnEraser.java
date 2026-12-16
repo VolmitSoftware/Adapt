@@ -57,12 +57,13 @@ public final class KilnEraser extends PairAbility<KilnEraser.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
+    placed.forget(e.block());
     if (fired(e.block().type()) != null && getActiveLevel(e.player()) > 0) {
       placed.record(e.player(), e.block());
     }
   }
 
-  @Handle(priority = EventPriority.LOWEST)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
     if (placed.isEmpty() || !ItemKinds.isPickaxe(player.inventory().mainHand()) || getActiveLevel(player) <= 0
@@ -96,8 +97,7 @@ public final class KilnEraser extends PairAbility<KilnEraser.Config> {
     budget.spend(player.uuid(), 1);
     Id raw = firing.raw();
     AdaptApi.scheduler().runEntity(player, () -> {
-      if (player.inventory().contains(raw, 1)) {
-        player.inventory().removeItem(raw, 1);
+      if (player.inventory().removeItem(raw, 1) == 1) {
         Erasing.give(player, AdaptApi.platform().host().items().create(result, 1),
             player.world().blockAt(player.location()));
       }

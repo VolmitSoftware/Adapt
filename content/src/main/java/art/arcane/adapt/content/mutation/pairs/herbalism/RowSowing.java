@@ -101,7 +101,9 @@ public final class RowSowing extends PairAbility<RowSowing.Config> {
           || !ProtectionProbes.attemptBlockPlaceProbe(player, crop)) {
         continue;
       }
-      player.inventory().removeItem(seedType, 1);
+      if (player.inventory().removeItem(seedType, 1) != 1) {
+        break;
+      }
       if (HerbalismParts.sowInFlight(this, player, crop, seedType, cropType,
           HerbalismParts.SEED_FLIGHT_TICKS + (planted * 2L), null)) {
         if (previous != null) {

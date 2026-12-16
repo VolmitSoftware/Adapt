@@ -18,6 +18,7 @@ import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.xp.CombatXp;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationGraveDigger;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
+import art.arcane.adapt.content.mutation.pairs.DeathLoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.excavation.Graves;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;

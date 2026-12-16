@@ -34,6 +34,9 @@ final class Footing {
       return false;
     }
     block.setType(type, true);
+    if (!block.type().equals(type)) {
+      return false;
+    }
     XpProvenance.recordPlacement(block);
     return true;
   }

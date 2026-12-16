@@ -15,6 +15,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
+import art.arcane.adapt.content.mutation.pairs.DeathLoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -22,6 +23,7 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -53,6 +55,7 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
       Id.minecraft("silverfish"), Id.minecraft("endermite"));
   private static final long LOOT_WINDOW_TICKS = 100L;
   private final Map<UUID, Map<Id, Integer>> carried = new ConcurrentHashMap<>();
+  private final DeathLoot loot = new DeathLoot();
   private final Map<UUID, Integer> looted = new ConcurrentHashMap<>();
 
   public BorrowedEdge(MutationSlot slot) {
@@ -140,13 +143,20 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageEvent e) {
+    if (looted.containsKey(e.entity().uuid())) {
+      loot.lethal(e);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDeathEvent e) {
     Integer looting = looted.remove(e.entity().uuid());
     if (looting == null) {
       return;
     }
-    for (ItemRef drop : e.drops()) {
-      if (drop != null && !drop.isEmpty() && drop.maxStackSize() > 1) {
+    for (ItemRef drop : loot.copyable(e)) {
+      if (drop.maxStackSize() > 1) {
         drop.setAmount(Math.min(drop.maxStackSize(), drop.amount() + ThreadLocalRandom.current().nextInt(looting + 1)));
       }
     }
@@ -177,11 +187,15 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
       }
     }
     int looting = edge.getOrDefault(LOOTING, 0);
-    if (looting > 0 && looted.size() < getConfig().maxTracked) {
+    if (looting > 0 && !(target instanceof PlayerRef) && looted.size() < getConfig().maxTracked) {
       UUID struck = target.uuid();
       Integer mark = looting;
       looted.put(struck, mark);
-      Runnable fade = () -> looted.remove(struck, mark);
+      Runnable fade = () -> {
+        if (looted.remove(struck, mark)) {
+          loot.forget(struck);
+        }
+      };
       if (!AdaptApi.scheduler().runEntity(target, fade, LOOT_WINDOW_TICKS, fade)) {
         fade.run();
       }
@@ -200,6 +214,7 @@ public final class BorrowedEdge extends PairAbility<BorrowedEdge.Config> {
   public void unregister() {
     carried.clear();
     looted.clear();
+    loot.clear();
     super.unregister();
   }
 

@@ -7,6 +7,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -52,6 +53,22 @@ class BoneBlockMarrowTest {
     assertThat(hit.damage()).isCloseTo(10D * (1D - (armor.getAbsorbPercent(3) + 0.1D)), within(1.0E-9D));
     assertThat(bench.count(BONE_BLOCK)).isZero();
     assertThat(BoneBlockMarrow.charges(bench.player)).isEqualTo(8);
+  }
+
+  @Test
+  void aDecoratedBlockDoesNotGiveChargesWhenItCannotBeSpent() {
+    bench.ability("tragoul", "crafting", AbilitySlot.SECOND, 1);
+    OverflowHealBench.learn(bench, "tragoul", Deathless.class, 3);
+    bench.player.inventory().removeItem(BONE_BLOCK, 1);
+    ItemRef keepsake = AdaptApi.platform().host().items().create(BONE_BLOCK, 1);
+    keepsake.setDisplayName("Keepsake");
+    bench.player.inventory().addItem(keepsake);
+
+    EntityDamageByEntityEvent hit = OverflowHealBench.struck(bench, OverflowHealBench.zombie(bench, 1.5D, 0.5D), 10D);
+
+    assertThat(hit.damage()).isEqualTo(10D);
+    assertThat(BoneBlockMarrow.charges(bench.player)).isZero();
+    assertThat(bench.count(BONE_BLOCK)).isOne();
   }
 
   @Test

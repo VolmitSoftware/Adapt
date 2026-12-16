@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.skill;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -56,6 +57,7 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulLink;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingTomeRebinding;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingXPReturn;
 import art.arcane.adapt.content.adaptation.enchanting.GrindersArt;
+import art.arcane.adapt.content.adaptation.enchanting.SoulDropsEvent;
 import art.arcane.adapt.content.adaptation.enchanting.Soulwright;
 import art.arcane.adapt.content.adaptation.enchanting.blocks.EnchantingFuel;
 import art.arcane.adapt.content.adaptation.enchanting.upgraded.ArcaneHand;
@@ -68,6 +70,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.EnchantItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareAnvilEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -199,6 +202,13 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
   public void unregister() {
     steadyAnvil.cancel();
     super.unregister();
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    if (!e.platformCancelled() && !e.keepInventory() && !e.drops().isEmpty()) {
+      AdaptApi.events().post(new SoulDropsEvent(e));
+    }
   }
 
   /** The masterwork perk lets the player's anvil work past "Too Expensive!"; {@link #on(PrepareAnvilEvent)} prices it. */

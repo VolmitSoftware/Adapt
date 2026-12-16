@@ -45,7 +45,7 @@ class HomegrownPortionsTest {
     craft.learn("crafting", "crafting/provisioner", 1, CraftingProvisioner.class);
     ItemRef wheat = harvest();
 
-    craft.craft(CraftingBench.item("bread"), BREAD, wheat, wheat, wheat);
+    craft.take(CraftingBench.item("bread"), BREAD, wheat, wheat, wheat);
 
     assertThat(craft.bench.count(BREAD)).isEqualTo(1);
   }
@@ -57,7 +57,7 @@ class HomegrownPortionsTest {
     craft.learn("crafting", "crafting/provisioner", 1, CraftingProvisioner.class);
     ItemRef wheat = CraftingBench.item("wheat");
 
-    craft.craft(CraftingBench.item("bread"), BREAD, wheat, wheat, wheat);
+    craft.take(CraftingBench.item("bread"), BREAD, wheat, wheat, wheat);
 
     assertThat(craft.bench.count(BREAD)).isZero();
   }
@@ -68,7 +68,7 @@ class HomegrownPortionsTest {
     portions.getConfig().chanceByLevel = new double[]{1D, 1D, 0D};
     ItemRef wheat = harvest();
 
-    craft.craft(CraftingBench.item("bread"), BREAD, wheat, wheat, wheat);
+    craft.take(CraftingBench.item("bread"), BREAD, wheat, wheat, wheat);
 
     assertThat(craft.bench.count(BREAD)).isZero();
   }

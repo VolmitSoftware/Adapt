@@ -5,6 +5,7 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -64,6 +65,18 @@ class SoulboundRiftTest {
 
     assertThat(death.drops()).isEmpty();
     assertThat(bench.player.enderChest().item(0).type().path()).isEqualTo("diamond_pickaxe");
+  }
+
+  @Test
+  void keepingInventoryAtHighestPriorityDoesNotCopyTheLinkedItem() {
+    bench.ability("enchanting", "rift", AbilitySlot.SECOND, 1);
+    bench.adapt.bus().register(this, PlayerDeathEvent.class, EventPriority.HIGHEST, e -> e.setKeepInventory(true));
+    ItemRef sword = linked("diamond_sword");
+
+    PlayerDeathEvent death = die(sword);
+
+    assertThat(death.drops()).containsExactly(sword);
+    assertThat(bench.player.enderChest().contains(sword.type(), 1)).isFalse();
   }
 
   @Test

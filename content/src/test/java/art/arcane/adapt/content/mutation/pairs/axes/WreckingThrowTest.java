@@ -94,6 +94,21 @@ class WreckingThrowTest {
   }
 
   @Test
+  void throwingAtAPartlyEatenCakeCannotReturnAWholeCake() {
+    axes.bench.ability("axes", "architect", AbilitySlot.SECOND, 3);
+    BlockPos pos = new BlockPos(0, 62, 6);
+    axes.bench.world.set(pos, FakeBlockState.of("cake").with("bites", "0"));
+    axes.bench.adapt.post(new BlockPlaceEvent(axes.bench.player, axes.bench.world.blockAt(pos),
+        FakeBlockState.of("air"), null, FakeItem.of("cake"), Hand.MAIN_HAND));
+    axes.bench.world.set(pos, FakeBlockState.of("cake").with("bites", "5"));
+
+    axes.land(axes.thrown("iron_axe"), axes.bench.world.blockAt(pos));
+
+    assertThat(axes.bench.count(Id.minecraft("cake"))).isZero();
+    assertThat(axes.bench.world.blockAt(pos).state().property("bites")).isEqualTo("5");
+  }
+
+  @Test
   void aSpotRefilledWithAnotherBlockIsNotYours() {
     axes.bench.ability("axes", "architect", AbilitySlot.SECOND, 3);
     wall(1);

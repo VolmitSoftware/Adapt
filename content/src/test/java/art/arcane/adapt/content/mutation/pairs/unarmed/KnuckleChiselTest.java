@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.pickaxe.ChiselOdds;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -54,6 +56,43 @@ class KnuckleChiselTest {
   private BlockRef ore(String type) {
     bench.world.set(new BlockPos(0, SignatureBench.Y, 1), FakeBlockState.of(type));
     return bench.world.blockAt(0, SignatureBench.Y, 1);
+  }
+
+  @Test
+  void repeatedPunchesAndChangingToolsCannotPayForTheSameOreTwice() {
+    KnuckleChisel fists = learn(1);
+    PairCooldowns.set(fists, 0);
+    fists.getConfig().chiselChance = 10D;
+    BlockRef ore = ore("diamond_ore");
+
+    for (int i = 0; i < 10; i++) {
+      moves.punch(ore);
+    }
+
+    assertThat(bench.count(Id.minecraft("diamond"))).isEqualTo(1);
+    assertThat(ore.type()).isEqualTo(Id.minecraft("diamond_ore"));
+    assertThat(PickaxeChisel.admits(bench.player, ore, FakeItem.tool("iron_pickaxe", 250))).isFalse();
+    assertThat(PickaxeChisel.admits(bench.player, bench.world.set(1, SignatureBench.Y, 1, "diamond_ore")
+        .blockAt(1, SignatureBench.Y, 1), FakeItem.tool("iron_pickaxe", 250))).isTrue();
+  }
+
+  @Test
+  void aMissDoesNotSpendTheChip() {
+    KnuckleChisel fists = learn(1);
+    PairCooldowns.set(fists, 0);
+    BlockRef ore = ore("iron_ore");
+    fists.getConfig().chiselChance = 0D;
+    moves.punch(ore);
+    fists.getConfig().chiselChance = 10D;
+    moves.punch(ore);
+    assertThat(bench.count(Id.minecraft("raw_iron"))).isOne();
+  }
+
+  @Test
+  void cannotChipReplacedOre() {
+    learn(3).getConfig().chiselChance = 10D;
+    moves.punch(moves.place(0, SignatureBench.Y, 1, "diamond_ore"));
+    assertThat(bench.count(Id.minecraft("diamond"))).isZero();
   }
 
   @Test

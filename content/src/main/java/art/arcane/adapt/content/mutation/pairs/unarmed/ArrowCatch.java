@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
@@ -64,7 +65,7 @@ public final class ArrowCatch extends PairAbility<ArrowCatch.Config> {
         (EntityRef candidate) -> candidate instanceof ProjectileRef && ARROWS.contains(candidate.type()))) {
       ProjectileRef arrow = (ProjectileRef) entity;
       Vec3 to = arrow.location().position().subtract(eye.position());
-      if (arrow.isInBlock() || to.lengthSquared() < 1.0E-4D || look.dot(to.normalize()) < getConfig().coneDot
+      if (!RangedProjectiles.catchable(arrow) || arrow.isInBlock() || to.lengthSquared() < 1.0E-4D || look.dot(to.normalize()) < getConfig().coneDot
           || arrow.velocity().dot(to) >= 0D) {
         continue;
       }
@@ -76,7 +77,7 @@ public final class ArrowCatch extends PairAbility<ArrowCatch.Config> {
   @Override
   public Outcome run(BlockUse use) {
     ProjectileRef arrow = context(ProjectileRef.class);
-    if (arrow == null || !arrow.isValid()) {
+    if (arrow == null || !RangedProjectiles.catchable(arrow)) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();

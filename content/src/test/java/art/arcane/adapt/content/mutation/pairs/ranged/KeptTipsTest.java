@@ -18,7 +18,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -79,11 +78,8 @@ class KeptTipsTest {
     KeptTips kept = bench.handler("ranged", "crafting", AbilitySlot.SECOND, KeptTips.class);
     bench.ability("ranged", "crafting", AbilitySlot.SECOND, 3);
     kept.getConfig().keepEveryByLevel = new int[]{1, 1, 1};
-    RangedArrowRecovery recovery = archery.learn("ranged", RangedArrowRecovery.ID, RangedArrowRecovery.class, 1);
-    Object config = recovery.getConfig();
-    Field chance = config.getClass().getDeclaredField("hitChance");
-    chance.setAccessible(true);
-    chance.set(config, new double[]{100D});
+    archery.learn("ranged", RangedArrowRecovery.ID, RangedArrowRecovery.class, 1);
+    archery.recoveryChance(100D);
 
     FakeProjectile arrow = archery.loose();
     FakeItem carried = new FakeItem(TIPPED, 1);
@@ -91,7 +87,10 @@ class KeptTipsTest {
     arrow.setItem(carried);
     arrow.setArrowPotion(POISON);
     archery.hit(arrow, zombie, 3D);
+    archery.hit(arrow, zombie, 3D);
     bench.advance(2);
+
+    assertThat(arrow.pickupRule()).isEqualTo(ArrowPickup.DISALLOWED);
 
     assertThat(bench.count(TIPPED) + bench.count(Archery.ARROW)).isEqualTo(1);
   }

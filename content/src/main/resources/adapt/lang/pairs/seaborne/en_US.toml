@@ -359,7 +359,7 @@ lore1 = "Blocks of extra height"
 
 [mutated.signature.seaborne.ranged.third]
 name = "Rain Quiver"
-description = "While you are wet, Arrow Recovery gets your arrows back more often, washed out of the target and back into your quiver."
+description = "While you are wet, a plain arrow that hits a target has an extra chance to come back. Each shot can return once across all recovery abilities."
 lore1 = "Arrow Recovery chance while wet"
 
 [mutated.signature.seaborne.agility.second]

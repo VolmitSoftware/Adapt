@@ -19,7 +19,6 @@ import art.arcane.adapt.content.adaptation.ranged.RangedArrowRecovery;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
-import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -57,18 +56,19 @@ public final class RainQuiver extends PairAbility<RainQuiver.Config> {
   @Handle(priority = EventPriority.LOW, ignoreCancelled = true)
   public void on(ProjectileHitEvent e) {
     ProjectileRef arrow = e.projectile();
-    if (!ARROW.equals(arrow.type()) || arrow.pickupRule() != ArrowPickup.ALLOWED || RangedProjectiles.isCopy(arrow)
+    if (!ARROW.equals(arrow.type()) || RangedProjectiles.isCopy(arrow) || !RangedProjectiles.available(arrow)
         || !(arrow.shooter() instanceof PlayerRef player) || !(e.hitEntity() instanceof LivingRef target)
         || getActiveLevel(player) <= 0 || !SeaborneKit.wet(player) || SeaborneKit.level(player, RangedArrowRecovery.ID) <= 0) {
       return;
     }
-    fire(player, null, target.location(), Mutations.farmed(player, target));
+    fire(player, null, target.location(), Mutations.farmed(player, target), arrow);
   }
 
   @Override
   public Outcome run(BlockUse use) {
     double extra = getConfig().recoveryChance * (byLevel(getConfig().multiplierByLevel, use.level()) - 1D);
-    if (ThreadLocalRandom.current().nextDouble() >= extra) {
+    ProjectileRef arrow = context(ProjectileRef.class);
+    if (arrow == null || ThreadLocalRandom.current().nextDouble() >= extra || !RangedArrowRecovery.claim(arrow)) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();

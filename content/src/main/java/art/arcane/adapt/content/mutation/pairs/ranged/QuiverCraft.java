@@ -75,14 +75,19 @@ public final class QuiverCraft extends PairAbility<QuiverCraft.Config> {
       wanted *= Math.max(1, getConfig().bulkArtisanMultiplier);
     }
     int perSet = Math.max(1, getConfig().arrowsPerSet);
-    int sets = Math.min((wanted + perSet - 1) / perSet, Math.min(count(inventory, FLINT), Math.min(count(inventory, STICK),
-        count(inventory, FEATHER))));
-    if (sets <= 0) {
+    int sets = 0;
+    int needed = Math.ceilDiv(wanted, perSet);
+    while (sets < needed && inventory.contains(FLINT, 1) && inventory.contains(STICK, 1)
+        && inventory.contains(FEATHER, 1)) {
+      if (inventory.removeItem(FLINT, 1) != 1 || inventory.removeItem(STICK, 1) != 1
+          || inventory.removeItem(FEATHER, 1) != 1) {
+        break;
+      }
+      sets++;
+    }
+    if (sets == 0) {
       return Outcome.MISSED;
     }
-    inventory.removeItem(FLINT, sets);
-    inventory.removeItem(STICK, sets);
-    inventory.removeItem(FEATHER, sets);
     int arrows = Math.min(wanted, sets * perSet);
     Loc hand = player.eyeLocation();
     int side = 0;
@@ -106,16 +111,6 @@ public final class QuiverCraft extends PairAbility<QuiverCraft.Config> {
       }
     }
     return false;
-  }
-
-  private static int count(PlayerInventoryRef inventory, Id type) {
-    int count = 0;
-    for (ItemRef item : inventory.contents()) {
-      if (ArrowShots.holds(item, type)) {
-        count += item.amount();
-      }
-    }
-    return count;
   }
 
   @ConfigDescription("Drawing a bow with no arrows crafts a few from flint, sticks and feathers, more with Bulk Artisan.")

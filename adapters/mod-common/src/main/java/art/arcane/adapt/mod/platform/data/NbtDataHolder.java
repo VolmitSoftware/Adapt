@@ -22,6 +22,16 @@ public final class NbtDataHolder implements DataHolder {
         this.store = Objects.requireNonNull(store, "store");
     }
 
+    /** A detached copy for moving block data between positions, including across a chunk border. */
+    CompoundTag snapshot() {
+        CompoundTag tag = store.read();
+        return tag == null || tag.isEmpty() ? null : tag.copy();
+    }
+
+    void merge(CompoundTag snapshot) {
+        store.write(target -> target.merge(snapshot));
+    }
+
     @Override
     public <T> T get(DataKey<T> key) {
         CompoundTag tag = store.read();

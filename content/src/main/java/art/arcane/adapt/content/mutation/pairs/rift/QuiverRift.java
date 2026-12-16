@@ -8,6 +8,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.ranged.RangedArrowRecovery;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftItemMoves;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
@@ -22,6 +23,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 import java.util.Set;
@@ -87,12 +89,17 @@ public final class QuiverRift extends PairAbility<QuiverRift.Config> {
       if (item == null || item.isEmpty()) {
         continue;
       }
-      List<ItemRef> left = player.inventory().addItem(item.copyWithAmount(1));
-      if (RiftItemMoves.total(left) > 0) {
+      ItemRef recovered = item.copyWithAmount(1);
+      if (player.inventory().remainingAfterAdd(recovered) > 0) {
         break;
       }
-      RiftFidelity.toPlayer(this, player, item.copyWithAmount(1), arrow.location());
+      if (arrow.isDead() || !RangedArrowRecovery.claim(arrow)) {
+        continue;
+      }
+      Loc at = arrow.location();
       arrow.remove();
+      safeGiveItem(player, recovered.copy());
+      RiftFidelity.toPlayer(this, player, recovered, at);
       moved++;
     }
     moved += RiftMagnetPulls.pullDrops(this, player, radius, Math.max(0, limit - moved),

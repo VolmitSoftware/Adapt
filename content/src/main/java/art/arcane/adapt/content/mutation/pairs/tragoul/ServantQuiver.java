@@ -109,11 +109,10 @@ public final class ServantQuiver extends PairAbility<ServantQuiver.Config> {
       return true;
     }
     ItemRef arrow = AdaptApi.platform().host().items().create(ARROW);
-    if (!owner.inventory().containsAtLeast(arrow, 1)) {
+    if (owner.inventory().removeSimilar(arrow, 1) != 1) {
       shots.remove(servant.uuid());
       return false;
     }
-    owner.inventory().removeSimilar(arrow, 1);
     return true;
   }
 

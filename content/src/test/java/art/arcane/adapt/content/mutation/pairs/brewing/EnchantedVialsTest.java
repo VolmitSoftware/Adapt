@@ -51,8 +51,8 @@ class EnchantedVialsTest {
     return bench.world.set(0, SignatureBench.Y, 3, "brewing_stand").blockAt(0, SignatureBench.Y, 3);
   }
 
-  private void complete(BlockRef stand, BrewingRecipe recipe) {
-    bench.adapt.post(new AdaptBrewCompleteEvent(stand, recipe.id().toString(), bench.player.uuid(), 1));
+  private void complete(BlockRef stand, BrewingRecipe recipe, ItemRef ingredient) {
+    bench.adapt.post(new AdaptBrewCompleteEvent(stand, recipe.id().toString(), bench.player.uuid(), 1, ingredient));
   }
 
   @Test
@@ -103,16 +103,33 @@ class EnchantedVialsTest {
     BlockRef stand = stand();
     FakeBrewingStand inside = bench.world.brewingStand(stand.pos());
     bench.player.openContainer(stand);
-    place(book("protection"));
+    place(book("sharpness"));
     bench.adapt.post(new InventoryClickEvent(bench.player, InventoryKind.BREWING, InventoryKind.PLAYER, 10, 10,
         SlotKind.CONTAINER, ClickKind.LEFT, InventoryAction.PICKUP_ALL, -1, book("sharpness"), FakeItem.empty()));
     inside.setBottle(0, recipe.result().copy());
 
-    complete(stand, recipe);
+    complete(stand, recipe, book("protection"));
 
     List<EffectInstance> effects = Brews.effects(inside.bottle(0));
     assertThat(effects).contains(EffectInstance.of(BrewTestKit.RESISTANCE, 900, 0));
     assertThat(effects).noneMatch((EffectInstance effect) -> effect.type().equals(BrewTestKit.STRENGTH));
+  }
+
+  @Test
+  void aClickedBookCannotBeReturnedUnlessItWasConsumed() {
+    bench.ability("brewing", "enchanting", AbilitySlot.FIRST, 1);
+    EnchantedVials ability = bench.handler("brewing", "enchanting", AbilitySlot.FIRST, EnchantedVials.class);
+    BrewingRecipe recipe = swiftness(ability);
+    BlockRef stand = stand();
+    FakeBrewingStand inside = bench.world.brewingStand(stand.pos());
+    bench.player.openContainer(stand);
+    place(book("sharpness")).setCancelled(true);
+    inside.setBottle(0, recipe.result().copy());
+    bench.player.setHealth(0D);
+
+    bench.adapt.post(new AdaptBrewCompleteEvent(stand, recipe.id().toString(), bench.player.uuid(), 1));
+
+    assertThat(inside.ingredient().isEmpty()).isTrue();
   }
 
   @Test
@@ -127,7 +144,7 @@ class EnchantedVialsTest {
     inside.setBottle(0, recipe.result().copy());
     bench.player.setHealth(0D);
 
-    complete(stand, recipe);
+    complete(stand, recipe, book("sharpness"));
 
     assertThat(inside.ingredient().type()).isEqualTo(Id.minecraft("enchanted_book"));
     assertThat(inside.ingredient().storedEnchantments()).containsKey(Id.minecraft("sharpness"));
@@ -160,7 +177,7 @@ class EnchantedVialsTest {
     bench.adapt.post(new InventoryClickEvent(bench.player, InventoryKind.BREWING, InventoryKind.BREWING, 3, 3,
         SlotKind.CONTAINER, ClickKind.LEFT, InventoryAction.PLACE_ALL, -1, FakeItem.empty(), book));
     inside.setBottle(0, recipe.result().copy());
-    complete(stand, recipe);
+    complete(stand, recipe, book);
     return inside.bottle(0);
   }
 }

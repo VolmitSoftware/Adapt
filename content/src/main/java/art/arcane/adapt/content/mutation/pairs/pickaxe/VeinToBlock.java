@@ -154,22 +154,27 @@ public final class VeinToBlock extends PairAbility<VeinToBlock.Config> {
    */
   static int compact(PlayerRef player, Id loose, Id block, int limit) {
     ItemRef plain = AdaptApi.platform().host().items().create(loose);
-    int count = 0;
-    for (ItemRef item : player.inventory().contents()) {
-      if (item != null && !item.isEmpty() && item.isSimilar(plain)) {
-        count += item.amount();
-      }
-    }
-    int blocks = Math.min(count, limit) / PER_BLOCK;
-    if (blocks <= 0) {
+    // contents() includes the off hand and equipment. removeSimilar spends storage slots only.
+    int requested = limit - limit % PER_BLOCK;
+    if (requested <= 0 || !player.inventory().containsAtLeast(plain, PER_BLOCK)) {
       return 0;
     }
-    player.inventory().removeSimilar(plain, blocks * PER_BLOCK);
-    ItemRef made = AdaptApi.platform().host().items().create(block, blocks);
-    for (ItemRef left : player.inventory().addItem(made)) {
-      player.world().dropItem(player.location().position(), left);
+    int taken = player.inventory().removeSimilar(plain, requested);
+    int blocks = taken / PER_BLOCK;
+    int remainder = taken % PER_BLOCK;
+    if (remainder > 0) {
+      give(player, plain.copyWithAmount(remainder));
+    }
+    if (blocks > 0) {
+      give(player, AdaptApi.platform().host().items().create(block, blocks));
     }
     return blocks;
+  }
+
+  private static void give(PlayerRef player, ItemRef stack) {
+    for (ItemRef left : player.inventory().addItem(stack)) {
+      player.world().dropItem(player.location().position(), left);
+    }
   }
 
   private static Id[] pair(String loose, String block) {

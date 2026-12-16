@@ -39,7 +39,6 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 import static art.arcane.adapt.content.skill.CraftingDeclarations.CHISEL_USES;
 
@@ -125,7 +124,7 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
       return Outcome.MISSED;
     }
     Id type = ore.type();
-    if (ThreadLocalRandom.current().nextDouble() < getConfig().dropChance) {
+    if (PickaxeChisel.claimChip(ore, getConfig().dropChance)) {
       ore.world().dropItemNaturally(ore.center().position(), PickaxeChisel.getDropFor(type));
     }
     player.inventory().setMainHand(uses > 1 ? withUses(held, uses - 1) : AdaptApi.platform().host().items().empty());

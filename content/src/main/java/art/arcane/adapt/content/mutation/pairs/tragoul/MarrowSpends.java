@@ -56,7 +56,7 @@ final class MarrowSpends {
         ? PairAbility.owned(TragoulMarrowArmor.ID, TragoulMarrowArmor.class)
         : PairAbility.owned(Deathless.ID, Deathless.class);
     int required = owner == null ? 1 : owner.preference(player, TragoulPreferences.BONES).required(1);
-    return count(player, BONE) < required;
+    return !player.inventory().containsAtLeast(AdaptApi.platform().host().items().create(BONE), required);
   }
 
   /** Takes {@code share} off the hit, as a spent bone does, and returns what it took. */

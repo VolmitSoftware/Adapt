@@ -38,6 +38,16 @@ class BuildMemoryTest {
   }
 
   @Test
+  void anItemAlreadyClaimedByTheBreakerCannotAlsoRegrow() {
+    rig.learn(AbilitySlot.FIRST, 1, BuildMemory.class);
+    BlockRef wall = rig.place(3, SignatureBench.Y, 3, "diamond_block");
+    rig.bench.adapt.post(new BlockBreakEvent(other(), wall, false, 0));
+    wall.setType(Id.minecraft("air"), false);
+    rig.bench.advance(30 * 20 + 1);
+    assertThat(wall.isAir()).isTrue();
+  }
+
+  @Test
   void aBlastedBlockOfYoursComesBackAfterTheDelay() {
     rig.learn(AbilitySlot.FIRST, 1, BuildMemory.class);
     BlockRef wall = rig.place(3, SignatureBench.Y, 3, "stone");

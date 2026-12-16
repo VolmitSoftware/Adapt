@@ -19,6 +19,7 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.ArrowPickup;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -38,6 +39,8 @@ import java.util.concurrent.ThreadLocalRandom;
 public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Config> {
   public static final Id ID = Id.adapt("ranged/recovery");
   private static final DataKey<Byte> RECOVERY_KEY = DataKey.adapt("arrow-recovery", DataCodecs.BYTE);
+  private static final byte ON_HIT = 1;
+  private static final byte BLOCK_ONLY = 2;
   private static final Id INFINITY = Id.minecraft("infinity");
 
   public RangedArrowRecovery() {
@@ -63,24 +66,26 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
 
   @Handle(priority = EventPriority.NORMAL)
   public void onEntityShootBow(EntityShootBowEvent event) {
-    if (!RangedHeartseeker.isSeekingProjectile(event.projectile())
-        && event.shooter() instanceof PlayerRef player
+    if (!event.isCancelled() && event.consumeItem() && !RangedHeartseeker.isSeekingProjectile(event.projectile())
+        && event.shooter() instanceof PlayerRef player && player.gameMode() != GameMode.CREATIVE
         && hasActiveAdaptation(player)
         && ShotFilter.launcher(getConfig().launchers, event.bow())
         && event.bow().enchantmentLevel(INFINITY) <= 0
         && event.projectile() instanceof ProjectileRef arrow
         && ShotFilter.projectile(getConfig().projectiles, arrow)
-        && arrow.pickupRule() == ArrowPickup.ALLOWED) {
-      arrow.data().set(RECOVERY_KEY, (byte) 1);
+        && arrow.pickupRule() == ArrowPickup.ALLOWED && !RangedProjectiles.isCopy(arrow)) {
+      // Roll once on the shooter's thread. A miss must leave the shot available to other
+      // abilities even when the owner task would run after the arrow was destroyed.
+      boolean returnOnHit = ThreadLocalRandom.current().nextDouble() < chancePerLevel(getActiveLevel(player));
+      arrow.data().set(RECOVERY_KEY, returnOnHit ? ON_HIT : BLOCK_ONLY);
     }
   }
 
   @Handle(priority = EventPriority.NORMAL)
   public void onProjectileHit(ProjectileHitEvent event) {
     ProjectileRef arrow = event.projectile();
-    if (RangedHeartseeker.isSeekingProjectile(arrow)
-        || RangedProjectiles.TRIDENT.equals(arrow.type())
-        || !isRecoverable(arrow)) {
+    if (event.isCancelled() || RangedHeartseeker.isSeekingProjectile(arrow)
+        || !RangedProjectiles.available(arrow) || !Byte.valueOf(ON_HIT).equals(arrow.data().get(RECOVERY_KEY))) {
       return;
     }
     if (event.hitEntity() == null || !(arrow.shooter() instanceof PlayerRef shooter)) {
@@ -90,7 +95,9 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     ArrowPickup pickupStatus = arrow.pickupRule();
     arrow.setPickupRule(ArrowPickup.DISALLOWED);
     Loc impact = arrow.location();
-    if (!AdaptApi.scheduler().runEntity(shooter, () -> recoverArrow(shooter, arrow, impact, pickupStatus),
+    ItemRef carried = arrow.item();
+    ItemRef snapshot = carried == null || carried.isEmpty() ? null : carried.copyWithAmount(1);
+    if (!AdaptApi.scheduler().runEntity(shooter, () -> recoverArrow(shooter, arrow, impact, snapshot, pickupStatus),
         () -> AdaptApi.scheduler().runEntity(arrow, () -> restorePickup(arrow, pickupStatus)))) {
       arrow.setPickupRule(pickupStatus);
     }
@@ -143,18 +150,14 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     deliverRecoveredArrow(shooter, recovered);
   }
 
-  private void recoverArrow(PlayerRef shooter, ProjectileRef arrow, Loc impact, ArrowPickup pickupStatus) {
-    int level = getActiveLevel(shooter);
-    if (!shooter.isOnline() || level <= 0 || ThreadLocalRandom.current().nextDouble() >= chancePerLevel(level)) {
+  private void recoverArrow(PlayerRef shooter, ProjectileRef arrow, Loc impact, ItemRef snapshot, ArrowPickup pickupStatus) {
+    if (!shooter.isOnline() || getActiveLevel(shooter) <= 0) {
       AdaptApi.scheduler().runEntity(arrow, () -> restorePickup(arrow, pickupStatus));
       return;
     }
 
-    ItemRef carried = arrow.item();
-    ItemRef recovered = carried == null || carried.isEmpty()
-        ? AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1)
-        : carried.copyWithAmount(1);
-    boolean flown = RangedFidelity.flyTo(arrow.item(), impact, shooter, RangedFidelity.RETURN_FLIGHT);
+    ItemRef recovered = snapshot == null ? AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1) : snapshot;
+    boolean flown = RangedFidelity.flyTo(recovered, impact, shooter, RangedFidelity.RETURN_FLIGHT);
     deliverRecoveredArrow(shooter, recovered);
     addStat(shooter, "ranged.arrow-recovery.arrows-recovered", 1);
     if (flown) {
@@ -180,14 +183,19 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     }
   }
 
-  /** Takes the arrow out of Recovery's return, for an ability that hands it back itself on this hit. */
-  public static void release(ProjectileRef arrow) {
+  /** Reserve a paid shot for one return, excluding both ordinary pickup and Arrow Recovery. */
+  public static boolean claim(ProjectileRef arrow) {
+    if (!RangedProjectiles.available(arrow)) {
+      return false;
+    }
+    arrow.setPickupRule(ArrowPickup.DISALLOWED);
     arrow.data().remove(RECOVERY_KEY);
+    return true;
   }
 
   private boolean isRecoverable(ProjectileRef arrow) {
     Byte value = arrow.data().get(RECOVERY_KEY);
-    return value != null && value == 1;
+    return value != null && (value == ON_HIT || value == BLOCK_ONLY);
   }
 
   static double chanceFromTable(double[] chances, int level) {

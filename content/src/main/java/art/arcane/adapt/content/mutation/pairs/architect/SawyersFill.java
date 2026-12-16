@@ -88,8 +88,7 @@ public final class SawyersFill extends PairAbility<SawyersFill.Config> {
     int yield = wood.path().endsWith("_planks") ? 4 : 1;
     int logs = Math.min(byLevel(getConfig().logsByLevel, use.level()), (missing + yield - 1) / yield);
     int cut = 0;
-    while (cut < logs && player.inventory().contains(log, 1)) {
-      player.inventory().removeItem(log, 1);
+    while (cut < logs && player.inventory().removeItem(log, 1) == 1) {
       cut++;
     }
     if (cut == 0) {

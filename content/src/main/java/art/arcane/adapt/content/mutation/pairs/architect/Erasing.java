@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.content.adaptation.architect.ArchitectFlyIns;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -44,10 +46,15 @@ final class Erasing {
     ItemOps items = AdaptApi.platform().host().items();
     BlockStateRef state = block.state();
     Id item = state.placementItem();
-    if (block.isAir() || keeps(block) || item == null || item.isAir() || !items.isItem(item)) {
+    if (block.isAir() || keeps(block) || TemporaryBlocks.isHeld(block) || item == null || item.isAir()
+        || !items.isItem(item) || ("cake".equals(item.path()) && !"0".equals(state.property("bites")))
+        || !ProtectionProbes.attemptBlockBreakProbe(player, block) || !state.type().equals(block.type())) {
       return false;
     }
     block.setType(AIR, true);
+    if (state.type().equals(block.type())) {
+      return false;
+    }
     give(player, items.create(item, held(state)), block);
     return true;
   }

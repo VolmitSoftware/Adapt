@@ -66,6 +66,7 @@ public final class ArrowHoard extends PairAbility<ArrowHoard.Config> {
     ProjectileRef projectile = context(ProjectileRef.class);
     PlayerRef player = use.player();
     if (projectile == null || !projectile.isValid() || projectile.isDead()
+        || projectile.pickupRule() != ArrowPickup.ALLOWED
         || !AdaptApi.scheduler().owns(projectile) || !takes(projectile.type(), use.level()) || !ownedBy(projectile, player)) {
       return Outcome.MISSED;
     }

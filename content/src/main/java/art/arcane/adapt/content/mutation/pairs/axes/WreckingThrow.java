@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -31,11 +32,7 @@ import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
-import java.util.ArrayDeque;
-import java.util.Deque;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Axes leading Architect, second ability: a thrown axe that hits one of your own recent placements breaks it and the
@@ -108,47 +105,16 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
     PlayerRef player = use.player();
     Id type = origin.type();
     int left = 1 + byLevel(getConfig().extraBlocksByLevel, use.level());
-    if (BreakWavePort.current().available()) {
-      List<BlockRef> build = AxesKit.connected(origin, left, (BlockRef block) -> block.type().equals(type)
-          && Placements.placedBy(player, block) && canBlockBreak(player, block.location()));
-      if (AxeFidelity.wave(player, build, Math.max(4, build.size() * 2), (BlockRef block) -> {
-        Id item = block.type().equals(type) ? Placements.placedItem(player, block) : null;
-        if (item == null) {
-          return;
-        }
-        AxeFidelity.flyIn(AdaptApi.platform().host().items().isItem(item)
-            ? AdaptApi.platform().host().items().create(item, 1) : null, block.center(), player);
-        giveBack(player, item);
-        block.setType(AIR, true);
-        Placements.forget(block);
-      }, null)) {
-        return Outcome.INSTANT;
-      }
+    List<BlockRef> build = AxesKit.connected(origin, left, block -> block.type().equals(type)
+        && Placements.placedBy(player, block) && canBlockBreak(player, block.location()));
+    if (BreakWavePort.current().available() && !build.isEmpty()
+        && AxeFidelity.wave(player, build, Math.max(4, build.size() * 2), block -> recover(player, block, type, true), null)) {
+      return Outcome.INSTANT;
     }
-    Set<BlockRef> seen = new HashSet<>();
-    Deque<BlockRef> open = new ArrayDeque<>();
-    open.add(origin);
-    seen.add(origin);
     int broken = 0;
-    while (!open.isEmpty() && broken < left) {
-      BlockRef block = open.poll();
-      Id item = block.type().equals(type) ? Placements.placedItem(player, block) : null;
-      if (item == null || !canBlockBreak(player, block.location())) {
-        continue;
-      }
-      giveBack(player, item);
-      block.setType(AIR, true);
-      Placements.forget(block);
-      broken++;
-      for (int x = -1; x <= 1; x++) {
-        for (int y = -1; y <= 1; y++) {
-          for (int z = -1; z <= 1; z++) {
-            BlockRef next = block.relative(x, y, z);
-            if (seen.add(next)) {
-              open.add(next);
-            }
-          }
-        }
+    for (BlockRef block : build) {
+      if (recover(player, block, type, false)) {
+        broken++;
       }
     }
     if (broken == 0) {
@@ -163,14 +129,27 @@ public final class WreckingThrow extends PairAbility<WreckingThrow.Config> {
     return Outcome.INSTANT;
   }
 
-  private static void giveBack(PlayerRef player, Id type) {
+  private boolean recover(PlayerRef player, BlockRef block, Id expected, boolean fly) {
+    Id item = block.type().equals(expected) ? Placements.placedItem(player, block) : null;
     ItemOps items = AdaptApi.platform().host().items();
-    if (!items.isItem(type)) {
-      return;
+    if (item == null || !items.isItem(item) || !player.isOnline() || !canBlockBreak(player, block.location())
+        || !ProtectionProbes.attemptBlockBreakProbe(player, block) || !item.equals(Placements.placedItem(player, block))) {
+      return false;
     }
-    for (ItemRef left : player.inventory().addItem(items.create(type, 1))) {
+    int count = "double".equals(block.state().property("type")) ? 2 : 1;
+    block.setType(AIR, true);
+    if (expected.equals(block.type())) {
+      return false;
+    }
+    Placements.forget(block);
+    ItemRef back = items.create(item, count);
+    if (fly) {
+      AxeFidelity.flyIn(back, block.center(), player);
+    }
+    for (ItemRef left : player.inventory().addItem(back)) {
       player.world().dropItem(player.location().position(), left);
     }
+    return true;
   }
 
   @ConfigDescription("A thrown axe into your own recent placements breaks them and the matching ones touching it, handed back.")

@@ -41,9 +41,12 @@ class RainQuiverTest {
     ability.getConfig().recoveryChance = 10D;
     sea.rain();
 
-    hit();
+    FakeProjectile arrow = arrow();
+    hit(arrow);
+    hit(arrow);
 
-    assertThat(sea.bench.player.inventory().contains(Id.minecraft("arrow"), 1)).isTrue();
+    assertThat(sea.bench.count(Id.minecraft("arrow"))).isEqualTo(1);
+    assertThat(arrow.pickupRule()).isEqualTo(ArrowPickup.DISALLOWED);
   }
 
   @Test

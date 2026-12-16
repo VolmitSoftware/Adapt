@@ -66,6 +66,20 @@ class SherdMoldTest {
   }
 
   @Test
+  void aCancelledPressKeepsTheClayAndTheDailyAllowance() {
+    craft.ability(AbilitySlot.SECOND, 1, SherdMold.class);
+    CraftItemEvent attempt = craft.craft(CraftingBench.item("brick"), SherdMold.RECIPE,
+        CraftingBench.item("angler_pottery_sherd"), CraftingBench.item("clay_ball"));
+    attempt.setCancelled(true);
+    craft.bench.advance(1);
+
+    assertThat(craft.bench.count(SHERD)).isZero();
+    assertThat(craft.bench.count(Id.minecraft("clay_ball"))).isEqualTo(9);
+    assertThat(press().isCancelled()).isFalse();
+    assertThat(craft.bench.count(SHERD)).isOne();
+  }
+
+  @Test
   void tooLittleClayRefusesTheCopy() {
     craft.ability(AbilitySlot.SECOND, 1, SherdMold.class);
     craft.bench.player.inventory().setItem(10, CraftingBench.item("clay_ball", 2));
@@ -75,7 +89,7 @@ class SherdMoldTest {
   }
 
   private CraftItemEvent press() {
-    return craft.craft(CraftingBench.item("brick"), SherdMold.RECIPE, CraftingBench.item("angler_pottery_sherd"),
-        CraftingBench.item("clay_ball"));
+    return craft.complete(craft.craft(CraftingBench.item("brick"), SherdMold.RECIPE, CraftingBench.item("angler_pottery_sherd"),
+        CraftingBench.item("clay_ball")));
   }
 }

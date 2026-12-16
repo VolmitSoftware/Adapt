@@ -55,6 +55,7 @@ public final class DemolitionSlide extends PairAbility<DemolitionSlide.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
+    placed.forget(e.block());
     if (getActiveLevel(e.player()) > 0) {
       placed.record(e.player(), e.block());
     }

@@ -61,8 +61,8 @@ class BlockGapTranslationsTest {
     BlockGapTranslations.PISTON_RETRACT.bridge(event, core -> bus.post(core, EventPriority.HIGHEST));
 
     assertThat(seen.get().extending()).isFalse();
-    assertThat(seen.get().direction()).isEqualTo(BlockFace.NORTH);
-    assertThat(seen.get().movement()).isEqualTo(BlockFace.SOUTH);
+    assertThat(seen.get().direction()).isEqualTo(BlockFace.SOUTH);
+    assertThat(seen.get().movement()).isEqualTo(BlockFace.NORTH);
     assertThat(seen.get().blocks()).containsExactly(refs.wrap(moved, BlockRef.class));
     assertThat(event.isCancelled()).isTrue();
   }

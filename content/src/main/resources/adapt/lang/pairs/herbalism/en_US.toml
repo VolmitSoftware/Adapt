@@ -189,7 +189,7 @@ lore2 = "Blindness"
 
 [mutated.signature.herbalism.stealth.second]
 name = "Quiet Harvest"
-description = "While hidden by Shadowmeld or Umbral Form, a hoe harvests and replants crops silently without breaking your cover."
+description = "While invisible, sneak and right-click a ripe crop with a hoe to harvest it silently. One seed or piece of produce goes back into the soil when available."
 usage = "Sneak + right-click a ripe crop with a hoe while hidden."
 lore1 = "Silent picks per hiding"
 

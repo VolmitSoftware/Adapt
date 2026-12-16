@@ -4,11 +4,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
@@ -22,9 +20,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.platform.world.BlockStateRef;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -35,7 +31,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * replants the crop you click without a sound and without breaking your cover, for a number of crops each time.
  */
 public final class QuietHarvest extends PairAbility<QuietHarvest.Config> {
-  private static final Id AIR = Id.minecraft("air");
   private static final int HOE_COOLDOWN_TICKS = 10;
   private final Map<UUID, Integer> picked = new ConcurrentHashMap<>();
 
@@ -84,23 +79,9 @@ public final class QuietHarvest extends PairAbility<QuietHarvest.Config> {
       return Outcome.MISSED;
     }
     BlockRef crop = use.at().world().blockAt(use.at());
-    if (!HerbalismHarvest.isMature(crop) || !moon.canBlockBreak(player, crop.location())
-        || !moon.canBlockPlace(player, crop.location()) || !ProtectionProbes.attemptBlockBreakProbe(player, crop)) {
+    List<ItemRef> drops = HerbalismHarvest.pick(moon, player, crop, hoe.tool());
+    if (drops == null) {
       return Outcome.MISSED;
-    }
-    BlockStateRef state = crop.state();
-    List<ItemRef> drops = new ArrayList<>(crop.drops(hoe.tool(), player));
-    boolean replanted = false;
-    for (ItemRef drop : drops) {
-      if (!replanted && ItemKinds.isItem(drop) && drop.type().equals(state.placementItem()) && drop.amount() > 0) {
-        drop.setAmount(drop.amount() - 1);
-        replanted = true;
-      }
-    }
-    if (replanted) {
-      crop.setState(state.with("age", "0"), false);
-    } else {
-      crop.setType(AIR, false);
     }
     HerbalismG1Parts.give(player, drops);
     player.setCooldown(hoe.material(), HOE_COOLDOWN_TICKS);

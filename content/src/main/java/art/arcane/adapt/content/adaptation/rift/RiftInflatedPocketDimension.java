@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
@@ -62,6 +63,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPocketDimension.Config> {
   public static final Id ID = Id.adapt("rift/inflated_pocket_dimension");
@@ -75,6 +78,7 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
 
   private static final int MAIN_INVENTORY_SLOTS = 36;
 
+  private final Map<Long, ItemRef> pendingStores = new ConcurrentHashMap<>();
   private final RiftPocket pocket = new RiftPocket(this, this::acceptsItem);
   private Subscription bound = Subscription.NONE;
 
@@ -193,6 +197,7 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
   @Override
   public void unregister() {
     bound.cancel();
+    pendingStores.clear();
     super.unregister();
   }
 
@@ -205,7 +210,7 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
     }
 
     ItemRef dropped = e.itemDrop().item().copy();
-    if (!acceptsItem(p, dropped.type())) {
+    if (dropped.isEmpty() || !acceptsItem(p, dropped.type())) {
       return;
     }
     if (!fits(p, dropped)) {
@@ -213,9 +218,20 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
       return;
     }
 
-    Loc dropAt = e.itemDrop().location();
+    // Claim the gesture before Omni-Tool can split it. A cancelled drop goes back to the player.
     e.itemDrop().remove();
-    stored(p, dropped, dropAt);
+    pendingStores.put(e.dispatchId(), dropped);
+  }
+
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR)
+  public void finishStore(PlayerDropItemEvent e) {
+    ItemRef dropped = pendingStores.remove(e.dispatchId());
+    if (dropped == null || e.isCancelled()) {
+      return;
+    }
+    PlayerRef p = e.player();
+    stored(p, dropped, e.itemDrop().location());
     if (masterworked(p)) {
       storeMatching(p, dropped);
     }
@@ -267,7 +283,15 @@ public class RiftInflatedPocketDimension extends SimpleAdaptation<RiftInflatedPo
   }
 
   private void stored(PlayerRef p, ItemRef dropped, Loc dropAt) {
-    p.enderChest().addItem(dropped);
+    int moved = dropped.amount();
+    for (ItemRef left : p.enderChest().addItem(dropped.copy())) {
+      moved -= left.amount();
+      safeGiveItem(p, left);
+    }
+    if (moved <= 0) {
+      return;
+    }
+    dropped = dropped.copyWithAmount(moved);
     RiftFidelity.intoTear(this, dropped, dropAt, RiftFidelity.hand(p), p);
 
     cue(p, FxCue.of(RiftCues.POCKET), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter cueFx) -> cueFx

@@ -19,7 +19,8 @@ public final class HerbalismGrowables {
   /** Blocks whose age limits height, branching or decay instead of counting growth toward a harvest. */
   private static final Set<Id> AGE_NOT_RIPENESS = Set.of(Id.minecraft("kelp"), Id.minecraft("twisting_vines"),
       Id.minecraft("weeping_vines"), Id.minecraft("cave_vines"), Id.minecraft("chorus_flower"), Id.minecraft("fire"),
-      Id.minecraft("frosted_ice"), Id.minecraft("brittle_ice"));
+      Id.minecraft("frosted_ice"), Id.minecraft("brittle_ice"), Id.minecraft("sugar_cane"), Id.minecraft("cactus"),
+      Id.minecraft("bamboo"));
   private static final Map<Id, Growable> BY_BLOCK = byBlock();
 
   private HerbalismGrowables() {
@@ -43,8 +44,8 @@ public final class HerbalismGrowables {
   }
 
   /**
-   * Whether the block's age counts its growth stages, so a higher age is a riper crop. Kelp and vine heads, chorus
-   * flowers, fire, frosted ice and brittle ice use age for something else, and writing it stunts or kills them.
+   * Whether the block's age counts its growth stages, so a higher age is a riper crop. Column plants, vine heads,
+   * chorus flowers, fire and ice use age to track height, branching or decay.
    */
   public static boolean ageIsRipeness(Id block) {
     return !AGE_NOT_RIPENESS.contains(block);

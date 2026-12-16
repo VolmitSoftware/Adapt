@@ -67,7 +67,11 @@ final class BlockGapTranslations {
     for (Block block : moved) {
       blocks.add(BukkitRefs.block(block));
     }
-    BlockPistonEvent core = new BlockPistonEvent(block(event.getBlock()), face(event.getDirection()), extending, blocks);
+    // For a pull Bukkit reports the blocks' travel direction. The platform event takes the piston's facing.
+    // A retraction with no moved blocks already reports the facing.
+    var direction = face(event.getDirection());
+    BlockPistonEvent core = new BlockPistonEvent(block(event.getBlock()),
+        !extending && !blocks.isEmpty() ? direction.opposite() : direction, extending, blocks);
     core.setCancelled(cancelled);
     poster.post(core);
     cancel(event, cancelled, core);

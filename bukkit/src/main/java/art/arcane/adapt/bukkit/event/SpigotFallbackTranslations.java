@@ -12,6 +12,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import org.bukkit.Statistic;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.inventory.CraftingInventory;
 
 import java.util.List;
 import java.util.Map;
@@ -142,11 +144,15 @@ final class SpigotFallbackTranslations {
 
     @Override
     public void bridge(org.bukkit.event.inventory.CraftItemEvent event, Poster poster) {
-      if (event.isCancelled() || !(event.getWhoClicked() instanceof Player crafter)) {
+      if (event.isCancelled() || event.getAction() == InventoryAction.NOTHING || event.getAction() == InventoryAction.CLONE_STACK
+          || !(event.getWhoClicked() instanceof Player crafter)) {
         return;
       }
-      poster.post(new ItemCraftedEvent(player(crafter), GapEventMaps.itemOrEmpty(event.getInventory().getResult()),
-          GapEventMaps.key(event.getRecipe())));
+      CraftingInventory inventory = event.getInventory();
+      ItemCraftedEvent report = new ItemCraftedEvent(player(crafter), GapEventMaps.itemOrEmpty(inventory.getResult()).copy(),
+          GapEventMaps.key(event.getRecipe()));
+      report.setConfirmation(InferredCraft.track(event));
+      poster.post(report);
     }
   };
 }

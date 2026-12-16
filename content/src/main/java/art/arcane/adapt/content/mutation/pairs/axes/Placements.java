@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.content.adaptation.architect.ArchitectDemolition;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
@@ -33,7 +34,7 @@ final class Placements {
         return;
       }
     }
-    PLACED.put(Key.of(block), new Placed(player.uuid(), System.currentTimeMillis(), item));
+    PLACED.put(Key.of(block), new Placed(player.uuid(), System.currentTimeMillis(), item, ArchitectDemolition.useCounters(block.state())));
   }
 
   /** The item {@code block} was placed from when it is a fresh placement of {@code player} still standing; else null. */
@@ -43,7 +44,8 @@ final class Placements {
         || System.currentTimeMillis() - placed.at() > FRESH_MILLIS) {
       return null;
     }
-    return placed.item().equals(block.state().placementItem()) && block.blockEntityData() == null ? placed.item() : null;
+    return placed.item().equals(block.state().placementItem()) && placed.uses().equals(ArchitectDemolition.useCounters(block.state()))
+        && block.blockEntityData() == null && block.blockInventory() == null && !block.hasData() ? placed.item() : null;
   }
 
   /** Whether {@code block} is a fresh placement of {@code player} still standing. */
@@ -71,6 +73,6 @@ final class Placements {
     }
   }
 
-  private record Placed(UUID owner, long at, Id item) {
+  private record Placed(UUID owner, long at, Id item, Map<String, String> uses) {
   }
 }

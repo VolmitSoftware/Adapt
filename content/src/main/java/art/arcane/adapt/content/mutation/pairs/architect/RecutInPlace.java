@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -74,15 +75,26 @@ public final class RecutInPlace extends PairAbility<RecutInPlace.Config> {
     Shapes.Cut next = others.getFirst();
     Id slab = Id.minecraft(cut.stem() + Shapes.Shape.SLAB.suffix);
     boolean creative = player.gameMode() == GameMode.CREATIVE;
-    if (next.shape().worth > cut.shape().worth && !creative) {
-      if (!player.inventory().contains(slab, 1)) {
-        return Outcome.MISSED;
-      }
-      player.inventory().removeItem(slab, 1);
-    } else if (next.shape().worth < cut.shape().worth && !creative) {
-      Erasing.giveBack(player, slab, block);
+    if (!canBlockBreak(player, block.location()) || !ProtectionProbes.attemptBlockBreakProbe(player, block)
+        || !cut.id().equals(block.type())) {
+      return Outcome.MISSED;
+    }
+    double worth = cut.shape().worth * Erasing.held(block.state());
+    boolean paid = !creative && next.shape().worth > worth;
+    if (paid && player.inventory().removeItem(slab, 1) != 1) {
+      return Outcome.MISSED;
     }
     block.setState(AdaptApi.platform().host().items().blockState(next.id()), true);
+    boolean recut = next.id().equals(block.type());
+    if (!recut) {
+      if (paid) {
+        Erasing.giveBack(player, slab, block);
+      }
+      return Outcome.MISSED;
+    }
+    if (!creative && next.shape().worth < worth) {
+      Erasing.giveBack(player, slab, block);
+    }
     cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.SHAPE_TWEEN), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> fallback
         .burst(Particles.blockCrack(block.state()), 6, 0.4D)

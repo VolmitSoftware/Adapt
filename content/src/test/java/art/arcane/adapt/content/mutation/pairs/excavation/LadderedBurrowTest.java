@@ -70,6 +70,18 @@ class LadderedBurrowTest {
   }
 
   @Test
+  void anOffhandLadderCannotFillAShaftWithoutBeingSpent() {
+    setUp(1);
+    bench.player.inventory().removeItem(LADDER, 16);
+    bench.player.inventory().setOffHand(FakeItem.of("ladder"));
+
+    burrow();
+
+    assertThat(bench.world.blockAt(0, 55, 0).isAir()).isTrue();
+    assertThat(bench.player.inventory().offHand().amount()).isEqualTo(1);
+  }
+
+  @Test
   void noLaddersWithoutTheAbility() {
     setUp(0);
 

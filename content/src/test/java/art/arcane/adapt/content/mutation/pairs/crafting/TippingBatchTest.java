@@ -37,9 +37,10 @@ class TippingBatchTest {
   void onePotionTipsSixteenAtTheFirstLevel() {
     craft.ability(AbilitySlot.SECOND, 1, TippingBatch.class);
 
-    CraftItemEvent e = tip();
+    CraftItemEvent e = craft.complete(tip());
 
-    assertThat(e.currentItem().amount()).isEqualTo(16);
+    assertThat(e.currentItem().amount()).isEqualTo(8);
+    assertThat(e.currentItem().amount() + craft.bench.count(TIPPED)).isEqualTo(16);
     assertThat(craft.bench.count(Id.minecraft("arrow"))).isEqualTo(32);
   }
 
@@ -47,7 +48,30 @@ class TippingBatchTest {
   void theTopLevelTipsThirtyTwo() {
     craft.ability(AbilitySlot.SECOND, 3, TippingBatch.class);
 
-    assertThat(tip().currentItem().amount()).isEqualTo(32);
+    CraftItemEvent e = craft.complete(tip());
+    assertThat(e.currentItem().amount() + craft.bench.count(TIPPED)).isEqualTo(32);
+    assertThat(craft.bench.count(Id.minecraft("arrow"))).isEqualTo(16);
+  }
+
+  @Test
+  void aRefusedBatchDoesNotSpendTheExtraArrows() {
+    craft.ability(AbilitySlot.SECOND, 1, TippingBatch.class);
+    tip().setCancelled(true);
+    craft.bench.advance(2);
+
+    assertThat(craft.bench.count(Id.minecraft("arrow"))).isEqualTo(40);
+    assertThat(craft.bench.count(TIPPED)).isZero();
+  }
+
+  @Test
+  void anUncollectedResultNeitherTipsNorConsumesExtraArrows() {
+    craft.ability(AbilitySlot.SECOND, 3, TippingBatch.class);
+    CraftItemEvent click = tip();
+    craft.bench.advance(1);
+
+    assertThat(click.currentItem().amount()).isEqualTo(8);
+    assertThat(craft.bench.count(Id.minecraft("arrow"))).isEqualTo(40);
+    assertThat(craft.bench.count(TIPPED)).isZero();
   }
 
   @Test

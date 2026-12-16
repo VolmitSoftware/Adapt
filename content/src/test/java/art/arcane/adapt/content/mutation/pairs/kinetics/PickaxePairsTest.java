@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -106,6 +107,7 @@ class PickaxePairsTest {
   @Test
   void spearChiselKnocksOreLooseAndWearsThePickaxe() {
     SpearChisel chisel = k.learn(AbilitySlot.THIRD, 1, SpearChisel.class);
+    PairCooldowns.set(chisel, 0L);
     chisel.getConfig().dropChance = 1D;
     k.bench.upgrade("kinetics", Lancer.class, 1);
     k.bench.upgrade("pickaxe", Motherlode.class, 1);
@@ -113,8 +115,9 @@ class PickaxePairsTest {
     k.bench.world.set(0, Y, 5, "iron_ore");
 
     strike(k.bench.world.blockAt(0, Y, 5));
+    strike(k.bench.world.blockAt(0, Y, 5));
 
-    assertThat(k.bench.world.items()).anyMatch((FakeItemEntity item) -> item.item().type().equals(Id.minecraft("raw_iron")));
+    assertThat(k.bench.count(Id.minecraft("raw_iron"))).isOne();
     assertThat(k.bench.player.inventory().item(1).damage()).isEqualTo(3);
   }
 

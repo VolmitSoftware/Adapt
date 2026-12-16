@@ -145,7 +145,8 @@ public final class LedgerWorkbench {
   private static boolean attempt(Bench bench, RecipeView recipe, List<ItemRef> made, List<Set<Id>> materials,
                                  boolean intoBench) {
     List<RecipeChoice> choices = CraftingIngredients.perCraftChoices(recipe);
-    CraftingIngredients.BatchPlan plan = CraftingIngredients.plan(choices, bench.view(), 1, 0);
+    ItemRef[] storage = bench.view();
+    CraftingIngredients.BatchPlan plan = CraftingIngredients.plan(choices, storage, 1, 0);
     if (plan.crafts() < 1) {
       return false;
     }
@@ -155,10 +156,12 @@ public final class LedgerWorkbench {
     } else {
       made.add(recipe.result().copy());
       Set<Id> types = new HashSet<>();
-      for (RecipeChoice choice : choices) {
-        Id type = choice.representativeType();
-        if (type != null) {
-          types.add(type);
+      for (int slot = 0; slot < plan.costs().length; slot++) {
+        if (plan.costs()[slot] > 0) {
+          Id type = storage[slot].type();
+          if (!type.equals(recipe.result().type()) && !CraftingIngredients.leavesContainer(type)) {
+            types.add(type);
+          }
         }
       }
       materials.add(types);

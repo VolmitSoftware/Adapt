@@ -194,10 +194,8 @@ public class EnchantingSoulLink extends SimpleAdaptation<EnchantingSoulLink.Conf
   }
 
   @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerDeathEvent e) {
-    if (e.platformCancelled()) {
-      return;
-    }
+  public void on(SoulDropsEvent dropsEvent) {
+    PlayerDeathEvent e = dropsEvent.death();
     PlayerRef p = e.player();
 
     int level = getActiveDeathLevel(p);

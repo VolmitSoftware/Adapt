@@ -54,7 +54,8 @@ public final class StripTheFallen extends PairAbility<StripTheFallen.Config> {
     statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 1);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  // Resolve the worn piece before a loot collector can take the same drop.
+  @Handle(priority = EventPriority.NORMAL)
   public void on(EntityDeathEvent e) {
     PlayerRef killer = SwordsKit.swordKiller(e);
     LivingRef victim = e.entity();
@@ -110,7 +111,7 @@ public final class StripTheFallen extends PairAbility<StripTheFallen.Config> {
   /** Takes the broken piece out of the body's drops so it is not salvaged and dropped both. */
   private static void dropNoLonger(List<ItemRef> drops, Id type) {
     for (int i = 0; i < drops.size(); i++) {
-      if (type.equals(drops.get(i).type())) {
+      if (drops.get(i) != null && type.equals(drops.get(i).type())) {
         drops.remove(i);
         return;
       }
@@ -121,7 +122,7 @@ public final class StripTheFallen extends PairAbility<StripTheFallen.Config> {
     List<EquipmentSlot> worn = new ArrayList<>();
     for (EquipmentSlot slot : ARMOR) {
       ItemRef item = victim.equipment(slot);
-      if (item != null && !item.isEmpty()) {
+      if (item != null && !item.isEmpty() && victim.equipmentDropChance(slot) > 0F) {
         worn.add(slot);
       }
     }

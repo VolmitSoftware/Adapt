@@ -10,6 +10,7 @@ import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -43,6 +44,20 @@ class RecutInPlaceTest {
     BlockRef slab = rig.block(0, SignatureBench.Y, 2, "stone_brick_slab");
     rig.bench.player.holding(FakeItem.of("stone_bricks"));
     rig.bench.player.inventory().setItem(4, FakeItem.of("stone_brick_slab"));
+    rig.bench.player.setSneaking(true);
+
+    punch(slab);
+
+    assertThat(slab.type()).isEqualTo(Id.minecraft("stone_brick_stairs"));
+    assertThat(rig.bench.count(Id.minecraft("stone_brick_slab"))).isZero();
+  }
+
+  @Test
+  void aDoubleSlabAlreadyPaysForBothHalvesOfTheStairs() {
+    rig.learn(AbilitySlot.SECOND, 1, RecutInPlace.class);
+    BlockRef slab = rig.block(0, SignatureBench.Y, 2, "stone_brick_slab");
+    rig.bench.world.set(slab.pos(), FakeBlockState.of("stone_brick_slab").with("type", "double"));
+    rig.bench.player.holding(FakeItem.of("stone_bricks"));
     rig.bench.player.setSneaking(true);
 
     punch(slab);

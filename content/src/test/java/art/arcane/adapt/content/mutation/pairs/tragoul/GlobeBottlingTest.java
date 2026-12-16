@@ -80,6 +80,19 @@ class GlobeBottlingTest {
   }
 
   @Test
+  void oneGlobeCannotFillTwoBottlesOnRepeatedPickup() {
+    bench.ability("tragoul", "brewing", AbilitySlot.THIRD, 3);
+    bench.player.inventory().addItem(FakeItem.of("glass_bottle").copyWithAmount(2));
+    FakeItemEntity spent = globe("snowball");
+    spent.remove();
+
+    bench.adapt.post(new EntityPickupItemEvent(bench.player, spent, 0));
+
+    assertThat(bench.count(BOTTLE)).isEqualTo(2);
+    assertThat(bench.count(POTION)).isZero();
+  }
+
+  @Test
   void withoutABottleTheGlobeIsLeftAlone() {
     bench.ability("tragoul", "brewing", AbilitySlot.THIRD, 3);
     FakeItemEntity globe = globe("magma_cream");

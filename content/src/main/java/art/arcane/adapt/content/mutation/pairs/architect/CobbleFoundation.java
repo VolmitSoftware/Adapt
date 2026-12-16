@@ -71,8 +71,11 @@ public final class CobbleFoundation extends PairAbility<CobbleFoundation.Config>
         || !Footing.lay(this, player, under, stone)) {
       return Outcome.MISSED;
     }
+    if (player.inventory().removeItem(stone, 1) != 1) {
+      under.setType(Id.minecraft("air"), false);
+      return Outcome.MISSED;
+    }
     ArchitectFlyIns.toPlayer(AdaptApi.platform().host().items().create(stone, 1), player.location().add(0D, 1D, 0D), player);
-    player.inventory().removeItem(stone, 1);
     laid.put(player.uuid(), used + 1);
     fx(under.center(), FxPriority.TRAIL, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_STONE_PLACE, 0.6F, 1.0F);
     return Outcome.INSTANT;

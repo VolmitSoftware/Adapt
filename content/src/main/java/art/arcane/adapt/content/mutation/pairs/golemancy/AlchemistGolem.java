@@ -124,10 +124,10 @@ public final class AlchemistGolem extends PairAbility<AlchemistGolem.Config> {
     for (int slot = 0; slot < 3 && idle; slot++) {
       ItemRef bottle = stand.bottle(slot);
       if (bottle != null && !bottle.isEmpty() && BOTTLES.contains(bottle.type()) && !water(bottle)) {
-        ItemRef carried = bottle.copy();
-        if (chest.addItem(bottle).isEmpty()) {
-          home.add(carried);
-          stand.setBottle(slot, AdaptApi.platform().host().items().empty());
+        int left = chest.addItem(bottle.copy()).stream().mapToInt(ItemRef::amount).sum();
+        if (left < bottle.amount()) {
+          home.add(bottle.copyWithAmount(bottle.amount() - left));
+          stand.setBottle(slot, left == 0 ? AdaptApi.platform().host().items().empty() : bottle.copyWithAmount(left));
           moved = true;
         }
       }

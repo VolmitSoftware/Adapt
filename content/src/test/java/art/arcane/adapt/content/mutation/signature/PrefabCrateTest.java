@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -58,7 +59,7 @@ class PrefabCrateTest {
     bench.signature("crafting", "architect", 1);
     bench.upgrade("architect", Skyhook.class, 1);
 
-    CraftItemEvent craft = craft();
+    CraftItemEvent craft = completedCraft();
     ItemRef crate = craft.currentItem();
     assertThat(craft.isCancelled()).isFalse();
     assertThat(bench.count(STONE)).isEqualTo(3);
@@ -123,7 +124,7 @@ class PrefabCrateTest {
   void aCrateUnfoldsOnceAndPaysNoBlockTwice() {
     bench.signature("crafting", "architect", 1);
     bench.upgrade("architect", Skyhook.class, 1);
-    ItemRef crate = craft().currentItem();
+    ItemRef crate = completedCraft().currentItem();
     hold(crate.copyWithAmount(1));
 
     click(InteractAction.RIGHT_CLICK_BLOCK);
@@ -153,6 +154,22 @@ class PrefabCrateTest {
     assertThat(data.template.hasPattern()).isTrue();
     assertThat(data.contents).isEmpty();
     assertThat(bench.count(STONE)).isEqualTo(5);
+  }
+
+  @Test
+  void aCancelledCrateReturnsThePackedMaterialsAndNothingFromTheGrid() {
+    bench.signature("crafting", "architect", 1);
+    bench.upgrade("architect", Skyhook.class, 1);
+
+    CraftItemEvent click = craft();
+    assertThat(bench.count(STONE)).isEqualTo(3);
+    click.setCancelled(true);
+    bench.advance(2);
+
+    assertThat(bench.count(STONE)).isEqualTo(5);
+    assertThat(bench.count(OAK)).isEqualTo(5);
+    assertThat(bench.count(Id.minecraft("chest"))).isZero();
+    assertThat(templates()).isZero();
   }
 
   @Test
@@ -232,6 +249,14 @@ class PrefabCrateTest {
   private PrepareItemCraftEvent prepare() {
     return bench.adapt.post(new PrepareItemCraftEvent(bench.player, matrix(), KEY, CraftItemEvent.RecipeKind.SHAPELESS,
         false, FakeItem.of("chest")));
+  }
+
+  private CraftItemEvent completedCraft() {
+    CraftItemEvent click = craft();
+    assertThat(click.isCancelled()).isFalse();
+    bench.adapt.post(new ItemCraftedEvent(bench.player, click.currentItem().copy(), click.recipeKey()));
+    bench.advance(1);
+    return click;
   }
 
   private CraftItemEvent craft() {

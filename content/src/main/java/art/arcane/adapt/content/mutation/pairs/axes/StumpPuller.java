@@ -11,6 +11,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
@@ -28,6 +29,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -78,11 +80,19 @@ public final class StumpPuller extends PairAbility<StumpPuller.Config> {
       if (!ExcavationSoftFall.isSoftGround(soil.type()) || !canBlockBreak(player, soil.location())) {
         break;
       }
-      for (ItemRef drop : soil.drops(tool, player)) {
+      Id material = soil.type();
+      if (!ProtectionProbes.attemptBlockBreakProbe(player, soil) || !material.equals(soil.type())) {
+        break;
+      }
+      List<ItemRef> drops = soil.drops(tool, player);
+      soil.setType(AIR, true);
+      if (material.equals(soil.type())) {
+        break;
+      }
+      for (ItemRef drop : drops) {
         AxeFidelity.flyIn(drop, soil.center(), player);
         give(player, drop);
       }
-      soil.setType(AIR, true);
       lifted++;
     }
     if (lifted == 0) {

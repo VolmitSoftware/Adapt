@@ -1,20 +1,22 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.recipe.RecipeChoice;
 import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import art.arcane.adapt.content.adaptation.sword.FidelityKit;
-import art.arcane.adapt.platform.value.Loc;
 
 /** Small crafting grid steps the refund and bonus abilities share. */
 final class Refunds {
@@ -32,6 +34,32 @@ final class Refunds {
         player.world().dropItemNaturally(player.location().position(), spill);
       }
     }
+  }
+
+  /** Reserves a price from storage, retaining the item data needed to undo a refused craft. */
+  static @Nullable List<ItemRef> take(PlayerRef player, List<Id> types, int amount) {
+    if (amount <= 0) {
+      return List.of();
+    }
+    List<ItemRef> stacks = player.inventory().contents();
+    List<ItemRef> taken = new ArrayList<>();
+    for (Id type : types) {
+      for (ItemRef stack : stacks) {
+        if (stack == null || stack.isEmpty() || !type.equals(stack.type())) {
+          continue;
+        }
+        int removed = player.inventory().removeSimilar(stack, Math.min(amount, stack.amount()));
+        if (removed > 0) {
+          taken.add(stack.copyWithAmount(removed));
+          amount -= removed;
+          if (amount == 0) {
+            return taken;
+          }
+        }
+      }
+    }
+    taken.forEach(item -> give(player, item));
+    return null;
   }
 
   /** Where the player's crafting grid is drawn from: just in front of their eyes. */
@@ -58,9 +86,15 @@ final class Refunds {
     };
   }
 
-  /** Whether the click is a shift-click batch. */
+  /** Control-drop can repeat the recipe from stacked inputs just like a shift-click. */
   static boolean batch(CraftItemEvent e) {
-    return e.action() == InventoryAction.MOVE_TO_OTHER_INVENTORY;
+    if (e.action() == InventoryAction.MOVE_TO_OTHER_INVENTORY) {
+      return true;
+    }
+    if (e.action() != InventoryAction.DROP_ALL_SLOT || e.click() != ClickKind.CONTROL_DROP) {
+      return false;
+    }
+    return e.matrix().stream().noneMatch(item -> !item.isEmpty() && item.amount() == 1);
   }
 
   /** Each ingredient type in the grid with its count. */

@@ -64,8 +64,9 @@ public final class FishBones extends PairAbility<FishBones.Config> {
     if (e == null || fish == null || share <= 0D) {
       return Outcome.MISSED;
     }
-    if (player.gameMode() != GameMode.CREATIVE) {
-      player.inventory().removeSimilar(AdaptApi.platform().host().items().create(fish), 1);
+    if (player.gameMode() != GameMode.CREATIVE
+        && player.inventory().removeSimilar(AdaptApi.platform().host().items().create(fish), 1) != 1) {
+      return Outcome.MISSED;
     }
     MarrowSpends.soften(e, share);
     TragoulCues.play(this, player.location().add(0D, 1D, 0D), TragOulDeclarations.CUE_FISH_SCALES, FxArgs.EMPTY,
@@ -77,7 +78,7 @@ public final class FishBones extends PairAbility<FishBones.Config> {
 
   private static @Nullable Id fish(PlayerRef player) {
     for (Id fish : FISH) {
-      if (MarrowSpends.count(player, fish) > 0) {
+      if (player.inventory().containsAtLeast(AdaptApi.platform().host().items().create(fish), 1)) {
         return fish;
       }
     }

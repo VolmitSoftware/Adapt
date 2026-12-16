@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeProjectile;
@@ -46,6 +47,7 @@ class ArrowHoundsTest {
     trip(wolf, spot);
 
     assertThat(arrow.isValid()).isFalse();
+    assertThat(arrow.pickupRule()).isEqualTo(ArrowPickup.DISALLOWED);
     assertThat(pets.player.inventory().contains(Id.minecraft("arrow"), 1)).isTrue();
   }
 

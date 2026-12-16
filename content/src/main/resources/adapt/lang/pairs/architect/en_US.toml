@@ -159,7 +159,7 @@ lore2 = "Extra damage per splinter"
 
 [mutated.signature.architect.chronos.first]
 name = "Build Memory"
-description = "Blocks you placed remember themselves. One broken by an explosion, fire or another player comes back after a delay at no cost, so a creeper hole closes by itself."
+description = "Recent placements lost to fire, explosions or other players return after a delay if the space stays clear. Containers and blocks with stored data are left out."
 lore1 = "Remembered for"
 lore2 = "Comes back after"
 lore3 = "Blocks per blast"

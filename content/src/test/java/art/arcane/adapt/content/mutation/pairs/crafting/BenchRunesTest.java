@@ -72,6 +72,17 @@ class BenchRunesTest {
   }
 
   @Test
+  void aCancelledRuneRestoresItsLevelCost() {
+    craft.ability(AbilitySlot.FIRST, 3, BenchRunes.class);
+    craft.bench.player.setLevel(30);
+
+    runeCraft().setCancelled(true);
+    craft.bench.advance(1);
+
+    assertThat(craft.bench.player.level()).isEqualTo(30);
+  }
+
+  @Test
   void aNonRuneCraftIsLeftAlone() {
     craft.ability(AbilitySlot.FIRST, 3, BenchRunes.class);
 

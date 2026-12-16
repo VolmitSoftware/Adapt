@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.adaptation.tragoul.upgraded;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityCharge;
+import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -188,18 +190,23 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
       refuse(p, 0.8F, Text.key(TragoulSkeletalServant.REFUSE_HEALTH));
       return;
     }
-    if (!creative && bones > 0 && !payItemCost(p, "raise", bone, bones, () -> {
-      p.inventory().removeSimilar(bone, bones);
-      return true;
-    })) {
+    AbilityCharge charge = creative || bones <= 0 ? null : payItemCostDeferred(p, "raise", bone, bones,
+        () -> TragoulMarrow.takeBones(p, bone, bones));
+    if (charge != null && !charge.allowed()) {
       refuse(p, 0.6F, null);
       return;
     }
     if (pack.raise(p, p.location(), servantLevel(pack, level), getServantTicks(level)) == null) {
-      if (!creative && bones > 0) {
-        p.inventory().addItem(AdaptApi.platform().host().items().create(BONE, bones));
+      if (charge != null) {
+        refundCost(charge.activationId(), AbilityRefundReason.ACTIVATION_FAILED);
+        if (!charge.defaultCostSuppressed()) {
+          TragoulMarrow.giveBones(p, bone, bones);
+        }
       }
       return;
+    }
+    if (charge != null) {
+      settleCost(charge.activationId());
     }
     TragoulBlood.payHealth(this, p, health);
     raiseCooldowns.mark(p.uuid(), cooldownMillis);

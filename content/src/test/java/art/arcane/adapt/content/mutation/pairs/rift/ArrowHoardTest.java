@@ -117,6 +117,19 @@ class ArrowHoardTest {
   }
 
   @Test
+  void aClaimDuringTheDelayLeavesNoArrowForTheStash() {
+    bench.ability("rift", "blocking", AbilitySlot.THIRD, 3);
+    FakeProjectile arrow = shot(ARROW, 1D);
+
+    block(arrow);
+    arrow.setPickupRule(ArrowPickup.DISALLOWED);
+    bench.advance(10);
+
+    assertThat(bench.player.enderChest().contains(ARROW, 1)).isFalse();
+    assertThat(arrow.isValid()).isTrue();
+  }
+
+  @Test
   void anArrowNobodyMayPickUpIsNeverTaken() {
     bench.ability("rift", "blocking", AbilitySlot.THIRD, 3);
     FakeProjectile arrow = shot(ARROW, 1D);

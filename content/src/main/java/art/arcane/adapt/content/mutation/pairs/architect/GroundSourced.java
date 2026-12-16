@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.content.adaptation.architect.ArchitectFlyIns;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -95,7 +96,7 @@ public final class GroundSourced extends PairAbility<GroundSourced.Config> {
       return Outcome.MISSED;
     }
     BlockRef ground = nearestGround(player, refill, (int) byLevel(getConfig().reachByLevel, use.level()));
-    if (ground == null) {
+    if (ground == null || !ProtectionProbes.attemptBlockBreakProbe(player, ground) || !refill.type().equals(ground.type())) {
       return Outcome.MISSED;
     }
     ItemRef tool = inventory.item(shovel);
@@ -109,6 +110,9 @@ public final class GroundSourced extends PairAbility<GroundSourced.Config> {
       }
     }
     ground.setType(Id.minecraft("air"), true);
+    if (refill.type().equals(ground.type())) {
+      return Outcome.MISSED;
+    }
     ItemRef refilled = AdaptApi.platform().host().items().create(refill.type(), 1);
     ArchitectFlyIns.toPlayer(refilled, ground.center(), player);
     inventory.setHand(refill.hand(), refilled);

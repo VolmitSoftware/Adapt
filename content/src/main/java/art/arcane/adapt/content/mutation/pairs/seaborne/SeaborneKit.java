@@ -207,7 +207,7 @@ public final class SeaborneKit {
 
   /** The item a reeled-in catch brought up, or null when the event is no caught fish. */
   public static @Nullable ItemEntityRef caught(PlayerFishEvent e) {
-    return e.state() == PlayerFishEvent.State.CAUGHT_FISH && e.caught() instanceof ItemEntityRef item ? item : null;
+    return e.state() == PlayerFishEvent.State.CAUGHT_FISH && e.caught() instanceof ItemEntityRef item && !item.isDead() ? item : null;
   }
 
   /** Drops a bonus catch at the angler's feet, as Fisher's Fantasy drops its own. */

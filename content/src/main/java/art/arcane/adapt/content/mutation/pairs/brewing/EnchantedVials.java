@@ -32,12 +32,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Brewing leading Enchanting, first ability: an enchanted book goes into your stand as a last ingredient on a finished
- * potion. The book is spent and the potions gain a second effect matching its highest enchantment. The book is read
- * when you put it in, since the stand eats it before the brew completes.
+ * potion. The book is spent and the potions gain a second effect matching its highest enchantment. The brew reports
+ * the book spent by the stand, including changes made between the original click and completion.
  */
 public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
   private static final Id BOOK = Id.minecraft("enchanted_book");
@@ -52,7 +51,6 @@ public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
       Id.minecraft("fire_protection"), Id.minecraft("fire_resistance"),
       Id.minecraft("efficiency"), Id.minecraft("haste"),
       Id.minecraft("depth_strider"), Id.minecraft("dolphins_grace"));
-  private final Map<BlockRef, ItemRef> books = new ConcurrentHashMap<>();
 
   public EnchantedVials(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bookshelf"));
@@ -85,9 +83,7 @@ public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
     }
     if (gift(book) == null && getActiveLevel(e.player()) > 0) {
       e.setCancelled(true);
-      return;
     }
-    books.put(stand.get(), book.copyWithAmount(1));
   }
 
   /** The stand used the book up before anyone could take its gift, so a brew that gave nothing hands the book back. */
@@ -96,8 +92,8 @@ public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
     if (StandBrews.recipe(this, e) == null) {
       return;
     }
-    ItemRef book = books.remove(e.block());
-    if (book == null) {
+    ItemRef book = e.ingredient();
+    if (book == null || !BOOK.equals(book.type()) || book.amount() != 1) {
       return;
     }
     PlayerRef brewer = StandBrews.brewer(e);

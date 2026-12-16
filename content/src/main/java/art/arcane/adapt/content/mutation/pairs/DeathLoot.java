@@ -1,4 +1,4 @@
-package art.arcane.adapt.content.mutation.pairs.unarmed;
+package art.arcane.adapt.content.mutation.pairs;
 
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -20,11 +20,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * Vanilla empties the equipment slots it drops before the death event on some platforms, so the gear is read from the
  * killing blow, which the owner passes to {@link #lethal} for the victims it cares about.
  */
-final class DeathLoot {
+public final class DeathLoot {
   private final Map<UUID, List<ItemRef>> withheld = new ConcurrentHashMap<>();
 
   /** Notes the gear to leave out when this hit kills the victim. */
-  void lethal(EntityDamageEvent e) {
+  public void lethal(EntityDamageEvent e) {
     if (!e.isCancelled() && e.entity() instanceof LivingRef victim && !(victim instanceof PlayerRef)
         && e.finalDamage() >= victim.health()) {
       withheld.put(victim.uuid(), withheld(victim));
@@ -32,8 +32,11 @@ final class DeathLoot {
   }
 
   /** The drops of this death that may be copied; forgets what was noted for the victim. */
-  List<ItemRef> copyable(EntityDeathEvent e) {
+  public List<ItemRef> copyable(EntityDeathEvent e) {
     List<ItemRef> left = withheld.remove(e.entity().uuid());
+    if (e.entity() instanceof PlayerRef) {
+      return List.of();
+    }
     if (left == null) {
       left = withheld(e.entity());
     }
@@ -52,7 +55,11 @@ final class DeathLoot {
     return pool;
   }
 
-  void clear() {
+  public void forget(UUID victim) {
+    withheld.remove(victim);
+  }
+
+  public void clear() {
     withheld.clear();
   }
 

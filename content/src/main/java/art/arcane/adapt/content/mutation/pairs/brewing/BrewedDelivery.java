@@ -63,12 +63,17 @@ public final class BrewedDelivery extends PairAbility<BrewedDelivery.Config> {
       if (Brews.effects(potion).isEmpty()) {
         continue;
       }
-      Brews.stamp(potion, use.player().uuid());
-      Brews.fly(potion, use.center(), use.center().add(0D, 1.4D, 0D));
-      if (use.player().enderChest().addItem(potion.copy()).isEmpty()) {
-        results.set(slot, AdaptApi.platform().host().items().empty());
-        sent++;
+      ItemRef batch = potion.copyWithAmount(Math.min(potion.amount(), left - sent));
+      Brews.stamp(batch, use.player().uuid());
+      int refused = use.player().enderChest().addItem(batch.copy()).stream().mapToInt(ItemRef::amount).sum();
+      int moved = batch.amount() - refused;
+      if (moved <= 0) {
+        continue;
       }
+      int remaining = potion.amount() - moved;
+      results.set(slot, remaining == 0 ? AdaptApi.platform().host().items().empty() : potion.copyWithAmount(remaining));
+      sent += moved;
+      Brews.fly(batch.copyWithAmount(moved), use.center(), use.center().add(0D, 1.4D, 0D));
     }
     if (sent <= 0) {
       return Outcome.MISSED;

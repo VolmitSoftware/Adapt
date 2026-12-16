@@ -1,9 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -77,6 +79,22 @@ class ArrowCatchTest {
     moves.swing();
 
     assertThat(second.isValid()).isTrue();
+  }
+
+  @Test
+  void anUnpaidOrCopiedShotCannotBeCaughtForAmmo() {
+    learn(3);
+    FakeProjectile free = arrow();
+    free.setShooter(bench.player);
+    free.setPickupRule(ArrowPickup.CREATIVE_ONLY);
+    FakeProjectile copy = arrow();
+    RangedProjectiles.markCopy(copy);
+
+    moves.swing();
+
+    assertThat(free.isValid()).isTrue();
+    assertThat(copy.isValid()).isTrue();
+    assertThat(bench.count(Id.minecraft("arrow"))).isZero();
   }
 
   @Test

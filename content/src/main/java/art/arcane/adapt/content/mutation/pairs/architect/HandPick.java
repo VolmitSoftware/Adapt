@@ -45,7 +45,7 @@ public final class HandPick extends PairAbility<HandPick.Config> {
     statLore(v, level >= 3 ? 3 : level, 1);
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     if (!e.dropItems()) {
       return;

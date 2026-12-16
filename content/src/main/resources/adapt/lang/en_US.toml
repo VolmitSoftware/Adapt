@@ -6407,7 +6407,7 @@ lore = ["Iron, gold and copper ore drop ingots", "% chance of an extra ingot"]
 
 [pickaxe.chisel]
 name = "Ore Chisel"
-description = "Chisel extra ore out of an ore block at a heavy durability cost."
+description = "Chip one bonus drop from natural ore at a heavy durability cost. All chisels share that drop. The ore may break on any attempt."
 usage = "Right-click an ore with a pickaxe that has no Silk Touch or Mending"
 lore1 = "Ore Drop Chance per Chisel"
 lore2 = "Durability per Chisel"

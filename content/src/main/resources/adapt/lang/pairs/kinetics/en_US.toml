@@ -55,7 +55,7 @@ lore1 = "Longest Resistance hold"
 
 [mutated.signature.kinetics.pickaxe.third]
 name = "Spear Chisel"
-description = "A spear strike on an ore within Phalanx Reach chisels it as Ore Chisel does, from farther than a pickaxe can reach. Your hotbar pickaxe takes the wear."
+description = "Strike natural ore within Phalanx Reach to try for its one shared chip. Your hotbar pickaxe takes the wear. The ore can crack."
 lore1 = "Extra reach (blocks)"
 lore2 = "Extra ore chance"
 

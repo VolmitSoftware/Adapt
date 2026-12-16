@@ -62,8 +62,18 @@ class ClayThriftTest {
     assertThat(craft.bench.count(Id.minecraft("stone"))).isZero();
   }
 
+  @Test
+  void aClickThatMakesNothingDoesNotGiveSand() {
+    var thrift = craft.ability(AbilitySlot.SECOND, 3, ClayThrift.class);
+    thrift.getConfig().chanceByLevel = new double[]{1D};
+    craft.shiftCraft(CraftingBench.item("sandstone"), SANDSTONE, CraftingBench.item("sand"), CraftingBench.item("sand"),
+        CraftingBench.item("sand"), CraftingBench.item("sand"));
+    craft.bench.advance(2);
+    assertThat(craft.bench.count(Id.minecraft("sand"))).isZero();
+  }
+
   private void sandstone() {
-    craft.craft(CraftingBench.item("sandstone"), SANDSTONE, CraftingBench.item("sand"), CraftingBench.item("sand"),
+    craft.take(CraftingBench.item("sandstone"), SANDSTONE, CraftingBench.item("sand"), CraftingBench.item("sand"),
         CraftingBench.item("sand"), CraftingBench.item("sand"));
   }
 }

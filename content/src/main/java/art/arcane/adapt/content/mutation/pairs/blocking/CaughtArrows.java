@@ -6,7 +6,6 @@ import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
-import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -24,8 +23,7 @@ final class CaughtArrows {
    * could not be picked up (Infinity, creative or a multishot extra).
    */
   static boolean catchable(ProjectileRef shot) {
-    return !RangedProjectiles.TRIDENT.equals(shot.type())
-        && (!(shot.shooter() instanceof PlayerRef) || shot.pickupRule() == ArrowPickup.ALLOWED);
+    return RangedProjectiles.catchable(shot);
   }
 
   /** The arrow item the shot carries, or a plain arrow when it carries none. */

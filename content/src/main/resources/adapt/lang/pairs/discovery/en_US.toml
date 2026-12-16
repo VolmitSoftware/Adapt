@@ -184,7 +184,7 @@ lore2 = "Time to raise the shield"
 
 [mutated.signature.discovery.crafting.first]
 name = "Novel Craft"
-description = "The first time you ever craft an item, the craft pays experience for each different material in the recipe. From level 2 it also gives a second result."
+description = "Earn experience for each different material the first time you craft an item. From level 2 you also get a second result. Extra containers are empty. Crafting a backpack grants experience only."
 lore1 = "Experience per material"
 lore2 = "First craft result"
 

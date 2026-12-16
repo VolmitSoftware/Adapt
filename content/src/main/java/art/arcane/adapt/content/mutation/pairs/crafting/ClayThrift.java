@@ -14,8 +14,10 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftReceipt;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -49,19 +51,19 @@ public final class ClayThrift extends PairAbility<ClayThrift.Config> {
     if (!Refunds.takes(e) || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, player.location(), false, e);
+    SkillCrafting.afterCraft(e, receipt -> fire(player, null, player.location(), false, receipt));
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    CraftItemEvent e = context(CraftItemEvent.class);
-    if (e == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
+    CraftReceipt receipt = context(CraftReceipt.class);
+    if (receipt == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
       return Outcome.MISSED;
     }
     List<Id> soft = new ArrayList<>();
-    for (Id type : Refunds.counts(e.matrix()).keySet()) {
-      if (type.isMinecraft() && getConfig().softMaterials.contains(type.path())
-          && !Refunds.reversible(e.currentItem().type(), type)) {
+    for (Id type : receipt.ingredients()) {
+      if (receipt.available(type) && type.isMinecraft() && getConfig().softMaterials.contains(type.path())
+          && !Refunds.reversible(receipt.result(), type)) {
         soft.add(type);
       }
     }
@@ -69,7 +71,11 @@ public final class ClayThrift extends PairAbility<ClayThrift.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    Refunds.give(player, soft.get(ThreadLocalRandom.current().nextInt(soft.size())), 1);
+    Id chosen = soft.get(ThreadLocalRandom.current().nextInt(soft.size()));
+    if (!receipt.claim(chosen)) {
+      return Outcome.MISSED;
+    }
+    Refunds.give(player, chosen, 1);
     Loc chest = player.location().add(0, 1, 0);
     cue(chest, new FxCue(CraftingPairCues.CLAY_THRIFT, FxArgs.builder().vector("slot", Refunds.bench(player).position()
             .subtract(chest.position())).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx

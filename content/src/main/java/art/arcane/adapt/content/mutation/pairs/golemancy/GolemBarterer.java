@@ -86,7 +86,9 @@ public final class GolemBarterer extends PairAbility<GolemBarterer.Config> {
           break;
         }
         if (near instanceof LivingRef piglin && PIGLIN.equals(piglin.type()) && !piglin.isDead()) {
-          chest.removeItem(GOLD, 1);
+          if (chest.removeItem(GOLD, 1) != 1) {
+            break;
+          }
           ItemRef ingot = AdaptApi.platform().host().items().create(GOLD);
           if (Golems.toss(body, piglin.location().add(0, piglin.height() * 0.5D, 0), ingot.copy())) {
             body.lookAt(piglin.location());

@@ -135,6 +135,9 @@ public class EnchantingTomeRebinding extends SimpleAdaptation<EnchantingTomeRebi
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
     ItemEntityRef droppedItem = e.itemDrop();
+    if (droppedItem.isDead()) {
+      return;
+    }
     ItemRef book = droppedItem.item();
     if (!EnchantingBooks.isMultiEnchantBook(book)) {
       return;

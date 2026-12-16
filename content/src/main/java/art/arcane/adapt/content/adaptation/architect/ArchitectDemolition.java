@@ -56,7 +56,6 @@ import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
 import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
@@ -88,7 +87,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
 
   private final Map<BlockKey, DemolitionMark> placed;
   private final Map<UUID, ConcurrentLinkedDeque<BlockKey>> order;
-  private final Map<Long, Chain> pendingChains = new ConcurrentHashMap<>();
+  private final Map<Long, PendingBreak> pendingBreaks = new ConcurrentHashMap<>();
 
   private static final Id AIR = Id.minecraft("air");
   private static final List<String> USE_COUNTERS = List.of("bites", "servings");
@@ -144,7 +143,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
   public void on(BlockPlaceEvent e) {
     PlayerRef p = e.player();
     forget(e.block());
-    if (getActiveLevel(p) <= 0) {
+    if (!p.gameMode().isSurvivalLike() || getActiveLevel(p) <= 0) {
       return;
     }
 
@@ -206,15 +205,15 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5f, 0.7f);
   }
 
-  /** Runs before Silk-Touch Glass and other HIGHEST handlers, which skip a break whose drops are already handled. */
+  /** Reserves the drop before other block recovery abilities run. */
   @Handle(priority = EventPriority.HIGH)
   public void on(BlockBreakEvent e) {
     if (placed.isEmpty()) {
       return;
     }
 
-    DemolitionMark mark = placed.remove(BlockKey.of(e.block()));
-    if (mark == null || !e.dropItems() || !stillPlaced(e.block(), mark)) {
+    DemolitionMark mark = placed.get(BlockKey.of(e.block()));
+    if (mark == null || !e.dropItems() || !e.player().gameMode().isSurvivalLike() || !stillPlaced(e.block(), mark)) {
       return;
     }
 
@@ -233,11 +232,36 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
       return;
     }
 
-    List<ItemRef> restitution = collectRestitution(e.block(), mark, p);
+    // Reserve the vanilla drop now. A protection handler at HIGHEST can still deny this break.
+    pendingBreaks.put(e.dispatchId(), new PendingBreak(mark, level));
     e.setDropItems(false);
     e.setExperience(0);
-    restitute(p, e.block().location().add(0.5, 0.5, 0.5), restitution);
+  }
 
+  @ReceiveCancelledEvents
+  @Handle(priority = EventPriority.MONITOR)
+  public void onErased(BlockBreakEvent e) {
+    PendingBreak pending = pendingBreaks.remove(e.dispatchId());
+    if (e.isCancelled() || e.dispatchCancelled()) {
+      return;
+    }
+    if (pending == null) {
+      forget(e.block());
+      return;
+    }
+    DemolitionMark original = pending.mark();
+    if (!placed.remove(BlockKey.of(e.block()), original) || e.dropItems() || !stillPlaced(e.block(), original)) {
+      return;
+    }
+
+    PlayerRef p = e.player();
+    List<ItemRef> restitution = ArchitectScaffolder.collectRestitution(e.block(), original.placed());
+    if (restitution.isEmpty()) {
+      // A container without readable contents must use its native drops, never the original filled item.
+      e.setDropItems(true);
+      return;
+    }
+    restitute(p, e.block().center(), restitution);
     Id demolished = e.block().type();
     cue(e.block().location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.DEMOLISH_POP), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
       TradeLooks.burstRig(this, e.block().location().add(0.5D, 0.3D, 0.5D), demolished, 7, 14, FxKind.AESTHETIC, p);
@@ -248,24 +272,11 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     addStat(p, "architect.demolition.blocks-demolished", 1);
     Mutations.landed(this, p);
     xp(p, getConfig().xpPerDemolish);
-    if (masterworked(p)) {
-      pendingChains.put(e.dispatchId(), new Chain(demolished,
-          (long) (getWindowMillis(getLevelPercent(level)) * Mutations.strength(this, p)), SiteStores.wholeRow(this, p)));
-    }
-  }
-
-  /** Masterwork: once the erase went through, erases the player's fresh placements of the same block touching it. */
-  @ReceiveCancelledEvents
-  @Handle(priority = EventPriority.MONITOR)
-  public void onErased(BlockBreakEvent e) {
-    if (pendingChains.isEmpty()) {
+    if (!masterworked(p)) {
       return;
     }
-    Chain chain = pendingChains.remove(e.dispatchId());
-    if (chain == null || e.isCancelled()) {
-      return;
-    }
-    PlayerRef p = e.player();
+    Chain chain = new Chain(demolished, (long) (getWindowMillis(getLevelPercent(pending.level()))
+        * Mutations.strength(this, p)), SiteStores.wholeRow(this, p));
     UUID id = p.uuid();
     long now = System.currentTimeMillis();
     List<BlockRef> touching = ArchitectBuilds.connected(e.block(), chain.whole() ? siteStoresRowBlocks() : getConfig().masterworkChainBlocks,
@@ -280,9 +291,15 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
         placed.putIfAbsent(key, mark);
         continue;
       }
-      List<ItemRef> restitution = collectRestitution(block, mark, p);
+      if (!stillPlaced(block, mark)) {
+        continue;
+      }
       block.setType(AIR, true);
-      restitute(p, block.location().add(0.5, 0.5, 0.5), restitution);
+      if (stillPlaced(block, mark)) {
+        placed.putIfAbsent(key, mark);
+        continue;
+      }
+      restitute(p, block.center(), List.of(mark.placed().copy()));
       cue(block.location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.DEMOLISH_POP), FxPriority.AMBIENT,
           FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.dustBurst(new Rgb(255, 120, 40), 2, 0.3D, 0.8F));
     }
@@ -358,7 +375,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
    * The properties of {@code state} that count what was eaten or served from it, such as a cake's bites. A refund
    * needs them as they were at placement, so a half-eaten block never pays back the whole item.
    */
-  static Map<String, String> useCounters(BlockStateRef state) {
+  public static Map<String, String> useCounters(BlockStateRef state) {
     Map<String, String> properties = state.properties();
     Map<String, String> counters = new HashMap<>();
     for (String name : USE_COUNTERS) {
@@ -382,29 +399,6 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     }
   }
 
-  /**
-   * Collects everything an erased placement owes the player: the item that was
-   * placed plus whatever the block was holding at the time of the break.
-   */
-  private List<ItemRef> collectRestitution(BlockRef block, DemolitionMark mark, PlayerRef p) {
-    if (keepsContentsInItem(block.type())) {
-      List<ItemRef> drops = new ArrayList<>(block.drops(p.inventory().mainHand(), p));
-      if (!drops.isEmpty()) {
-        return drops;
-      }
-
-      return restitution(placedOrFallback(mark, block), null);
-    }
-
-    InventoryRef inventory = block.blockInventory();
-    List<ItemRef> items = restitution(placedOrFallback(mark, block),
-        inventory == null ? null : inventory.contents());
-    if (inventory != null) {
-      clearInventory(inventory);
-    }
-    return items;
-  }
-
   static void clearInventory(InventoryRef inventory) {
     for (int slot = 0; slot < inventory.size(); slot++) {
       inventory.clear(slot);
@@ -425,17 +419,6 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
         }
       }
     }
-  }
-
-  private ItemRef placedOrFallback(DemolitionMark mark, BlockRef block) {
-    ItemRef snapshot = mark.placed();
-    if (snapshot != null && !snapshot.type().isAir()) {
-      return snapshot.copy();
-    }
-
-    Id type = block.type();
-    ItemOps items = AdaptApi.platform().host().items();
-    return !type.isAir() && items.isItem(type) ? items.create(type, 1) : null;
   }
 
   private long getWindowMillis(double factor) {
@@ -485,6 +468,9 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
   }
 
   private record DemolitionMark(UUID owner, long at, ItemRef placed, Map<String, String> uses) {
+  }
+
+  private record PendingBreak(DemolitionMark mark, int level) {
   }
 
   private record Chain(Id type, long windowMillis, boolean whole) {

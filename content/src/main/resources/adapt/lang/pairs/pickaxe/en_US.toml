@@ -84,7 +84,7 @@ lore2 = "Shard reach"
 
 [mutated.signature.pickaxe.ranged.second]
 name = "Chisel Shot"
-description = "While you hold Motherlode, a stone chip flies from your pickaxe to chisel an ore beyond arm's reach. Each shot costs pickaxe durability and may knock a piece of ore loose where it sits, and the ore block stays in place."
+description = "With Motherlode, fire a stone chip at distant natural ore. The shot costs pickaxe durability and can claim the ore's one bonus drop or crack the block."
 usage = "Right-click the air with a pickaxe, aiming at a far ore"
 lore1 = "Extra chisel reach"
 
@@ -209,7 +209,7 @@ lore1 = "Lava blocks quenched per block"
 
 [mutated.signature.pickaxe.axes.first]
 name = "Bark Chisel"
-description = "While you hold Motherlode, Ore Chisel works on logs: each chip takes a plank and a stick while the log stays in place, a few chips per log. With Bark Hide, every few chips also give you a little absorption, up to a cap."
+description = "With Motherlode, chip a plank and a stick from a natural log. Each log has a limited number of chips shared by all players. With Bark Hide, repeated chips also grant absorption."
 usage = "Right-click a log with a pickaxe"
 lore1 = "Chips per log"
 lore2 = "Chips per half heart of absorption"
@@ -346,7 +346,7 @@ lore1 = "Shield back sooner by"
 
 [mutated.signature.pickaxe.crafting.first]
 name = "Vein to Block"
-description = "Passive: with Motherlode, mining one ore breaks every connected block of it. After it breaks a vein, the loose items of that ore in your inventory are packed into storage blocks, such as diamonds into diamond blocks. Each block made drops experience orbs."
+description = "After Motherlode breaks a vein, pack matching materials from storage into blocks and earn experience. Each block costs nine plain items. The vein’s drops limit how many blocks you can make."
 lore1 = "Items per block"
 lore2 = "Experience per block made"
 

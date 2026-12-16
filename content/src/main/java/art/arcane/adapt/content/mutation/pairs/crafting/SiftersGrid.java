@@ -8,17 +8,18 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftReceipt;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,7 +34,6 @@ public final class SiftersGrid extends PairAbility<SiftersGrid.Config> {
   static final Id CLAY_SIEVE = Id.adapt("crafting-sieve-clay");
   static final Id MUD_SIEVE = Id.adapt("crafting-sieve-mud");
   private static final Set<Id> SIEVES = Set.of(FLINT_SIEVE, CLAY_SIEVE, MUD_SIEVE);
-  private static final Set<Id> SIFTED = Set.of(Id.minecraft("flint"), Id.minecraft("clay_ball"), Id.minecraft("packed_mud"));
   private final ExcavationLoot loot = new ExcavationLoot();
   private final Map<UUID, Integer> sifted = playerState();
 
@@ -60,28 +60,24 @@ public final class SiftersGrid extends PairAbility<SiftersGrid.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR)
-  public void on(ItemCraftedEvent e) {
+  public void on(CraftItemEvent e) {
     PlayerRef player = e.player();
-    if (!isSieve(e.recipeKey(), e.crafted().type()) || getActiveLevel(player) <= 0) {
+    // Paper reports the recipe on the click, but only the output on the completed craft.
+    if (e.recipeKey() == null || !SIEVES.contains(e.recipeKey()) || !Refunds.takes(e) || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, player.location(), false, e);
-  }
-
-  /** Paper reports no recipe id, so a sifted output type stands in for it there. */
-  private static boolean isSieve(@Nullable Id recipe, Id output) {
-    return recipe != null ? SIEVES.contains(recipe) : SIFTED.contains(output);
+    SkillCrafting.afterCraft(e, receipt -> fire(player, null, player.location(), false, receipt));
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ItemCraftedEvent e = context(ItemCraftedEvent.class);
-    if (e == null) {
+    CraftReceipt receipt = context(CraftReceipt.class);
+    if (receipt == null) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
     int every = Math.max(1, byLevel(getConfig().siftsPerRollByLevel, use.level()));
-    int total = sifted.getOrDefault(player.uuid(), 0) + Math.max(1, e.crafted().amount());
+    int total = sifted.getOrDefault(player.uuid(), 0) + receipt.made();
     int rolls = total / every;
     sifted.put(player.uuid(), total % every);
     int found = 0;

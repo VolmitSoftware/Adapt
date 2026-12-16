@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.ranged.RangedArrowRecovery;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.platform.entity.Hand;
@@ -20,6 +21,8 @@ import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
 
+import java.lang.reflect.Field;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Bow shots for the Ranged pair tests: a loosed arrow, its entity hit and its block hit, posted in game order. */
@@ -33,6 +36,13 @@ final class Archery {
   Archery(SignatureBench bench) {
     this.bench = bench;
     bench.player.holding(new FakeItem(BOW, 1));
+  }
+
+  void recoveryChance(double percent) throws ReflectiveOperationException {
+    Object config = PairAbility.owned(RangedArrowRecovery.ID, RangedArrowRecovery.class).getConfig();
+    Field chance = config.getClass().getDeclaredField("hitChance");
+    chance.setAccessible(true);
+    chance.set(config, new double[]{percent});
   }
 
   /** Looses an arrow along {@code direction} at {@code force} draw, posting the bow shot then the launch. */

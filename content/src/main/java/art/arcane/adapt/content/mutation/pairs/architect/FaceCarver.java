@@ -2,6 +2,8 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import java.util.ArrayList;
@@ -96,16 +98,23 @@ public final class FaceCarver extends PairAbility<FaceCarver.Config> {
         || (held.maxDamage() > 0 && !held.isUnbreakable() && held.damage() + perBlock >= held.maxDamage())) {
       carvable.clear();
     }
+    Id material = clicked.type();
     int carved = carvable.size();
     Waves.run(player, carvable, (BlockRef block) -> {
       ItemRef pickaxe = player.inventory().offHand();
-      if (block.type().isAir() || !ItemKinds.isPickaxe(pickaxe)
+      if (!player.isOnline() || !material.equals(block.type()) || block.isAir() || !ItemKinds.isPickaxe(pickaxe)
+          || Mutations.farmed(block) || Erasing.keeps(block) || TemporaryBlocks.isHeld(block)
+          || !canBlockBreak(player, block.location()) || !ProtectionProbes.attemptBlockBreakProbe(player, block)
+          || !material.equals(block.type())
           || (pickaxe.maxDamage() > 0 && !pickaxe.isUnbreakable() && pickaxe.damage() + perBlock >= pickaxe.maxDamage())) {
         return;
       }
       Id ore = block.type();
       List<ItemRef> drops = block.drops(pickaxe, player);
       block.setType(Id.minecraft("air"), true);
+      if (ore.equals(block.type())) {
+        return;
+      }
       for (ItemRef drop : drops) {
         Id ingot = smelts ? PickaxeAutosmelt.getIngotFor(ore) : null;
         Erasing.give(player, ingot == null ? drop : AdaptApi.platform().host().items().create(ingot, drop.amount()), block);

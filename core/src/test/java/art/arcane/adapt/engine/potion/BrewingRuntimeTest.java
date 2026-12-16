@@ -117,6 +117,11 @@ class BrewingRuntimeTest {
     assertThat(completed.get().recipeId()).isEqualTo("adapt:brewing_test_1");
     assertThat(completed.get().brewerId()).isEqualTo(player.uuid());
     assertThat(completed.get().brewedPotions()).isEqualTo(1);
+    ItemRef paid = completed.get().ingredient();
+    assertThat(paid.type()).isEqualTo(Id.minecraft("iron_ingot"));
+    assertThat(paid.amount()).isOne();
+    paid.setAmount(0);
+    assertThat(completed.get().ingredient().amount()).isOne();
   }
 
   @Test

@@ -36,7 +36,7 @@ class RiftArtisanTest {
     RiftArtisan artisan = craft.ability(AbilitySlot.SECOND, 1, RiftArtisan.class);
     artisan.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
 
-    craft.craft(CraftingBench.item("ender_eye"), EYE);
+    craft.take(CraftingBench.item("ender_eye"), EYE);
 
     assertThat(craft.bench.count(EYE)).isEqualTo(1);
   }
@@ -46,7 +46,7 @@ class RiftArtisanTest {
     RiftArtisan artisan = craft.ability(AbilitySlot.SECOND, 3, RiftArtisan.class);
     artisan.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
 
-    craft.craft(CraftingBench.item("chest"), Id.minecraft("chest"));
+    craft.take(CraftingBench.item("chest"), Id.minecraft("chest"));
 
     assertThat(craft.bench.count(Id.minecraft("chest"))).isZero();
   }
@@ -56,7 +56,7 @@ class RiftArtisanTest {
     RiftArtisan artisan = craft.ability(AbilitySlot.SECOND, 3, RiftArtisan.class);
     artisan.getConfig().chanceByLevel = new double[]{1D, 1D, 0D};
 
-    craft.craft(CraftingBench.item("ender_eye"), EYE);
+    craft.take(CraftingBench.item("ender_eye"), EYE);
 
     assertThat(craft.bench.count(EYE)).isZero();
   }

@@ -228,11 +228,11 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
     int added = 0;
     for (int i = 0; i < rolls; i++) {
       ItemRef loot = rollTreasure(random, 0);
-      ItemRef shown = loot.copy();
-      if (inventory.addItem(loot).isEmpty()) {
+      int accepted = addTreasure(inventory, loot);
+      if (accepted > 0) {
         added++;
         if (FlyInPort.current().available()) {
-          FlyInPort.current().fly(shown, block.center(), p, FlyInSpec.SINGLE);
+          FlyInPort.current().fly(loot.copyWithAmount(accepted), block.center(), p, FlyInSpec.SINGLE);
         }
       }
     }
@@ -268,6 +268,11 @@ public class SeaborneDeepSalvager extends SimpleAdaptation<SeaborneDeepSalvager.
     }
 
     return false;
+  }
+
+  /** Even a partial stack counts as a successful salvage of this chest. */
+  static int addTreasure(InventoryRef inventory, ItemRef loot) {
+    return loot.amount() - inventory.addItem(loot.copy()).stream().mapToInt(ItemRef::amount).sum();
   }
 
   /** One treasure stack; each point of {@code luck} is one more draw at the heart of the sea. */

@@ -31,7 +31,6 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Set;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Unarmed leading Pickaxe, first ability: a bare-hand punch on an ore can chisel ore off it as Ore Chisel does; from
@@ -83,12 +82,11 @@ public final class KnuckleChisel extends PairAbility<KnuckleChisel.Config> {
         FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx.particle(Particles.blockCrack(block.state()), 6, 0.2D, 0.2D, 0.2D, 0.05D, 0D)
             .sound(Sounds.BLOCK_STONE_HIT, 0.8F, 1.4F));
-    if (ThreadLocalRandom.current().nextDouble()
-        >= byLevel(getConfig().chanceShareByLevel, use.level()) * getConfig().chiselChance) {
+    if (!PickaxeChisel.claimChip(block, byLevel(getConfig().chanceShareByLevel, use.level()) * getConfig().chiselChance)) {
       PickaxeChisel.crack(player, block, hand);
       return Outcome.INSTANT;
     }
-    if (use.level() >= getConfig().smeltLevel && SMELTED.contains(drop.type().path())) {
+    if (hot) {
       Id ingot = PickaxeAutosmelt.getIngotFor(block.type());
       if (ingot != null) {
         drop = AdaptApi.platform().host().items().create(ingot, 1);
@@ -99,7 +97,7 @@ public final class KnuckleChisel extends PairAbility<KnuckleChisel.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A bare-hand punch on an ore can chisel ore off it as Ore Chisel does.")
+  @ConfigDescription("Punch natural ore with an empty hand to try for its one bonus chip.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of Ore Chisel's chance a punch has at levels 1, 2 and 3.", impact = "Higher values chisel more often.")
     double[] chanceShareByLevel = {0.3D, 0.5D, 0.7D};

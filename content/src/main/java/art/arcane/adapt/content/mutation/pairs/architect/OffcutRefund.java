@@ -46,6 +46,7 @@ public final class OffcutRefund extends PairAbility<OffcutRefund.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
+    placed.forget(e.block());
     if (Shapes.of(e.block().type()) != null && getActiveLevel(e.player()) > 0) {
       placed.record(e.player(), e.block());
     }

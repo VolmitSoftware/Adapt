@@ -247,7 +247,7 @@ lore1 = "Share of the full steal chance"
 
 [mutated.signature.stealth.rift.third]
 name = "Quiet Spoils"
-description = "A kill landed by an unseen hit sends some of its drops straight into your ender chest."
+description = "An unseen melee kill sends some mob drops to your ender chest. Players' items and Soul Link gear stay with their owners."
 lore1 = "Drop stacks sent per kill"
 
 [mutated.signature.stealth.tragoul.first]

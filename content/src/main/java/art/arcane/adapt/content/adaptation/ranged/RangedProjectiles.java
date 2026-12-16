@@ -3,7 +3,9 @@ package art.arcane.adapt.content.adaptation.ranged;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.RegistryLookup;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -34,6 +36,18 @@ public final class RangedProjectiles {
     }
     RegistryLookup registries = AdaptApi.platform().host().registries();
     return registries != null && registries.isTagged(RegistryKind.ENTITY_TYPE, ARROWS_TAG, type);
+  }
+
+  /** A player can collect a paid arrow. A defender may also catch a mob's ordinary shot. */
+  public static boolean catchable(ProjectileRef arrow) {
+    return arrow.isValid() && !TRIDENT.equals(arrow.type()) && !isCopy(arrow)
+        && (arrow.pickupRule() == ArrowPickup.ALLOWED
+        || (arrow.pickupRule() == ArrowPickup.DISALLOWED && arrow.shooter() instanceof MobRef));
+  }
+
+  /** Only one item can be taken from a shot, even if the arrow keeps flying after a hit. */
+  public static boolean available(ProjectileRef arrow) {
+    return arrow.isValid() && arrow.pickupRule() == ArrowPickup.ALLOWED && !TRIDENT.equals(arrow.type());
   }
 
   /** Marks {@code copy} as standing in for a shot already in flight (a bounce or a relaunch), before it is launched. */

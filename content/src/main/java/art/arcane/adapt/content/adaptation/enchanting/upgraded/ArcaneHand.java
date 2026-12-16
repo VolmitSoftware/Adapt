@@ -132,6 +132,9 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
     ItemEntityRef dropped = e.itemDrop();
+    if (dropped.isDead()) {
+      return;
+    }
     ItemRef book = dropped.item();
     if (!EnchantingBooks.isMultiEnchantBook(book) || getActiveLevel(p) <= 0) {
       return;

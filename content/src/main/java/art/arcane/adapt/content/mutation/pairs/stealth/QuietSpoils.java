@@ -58,7 +58,7 @@ public final class QuietSpoils extends PairAbility<QuietSpoils.Config> {
       return;
     }
     Adaptation.MeleeContext combat = resolveMeleeContext(e);
-    if (combat == null || !StealthKit.unseenBy(combat.attacker(), combat.target())) {
+    if (combat == null || combat.target() instanceof PlayerRef || !StealthKit.unseenBy(combat.attacker(), combat.target())) {
       return;
     }
     if (unseen.size() > getConfig().maxTracked) {
@@ -71,7 +71,7 @@ public final class QuietSpoils extends PairAbility<QuietSpoils.Config> {
   public void on(EntityDeathEvent e) {
     Strike strike = unseen.remove(e.entity().uuid());
     PlayerRef killer = e.killer();
-    if (strike == null || killer == null || !killer.uuid().equals(strike.player())
+    if (strike == null || killer == null || e.entity() instanceof PlayerRef || !killer.uuid().equals(strike.player())
         || System.currentTimeMillis() - strike.at() > getConfig().strikeMillis || e.drops().isEmpty()
         || getActiveLevel(killer) <= 0) {
       return;

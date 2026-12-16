@@ -69,7 +69,7 @@ class BloodSetCraftTest {
     FakeItem other = FakeItem.tool("iron_pickaxe", 250);
     other.setDamage(150);
 
-    craft.craft(FakeItem.tool("iron_pickaxe", 250), Id.minecraft("repair_item"), worn, other);
+    craft.take(FakeItem.tool("iron_pickaxe", 250), Id.minecraft("repair_item"), worn, other);
 
     assertThat(craft.bench.count(Id.minecraft("iron_pickaxe"))).isZero();
   }
@@ -81,7 +81,7 @@ class BloodSetCraftTest {
     FakeItem worn = FakeItem.tool("netherite_chestplate", 592);
     worn.setDamage(100);
 
-    craft.craft(FakeItem.tool("netherite_chestplate", 592), Id.adapt("crafting-ossuary-repair"), worn,
+    craft.take(FakeItem.tool("netherite_chestplate", 592), Id.adapt("crafting-ossuary-repair"), worn,
         CraftingBench.item("bone"));
 
     assertThat(craft.bench.count(Id.minecraft("netherite_chestplate"))).isZero();
@@ -124,6 +124,20 @@ class BloodSetCraftTest {
   }
 
   @Test
+  void aCancelledCraftReturnsOnlyTheOffhandGlobe() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    craft.bench.player.inventory().setOffHand(Globes.create(false));
+
+    craft.craft(FakeItem.tool("iron_pickaxe", 250), Id.minecraft("iron_pickaxe"),
+        CraftingBench.item("iron_ingot"), CraftingBench.item("stick")).setCancelled(true);
+    craft.bench.advance(1);
+
+    assertThat(Globes.blood(craft.bench.player.inventory().offHand())).isFalse();
+    assertThat(craft.bench.count(Id.minecraft("iron_ingot"))).isZero();
+    assertThat(craft.bench.count(Id.minecraft("stick"))).isZero();
+  }
+
+  @Test
   void withoutAGlobeNothingChanges() {
     craft.ability(AbilitySlot.FIRST, 3, BloodSetCraft.class);
 
@@ -141,8 +155,8 @@ class BloodSetCraftTest {
   }
 
   private ItemRef pickaxe() {
-    return craft.craft(FakeItem.tool("iron_pickaxe", 250), Id.minecraft("iron_pickaxe"), CraftingBench.item("iron_ingot"),
+    return craft.take(FakeItem.tool("iron_pickaxe", 250), Id.minecraft("iron_pickaxe"), CraftingBench.item("iron_ingot"),
         CraftingBench.item("iron_ingot"), CraftingBench.item("iron_ingot"), CraftingBench.item("stick"),
-        CraftingBench.item("stick")).currentItem();
+        CraftingBench.item("stick"));
   }
 }

@@ -16,6 +16,8 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -27,6 +29,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -92,7 +95,11 @@ public final class RunningHarvest extends PairAbility<RunningHarvest.Config> {
       if (!ripe(crop.state()) || Mutations.farmedHarvest(crop) || getActiveBlockBreakLevel(player, crop.location()) <= 0) {
         continue;
       }
-      for (ItemRef drop : crop.drops(hoe, player)) {
+      List<ItemRef> drops = HerbalismHarvest.pick(this, player, crop, hoe);
+      if (drops == null) {
+        continue;
+      }
+      for (ItemRef drop : drops) {
         if (FlyInPort.current().available()) {
           FlyInPort.current().fly(drop, crop.center(), player, FlyInSpec.SINGLE);
         }
@@ -100,7 +107,6 @@ public final class RunningHarvest extends PairAbility<RunningHarvest.Config> {
           player.world().dropItem(player.location().position(), left);
         }
       }
-      crop.setState(crop.state().with("age", "0"), false);
       harvested.merge(player.uuid(), 1, Integer::sum);
       reaped++;
       cue(crop.center(), AgilityMoves.cue(CUE_SPROUT, this), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.HAPPY_VILLAGER, 2, 0.3D));
@@ -134,7 +140,7 @@ public final class RunningHarvest extends PairAbility<RunningHarvest.Config> {
   }
 
   private static boolean ripe(BlockStateRef state) {
-    return state.maxAge() > 0 && state.age() >= state.maxAge() && state.property("age") != null;
+    return HerbalismGrowables.isCrop(state.type()) && HerbalismHarvest.isMature(state.type(), state);
   }
 
   private static ItemRef hoe(PlayerRef player) {

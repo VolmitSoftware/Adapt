@@ -151,7 +151,11 @@ public class CraftingProvisioner extends SimpleAdaptation<CraftingProvisioner.Co
     PlayerRef player = e.player();
     PendingPortions pending = committedPortions(pendingPortions, player.uuid(), e.crafted());
     if (pending != null) {
-      AdaptApi.scheduler().runEntity(player, () -> giveBonusFood(player, pending.food(), pending.portions()), 1);
+      AdaptApi.scheduler().runEntity(player, () -> {
+        if (e.confirmed() && !pending.event().dispatchCancelled()) {
+          giveBonusFood(player, pending.food(), pending.portions());
+        }
+      }, 1);
     }
   }
 

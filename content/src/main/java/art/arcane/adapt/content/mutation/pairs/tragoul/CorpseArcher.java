@@ -59,11 +59,8 @@ public final class CorpseArcher extends LanceAbility<CorpseArcher.Config> {
   @Override
   protected void launch(PlayerRef player, int level, EntityDeathEvent death, Loc from, LivingRef target, double damage) {
     ItemRef arrow = AdaptApi.platform().host().items().create(ARROW);
-    if (player.gameMode() != GameMode.CREATIVE) {
-      if (!player.inventory().containsAtLeast(arrow, 1)) {
-        return;
-      }
-      player.inventory().removeSimilar(arrow, 1);
+    if (player.gameMode() != GameMode.CREATIVE && player.inventory().removeSimilar(arrow, 1) != 1) {
+      return;
     }
     Loc to = target.location().add(0D, target.height() * 0.5D, 0D);
     double dx = to.x() - from.x();

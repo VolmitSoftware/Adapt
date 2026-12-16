@@ -172,6 +172,11 @@ public final class CraftingIngredients {
     return item.isSimilar(AdaptApi.platform().host().items().create(item.type(), Math.max(1, item.amount())));
   }
 
+  /** A recipe that already leaves a container cannot also refund the filled one. */
+  public static boolean leavesContainer(Id type) {
+    return REMAINDERS.containsKey(type);
+  }
+
   /** The containers a table hands back for {@code used} ingredients of {@code type}, or null when it keeps none. */
   public static @Nullable ItemRef remainder(Id type, int used) {
     Id container = REMAINDERS.get(type);

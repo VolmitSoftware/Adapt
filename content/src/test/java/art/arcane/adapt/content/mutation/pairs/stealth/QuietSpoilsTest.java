@@ -7,8 +7,10 @@ import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakePlayer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,6 +51,35 @@ class QuietSpoilsTest {
 
     assertThat(drops).hasSize(1);
     assertThat(bench.player.enderChest().contains(Id.minecraft("bone"), 1)).isTrue();
+  }
+
+  @Test
+  void aPlayersInventoryNeverGoesIntoTheKillersEnderChest() {
+    bench.ability("stealth", "rift", AbilitySlot.THIRD, 1);
+    PairTests.unseen(bench);
+    FakePlayer victim = bench.platform.player("Victim", 1.5D, SignatureBench.Y, 0.5D);
+    bench.kit.hit(bench.player, victim, 1D, false);
+    ItemRef bone = bench.platform.host().items().create(Id.minecraft("bone"));
+    PlayerDeathEvent death = bench.adapt.post(new PlayerDeathEvent(victim, bench.player, bench.player, bench.player,
+        DamageCause.ENTITY_ATTACK, List.of(bone), 0, true, false, 0, 0, 0));
+
+    assertThat(death.drops()).containsExactly(bone);
+    assertThat(bench.player.enderChest().contains(bone.type(), 1)).isFalse();
+  }
+
+  @Test
+  void aCancelledKillCannotMoveTheDrops() {
+    bench.ability("stealth", "rift", AbilitySlot.THIRD, 1);
+    PairTests.unseen(bench);
+    StealthPairMob mob = PairTests.mob(bench);
+    bench.kit.hit(bench.player, mob, 1D, false);
+    ItemRef bone = bench.platform.host().items().create(Id.minecraft("bone"));
+    EntityDeathEvent death = new EntityDeathEvent(mob, bench.player, bench.player, bench.player,
+        DamageCause.ENTITY_ATTACK, List.of(bone), 0);
+    death.setPlatformCancelled(true);
+
+    assertThat(bench.adapt.post(death).drops()).containsExactly(bone);
+    assertThat(bench.player.enderChest().contains(bone.type(), 1)).isFalse();
   }
 
   @Test

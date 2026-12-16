@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * The "Recipes" block of an adaptation page: what the adaptation unlocks, as {@link RecipeDiagram}s in {@link Frame}s
- * that name the result above the diagram. One or two recipes show whole, a frame each, one under the other. More show
+ * that name the result above the diagram. One or two recipes show whole when they fit below the heading. Otherwise they show
  * as a shelf in the skill page grid's spacing: a strict grid of identical {@link #CELL} cells on faint plates,
  * {@link #COLUMN_GAP} apart and centred on the page, rows spread from {@link #MIN_ROW_GAP} to {@link #MAX_ROW_GAP} apart
  * by the height the page gives; a recipe group starts a new row when the rest of the row cannot hold it, and a hairline
@@ -71,6 +71,7 @@ final class RecipesSection {
         if (shown.isEmpty()) {
             return;
         }
+        shelf.fitPair(flow.height() - heading.preferredHeight(width, metrics) - AdaptScreen.PAGE_GAP, metrics);
         flow.heading(heading);
         flow.text(shelf, shelf.least(width, metrics));
     }
@@ -114,8 +115,22 @@ final class RecipesSection {
         }
 
         void fill(List<RecipeView> all) {
+            fill(all, all.size() <= MOST_WHOLE);
+        }
+
+        /** Two tall diagrams can push the recipes onto a page of their own, leaving only the heading in view. */
+        private void fitPair(int room, UiDraw metrics) {
+            if (recipes.size() == 2) {
+                boolean fits = 2 * frameHeight(metrics) + FRAME_GAP <= room;
+                if (fits != whole) {
+                    fill(recipes, fits);
+                }
+            }
+        }
+
+        private void fill(List<RecipeView> all, boolean showWhole) {
             recipes = all;
-            whole = all.size() <= MOST_WHOLE;
+            whole = showWhole;
             groups = whole ? List.of() : groups(all);
             picked = -1;
             folded = false;

@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Motherlode;
+import art.arcane.adapt.content.mutation.pairs.unarmed.PlacedBlocks;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillPickaxes;
@@ -42,6 +44,41 @@ class BarkChiselTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void aLogDoesNotRefillWhenOtherLogsHaveBeenChipped() {
+    bench.kit.learn("pickaxe", "axes", AbilitySlot.FIRST, 1);
+    BlockRef log = bench.world.set(1, 61, 1, "oak_log").blockAt(1, 61, 1);
+    Id tool = bench.player.inventory().mainHand().type();
+    for (int n = 0; n < 2; n++) {
+      chip(log);
+      bench.player.setCooldown(tool, 0);
+    }
+    for (int x = 2; x <= 514; x++) {
+      chip(bench.world.set(x, 61, 1, "spruce_log").blockAt(x, 61, 1));
+      bench.player.setCooldown(tool, 0);
+    }
+    chip(log);
+    assertThat(bench.count(Id.minecraft("spruce_planks"))).isEqualTo(513);
+    assertThat(bench.count(PLANKS)).isEqualTo(2);
+  }
+
+  @Test
+  void placingALogCannotStartAFreshSupplyOfChips() {
+    bench.kit.learn("pickaxe", "axes", AbilitySlot.FIRST, 3);
+    BlockRef log = bench.world.set(1, 61, 1, "oak_log").blockAt(1, 61, 1);
+    PlacedBlocks placed = PlacedBlocks.install();
+    try {
+      XpProvenance.recordPlacement(log);
+      assertThat(XpProvenance.wasPlaced(log)).isTrue();
+      chip(log);
+    } finally {
+      placed.uninstall();
+    }
+
+    assertThat(bench.count(PLANKS)).isZero();
+    assertThat(bench.count(Id.minecraft("stick"))).isZero();
   }
 
   @Test

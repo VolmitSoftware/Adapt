@@ -72,7 +72,7 @@ lore2 = "Extra pierce"
 
 [mutated.signature.crafting.ranged.second]
 name = "Tipping Batch"
-description = "One lingering potion around arrows tips more than the usual eight, taking the extra plain arrows from your inventory."
+description = "Take eight tipped arrows with a single click. The same potion tips extra plain arrows in your inventory."
 lore1 = "Arrows per potion"
 
 [mutated.signature.crafting.ranged.third]
@@ -323,7 +323,7 @@ lore2 = "Uses restored"
 
 [mutated.signature.crafting.pickaxe.third]
 name = "Chisel Kit"
-description = "Craft a chisel from flint and an iron nugget. It chisels ore as Ore Chisel does without touching your pickaxe, and wears out after a set number of uses."
+description = "Craft a chisel from flint and an iron nugget. Spend a use to try for the shared chip from natural ore. The ore can crack."
 usage = "Right-click an ore with the chisel"
 lore1 = "Uses per chisel"
 

@@ -95,9 +95,9 @@ public class ArchitectGlass extends SimpleAdaptation<ArchitectGlass.Config> {
 
 
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
-    if (!e.dropItems()) {
+    if (!e.dropItems() || e.dispatchCancelled() || !e.player().gameMode().isSurvivalLike()) {
       return;
     }
     PlayerRef p = e.player();
@@ -116,8 +116,8 @@ public class ArchitectGlass extends SimpleAdaptation<ArchitectGlass.Config> {
         }
         if (materialName.contains("glass") && !materialName.contains("tinted_glass")) {
           Id glass = block.type();
+          e.setDropItems(false);
           handBack(p, block, glass);
-          block.breakNaturally(null);
           addStat(p, "architect.glass.blocks-recovered", 1);
           Mutations.landed(this, p);
           if (masterworked(p)) {
@@ -158,7 +158,9 @@ public class ArchitectGlass extends SimpleAdaptation<ArchitectGlass.Config> {
         continue;
       }
       next.setType(AIR, true);
-      handBack(p, next, glass);
+      if (!glass.equals(next.type())) {
+        handBack(p, next, glass);
+      }
     }
   }
 

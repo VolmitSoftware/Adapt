@@ -15,10 +15,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftReceipt;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
 import art.arcane.adapt.content.adaptation.crafting.CraftingRefusals;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -30,7 +32,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -48,7 +50,7 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
       Id.minecraft("raw_copper"), Id.minecraft("copper_ingot"));
   private static final List<Id> FUELS = List.of(Id.minecraft("coal"), Id.minecraft("charcoal"));
   /** Raw ore already paid for by burned fuel. Kept through a quit, so a relog neither clears nor refunds it. */
-  private final Map<UUID, Integer> paid = new ConcurrentHashMap<>();
+  private final Map<UUID, Fuel> paid = new ConcurrentHashMap<>();
 
   public GridSmelter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("raw_iron"));
@@ -84,12 +86,18 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
       e.setCancelled(true);
       return;
     }
-    if (!pay(player, amount, Math.max(1, byLevel(getConfig().orePerCoalByLevel, level)))) {
+    int per = Math.max(1, byLevel(getConfig().orePerCoalByLevel, level));
+    Fuel fuel = paid.computeIfAbsent(player.uuid(), id -> new Fuel());
+    if (!fuel.reserve(player, amount, per)) {
       e.setCancelled(true);
       CraftingRefusals.refuse(this, player, "adapt.mutated.signature.crafting.pickaxe.first.no_fuel");
       return;
     }
-    fire(player, null, player.location(), false, e);
+    SkillCrafting.onCraftFailure(e, () -> fuel.settle(player, amount));
+    SkillCrafting.afterCraft(e, receipt -> {
+      fuel.settle(player, 0);
+      fire(player, null, player.location(), false, receipt);
+    });
   }
 
   @Override
@@ -98,30 +106,44 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
     super.unregister();
   }
 
-  /** Burns the fuel {@code amount} raw ore still needs before it smelts; false, burning nothing, when it is short. */
-  private boolean pay(PlayerRef player, int amount, int per) {
-    int credit = paid.getOrDefault(player.uuid(), 0);
-    int burns = Math.max(0, (amount - credit + per - 1) / per);
-    Map<Id, Integer> burned = new LinkedHashMap<>();
-    int left = burns;
-    for (Id fuel : FUELS) {
-      if (left <= 0) {
-        break;
+  /** Clicks in the same tick can spend parts of the same coal. Only return whole, unused fuel. */
+  private static final class Fuel {
+    private final List<Burn> burns = new ArrayList<>();
+    private int credit;
+    private int pending;
+
+    boolean reserve(PlayerRef player, int amount, int per) {
+      int needed = Math.max(0, (amount - credit + per - 1) / per);
+      List<ItemRef> stacks = Refunds.take(player, FUELS, needed);
+      if (stacks == null) {
+        return false;
       }
-      int taken = player.inventory().removeItem(fuel, left);
-      if (taken > 0) {
-        burned.put(fuel, taken);
-        left -= taken;
+      for (ItemRef stack : stacks) {
+        burns.add(new Burn(stack, per));
       }
+      credit += needed * per - amount;
+      pending++;
+      return true;
     }
-    if (left > 0) {
-      for (Map.Entry<Id, Integer> fuel : burned.entrySet()) {
-        player.inventory().addItem(AdaptApi.platform().host().items().create(fuel.getKey(), fuel.getValue()));
+
+    void settle(PlayerRef player, int cancelled) {
+      credit += cancelled;
+      if (--pending > 0) {
+        return;
       }
-      return false;
+      for (int i = burns.size() - 1; i >= 0; i--) {
+        Burn burn = burns.get(i);
+        int unused = Math.min(credit / burn.per(), burn.stack().amount());
+        if (unused > 0) {
+          credit -= unused * burn.per();
+          Refunds.give(player, burn.stack().copyWithAmount(unused));
+        }
+      }
+      burns.clear();
     }
-    paid.put(player.uuid(), credit + (burns * per) - amount);
-    return true;
+  }
+
+  private record Burn(ItemRef stack, int per) {
   }
 
   static boolean isSmelt(@Nullable Id recipe) {
@@ -130,12 +152,12 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    CraftItemEvent e = context(CraftItemEvent.class);
-    if (e == null) {
+    CraftReceipt receipt = context(CraftReceipt.class);
+    if (receipt == null) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    int amount = Refunds.batch(e) ? smeltable(e) : 1;
+    int amount = receipt.made();
     if (use.level() >= 3) {
       int smelt = Parents.level(player, PickaxeAutosmelt.ID);
       int extra = 0;
@@ -145,7 +167,7 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
         }
       }
       if (extra > 0) {
-        Refunds.give(player, e.currentItem().type(), extra);
+        Refunds.give(player, receipt.result(), extra);
       }
     }
     Loc chest = player.location().add(0, 1, 0);

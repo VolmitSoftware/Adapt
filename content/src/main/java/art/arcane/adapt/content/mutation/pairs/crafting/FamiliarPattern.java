@@ -14,9 +14,11 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftReceipt;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.crafting.RareIngredients;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -55,30 +57,29 @@ public final class FamiliarPattern extends PairAbility<FamiliarPattern.Config> {
     if (!Refunds.takes(e) || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, player.location(), false, e);
+    SkillCrafting.afterCraft(e, receipt -> fire(player, null, player.location(), false, receipt));
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    CraftItemEvent e = context(CraftItemEvent.class);
-    if (e == null) {
+    CraftReceipt receipt = context(CraftReceipt.class);
+    if (receipt == null) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    Id recipe = e.recipeKey() != null ? e.recipeKey() : e.currentItem().type();
+    Id recipe = receipt.click().recipeKey() != null ? receipt.click().recipeKey() : receipt.result();
     long now = System.currentTimeMillis();
     Last previous = last.put(player.uuid(), new Last(recipe, now));
     if (previous == null || !previous.recipe().equals(recipe)
         || now - previous.at() > byLevel(getConfig().windowMillisByLevel, use.level())) {
       return Outcome.MISSED;
     }
-    Map<Id, Integer> counts = Refunds.counts(e.matrix());
-    if (counts.size() < getConfig().minimumMaterials) {
+    if (receipt.ingredients().size() < getConfig().minimumMaterials) {
       return Outcome.MISSED;
     }
     List<Id> refundable = new ArrayList<>();
-    for (Id material : counts.keySet()) {
-      if (!Refunds.reversible(e.currentItem().type(), material)) {
+    for (Id material : receipt.ingredients()) {
+      if (receipt.available(material) && !Refunds.reversible(receipt.result(), material)) {
         refundable.add(material);
       }
     }
@@ -87,12 +88,16 @@ public final class FamiliarPattern extends PairAbility<FamiliarPattern.Config> {
     }
     int refunds = byLevel(getConfig().refundByLevel, use.level());
     boolean gave = false;
-    for (int refund = 0; refund < refunds; refund++) {
+    for (int refund = 0; refund < refunds && !refundable.isEmpty(); refund++) {
       Id material = RareIngredients.pick(refundable, getConfig().rareIngredients, getConfig().rareRefundChance,
           ThreadLocalRandom.current());
-      if (material != null) {
-        Refunds.give(player, material, 1);
-        gave = true;
+      if (material == null || !receipt.claim(material)) {
+        break;
+      }
+      Refunds.give(player, material, 1);
+      gave = true;
+      if (!receipt.available(material)) {
+        refundable.remove(material);
       }
     }
     if (!gave) {

@@ -8,6 +8,8 @@ import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
+import art.arcane.adapt.platform.event.block.BlockPistonEvent;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.world.BlockRef;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
@@ -83,12 +85,45 @@ class BlockDataCleanupTest {
     }
 
     private static BlockRef block(String owner) {
+        return block(owner, null, null);
+    }
+
+    @Test
+    void aStickyPistonPullsBothSpentBlocksWithoutLosingEitherMark() {
+        DataKey<Byte> chip = DataKey.adapt("ore_chipped", DataCodecs.BYTE);
+        DataKey<Integer> bark = DataKey.adapt("bark_chips", DataCodecs.INT);
+        BlockRef landing = block(null);
+        BlockRef log = block(null, BlockFace.WEST, landing);
+        BlockRef ore = block(null, BlockFace.WEST, log);
+        ore.data().set(chip, (byte) 1);
+        log.data().set(bark, 4);
+        BlockPistonEvent pull = new BlockPistonEvent(block(null), BlockFace.EAST, false, List.of(ore, log));
+        pull.setCancelled(true);
+        BlockDataCleanup.settled(pull);
+        assertEquals((byte) 1, ore.data().get(chip));
+        assertEquals(4, log.data().get(bark));
+        assertNull(landing.data().get(bark));
+
+        pull.setCancelled(false);
+        BlockDataCleanup.settled(pull);
+        assertNull(ore.data().get(chip));
+        assertEquals((byte) 1, log.data().get(chip));
+        assertNull(log.data().get(bark));
+        assertEquals(4, landing.data().get(bark));
+        assertNull(landing.data().get(chip));
+    }
+
+    private static BlockRef block(String owner, BlockFace movement, BlockRef destination) {
         NbtDataHolder data = new NbtDataHolder(new MemoryStore());
         data.set(OWNER, owner);
         return (BlockRef) Proxy.newProxyInstance(BlockRef.class.getClassLoader(), new Class<?>[]{BlockRef.class},
             (Object proxy, java.lang.reflect.Method method, Object[] arguments) -> switch (method.getName()) {
                 case "data" -> data;
                 case "hasData" -> !data.isEmpty();
+                case "relative" -> {
+                    assertEquals(movement, arguments[0]);
+                    yield destination;
+                }
                 case "hashCode" -> System.identityHashCode(proxy);
                 case "equals" -> proxy == arguments[0];
                 default -> throw new UnsupportedOperationException(method.getName());

@@ -69,7 +69,7 @@ class FamiliarPatternTest {
     pattern.getConfig().rareRefundChance = 0D;
 
     for (int craftCount = 0; craftCount < 10; craftCount++) {
-      craft.craft(CraftingBench.item("beacon"), Id.minecraft("beacon"), CraftingBench.item("glass"),
+      craft.take(CraftingBench.item("beacon"), Id.minecraft("beacon"), CraftingBench.item("glass"),
           CraftingBench.item("obsidian"), CraftingBench.item("nether_star"));
     }
 
@@ -77,8 +77,41 @@ class FamiliarPatternTest {
     assertThat(craft.bench.count(Id.minecraft("glass")) + craft.bench.count(Id.minecraft("obsidian"))).isEqualTo(18);
   }
 
+  @Test
+  void previewsAndLateCancellationsDoNotEstablishARepeatOrPayOne() {
+    craft.ability(AbilitySlot.THIRD, 3, FamiliarPattern.class);
+    var incomplete = craft.craft(CraftingBench.item("piston"), PISTON, CraftingBench.item("oak_planks"),
+        CraftingBench.item("cobblestone"), CraftingBench.item("iron_ingot"), CraftingBench.item("redstone"));
+    craft.bench.advance(1);
+    piston();
+    assertThat(handedBack()).isZero();
+
+    var cancelled = craft.craft(CraftingBench.item("piston"), PISTON, CraftingBench.item("oak_planks"),
+        CraftingBench.item("cobblestone"), CraftingBench.item("iron_ingot"), CraftingBench.item("redstone"));
+    cancelled.setCancelled(true);
+    craft.complete(cancelled);
+    assertThat(handedBack()).isZero();
+    assertThat(incomplete.isCancelled()).isFalse();
+  }
+
+  @Test
+  void aRefundCannotExceedTheGridOrDuplicateAContainer() {
+    FamiliarPattern pattern = craft.ability(AbilitySlot.THIRD, 3, FamiliarPattern.class);
+    pattern.getConfig().refundByLevel = new int[]{50, 50, 50};
+    for (int i = 0; i < 2; i++) {
+      craft.take(CraftingBench.item("cake"), Id.minecraft("cake"), CraftingBench.item("milk_bucket"),
+          CraftingBench.item("milk_bucket"), CraftingBench.item("milk_bucket"), CraftingBench.item("sugar"),
+          CraftingBench.item("egg"), CraftingBench.item("sugar"), CraftingBench.item("wheat"),
+          CraftingBench.item("wheat"), CraftingBench.item("wheat"));
+    }
+    assertThat(craft.bench.count(Id.minecraft("milk_bucket"))).isZero();
+    assertThat(craft.bench.count(Id.minecraft("egg"))).isEqualTo(1);
+    assertThat(craft.bench.count(Id.minecraft("sugar"))).isEqualTo(2);
+    assertThat(craft.bench.count(Id.minecraft("wheat"))).isEqualTo(3);
+  }
+
   private void piston() {
-    craft.craft(CraftingBench.item("piston"), PISTON, CraftingBench.item("oak_planks"), CraftingBench.item("cobblestone"),
+    craft.take(CraftingBench.item("piston"), PISTON, CraftingBench.item("oak_planks"), CraftingBench.item("cobblestone"),
         CraftingBench.item("iron_ingot"), CraftingBench.item("redstone"));
   }
 

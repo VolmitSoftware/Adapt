@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.fx.FxCue;
@@ -114,7 +115,16 @@ public final class SandSwimmer extends PairAbility<SandSwimmer.Config> {
         return false;
       }
       ItemRef shovel = player.inventory().item(slot);
-      for (ItemRef drop : block.drops(shovel, player)) {
+      Id material = block.type();
+      if (!ProtectionProbes.attemptBlockBreakProbe(player, block) || !material.equals(block.type())) {
+        return false;
+      }
+      var drops = block.drops(shovel, player);
+      block.setType(AIR, true);
+      if (material.equals(block.type())) {
+        return false;
+      }
+      for (ItemRef drop : drops) {
         if (FlyInPort.current().available()) {
           FlyInPort.current().fly(drop, block.center(), player, FlyInSpec.SINGLE);
         }
@@ -122,14 +132,13 @@ public final class SandSwimmer extends PairAbility<SandSwimmer.Config> {
           player.world().dropItem(player.location().position(), left);
         }
       }
-      block.setType(AIR, true);
       shovel.setDamage(shovel.damage() + 1);
       if (shovel.maxDamage() > 0 && shovel.damage() >= shovel.maxDamage()) {
         player.inventory().clear(slot);
       } else {
         player.inventory().setItem(slot, shovel);
       }
-      cue(block.center(), new FxCue(CUE_DIG, AgilityMoves.args(SandSwimmer.this).id("block", block.type()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+      cue(block.center(), new FxCue(CUE_DIG, AgilityMoves.args(SandSwimmer.this).id("block", material).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
           .particle(Particles.blockCrack(block.state()), 6, 0D, 0.2D, 0D, 0.3D, 0.05D)
           .sound(Sounds.BLOCK_SAND_BREAK, 0.6F, 1F));
       return true;

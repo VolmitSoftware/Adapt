@@ -2,6 +2,7 @@ package art.arcane.adapt.api.xp;
 
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
@@ -21,6 +22,7 @@ public final class CraftingXpTransaction {
   private final ItemRef result;
   private final String recipe;
   private int committedItems;
+  private ItemCraftedEvent report;
 
   private CraftingXpTransaction(CraftItemEvent event, ItemRef result, String recipe) {
     this.event = event;
@@ -50,9 +52,18 @@ public final class CraftingXpTransaction {
     }
   }
 
-  /** The items made so far; 0 once the event was cancelled. */
+  /** Includes the platform's confirmation when a craft is inferred from a click. */
+  public void acceptReport(ItemCraftedEvent crafted) {
+    int before = committedItems;
+    accept(crafted.crafted());
+    if (committedItems > before) {
+      report = crafted;
+    }
+  }
+
+  /** The items made so far, excluding cancelled or unconfirmed clicks. */
   public int committedItems() {
-    return event.isCancelled() ? 0 : committedItems;
+    return event.dispatchCancelled() || (report != null && !report.confirmed()) ? 0 : committedItems;
   }
 
   /** The result's item type. */

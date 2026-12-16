@@ -15,9 +15,9 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.ranged.RangedArrowRecovery;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -61,7 +61,7 @@ public final class KeptTips extends PairAbility<KeptTips.Config> {
     ProjectileRef arrow = e.projectile();
     PlayerRef player = ArrowShots.owner(arrow, getConfig().projectiles);
     if (e.isCancelled() || player == null || !(e.hitEntity() instanceof LivingRef target) || !tipped(arrow.arrowPotion())
-        || arrow.pickupRule() != ArrowPickup.ALLOWED || getActiveLevel(player) <= 0 || !recovers(player)) {
+        || !RangedProjectiles.available(arrow) || getActiveLevel(player) <= 0 || !recovers(player)) {
       return;
     }
     fire(player, target, target.location(), Mutations.farmed(player, target), e);
@@ -77,8 +77,10 @@ public final class KeptTips extends PairAbility<KeptTips.Config> {
     if (count < Math.max(1, byLevel(getConfig().keepEveryByLevel, use.level()))) {
       return Outcome.MISSED;
     }
+    if (!RangedArrowRecovery.claim(e.projectile())) {
+      return Outcome.MISSED;
+    }
     hits.remove(use.player().uuid());
-    RangedArrowRecovery.release(e.projectile());
     PotionContents tip = e.projectile().arrowPotion();
     ItemRef carried = e.projectile().item();
     ItemRef kept = carried == null || carried.isEmpty() ? AdaptApi.platform().host().items().create(TIPPED_ARROW, 1)

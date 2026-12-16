@@ -66,6 +66,21 @@ class BrewedDeliveryTest {
   }
 
   @Test
+  void aStackedPotionOnlyMovesTheBottlesPaidForByThisLevel() {
+    bench.ability("brewing", "rift", AbilitySlot.SECOND, 1);
+    BlockRef stand = bench.world.set(0, SignatureBench.Y, 3, "brewing_stand").blockAt(0, SignatureBench.Y, 3);
+    BlockOwners.setOwner(stand, bench.player.uuid());
+    ItemRef three = Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("swiftness")).copyWithAmount(3);
+    var results = new ArrayList<>(List.of(three));
+
+    BrewEvent brew = bench.adapt.post(new BrewEvent(stand, FakeItem.of("sugar"), List.of(), results, 10, 0));
+
+    assertThat(brew.results().getFirst().amount()).isEqualTo(2);
+    assertThat(bench.player.enderChest().contains(three.type(), 1)).isTrue();
+    assertThat(bench.player.enderChest().contains(three.type(), 2)).isFalse();
+  }
+
+  @Test
   void someoneElsesStandKeepsItsBrew() {
     bench.ability("brewing", "rift", AbilitySlot.SECOND, 3);
 

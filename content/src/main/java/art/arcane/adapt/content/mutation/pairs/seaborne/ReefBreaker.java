@@ -70,7 +70,8 @@ public final class ReefBreaker extends PairAbility<ReefBreaker.Config> {
   public void on(BlockDropItemEvent e) {
     PlayerRef player = e.player();
     int level = getActiveLevel(player);
-    if (level < getConfig().wholeDropLevel || !player.isInWater() || !MONUMENT.contains(e.brokenState().type())) {
+    if (level < getConfig().wholeDropLevel || !player.isInWater() || !player.gameMode().isSurvivalLike()
+        || e.items().isEmpty() || !MONUMENT.contains(e.brokenState().type())) {
       return;
     }
     fire(player, null, e.block().center(), Mutations.farmed(e.block()), e);
@@ -83,11 +84,18 @@ public final class ReefBreaker extends PairAbility<ReefBreaker.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    for (ItemEntityRef drop : e.items()) {
-      drop.remove();
+    // Only a sea lantern needs reassembly. Slabs and other whole-block drops retain their actual count.
+    Id type = e.brokenState().type();
+    if (Id.minecraft("sea_lantern").equals(type)) {
+      if (e.items().size() != 1) {
+        return Outcome.MISSED;
+      }
+      ItemEntityRef drop = e.items().getFirst();
+      if (drop.isDead() || !Id.minecraft("prismarine_crystals").equals(drop.item().type())) {
+        return Outcome.MISSED;
+      }
+      drop.setItem(SeaborneKit.item(type, 1));
     }
-    e.items().clear();
-    e.items().add(e.block().world().createItemEntity(e.block().center().position(), SeaborneKit.item(e.brokenState().type(), 1)));
     cue(e.block().center(), FxCue.of(SeaborneDeclarations.Cues.REEF_SHARDS), FxPriority.TRAIL, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> {
         });

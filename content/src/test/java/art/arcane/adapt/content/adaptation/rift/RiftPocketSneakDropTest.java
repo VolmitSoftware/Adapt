@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
 import art.arcane.adapt.platform.event.server.ResourcesReloadedEvent;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -57,6 +58,16 @@ class RiftPocketSneakDropTest {
     adapt.post(new PlayerDropItemEvent(player, dropped));
 
     assertThat(storedDirt()).isEqualTo(3);
+  }
+
+  @Test
+  void cancellingTheDropAtHighestPriorityLeavesNothingInStorage() {
+    adapt.bus().register(this, PlayerDropItemEvent.class, EventPriority.HIGHEST, e -> e.setCancelled(true));
+    FakeItemEntity dropped = new FakeItemEntity(player.location(), new FakeItem(Id.minecraft("dirt"), 3));
+
+    adapt.post(new PlayerDropItemEvent(player, dropped));
+
+    assertThat(storedDirt()).isZero();
   }
 
   @Test

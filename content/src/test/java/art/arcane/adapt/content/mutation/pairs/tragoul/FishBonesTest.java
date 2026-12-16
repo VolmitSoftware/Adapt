@@ -55,6 +55,20 @@ class FishBonesTest {
   }
 
   @Test
+  void offhandFishCannotPayForAHitAndRemainInTheHand() {
+    bench.ability("tragoul", "seaborne", AbilitySlot.SECOND, 3);
+    OverflowHealBench.learn(bench, "tragoul", Deathless.class, 3);
+    bench.player.setInWater(true);
+    bench.player.inventory().removeItem(COD, 2);
+    bench.player.inventory().setOffHand(AdaptApi.platform().host().items().create(COD, 1));
+
+    EntityDamageByEntityEvent hit = OverflowHealBench.struck(bench, OverflowHealBench.zombie(bench, 1.5D, 0.5D), 10D);
+
+    assertThat(hit.damage()).isEqualTo(10D);
+    assertThat(bench.player.inventory().offHand().amount()).isOne();
+  }
+
+  @Test
   void aDryPlayerKeepsTheFish() {
     bench.ability("tragoul", "seaborne", AbilitySlot.SECOND, 3);
     OverflowHealBench.learn(bench, "tragoul", Deathless.class, 3);

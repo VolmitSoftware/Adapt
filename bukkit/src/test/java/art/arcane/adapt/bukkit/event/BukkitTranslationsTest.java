@@ -181,8 +181,10 @@ class BukkitTranslationsTest {
       UUID brewer = UUID.randomUUID();
       BrewingRecipe recipe = new BrewingRecipe(Id.adapt("adapt-test"), Id.minecraft("nether_wart"), mock(ItemRef.class),
           mock(ItemRef.class), 400, 1);
+      ItemRef consumed = mock(ItemRef.class);
+      when(consumed.copy()).thenReturn(consumed);
       art.arcane.adapt.engine.potion.AdaptBrewCompleteEvent event =
-          new art.arcane.adapt.engine.potion.AdaptBrewCompleteEvent(block, recipe, brewer, 2);
+          new art.arcane.adapt.engine.potion.AdaptBrewCompleteEvent(block, recipe, brewer, 2, consumed);
 
       for (RegisteredListener listener : handlers.getRegisteredListeners()) {
         listener.callEvent(event);
@@ -193,6 +195,7 @@ class BukkitTranslationsTest {
       assertThat(seen.get().recipeId()).isEqualTo("adapt:adapt-test");
       assertThat(seen.get().brewerId()).isEqualTo(brewer);
       assertThat(seen.get().brewedPotions()).isEqualTo(2);
+      assertThat(seen.get().ingredient()).isSameAs(consumed);
     } finally {
       handlers.unregister(other);
       bridge.stop();

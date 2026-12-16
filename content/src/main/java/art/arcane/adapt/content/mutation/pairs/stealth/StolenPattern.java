@@ -12,7 +12,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftReceipt;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -20,7 +22,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -68,19 +70,39 @@ public final class StolenPattern extends PairAbility<StolenPattern.Config> {
   }
 
   @Handle(priority = EventPriority.MONITOR)
-  public void on(ItemCraftedEvent e) {
+  public void on(CraftItemEvent e) {
     PlayerRef player = e.player();
     Set<Id> known = patterns.get(player.uuid());
-    Id crafted = e.crafted() == null ? null : e.crafted().type();
-    if (known == null || crafted == null || !known.remove(crafted)) {
+    if (known == null || e.currentItem() == null || !known.contains(e.currentItem().type()) || getActiveLevel(player) <= 0) {
       return;
     }
-    int level = Math.max(1, getActiveLevel(player));
-    for (ItemRef part : WeaponParts.share(crafted, byLevel(getConfig().savedByLevel, level))) {
-      for (ItemRef left : player.inventory().addItem(part)) {
+    SkillCrafting.afterCraft(e, receipt -> saveParts(player, receipt));
+  }
+
+  private void saveParts(PlayerRef player, CraftReceipt receipt) {
+    Set<Id> known = patterns.get(player.uuid());
+    int level = getActiveLevel(player);
+    if (known == null || level <= 0 || !known.contains(receipt.result())) {
+      return;
+    }
+    boolean spent = false;
+    for (ItemRef part : WeaponParts.share(receipt.result(), byLevel(getConfig().savedByLevel, level))) {
+      int amount = 0;
+      while (amount < part.amount() && receipt.claim(part.type())) {
+        amount++;
+      }
+      if (amount == 0) {
+        continue;
+      }
+      spent = true;
+      for (ItemRef left : player.inventory().addItem(part.copyWithAmount(amount))) {
         player.world().dropItem(player.location().position(), left);
       }
     }
+    if (!spent) {
+      return;
+    }
+    known.remove(receipt.result());
     fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).only(player)
         .sound(Sounds.ITEM_BOOK_PAGE_TURN, 0.2F, 1.18F);
   }

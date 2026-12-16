@@ -36,6 +36,7 @@ import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.xp.CraftingXpTransaction;
+import art.arcane.adapt.content.adaptation.crafting.CraftReceipt;
 import art.arcane.adapt.content.adaptation.crafting.CraftingBackpacks;
 import art.arcane.adapt.content.adaptation.crafting.CraftingBulkArtisan;
 import art.arcane.adapt.content.adaptation.crafting.CraftingCompactor;
@@ -78,12 +79,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -94,6 +97,7 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
   private final XpSource recipe = xpSource("recipe", Text.key("adapt.xp_guide.crafting.craft"));
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, CraftingXpTransaction> pendingCrafts = playerState();
+  private final Map<UUID, CraftReceipt> receipts = playerState();
   private final Map<String, Long> furnaceXpMarks = new ConcurrentHashMap<>();
   private final Set<UUID> workbenches = ConcurrentHashMap.newKeySet();
 
@@ -199,6 +203,52 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
   }
 
 
+  @Handle(priority = EventPriority.LOWEST)
+  public void startCraft(CraftItemEvent e) {
+    receipts.remove(e.player().uuid());
+  }
+
+  /** Registers an extra payout against this click, even when different priorities receive separate event objects. */
+  public static void afterCraft(CraftItemEvent click, Consumer<CraftReceipt> reward) {
+    CraftReceipt receipt = receiptFor(click);
+    if (receipt != null) {
+      receipt.after(reward);
+    }
+  }
+
+  /** Restores a cost charged by Adapt if the platform refuses or cancels this click. */
+  public static void onCraftFailure(CraftItemEvent click, Runnable rollback) {
+    CraftReceipt receipt = receiptFor(click);
+    if (receipt == null) {
+      click.setCancelled(true);
+      rollback.run();
+    } else {
+      receipt.onFailure(rollback);
+    }
+  }
+
+  private static @Nullable CraftReceipt receiptFor(CraftItemEvent click) {
+    if (click.isCancelled() || !(AdaptApi.content().skill(ID).orElse(null) instanceof SkillCrafting skill)) {
+      return null;
+    }
+    PlayerRef player = click.player();
+    UUID id = player.uuid();
+    CraftReceipt current = skill.receipts.get(id);
+    if (current != null && current.click().dispatchId() == click.dispatchId()) {
+      return current;
+    }
+    CraftReceipt receipt = new CraftReceipt(click);
+    skill.receipts.put(id, receipt);
+    if (!AdaptApi.scheduler().runEntity(player, () -> {
+      skill.receipts.remove(id, receipt);
+      receipt.settle();
+    }, 1)) {
+      skill.receipts.remove(id, receipt);
+      return null;
+    }
+    return receipt;
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(CraftItemEvent e) {
     PlayerRef p = e.player();
@@ -215,9 +265,13 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ItemCraftedEvent e) {
+    CraftReceipt receipt = receipts.get(e.player().uuid());
+    if (receipt != null) {
+      receipt.accept(e);
+    }
     CraftingXpTransaction transaction = pendingCrafts.get(e.player().uuid());
     if (transaction != null) {
-      transaction.accept(e.crafted());
+      transaction.acceptReport(e);
     }
   }
 

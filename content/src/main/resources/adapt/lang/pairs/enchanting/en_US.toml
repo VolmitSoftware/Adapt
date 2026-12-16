@@ -182,7 +182,7 @@ lore1 = "Most bookshelves"
 
 [mutated.signature.enchanting.rift.second]
 name = "Soulbound Rift"
-description = "Items you marked with Soul Link or Soulforged go into your ender chest when you die instead of dropping. Only so many are saved, and only now and then."
+description = "When you die and lose your inventory, Soulbound Rift saves a limited number of Soul Link or Soulforged drops in free ender chest slots before the usual return on respawn."
 lore1 = "Most items saved per death"
 
 [mutated.signature.enchanting.rift.third]

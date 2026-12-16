@@ -13,7 +13,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
+import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -57,26 +59,41 @@ public final class NovelCraft extends PairAbility<NovelCraft.Config> {
     if (data == null || data.stat(CRAFTED + result.type()) > 0) {
       return;
     }
-    data.addStat(CRAFTED + result.type(), 1);
-    fire(player, null, player.location(), false, e);
-  }
-
-  @Override
-  public Outcome run(BlockUse use) {
-    CraftItemEvent e = context(CraftItemEvent.class);
-    if (e == null) {
-      return Outcome.MISSED;
-    }
     Set<Id> materials = new HashSet<>();
     for (ItemRef ingredient : e.matrix()) {
       if (ingredient != null && !ingredient.isEmpty()) {
         materials.add(ingredient.type());
       }
     }
+    ItemRef output = result.copy();
+    SkillCrafting.afterCraft(e, receipt -> {
+      String key = CRAFTED + output.type();
+      if (data.stat(key) == 0 && getActiveLevel(player) > 0) {
+        data.addStat(key, 1);
+        int made = Math.min(output.amount(), receipt.made());
+        fire(player, null, player.location(), false, new FirstCraft(output.copyWithAmount(made), materials.size()));
+      }
+    });
+  }
+
+  private record FirstCraft(ItemRef result, int materials) {
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    FirstCraft craft = context(FirstCraft.class);
+    if (craft == null) {
+      return Outcome.MISSED;
+    }
     PlayerRef player = use.player();
-    player.giveExp(Math.max(1, materials.size()) * perMaterial(use.level()));
-    if (use.level() >= getConfig().doubleFromLevel) {
-      PairFinds.give(player, e.currentItem().copy());
+    player.giveExp(Math.max(1, craft.materials()) * perMaterial(use.level()));
+    if (use.level() >= getConfig().doubleFromLevel && !BackpackItem.isBackpack(craft.result())) {
+      // Dye recipes carry the old contents into the result. Only the newly crafted shell is a bonus.
+      ItemRef bonus = craft.result().copy();
+      bonus.clearStoredItems();
+      if (bonus.storedItems().isEmpty()) {
+        PairFinds.give(player, bonus);
+      }
     }
     cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("discovery/novel_craft"), FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter emitter) -> emitter.burst(Particles.HAPPY_VILLAGER, 8, 0.4D));

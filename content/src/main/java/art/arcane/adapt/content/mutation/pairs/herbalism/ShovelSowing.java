@@ -101,8 +101,10 @@ public final class ShovelSowing extends PairAbility<ShovelSowing.Config> {
               || !ProtectionProbes.attemptBlockPlaceProbe(player, soil)) {
             continue;
           }
+          if (inventory.removeItem(seedType, 1) != 1) {
+            continue;
+          }
           wear(inventory, slot);
-          inventory.removeItem(seedType, 1);
           if (!HerbalismParts.sowInFlight(this, player, crop, seedType, cropType,
               HerbalismParts.SEED_FLIGHT_TICKS + (planted * 2L), () -> till(player, soil))) {
             soil.setType(FARMLAND, true);

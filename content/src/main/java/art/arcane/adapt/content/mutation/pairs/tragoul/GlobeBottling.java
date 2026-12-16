@@ -75,12 +75,14 @@ public final class GlobeBottling extends PairAbility<GlobeBottling.Config> {
     boolean blood = GlobePickups.isBlood(globe);
     ItemRef orb = globe.item();
     Loc from = globe.location().add(0D, 0.3D, 0D);
+    if (!globe.isValid() || (player.gameMode() != GameMode.CREATIVE && player.inventory().removeSimilar(bottle(), 1) != 1)) {
+      return Outcome.MISSED;
+    }
     pickup.setCancelled(true);
     globe.remove();
-    if (player.gameMode() != GameMode.CREATIVE) {
-      player.inventory().removeSimilar(bottle(), 1);
+    for (ItemRef overflow : player.inventory().addItem(bottled(blood, use.level()))) {
+      player.world().dropItem(player.location().position(), overflow);
     }
-    player.inventory().addItem(bottled(blood, use.level()));
     TragoulCues.flyIn(orb, from, player);
     TragoulCues.play(this, from, TragOulDeclarations.CUE_BOTTLING,
         TragoulCues.toward(from, player.location().add(0, 1, 0)).build(), FxPriority.TRANSITION, player,

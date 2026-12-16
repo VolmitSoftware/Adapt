@@ -54,6 +54,7 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
+    placed.forget(e.block());
     if (getActiveLevel(e.player()) > 0) {
       placed.record(e.player(), e.block());
     }
@@ -80,7 +81,7 @@ public final class BuildMemory extends PairAbility<BuildMemory.Config> {
     if (placement == null) {
       return;
     }
-    if (placement.owner().equals(e.player().uuid())) {
+    if (!e.dropItems() || placement.owner().equals(e.player().uuid())) {
       placed.forget(e.block());
     } else if (!lost(List.of(e.block())).isEmpty()) {
       e.setDropItems(false);

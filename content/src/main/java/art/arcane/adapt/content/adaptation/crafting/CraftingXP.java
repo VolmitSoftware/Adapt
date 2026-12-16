@@ -104,7 +104,7 @@ public class CraftingXP extends SimpleAdaptation<CraftingXP.Config> {
   public void on(ItemCraftedEvent e) {
     CraftingXpTransaction transaction = pendingCrafts.get(e.player().uuid());
     if (transaction != null) {
-      transaction.accept(e.crafted());
+      transaction.acceptReport(e);
     }
   }
 

@@ -364,6 +364,36 @@ class RecipesSectionTest {
     }
 
     @Test
+    void aPairOfTallRecipesSharesOneDiagramWhenThePageIsShort() {
+        ScreenFixture fixture = new ScreenFixture(427, 240, 2, RecipeSamples.catalog(), RecipeSamples.player(), true);
+        fixture.state.acceptRecipes(RecipeSamples.recipes());
+        AdaptScreen page = fixture.open(new Route.Adaptation(RecipeSamples.RUNES));
+        page.reveal(fixture.find("heading:recipes"));
+        fixture.render();
+        assertTrue(fixture.shows("recipes"), "the heading must stay with the recipes");
+        assertEquals(2, cells(fixture).size());
+        for (int index = 0; index < 2; index++) {
+            fixture.click(cells(fixture).get(index));
+            assertEquals(Integer.toString(index + 1), state(fixture.find("recipe:detail"), "level"));
+            assertTrue(fixture.shows("recipe:detail:out"));
+            ScreenLayoutTest.check(page, "compact station " + index);
+        }
+
+        fixture.resize(640, 360, 2);
+        fixture.render();
+        assertTrue(fixture.shows("recipe:0:out"));
+        assertTrue(fixture.shows("recipe:1:out"));
+        ScreenLayoutTest.check(page, "both stations");
+
+        fixture.resize(427, 240, 2);
+        fixture.render();
+        page.reveal(fixture.find("heading:recipes"));
+        fixture.render();
+        assertTrue(fixture.shows("recipe:detail:out"));
+        ScreenLayoutTest.check(page, "compact again");
+    }
+
+    @Test
     void aStationRecipeSetsItsItemsInAPlusBesideItsBareStation() {
         RecipeView infusion = new RecipeView(ONE, RecipeView.Kind.STATION, 1, "rune", 0, List.of(item("minecraft:lodestone"),
                 item("minecraft:flint"), item("minecraft:sugar"), item("minecraft:feather"), item("minecraft:breeze_rod"),

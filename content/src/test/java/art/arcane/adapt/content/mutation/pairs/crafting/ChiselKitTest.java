@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.adaptation.pickaxe.ChiselOdds;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeChisel;
 import art.arcane.adapt.content.skill.SkillPickaxes;
@@ -35,6 +36,18 @@ class ChiselKitTest {
   @AfterEach
   void stop() {
     craft.close();
+  }
+
+  @Test
+  void anExhaustedOreCostsNoMoreUsesAndGivesNothingMore() {
+    ChiselKit kit = craft.ability(AbilitySlot.THIRD, 1, ChiselKit.class);
+    PairCooldowns.set(kit, 0L);
+    kit.getConfig().dropChance = 1D;
+    craft.learn("pickaxe", "pickaxe/chisel", 1, PickaxeChisel.class);
+    chisel(kit.chisel(8));
+    chisel(craft.bench.player.inventory().mainHand());
+    assertThat(craft.bench.count(Id.minecraft("raw_iron"))).isOne();
+    assertThat(craft.bench.player.inventory().mainHand().lore()).anyMatch(line -> line.contains("[7]"));
   }
 
   @Test

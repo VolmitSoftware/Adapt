@@ -29,8 +29,6 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
-import java.util.concurrent.ThreadLocalRandom;
-
 /** Kinetics leading Pickaxe, third ability: a spear strike on an ore in Phalanx Reach chisels it as Ore Chisel does. */
 public final class SpearChisel extends PairAbility<SpearChisel.Config> {
   private static final Id CUE_CHIP = Id.adapt("kinetics/spear_chisel");
@@ -94,7 +92,7 @@ public final class SpearChisel extends PairAbility<SpearChisel.Config> {
       return Outcome.MISSED;
     }
     LungeBore.wear(p.inventory(), slot, getConfig().wearPerChisel);
-    if (ThreadLocalRandom.current().nextDouble() < getConfig().dropChance) {
+    if (PickaxeChisel.claimChip(target, getConfig().dropChance)) {
       if (FlyInPort.current().available() && FlyInPort.current().fly(drop, target.center(), p, FlyInSpec.SINGLE)) {
         AdaptApi.scheduler().runEntity(p, () -> {
           for (ItemRef left : p.inventory().addItem(drop.copy())) {

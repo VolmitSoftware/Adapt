@@ -104,7 +104,8 @@ public final class FakeInventory implements PlayerInventoryRef {
   @Override
   public int removeItem(Id type, int amount) {
     int left = amount;
-    for (int slot = 0; slot < slots.length && left > 0; slot++) {
+    for (int index = 0; index < storageSlots() && left > 0; index++) {
+      int slot = storageSlot(index);
       ItemRef current = slots[slot];
       if (current != null && current.type().equals(type)) {
         int taken = Math.min(left, current.amount());
@@ -124,7 +125,8 @@ public final class FakeInventory implements PlayerInventoryRef {
       return false;
     }
     int found = 0;
-    for (ItemRef current : slots) {
+    for (int index = 0; index < storageSlots(); index++) {
+      ItemRef current = slots[storageSlot(index)];
       if (current != null && current.isSimilar(item)) {
         found += current.amount();
       }
@@ -135,7 +137,8 @@ public final class FakeInventory implements PlayerInventoryRef {
   @Override
   public int removeSimilar(ItemRef item, int amount) {
     int left = amount;
-    for (int slot = 0; slot < slots.length && left > 0; slot++) {
+    for (int index = 0; index < storageSlots() && left > 0; index++) {
+      int slot = storageSlot(index);
       ItemRef current = slots[slot];
       if (current != null && item != null && current.isSimilar(item)) {
         int taken = Math.min(left, current.amount());
@@ -152,7 +155,8 @@ public final class FakeInventory implements PlayerInventoryRef {
   @Override
   public boolean contains(Id type, int amount) {
     int found = 0;
-    for (ItemRef current : slots) {
+    for (int index = 0; index < storageSlots(); index++) {
+      ItemRef current = slots[storageSlot(index)];
       if (current != null && current.type().equals(type)) {
         found += current.amount();
       }
@@ -162,7 +166,8 @@ public final class FakeInventory implements PlayerInventoryRef {
 
   @Override
   public int first(Id type) {
-    for (int slot = 0; slot < slots.length; slot++) {
+    for (int index = 0; index < storageSlots(); index++) {
+      int slot = storageSlot(index);
       if (slots[slot] != null && slots[slot].type().equals(type)) {
         return slot;
       }

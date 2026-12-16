@@ -7,6 +7,7 @@ import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
@@ -16,6 +17,7 @@ import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeInventory;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -66,6 +68,58 @@ class ArchitectPlacedBlockRefundsTest {
   void stop() {
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  @Test
+  void lateCancellationKeepsContentsAndTheOriginalEraserClaim() {
+    learn(ArchitectDemolition.ID, 1);
+    Id chest = Id.minecraft("chest");
+    Id diamond = Id.minecraft("diamond");
+    BlockRef spot = place(chest);
+    FakeInventory inventory = new FakeInventory();
+    inventory.setItem(0, new FakeItem(diamond, 3));
+    world.blockInventory(spot.pos(), inventory);
+    var deny = adapt.bus().register(this, BlockBreakEvent.class, EventPriority.HIGHEST, e -> e.setCancelled(true));
+
+    assertThat(breakAt(spot).isCancelled()).isTrue();
+    assertThat(count(chest) + count(diamond)).isZero();
+    assertThat(inventory.item(0).amount()).isEqualTo(3);
+    deny.unregister();
+
+    assertThat(breakAt(spot).dropItems()).isFalse();
+    assertThat(count(chest)).isOne();
+    assertThat(count(diamond)).isEqualTo(3);
+    assertThat(inventory.item(0).isEmpty()).isTrue();
+  }
+
+  @Test
+  void glassUsesOneReplacementWithoutBreakingTheSameBlockTwice() {
+    learn(ArchitectGlass.ID, 1);
+    BlockRef spot = place(GLASS);
+    var deny = adapt.bus().register(this, BlockBreakEvent.class, EventPriority.HIGHEST, e -> e.setCancelled(true));
+
+    assertThat(breakAt(spot).isCancelled()).isTrue();
+    assertThat(spot.type()).isEqualTo(GLASS);
+    assertThat(count(GLASS) + dropped(GLASS)).isZero();
+    deny.unregister();
+
+    assertThat(breakAt(spot).dropItems()).isFalse();
+    assertThat(count(GLASS) + dropped(GLASS)).isOne();
+  }
+
+  @Test
+  void erasingAnEmptiedShulkerCannotBringBackItsOldContents() {
+    learn(ArchitectDemolition.ID, 1);
+    FakeItem box = FakeItem.of("purple_shulker_box");
+    box.setContainerContents(List.of(FakeItem.of("diamond")));
+    BlockRef spot = place(box.type(), box);
+    world.blockInventory(spot.pos(), new FakeInventory());
+
+    breakAt(spot);
+
+    assertThat(count(box.type())).isOne();
+    ItemRef returned = player.inventory().contents().stream().filter(i -> i != null && box.type().equals(i.type())).findFirst().orElseThrow();
+    assertThat(returned.containerContents().orElseThrow()).allMatch(ItemRef::isEmpty);
   }
 
   @Test

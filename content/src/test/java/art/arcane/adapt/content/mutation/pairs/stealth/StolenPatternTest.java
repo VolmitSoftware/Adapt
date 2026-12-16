@@ -5,8 +5,14 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,6 +50,9 @@ class StolenPatternTest {
     pillager.setEquipment(EquipmentSlot.MAIN_HAND, bench.platform.host().items().create(Id.minecraft("crossbow")));
 
     bench.kit.hit(bench.player, pillager, 4D, false);
+    // Repairing two crossbows does not spend any of the original recipe's sticks or string.
+    craft("crossbow", "crossbow");
+    assertThat(bench.count(Id.minecraft("stick"))).isZero();
     craft();
 
     assertThat(bench.player.inventory().contains(Id.minecraft("stick"), 2)).isTrue();
@@ -60,7 +69,15 @@ class StolenPatternTest {
   }
 
   private void craft() {
-    bench.adapt.post(new ItemCraftedEvent(bench.player, bench.platform.host().items().create(Id.minecraft("crossbow")),
-        Id.minecraft("crossbow")));
+    craft("stick", "stick", "stick", "string", "string", "iron_ingot", "tripwire_hook");
+  }
+
+  private void craft(String... parts) {
+    var result = FakeItem.of("crossbow");
+    List<ItemRef> matrix = java.util.Arrays.stream(parts).<ItemRef>map(FakeItem::of).toList();
+    bench.adapt.post(new CraftItemEvent(bench.player, InventoryKind.WORKBENCH, 0, 0, ClickKind.LEFT,
+        InventoryAction.PICKUP_ALL, -1, result, FakeItem.empty(), result.type(), CraftItemEvent.RecipeKind.SHAPED, matrix));
+    bench.adapt.post(new ItemCraftedEvent(bench.player, result, null));
+    bench.advance(1);
   }
 }

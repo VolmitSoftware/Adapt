@@ -373,7 +373,7 @@ lore2 = "Brightest light level that counts"
 
 [mutated.signature.brewing.enchanting.first]
 name = "Enchanted Vials"
-description = "An enchanted book can go into your stand as a last ingredient. Its highest enchantment is spent and the potions gain a matching second effect: Sharpness adds Strength, Protection adds Resistance, Feather Falling adds Slow Falling, Respiration adds Water Breathing."
+description = "Brew an enchanted book into a finished potion to add a second effect. The strongest matching enchantment decides the effect. A successful brew spends the whole book. An unmatched book comes back."
 lore1 = "Second effect length"
 
 [mutated.signature.brewing.enchanting.second]

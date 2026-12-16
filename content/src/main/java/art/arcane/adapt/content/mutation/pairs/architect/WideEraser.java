@@ -46,12 +46,13 @@ public final class WideEraser extends PairAbility<WideEraser.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
+    placed.forget(e.block());
     if (getActiveLevel(e.player()) > 0) {
       placed.record(e.player(), e.block());
     }
   }
 
-  @Handle(priority = EventPriority.LOWEST)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
     if (placed.isEmpty() || getActiveLevel(player) <= 0 || !placed.placedBy(e.block(), player.uuid(), getConfig().windowMillis)) {
@@ -91,11 +92,11 @@ public final class WideEraser extends PairAbility<WideEraser.Config> {
       }
     }
     int taken = erased.size();
-    Waves.run(player, erased, (BlockRef block) -> {
-      placed.forget(block);
-      if (!Erasing.erase(player, block)) {
+    Waves.erase(player, erased, placed, block -> {
+      if (!player.isOnline() || !canBlockBreak(player, block.location()) || !Erasing.erase(player, block)) {
         return;
       }
+      placed.forget(block);
       cue(block.center(), FxCue.of(ArchitectDeclarations.Cues.ERASE_SCRAPE), FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.SCRAPE, 3, 0.3D));
     });
     if (taken == 0) {

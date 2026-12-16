@@ -215,15 +215,16 @@ public class BlockingMultiArmor extends SimpleAdaptation<BlockingMultiArmor.Conf
   }
 
 
-  @Handle(priority = EventPriority.HIGHEST)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerDropItemEvent e) {
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p) || !p.isSneaking() || !BindingRoute.vanilla(p, BlockingDeclarations.SPLIT)) {
+    if (e.itemDrop().isDead() || !hasActiveAdaptation(p) || !p.isSneaking() || !BindingRoute.vanilla(p, BlockingDeclarations.SPLIT)) {
       return;
     }
     if (validateArmor(e.itemDrop().item())) {
-      split(p, e.itemDrop().item());
-      e.itemDrop().setItem(AdaptApi.platform().host().items().empty());
+      ItemRef armor = e.itemDrop().item().copy();
+      e.itemDrop().remove();
+      split(p, armor);
     }
   }
 

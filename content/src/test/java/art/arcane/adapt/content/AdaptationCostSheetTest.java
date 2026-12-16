@@ -241,13 +241,14 @@ class AdaptationCostSheetTest {
   private static void powerSection(StringBuilder out) {
     AdaptConfig config = AdaptConfig.get();
     out.append("## Power\n\n");
-    out.append("Power limits how many adaptations a player holds at once. Every learned adaptation uses 1 power, ")
-        .append("whatever its level; raising a held adaptation further costs knowledge only. Maximum power is ")
+    out.append("Power limits how many adaptations a player holds at once. Each learned adaptation normally uses one power. ")
+        .append("Members of a mastery you own share a single slot, so you can hold more adaptations than the table shows. ")
+        .append("Additional levels use no extra power. Maximum power is ")
         .append(number(config.getMaxPowerScale())).append(" times the square root of the master level, rounded down. ")
         .append("Every skill level a player reaches adds ").append(number(config.getPlayerXpPerSkillLevelUpBase()))
         .append(" master XP plus ").append(number(config.getPlayerXpPerSkillLevelUpLevelMultiplier()))
         .append(" for each level that skill had before. Master levels use the same XP curve as skills.\n\n");
-    out.append("| Master level | Total master XP needed | Adaptations held at most |\n");
+    out.append("| Master level | Total master XP needed | Power slots |\n");
     out.append("|---|---|---|\n");
     for (int level : MASTER_LEVELS) {
       out.append("| ").append(level).append(" | ").append(number(XP.getXpForLevel(level))).append(" | ")

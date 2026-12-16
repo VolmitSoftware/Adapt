@@ -1,8 +1,10 @@
 package art.arcane.adapt.platform.event.adapt;
 
 import art.arcane.adapt.platform.event.AdaptEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -16,12 +18,24 @@ public class AdaptBrewCompleteEvent extends AdaptEvent {
   private final String recipeId;
   private final UUID brewerId;
   private final int brewedPotions;
+  private final ItemRef ingredient;
 
   public AdaptBrewCompleteEvent(BlockRef block, String recipeId, UUID brewerId, int brewedPotions) {
+    this(block, recipeId, brewerId, brewedPotions, null);
+  }
+
+  public AdaptBrewCompleteEvent(BlockRef block, String recipeId, UUID brewerId, int brewedPotions,
+                                @Nullable ItemRef ingredient) {
     this.block = Objects.requireNonNull(block, "block");
     this.recipeId = Objects.requireNonNull(recipeId, "recipeId");
     this.brewerId = brewerId;
     this.brewedPotions = brewedPotions;
+    this.ingredient = ingredient == null ? null : ingredient.copy();
+  }
+
+  /** A copy of the single ingredient consumed by this brew, or null for a report without that information. */
+  public @Nullable ItemRef ingredient() {
+    return ingredient == null ? null : ingredient.copy();
   }
 
   /** The brewing stand. */

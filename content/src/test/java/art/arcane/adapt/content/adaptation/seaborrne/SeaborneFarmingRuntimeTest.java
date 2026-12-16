@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakeContainer;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
@@ -70,6 +71,17 @@ class SeaborneFarmingRuntimeTest {
     placements.close();
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  @Test
+  void oneTreasureFittingOutOfThreeCountsAsSalvaged() {
+    FakeContainer chest = new FakeContainer(1);
+    FakeItem stack = FakeItem.of("gold_ingot");
+    chest.setItem(0, stack.copyWithAmount(63));
+
+    assertThat(SeaborneDeepSalvager.addTreasure(chest, stack.copyWithAmount(3))).isOne();
+    assertThat(chest.item(0).amount()).isEqualTo(64);
+    assertThat(SeaborneDeepSalvager.addTreasure(chest, stack)).isZero();
   }
 
   @Test

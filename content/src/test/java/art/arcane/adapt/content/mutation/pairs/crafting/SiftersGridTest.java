@@ -56,13 +56,18 @@ class SiftersGridTest {
     SiftersGrid grid = craft.ability(AbilitySlot.FIRST, 3, SiftersGrid.class);
     grid.getConfig().lootTable = List.of("DIAMOND:1:1:1");
 
-    craft.bench.adapt.post(new ItemCraftedEvent(craft.bench.player, CraftingBench.item("flint", 16), Id.minecraft("flint")));
+    craft.craft(CraftingBench.item("packed_mud"), Id.minecraft("packed_mud"), CraftingBench.item("mud"),
+        CraftingBench.item("wheat"));
+    craft.bench.adapt.post(new ItemCraftedEvent(craft.bench.player, CraftingBench.item("packed_mud", 16), null));
+    craft.bench.advance(1);
 
     assertThat(craft.bench.count(Id.minecraft("diamond"))).isZero();
   }
 
   private void sift(int amount) {
-    craft.bench.adapt.post(new ItemCraftedEvent(craft.bench.player, CraftingBench.item("flint", amount),
-        SiftersGrid.FLINT_SIEVE));
+    craft.shiftCraft(CraftingBench.item("flint"), SiftersGrid.FLINT_SIEVE, CraftingBench.item("gravel", amount),
+        CraftingBench.item("string", amount));
+    craft.bench.adapt.post(new ItemCraftedEvent(craft.bench.player, CraftingBench.item("flint", amount), null));
+    craft.bench.advance(1);
   }
 }

@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -44,10 +45,13 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -73,6 +77,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
   private static final Rgb SEAL = new Rgb(214, 196, 255);
   public static final Id ID = Id.adapt("pickaxe/chisel");
+  private static final DataKey<Byte> CHIPPED = DataKey.adapt("ore_chipped", DataCodecs.BYTE);
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
   private static final Id MENDING = Id.minecraft("mending");
   private static final String VEIN_COUNT = "adapt.mutated.signature.pickaxe.discovery.third.count";
@@ -142,12 +147,30 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
    * passes its rule and no protection plugin vetoes breaking the ore.
    */
   public static boolean admits(PlayerRef p, BlockRef ore, ItemRef tool) {
-    return shared() != null && chiselTool(tool) && ProtectionProbes.attemptBlockBreakProbe(p, ore);
+    return shared() != null && p.gameMode().isSurvivalLike() && chiselTool(tool) && unspent(ore)
+        && ProtectionProbes.attemptBlockBreakProbe(p, ore);
+  }
+
+  private static boolean unspent(BlockRef ore) {
+    return ItemKinds.isOre(ore.state()) && !ore.data().has(CHIPPED) && !XpProvenance.wasPlaced(ore)
+        && !Mutations.farmed(ore);
+  }
+
+  /**
+   * All chisel variants share one bonus per natural ore. Claim it on the block's owning thread before spawning
+   * anything or starting a delivery. Misses can be retried, and ordinary mining still gets its normal yield.
+   */
+  public static boolean claimChip(BlockRef ore, double chance) {
+    if (!(ThreadLocalRandom.current().nextDouble() < chance) || !unspent(ore)) {
+      return false;
+    }
+    ore.data().set(CHIPPED, (byte) 1);
+    return ore.data().has(CHIPPED);
   }
 
   /**
    * Ore Chisel's wear on the ore after a chisel variant worked it: rolls the same break chance and cracks the ore
-   * with {@code tool}, so no ore can be chiselled forever. True when the ore cracked.
+   * with {@code tool}. True when the ore cracked.
    */
   public static boolean crack(PlayerRef p, BlockRef ore, ItemRef tool) {
     PickaxeChisel chisel = shared();
@@ -172,8 +195,12 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
           fallback.particle(Particles.blockCrack(b), 8, 0, 0, 0, 0.12, 0.05)
               .chord(Sounds.BLOCK_BASALT_BREAK, 1.25f, 0.4f, Sounds.BLOCK_DEEPSLATE_PLACE, 1.25f, 0.887f);
         });
-    target.breakNaturally(tool);
-    return true;
+    boolean broken = target.breakNaturally(tool);
+    // A direct break bypasses the platform's normal block-data cleanup.
+    if (!target.type().equals(b.type())) {
+      target.data().remove(CHIPPED);
+    }
+    return broken;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -222,7 +249,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
       if (is == null) {
         return;
       }
-      if (!ProtectionProbes.attemptBlockBreakProbe(p, target)) {
+      if (!admits(p, target, hand) || !target.type().equals(b.type())) {
         return;
       }
 
@@ -241,7 +268,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
       HudStatus.cooldown(p, this, cooldownTicks * 50L);
       damageHand(p, getDamagePerBlock(getLearnedLevelPercent(p)));
 
-      if (ThreadLocalRandom.current().nextDouble() < getDropChance(getLevelPercent(getActiveLevel(p)))) {
+      if (claimChip(target, getDropChance(getLevelPercent(getActiveLevel(p))))) {
         cue(c, new FxCue(PickaxesDeclarations.CUE_CHISEL_POP, FxArgs.builder().id("block", b.type())
                 .vector("toward", p.eyeLocation().position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
             (FxEmitter fallback) -> fallback
@@ -371,7 +398,7 @@ public class PickaxeChisel extends SimpleAdaptation<PickaxeChisel.Config> {
     return drop == null ? null : AdaptApi.platform().host().items().create(Id.minecraft(drop));
   }
 
-  @ConfigDescription("Right-click ores to chisel extra ore at a severe durability cost.")
+  @ConfigDescription("Right-click natural ore to chisel one bonus drop per block at a heavy durability cost.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Controls Cooldown Time for the Pickaxe Chisel adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int cooldownTime = 5;

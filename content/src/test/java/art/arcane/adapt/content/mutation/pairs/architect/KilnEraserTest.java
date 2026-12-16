@@ -2,6 +2,8 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.content.adaptation.architect.upgraded.WreckingHand;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.item.ToolKind;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
@@ -32,6 +34,22 @@ class KilnEraserTest {
   @AfterEach
   void stop() {
     rig.close();
+  }
+
+  @Test
+  void cancelledBreakCannotFireSandAlreadyInTheBackpack() {
+    rig.learn(AbilitySlot.THIRD, 1, KilnEraser.class);
+    rig.bench.upgrade("architect", WreckingHand.class, 3);
+    BlockRef sand = rig.place(0, SignatureBench.Y, 3, "sand");
+    rig.bench.player.holding(FakeItem.tool("iron_pickaxe", 250).withToolActions(ToolKind.PICKAXE));
+    rig.bench.player.inventory().addItem(FakeItem.of("sand"));
+    rig.bench.adapt.bus().register(this, BlockBreakEvent.class, EventPriority.HIGHEST, e -> e.setCancelled(true));
+
+    rig.bench.breakBlock(sand);
+    rig.bench.advance(2);
+
+    assertThat(rig.bench.count(Id.minecraft("glass"))).isZero();
+    assertThat(rig.bench.count(Id.minecraft("sand"))).isOne();
   }
 
   @Test

@@ -12,6 +12,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulBoneHarvest;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -101,14 +102,30 @@ public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
       }
       e.setCurrentItem(forged);
     } else {
-      for (Id input : consumed(e.matrix(), e.currentItem().type()).keySet()) {
-        Refunds.give(player, input, 1);
-      }
+      Map<Id, Integer> materials = consumed(e.matrix(), e.currentItem().type());
+      SkillCrafting.afterCraft(e, receipt -> {
+        for (Id input : materials.keySet()) {
+          if (receipt.claim(input)) {
+            Refunds.give(player, input, 1);
+          }
+        }
+      });
     }
     ItemRef globe = player.inventory().offHand();
-    FidelityKit.fly(globe.copyWithAmount(1), player.location().add(0D, 1D, 0D), Refunds.bench(player));
+    ItemRef spent = globe.copyWithAmount(1);
+    FidelityKit.fly(spent.copy(), player.location().add(0D, 1D, 0D), Refunds.bench(player));
     player.inventory().setOffHand(globe.amount() > 1 ? globe.copyWithAmount(globe.amount() - 1)
         : AdaptApi.platform().host().items().empty());
+    SkillCrafting.onCraftFailure(e, () -> {
+      ItemRef current = player.inventory().offHand();
+      if (current.isEmpty()) {
+        player.inventory().setOffHand(spent);
+      } else if (current.isSimilar(spent) && current.amount() < current.maxStackSize()) {
+        player.inventory().setOffHand(current.copyWithAmount(current.amount() + 1));
+      } else {
+        Refunds.give(player, spent);
+      }
+    });
     return Outcome.INSTANT;
   }
 

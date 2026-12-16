@@ -4,6 +4,8 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.adaptation.PlayerStateRegistry;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -73,6 +75,18 @@ class GridSmelterTest {
   }
 
   @Test
+  void controlDroppingAStackCannotSmeltAnEntireGridForOneCoal() {
+    craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
+    craft.bench.player.inventory().addItem(CraftingBench.item("coal"));
+
+    CraftItemEvent batch = craft.craft(ClickKind.CONTROL_DROP, InventoryAction.DROP_ALL_SLOT,
+        CraftingBench.item("iron_ingot"), GridSmelter.key(RAW_IRON), CraftingBench.item("raw_iron", 64));
+
+    assertThat(batch.isCancelled()).isTrue();
+    assertThat(craft.bench.count(Id.minecraft("coal"))).isOne();
+  }
+
+  @Test
   void aBatchBurnsTheCoalItNeedsUpFront() {
     craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
     craft.bench.player.inventory().addItem(CraftingBench.item("coal", 9));
@@ -82,6 +96,48 @@ class GridSmelterTest {
 
     assertThat(batch.isCancelled()).isFalse();
     assertThat(craft.bench.count(Id.minecraft("coal"))).isEqualTo(1);
+  }
+
+  @Test
+  void aCancelledSmeltReturnsItsFuelWithoutGrantingFreeSmelts() {
+    craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
+    craft.bench.player.inventory().addItem(CraftingBench.item("charcoal"));
+
+    smelt().setCancelled(true);
+    craft.bench.advance(1);
+
+    assertThat(craft.bench.count(Id.minecraft("charcoal"))).isOne();
+    craft.bench.player.inventory().removeItem(Id.minecraft("charcoal"), 1);
+    assertThat(smelt().isCancelled()).isTrue();
+  }
+
+  @Test
+  void aSecondSmeltThatAlreadyUsedTheFuelKeepsOnlyTheRemainingCredit() {
+    craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
+    craft.bench.player.inventory().addItem(CraftingBench.item("coal"));
+
+    smelt().setCancelled(true);
+    craft.complete(smelt());
+
+    assertThat(craft.bench.count(Id.minecraft("coal"))).isZero();
+    for (int i = 1; i < 8; i++) {
+      assertThat(craft.complete(smelt()).isCancelled()).isFalse();
+    }
+    assertThat(smelt().isCancelled()).isTrue();
+  }
+
+  @Test
+  void cancellingBothClicksThatSharedOneCoalReturnsOnlyThatCoal() {
+    craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
+    craft.bench.player.inventory().addItem(CraftingBench.item("coal"));
+
+    smelt().setCancelled(true);
+    smelt().setCancelled(true);
+    craft.bench.advance(1);
+
+    assertThat(craft.bench.count(Id.minecraft("coal"))).isOne();
+    craft.bench.player.inventory().removeItem(Id.minecraft("coal"), 1);
+    assertThat(smelt().isCancelled()).isTrue();
   }
 
   @Test

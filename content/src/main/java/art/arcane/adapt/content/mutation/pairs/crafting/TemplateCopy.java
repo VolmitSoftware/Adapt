@@ -12,6 +12,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.crafting.CraftingRefusals;
 import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -100,14 +101,21 @@ public final class TemplateCopy extends PairAbility<TemplateCopy.Config> {
       return Outcome.MISSED;
     }
     int extra = (copies * perCopy) - 1;
-    if (extra > 0 && player.inventory().removeSimilar(AdaptApi.platform().host().items().create(PAPER, 1), extra) < extra) {
-      return Outcome.MISSED;
+    if (extra > 0) {
+      int paid = player.inventory().removeSimilar(AdaptApi.platform().host().items().create(PAPER, 1), extra);
+      if (paid < extra) {
+        Refunds.give(player, PAPER, paid);
+        return Outcome.MISSED;
+      }
+      SkillCrafting.onCraftFailure(e, () -> Refunds.give(player, PAPER, paid));
     }
     e.setCurrentItem(tool.create(copy(source)));
-    for (int copy = 1; copy < copies; copy++) {
-      Refunds.give(player, tool.create(copy(source)));
-    }
-    Refunds.give(player, tool.create(source));
+    SkillCrafting.afterCraft(e, receipt -> {
+      for (int copy = 1; copy < copies; copy++) {
+        Refunds.give(player, tool.create(copy(source)));
+      }
+      Refunds.give(player, tool.create(source));
+    });
     return Outcome.INSTANT;
   }
 
@@ -146,13 +154,15 @@ public final class TemplateCopy extends PairAbility<TemplateCopy.Config> {
 
   /** Copies one craft makes at {@code level} from the paper in the grid and the plain paper carried. */
   private int copies(PlayerRef player, int level) {
-    int carried = 0;
-    for (ItemRef item : player.inventory().contents()) {
-      if (item != null && !item.isEmpty() && PAPER.equals(item.type()) && shape(item) == null) {
-        carried += item.amount();
+    ItemRef paper = AdaptApi.platform().host().items().create(PAPER, 1);
+    int per = perCopy(level);
+    for (int copies = byLevel(getConfig().copiesByLevel, level); copies > 0; copies--) {
+      int extra = copies * per - 1;
+      if (extra == 0 || player.inventory().containsAtLeast(paper, extra)) {
+        return copies;
       }
     }
-    return Math.min(byLevel(getConfig().copiesByLevel, level), (carried + 1) / perCopy(level));
+    return 0;
   }
 
   @ConfigDescription("A Mason's Template crafted with paper makes copies of its shape, without any blocks.")

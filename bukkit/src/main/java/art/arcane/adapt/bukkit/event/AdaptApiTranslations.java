@@ -10,7 +10,7 @@ final class AdaptApiTranslations {
   static final Translation<art.arcane.adapt.engine.potion.AdaptBrewCompleteEvent> BREW_COMPLETE =
       BukkitTranslations.simple(art.arcane.adapt.engine.potion.AdaptBrewCompleteEvent.class, AdaptBrewCompleteEvent.class,
           (event, poster) -> poster.post(new AdaptBrewCompleteEvent(BukkitRefs.block(event.getBlock()),
-              event.getRecipe().id().toString(), event.getBrewerId(), event.getBrewedPotions())));
+              event.getRecipe().id().toString(), event.getBrewerId(), event.getBrewedPotions(), event.getIngredient())));
 
   private AdaptApiTranslations() {
   }

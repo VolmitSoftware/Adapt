@@ -92,6 +92,40 @@ class PulledShaftsTest {
     assertThat(bench.count(ARROW)).isZero();
   }
 
+  @Test
+  void oneArrowCannotBePulledTwiceOrPickedUpAfterward() {
+    learn(3);
+    FakeLiving zombie = Kills.zombie(bench, 2.5D, 0.5D);
+    FakeProjectile arrow = new FakeProjectile(ARROW, zombie.location());
+    arrow.setShooter(bench.player);
+    for (int i = 0; i < 2; i++) {
+      bench.adapt.post(new EntityDamageByEntityEvent(zombie, arrow, bench.player, DamageCause.PROJECTILE, ARROW, 1D,
+          false, FinalDamage.IDENTITY));
+    }
+
+    Kills.execute(bench, zombie);
+    assertThat(bench.count(ARROW)).isOne();
+    assertThat(arrow.pickupRule()).isEqualTo(ArrowPickup.DISALLOWED);
+  }
+
+  @Test
+  void arrowsPassingThroughAndFullyBlockedHitsAreNotEmbedded() {
+    learn(3);
+    FakeLiving zombie = Kills.zombie(bench, 2.5D, 0.5D);
+    FakeProjectile arrow = new FakeProjectile(ARROW, zombie.location());
+    arrow.setShooter(bench.player);
+    arrow.setPierceLevel(2);
+    bench.adapt.post(new EntityDamageByEntityEvent(zombie, arrow, bench.player, DamageCause.PROJECTILE, ARROW, 1D,
+        false, FinalDamage.IDENTITY));
+    arrow.setPierceLevel(0);
+    bench.adapt.post(new EntityDamageByEntityEvent(zombie, arrow, bench.player, DamageCause.PROJECTILE, ARROW, 0D,
+        false, FinalDamage.IDENTITY));
+
+    Kills.execute(bench, zombie);
+    assertThat(bench.count(ARROW)).isZero();
+    assertThat(arrow.pickupRule()).isEqualTo(ArrowPickup.ALLOWED);
+  }
+
   private void learn(int level) {
     bench.ability("swords", "ranged", AbilitySlot.THIRD, level);
     assertThat(bench.handler("swords", "ranged", AbilitySlot.THIRD, PulledShafts.class)).isNotNull();

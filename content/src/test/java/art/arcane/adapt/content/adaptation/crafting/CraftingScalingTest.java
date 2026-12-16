@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.event.AdaptEvent;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.HandlerMethod;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeChoice;
@@ -29,12 +30,12 @@ import org.mockito.MockedStatic;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.data.Offset.offset;
@@ -94,33 +95,56 @@ class CraftingScalingTest {
   }
 
   @Test
-  void thriftyHandsConsumesOnlyOneRefundForCommittedOutput() {
-    UUID playerId = UUID.randomUUID();
+  void thriftyHandsAndOtherRefundsShareOneBudgetPerRecipeCell() {
     CraftItemEvent click = mock(CraftItemEvent.class);
-    Map<UUID, CraftingThriftyHands.PendingRefund> refunds = new HashMap<>();
-    refunds.put(playerId, new CraftingThriftyHands.PendingRefund(click, Id.minecraft("iron_ingot"), Id.minecraft("piston")));
     ItemRef output = ingredient(Id.minecraft("piston"), 16);
-
-    assertThat(CraftingThriftyHands.committedRefund(refunds, playerId, output)).isEqualTo(Id.minecraft("iron_ingot"));
-    assertThat(CraftingThriftyHands.committedRefund(refunds, playerId, output)).isNull();
+    Id iron = Id.minecraft("iron_ingot");
+    when(click.currentItem()).thenReturn(output);
+    when(click.matrix()).thenReturn(List.of(ingredient(iron, 64), ingredient(Id.minecraft("milk_bucket"), 1)));
+    CraftReceipt receipt = new CraftReceipt(click);
+    List<Id> refunds = new ArrayList<>();
+    receipt.after(paid -> {
+      if (paid.claim(iron)) {
+        refunds.add(iron);
+      }
+      assertThat(paid.claim(Id.minecraft("milk_bucket"))).isFalse();
+    });
+    receipt.after(paid -> {
+      if (paid.claim(iron)) {
+        refunds.add(iron);
+      }
+    });
+    receipt.accept(new ItemCraftedEvent(mock(PlayerRef.class), output, null));
+    receipt.settle();
+    receipt.settle();
+    assertThat(refunds).containsExactly(iron);
   }
 
   @Test
-  void thriftyHandsRejectsCancelledClicksAndMissingOrEmptyCommittedOutput() {
-    UUID playerId = UUID.randomUUID();
+  void uncommittedCraftsNeverRunRefunds() {
     CraftItemEvent click = mock(CraftItemEvent.class);
-    Map<UUID, CraftingThriftyHands.PendingRefund> refunds = new HashMap<>();
-    CraftingThriftyHands.PendingRefund pending = new CraftingThriftyHands.PendingRefund(click, Id.minecraft("iron_ingot"), Id.minecraft("piston"));
-    refunds.put(playerId, pending);
-    assertThat(CraftingThriftyHands.committedRefund(refunds, playerId, ingredient(Id.minecraft("piston"), 0))).isNull();
-    refunds.put(playerId, pending);
-    assertThat(CraftingThriftyHands.committedRefund(refunds, playerId, ingredient(Id.minecraft("lever"), 1))).isNull();
-    refunds.put(playerId, pending);
+    ItemRef piston = ingredient(Id.minecraft("piston"), 1);
+    when(click.currentItem()).thenReturn(piston);
+    PlayerRef player = mock(PlayerRef.class);
+    assertNoReward(click, null);
+    assertNoReward(click, new ItemCraftedEvent(player, ingredient(piston.type(), 0), null));
+    assertNoReward(click, new ItemCraftedEvent(player, ingredient(Id.minecraft("lever"), 1), null));
+    ItemCraftedEvent inferred = new ItemCraftedEvent(player, piston, null);
+    inferred.setConfirmation(() -> false);
+    assertNoReward(click, inferred);
     when(click.dispatchCancelled()).thenReturn(true);
-    assertThat(CraftingThriftyHands.committedRefund(refunds, playerId, ingredient(Id.minecraft("piston"), 1))).isNull();
-    refunds.put(playerId, pending);
-    refunds.remove(playerId, pending);
-    assertThat(CraftingThriftyHands.committedRefund(refunds, playerId, ingredient(Id.minecraft("piston"), 1))).isNull();
+    assertNoReward(click, new ItemCraftedEvent(player, piston, null));
+  }
+
+  private static void assertNoReward(CraftItemEvent click, ItemCraftedEvent report) {
+    CraftReceipt receipt = new CraftReceipt(click);
+    receipt.after(paid -> {
+      throw new AssertionError("Awarded " + paid.result() + " without a committed craft");
+    });
+    if (report != null) {
+      receipt.accept(report);
+    }
+    receipt.settle();
   }
 
   @Test

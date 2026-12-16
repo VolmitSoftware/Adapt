@@ -176,7 +176,11 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     PlayerRef player = e.player();
     PendingBatch pending = committedBatch(pendingBatches, player.uuid(), e.crafted());
     if (pending != null) {
-      AdaptApi.scheduler().runEntity(player, () -> augmentBatch(player, pending, pending.template().copy()), 1);
+      AdaptApi.scheduler().runEntity(player, () -> {
+        if (e.confirmed() && !pending.event().dispatchCancelled()) {
+          augmentBatch(player, pending, pending.template().copy());
+        }
+      }, 1);
     }
   }
 

@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.MemoryData;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -58,7 +59,7 @@ class SeaborneDeepSalvagerLootTest {
         salvage.setAccessible(true);
         AdaptPlatform platform = mock(AdaptPlatform.class, RETURNS_DEEP_STUBS);
         ItemOps items = platform.host().items();
-        when(items.create(any(Id.class), anyInt())).thenAnswer(invocation -> mock(ItemRef.class));
+        when(items.create(any(Id.class), anyInt())).thenAnswer(invocation -> new FakeItem(invocation.getArgument(0), invocation.getArgument(1)));
         try (MockedStatic<AdaptApi> api = mockStatic(AdaptApi.class);
              MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class)) {
             api.when(AdaptApi::platform).thenReturn(platform);

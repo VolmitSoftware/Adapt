@@ -14,10 +14,12 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,7 +50,8 @@ public final class RiftArtisan extends PairAbility<RiftArtisan.Config> {
   public void on(CraftItemEvent e) {
     PlayerRef player = e.player();
     if (rift(e.recipeKey(), e.currentItem().type()) && Refunds.takes(e) && !Refunds.batch(e) && getActiveLevel(player) > 0) {
-      fire(player, null, player.location(), false, e);
+      ItemRef result = e.currentItem().copy();
+      SkillCrafting.afterCraft(e, receipt -> fire(player, null, player.location(), false, result));
     }
   }
 
@@ -58,11 +61,11 @@ public final class RiftArtisan extends PairAbility<RiftArtisan.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    CraftItemEvent e = context(CraftItemEvent.class);
-    if (e == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
+    ItemRef result = context(ItemRef.class);
+    if (result == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
       return Outcome.MISSED;
     }
-    Refunds.give(use.player(), e.currentItem().copy());
+    Refunds.give(use.player(), result);
     cue(use.player().eyeLocation(), new FxCue(CraftingPairCues.RIFT_ARTISAN, FxArgs.builder()
             .vector("direction", use.player().location().direction()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
         (FxEmitter emitter) -> {

@@ -73,13 +73,14 @@ public final class LadderedBurrow extends PairAbility<LadderedBurrow.Config> {
     ItemRef trapdoor = use.level() >= getConfig().trapdoorLevel ? trapdoor(inventory) : null;
     int lineTop = trapdoor == null ? shaft.topY() : shaft.topY() - 1;
     BlockFace wall = wall(world, shaft, lineTop);
-    int ladders = Math.min(byLevel(getConfig().laddersByLevel, use.level()), count(inventory, LADDER));
+    int ladders = byLevel(getConfig().laddersByLevel, use.level());
     int placed = 0;
     if (wall != null && ladders > 0) {
       BlockStateRef state = AdaptApi.platform().host().items().blockState(LADDER).with("facing", wall.opposite().name().toLowerCase(Locale.ROOT));
       for (int y = shaft.bottomY(); y <= lineTop && placed < ladders; y++) {
         BlockRef cell = world.blockAt(shaft.x(), y, shaft.z());
-        if (!cell.isAir() || !cell.relative(wall).isSolid() || !canBlockPlace(player, cell.location())) {
+        if (!cell.isAir() || !cell.relative(wall).isSolid() || !canBlockPlace(player, cell.location())
+            || inventory.removeItem(LADDER, 1) != 1) {
           break;
         }
         if (ExcavationFidelity.waves()) {
@@ -96,7 +97,6 @@ public final class LadderedBurrow extends PairAbility<LadderedBurrow.Config> {
         }
         placed++;
       }
-      inventory.removeItem(LADDER, placed);
     }
     boolean capped = trapdoor != null && cap(player, shaft.top(world), trapdoor);
     if (placed <= 0 && !capped) {
@@ -113,8 +113,10 @@ public final class LadderedBurrow extends PairAbility<LadderedBurrow.Config> {
     }
     BlockStateRef state = AdaptApi.platform().host().items().blockState(trapdoor.type()).with("half", "top")
         .with("open", "false");
+    if (player.inventory().removeItem(trapdoor.type(), 1) != 1) {
+      return false;
+    }
     top.setState(state, false);
-    player.inventory().removeItem(trapdoor.type(), 1);
     return true;
   }
 
@@ -137,21 +139,11 @@ public final class LadderedBurrow extends PairAbility<LadderedBurrow.Config> {
   private static @Nullable ItemRef trapdoor(PlayerInventoryRef inventory) {
     for (ItemRef item : inventory.contents()) {
       if (item != null && !item.isEmpty() && item.type().isMinecraft() && item.type().path().endsWith("_trapdoor")
-          && !item.type().path().equals("iron_trapdoor")) {
+          && !item.type().path().equals("iron_trapdoor") && inventory.contains(item.type(), 1)) {
         return item;
       }
     }
     return null;
-  }
-
-  private static int count(PlayerInventoryRef inventory, Id type) {
-    int count = 0;
-    for (ItemRef item : inventory.contents()) {
-      if (item != null && !item.isEmpty() && type.equals(item.type())) {
-        count += item.amount();
-      }
-    }
-    return count;
   }
 
   @ConfigDescription("Burrow shafts are lined with ladders from your inventory, and capped with a trapdoor at the top level.")

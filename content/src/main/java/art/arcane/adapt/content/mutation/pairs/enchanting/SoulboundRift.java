@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
+import art.arcane.adapt.content.adaptation.enchanting.SoulDropsEvent;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.InventoryRef;
@@ -40,9 +41,10 @@ public final class SoulboundRift extends PairAbility<SoulboundRift.Config> {
   }
 
   @Handle(priority = EventPriority.HIGH)
-  public void on(PlayerDeathEvent e) {
+  public void on(SoulDropsEvent dropsEvent) {
+    PlayerDeathEvent e = dropsEvent.death();
     PlayerRef player = e.player();
-    if (e.platformCancelled() || e.keepInventory() || getActiveDeathLevel(player) <= 0 || linked(e.drops()) == 0) {
+    if (getActiveDeathLevel(player) <= 0 || linked(e.drops()) == 0) {
       return;
     }
     fire(player, null, player.location(), false, e);

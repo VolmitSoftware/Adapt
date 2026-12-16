@@ -168,7 +168,9 @@ public final class BrewingTask implements Runnable {
     }
 
     if (brewTime <= 0) {
-      stand.setIngredient(decrease(stand.ingredient(), 1));
+      ItemRef ingredient = stand.ingredient();
+      ItemRef consumed = ingredient.copyWithAmount(1);
+      stand.setIngredient(decrease(ingredient, 1));
 
       int brewedPotions = 0;
       for (int i = 0; i < BrewingStandRef.BOTTLE_SLOTS; i++) {
@@ -180,7 +182,7 @@ public final class BrewingTask implements Runnable {
       }
 
       if (brewedPotions > 0) {
-        AdaptPorts.get(BrewEventPort.class, BrewEventPort.BUS).brewed(block, recipe, brewerId, brewedPotions);
+        AdaptPorts.get(BrewEventPort.class, BrewEventPort.BUS).brewed(block, recipe, brewerId, brewedPotions, consumed);
       }
 
       for (PlayerRef viewer : stand.viewers()) {

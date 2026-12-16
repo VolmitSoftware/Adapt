@@ -60,6 +60,33 @@ class AlchemistGolemTest extends GolemAbilityTest {
   }
 
   @Test
+  void aPartialDepositLeavesOnlyTheUnmovedPotionsOnTheStand() {
+    learn(1);
+    AlchemistGolem alchemist = handler(AlchemistGolem.class);
+    GolemRig.Golem golem = rig.golem(GolemBody.COPPER, GolemCoreType.SORTER, 3.5D, 0.5D);
+    FakeContainer chest = rig.homeChest(golem, 8, 8);
+    FakeItem stored = potion("swiftness");
+    stored.setAmount(63);
+    chest.setItem(0, stored);
+    for (int slot = 1; slot < chest.size(); slot++) {
+      chest.setItem(slot, FakeItem.of("stone"));
+    }
+    BlockPos at = new BlockPos(4, SignatureBench.Y, 1);
+    bench.world.set(at.x(), at.y(), at.z(), "brewing_stand");
+    FakeBrewingStand stand = bench.world.brewingStand(at);
+    FakeItem brewed = potion("swiftness");
+    brewed.setAmount(3);
+    stand.setBottle(0, brewed);
+
+    alchemist.pulse(bench.player);
+    bench.advance(2);
+
+    assertThat(chest.item(0).amount()).isEqualTo(64);
+    assertThat(stand.bottle(0).amount()).isEqualTo(2);
+    assertThat(stand.bottle(0).isSimilar(brewed)).isTrue();
+  }
+
+  @Test
   void aStandTheOwnerMayNotOpenIsLeftAlone() {
     learn(1);
     AlchemistGolem alchemist = handler(AlchemistGolem.class);

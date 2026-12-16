@@ -269,7 +269,7 @@ lore2 = "Burn time"
 
 [mutated.signature.swords.crafting.first]
 name = "Strip the Fallen"
-description = "A sword kill on a mob in armor can break one of its pieces down into your inventory, at Deconstruction's half return."
+description = "A sword kill can salvage one piece of mob armor for half its crafting materials. You get the materials in place of the armor."
 lore1 = "Chance per kill"
 
 [mutated.signature.swords.crafting.third]
@@ -284,7 +284,7 @@ lore1 = "Stacks per kill"
 
 [mutated.signature.swords.ranged.third]
 name = "Pulled Shafts"
-description = "An Executioner's Edge kill pulls the arrows you shot into the body back into your inventory."
+description = "An Executioner's Edge kill pulls some of your recent arrows back. Free, piercing and already recovered shots do not count."
 lore1 = "Most arrows"
 
 [mutated.signature.swords.rift.second]

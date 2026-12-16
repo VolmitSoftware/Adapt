@@ -3,8 +3,11 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillEnchanting;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -95,6 +98,26 @@ class BorrowedEdgeTest {
     axes.bench.advance(200);
 
     assertThat(Tracked.size(edge(), "looted")).isZero();
+  }
+
+  @Test
+  void lootingDoesNotMultiplyADroppedStackTheZombiePickedUp() {
+    axes.bench.ability("axes", "enchanting", AbilitySlot.FIRST, 1);
+    FakeItem book = FakeItem.of("enchanted_book");
+    book.setStoredEnchantment(Id.minecraft("looting"), 3);
+    axes.bench.player.inventory().setOffHand(book);
+    FakeItem gems = FakeItem.of("diamond");
+    gems.setAmount(8);
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, gems);
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 2F);
+    axes.land(throwAxe(), zombie);
+    axes.bench.kit.hit(axes.bench.player, zombie, 100D, false);
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.empty());
+
+    EntityDeathEvent death = axes.bench.adapt.post(new EntityDeathEvent(zombie, axes.bench.player,
+        axes.bench.player, axes.bench.player, DamageCause.ENTITY_ATTACK, List.of(gems.copy()), 0));
+
+    assertThat(death.drops().getFirst().amount()).isEqualTo(8);
   }
 
   private BorrowedEdge edge() {

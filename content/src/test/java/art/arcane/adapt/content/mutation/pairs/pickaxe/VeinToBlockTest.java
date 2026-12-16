@@ -47,6 +47,19 @@ class VeinToBlockTest {
   }
 
   @Test
+  void anOffhandIngotCannotCompleteAnUnpaidBlock() {
+    bench.player.inventory().setItem(5, new FakeItem(INGOT, 8));
+    bench.player.inventory().setOffHand(new FakeItem(INGOT, 1));
+
+    int made = VeinToBlock.compact(bench.player, INGOT, Id.minecraft("iron_block"), 9);
+
+    assertThat(made).isZero();
+    assertThat(bench.count(Id.minecraft("iron_block"))).isZero();
+    assertThat(bench.player.inventory().item(5).amount()).isEqualTo(8);
+    assertThat(bench.player.inventory().offHand().amount()).isOne();
+  }
+
+  @Test
   void aVeinCompactsEveryNineIngotsAndPaysExperience() {
     bench.kit.learn("pickaxe", "crafting", AbilitySlot.FIRST, 1);
 

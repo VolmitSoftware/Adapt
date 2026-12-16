@@ -68,6 +68,20 @@ class QuiverCraftTest {
   }
 
   @Test
+  void anOffhandFeatherCannotPayForASecondSetFromStorage() {
+    bench.ability("ranged", "crafting", AbilitySlot.FIRST, 3);
+    bench.player.inventory().removeItem(FEATHER, 2);
+    bench.player.inventory().setOffHand(FakeItem.of("feather"));
+
+    draw();
+
+    assertThat(bench.count(ArrowShots.ARROW)).isEqualTo(4);
+    assertThat(bench.count(FLINT)).isEqualTo(2);
+    assertThat(bench.count(STICK)).isEqualTo(2);
+    assertThat(bench.player.inventory().offHand().amount()).isEqualTo(1);
+  }
+
+  @Test
   void aDrawWithArrowsLeftCraftsNothing() {
     bench.ability("ranged", "crafting", AbilitySlot.FIRST, 3);
     bench.player.inventory().addItem(new FakeItem(ArrowShots.ARROW, 1));

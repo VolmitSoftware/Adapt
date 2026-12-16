@@ -249,7 +249,7 @@ lore2 = "Fall damage share the golem takes"
 
 [mutated.signature.agility.ranged.first]
 name = "Arrow Pitons"
-description = "Arrows you shot that stuck in a block become pitons you can hang from. From level 2, latching pulls the arrow back into your inventory."
+description = "Hang from your arrows stuck in blocks and release sneak to jump. From level 2 you recover an arrow you could pick up."
 usage = "Sneak beside an arrow in the air to hang, release to jump off"
 lore1 = "Arrow holds before landing"
 
@@ -296,7 +296,7 @@ lore2 = "Shooter memory duration"
 
 [mutated.signature.agility.herbalism.first]
 name = "Running Harvest"
-description = "Sprint through a field with a hoe in either hand and the grown crops along your path are harvested and replanted, with the drops going to your inventory."
+description = "Sprint through ripe crops with a hoe in either hand. One seed or piece of produce goes back into the soil when available. You keep the rest."
 lore1 = "Path width, in blocks"
 lore2 = "Crops per sprint"
 

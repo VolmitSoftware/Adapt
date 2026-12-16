@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
@@ -150,6 +151,7 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
       return;
     }
     e.setCurrentItem(result);
+    SkillCrafting.onCraftFailure(e, () -> BuildPayment.give(player, taken));
   }
 
   /** Whether the click takes the result out of the grid: an empty cursor, a drop, a shift-click or a number key. */

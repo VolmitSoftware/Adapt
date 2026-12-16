@@ -114,7 +114,7 @@ lore2 = "Most leather pieces"
 
 [mutated.signature.unarmed.pickaxe.first]
 name = "Knuckle Chisel"
-description = "Chisel ore chunks off ore as Ore Chisel does. From level 2, iron, gold and copper come out as ingots."
+description = "Punch natural ore for one shared bonus chip. Even a miss can crack the ore. From level 2, iron, gold and copper come out as ingots."
 usage = "Punch an ore with a bare hand"
 lore1 = "Chisel chance"
 
@@ -352,7 +352,7 @@ lore1 = "Range"
 
 [mutated.signature.unarmed.discovery.third]
 name = "Sifting Fists"
-description = "Punching through gravel, sand or dirt with bare fists can turn up Archaeologist's common finds."
+description = "Break gravel, sand or dirt with an empty hand for a chance to replace its normal drop with a common Archaeologist find."
 lore1 = "Chance per block"
 
 [mutated.signature.unarmed.golemancy.first]

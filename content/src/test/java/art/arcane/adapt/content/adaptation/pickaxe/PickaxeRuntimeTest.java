@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.pickaxe;
 
+import art.arcane.adapt.content.mutation.pairs.unarmed.PlacedBlocks;
 import art.arcane.adapt.AdaptCore;
 
 import art.arcane.adapt.AdaptPorts;
@@ -108,6 +109,31 @@ class PickaxeRuntimeTest {
       entities.add(world.createItemEntity(block.center().position(), item));
     }
     return new BlockDropItemEvent(player, block, FakeBlockState.of(brokenType), entities, spawnerType);
+  }
+
+  @Test
+  void oreChiselLimitsOneChipPerNaturalBlockIncludingAcrossToolsAndPlayers() {
+    PickaxeChisel chisel = learn(PickaxeChisel.class, 1);
+    chisel.getConfig().dropChanceBase = 1D;
+    chisel.getConfig().breakChance = 0D;
+    player.setSneaking(true);
+    BlockRef ore = world.set(0, 61, 1, "diamond_ore").blockAt(0, 61, 1);
+    BlockRef placed = world.set(0, 61, 2, "diamond_ore").blockAt(0, 61, 2);
+    PlacedBlocks store = PlacedBlocks.install();
+    try {
+      XpProvenance.recordPlacement(placed);
+      for (BlockRef block : List.of(placed, ore, ore)) {
+        player.holding(FakeItem.tool("iron_pickaxe", 250));
+        player.setCooldown(Id.minecraft("iron_pickaxe"), 0);
+        adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+            player.inventory().mainHand(), block, null, null, UseResult.DEFAULT, UseResult.DEFAULT));
+      }
+      assertThat(world.items()).hasSize(1);
+      assertThat(world.items().getFirst().item().type()).isEqualTo(Id.minecraft("diamond"));
+      assertThat(PickaxeChisel.admits(platform.player("Other", 1D, 61D, 1D), ore, FakeItem.empty())).isFalse();
+    } finally {
+      store.uninstall();
+    }
   }
 
   @Test

@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
@@ -85,10 +86,17 @@ public final class LongChop extends PairAbility<LongChop.Config> {
     if (top == null || !ItemKinds.isLog(top.type()) || !canBlockBreak(player, top.location())) {
       return Outcome.MISSED;
     }
+    Id material = top.type();
+    if (!ProtectionProbes.attemptBlockBreakProbe(player, top) || !material.equals(top.type())) {
+      return Outcome.MISSED;
+    }
     ItemRef tool = player.inventory().mainHand();
     List<ItemRef> drops = new ArrayList<>(top.drops(tool, player));
     Loc center = top.center();
     top.setType(AIR, true);
+    if (material.equals(top.type())) {
+      return Outcome.MISSED;
+    }
     for (ItemRef drop : drops) {
       AxeFidelity.flyIn(drop, center, player);
       for (ItemRef left : player.inventory().addItem(drop)) {
@@ -96,7 +104,7 @@ public final class LongChop extends PairAbility<LongChop.Config> {
       }
     }
     damageHand(player, 1);
-    AxesKit.cue(this, center, AxesDeclarations.CUE_TEAR, FxArgs.builder().id("block", top.type()).build(),
+    AxesKit.cue(this, center, AxesDeclarations.CUE_TEAR, FxArgs.builder().id("block", material).build(),
         FxPriority.GAMEPLAY, player, () -> fx(center, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
             .burst(Particles.PORTAL, 12, 0.4D)
             .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.2F));

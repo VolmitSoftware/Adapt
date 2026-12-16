@@ -11,6 +11,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingRefusals;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -105,12 +106,20 @@ public final class SherdMold extends PairAbility<SherdMold.Config> {
       return Outcome.MISSED;
     }
     int extraClay = byLevel(getConfig().clayByLevel, use.level()) - 1;
-    if (extraClay > 0) {
-      player.inventory().removeItem(CLAY, extraClay);
+    List<ItemRef> clay = Refunds.take(player, List.of(CLAY), extraClay);
+    if (clay == null) {
+      return Outcome.MISSED;
     }
-    pressed.put(player.uuid(), new Day(LocalDate.now(), madeToday(player) + 1));
-    e.setCurrentItem(sherd.copyWithAmount(1));
-    Refunds.give(player, sherd.copyWithAmount(1));
+    LocalDate today = LocalDate.now();
+    pressed.put(player.uuid(), new Day(today, madeToday(player) + 1));
+    ItemRef original = sherd.copyWithAmount(1);
+    e.setCurrentItem(original.copy());
+    SkillCrafting.onCraftFailure(e, () -> {
+      pressed.computeIfPresent(player.uuid(), (id, day) ->
+          day.date().equals(today) ? new Day(today, day.copies() - 1) : day);
+      clay.forEach(item -> Refunds.give(player, item));
+    });
+    SkillCrafting.afterCraft(e, receipt -> Refunds.give(player, original));
     return Outcome.INSTANT;
   }
 

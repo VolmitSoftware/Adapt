@@ -90,8 +90,32 @@ class TemplateCopyTest {
     assertThat(craft.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs 3 paper"));
   }
 
+  @Test
+  void paperOutsideStorageCannotMakeThePlayerLoseTheRestOfThePrice() {
+    craft.ability(AbilitySlot.SECOND, 1, TemplateCopy.class);
+    craft.bench.player.inventory().addItem(CraftingBench.item("paper", 2));
+    craft.bench.player.inventory().setOffHand(CraftingBench.item("paper"));
+
+    assertThat(copy().isCancelled()).isTrue();
+    assertThat(plainPaper()).isEqualTo(3);
+    assertThat(templates()).isZero();
+  }
+
+  @Test
+  void aCancelledCopyDoesNotReturnAnExtraOriginal() {
+    craft.ability(AbilitySlot.SECOND, 1, TemplateCopy.class);
+    craft.bench.player.inventory().addItem(CraftingBench.item("paper", 3));
+    var click = craft.craft(CraftingBench.item("paper"), TemplateCopy.RECIPE, tool().create(source()),
+        CraftingBench.item("paper"));
+    click.setCancelled(true);
+    craft.bench.advance(1);
+
+    assertThat(templates()).isZero();
+    assertThat(plainPaper()).isEqualTo(3);
+  }
+
   private CraftItemEvent copy() {
-    return craft.craft(CraftingBench.item("paper"), TemplateCopy.RECIPE, tool().create(source()), CraftingBench.item("paper"));
+    return craft.complete(craft.craft(CraftingBench.item("paper"), TemplateCopy.RECIPE, tool().create(source()), CraftingBench.item("paper")));
   }
 
   private MasonsTemplate.Data source() {

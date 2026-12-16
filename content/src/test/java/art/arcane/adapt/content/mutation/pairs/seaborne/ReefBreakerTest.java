@@ -8,6 +8,7 @@ import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
+import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeBlockState;
@@ -48,6 +49,37 @@ class ReefBreakerTest {
 
     assertThat(sea.dropped("sea_lantern")).isEqualTo(1);
     assertThat(sea.dropped("prismarine_crystals")).isZero();
+  }
+
+  @Test
+  void aLanternAlreadyCollectedByAnotherAbilityDoesNotDropTwice() {
+    sea.ability(AbilitySlot.SECOND, 2, ReefBreaker.class);
+    sea.inWater(false);
+    sea.bench.adapt.bus().register(this, BlockDropItemEvent.class, EventPriority.HIGH, e -> {
+      for (var drop : e.items()) {
+        sea.bench.player.inventory().addItem(drop.item().copy());
+      }
+      e.items().clear();
+    });
+
+    assertThat(lantern()).isTrue();
+
+    assertThat(sea.bench.count(Id.minecraft("prismarine_crystals"))).isEqualTo(3);
+    assertThat(sea.dropped("sea_lantern")).isZero();
+  }
+
+  @Test
+  void anAlreadyWholeDoubleSlabKeepsBothHalves() {
+    sea.ability(AbilitySlot.SECOND, 2, ReefBreaker.class);
+    sea.inWater(false);
+    Id slab = Id.minecraft("prismarine_slab");
+    BlockPos pos = new BlockPos(1, SignatureBench.Y, 0);
+    sea.bench.world.set(pos, FakeBlockState.of("prismarine_slab").with("type", "double"));
+    sea.bench.world.drops(slab, List.of(new FakeItem(slab, 2)));
+
+    assertThat(sea.bench.platform.protection().attemptBreak(sea.bench.player, sea.bench.world.blockAt(pos))).isTrue();
+
+    assertThat(sea.dropped("prismarine_slab")).isEqualTo(2);
   }
 
   @Test

@@ -91,63 +91,38 @@ public final class HerbalismHarvest {
       return false;
     }
     if (!owner.preference(p, materials).allows(b.type()) || !isMature(b)
-        || owner.getActiveBlockBreakLevel(p, b.location()) <= 0
-        || !owner.canBlockBreak(p, b.location())
-        || !ProtectionProbes.attemptBlockBreakProbe(p, b)) {
+        || owner.getActiveBlockBreakLevel(p, b.location()) <= 0) {
       return false;
     }
-    BlockStateRef current = b.state();
-    if (current.age() < 0
-        || current.age() != current.maxAge()) {
+    Harvest harvest = prepare(owner, p, b, harvestTool);
+    if (harvest == null) {
       return false;
     }
-    Id cropType = b.type();
     boolean paid = paysXp.test(b);
-
-    List<ItemRef> items = new ArrayList<>(b.drops(harvestTool, p));
-    boolean seedConsumed = consumeSeed(items, current.placementItem());
-    if (seedConsumed && (!owner.canBlockPlace(p, b.location())
-        || !ProtectionProbes.attemptBlockPlaceProbe(p, b))) {
-      return false;
-    }
-    BlockStateRef commitData = b.state();
-    if (!b.type().equals(cropType)
-        || commitData.age() < 0
-        || commitData.age() != commitData.maxAge()) {
-      return false;
-    }
-
+    boolean seedConsumed = harvest.replanted();
+    List<ItemRef> items = harvest.items();
     double share = paid ? XpProvenance.harvestXpMultiplier(owner.getSkill(), b)
         * XpProvenance.fieldCycleMultiplier(owner.getSkill(), p, b) : 0D;
+    if (!harvest.take(b, true)) {
+      return false;
+    }
     SkillHerbalism.Config skill = share > 0D ? herbalismConfig() : null;
     if (skill != null) {
-      owner.xp(p, b.center(), skill.harvestPerAgeXP * commitData.age() * share);
+      owner.xp(p, b.center(), skill.harvestPerAgeXP * harvest.state().age() * share);
       if (seedConsumed) {
         owner.xp(p, b.center(), skill.plantCropSeedsXP * share);
       }
     }
     stampGrower(p, items);
     if (sink != null) {
-      List<ItemRef> produce = new ArrayList<>(items.size());
-      for (ItemRef i : items) {
-        if (ItemKinds.isItem(i) && i.amount() > 0) {
-          produce.add(i);
-        }
-      }
-      sink.accept(produce);
+      sink.accept(items);
     } else {
       release(p, b, items);
     }
 
-    Id crop = b.type();
-    if (seedConsumed) {
-      b.setState(commitData.with("age", "0"), true);
-    } else {
-      b.setType(HerbalismReplant.AIR, true);
-    }
     listener.harvested(p, seedConsumed);
 
-    HerbalismReplant.harvestFx(owner, p, b, crop, (ThreadLocalRandom.current().nextDouble() < (1D / (double) owner.getLevel(p))));
+    HerbalismReplant.harvestFx(owner, p, b, harvest.state().type(), (ThreadLocalRandom.current().nextDouble() < (1D / (double) owner.getLevel(p))));
     return true;
   }
 
@@ -232,7 +207,42 @@ public final class HerbalismHarvest {
     }
   }
 
-  private boolean consumeSeed(List<ItemRef> drops, Id seedType) {
+  /** Take one mature crop, reserve the seed for its replacement and only then release the remaining produce. */
+  public static @Nullable List<ItemRef> pick(Adaptation<?> owner, PlayerRef player, BlockRef block, ItemRef tool) {
+    Harvest harvest = prepare(owner, player, block, tool);
+    return harvest != null && harvest.take(block, false) ? harvest.items() : null;
+  }
+
+  private static @Nullable Harvest prepare(Adaptation<?> owner, PlayerRef player, BlockRef block, ItemRef tool) {
+    BlockStateRef state = block.state();
+    if (!isMature(state.type(), state) || !owner.canBlockBreak(player, block.location())
+        || !ProtectionProbes.attemptBlockBreakProbe(player, block) || !state.type().equals(block.type()) || !isMature(block)) {
+      return null;
+    }
+    List<ItemRef> items = new ArrayList<>(block.drops(tool, player));
+    boolean replant = consumeSeed(items, state.placementItem());
+    if (replant && (!owner.canBlockPlace(player, block.location()) || !ProtectionProbes.attemptBlockPlaceProbe(player, block))) {
+      return null;
+    }
+    items.removeIf(item -> !ItemKinds.isItem(item) || item.amount() <= 0);
+    return new Harvest(state, items, replant);
+  }
+
+  private record Harvest(BlockStateRef state, List<ItemRef> items, boolean replanted) {
+    boolean take(BlockRef block, boolean physics) {
+      if (!state.type().equals(block.type()) || !isMature(block)) {
+        return false;
+      }
+      if (replanted) {
+        block.setState(state.with("age", "0"), physics);
+      } else {
+        block.setType(HerbalismReplant.AIR, physics);
+      }
+      return !state.type().equals(block.type()) || !isMature(block);
+    }
+  }
+
+  private static boolean consumeSeed(List<ItemRef> drops, Id seedType) {
     if (seedType == null || seedType.isAir()) {
       return false;
     }

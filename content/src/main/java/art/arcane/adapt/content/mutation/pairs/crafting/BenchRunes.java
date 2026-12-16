@@ -16,6 +16,7 @@ import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.plinth.InfusionRecipe;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -114,14 +115,15 @@ public final class BenchRunes extends PairAbility<BenchRunes.Config> {
       CraftingRefusals.refuse(this, player, Text.key(CraftingRefusals.LEVELS).withMarkup("levels", String.valueOf(cost)));
       return;
     }
-    if (!fire(player, null, player.location(), false, rune)) {
+    if (!fire(player, null, player.location(), false, e)) {
       e.setCancelled(true);
     }
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    Rune rune = context(Rune.class);
+    CraftItemEvent e = context(CraftItemEvent.class);
+    Rune rune = e == null ? null : runes.get(e.recipeKey());
     PlayerRef player = use.player();
     if (rune == null) {
       return Outcome.MISSED;
@@ -131,9 +133,15 @@ public final class BenchRunes extends PairAbility<BenchRunes.Config> {
       return Outcome.MISSED;
     }
     player.giveExpLevels(-cost);
+    SkillCrafting.onCraftFailure(e, () -> player.giveExpLevels(cost));
     if (use.level() >= 3 && Parents.learned(player, CraftingThriftyHands.ID)
         && ThreadLocalRandom.current().nextDouble() < getConfig().thriftChance) {
-      Refunds.give(player, rune.pedestals().get(ThreadLocalRandom.current().nextInt(rune.pedestals().size())), 1);
+      Id part = rune.pedestals().get(ThreadLocalRandom.current().nextInt(rune.pedestals().size()));
+      SkillCrafting.afterCraft(e, receipt -> {
+        if (receipt.claim(part)) {
+          Refunds.give(player, part, 1);
+        }
+      });
     }
     return Outcome.INSTANT;
   }

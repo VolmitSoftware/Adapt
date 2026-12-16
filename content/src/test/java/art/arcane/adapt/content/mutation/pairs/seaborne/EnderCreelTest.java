@@ -79,6 +79,17 @@ class EnderCreelTest {
   }
 
   @Test
+  void aRemovedCatchCannotAlsoGoToTheEnderChest() {
+    sea.ability(AbilitySlot.THIRD, 3, EnderCreel.class);
+    fill();
+    ItemEntityRef caught = sea.bench.world.dropItem(new Vec3(3D, SignatureBench.Y, 0.5D), FakeItem.of("cod"));
+    caught.remove();
+    sea.bench.adapt.post(new PlayerFishEvent(sea.bench.player, caught, sea.bobber(3D, SignatureBench.Y, 0.5D, 200),
+        PlayerFishEvent.State.CAUGHT_FISH, 1));
+    assertThat(sea.bench.player.enderChest().contains(Id.minecraft("cod"), 1)).isFalse();
+  }
+
+  @Test
   void aCatchTooBigForTheEnderChestMovesOnlyWhatFits() {
     sea.ability(AbilitySlot.THIRD, 3, EnderCreel.class);
     fill();

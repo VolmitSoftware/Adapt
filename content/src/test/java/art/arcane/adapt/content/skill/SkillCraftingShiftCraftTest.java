@@ -6,6 +6,7 @@ import art.arcane.adapt.platform.event.block.FurnaceSmeltEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
+import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
@@ -31,6 +32,16 @@ class SkillCraftingShiftCraftTest {
     transaction.accept(stack(Id.minecraft("stick"), 32));
     transaction.accept(stack(Id.minecraft("stick"), 32));
     assertThat(transaction.committedItems()).isEqualTo(64);
+  }
+
+  @Test
+  void anInferredResultDoesNotPayXpIfTheGridWasNotSpent() {
+    CraftItemEvent event = craft(Id.minecraft("stick"), stack(Id.minecraft("oak_planks"), 32));
+    CraftingXpTransaction transaction = CraftingXpTransaction.open(event);
+    ItemCraftedEvent report = new ItemCraftedEvent(event.player(), stack(Id.minecraft("stick"), 4), null);
+    report.setConfirmation(() -> false);
+    transaction.acceptReport(report);
+    assertThat(transaction.committedItems()).isZero();
   }
 
   @Test

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.ranged.upgraded;
 
+import art.arcane.adapt.content.adaptation.ranged.RangedArrowRecovery;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -27,6 +28,7 @@ import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.adaptation.ranged.RangedShots;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.platform.entity.ArrowPickup;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -131,9 +133,10 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
-    if (!(e.shooter() instanceof PlayerRef player) || !e.consumeItem()
+    if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || player.gameMode() == GameMode.CREATIVE
+        || !e.consumeItem()
         || !(e.projectile() instanceof ProjectileRef arrow) || !ShotFilter.projectile(getConfig().projectiles, arrow)
-        || arrow.type().equals(RangedProjectiles.TRIDENT) || quiver.level(player) <= 0) {
+        || arrow.type().equals(RangedProjectiles.TRIDENT) || RangedProjectiles.isCopy(arrow) || quiver.level(player) <= 0) {
       return;
     }
     Quiver.Kind kind = Quiver.Kind.of(e.consumable());
@@ -148,7 +151,7 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void recover(EntityDamageByEntityEvent e) {
-    if (!(e.damager() instanceof ProjectileRef arrow) || !RETURNS.has(arrow)
+    if (e.isCancelled() || !(e.damager() instanceof ProjectileRef arrow) || !RETURNS.has(arrow)
         || !(arrow.shooter() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)
         || e.finalDamage() <= 0D) {
       return;
@@ -156,13 +159,13 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     Quiver.Kind kind = RETURNS.get(arrow);
     RETURNS.remove(arrow);
     int level = quiver.level(player);
-    if (level <= 0 || Mutations.farmed(player, target)) {
+    if (level <= 0 || !RangedProjectiles.available(arrow) || Mutations.farmed(player, target)) {
       return;
     }
     double credit = returnCredit.getOrDefault(player.uuid(), 0D) + getReturnShare(level);
     if (credit >= 1D && quiver.store(player, kind, 1)) {
       credit -= 1D;
-      arrow.setPickupRule(ArrowPickup.DISALLOWED);
+      RangedArrowRecovery.claim(arrow);
       RangedFidelity.flyTo(arrow.item(), target.location().add(0, target.height() * 0.5D, 0), player,
           RangedFidelity.RETURN_FLIGHT);
       addStat(player, "ranged.stormshot.arrows-returned", 1);

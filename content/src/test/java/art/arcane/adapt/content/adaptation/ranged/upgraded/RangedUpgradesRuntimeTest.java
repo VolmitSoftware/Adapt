@@ -434,6 +434,10 @@ class RangedUpgradesRuntimeTest {
       FakeProjectile unspent = arrow(new Vec3(0D, 0D, 1D));
       shoot(unspent, FakeItem.of("arrow"), false);
       hit(natural, unspent, 4D);
+      FakeProjectile claimed = arrow(new Vec3(0D, 0D, 1D));
+      shoot(claimed, FakeItem.of("arrow"), true);
+      claimed.setPickupRule(ArrowPickup.DISALLOWED);
+      hit(natural, claimed, 4D);
       FakeProjectile missed = arrow(new Vec3(0D, 0D, 1D));
       shoot(missed, FakeItem.of("arrow"), true);
       FakeProjectile farmed = arrow(new Vec3(0D, 0D, 1D));

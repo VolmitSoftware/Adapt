@@ -34,6 +34,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -41,7 +42,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
-import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -49,15 +49,12 @@ import art.arcane.adapt.platform.value.Loc;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.Config> {
   public static final Id ID = Id.adapt("crafting/thrifty_hands");
-  private final Map<UUID, PendingRefund> pendingRefunds = playerState();
 
   public CraftingThriftyHands() {
     super(ID);
@@ -104,7 +101,7 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
         continue;
       }
       Id material = ingredient.type();
-      if (!material.isAir()) {
+      if (!material.isAir() && !CraftingIngredients.leavesContainer(material)) {
         materials.add(material);
       }
     }
@@ -115,11 +112,9 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
   @Handle(priority = EventPriority.MONITOR)
   public void on(CraftItemEvent e) {
     PlayerRef p = e.player();
-    UUID playerId = p.uuid();
-    pendingRefunds.remove(playerId);
 
     int level = getActiveLevel(p);
-    if (level <= 0) {
+    if (e.isCancelled() || level <= 0) {
       return;
     }
 
@@ -145,32 +140,17 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
       return;
     }
 
+    materials.remove(result.type());
     Id refund = pickRefund(materials);
     if (refund == null) {
       return;
     }
 
-    PendingRefund pending = new PendingRefund(e, refund, result.type());
-    pendingRefunds.put(playerId, pending);
-    AdaptApi.scheduler().runEntity(p, () -> pendingRefunds.remove(playerId, pending), 1);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(ItemCraftedEvent e) {
-    PlayerRef player = e.player();
-    Id refund = committedRefund(pendingRefunds, player.uuid(), e.crafted());
-    if (refund != null) {
-      AdaptApi.scheduler().runEntity(player, () -> giveRefund(player, refund), 1);
-    }
-  }
-
-  static Id committedRefund(Map<UUID, PendingRefund> pendingRefunds, UUID playerId, ItemRef crafted) {
-    PendingRefund pending = pendingRefunds.remove(playerId);
-    if (pending == null || pending.event().dispatchCancelled() || crafted == null || crafted.amount() <= 0
-        || !crafted.type().equals(pending.result())) {
-      return null;
-    }
-    return pending.material();
+    SkillCrafting.afterCraft(e, receipt -> {
+      if (receipt.claim(refund)) {
+        giveRefund(p, refund);
+      }
+    });
   }
 
   /** Rolls one refund chance per craft made away from a table, for each craft of at least three different materials. */
@@ -217,9 +197,6 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
         .build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.25D, 0.15D)
         .sound(Sounds.ENTITY_ITEM_PICKUP, 0.4F, 1.6F));
-  }
-
-  record PendingRefund(CraftItemEvent event, Id material, Id result) {
   }
 
   @ConfigDescription("Crafts using at least three different materials have a chance to refund one ingredient unit.")

@@ -7,6 +7,7 @@ import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +46,20 @@ class KnuckleEraserTest {
 
     assertThat(block.isAir()).isTrue();
     assertThat(rig.bench.count(Id.minecraft("stone"))).isEqualTo(1);
+  }
+
+  @Test
+  void aCakeWithSlicesMissingCannotBeReclaimedWhole() {
+    rig.learn(AbilitySlot.FIRST, 1, KnuckleEraser.class);
+    BlockRef cake = rig.place(0, SignatureBench.Y, 2, "cake");
+    rig.bench.world.set(cake.pos(), FakeBlockState.of("cake").with("bites", "6"));
+    rig.bench.player.holding(FakeItem.empty());
+    rig.bench.player.setSneaking(true);
+
+    rig.bench.adapt.post(new BlockDamageEvent(rig.bench.player, cake, FakeItem.empty(), false));
+
+    assertThat(cake.isAir()).isFalse();
+    assertThat(rig.bench.count(Id.minecraft("cake"))).isZero();
   }
 
   @Test

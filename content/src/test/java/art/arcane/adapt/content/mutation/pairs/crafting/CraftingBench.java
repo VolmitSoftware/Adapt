@@ -99,12 +99,15 @@ final class CraftingBench {
 
   /** A full craft: the click, then the crafted report with whatever the click left in the result slot. */
   ItemRef take(ItemRef result, Id recipe, ItemRef... matrix) {
-    CraftItemEvent click = craft(result, recipe, matrix);
-    ItemRef made = click.currentItem();
+    return complete(craft(result, recipe, matrix)).currentItem();
+  }
+
+  CraftItemEvent complete(CraftItemEvent click) {
     if (!click.isCancelled()) {
-      bench.adapt.post(new ItemCraftedEvent(bench.player, made.copy(), recipe));
+      bench.adapt.post(new ItemCraftedEvent(bench.player, click.currentItem().copy(), click.recipeKey()));
     }
-    return made;
+    bench.advance(1);
+    return click;
   }
 
   /** A dropped stack three blocks ahead, at eye height. */

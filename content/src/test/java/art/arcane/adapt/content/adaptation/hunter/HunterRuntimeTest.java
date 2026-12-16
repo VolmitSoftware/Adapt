@@ -126,6 +126,18 @@ class HunterRuntimeTest {
   }
 
   @Test
+  void cancelledDeathsNeverFillTheHuntersInventory() {
+    learn(HunterDropToInventory.class, 1);
+    EntityDeathEvent event = death(zombie(), List.of(FakeItem.of("leather")));
+    event.setPlatformCancelled(true);
+
+    adapt.post(event);
+
+    assertEquals(1, event.drops().size());
+    assertFalse(player.inventory().contains(Id.minecraft("leather"), 1));
+  }
+
+  @Test
   void fakePlayerKillsKeepTheirDrops() {
     learn(HunterDropToInventory.class, 1);
     player.setFakePlayer(true);

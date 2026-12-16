@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -14,6 +15,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -48,25 +50,27 @@ public final class TippingBatch extends PairAbility<TippingBatch.Config> {
     if (!TIPPED.equals(e.currentItem().type()) || !Refunds.takes(e) || Refunds.batch(e) || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, player.location(), false, e);
+    // Leave the preview untouched so a refused click cannot leave an enlarged stack in the slot.
+    ItemRef tipped = e.currentItem().copy();
+    SkillCrafting.afterCraft(e, receipt -> fire(player, null, player.location(), false, tipped));
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    CraftItemEvent e = context(CraftItemEvent.class);
-    if (e == null) {
+    ItemRef tipped = context(ItemRef.class);
+    if (tipped == null) {
       return Outcome.MISSED;
     }
-    ItemRef tipped = e.currentItem();
     int wanted = Math.min(tipped.maxStackSize(), byLevel(getConfig().arrowsByLevel, use.level())) - tipped.amount();
     if (wanted <= 0) {
       return Outcome.MISSED;
     }
-    int taken = use.player().inventory().removeItem(ARROW, wanted);
+    ItemRef plain = AdaptApi.platform().host().items().create(ARROW, 1);
+    int taken = use.player().inventory().removeSimilar(plain, wanted);
     if (taken <= 0) {
       return Outcome.MISSED;
     }
-    e.setCurrentItem(tipped.copyWithAmount(tipped.amount() + taken));
+    Refunds.give(use.player(), tipped.copyWithAmount(taken));
     FxArgs.Builder args = FxArgs.builder().vector("direction", use.player().location().direction());
     Rgb tint = tipped.potionContents().map(PotionContents::color).orElse(null);
     if (tint != null) {

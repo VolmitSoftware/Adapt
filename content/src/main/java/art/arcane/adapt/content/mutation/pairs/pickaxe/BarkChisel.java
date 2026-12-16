@@ -19,8 +19,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -33,9 +37,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 /**
  * Pickaxes leading Axes, first ability: Ore Chisel works on logs, chipping off a plank and a stick while the log
  * stays, until the log's chips are spent. With Bark Hide, chips harden you with a little absorption.
@@ -44,8 +45,7 @@ public final class BarkChisel extends PairAbility<BarkChisel.Config> {
   private static final Id STICK = Id.minecraft("stick");
   private static final Id BARK_HIDE = Id.adapt("axe/bark_hide");
   private static final String SLOT = "bark-chisel";
-  private static final int MAX_TRACKED_LOGS = 512;
-  private final Map<Long, Integer> chipped = new LinkedHashMap<>(64, 0.75F, true);
+  private static final DataKey<Integer> CHIPS = DataKey.adapt("bark_chips", DataCodecs.INT);
 
   public BarkChisel(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("oak_log"));
@@ -73,7 +73,8 @@ public final class BarkChisel extends PairAbility<BarkChisel.Config> {
   }
 
   private void pressed(PlayerRef player, @Nullable BlockRef log) {
-    if (!player.isOnline() || log == null || !ItemKinds.isLog(log.type()) || !PickaxeSignals.chiselKey(player)
+    if (!player.isOnline() || !player.gameMode().isSurvivalLike() || log == null || !ItemKinds.isLog(log.type())
+        || !PickaxeSignals.chiselKey(player) || XpProvenance.wasPlaced(log)
         || player.hasCooldown(player.inventory().mainHand().type()) || getActiveLevel(player) <= 0
         || !canBlockBreak(player, log.location())) {
       return;
@@ -89,17 +90,13 @@ public final class BarkChisel extends PairAbility<BarkChisel.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    long key = key(log);
-    int used;
-    synchronized (chipped) {
-      used = chipped.getOrDefault(key, 0);
-      if (used >= byLevel(getConfig().chipsByLevel, use.level())) {
-        return Outcome.MISSED;
-      }
-      chipped.put(key, used + 1);
-      if (chipped.size() > MAX_TRACKED_LOGS) {
-        chipped.remove(chipped.keySet().iterator().next());
-      }
+    int used = log.data().getOrDefault(CHIPS, 0);
+    if (used >= byLevel(getConfig().chipsByLevel, use.level()) || !ProtectionProbes.attemptBlockBreakProbe(player, log)) {
+      return Outcome.MISSED;
+    }
+    log.data().set(CHIPS, used + 1);
+    if (log.data().getOrDefault(CHIPS, 0) != used + 1) {
+      return Outcome.MISSED;
     }
     ItemRef hand = player.inventory().mainHand();
     player.setCooldown(hand.type(), Math.max(1, getConfig().cooldownTicks));
@@ -139,10 +136,6 @@ public final class BarkChisel extends PairAbility<BarkChisel.Config> {
         : path.endsWith("_stem") ? path.substring(0, path.length() - 5)
         : path.endsWith("_hyphae") ? path.substring(0, path.length() - 7) : null;
     return wood == null ? null : AdaptApi.platform().host().items().create(log.withPath(wood + "_planks"), 1);
-  }
-
-  private static long key(BlockRef block) {
-    return (((long) block.x() & 0x3FFFFFFL) << 38) | (((long) block.z() & 0x3FFFFFFL) << 12) | ((long) block.y() & 0xFFFL);
   }
 
   @ConfigDescription("Ore Chisel chips planks and sticks off logs, and with Bark Hide the chips harden you.")

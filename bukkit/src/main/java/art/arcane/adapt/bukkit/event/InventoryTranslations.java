@@ -53,6 +53,7 @@ final class InventoryTranslations {
 
     @Override
     public void bridge(org.bukkit.event.inventory.InventoryClickEvent event, Poster poster) {
+      InferredCraft.finishBefore(event.getWhoClicked(), event);
       boolean cancelled = event.isCancelled();
       ItemRef current = item(event.getCurrentItem());
       ItemRef cursor = item(event.getCursor());
@@ -139,6 +140,7 @@ final class InventoryTranslations {
 
     @Override
     public void bridge(org.bukkit.event.inventory.InventoryCloseEvent event, Poster poster) {
+      InferredCraft.finishBefore(event.getPlayer(), event);
       poster.post(new InventoryCloseEvent(player((Player) event.getPlayer()),
           BukkitEventMaps.inventoryKind(event.getView().getTopInventory().getType())));
     }

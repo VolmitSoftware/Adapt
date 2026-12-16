@@ -42,12 +42,39 @@ class RunningHarvestTest {
   void sprintingThroughRipeWheatReapsAndReplantsIt() {
     learn(1);
     bench.player.holding(FakeItem.tool("iron_hoe", 250));
+    bench.world.drops(Id.minecraft("wheat"), List.of(FakeItem.of("wheat"), FakeItem.of("wheat_seeds")));
     bench.world.set(new BlockPos(0, SignatureBench.Y, 1), FakeBlockState.of("wheat").with("age", "7"));
 
     sprintInto();
 
     assertThat(bench.world.blockAt(0, SignatureBench.Y, 1).state().age()).isZero();
-    assertThat(bench.count(Id.minecraft("wheat"))).isPositive();
+    assertThat(bench.count(Id.minecraft("wheat"))).isOne();
+    assertThat(bench.count(Id.minecraft("wheat_seeds"))).isZero();
+  }
+
+  @Test
+  void replantedCarrotStaysInTheField() {
+    learn(1);
+    bench.player.holding(FakeItem.tool("iron_hoe", 250));
+    bench.world.drops(Id.minecraft("carrots"), List.of(new FakeItem(Id.minecraft("carrot"), 4)));
+    bench.world.set(new BlockPos(0, SignatureBench.Y, 1), FakeBlockState.of("carrots").with("age", "7"));
+
+    sprintInto();
+
+    assertThat(bench.world.blockAt(0, SignatureBench.Y, 1).state().age()).isZero();
+    assertThat(bench.count(Id.minecraft("carrot"))).isEqualTo(3);
+  }
+
+  @Test
+  void runningPastAnOldVineDoesNotHarvestOrResetIt() {
+    learn(3);
+    bench.player.holding(FakeItem.tool("iron_hoe", 250));
+    bench.world.set(new BlockPos(0, SignatureBench.Y, 1), FakeBlockState.of("twisting_vines").with("age", "7"));
+
+    sprintInto();
+
+    assertThat(bench.world.blockAt(0, SignatureBench.Y, 1).state().age()).isEqualTo(7);
+    assertThat(bench.count(Id.minecraft("twisting_vines"))).isZero();
   }
 
   @Test

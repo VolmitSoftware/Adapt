@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PocketRealm;
@@ -54,8 +55,23 @@ class QuiverRiftTest {
     pulse(quiver);
 
     assertThat(stuck.isValid()).isFalse();
+    assertThat(stuck.pickupRule()).isEqualTo(ArrowPickup.DISALLOWED);
     assertThat(bench.player.inventory().contains(ARROW, 4)).isTrue();
     assertThat(bench.world.items()).noneMatch(FakeItemEntity::isValid);
+  }
+
+  @Test
+  void aFullInventoryLeavesTheShotCollectible() {
+    QuiverRift quiver = learn(1);
+    FakeProjectile stuck = stuckArrow(3.5D);
+    for (int slot = 0; slot < 36; slot++) {
+      bench.player.inventory().setItem(slot, FakeItem.of("stone"));
+    }
+
+    pulse(quiver);
+
+    assertThat(stuck.isValid()).isTrue();
+    assertThat(stuck.pickupRule()).isEqualTo(ArrowPickup.ALLOWED);
   }
 
   @Test
