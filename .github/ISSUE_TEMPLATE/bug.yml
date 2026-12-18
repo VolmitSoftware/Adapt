@@ -9,7 +9,7 @@ body:
       value: |
         Make sure you're on the [latest release](https://github.com/VolmitSoftware/Adapt/releases/latest) and that it hasn't [already been reported](https://github.com/VolmitSoftware/Adapt/issues?q=is%3Aissue).
 
-        Adapt supports Minecraft 26.1.2 through 26.2 on Paper, Purpur, and Folia, and 26.3 on Paper, with Java 25.
+        Adapt supports Minecraft 26.1.2 through 26.4 on Paper, Purpur, Leaf, Folia, Canvas, and Spigot, with Java 25.
   - type: textarea
     id: issue
     attributes:
@@ -50,7 +50,10 @@ body:
       options:
         - "Paper"
         - "Purpur"
+        - "Leaf"
         - "Folia"
+        - "Canvas"
+        - "Spigot"
         - Other (unsupported)
     validations:
       required: true
@@ -59,6 +62,7 @@ body:
     attributes:
       label: Minecraft version
       options:
+        - "26.4"
         - "26.3"
         - "26.2"
         - "26.1.2"
