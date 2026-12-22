@@ -47,7 +47,7 @@ class FaceCarverTest {
 
     swing();
 
-    assertThat(mined()).isEqualTo(4);
+    assertThat(mined()).isEqualTo(9);
   }
 
   @Test
@@ -63,7 +63,7 @@ class FaceCarverTest {
   }
 
   private void face() {
-    for (int x = -1; x <= 1; x++) {
+    for (int x = -2; x <= 2; x++) {
       for (int y = 0; y <= 1; y++) {
         rig.block(x, SignatureBench.Y + y, 3, "stone");
       }
@@ -79,7 +79,7 @@ class FaceCarverTest {
 
   private int mined() {
     int air = 0;
-    for (int x = -1; x <= 1; x++) {
+    for (int x = -2; x <= 2; x++) {
       for (int y = 0; y <= 1; y++) {
         air += rig.bench.world.blockAt(x, SignatureBench.Y + y, 3).isAir() ? 1 : 0;
       }

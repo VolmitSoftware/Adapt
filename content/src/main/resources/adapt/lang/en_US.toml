@@ -4153,7 +4153,7 @@ lore = ["Your hands gain silk touch for Glass"]
 [architect.wireless_redstone]
 name = "Redstone Remote"
 description = "Toggle redstone remotely."
-usage = "Sneak and left-click a block face to link the remote; right-click to pulse it"
+usage = "Sneak and left-click a block face to link the remote; right-click to switch a linked lamp, copper bulb, door, trapdoor or gate, or pulse anything else"
 
 [architect.placement]
 name = "Builder's Wand"
@@ -4305,9 +4305,6 @@ trigger = "Activation gesture"
 while_sneaking = "While sneaking"
 not_sneaking = "While not sneaking"
 always = "Always"
-felled_logs = "Felled logs"
-stripped = "Stripped logs"
-planks = "Planks"
 
 [axe.chop]
 name = "Axe Chop"
@@ -4983,6 +4980,7 @@ lore3 = "chance for a compatible level-one enchantment"
 lore4 = "At full level, a chance for a minor attribute bonus"
 tag = "Masterwork"
 bonus = "Masterwork +{bonus}"
+reserve = "Reserve {amount}"
 attribute_tag = "Masterwork Edge"
 lore = ["chance to forge a masterwork piece", "maximum bonus durability", "chance for a compatible level-one enchantment", "At full level, a chance for a minor attribute bonus"]
 
@@ -5132,7 +5130,7 @@ lore = ["Bonus Reward Chance", "Chance the Bonus Is Rare", "Reward Cooldown"]
 name = "Cartographer Pulse"
 not_found = "Compass pulse: no structure found within {range} blocks."
 target = "Compass pulse: {x}, {z}"
-description = "Lock a compass toward a nearby structure and see a private glowing direction line. Each pulse costs hunger."
+description = "Lock a compass toward a nearby structure and see a private glowing line in front of you pointing the way. With the Adapt client, a beam also stands over the structure and the top of the screen shows its bearing and distance. Each pulse costs hunger."
 usage = "Sneak + right-click with a compass"
 lore1 = "Structure Search Range"
 lore2 = "Pulse Cooldown"
@@ -5162,6 +5160,7 @@ description = "Your first visit to each biome or structure type grants a skill-X
 lore1 = "First-Visit XP Burst"
 lore2 = "Speed Burst Duration"
 lore = ["First-Visit XP Burst", "Speed Burst Duration"]
+long_road_logged = "Logged {structure}. Sixth Sense passes over it now."
 
 [discovery.field_notes]
 name = "Field Notes"
@@ -5169,6 +5168,7 @@ description = "Your first kill of each mob species pays big XP, and every kill b
 lore1 = "Max Damage Bonus per Species"
 lore2 = "First-Kill XP Bounty"
 lore = ["Max Damage Bonus per Species", "First-Kill XP Bounty"]
+guided = "Field Guide {factor}x: {species} notes +{bonus} damage of {cap}"
 
 [discovery.polymath]
 name = "Polymath"
@@ -5893,6 +5893,7 @@ lore4 = "x Hunger duration"
 lore5 = "x Luck duration"
 lore = ["Gain passive luck when struck", "x Luck on hit", "x Stacking hunger", "x Hunger duration", "x Luck duration"]
 short_name = "Luck"
+lucky_catch = "Hunter's Luck turned up {item}."
 
 [hunter.regen]
 name = "Hunter's Regen"
@@ -6697,7 +6698,7 @@ lore = ["No fall damage after Levitation ends"]
 name = "Rift Gate"
 description = "Craft an Ocular Anchor, bind it to where you stand, and it channels you back after {duration}. A finished trip uses it up."
 usage = "Hold the Ocular Anchor: sneak + left-click to bind, right-click to teleport, sneak + left-click air to unbind."
-description_freehand = "Binds a recall point to an Eye of Ender and channels you back to it after {duration}, blind and floating. A finished trip uses up the eye."
+description_freehand = "Binds a recall point to an Eye of Ender and channels you back to it after {duration}, floating. A finished trip uses up the eye."
 lore1 = "you can be hurt while channelling"
 lore = ["you can be hurt while channelling"]
 warning = "{duration} channel, {danger}"
@@ -7983,6 +7984,8 @@ lore1 = "Max Combo Stacks"
 lore2 = "Damage Per Stack"
 lore3 = "Combo Window"
 lore = ["Max Combo Stacks", "Damage Per Stack", "Combo Window"]
+hud = "Combo {stacks}/{max}"
+hud_lost = "Combo {stacks}/{max}, swing missed"
 
 [unarmed.disarm]
 name = "Disarm"
@@ -8201,15 +8204,9 @@ lore3 = "Vanish duration"
 
 [mutated.signature.axes.herbalism.first]
 name = "Forest Keeper"
-description = "Every natural tree Timberfall fells replants itself from a sapling you carry, and the saplings around it grow one stage."
-lore1 = "Saplings grown per tree"
-lore2 = "Sapling search radius"
-
-[mutated.signature.axes.architect.first]
-name = "Timber Frame"
-description = "Logs felled by Timberfall drop stripped; from level 2 your felled-logs choice cuts them into 4 planks each instead."
-lore1 = "Logs shaped per tree"
-lore2 = "Planks per log"
+description = "Each natural tree you fell replants itself, and young saplings nearby grow into full trees. The stump is replanted from a sapling you carry; saplings within 12 blocks grow, one a tick. Trees grown this way give no XP and grow nothing when felled."
+usage = "Fell a natural tree with Timberfall"
+lore1 = "Saplings grown"
 
 [mutated.signature.unarmed.blocking.first]
 name = "Iron Guard"
@@ -8221,13 +8218,9 @@ lore3 = "Next punch bonus damage"
 
 [mutated.signature.ranged.agility.first]
 name = "Air Draw"
-description = "Drawing a bow in the air slows your fall, an arrow loosed in the air from at least half a draw flies fully drawn, and your first arrow hit while airborne refills Skyrunner's charges, once per airtime."
+description = "Drawing a bow in the air slows your fall. Half draws fly as full shots, and your first hit before landing refills Skyrunner."
+usage = "Draw a bow while airborne"
 lore1 = "Slow fall time before you land"
-
-[mutated.signature.ranged.chronos.first]
-name = "Replayed Shot"
-description = "A fully drawn bow shot fires again 1.5 s later from where it left, on the same path, without using an arrow. The replay is your shot, with its XP and Ranged effects."
-lore1 = "Replay damage share"
 
 [mutated.signature.blocking.taming.first]
 name = "Shieldbearer's Pack"
@@ -8273,26 +8266,15 @@ lore1 = "Spread radius"
 lore2 = "Most hostiles withered"
 lore3 = "Blood from a wither skeleton"
 
-[mutated.signature.kinetics.agility.first]
-name = "Momentum Bank"
-description = "Run speed above a plain sprint that you carry into a mace smash on a creature is banked: Comet's shockwave grows with it, up to 50% stronger, and you land keeping that speed."
-lore1 = "Most shockwave bonus"
-lore2 = "Kept speed duration"
-
 [mutated.signature.rift.herbalism.first]
 name = "Chorus Orchard"
-description = "Each mature crop you harvest grows the chorus flowers near it one step, as forced growth. Chorus fruit sends you to the spot you look at instead of a random one."
+description = "Each mature crop or chorus stem you harvest grows the living chorus flowers on nearby plants one step, as forced growth. Chorus fruit sends you to the spot you look at instead of a random one."
 lore1 = "Chorus fruit range in blocks"
 lore2 = "Flowers per harvest"
 
-[mutated.signature.rift.discovery.first]
-name = "Waystones"
-description = "Make a structure in your Atlas a waystone: a Rift Anchor without a block, counted against your anchor cap, that you travel to from the anchor menu like any other, for its ender pearl and channel."
-lore1 = "Waystones you can set"
-
 [mutated.signature.chronos.swords.first]
 name = "Echo Strike"
-description = "Every third sword hit strikes again 1 s later as an after-image, which cannot crit or set off other effects."
+description = "Every third sword hit strikes again a second later as a shade. At full rank the shade repeats the entire hit."
 lore1 = "Echo damage"
 lore2 = "Sword hits per echo"
 
@@ -8308,18 +8290,6 @@ description = "Once per in-game day, age every crop around you one stage. The gr
 usage = "Sneak + swap hands with a clock."
 lore1 = "Field radius"
 
-[mutated.signature.chronos.architect.first]
-name = "Long Undo"
-description = "Undo your newest chalk fill, stamp, wand face or replace, reaching back tenfold further than Wrecking Hand. Each block still standing returns what it cost. Within 10 minutes, Time Lord's restoration near the spot puts the build back, paid again."
-usage = "Sneak + swap hands with a clock."
-lore1 = "Oldest build you can undo"
-
-[mutated.signature.chronos.brewing.first]
-name = "Paused Potions"
-description = "Pause your beneficial potion effects. They come back with the time they had left when you use it again or the pause runs out."
-usage = "Sneak + swap hands with a clock."
-lore1 = "Longest pause"
-
 [mutated.signature.chronos.taming.first]
 name = "Rewound Companion"
 description = "A pet that would die rewinds 4 s instead, back to where it stood with the health it had. Each pet rewinds at most once per 5 to 10 minutes."
@@ -8328,19 +8298,13 @@ lore2 = "Cooldown per pet"
 
 [mutated.signature.chronos.golemancy.first]
 name = "Overclock"
-description = "Run your golems nearby at triple speed, for 60 s of time stored in a Time in a Bottle."
-usage = "Sneak + swap hands with a clock."
-lore1 = "Golem work speed"
-lore2 = "Duration"
+description = "Your golems nearby run at triple speed for a while: moving, fighting and working. Where the server cannot speed up creatures, they move twice as fast and hit harder instead."
+usage = "Sneak and press swap hands with a clock near your golems."
+lore1 = "Overclock lasts"
+lore2 = "Cooldown after it ends"
 lore3 = "Stored bottle time used"
 no_golems = "No golems nearby"
 no_time = "Needs {seconds} s stored in a Time in a Bottle"
-
-[mutated.signature.pickaxe.architect.first]
-name = "Tunnel Builder"
-description = "While Earthshaker bores a level tunnel, the stone around it becomes your off-hand block, floor first, then walls, then ceiling, with a torch from your inventory every 8 blocks."
-lore1 = "Blocks lined per bore"
-lore2 = "Blocks between torches"
 
 [mutated.signature.excavation.pickaxe.first]
 name = "Mixed Face"
@@ -8348,17 +8312,9 @@ description = "After Earthshaker bores or Landshaper digs, the rest of the 3 by 
 lore1 = "Face depth"
 lore2 = "Extra blocks per swing"
 
-[mutated.signature.excavation.architect.first]
-name = "Foundation Pour"
-description = "Grading Stakes dig your chalk guide's line or circle and fill it with your off-hand block as a foundation, one block deeper per level."
-usage = "Left-click with Grading Stakes, a drafted Chalk Wand and a shovel on your hotbar and the block in your off hand"
-no_block = "Hold the block to pour in your off hand"
-lore1 = "Foundation depth"
-lore2 = "Blocks per pour"
-
 [mutated.signature.herbalism.taming.first]
 name = "Shepherd's Field"
-description = "Harvesting a ripe crop feeds your pets and the animals you fed inside Wildgrowth's reach, one item of their food from your inventory each: they heal and graze in place without trampling, and never breed from it."
+description = "Harvest a ripe crop to feed and heal nearby pets and livestock you have fed before. At top rank one harvest can tend twelve animals."
 lore1 = "Animals fed per harvest"
 lore2 = "Healing per feed"
 lore3 = "Grazing time"
@@ -8368,12 +8324,6 @@ name = "Rift Harvest"
 description = "The produce of each Harvest Moon sweep goes into the containers beside your chosen Rift Anchor, or your ender chest without one; seeds stay with you."
 usage = "Sneak and right-click one of your Rift Anchors (Rift's Pocket Realm) with a hoe to choose it"
 lore1 = "Stacks per sweep"
-
-[mutated.signature.architect.crafting.first]
-name = "Cutting on the Fly"
-description = "When a chalk fill or template build runs short of stairs, slabs, walls or other shapes, more are cut from the base blocks you carry at the stonecutter's or table's yield."
-lore1 = "Pieces cut per build"
-lore2 = "Base blocks from carried containers"
 
 [mutated.signature.crafting.architect.first]
 name = "Prefab Crate"
@@ -8399,11 +8349,6 @@ description = "Your brewing stands over a soul campfire, soul fire or lava brew 
 lore1 = "Potions raised per brew"
 lore2 = "Duration kept"
 
-[mutated.signature.discovery.enchanting.first]
-name = "Lorekeeper"
-description = "The first time a structure chest's loot rolls as you open it, the enchantments on one enchanted book from the roll rise one level each, never past the vanilla maximum."
-lore1 = "Enchantments raised"
-
 [mutated.signature.taming.golemancy.first]
 name = "Pack of Iron"
 description = "Your golems count as pets: Alpha's buffs reach them inside its aura, they share your hits with Blood Bond, and the Beastmaster's Whistle sends them at a target or calls them back."
@@ -8416,14 +8361,6 @@ name = "Bone Legion"
 description = "Hand a golem core to one of your skeletal servants and it works as a bone golem. Its lifetime only runs while it is idle; then it crumbles and drops the core. Legionnaires still count toward your servant cap."
 lore1 = "Most bone golems from servants"
 lore2 = "Idle lifetime"
-
-[mutated.signature.golemancy.architect.first]
-name = "Builder Golem"
-description = "One of your golems builds a Mason's Template stamp from a Deposit Node within 16 blocks of it while you stay within 32 blocks."
-usage = "Preview a template stamp, then right-click your golem with the template"
-no_node = "No Deposit Node within {radius} blocks of the golem"
-lore1 = "Most blocks per build"
-lore2 = "Blocks per second"
 
 [mutated.signature.golemancy.taming.first]
 name = "Kennel Core"
@@ -8439,12 +8376,6 @@ description = "While you swim, the kelp, sea pickles and coral fans around you g
 lore1 = "Growth radius"
 lore2 = "Spots tried per second"
 lore3 = "Harvest radius"
-
-[mutated.signature.nether.brewing.first]
-name = "Brimstone Flask"
-description = "Your thrown splash potions leave a ring of harmless soul fire for 4 s that gives their effects once more to everything that steps in. One ring at a time."
-lore1 = "Ring radius"
-lore2 = "Second dose duration"
 
 [mutated.signature.nether.seaborne.first]
 name = "Steam Walker"
@@ -9153,6 +9084,11 @@ lore5 = "Extra Hostile Mobs Hit per Punch"
 lore6 = "Attack Damage in Colossus Form"
 lore = ["Bonus Health for Iron Golems", "Bonus Armor for Iron Golems", "Bonus Attack Damage for Iron Golems", "Extra Health per Iron Ingot Repair", "Extra Hostile Mobs Hit per Punch", "Attack Damage in Colossus Form"]
 
+[golemancy.rune_lattice]
+title = "Rune Lattice"
+slot_empty = "Empty Rune Slot"
+slot_locked = "Locked Rune Slot"
+
 [golemancy.bone_frame]
 name = "Bone Frame"
 description = "Brings your Tragoul skeletal servants into Golemancy: they answer your Crook signals, glow in your servant channel with owner-only status labels, wear a Bone Lattice of runes, and pay Golemancy XP for their kills."
@@ -9488,8 +9424,8 @@ failed = "The infusion failed and your levels were returned"
 
 [architect.gravity_shift]
 name = "Gravity Shift"
-description = "Turn your own gravity onto a wall or the ceiling. Needs the Adapt client mod."
-usage = "Shift plus an arrow key turns you onto the wall that way; the arrow toward the world floor returns you to normal gravity"
+description = "Turn your own gravity onto a wall or the ceiling. Without the Adapt client mod, the ceiling only."
+usage = "Shift plus an arrow key turns you onto the wall that way; the arrow toward the world floor returns you to normal gravity. Without the mod, sneak and right-click the underside of a block empty-handed to fall up onto it, and again to drop back"
 lore1 = "Seconds off world gravity"
 lore2 = "Blocks of fall forgiven after a shift"
 lore3 = "Turns onto a wall within 3 blocks"
@@ -9527,5 +9463,3 @@ cartography_table = "Portable Cartography Table"
 loom = "Portable Loom"
 ender_chest = "Rift Ender Chest"
 rift_container = "Rift Access"
-pocket_stand = "Pocket Stand"
-long_arm = "Long Arm Study"

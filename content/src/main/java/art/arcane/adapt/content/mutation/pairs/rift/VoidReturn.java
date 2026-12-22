@@ -132,6 +132,6 @@ public final class VoidReturn extends PairAbility<VoidReturn.Config> {
   @ConfigDescription("Broken tools and armor are salvaged into your ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the main crafting material returned at levels 1, 2 and 3.", impact = "Higher values return more material; 1 returns all of it.")
-    double[] shareByLevel = {0.25D, 0.40D, 0.50D};
+    double[] shareByLevel = {0.4D, 0.6D, 0.8D};
   }
 }

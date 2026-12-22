@@ -224,7 +224,7 @@ public final class VoidGrind extends PairAbility<VoidGrind.Config> {
   @ConfigDescription("Enchanted gear your armed Void Magnet reaches is ground to experience.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the grindstone's experience paid at levels 1, 2 and 3.", impact = "Higher values pay more experience per ground item.")
-    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    double[] shareByLevel = {0.75D, 1D, 1.25D};
     @ConfigDoc(value = "Milliseconds after a player dies during which gear near the death spot is never ground.", impact = "Higher values protect death drops for longer.")
     long deathDropGuardMillis = 300_000L;
     @ConfigDoc(value = "Blocks from a recent player death within which gear is never ground.", impact = "Higher values protect scattered death drops better but spare more gear.")

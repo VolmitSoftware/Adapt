@@ -20,7 +20,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -35,6 +35,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -56,10 +57,17 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
   private static final long SHOVE_DELAY_TICKS = 1L;
   private static final int MASTERWORK_CROWD_CAP = 16;
   private static final double SHOVE_LIFT = 0.25D;
+  /** Push speed per block of travel: the 0.25 lift keeps a mob airborne about seven ticks before it skids. */
+  private static final double FORCE_PER_BLOCK = 0.18D;
   private static final Rgb ZONE = Rgb.of(0xC9D9E8);
   private final Map<UUID, Long> riposteUntil = playerState();
   private final Map<UUID, FxAttach> windowCues = new ConcurrentHashMap<>();
   private final Cooldowns shoveCooldown = cooldowns();
+  private final Map<UUID, Shove> lastShove = playerState();
+  private final Map<UUID, Double> riposteExtra = playerState();
+
+  private record Shove(UUID attacker, long tick) {
+  }
 
   public KineticsDeadZone() {
     super(ID);
@@ -77,6 +85,7 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
     riposteUntil.remove(player.player().uuid());
+    riposteExtra.remove(player.player().uuid());
     closeWindow(player.player().uuid());
     HudStatus.clear(player.player().uuid(), this, HudGlyph.DURATION);
   }
@@ -141,6 +150,13 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     return away.multiply(Math.max(0D, force)).withY(SHOVE_LIFT);
   }
 
+  /** True when Dead Zone shoved {@code attacker} off {@code defender} on the current tick. */
+  public boolean shoved(PlayerRef defender, LivingRef attacker) {
+    Shove shove = lastShove.get(defender.uuid());
+    return shove != null && shove.attacker().equals(attacker.uuid())
+        && shove.tick() == AdaptApi.platform().host().currentTick();
+  }
+
   private void handleShove(EntityDamageByEntityEvent e) {
     if (!(e.entity() instanceof PlayerRef defender)) {
       return;
@@ -155,7 +171,7 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
       return;
     }
     int level = getActiveLevel(defender);
-    if (level <= 0 || !ItemKinds.isSpear(defender.inventory().mainHand())) {
+    if (level <= 0 || !KineticsSpears.holds(defender, defender.inventory().mainHand())) {
       return;
     }
 
@@ -176,7 +192,9 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     }
 
     shoveCooldown.mark(defender.uuid(), getConfig().cooldownMs);
+    lastShove.put(defender.uuid(), new Shove(attacker.uuid(), AdaptApi.platform().host().currentTick()));
     Vec3 shove = shoveVector(defender.location().position(), attacker.location().position(), getShoveForce(level));
+    KineticsShockwave.recordThrow(attacker.uuid(), defender.uuid());
     AdaptApi.scheduler().runEntity(attacker, () -> {
       if (!isRuntimeRegistered() || !attacker.isValid()) {
         return;
@@ -187,10 +205,24 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
     if (masterworked(defender)) {
       shoveCrowd(defender, attacker, level);
     }
+    arm(defender, 0D);
+    shoveFx(defender, shove);
+  }
+
+  /** Opens the riposte window; the riposte gains {@code extra} on top of its own bonus. */
+  private void arm(PlayerRef defender, double extra) {
     long now = System.currentTimeMillis();
     riposteUntil.put(defender.uuid(), now + (getConfig().riposteWindowTicks * 50L));
+    if (extra > 0D) {
+      riposteExtra.put(defender.uuid(), extra);
+    } else {
+      riposteExtra.remove(defender.uuid());
+    }
     HudStatus.duration(defender.uuid(), this, now, getConfig().riposteWindowTicks * 50L);
     openWindow(defender, getConfig().riposteWindowTicks);
+  }
+
+  private void shoveFx(PlayerRef defender, Vec3 shove) {
     ShockPort.current().shock(defender.location(), new ShockSpec(1.5D, 0.6D, 4, defender));
     cue(defender.location().add(0, 1, 0), new FxCue(KineticsMotionIds.CUE_DEAD_ZONE, FxArgs.builder().vector("direction", shove).build()), FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fx) -> fx
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
@@ -220,6 +252,7 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
         continue;
       }
       Vec3 push = shoveVector(center.position(), at.position(), force);
+      KineticsShockwave.recordThrow(mob.uuid(), defender.uuid());
       AdaptApi.scheduler().runEntity(mob, () -> {
         if (isRuntimeRegistered() && mob.isValid()) {
           mob.setVelocity(mob.velocity().multiply(SHOVE_DAMPING).add(push));
@@ -239,22 +272,73 @@ public class KineticsDeadZone extends SimpleAdaptation<KineticsDeadZone.Config> 
       return;
     }
 
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSpear);
+    MeleeContext combat = resolveMeleeContext(e, (ItemRef item) -> KineticsSpears.holds(attacker, item));
     if (combat == null || (preferenceEnabled(attacker, HOSTILES) && !combat.target().has(EntityTrait.MONSTER))
         || (preferenceEnabled(attacker, SNEAK) && !attacker.isSneaking())) {
       return;
     }
 
     riposteUntil.remove(combat.attacker().uuid());
+    Double extra = riposteExtra.remove(combat.attacker().uuid());
     closeWindow(combat.attacker().uuid());
     HudStatus.clear(combat.attacker().uuid(), this, HudGlyph.DURATION);
-    e.setDamage(e.damage() * (1D + getRiposteBonus(combat.level())));
+    e.setDamage(e.damage() * (1D + getRiposteBonus(combat.level()) + (extra == null ? 0D : extra)));
     Vec3 thrust = combat.target().location().position().subtract(attacker.location().position()).withY(0);
     cue(combat.target().location().add(0, 1, 0), new FxCue(KineticsMotionIds.CUE_GLINT,
         FxArgs.builder().vector("direction", thrust).build()), FxPriority.COMBAT, FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx
         .particle(Particles.CRIT, 8, 0, 0, 0, 0.25D, 0.05D)
         .dustBurst(ZONE, 3, 0.3D, 1.0F)
         .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.6F, 1.3F));
+  }
+
+  /**
+   * Dead Zone's push on a chosen creature, about {@code blocks} far, cut by its knockback resistance; never the
+   * defender's pets, protected creatures or anything the defender may not harm. False when refused.
+   */
+  public boolean shove(PlayerRef defender, LivingRef target, double blocks) {
+    if (blocks <= 0D || !mayShove(defender, target)) {
+      return false;
+    }
+    push(defender, target, shoveVector(defender.location().position(), target.location().position(),
+        blocks * FORCE_PER_BLOCK));
+    return true;
+  }
+
+  /**
+   * Shoves {@code mob} out from {@code from} with the owner's Dead Zone force and arms the owner's riposte with
+   * {@code bonusExtra} on top of its own bonus; the same protection and preference checks as a shove from a hit.
+   */
+  public boolean shoveAndArm(PlayerRef owner, LivingRef mob, Loc from, double bonusExtra) {
+    int level = getActiveLevel(owner);
+    if (level <= 0 || (preferenceEnabled(owner, HOSTILES) && !mob.has(EntityTrait.MONSTER))
+        || (preferenceEnabled(owner, SNEAK) && !owner.isSneaking()) || !mayShove(owner, mob)
+        || !from.sameWorld(mob.location())) {
+      return false;
+    }
+    Vec3 shove = shoveVector(from.position(), mob.location().position(), getShoveForce(level));
+    push(owner, mob, shove);
+    arm(owner, Math.max(0D, bonusExtra));
+    shoveFx(owner, shove);
+    return true;
+  }
+
+  private boolean mayShove(PlayerRef defender, LivingRef target) {
+    return target.isValid() && !target.isDead() && !target.uuid().equals(defender.uuid())
+        && !defender.uuid().equals(target.tameOwner()) && target.location().sameWorld(defender.location())
+        && canDamageTarget(defender, target);
+  }
+
+  private void push(PlayerRef defender, LivingRef target, Vec3 shove) {
+    KineticsShockwave.recordThrow(target.uuid(), defender.uuid());
+    AdaptApi.scheduler().runEntity(target, () -> {
+      if (!isRuntimeRegistered() || !target.isValid()) {
+        return;
+      }
+      double held = target.hasAttribute(Attributes.KNOCKBACK_RESISTANCE)
+          ? target.attributeValue(Attributes.KNOCKBACK_RESISTANCE) : 0D;
+      double resistance = Double.isFinite(held) ? Math.min(1D, Math.max(0D, held)) : 0D;
+      target.setVelocity(target.velocity().multiply(SHOVE_DAMPING).add(shove.multiply(1D - resistance)));
+    });
   }
 
   public double getDeadZoneRange(int level) {

@@ -42,6 +42,17 @@ class SkullArrowTest {
   }
 
   @Test
+  void aSpectralBurstWithersACrowdWithoutSpendingAnOffhandItem() {
+    bench.ability("ranged", "nether", AbilitySlot.FIRST, 3);
+    bench.player.inventory().setOffHand(FakeItem.of("torch"));
+    FakeLiving other = MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 8.5D);
+    archery.hit(archery.loose(), zombie, 3D);
+    assertThat(zombie.effect(Id.minecraft("wither")).durationTicks()).isEqualTo(120);
+    assertThat(other.hasEffect(Id.minecraft("wither"))).isTrue();
+    assertThat(bench.player.inventory().offHand().type()).isEqualTo(Id.minecraft("torch"));
+  }
+
+  @Test
   void aFullDrawWithersWhatItHitsAndSpendsTheSkull() {
     bench.ability("ranged", "nether", AbilitySlot.FIRST, 1);
 

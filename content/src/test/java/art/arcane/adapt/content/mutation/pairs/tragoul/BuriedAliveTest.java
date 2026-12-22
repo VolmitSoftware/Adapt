@@ -48,6 +48,30 @@ class BuriedAliveTest {
   }
 
   @Test
+  void leavingEarlySkipsTheHealAndStillRestoresTheDirt() {
+    bench.ability("tragoul", "excavation", AbilitySlot.SECOND, 3);
+    bench.upgrade("tragoul", Deathless.class, 1);
+    ground("dirt");
+    RitesTestKit.lethal(bench);
+    double before = bench.player.health();
+    bench.player.moveTo(bench.player.location().add(8D, 2D, 0D));
+    bench.advance(81);
+    assertThat(bench.player.health()).isEqualTo(before);
+    assertThat(bench.world.blockAt(0, Y - 1, 0).type()).isEqualTo(DIRT);
+  }
+
+  @Test
+  void risingFromTheRefugeHealsHalfYourMaximumHealthAtTopRank() {
+    bench.ability("tragoul", "excavation", AbilitySlot.SECOND, 3);
+    bench.upgrade("tragoul", Deathless.class, 1);
+    ground("dirt");
+    RitesTestKit.lethal(bench);
+    double before = bench.player.health();
+    bench.advance(81);
+    assertThat(bench.player.health()).isEqualTo(Math.min(bench.player.maxHealth(), before + bench.player.maxHealth() * 0.5D));
+  }
+
+  @Test
   void aSaveOnDirtBuriesYouAndYouClimbOutAfterTwoSeconds() {
     bench.ability("tragoul", "excavation", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("tragoul", "excavation", AbilitySlot.SECOND, BuriedAlive.class)).isNotNull();

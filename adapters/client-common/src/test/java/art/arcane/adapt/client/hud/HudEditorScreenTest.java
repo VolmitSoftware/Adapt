@@ -322,7 +322,7 @@ class HudEditorScreenTest {
     }
 
     @Test
-    void onALargeScreenTheBarLeavesEveryWidgetUncovered() {
+    void onALargeScreenTheBarLeavesEveryShownWidgetUncovered() {
         for (int[] size : new int[][]{{1920, 1080, 2}, {1920, 1080, 3}, {2560, 1440, 3}}) {
             window(size);
             HudRenderer renderer = editor.renderer();
@@ -330,7 +330,7 @@ class HudEditorScreenTest {
                 HudRect rect = new HudRect(button.x(), button.y() - 2, button.width(), button.height() + 4);
                 for (int index = 0; index < renderer.placedCount(); index++) {
                     HudRenderer.Placed placed = renderer.placed(index);
-                    if (placed.drawn()) {
+                    if (placed.drawn() && placed.config().placement().visible()) {
                         assertFalse(overlap(rect, placed.box().rect()), size[0] + "x" + size[1] + " gui" + size[2] + " "
                                 + button.label() + " covers " + placed.config().id());
                     }

@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.hunter.HunterTrophySkinner;
 import art.arcane.adapt.content.skill.SkillHunter;
@@ -45,11 +48,11 @@ class TrophyForgingTest {
   }
 
   @Test
-  void aTrophySwordHitsItsSpeciesTenPercentHarder() {
+  void aTrophySwordHitsItsSpeciesTwentyPercentHarder() {
     craft.ability(AbilitySlot.FIRST, 1, TrophyForging.class);
     craft.learn("hunter", "hunter/trophy_skinner", 1, HunterTrophySkinner.class);
 
-    assertThat(hitZombieWith(forge(trophy()))).isCloseTo(11D, within(1.0E-9D));
+    assertThat(hitZombieWith(forge(trophy()))).isCloseTo(12D, within(1.0E-9D));
   }
 
   @Test
@@ -79,7 +82,7 @@ class TrophyForgingTest {
         Hand.MAIN_HAND, 1F, true));
     craft.bench.player.holding(FakeItem.empty());
 
-    assertThat(strikeZombie(arrow)).isCloseTo(11D, within(1.0E-9D));
+    assertThat(strikeZombie(arrow)).isCloseTo(12D, within(1.0E-9D));
   }
 
   @Test
@@ -89,7 +92,7 @@ class TrophyForgingTest {
     FakeProjectile trident = projectile("trident");
     trident.setItem(craft.prepare(FakeItem.tool("trident", 250), Id.minecraft("trident"), trophy()).result());
 
-    assertThat(strikeZombie(trident)).isCloseTo(11D, within(1.0E-9D));
+    assertThat(strikeZombie(trident)).isCloseTo(12D, within(1.0E-9D));
   }
 
   @Test
@@ -103,6 +106,47 @@ class TrophyForgingTest {
         Hand.MAIN_HAND, 1F, true));
 
     assertThat(strikeZombie(arrow)).isCloseTo(10D, within(1.0E-9D));
+  }
+
+  @Test
+  void aBaneHitNicksTheTargetOnItsNearSide() {
+    craft.ability(AbilitySlot.FIRST, 1, TrophyForging.class);
+    craft.learn("hunter", "hunter/trophy_skinner", 1, HunterTrophySkinner.class);
+    List<AdaptEffectEvent> nicks = craft.cues(CraftingPairCues.TROPHY_FORGED);
+
+    hitZombieWith(forge(trophy()));
+
+    assertThat(nicks).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.args().id("material", null)).isEqualTo(Id.adapt("flesh"));
+      assertThat(event.location().z()).isLessThan(2D);
+      assertThat(event.args().vector("direction", Vec3.ZERO).z()).isPositive();
+    });
+  }
+
+  @Test
+  void anArrowNickMarksWhereTheArrowStruck() {
+    craft.ability(AbilitySlot.FIRST, 1, TrophyForging.class);
+    craft.learn("hunter", "hunter/trophy_skinner", 1, HunterTrophySkinner.class);
+    ItemRef bow = craft.prepare(FakeItem.tool("bow", 384), Id.minecraft("bow"), trophy(), CraftingBench.item("stick"))
+        .result();
+    craft.bench.player.holding(bow);
+    FakeProjectile arrow = projectile("arrow");
+    craft.bench.adapt.post(new EntityShootBowEvent(craft.bench.player, bow, new FakeItem(Id.minecraft("arrow"), 1), arrow,
+        Hand.MAIN_HAND, 1F, true));
+    craft.bench.player.holding(FakeItem.empty());
+    List<AdaptEffectEvent> nicks = craft.cues(CraftingPairCues.TROPHY_FORGED);
+
+    strikeZombie(arrow);
+
+    assertThat(nicks).singleElement().satisfies((AdaptEffectEvent event) ->
+        assertThat(event.location().position()).isEqualTo(arrow.location().position()));
+  }
+
+  @Test
+  void eachSpeciesNicksInItsOwnMaterial() {
+    assertThat(TrophyForging.material(Id.minecraft("skeleton"))).isEqualTo("bone");
+    assertThat(TrophyForging.material(Id.minecraft("blaze"))).isEqualTo("hard");
+    assertThat(TrophyForging.material(Id.minecraft("spider"))).isEqualTo("flesh");
   }
 
   private FakeProjectile projectile(String type) {

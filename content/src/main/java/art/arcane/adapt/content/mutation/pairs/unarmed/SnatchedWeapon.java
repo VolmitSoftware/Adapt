@@ -116,6 +116,6 @@ public final class SnatchedWeapon extends DisarmAbility<SnatchedWeapon.Config> {
   @ConfigDescription("What Disarm knocks loose flies into your inventory, and the disarmed mob can drop extra loot.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance of an extra loot roll when the disarmed mob dies, at levels 1, 2 and 3.", impact = "Higher values drop more loot.")
-    double[] extraRollByLevel = {0.2D, 0.35D, 0.5D};
+    double[] extraRollByLevel = {0.35D, 0.6D, 0.85D};
   }
 }

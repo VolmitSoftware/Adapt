@@ -24,6 +24,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
@@ -44,7 +45,9 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -125,7 +128,18 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
       HudStatus.show(p, TextFormat.AQUA + Text.key("adapt.discovery.better_mending.remaining")
           .withMarkup("xp", String.valueOf((int) Math.ceil(newDamage / rates.repairPerXp()))).resolve());
     }
-    FxArgs glint = FxArgs.builder().integer("from", currentDamage).integer("to", newDamage).build();
+    glint(p, currentDamage, newDamage);
+
+    xp(p, Math.max(1D, (currentDamage - newDamage) * getConfig().skillXpPerDurability));
+    addStat(p, "discovery.better-mending.durability-restored", restoredDurability(currentDamage, currentDamage - newDamage));
+  }
+
+  /**
+   * The mend's glint for one press: a brass star runs up the held tool's edge, and again with a chime when the item is
+   * whole. Plain viewers see glow climbing at the main hand.
+   */
+  public void glint(PlayerRef p, int from, int to) {
+    FxArgs glint = FxArgs.builder().integer("from", from).integer("to", to).build();
     CueTimelines.follow(this, p, DiscoveryDeclarations.CUE_MEND_GLINT, glint, FxKind.AESTHETIC, p, 8, () -> timeline(p, FxKind.AESTHETIC, p)
         .duration(8)
         .priority(FxPriority.TRANSITION)
@@ -135,19 +149,23 @@ public class DiscoveryBetterMending extends SimpleAdaptation<DiscoveryBetterMend
             f.sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.28F, 1.4F);
           }
           if ((tick & 1) == 0) {
-            f.particle(Particles.GLOW, 1, 0, 0.65 + 0.4 * progress, 0, 0.05, 0.01);
+            Vec3 at = grip(p).add(0D, 0.3D * progress, 0D);
+            f.particle(Particles.GLOW, 1, at.x(), at.y(), at.z(), 0.05, 0.01);
           }
         })
         .onComplete(() -> {
-          if (newDamage <= 0) {
+          if (to <= 0) {
             fx(p.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
                 .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.27F, 1.9F);
           }
         })
         .start());
+  }
 
-    xp(p, Math.max(1D, (currentDamage - newDamage) * getConfig().skillXpPerDurability));
-    addStat(p, "discovery.better-mending.durability-restored", restoredDurability(currentDamage, currentDamage - newDamage));
+  /** Where a mended tool's grip sits from the player's feet: 0.75 up, 0.38 toward the main hand and 0.2 ahead. */
+  static Vec3 grip(PlayerRef p) {
+    return Vec3.fromRotation(p.location().yaw(), 0F).multiply(0.2D).add(FxAnchors.side(p, Hand.MAIN_HAND).multiply(0.38D))
+        .add(0D, 0.75D, 0D);
   }
 
   /** The repair rate, XP cap and cooldown of {@code level}. */

@@ -1,16 +1,17 @@
 package art.arcane.adapt.content.adaptation.pickaxe;
 
-import art.arcane.adapt.content.mutation.pairs.unarmed.PlacedBlocks;
 import art.arcane.adapt.AdaptCore;
-
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.content.mutation.pairs.unarmed.PlacedBlocks;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.content.skill.SkillPickaxes;
-import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.fx.ViewerDisplayPort;
+import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.xp.XpProvenance;
@@ -95,6 +96,16 @@ class PickaxeRuntimeTest {
     throw new AssertionError("No adaptation " + type.getSimpleName());
   }
 
+  private List<AdaptEffectEvent> sent(Id cue) {
+    List<AdaptEffectEvent> sent = new ArrayList<>();
+    adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (cue.equals(event.cue())) {
+        sent.add(event);
+      }
+    });
+    return sent;
+  }
+
   private double stat(String key) {
     return profile.getData().getStat(key);
   }
@@ -121,7 +132,7 @@ class PickaxeRuntimeTest {
     BlockRef placed = world.set(0, 61, 2, "diamond_ore").blockAt(0, 61, 2);
     PlacedBlocks store = PlacedBlocks.install();
     try {
-      XpProvenance.recordPlacement(placed);
+      XpProvenance.recordPlacement(placed, null);
       for (BlockRef block : List.of(placed, ore, ore)) {
         player.holding(FakeItem.tool("iron_pickaxe", 250));
         player.setCooldown(Id.minecraft("iron_pickaxe"), 0);
@@ -183,6 +194,41 @@ class PickaxeRuntimeTest {
 
     assertThat(event.isCancelled()).isTrue();
     assertThat(pickaxe.damage()).isEqualTo(249);
+  }
+
+  @Test
+  void unbreakablePactSnapsOnThePlayersPick() {
+    learn(PickaxeUnbreakablePact.class, 1);
+    FakeItem pickaxe = FakeItem.tool("iron_pickaxe", 250).withDamage(249);
+    player.holding(pickaxe);
+    List<AdaptEffectEvent> snaps = sent(PickaxesDeclarations.CUE_PACT_SNAP);
+
+    adapt.post(new PlayerItemDamageEvent(player, pickaxe, 1, 1));
+
+    assertThat(snaps).singleElement().satisfies((AdaptEffectEvent snap) -> {
+      assertThat(snap.entity()).isSameAs(player);
+      assertThat(snap.args().flag("eternal")).isFalse();
+      assertThat(snap.args().has("direction")).isTrue();
+    });
+  }
+
+  @Test
+  void obsidianRushSendsTheSurgeFlagAndNoColour() {
+    learn(PickaxeObsidianRush.class, 3);
+    player.holding(FakeItem.tool("diamond_pickaxe", 1561));
+    BlockRef obsidian = world.set(0, 60, 0, "obsidian").blockAt(0, 60, 0);
+    List<AdaptEffectEvent> fractures = sent(PickaxesDeclarations.CUE_FRACTURE);
+
+    adapt.post(new BlockDamageEvent(player, obsidian, player.inventory().mainHand(), false));
+    breakBlock(obsidian);
+
+    assertThat(fractures).hasSize(2);
+    assertThat(fractures.get(0).args().flag("surge")).isTrue();
+    assertThat(fractures.get(1).args().flag("surge")).isFalse();
+    assertThat(fractures).allSatisfy((AdaptEffectEvent fracture) -> {
+      assertThat(fracture.args().has("color")).isFalse();
+      assertThat(fracture.args().id("block", null)).isEqualTo(Id.minecraft("obsidian"));
+    });
   }
 
   @Test

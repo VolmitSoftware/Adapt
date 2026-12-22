@@ -5,11 +5,15 @@ import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.world.BlockScan;
 import art.arcane.adapt.api.world.BlockSlice;
 import art.arcane.adapt.api.world.BlockStore;
+import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.api.world.GrownLedger;
+import art.arcane.adapt.api.world.OwnedPlacements;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockChange;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -52,7 +56,21 @@ public interface WorldRuntime {
 
   boolean allowsDamageTarget(EntityRef target, boolean ignorePassiveMobs);
 
-  void recordPlacement(BlockRef block);
+  void recordPlacement(BlockRef block, @Nullable PlayerRef placer);
+
+  @Nullable OwnedPlacements.Mark ownedPlacement(BlockRef block);
+
+  void setOwnedPlacementTag(BlockRef block, short tag);
+
+  void recordBuild(BlockRef block, GrownLedger.Build build);
+
+  @Nullable GrownLedger.Build build(BlockRef block);
+
+  void forgetBuild(BlockRef block);
+
+  void markGrown(BlockRef crop);
+
+  boolean isGrown(BlockRef crop);
 
   boolean isPlayerPlaced(BlockRef block);
 
@@ -63,6 +81,8 @@ public interface WorldRuntime {
   boolean hasPermanentPlayerModification(BlockRef block);
 
   void recordBonemeal(BlockRef block);
+
+  boolean isBonemealed(BlockRef block);
 
   double placeXpMultiplier(Skill<?> skill, BlockRef block);
 
@@ -105,4 +125,8 @@ public interface WorldRuntime {
   boolean bonusBreakActive(PlayerRef player);
 
   boolean bonusBreak(PlayerRef player, BlockRef block, int durabilityCost);
+
+  boolean bonusBreakWith(PlayerRef player, BlockRef block, ItemRef tool, int durabilityCost, BonusBreaks.Drops drops);
+
+  List<ItemRef> collectBonusDrops(PlayerRef player, Runnable breaks);
 }

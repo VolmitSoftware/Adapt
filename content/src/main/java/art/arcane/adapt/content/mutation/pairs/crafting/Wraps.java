@@ -18,6 +18,8 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 final class Wraps {
   static final Id BASE = Id.minecraft("leather");
   static final String NAME_KEY = "adapt.mutated.signature.crafting.unarmed.first.name";
+  /** Below this share of punches left, in percent, the wraps show frayed. */
+  static final int FRAYED_PERCENT = 30;
   private static final DataKey<Integer> LEFT = DataKey.adapt("hand_wraps_left", DataCodecs.INT);
   private static final DataKey<Integer> MAX = DataKey.adapt("hand_wraps_max", DataCodecs.INT);
 
@@ -33,13 +35,27 @@ final class Wraps {
   }
 
   /**
-   * Draws worn wraps around the player's bare hands, frayed as the punches run out: the value is the share left in
-   * percent.
+   * Wraps the player's main arm in linen while {@code wraps} sit in the off hand with punches left, frayed once under
+   * {@link #FRAYED_PERCENT} of them remain; the value is the share left in percent. Anything else unwraps the arm.
    */
-  static boolean show(PlayerRef player, ItemRef wraps) {
+  static boolean show(PlayerRef player, @Nullable ItemRef wraps) {
+    int left = is(wraps) ? percentLeft(wraps) : 0;
+    if (left <= 0) {
+      FidelityKit.hide(player, CraftingDeclarations.LAYER_HAND_WRAPS);
+      FidelityKit.hide(player, CraftingDeclarations.LAYER_HAND_WRAPS_FRAYED);
+      return false;
+    }
+    boolean frayed = left < FRAYED_PERCENT;
+    FidelityKit.hide(player, frayed ? CraftingDeclarations.LAYER_HAND_WRAPS : CraftingDeclarations.LAYER_HAND_WRAPS_FRAYED);
+    return FidelityKit.layer(player, frayed ? CraftingDeclarations.LAYER_HAND_WRAPS_FRAYED : CraftingDeclarations.LAYER_HAND_WRAPS,
+        null, left, 0);
+  }
+
+  /** Punches left as a whole percent of the wraps' top, at least 1 while any punch is left. */
+  static int percentLeft(ItemRef wraps) {
     int top = max(wraps);
-    return is(wraps) && FidelityKit.carried(player, CraftingDeclarations.LAYER_HAND_WRAPS, wraps,
-        top <= 0 ? 0 : (100 * left(wraps)) / top, 0);
+    int left = left(wraps);
+    return top <= 0 || left <= 0 ? 0 : Math.max(1, (100 * left) / top);
   }
 
   static boolean is(@Nullable ItemRef item) {

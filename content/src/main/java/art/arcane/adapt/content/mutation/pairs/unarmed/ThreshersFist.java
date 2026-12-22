@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismReplant;
@@ -20,6 +21,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
@@ -60,24 +62,17 @@ public final class ThreshersFist extends PairAbility<ThreshersFist.Config> {
     }
     PlayerRef player = use.player();
     int most = byLevel(getConfig().cropsByLevel, use.level());
-    int harvested = 0;
-    if (BreakWavePort.current().available()) {
-      List<BlockRef> ripe = new ArrayList<>();
-      for (BlockRef crop : field(punched)) {
-        if (ripe.size() < most && (crop == punched || !Mutations.farmedHarvest(crop))) {
-          ripe.add(crop);
-        }
-      }
-      if (UnarmedFx.breakWave(player, ripe, (BlockRef crop) -> harvest(player, crop))) {
-        UnarmedKit.holdCombo(player);
-        return Outcome.INSTANT;
-      }
+    if (most <= 0) {
+      return Outcome.MISSED;
     }
-    for (BlockRef crop : field(punched)) {
-      if (harvested >= most) {
-        break;
-      }
-      if ((crop == punched || !Mutations.farmedHarvest(crop)) && harvest(player, crop)) {
+    List<BlockRef> ripe = field(punched, most);
+    if (BreakWavePort.current().available() && UnarmedFx.breakWave(player, ripe, (BlockRef crop) -> harvest(player, crop))) {
+      UnarmedKit.holdCombo(player);
+      return Outcome.INSTANT;
+    }
+    int harvested = 0;
+    for (BlockRef crop : ripe) {
+      if (harvest(player, crop)) {
         harvested++;
       }
     }
@@ -88,14 +83,23 @@ public final class ThreshersFist extends PairAbility<ThreshersFist.Config> {
     return Outcome.INSTANT;
   }
 
-  private List<BlockRef> field(BlockRef punched) {
-    List<BlockRef> crops = new ArrayList<>(9);
+  private List<BlockRef> field(BlockRef punched, int most) {
+    List<BlockRef> crops = new ArrayList<>();
+    int radius = Math.min(6, (int) Math.ceil(Math.sqrt(Math.max(1, most))) / 2);
     crops.add(punched);
-    for (int dx = -1; dx <= 1; dx++) {
-      for (int dz = -1; dz <= 1; dz++) {
-        BlockRef near = punched.relative(dx, 0, dz);
-        if ((dx != 0 || dz != 0) && HerbalismHarvest.isMature(near)) {
-          crops.add(near);
+    for (int ring = 1; ring <= radius && crops.size() < most; ring++) {
+      for (int dx = -ring; dx <= ring && crops.size() < most; dx++) {
+        for (int dz = -ring; dz <= ring && crops.size() < most; dz++) {
+          if (Math.max(Math.abs(dx), Math.abs(dz)) != ring) {
+            continue;
+          }
+          Loc at = punched.location().add(dx, 0, dz);
+          if (AdaptApi.scheduler().owns(at) && at.world().isChunkLoaded(at.blockX() >> 4, at.blockZ() >> 4)) {
+            BlockRef near = punched.relative(dx, 0, dz);
+            if (HerbalismHarvest.isMature(near) && !Mutations.farmedHarvest(near)) {
+              crops.add(near);
+            }
+          }
         }
       }
     }
@@ -104,14 +108,16 @@ public final class ThreshersFist extends PairAbility<ThreshersFist.Config> {
 
   private boolean harvest(PlayerRef player, BlockRef crop) {
     BlockStateRef state = crop.state();
-    if (!HerbalismHarvest.isMature(crop) || !canBlockBreak(player, crop.location())) {
+    if (!HerbalismHarvest.isMature(crop) || !canBlockBreak(player, crop.location())
+        || !ProtectionProbes.attemptBlockBreak(player, crop)) {
       return false;
     }
     ItemRef hand = AdaptApi.platform().host().items().empty();
     List<ItemRef> drops = new ArrayList<>(crop.drops(hand, player));
+    boolean replant = canBlockPlace(player, crop.location()) && ProtectionProbes.attemptBlockPlaceProbe(player, crop);
     boolean seeded = false;
     for (ItemRef drop : drops) {
-      if (drop.type().equals(state.placementItem()) && drop.amount() > 0) {
+      if (replant && drop.type().equals(state.placementItem()) && drop.amount() > 0) {
         drop.setAmount(drop.amount() - 1);
         seeded = true;
         break;
@@ -122,7 +128,7 @@ public final class ThreshersFist extends PairAbility<ThreshersFist.Config> {
         crop.world().dropItemNaturally(crop.center().position(), drop);
       }
     }
-    if (seeded && canBlockPlace(player, crop.location())) {
+    if (seeded) {
       crop.setState(state.with("age", "0"), true);
     } else {
       crop.setType(HerbalismReplant.AIR, true);
@@ -131,9 +137,9 @@ public final class ThreshersFist extends PairAbility<ThreshersFist.Config> {
     return true;
   }
 
-  @ConfigDescription("Punching a ripe crop with an empty hand harvests and replants it and the crops beside it.")
+  @ConfigDescription("Punch a ripe crop bare-handed to reap a patch around it, replant from the drops and keep your combo. At full rank one blow covers a nine by nine field.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Crops one punch harvests at levels 1, 2 and 3.", impact = "Higher values clear more of the field per punch.")
-    int[] cropsByLevel = {1, 3, 5};
+    int[] cropsByLevel = {1, 25, 81};
   }
 }

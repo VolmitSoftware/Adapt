@@ -38,23 +38,23 @@ class BleedingKinTest {
   }
 
   @Test
-  void theNearestZombieTakesThreeTenthsOfTheHit() {
+  void theNearestZombieTakesFourTenthsOfTheHit() {
     hunter.relearn(AbilitySlot.FIRST, 1);
     HunterMob kin = hunter.zombie(4.5D, 2.5D);
 
     strikeTrailed(true);
 
-    assertThat(kin.damageTaken()).isCloseTo(3D, within(1.0E-6D));
+    assertThat(kin.damageTaken()).isCloseTo(4D, within(1.0E-6D));
   }
 
   @Test
-  void theTopLevelSendsHalf() {
+  void theTopLevelSendsSeventyPercent() {
     hunter.relearn(AbilitySlot.FIRST, 3);
     HunterMob kin = hunter.zombie(4.5D, 2.5D);
 
     strikeTrailed(true);
 
-    assertThat(kin.damageTaken()).isCloseTo(5D, within(1.0E-6D));
+    assertThat(kin.damageTaken()).isCloseTo(7D, within(1.0E-6D));
   }
 
   @Test

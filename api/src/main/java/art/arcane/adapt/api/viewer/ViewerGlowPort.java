@@ -1,5 +1,6 @@
 package art.arcane.adapt.api.viewer;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.api.internal.Presentation;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -32,6 +33,33 @@ public interface ViewerGlowPort {
    */
   default boolean set(GlowLayer layer, EntityRef entity, PlayerRef viewer, Rgb color) {
     return set(layer, entity, viewer, NearestGlow.of(color));
+  }
+
+  /**
+   * Colours {@code entity} for {@code viewer} alone for {@code ticks}, then lifts it, with the exact colour where the
+   * viewer's client draws its own outlines. This is the private way to mark a target: it never falls back to the
+   * public Glowing effect. Marking the same target again before the end moves the end out; the earlier timer then
+   * does nothing. False, with nothing left set, when the port cannot glow, {@code ticks} is not positive or the end
+   * cannot be scheduled.
+   */
+  default boolean setFor(GlowLayer layer, EntityRef entity, PlayerRef viewer, Rgb color, int ticks) {
+    if (ticks <= 0 || !isAvailable() || !set(layer, entity, viewer, color)) {
+      return false;
+    }
+    UUID target = entity.uuid();
+    int runtimeId = entity.entityId();
+    UUID viewerId = viewer.uuid();
+    long lease = GlowLeases.renew(layer, target, viewerId);
+    Runnable end = () -> {
+      if (GlowLeases.expire(layer, target, viewerId, lease)) {
+        unset(layer, target, runtimeId, viewer);
+      }
+    };
+    if (!AdaptApi.scheduler().runEntity(viewer, end, ticks)) {
+      end.run();
+      return false;
+    }
+    return true;
   }
 
   /** Removes {@code layer}'s colour from {@code entity} for {@code viewer}, revealing the next layer if any. */

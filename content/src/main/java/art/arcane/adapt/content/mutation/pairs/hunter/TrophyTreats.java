@@ -83,7 +83,7 @@ public final class TrophyTreats extends PairAbility<TrophyTreats.Config> {
   @ConfigDescription("A clean kill feeds your wolves near the body: they heal and gain strength.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health each wolf regains at levels 1, 2 and 3.", impact = "Higher values heal the pack more.")
-    double[] healByLevel = {4D, 6D, 8D};
+    double[] healByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "How long the wolves' strength lasts, in ticks.", impact = "Higher values keep the pack strong longer.")
     int strengthTicks = 100;
     @ConfigDoc(value = "How far from the body wolves eat, in blocks.", impact = "Higher values feed wolves farther from the kill.")

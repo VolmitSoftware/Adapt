@@ -10,6 +10,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.Billboard;
 import art.arcane.adapt.platform.entity.display.Brightness;
@@ -26,9 +27,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The look of a gate channel round its caster: a ring that closes in at the feet while a coil winds up the body. A
- * client that draws cues gets it as one cue; every other viewer sees a ring of crying obsidian and a coil of ender
- * eyes that follow the caster.
+ * The look of a gate channel round its caster: a ring that closes in at the feet while a coil winds up the body, over
+ * a floor tear where the caster rises from. A client that draws cues gets the hem and the tear as two cues; every
+ * other viewer sees a ring of crying obsidian and a coil of ender eyes that follow the caster, and a caster without
+ * cues sees only a few portal sparks at the spot they rose from, since the coil would circle their eyes.
  */
 final class RiftCharge implements FxTimeline {
   static final double RING_START = 2.4D;
@@ -40,6 +42,7 @@ final class RiftCharge implements FxTimeline {
   private static final int CLOSE_TICKS = 4;
   private static final int SLABS = 10;
   private static final int EYES = 8;
+  static final int CASTER_SPARK_TICKS = 8;
   private static final double GONE = 0.02D;
   private static final Id SLAB = Id.minecraft("crying_obsidian");
   private static final Id EYE = Id.minecraft("ender_eye");
@@ -49,6 +52,7 @@ final class RiftCharge implements FxTimeline {
   private final ContentComponent owner;
   private final PlayerRef caster;
   private final int ticks;
+  private final @Nullable Loc start;
   private final List<DisplayRef> slabs = new ArrayList<>();
   private final List<DisplayRef> eyes = new ArrayList<>();
   private @Nullable DisplayRig rig;
@@ -59,6 +63,7 @@ final class RiftCharge implements FxTimeline {
     this.owner = owner;
     this.caster = caster;
     this.ticks = Math.max(OPEN_TICKS + CLOSE_TICKS, ticks);
+    this.start = caster.location();
   }
 
   /** Starts the look on {@code caster} for {@code ticks} over {@code timeline}, which carries its sounds. */
@@ -67,7 +72,28 @@ final class RiftCharge implements FxTimeline {
     charge.timeline = timeline;
     Fx.cue(owner, caster, new FxCue(RiftCues.GATE_CHARGE, FxArgs.builder().integer("ticks", charge.ticks).build()),
         FxPriority.TRANSITION, FxKind.FUNCTIONAL, caster, (FxEmitter unused) -> charge.build());
+    if (charge.start != null) {
+      Fx.cue(owner, caster, new FxCue(RiftCues.GATE_FLOOR, floorArgs(charge.ticks, charge.start)), FxPriority.TRANSITION,
+          FxKind.FUNCTIONAL, caster, (FxEmitter unused) -> {
+          });
+    }
     return charge;
+  }
+
+  /** The floor tear's arguments: the channel length, the feet it opens under and the way the caster faced. */
+  static FxArgs floorArgs(int ticks, Loc start) {
+    return FxArgs.builder().integer("ticks", ticks).vector("start", new Vec3(start.x(), start.y(), start.z()))
+        .number("yaw", start.yaw()).build();
+  }
+
+  /** For a caster whose client draws no cues: four portal sparks at the spot they rose from, every few ticks. */
+  void casterSparks(FxEmitter fx, int tick) {
+    Loc now = caster.location();
+    if (start == null || now == null || tick % CASTER_SPARK_TICKS != 0 || !DisplayRig.fallbackViewer(caster)) {
+      return;
+    }
+    fx.only(caster).particle(Particles.REVERSE_PORTAL, 4, start.x() - now.x(), start.y() - now.y() + 0.05D,
+        start.z() - now.z(), 0.2D, 0.02D);
   }
 
   /** Moves the rig to the caster for tick {@code tick}; call it from the caster's own thread. */
@@ -93,7 +119,7 @@ final class RiftCharge implements FxTimeline {
   private void build() {
     Loc feet = caster.location();
     DisplayRig shown = feet == null ? null : DisplayRig.open(owner, feet, 48D, ticks + 20, FxKind.FUNCTIONAL, caster,
-        DisplayRig::fallbackViewer);
+        (PlayerRef viewer) -> DisplayRig.fallbackViewer(viewer) && !viewer.equals(caster));
     if (shown == null) {
       return;
     }

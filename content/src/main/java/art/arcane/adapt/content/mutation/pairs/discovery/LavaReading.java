@@ -171,7 +171,7 @@ public final class LavaReading extends PairAbility<LavaReading.Config> {
   @ConfigDescription("Look at lava for a moment and Insight draws the shortest crossing with its food cost.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Longest crossing read at levels 1, 2 and 3, in blocks each way.", impact = "Higher values read wider lakes.")
-    int[] reachByLevel = {16, 32, 48};
+    int[] reachByLevel = {24, 48, 72};
     @ConfigDoc(value = "How long you look at the lava before it is read, in milliseconds.", impact = "Lower values read faster.")
     long lookMillis = 1000L;
     @ConfigDoc(value = "Farthest lava you can read from, in blocks.", impact = "Higher values read lava farther away.")

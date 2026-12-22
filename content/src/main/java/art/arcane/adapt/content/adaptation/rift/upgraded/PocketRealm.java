@@ -91,6 +91,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
+import java.util.function.ToLongFunction;
 
 /**
  * Inflated Pocket Dimension, Void Magnet and Easy Enderchest fused, with the anchor network that replaces Rift Gate,
@@ -109,6 +111,9 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
   private static final double ANCHOR_REACH = 8D;
   private static final int WAYSTONE_SEARCH = 16;
   private static final List<Predicate<PlayerRef>> WAYSTONE_KEEPERS = new CopyOnWriteArrayList<>();
+  private static final Set<Consumer<RiftAnchors.Anchor>> ANCHOR_LOST = ConcurrentHashMap.newKeySet();
+  private static final List<Predicate<PlayerRef>> EMPTY_LEFT_CLICKS = new CopyOnWriteArrayList<>();
+  private static final Map<Id, WaystoneRules> WAYSTONE_RULES = new ConcurrentHashMap<>();
   private static final List<BlockFace> SIDES = List.of(BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH,
       BlockFace.WEST, BlockFace.EAST);
 
@@ -307,7 +312,81 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
     }
   }
 
+  /** A handler for the empty-hand sneak punch at the air; one that answers true uses it up before Pocket Realm opens. */
+  public static void onEmptyLeftClick(Predicate<PlayerRef> handler) {
+    EMPTY_LEFT_CLICKS.add(handler);
+  }
+
+  /** Told when a Rift Anchor block is broken or its record is forgotten; waystones are not anchor blocks. */
+  public static Subscription onAnchorLost(Consumer<RiftAnchors.Anchor> listener) {
+    ANCHOR_LOST.add(listener);
+    return () -> ANCHOR_LOST.remove(listener);
+  }
+
+  /**
+   * Waystone rules for the players {@code cap} gives a positive cap: waystones count against that cap instead of the
+   * anchor cap, a trip to one channels for {@code channelMillis}, and {@code crossDimension} decides whether it may
+   * cross worlds. The trip still costs its pearls and lands through the usual checks.
+   */
+  public static void waystoneRules(Id owner, ToIntFunction<PlayerRef> cap, ToLongFunction<PlayerRef> channelMillis,
+                                   Predicate<PlayerRef> crossDimension) {
+    WAYSTONE_RULES.put(owner, new WaystoneRules(cap, channelMillis, crossDimension));
+  }
+
+  private static @Nullable WaystoneRules waystoneRules(PlayerRef p) {
+    for (WaystoneRules rules : WAYSTONE_RULES.values()) {
+      if (rules.cap().applyAsInt(p) > 0) {
+        return rules;
+      }
+    }
+    return null;
+  }
+
+  private record WaystoneRules(ToIntFunction<PlayerRef> cap, ToLongFunction<PlayerRef> channelMillis,
+                               Predicate<PlayerRef> crossDimension) {
+  }
+
+  private static void anchorLost(RiftAnchors.Anchor anchor) {
+    for (Consumer<RiftAnchors.Anchor> listener : ANCHOR_LOST) {
+      listener.accept(anchor);
+    }
+  }
+
+  /** The owner's anchor to return to: their first anchor block, else their first waystone; null without one. */
+  public @Nullable RiftAnchors.Anchor primaryAnchor(UUID owner) {
+    RiftAnchors.Anchor waystone = null;
+    for (RiftAnchors.Anchor anchor : store().of(owner)) {
+      if (!anchor.blockless()) {
+        return anchor;
+      }
+      if (waystone == null) {
+        waystone = anchor;
+      }
+    }
+    return waystone;
+  }
+
+  private int waystoneCount(PlayerRef p) {
+    int count = 0;
+    for (RiftAnchors.Anchor anchor : store().of(p.uuid())) {
+      if (anchor.blockless()) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  /** The store's shared cap for a new anchor block: waystones under their own rules are added so they never count. */
+  private int blockLimit(PlayerRef p, int anchors) {
+    return waystoneRules(p) == null ? anchors : anchors + waystoneCount(p);
+  }
+
   private void openPocket(PlayerRef p) {
+    for (Predicate<PlayerRef> handler : EMPTY_LEFT_CLICKS) {
+      if (handler.test(p)) {
+        return;
+      }
+    }
     if (!hasActiveAdaptation(p) || !openCooldowns.isReady(p.uuid(), getConfig().openCooldownMillis)) {
       return;
     }
@@ -428,7 +507,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
   void placeAnchor(PlayerRef p, BlockRef target, ItemRef item, int level) {
     int max = getAnchors(level);
     pruneVanished(p);
-    if (store().of(p.uuid()).size() >= max) {
+    if (store().of(p.uuid()).size() >= blockLimit(p, max)) {
       say(p, TextFormat.RED, Text.key("adapt.tool.rift.anchor.full"), "max", max);
       return;
     }
@@ -448,7 +527,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
     if (RiftFidelity.registered()) {
       RiftDeclarations.RIFT_ANCHOR.place(target, 0);
     }
-    if (store().add(p.uuid(), target, max) == null) {
+    if (store().add(p.uuid(), target, blockLimit(p, max)) == null) {
       target.setType(Id.minecraft("air"), false);
       for (ItemRef leftover : p.inventory().addItem(anchorTool.create(CustomItem.Plain.INSTANCE))) {
         p.world().dropItemNaturally(p.location().position(), leftover);
@@ -526,9 +605,11 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
    * active, the cap is reached or the player already has that waystone.
    */
   public @Nullable RiftAnchors.Anchor addWaystone(PlayerRef p, Loc feet, String waystone, String name) {
-    int max = anchorCap(p);
+    WaystoneRules rules = waystoneRules(p);
+    int max = rules == null ? anchorCap(p) : rules.cap().applyAsInt(p);
+    int limit = rules == null ? max : max + store().of(p.uuid()).size() - waystoneCount(p);
     RiftAnchors.Anchor added = max <= 0 || feet.world() == null ? null : store().addWaystone(p.uuid(),
-        feet.world().uid(), new BlockPos(feet.blockX(), feet.blockY(), feet.blockZ()), waystone, name, max);
+        feet.world().uid(), new BlockPos(feet.blockX(), feet.blockY(), feet.blockZ()), waystone, name, limit);
     if (added == null) {
       say(p, TextFormat.RED, Text.key("adapt.tool.rift.anchor.full"), "max", max);
       fizzle(p);
@@ -539,7 +620,8 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
           waystoneKey(p.uuid(), waystone), new FxCue(RiftCues.WAYSTONE, FxArgs.builder().entity("owner", p.uuid())
           .build()), 0, true));
     }
-    HudStatus.show(p, TextFormat.AQUA + Text.key("adapt.tool.rift.anchor.waystone_set").withMarkup("count", String.valueOf(store().of(p.uuid()).size())).withMarkup("max", String.valueOf(max)).resolve());
+    int count = rules == null ? store().of(p.uuid()).size() : waystoneCount(p);
+    HudStatus.show(p, TextFormat.AQUA + Text.key("adapt.tool.rift.anchor.waystone_set").withMarkup("count", String.valueOf(count)).withMarkup("max", String.valueOf(max)).resolve());
     cue(p, MutationCue.WORK);
     return added;
   }
@@ -630,7 +712,11 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
 
   /** Whether the player's level reaches {@code anchor}: always in their own world, elsewhere from the cross-dimension level. */
   boolean reaches(PlayerRef p, RiftAnchors.Anchor anchor, int level) {
-    return anchor.worldId().equals(p.world().uid()) || level >= getConfig().crossDimensionLevel;
+    if (anchor.worldId().equals(p.world().uid())) {
+      return true;
+    }
+    WaystoneRules rules = anchor.blockless() ? waystoneRules(p) : null;
+    return rules == null ? level >= getConfig().crossDimensionLevel : rules.crossDimension().test(p);
   }
 
   /** Starts the channel to {@code target}; it breaks on damage and costs its pearls only when the player leaves. */
@@ -649,7 +735,8 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       fizzle(p);
       return;
     }
-    int ticks = getChannelTicks(level);
+    WaystoneRules rules = target.blockless() ? waystoneRules(p) : null;
+    int ticks = rules == null ? getChannelTicks(level) : (int) Math.max(1L, rules.channelMillis().applyAsLong(p) / 50L);
     if (RiftDoorway.available()) {
       travelThroughDoorway(p, target, ticks);
       return;
@@ -1033,6 +1120,7 @@ public class PocketRealm extends SkillUpgrade<PocketRealm.Config> {
       synchronized (this) {
         if (anchors == null) {
           anchors = RiftAnchors.load();
+          anchors.onLost(PocketRealm::anchorLost);
         }
         loaded = anchors;
       }

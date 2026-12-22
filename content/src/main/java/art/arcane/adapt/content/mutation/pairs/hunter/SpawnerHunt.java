@@ -159,7 +159,7 @@ public final class SpawnerHunt extends PairAbility<SpawnerHunt.Config> {
   @ConfigDescription("Kill enough mobs from one spawner and your next pickaxe break on it drops the spawner.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Kills from one spawner needed at levels 1, 2 and 3.", impact = "Lower values free spawners sooner.")
-    int[] killsByLevel = {40, 30, 20};
+    int[] killsByLevel = {24, 16, 10};
     @ConfigDoc(value = "How far from a spawned mob its spawner is looked for, in blocks.", impact = "Higher values find spawners with a wider spawn range but read more blocks per spawn.")
     int spawnerReach = 4;
     @ConfigDoc(value = "Spawner mobs remembered at once.", impact = "Lower values bound memory; the oldest mobs past it are not counted.")

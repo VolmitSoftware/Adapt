@@ -12,6 +12,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.projectile.Bolt;
@@ -22,6 +23,7 @@ import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -35,7 +37,9 @@ import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -48,6 +52,7 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
   private static final double CURVE = 0.35D;
   private final Map<UUID, Long> crouched = playerState();
   private final Map<UUID, Long> hidden = playerState();
+  private final Map<UUID, Set<UUID>> lost = playerState();
   private final Map<UUID, Map<UUID, Long>> hitters = playerState();
 
   public HunkeredDown(MutationSlot slot) {
@@ -64,6 +69,7 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().hideMillisByLevel, level), 2), 1);
     statLore(v, Format.pc(byLevel(getConfig().rearMissByLevel, level), 0), 2);
+    statLore(v, Format.f(byLevel(getConfig().knockback, level), 1), 3);
   }
 
   @Override
@@ -81,7 +87,10 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
     int level = getActiveLevel(p);
     if (level <= 0 || !usable() || !ShieldAbility.Guard.inStance(p)) {
       crouched.remove(p.uuid());
-      hidden.remove(p.uuid());
+      Set<UUID> group = lost.remove(p.uuid());
+      if (hidden.remove(p.uuid()) != null && group != null && level > 0 && usable()) {
+        breakCover(p, level, group);
+      }
       return;
     }
     long since = crouched.computeIfAbsent(p.uuid(), (UUID id) -> now);
@@ -95,17 +104,18 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
     PlayerRef p = use.player();
     hidden.put(p.uuid(), System.currentTimeMillis());
     double radius = getConfig().loseTrackRadius;
-    int dropped = 0;
+    Set<UUID> group = new HashSet<>();
     for (EntityRef near : p.nearbyEntities(radius, radius, radius)) {
-      if (dropped >= getConfig().maxMobs) {
+      if (group.size() >= getConfig().maxMobs) {
         break;
       }
       if (near instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(p.uuid())
           && !hitting(p, mob.uuid()) && !LoseTarget.seesThrough(mob)) {
         LoseTarget.drop(mob);
-        dropped++;
+        group.add(mob.uuid());
       }
     }
+    lost.put(p.uuid(), group);
     cue(p.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_HUNKER, FxArgs.EMPTY), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .particle(Particles.SMOKE, 1, 0, -0.82D, 0.3D, 0.08D, 0.003D));
     return Outcome.INSTANT;
@@ -170,6 +180,23 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
     GuardFx.accent(this, shot, BlockingDeclarations.CUE_CURVE, FxArgs.EMPTY, p);
   }
 
+  private void breakCover(PlayerRef player, int level, Set<UUID> group) {
+    if (group.isEmpty()) {
+      return;
+    }
+    for (EntityRef near : player.nearbyEntities(8D, 4D, 8D)) {
+      if (!(near instanceof MobRef mob) || !group.contains(mob.uuid()) || mob.isDead() || !mob.isValid()
+          || !player.hasLineOfSight(mob) || TargetRules.isBoss(mob) || TargetRules.claimed(mob)
+          || Mutations.farmed(player, mob) || !TargetRules.harmable(this, player, mob)) {
+        continue;
+      }
+      Vec3 offset = mob.location().position().subtract(player.location().position()).withY(0D);
+      if (offset.lengthSquared() > 1.0E-6D) {
+        mob.setVelocity(offset.normalize().multiply(byLevel(getConfig().knockback, level)).withY(0.4D));
+      }
+    }
+  }
+
   @ConfigDescription("In Bastion Stance, mobs not already hitting you lose track of you and arrows from behind can miss.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Time in the stance before mobs lose track of you at levels 1, 2 and 3, in milliseconds.", impact = "Lower values hide you sooner.")
@@ -182,5 +209,7 @@ public final class HunkeredDown extends PairAbility<HunkeredDown.Config> {
     int maxMobs = 24;
     @ConfigDoc(value = "How recently a mob must have hit you to keep tracking you, in milliseconds.", impact = "Higher values let more mobs keep after you.")
     long hittingMillis = 3_000L;
+    @ConfigDoc(value = "Speed of the push when leaving cover in blocks per tick.", impact = "Higher values open more space.")
+    double[] knockback = {0.6D, 0.9D, 1.2D};
   }
 }

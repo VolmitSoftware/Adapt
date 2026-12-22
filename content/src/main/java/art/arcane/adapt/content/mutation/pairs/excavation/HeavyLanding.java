@@ -134,7 +134,7 @@ public final class HeavyLanding extends PairAbility<HeavyLanding.Config> {
   @ConfigDescription("Mobs Earth Mover launches take heavier fall damage, and land with a burst from level 2.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Fall damage multiplier on launched mobs at levels 1, 2 and 3.", impact = "Higher values make launched mobs land harder.")
-    double[] fallMultiplierByLevel = {1.25D, 1.5D, 2D};
+    double[] fallMultiplierByLevel = {1.5D, 1.75D, 2.25D};
     @ConfigDoc(value = "Level from which a launched mob's landing throws the mobs around it.", impact = "Lower values add the burst sooner; above 3 turns it off.")
     int burstLevel = 2;
     @ConfigDoc(value = "Blocks around the landing the burst reaches.", impact = "Higher values throw more of a crowd.")

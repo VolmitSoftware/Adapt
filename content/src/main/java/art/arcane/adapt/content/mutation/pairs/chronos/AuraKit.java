@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -20,9 +21,11 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 
@@ -123,6 +126,40 @@ final class AuraKit {
     }
     return new ArrayList<>(found.values());
   }
+
+  /** Face-connected targets only. A blocked cell stops the wave, even through a line of containers. */
+  static List<BlockRef> connected(BlockRef start, int limit, Predicate<BlockRef> accepts) {
+    List<BlockRef> found = new ArrayList<>();
+    if (limit <= 0 || !accepts.test(start)) {
+      return found;
+    }
+    Set<BlockPos> seen = new HashSet<>();
+    found.add(start);
+    seen.add(start.pos());
+    WorldRef world = start.world();
+    for (int i = 0; i < found.size() && found.size() < limit; i++) {
+      BlockRef at = found.get(i);
+      for (BlockFace face : FACES) {
+        BlockPos next = new BlockPos(at.x() + face.dx(), at.y() + face.dy(), at.z() + face.dz());
+        if (!seen.add(next) || next.y() < world.minHeight() || next.y() >= world.maxHeight()
+            || !world.isChunkLoaded(next.x() >> 4, next.z() >> 4)
+            || !AdaptApi.scheduler().owns(world, next.x() >> 4, next.z() >> 4)) {
+          continue;
+        }
+        BlockRef neighbor = world.blockAt(next.x(), next.y(), next.z());
+        if (accepts.test(neighbor)) {
+          found.add(neighbor);
+          if (found.size() >= limit) {
+            break;
+          }
+        }
+      }
+    }
+    return found;
+  }
+
+  private static final List<BlockFace> FACES = List.of(BlockFace.EAST, BlockFace.WEST, BlockFace.NORTH,
+      BlockFace.SOUTH, BlockFace.UP, BlockFace.DOWN);
 
   /** The type with one more copper oxidation stage, or null when it cannot age further or is waxed. */
   static Id nextCopperStage(Id type) {

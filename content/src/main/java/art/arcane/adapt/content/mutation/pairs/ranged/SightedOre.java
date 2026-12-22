@@ -94,7 +94,7 @@ public final class SightedOre extends PairAbility<SightedOre.Config> {
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
     List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = "Blocks along the aim that are searched at levels 1, 2 and 3.", impact = "Higher values reveal ore farther along the aim.")
-    double[] reachByLevel = {8D, 12D, 16D};
+    double[] reachByLevel = {12D, 18D, 24D};
     @ConfigDoc(value = "Ticks an outline stays.", impact = "Higher values keep the outlines up longer.")
     int outlineTicks = 60;
     @ConfigDoc(value = "Most ore outlines one draw shows.", impact = "Higher values show more ore in rich veins.")

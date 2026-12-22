@@ -59,7 +59,7 @@ public final class FossilFind extends PairAbility<FossilFind.Config> {
   @ConfigDescription("Soft ground digs can turn up skulls, bone blocks and pottery sherds.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a soft-ground dig turns up a fossil at levels 1, 2 and 3.", impact = "Higher values find more fossils.")
-    double[] chanceByLevel = {0.02D, 0.04D, 0.06D};
+    double[] chanceByLevel = {0.04D, 0.08D, 0.12D};
     @ConfigDoc(value = "Fossils a find can be.", impact = "Changes what turns up.")
     List<String> fossils = new ArrayList<>(List.of("skeleton_skull", "bone_block", "skull_pottery_sherd",
         "archer_pottery_sherd", "prize_pottery_sherd", "danger_pottery_sherd"));

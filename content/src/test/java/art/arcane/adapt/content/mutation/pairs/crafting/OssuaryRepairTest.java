@@ -38,10 +38,10 @@ class OssuaryRepairTest {
   }
 
   @Test
-  void threeBonesMendTwentyFourAtTheFirstLevel() {
+  void threeBonesMendThirtySixAtTheFirstLevel() {
     craft.ability(AbilitySlot.SECOND, 1, OssuaryRepair.class);
 
-    assertThat(mend(3).damage()).isEqualTo(76);
+    assertThat(mend(3).damage()).isEqualTo(64);
   }
 
   @Test

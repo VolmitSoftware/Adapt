@@ -81,7 +81,7 @@ public final class KillDraught extends PairAbility<KillDraught.Config> {
   @ConfigDescription("Sword kills stretch the potions you brewed that are running on you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks added to each of your brewed effects per sword kill, at levels 1, 2 and 3.", impact = "Higher values stretch your potions more per kill.")
-    int[] extraTicksByLevel = {60, 100, 160};
+    int[] extraTicksByLevel = {100, 180, 300};
     @ConfigDoc(value = "Longest an effect can be stretched to, in ticks.", impact = "Higher values let long kill streaks keep potions going longer.")
     int longestTicks = 12_000;
   }

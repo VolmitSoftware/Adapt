@@ -157,7 +157,7 @@ public final class DecoyStandIns {
                     LayerLook.coat()));
         } else if (tint >= 0) {
             LayerClient.accept(new FxFrame.Layer(stand.getId(), TINT_LAYER, 0, tint, null, 0,
-                    LayerLook.aura(0xFFFFFF)));
+                    LayerLook.tint(Id.minecraft("white_concrete"), 0xB0FFFFFF)));
         }
     }
 

@@ -294,6 +294,7 @@ class FishingNodeBehaviorTest {
 
     assertThat(behavior.act(golem, fish(KEY, 0))).isEqualTo(GolemActResult.BLOCKED);
     assertThat(carried).isEmpty();
+    feedback.verify(() -> AnglerFeedback.reel(any()));
   }
 
   @Test
@@ -474,11 +475,11 @@ class FishingNodeBehaviorTest {
     holdRod(0, 3);
 
     level(1);
-    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(900);
+    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(700);
     level(5);
-    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(150);
+    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(75);
     survey(true, false);
-    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(200);
+    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(100);
     config.catchIntervalSecondsByLevel = new ArrayList<>(List.of(4));
     level(1);
     assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(20);
@@ -489,16 +490,16 @@ class FishingNodeBehaviorTest {
     survey(true, true);
 
     level(1);
-    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(1200);
+    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(1000);
     level(5);
-    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(375);
+    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(300);
     level(4);
-    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(480);
+    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(390);
     level(3);
-    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(800);
+    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(680);
     survey(true, false);
     level(5);
-    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(500);
+    assertThat(behavior.actIntervalTicks(golem(0), fish(KEY, 0))).isEqualTo(400);
   }
 
   private void pond() {

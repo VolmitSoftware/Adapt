@@ -48,7 +48,7 @@ public final class TitanGrip extends PairAbility<TitanGrip.Config> {
   }
 
   /** A real hold's throw: the hurl leaves the hand and is scaled the tick after, so it flies as one motion. */
-  private void thrown(PlayerRef p, LivingRef target) {
+  private void thrown(PlayerRef p, LivingRef target, UnarmedHolds.Release cause) {
     if (!HoldPort.current().available() || getActiveLevel(p) <= 0 || !KineticsKit.titan(p)) {
       return;
     }

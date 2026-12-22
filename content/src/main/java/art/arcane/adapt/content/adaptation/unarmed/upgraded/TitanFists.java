@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.adaptation.unarmed.upgraded;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -13,6 +15,8 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -27,17 +31,22 @@ import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedBatteringCharge;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFists;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedHands;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedGlassCannon;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedHolds;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPreferences;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedStrike;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSuckerPunch;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -48,6 +57,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
 
 /**
  * Unarmed Power, Iron Fists and Glass Cannon fused at full strength: a punch takes all three originals' maxed bonuses,
@@ -57,7 +68,21 @@ import java.util.Set;
 public class TitanFists extends SkillUpgrade<TitanFists.Config> {
   public static final Id ID = Id.adapt("unarmed/upgrade/titan_fists");
 
+  private static final List<EquipmentSlot> ARMOR_SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
+      EquipmentSlot.LEGS, EquipmentSlot.FEET);
+  /** The vanilla armor curve without toughness, as SimpleComponent#getArmorValue reads it. */
+  private static final double MAX_ARMOR_POINTS = 20D;
+  private static final double SHARE_PER_ARMOR_POINT = 0.04D;
+  private static final Set<BiPredicate<PlayerRef, EquipmentSlot>> ARMOR_EXEMPTIONS = ConcurrentHashMap.newKeySet();
+  private static final Set<PunchListener> PUNCH_LISTENERS = ConcurrentHashMap.newKeySet();
   private final Cooldowns sprintCooldown = cooldowns();
+
+  /** Told when a sprint punch lands, before it shoves the target through soft blocks. */
+  @FunctionalInterface
+  public interface PunchListener {
+    /** Returning true takes the shove over: the punch breaks no blocks and pushes nothing itself. */
+    boolean punched(PlayerRef player, LivingRef target, Vec3 direction, int level);
+  }
 
   public TitanFists() {
     super(ID);
@@ -87,19 +112,21 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
     }
 
     PlayerRef p = attack.attacker();
-    if (ItemKinds.isTool(p.inventory().mainHand()) || ItemKinds.isTool(p.inventory().offHand())
+    if (!UnarmedHands.bare(p)
         || !preferenceEnabled(p, UnarmedPreferences.COMBAT)) {
       return;
     }
 
     int level = attack.level();
     double fist = UnarmedStrike.fist(e, p);
-    double glass = UnarmedGlassCannon.hit(this, p, e.entity(), fist, getArmorValue(p), getConfig().nakedFactor,
+    double glass = UnarmedGlassCannon.hit(this, p, e.entity(), fist, armor(p), getConfig().nakedFactor,
         getConfig().flatBonus);
     e.setDamage(e.damage() - fist + strike(fist, glass, level));
     xpOn(p, e.entity(), getConfig().xpPerHit);
     addStat(p, "unarmed.titan-fists.hits", 1);
-    if (!sprintPunch(p, e.entity(), level)) {
+    boolean sprinted = UnarmedSuckerPunch.isSuckerPunch(p, e.entity()) && p.vehicle() == null
+        && sprintPunch(p, e.entity(), level, false, true);
+    if (!sprinted) {
       cue(p, MutationCue.FIGHT);
     }
   }
@@ -122,16 +149,22 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
     cue(p, MutationCue.WORK);
   }
 
-  private boolean sprintPunch(PlayerRef p, EntityRef target, int level) {
-    if (!UnarmedSuckerPunch.isSuckerPunch(p) || p.vehicle() != null) {
-      return false;
-    }
+  /**
+   * The sprint punch on {@code target}: break-through, knockback and shield lock. {@code ignoreCooldown} skips its
+   * cooldown and hunger; {@code shieldLock} false leaves a blocking player's shield up. False without this upgrade.
+   */
+  public boolean sprintPunch(PlayerRef p, LivingRef target, boolean ignoreCooldown, boolean shieldLock) {
+    int level = getActiveLevel(p);
+    return level > 0 && canDamageTarget(p, target) && sprintPunch(p, target, level, ignoreCooldown, shieldLock);
+  }
+
+  private boolean sprintPunch(PlayerRef p, EntityRef target, int level, boolean ignoreCooldown, boolean shieldLock) {
     long cooldownMillis = getSprintCooldownMillis(level);
-    if (!sprintCooldown.isReady(p.uuid(), cooldownMillis)) {
+    if (!ignoreCooldown && !sprintCooldown.isReady(p.uuid(), cooldownMillis)) {
       return false;
     }
     int hunger = getConfig().sprintHunger;
-    if (!payHungerCost(p, "sprint-punch", hunger, () -> {
+    if (!ignoreCooldown && !payHungerCost(p, "sprint-punch", hunger, () -> {
       if (p.foodLevel() < hunger) {
         return false;
       }
@@ -141,11 +174,18 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
       return false;
     }
 
-    sprintCooldown.mark(p.uuid(), cooldownMillis);
-    HudStatus.cooldown(p, this, cooldownMillis);
-    breakThrough(p, target);
-    UnarmedBatteringCharge.shove(p, target, getConfig().sprintKnockback);
-    if (target instanceof PlayerRef blocker && blocker.isBlocking()) {
+    if (!ignoreCooldown) {
+      sprintCooldown.mark(p.uuid(), cooldownMillis);
+      HudStatus.cooldown(p, this, cooldownMillis);
+    }
+    if (!takenOver(p, target, level)) {
+      breakThrough(p, target);
+      UnarmedBatteringCharge.shove(p, target, getConfig().sprintKnockback);
+      if (target instanceof LivingRef shoved) {
+        UnarmedHolds.shoved(p, shoved);
+      }
+    }
+    if (shieldLock && target instanceof PlayerRef blocker && blocker.isBlocking()) {
       blocker.setCooldown(BlockingShields.SHIELD,
           Math.max(blocker.cooldownTicks(BlockingShields.SHIELD), getConfig().shieldLockTicks));
       fx(blocker, FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ITEM_SHIELD_BREAK, 0.9F, 0.8F);
@@ -160,6 +200,82 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
     addStat(p, "unarmed.titan-fists.sprint-punches", 1);
     cue(p, MutationCue.BOON);
     return true;
+  }
+
+  private static boolean takenOver(PlayerRef p, EntityRef target, int level) {
+    if (!(target instanceof LivingRef living)) {
+      return false;
+    }
+    Vec3 direction = p.location().direction();
+    boolean taken = false;
+    for (PunchListener listener : PUNCH_LISTENERS) {
+      taken |= listener.punched(p, living, direction, level);
+    }
+    return taken;
+  }
+
+  /** Told on each landed sprint punch before its shove. */
+  public static Subscription onSprintPunch(PunchListener listener) {
+    PUNCH_LISTENERS.add(listener);
+    return () -> PUNCH_LISTENERS.remove(listener);
+  }
+
+  /** Worn pieces an exemption accepts stop counting as armor for Titan Fists' Glass Cannon share. */
+  public static Subscription exemptArmor(BiPredicate<PlayerRef, EquipmentSlot> exempt) {
+    ARMOR_EXEMPTIONS.add(exempt);
+    return () -> ARMOR_EXEMPTIONS.remove(exempt);
+  }
+
+  /** The armor share Glass Cannon reads, without the pieces an exemption accepts; never more than all worn armor. */
+  public double armor(PlayerRef p) {
+    double worn = getArmorValue(p);
+    if (ARMOR_EXEMPTIONS.isEmpty() || worn <= 0D) {
+      return worn;
+    }
+    double points = 0D;
+    boolean exempted = false;
+    for (EquipmentSlot slot : ARMOR_SLOTS) {
+      ItemRef item = p.inventory().armor(slot);
+      if (item == null || item.isEmpty()) {
+        continue;
+      }
+      if (exempt(p, slot)) {
+        exempted = true;
+      } else {
+        points += Armor.points(item, slot);
+      }
+    }
+    return exempted ? Math.min(worn, Math.min(points, MAX_ARMOR_POINTS) * SHARE_PER_ARMOR_POINT) : worn;
+  }
+
+  private static boolean exempt(PlayerRef p, EquipmentSlot slot) {
+    for (BiPredicate<PlayerRef, EquipmentSlot> exemption : ARMOR_EXEMPTIONS) {
+      if (exemption.test(p, slot)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Lands one hit on {@code target} as a Titan Fists punch: its damage for the player's fist and worn armor, and a
+   * punch's knockback. False without this upgrade or when the target may not be hurt.
+   */
+  public boolean titanHit(PlayerRef player, LivingRef target) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || !canDamageTarget(player, target)) {
+      return false;
+    }
+    AbilityDamage.deal(target, damage(player.attributeValue(Attributes.ATTACK_DAMAGE), armor(player), level), player);
+    UnarmedBatteringCharge.shove(player, target, getConfig().titanHitKnockback);
+    return true;
+  }
+
+  /** The damage of one punch by the player's bare fist and worn armor at their level; 0 without this upgrade. */
+  public double punchDamage(PlayerRef player) {
+    int level = getActiveLevel(player);
+    double fist = player.attributeBase(Attributes.ATTACK_DAMAGE);
+    return level <= 0 || Double.isNaN(fist) ? 0D : damage(fist, armor(player), level);
   }
 
   /** Breaks the soft blocks behind the target along the shove, feet and head height, so it is carried through them. */
@@ -240,6 +356,8 @@ public class TitanFists extends SkillUpgrade<TitanFists.Config> {
     int sprintHunger = 1;
     @ConfigDoc(value = "Push of a sprint punch.", impact = "Higher values throw the target farther.")
     double sprintKnockback = 1.4;
+    @ConfigDoc(value = "Push of a hit another ability lands as a Titan Fists punch.", impact = "Higher values knock the target farther.")
+    double titanHitKnockback = 0.4;
     @ConfigDoc(value = "Most soft blocks a sprint punch breaks behind the target.", impact = "Higher values open bigger holes.")
     int sprintBlocksBroken = 3;
     @ConfigDoc(value = "How far behind the target a sprint punch looks for soft blocks, in blocks.", impact = "Higher values break blocks farther back.")

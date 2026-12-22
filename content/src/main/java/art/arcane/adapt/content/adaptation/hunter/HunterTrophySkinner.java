@@ -150,7 +150,7 @@ public class HunterTrophySkinner extends SimpleAdaptation<HunterTrophySkinner.Co
     }
 
     if (outcome.head()) {
-      ItemRef head = HunterTrophies.headDrop(victim.type());
+      ItemRef head = HunterTrophies.headDrop(victim.type(), !Mutations.farmed(killer, victim));
       if (head != null) {
         e.drops().add(head);
         addStat(killer, "hunter.trophy-skinner.heads-collected", 1);

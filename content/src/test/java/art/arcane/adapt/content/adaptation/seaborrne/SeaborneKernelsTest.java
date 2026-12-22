@@ -23,7 +23,8 @@ import static org.assertj.core.api.Assertions.within;
 class SeaborneKernelsTest {
   private static final Id BINDING = Id.adapt("seaborne/hydro_jet");
   private static final Id CUE = Id.adapt("seaborne/jet");
-  private static final MotionAbility JET = SeaborneKernels.hydroJet(BINDING, CUE);
+  private static final Id LAVA_CUE = Id.adapt("seaborne/lava_jet");
+  private static final MotionAbility JET = SeaborneKernels.hydroJet(BINDING, CUE, LAVA_CUE);
   private static final MotionTuning TUNING = new MotionTuning(3, Map.of("speed", 1.5D, "ticks", 4D, "steer", 0.5D,
       "cooldown", 2D));
   private static final MotionState READY = new MotionState(2, 0, 0, 0, Vec3.ZERO);
@@ -40,6 +41,16 @@ class SeaborneKernelsTest {
     assertThat(result.holdPose()).isEqualTo(Pose.SWIMMING);
     assertThat(result.cue().id()).isEqualTo(CUE);
     assertThat(result.state().phase()).isEqualTo(SeaborneKernels.JETTING);
+  }
+
+  @Test
+  void hydroJetInLavaSendsTheLavaCue() {
+    MotionTuning lava = new MotionTuning(3, Map.of("speed", 1.5D, "ticks", 4D, "lava", 0.6D));
+    MotionResult result = JET.step(body(MotionBody.Fluid.LAVA, Pose.SWIMMING), input(true, new Vec3(1, 0, 0)), READY,
+        lava);
+
+    assertThat(result.acted()).isTrue();
+    assertThat(result.cue().id()).isEqualTo(LAVA_CUE);
   }
 
   @Test

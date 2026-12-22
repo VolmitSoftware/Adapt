@@ -7,12 +7,15 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
@@ -28,11 +31,14 @@ import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.api.world.GrownLedger;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockChange;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -46,12 +52,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.atomic.AtomicInteger;
 
 
 /**
@@ -60,8 +72,15 @@ import java.util.UUID;
  */
 public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
   public static final Id ID = Id.adapt("architect/upgrade/wrecking_hand");
+  public static final Id PALETTE_COST = Id.minecraft("bone_meal");
+  private static final Id AIR = Id.minecraft("air");
   private static final int MAX_SITES = 5;
+  private static final List<PaletteHook> PALETTES = new CopyOnWriteArrayList<>();
+  private static final Map<UUID, Id> CHOSEN = new ConcurrentHashMap<>();
   private final Map<UUID, Deque<Site>> sites = playerState();
+  private final Map<UUID, Deque<Change>> changes = playerState();
+  private final Map<UUID, Map<Id, Long>> journaledAt = playerState();
+  private Subscription placedHook = Subscription.NONE;
 
   public WreckingHand() {
     super(ID);
@@ -81,6 +100,23 @@ public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
   /** The registered Wrecking Hand, or null. */
   public static @Nullable WreckingHand find() {
     return ArchitectBuilds.find(ID, WreckingHand.class);
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    placedHook = BuildBatches.onPlaced((BuildBatch batch, BuildResult result) -> {
+      if (batch.keep() > 0) {
+        journaledAt.computeIfAbsent(batch.player().uuid(), (UUID ignored) -> new ConcurrentHashMap<>())
+            .put(batch.owner().getId(), System.currentTimeMillis());
+      }
+    });
+  }
+
+  @Override
+  public void unregister() {
+    placedHook.cancel();
+    placedHook = Subscription.NONE;
+    super.unregister();
   }
 
   /** How many undoable builds a new build of this player's keeps: Wrecking Hand's count, or one without it. */
@@ -151,20 +187,34 @@ public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
       HudStatus.show(player, TextFormat.RED + Text.key("adapt.upgrade.architect.master_builder.busy").resolve());
       return true;
     }
-    boolean started = BuildBatches.undo(player, owners, getUndoWindowMillis(level), getConfig().blocksPerTick, 0L,
+    long window = getUndoWindowMillis(level);
+    Change own = newest(player, owners, window);
+    if (own != null && own.at() >= lastJournaled(player, owners)) {
+      take(player, own);
+      revert(player, own);
+      if (own.withBatch()) {
+        batchUndo(player, owners, window);
+      }
+      return true;
+    }
+    if (batchUndo(player, owners, window)) {
+      return true;
+    }
+    if (own != null) {
+      take(player, own);
+      revert(player, own);
+      return true;
+    }
+    HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.wrecking_hand.nothing_to_undo").resolve());
+    return true;
+  }
+
+  private boolean batchUndo(PlayerRef player, Set<Id> owners, long window) {
+    return BuildBatches.undo(player, owners, window, getConfig().blocksPerTick, 0L,
         (BuildResult result) -> {
           forget(player, result.blocks());
-          cue(player.location().add(0, 1, 0), new FxCue(ArchitectDeclarations.Cues.UNDO,
-                  FxArgs.builder().integer("blocks", result.undone()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
-              player, (FxEmitter fallback) -> {
-              });
-          HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.upgrade.architect.wrecking_hand.undone").withMarkup("count", String.valueOf(result.undone())).resolve());
-          cue(player, MutationCue.WORK);
+          undone(player, result.undone());
         });
-    if (!started) {
-      HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.wrecking_hand.nothing_to_undo").resolve());
-    }
-    return true;
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -186,10 +236,16 @@ public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
     }
     MasonsTemplate template = MasonsTemplate.find();
     BlockStateRef state = ArchitectBuilds.placedState(player.inventory().offHand());
-    if (template == null || state == null || template.is(player.inventory().mainHand()) || !template.armsReplace(player)) {
+    PaletteHook palette = state == null ? chosenPalette(player) : null;
+    if (template == null || (state == null && palette == null) || template.is(player.inventory().mainHand())
+        || !template.armsReplace(player)) {
       return;
     }
     e.setCancelled(true);
+    if (palette != null) {
+      paint(player, e.clickedBlock(), palette);
+      return;
+    }
     replace(player, e.clickedBlock(), state, player.inventory().offHand().copyWithAmount(1));
   }
 
@@ -217,15 +273,8 @@ public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
       HudStatus.show(player, TextFormat.RED + Text.key("adapt.upgrade.architect.master_builder.busy").resolve());
       return;
     }
-    WorldRef world = clicked.world();
-    Point at = new Point(clicked.x(), clicked.y(), clicked.z());
-    Set<Point> own = siteOf(player, world.uid(), at);
-    Collection<Point> area = own;
-    if (area == null) {
-      List<Point> guide = guideOf(player);
-      area = guide.contains(at) ? guide : null;
-    }
-    List<BlockRef> targets = area == null ? List.of() : targets(player, world, area, own != null, state);
+    Area area = area(player, clicked);
+    List<BlockRef> targets = area == null ? List.of() : targets(player, clicked.world(), area.points(), area.own(), state);
     if (targets.isEmpty()) {
       HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.wrecking_hand.nothing_to_replace").resolve());
       return;
@@ -248,6 +297,329 @@ public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
     if (BuildBatches.start(batch.build())) {
       cue(player, MutationCue.WORK);
     }
+  }
+
+  /** The blocks a replace or palette stroke from {@code clicked} reaches: the player's build it belongs to, else the chalk guide. */
+  private @Nullable Area area(PlayerRef player, BlockRef clicked) {
+    Point at = new Point(clicked.x(), clicked.y(), clicked.z());
+    Set<Point> own = siteOf(player, clicked.world().uid(), at);
+    if (own != null) {
+      return new Area(own, true);
+    }
+    List<Point> guide = guideOf(player);
+    return guide.contains(at) ? new Area(guide, false) : null;
+  }
+
+  /**
+   * Adds a living palette to the replace brush. A player who chose it with {@link #choosePalette} and arms the
+   * template for replace paints the build or guide they click: each block the palette transforms is changed in place,
+   * a few a tick, through the break and place checks, paid up front in {@link #PALETTE_COST} by
+   * {@link PaletteHook#cost}, and journaled so an undo puts the originals back and returns the payment.
+   */
+  public static Subscription palette(PaletteHook hook) {
+    PALETTES.add(hook);
+    return () -> {
+      PALETTES.remove(hook);
+      CHOSEN.values().removeIf((Id chosen) -> chosen.equals(hook.id()));
+    };
+  }
+
+  /** The registered palettes, in registration order, for a palette menu. */
+  public static List<PaletteHook> palettes() {
+    return List.copyOf(PALETTES);
+  }
+
+  /** Picks the palette the player's replace brush paints with, or with null goes back to the off-hand block; false for an unknown palette. */
+  public static boolean choosePalette(PlayerRef player, @Nullable Id palette) {
+    if (palette == null) {
+      CHOSEN.remove(player.uuid());
+      return true;
+    }
+    for (PaletteHook hook : PALETTES) {
+      if (hook.id().equals(palette)) {
+        CHOSEN.put(player.uuid(), palette);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** The palette the player chose, or null when they paint with the off-hand block. */
+  public static @Nullable PaletteHook chosenPalette(PlayerRef player) {
+    Id chosen = CHOSEN.get(player.uuid());
+    if (chosen == null) {
+      return null;
+    }
+    for (PaletteHook hook : PALETTES) {
+      if (hook.id().equals(chosen)) {
+        return hook;
+      }
+    }
+    return null;
+  }
+
+  /** Paints the clicked build or guide with {@code hook}; false when nothing changed hands. */
+  boolean paint(PlayerRef player, BlockRef clicked, PaletteHook hook) {
+    int level = getActiveLevel(player);
+    if (level <= 0) {
+      return false;
+    }
+    if (BuildBatches.isRunning(player)) {
+      HudStatus.show(player, TextFormat.RED + Text.key("adapt.upgrade.architect.master_builder.busy").resolve());
+      return false;
+    }
+    Area area = area(player, clicked);
+    int allowed = (int) Math.round(getReplaceBlocks(level) * overcharge(player));
+    WorldRef world = clicked.world();
+    long seed = ThreadLocalRandom.current().nextLong();
+    Map<BlockRef, BlockChange> planned = new LinkedHashMap<>();
+    for (Point point : area == null ? List.<Point>of() : area.points()) {
+      if (planned.size() >= allowed) {
+        break;
+      }
+      if (!loaded(world, point.x(), point.y(), point.z())) {
+        continue;
+      }
+      BlockRef block = world.blockAt(point.x(), point.y(), point.z());
+      BlockChange change = (!area.own() && XpProvenance.isPlayerPlaced(block)) ? null : hook.transform(player, block, seed);
+      if (change == null || !near(block, change.block()) || planned.containsKey(change.block())
+          || !loaded(world, change.block().x(), change.block().y(), change.block().z())) {
+        continue;
+      }
+      planned.put(change.block(), change);
+    }
+    if (planned.isEmpty()) {
+      HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.wrecking_hand.nothing_to_replace").resolve());
+      return false;
+    }
+    int cost = Math.max(0, hook.cost(player, planned.size()));
+    List<ItemRef> paid = pay(player, cost);
+    if (paid == null) {
+      HudStatus.show(player, TextFormat.RED + Text.key("adapt.tool.architect.masons_template.short").withMarkup("items", cost + " " + PALETTE_COST.path().replace('_', ' ')).resolve());
+      return false;
+    }
+    List<Cell> cells = new ArrayList<>(planned.size());
+    int pace = Math.max(1, getConfig().blocksPerTick);
+    int index = 0;
+    for (BlockChange change : planned.values()) {
+      BlockRef block = change.block();
+      BlockStateRef before = block.state();
+      cells.add(new Cell(block, change.state(), before, false, List.of()));
+      AdaptApi.scheduler().runAt(block.location(), () -> apply(player, block, before, change.state()), 1L + (index++ / pace));
+    }
+    journal(player, new Change(ID, System.currentTimeMillis(), cells, paid, false));
+    cue(player, MutationCue.WORK);
+    return true;
+  }
+
+  /** Takes {@code count} of {@link #PALETTE_COST} from the player, all or nothing; null when they carry too few. */
+  private static @Nullable List<ItemRef> pay(PlayerRef player, int count) {
+    if (count == 0) {
+      return List.of();
+    }
+    ItemRef unit = AdaptApi.platform().host().items().create(PALETTE_COST, 1);
+    int carried = 0;
+    for (ItemRef held : player.inventory().contents()) {
+      carried += held != null && held.isSimilar(unit) ? held.amount() : 0;
+    }
+    if (carried < count) {
+      return null;
+    }
+    BuildPayment payment = BuildPayment.player(player);
+    List<ItemRef> paid = new ArrayList<>(count);
+    for (int taken = 0; taken < count; taken++) {
+      ItemRef item = payment.take(unit);
+      if (item == null) {
+        BuildPayment.give(player, paid);
+        return null;
+      }
+      paid.add(item);
+    }
+    return paid;
+  }
+
+  private void apply(PlayerRef player, BlockRef block, BlockStateRef before, BlockStateRef after) {
+    if (!player.isOnline() || !same(block.state(), before) || !canBlockBreak(player, block.location())
+        || !canBlockPlace(player, block.location()) || !ProtectionProbes.attemptBlockPlaceProbe(player, block)) {
+      return;
+    }
+    block.setState(after, true);
+    XpProvenance.recordPlacement(block, player);
+  }
+
+  /**
+   * Adds an erase to the player's Wrecking Hand undo history: undone by an undo of {@code owner} (such as
+   * {@link ArchitectChalkLine#ID} for a chalk wand undo), it puts each erased state back into its still empty spot
+   * through the place checks, paying one of the block's own item from the inventory; a spot whose item is missing stays
+   * empty. False without Wrecking Hand or with nothing erased.
+   */
+  public static boolean record(PlayerRef player, Id owner, Map<BlockRef, BlockStateRef> erased) {
+    WreckingHand hand = find();
+    if (hand == null || erased.isEmpty() || hand.getLevel(player) <= 0) {
+      return false;
+    }
+    List<Cell> cells = new ArrayList<>(erased.size());
+    for (Map.Entry<BlockRef, BlockStateRef> entry : erased.entrySet()) {
+      cells.add(new Cell(entry.getKey(), null, entry.getValue(), true, List.of()));
+    }
+    hand.journal(player, new Change(owner, System.currentTimeMillis(), cells, List.of(), false));
+    return true;
+  }
+
+  /**
+   * Adds a finished fill to the player's undo history: each change names a block and the state an undo of
+   * {@code owner} puts back, such as the lava a Cooling Field fill turned to stone. The undo changes only blocks that
+   * still hold what they hold now, through the break and place checks, at no cost. Ignored without Wrecking Hand.
+   */
+  public void recordUndo(PlayerRef player, List<BlockChange> changes, Id owner) {
+    if (changes.isEmpty() || getLevel(player) <= 0) {
+      return;
+    }
+    List<Cell> cells = new ArrayList<>(changes.size());
+    for (BlockChange change : changes) {
+      cells.add(new Cell(change.block(), change.block().state(), change.state(), false, List.of()));
+    }
+    journal(player, new Change(owner, System.currentTimeMillis(), cells, List.of(), false));
+  }
+
+  /** Keeps a change for the player's undo, newest first, as many as their build history keeps. */
+  void journal(PlayerRef player, Change change) {
+    Deque<Change> kept = changes.computeIfAbsent(player.uuid(), (UUID ignored) -> new ArrayDeque<>());
+    synchronized (kept) {
+      kept.addFirst(change);
+      int most = kept(player);
+      while (kept.size() > most) {
+        kept.removeLast();
+      }
+    }
+  }
+
+  /** How many journaled changes of the player's an undo can still take. */
+  int journaled(PlayerRef player) {
+    Deque<Change> kept = changes.get(player.uuid());
+    if (kept == null) {
+      return 0;
+    }
+    synchronized (kept) {
+      return kept.size();
+    }
+  }
+
+  private @Nullable Change newest(PlayerRef player, Set<Id> owners, long window) {
+    Deque<Change> kept = changes.get(player.uuid());
+    if (kept == null) {
+      return null;
+    }
+    long oldest = System.currentTimeMillis() - window;
+    synchronized (kept) {
+      for (Change change : kept) {
+        if (change.at() >= oldest && owners.contains(change.owner())) {
+          return change;
+        }
+      }
+    }
+    return null;
+  }
+
+  private void take(PlayerRef player, Change change) {
+    Deque<Change> kept = changes.get(player.uuid());
+    if (kept != null) {
+      synchronized (kept) {
+        kept.remove(change);
+      }
+    }
+  }
+
+  private long lastJournaled(PlayerRef player, Set<Id> owners) {
+    Map<Id, Long> times = journaledAt.get(player.uuid());
+    long last = 0L;
+    if (times != null) {
+      for (Id owner : owners) {
+        last = Math.max(last, times.getOrDefault(owner, 0L));
+      }
+    }
+    return last;
+  }
+
+  /** Puts a journaled change back a few blocks a tick, newest block first, and returns what it was paid. */
+  private void revert(PlayerRef player, Change change) {
+    int pace = Math.max(1, getConfig().blocksPerTick);
+    AtomicInteger done = new AtomicInteger();
+    List<Cell> cells = new ArrayList<>(change.cells());
+    Collections.reverse(cells);
+    long last = 1L;
+    for (int index = 0; index < cells.size(); index++) {
+      Cell cell = cells.get(index);
+      long delay = 1L + (index / pace);
+      last = delay;
+      AdaptApi.scheduler().runAt(cell.block().location(), () -> {
+        if (restore(player, cell)) {
+          done.incrementAndGet();
+        }
+      }, delay);
+    }
+    if (!change.refund().isEmpty()) {
+      BuildPayment.give(player, change.refund());
+    }
+    AdaptApi.scheduler().runAt(player.location(), () -> undone(player, done.get()), last + 1L);
+  }
+
+  /** Puts one journaled block back; false when its spot changed since or the player may not build there. */
+  boolean restore(PlayerRef player, Cell cell) {
+    BlockRef block = cell.block();
+    if (!player.isOnline() || !loaded(block.world(), block.x(), block.y(), block.z())) {
+      return false;
+    }
+    if (cell.expect() == null ? !(block.isAir() || block.isReplaceable()) : !same(block.state(), cell.expect())) {
+      return false;
+    }
+    if (!canBlockBreak(player, block.location()) || !canBlockPlace(player, block.location())
+        || !ProtectionProbes.attemptBlockPlaceProbe(player, block)) {
+      return false;
+    }
+    BlockStateRef restore = cell.restore();
+    if (restore == null) {
+      GrownLedger.forget(block);
+      block.setType(AIR, true);
+      XpProvenance.forgetPlacement(block);
+    } else {
+      if (cell.fromInventory()) {
+        Id item = restore.placementItem();
+        if (item == null || BuildPayment.player(player).take(AdaptApi.platform().host().items().create(item, 1)) == null) {
+          return false;
+        }
+      }
+      block.setState(restore, true);
+      if (cell.fromInventory()) {
+        XpProvenance.recordPlacement(block, player);
+      }
+    }
+    if (!cell.refund().isEmpty()) {
+      BuildPayment.give(player, cell.refund());
+    }
+    return true;
+  }
+
+  private void undone(PlayerRef player, int blocks) {
+    cue(player.location().add(0, 1, 0), new FxCue(ArchitectDeclarations.Cues.UNDO,
+            FxArgs.builder().integer("blocks", blocks).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        player, (FxEmitter fallback) -> {
+        });
+    HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.upgrade.architect.wrecking_hand.undone").withMarkup("count", String.valueOf(blocks)).resolve());
+    cue(player, MutationCue.WORK);
+  }
+
+  private static boolean same(BlockStateRef first, BlockStateRef second) {
+    return first.type().equals(second.type()) && first.properties().equals(second.properties());
+  }
+
+  private static boolean near(BlockRef source, BlockRef changed) {
+    return source.world().equals(changed.world()) && Math.abs(source.x() - changed.x()) <= 1
+        && Math.abs(source.y() - changed.y()) <= 1 && Math.abs(source.z() - changed.z()) <= 1;
+  }
+
+  private static boolean loaded(WorldRef world, int x, int y, int z) {
+    return y >= world.minHeight() && y < world.maxHeight() && world.isChunkLoaded(x >> 4, z >> 4);
   }
 
   private List<BlockRef> targets(PlayerRef player, WorldRef world, Collection<Point> area, boolean ownBuild,
@@ -316,6 +688,40 @@ public class WreckingHand extends SkillUpgrade<WreckingHand.Config> {
   }
 
   private record Site(UUID world, Set<Point> points) {
+  }
+
+  private record Area(Collection<Point> points, boolean own) {
+  }
+
+  /**
+   * A block an undo puts back: {@code expect} is the state the spot must still hold (null: an empty spot),
+   * {@code restore} what goes back (null: air), {@code fromInventory} whether it costs one of its own item, and
+   * {@code refund} what the player gets back for it.
+   */
+  record Cell(BlockRef block, @Nullable BlockStateRef expect, @Nullable BlockStateRef restore, boolean fromInventory,
+              List<ItemRef> refund) {
+  }
+
+  /**
+   * A journaled change of the player's, undone by an undo of {@code owner}; {@code refund} is returned once on undo,
+   * and {@code withBatch} also undoes the player's newest journaled batch of the same owners.
+   */
+  record Change(Id owner, long at, List<Cell> cells, List<ItemRef> refund, boolean withBatch) {
+  }
+
+  /** A living palette for the replace brush. */
+  public interface PaletteHook {
+    /** The palette's id, as a menu and {@link #choosePalette} name it. */
+    Id id();
+
+    /**
+     * The change this palette makes for {@code block}, at it or a block next to it, or null to leave it;
+     * {@code noiseSeed} is the same for one stroke, so patterns follow noise rather than a grid.
+     */
+    @Nullable BlockChange transform(PlayerRef player, BlockRef block, long noiseSeed);
+
+    /** How many {@link #PALETTE_COST} a stroke changing {@code changed} blocks costs. */
+    int cost(PlayerRef player, int changed);
   }
 
   @ConfigDescription("Erase, pick up and rotate your placements, undo your last builds, and replace a guide or build with another block.")

@@ -4,19 +4,21 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.viewer.LayerSpec;
-import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.brewing.EffectOwners;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.brewing.BrewFx;
+import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -26,10 +28,14 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -43,9 +49,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * onto what it attacks; a helpful one stays on the pet for a few minutes.
  */
 public final class DosedBite extends PairAbility<DosedBite.Config> {
-  private static final int DOSE_TICKS = 1200;
   private static final Id POTION = Id.minecraft("potion");
   private static final Id GLASS_BOTTLE = Id.minecraft("glass_bottle");
+  private static final Id BOTTLE_EMPTY = Id.minecraft("item.bottle.empty");
   private final Map<UUID, Dose> doses = new ConcurrentHashMap<>();
 
   public DosedBite(MutationSlot slot) {
@@ -60,6 +66,9 @@ public final class DosedBite extends PairAbility<DosedBite.Config> {
 
   @Override
   public void unregister() {
+    for (Dose dose : doses.values()) {
+      dose.drip.end();
+    }
     doses.clear();
     super.unregister();
   }
@@ -85,13 +94,26 @@ public final class DosedBite extends PairAbility<DosedBite.Config> {
       return;
     }
     LivingRef victim = (LivingRef) e.entity();
+    PlayerRef owner = PetEvents.owner(pet);
     for (EffectInstance effect : dose.effects) {
       victim.addEffect(EffectInstance.of(effect.type(), Math.min(effect.durationTicks(), getConfig().biteTicksCap), effect.amplifier()));
+      if (owner != null && Brews.harmful(effect.type()) && !Brews.instant(effect.type())) {
+        EffectOwners.record(victim, effect.type(), owner.uuid(), 0);
+      }
     }
     if (dose.bites <= 1) {
       doses.remove(pet.uuid());
+      dose.drip.end();
     } else {
-      doses.put(pet.uuid(), new Dose(dose.effects, dose.bites - 1));
+      doses.put(pet.uuid(), new Dose(dose.effects, dose.bites - 1, dose.drip));
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDeathEvent e) {
+    Dose dose = doses.isEmpty() ? null : doses.remove(e.entity().uuid());
+    if (dose != null) {
+      dose.drip.end();
     }
   }
 
@@ -110,22 +132,35 @@ public final class DosedBite extends PairAbility<DosedBite.Config> {
     for (EffectInstance effect : effects) {
       harmful |= AdaptApi.platform().host().registries().effectCategory(effect.type()) == EffectCategory.HARMFUL;
     }
+    Rgb color = BrewFx.color(held);
     if (harmful) {
-      doses.put(pet.uuid(), new Dose(List.copyOf(effects), byLevel(getConfig().bitesByLevel, use.level())));
+      Dose before = doses.remove(pet.uuid());
+      if (before != null) {
+        before.drip.end();
+      }
+      FxAttach drip = Fx.attach(this, pet, new FxCue(TamingDeclarations.CUE_DOSED_DRIP, FxArgs.builder().color("color", color).build()),
+          FxKind.AESTHETIC, player);
+      doses.put(pet.uuid(), new Dose(List.copyOf(effects), byLevel(getConfig().bitesByLevel, use.level()), drip));
     } else {
       int ticks = byLevel(getConfig().helpfulTicksByLevel, use.level());
       for (EffectInstance effect : effects) {
-        pet.addEffect(EffectInstance.of(effect.type(), ticks, effect.amplifier()));
+        pet.addEffect(EffectInstance.of(effect.type(), ticks, effect.amplifier()).withParticles(true));
       }
     }
     player.inventory().setMainHand(AdaptApi.platform().host().items().create(GLASS_BOTTLE, 1));
-    GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_MUZZLE)
-        .forTicks(harmful ? DOSE_TICKS : byLevel(getConfig().helpfulTicksByLevel, use.level())));
     boolean toxic = harmful;
-    cue(pet.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_DOSED_BITE, FxArgs.builder().flag("harmful", toxic)
-            .vector("direction", pet.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback.burst(toxic ? Particles.WITCH : Particles.HEART, 6, 0.3D));
+    cue(mouth(pet), new FxCue(TamingDeclarations.CUE_DOSED_BITE, FxArgs.builder().flag("harmful", toxic).color("color", color)
+            .entity("from", player.uuid()).id("species", pet.type()).vector("direction", pet.location().direction()).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.particle(BrewFx.swirl(color), 5, 0D, 0D, 0D, 0.1D, 0D)
+            .sound(BOTTLE_EMPTY, 0.5F, toxic ? 0.9F : 1.2F));
     return Outcome.INSTANT;
+  }
+
+  /** The pet's mouth: just under its eyes, half its width ahead of them along its body. */
+  static Loc mouth(LivingRef pet) {
+    Vec3 ahead = pet.location().direction().withY(0D);
+    Vec3 forward = ahead.lengthSquared() < 1.0E-6D ? Vec3.ZERO : ahead.normalize().multiply(pet.width() * 0.5D);
+    return pet.eyeLocation().add(forward.x(), -0.1D, forward.z());
   }
 
   private static List<EffectInstance> effects(ItemRef potion) {
@@ -146,7 +181,7 @@ public final class DosedBite extends PairAbility<DosedBite.Config> {
     return dose == null ? 0 : dose.bites;
   }
 
-  private record Dose(List<EffectInstance> effects, int bites) {
+  private record Dose(List<EffectInstance> effects, int bites, FxAttach drip) {
   }
 
   @ConfigDescription("Feed your pet a potion: harmful ones ride its bites, helpful ones stay on it.")

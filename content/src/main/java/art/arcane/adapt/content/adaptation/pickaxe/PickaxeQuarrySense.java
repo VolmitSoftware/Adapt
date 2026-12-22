@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.HiddenVein;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -48,6 +49,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
+import art.arcane.adapt.api.item.ItemWear;
 import art.arcane.adapt.api.item.MaxDurability;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -73,11 +75,14 @@ import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.content.fx.TradeLooks;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Config> {
   private static final Rgb DULL = new Rgb(120, 120, 120);
@@ -86,6 +91,10 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
   private static final int MAX_SCAN_RADIUS = 32;
   private static final int MAX_BLOCK_CHECKS_PER_ACTIVATION = 4096;
   private static final int MAX_HIGHLIGHTS_PER_ACTIVATION = 16;
+  /** How many more matches than the marker cap a scan gathers when match rules may reorder them. */
+  private static final int RULE_OVERSCAN = 4;
+  private static final List<Consumer<Scan>> SCAN_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<MatchRule> MATCH_RULES = new CopyOnWriteArrayList<>();
   private static final int SONAR_TICKS = 20;
   private static final Vec3 ORE_BOX = new Vec3(1D, 1D, 1D);
   private static final Id DIAMOND_ORE = Id.minecraft("diamond_ore");
@@ -228,10 +237,10 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
         .radius(radius)
         .denseRadius(getConfig().denseScanRadius)
         .maxSamples(checks)
-        .maxResults(getMaxHighlights(level))
+        .maxResults(getMaxHighlights(level) * (MATCH_RULES.isEmpty() ? 1 : RULE_OVERSCAN))
         .supply(hiddenMatches)
-        .matching((Id material) -> (anyOre ? PickaxeVein.isOre(material) : isQuarryOre(material))
-            && filter.accepts(material))
+        .matching((Id material) -> ((anyOre ? PickaxeVein.isOre(material) : isQuarryOre(material))
+            || ruled(p, material)) && filter.accepts(material))
         .onComplete((BlockScan.Result result) -> completeScan(p, pickaxeType, radius, result))
         .build();
     UUID scanId = request.submit(this, p.uuid());
@@ -254,7 +263,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
         return;
       }
 
-      List<BlockScan.Match> ores = result.matches();
+      List<BlockScan.Match> ores = ranked(p, result.matches(), getMaxHighlights(activeLevel));
       int cooldownTicks = getCooldownTicks(activeLevel);
       if (ores.isEmpty()) {
         showEmptyScan(p);
@@ -283,10 +292,72 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
       scanCooldowns.mark(playerId, cooldownTicks * 50L);
       showSuccessfulScan(p, scanRadius, ores.size());
       OreReader.scanned(this, p);
+      Scan scan = new Scan(p, result.world(), scanRadius, activeLevel, List.copyOf(ores),
+          System.currentTimeMillis() + (highlightTicks * 50L));
+      for (Consumer<Scan> listener : SCAN_LISTENERS) {
+        listener.accept(scan);
+      }
     });
     if (!scheduled) {
       activeScans.remove(playerId, result.scan());
     }
+  }
+
+  private static boolean ruled(PlayerRef player, Id block) {
+    for (MatchRule rule : MATCH_RULES) {
+      if (rule.matches(player, block)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * The matches a scan outlines: with match rules, the highest rule priority first, nearer first within a priority,
+   * cut to the marker cap; without, as the scan found them.
+   */
+  static List<BlockScan.Match> ranked(PlayerRef player, List<BlockScan.Match> matches, int cap) {
+    if (MATCH_RULES.isEmpty()) {
+      return matches;
+    }
+    List<BlockScan.Match> ordered = new ArrayList<>(matches);
+    ordered.sort(Comparator.comparingInt((BlockScan.Match match) -> -priority(player, match.block()))
+        .thenComparingDouble(BlockScan.Match::distanceSquared));
+    return ordered.size() > cap ? List.copyOf(ordered.subList(0, cap)) : ordered;
+  }
+
+  private static int priority(PlayerRef player, Id block) {
+    int best = 0;
+    for (MatchRule rule : MATCH_RULES) {
+      if (rule.matches(player, block)) {
+        best = Math.max(best, rule.priority(player, block));
+      }
+    }
+    return best;
+  }
+
+  /** Hears every Quarry Sense scan that outlined ores, on the player's thread. */
+  public static Subscription onScan(Consumer<Scan> listener) {
+    SCAN_LISTENERS.add(listener);
+    return () -> SCAN_LISTENERS.remove(listener);
+  }
+
+  /** Adds block kinds a scan finds and ranks them inside the marker cap; plain ores rank 0. */
+  public static Subscription extendMatches(MatchRule rule) {
+    MATCH_RULES.add(rule);
+    return () -> MATCH_RULES.remove(rule);
+  }
+
+  /** A scan that outlined ores: where, how wide, at what level, what it found, and when the outlines go out. */
+  public record Scan(PlayerRef player, WorldRef world, int radius, int level, List<BlockScan.Match> matches,
+                     long expiresAt) {
+  }
+
+  /** Extra block kinds a scan finds for a player, and their rank inside the marker cap. */
+  public interface MatchRule {
+    boolean matches(PlayerRef player, Id block);
+
+    int priority(PlayerRef player, Id block);
   }
 
   static boolean canCompleteScan(int activeLevel, WorldRef scannedWorld, WorldRef currentWorld) {
@@ -515,9 +586,7 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
       return false;
     }
 
-    hand.setDamage(currentDamage + durabilityCost);
-    p.inventory().setMainHand(hand);
-    return true;
+    return ItemWear.setDamage(p, p.inventory().heldSlot(), currentDamage + durabilityCost);
   }
 
   private boolean tryReduceMaxDurability(PlayerRef p, ItemRef hand, int durabilityCost) {
@@ -533,7 +602,9 @@ public class PickaxeQuarrySense extends SimpleAdaptation<PickaxeQuarrySense.Conf
     }
 
     hand.setMaxDamage(Math.max(1, newMax));
-    p.inventory().setMainHand(hand);
+    if (p.inventory().mainHand().maxDamage() != hand.maxDamage()) {
+      p.inventory().setMainHand(hand);
+    }
     return true;
   }
 

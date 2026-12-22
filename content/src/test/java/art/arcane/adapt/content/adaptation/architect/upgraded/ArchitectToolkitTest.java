@@ -741,7 +741,7 @@ class ArchitectToolkitTest {
       adapt.post(new BlockPlaceEvent(player, placed, FakeBlockState.of("air"), source, player.inventory().mainHand(),
           Hand.MAIN_HAND));
       platform.scheduler().advance(3);
-      provenance.verify(() -> XpProvenance.recordPlacement(any(BlockRef.class)), org.mockito.Mockito.times(9));
+      provenance.verify(() -> XpProvenance.recordPlacement(any(BlockRef.class), any()), org.mockito.Mockito.times(9));
     }
     int face = placed(layer(45));
     adapt.post(new PlayerInteractEvent(player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND, player.inventory().mainHand(),

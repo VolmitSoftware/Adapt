@@ -1,29 +1,34 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
-import art.arcane.adapt.api.viewer.LayerLook;
-import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
-import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.viewer.LayerPort;
-import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
+import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.content.mutation.pairs.swords.SwordsKit;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -82,7 +87,7 @@ public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Confi
   private void onKip(PlayerRef player) {
     EntityRef attacker = attackers.remove(player.uuid());
     Vec3 jump = AgilityMoves.thrown(player).withY(0D);
-    if (attacker == null || !attacker.isValid() || jump.lengthSquared() <= 1.0E-4D) {
+    if (attacker == null || !attacker.isValid() || !player.location().sameWorld(attacker.location()) || jump.lengthSquared() <= 1.0E-4D) {
       return;
     }
     Vec3 toward = attacker.location().position().subtract(player.location().position()).withY(0D);
@@ -92,9 +97,11 @@ public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Confi
       if (LayerPort.current().available()) {
         LayerPort.current().show(player, LayerSpec.of(LAYER_GLINT).item(player.inventory().mainHand()).forTicks(GLINT_TICKS));
       }
-      if (MotionGrant.live()) {
-        MotionPush.velocity(player, toward.normalize().multiply(getConfig().lungeSpeed)
-            .withY(Math.max(player.velocity().y(), getConfig().lungeLift)));
+      MotionPush.velocity(player, toward.normalize().multiply(getConfig().lungeSpeed)
+          .withY(Math.max(player.velocity().y(), getConfig().lungeLift)));
+      TempestFlow flow = SwordsKit.tempestFlow(player);
+      if (flow != null) {
+        flow.protect(player.uuid(), System.currentTimeMillis() + getConfig().protectMillis);
       }
       cue(player, AgilityMoves.cue(CUE_RISE, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> { });
     }
@@ -102,7 +109,8 @@ public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Confi
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    if (armed.isEmpty() || !(e.damager() instanceof PlayerRef player)) {
+    if (armed.isEmpty() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)
+        || !(e.entity() instanceof LivingRef creature) || !TargetRules.harmable(this, player, creature)) {
       return;
     }
     UUID target = armed.get(player.uuid());
@@ -119,6 +127,11 @@ public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Confi
     if (e == null) {
       return Outcome.MISSED;
     }
+    SwordsRiposteWindow counter = SwordsKit.riposteWindow();
+    if (counter != null && use.target() != null) {
+      counter.counter(use.player(), use.target());
+    }
+    HudStatus.cooldown(use.player(), this, cooldownMillis(use.level()));
     e.setDamage(e.damage() + (getConfig().riposteDamage * byLevel(getConfig().bonusShareByLevel, use.level())));
     cue(e.entity().location(), AgilityMoves.cue(CUE_RIPOSTE, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
         .burst(Particles.CRIT, 12, 0.4D)
@@ -130,6 +143,8 @@ public final class SpringbackRiposte extends PairAbility<SpringbackRiposte.Confi
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Speed of the rising lunge toward the attacker, in blocks per tick.", impact = "Higher values close the gap faster.")
     double lungeSpeed = 0.6D;
+    @ConfigDoc(value = "Flow protection after the jump, in milliseconds.", impact = "Higher values give longer to counter.")
+    long protectMillis = 1_000L;
     @ConfigDoc(value = "Least upward speed of the rising lunge, in blocks per tick.", impact = "Higher values rise higher into the riposte.")
     double lungeLift = 0.42D;
     @ConfigDoc(value = "Share of the riposte bonus dealt at levels 1, 2 and 3.", impact = "Higher values riposte harder.")

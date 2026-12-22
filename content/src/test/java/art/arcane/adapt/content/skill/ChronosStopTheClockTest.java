@@ -156,7 +156,7 @@ class ChronosStopTheClockTest {
   void aStopShowsItsCooldownOnThePackHud() throws ReflectiveOperationException {
     List<String> sent = new CopyOnWriteArrayList<>();
     PackHudPort pack = new PackHudPort(HudPort.NONE, (PlayerRef viewer) -> viewer.uuid().equals(player.uuid()),
-        () -> HudPlacement.HOTBAR, (PlayerRef viewer) -> PageTone.LIGHT,
+        (PlayerRef viewer) -> HudPlacement.HOTBAR, (PlayerRef viewer) -> PageTone.LIGHT,
         (String sprite) -> sprite.contains("chronos") ? "[chronos]" : null, (String legacy) -> legacy,
         (int level) -> "Lv " + level, System::currentTimeMillis,
         (PlayerRef viewer, Runnable task, int delayTicks, Runnable retired) -> true,

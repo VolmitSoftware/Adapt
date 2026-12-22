@@ -39,14 +39,14 @@ class BorrowedHarvestTest {
   }
 
   @Test
-  void fortyPercentOfAPulseComesFromFoodAtTheFirstLevel() {
+  void sixtyPercentOfAPulseComesFromFoodAtTheFirstLevel() {
     bench.ability("chronos", "herbalism", AbilitySlot.THIRD, 1);
     ChronosBorrowedTime borrowed = GuardBench.learnBorrowedTime(bench);
     bench.player.setFoodLevel(20);
 
     EntityDamageEvent pulse = pulse(borrowed, true);
 
-    assertThat(pulse.damage()).isCloseTo(1.2D, within(1.0E-6D));
+    assertThat(pulse.damage()).isCloseTo(0.8D, within(1.0E-6D));
   }
 
   @Test

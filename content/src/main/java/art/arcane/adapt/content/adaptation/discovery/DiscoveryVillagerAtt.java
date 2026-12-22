@@ -329,7 +329,7 @@ public class DiscoveryVillagerAtt extends SimpleAdaptation<DiscoveryVillagerAtt.
   }
 
   /** The price cut Hero of the Village at {@code amplifier} gives an offer of {@code baseCost}. */
-  static int heroDiscount(int baseCost, int amplifier) {
+  public static int heroDiscount(int baseCost, int amplifier) {
     return Math.max(1, (int) Math.floor((0.3D + 0.0625D * amplifier) * baseCost));
   }
 

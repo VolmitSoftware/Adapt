@@ -1,0 +1,294 @@
+{
+  "level_up": {
+    "site": "workshop",
+    "view": "square",
+    "shot": "observer",
+    "set": "enchanting-table",
+    "grants": [],
+    "start": [
+      0.5,
+      0,
+      2.2,
+      180,
+      12
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
+      "xp set {actor} 30 levels"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          0.75,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 29
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 30
+      },
+      {
+        "verb": "window",
+        "action": "button",
+        "index": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": -6
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "levelUp": {
+      "skill": "adapt:enchanting",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "xp query {actor} levels",
+        "op": "became",
+        "pattern": "has 29 experience levels",
+        "at": "result",
+        "text": "the first offer enchants the sword for one level"
+      }
+    ],
+    "expect": {
+      "visual": "At the workshop table the actor enchants an iron sword; that enchant crosses into Enchanting rank 15 and the level-up plays round them as they step back from the table and look up at it."
+    }
+  },
+  "masterwork": {
+    "site": "workshop",
+    "view": "square",
+    "set": "enchanting-table",
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill enchanting 20 player={actor}",
+      "adaptqa proof masterwork {actor} enchanting off mw"
+    ],
+    "start": [
+      0.5,
+      0,
+      3.5,
+      180,
+      8
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
+      "xp set {actor} 30 levels"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 12
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 3.0,
+        "face": [
+          0.5,
+          0.9,
+          -0.5
+        ]
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:enchanting",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 224,
+    "subject": {
+      "point": [
+        0.5,
+        0.9,
+        -0.5
+      ]
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "♰ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks enchanting"
+      }
+    ],
+    "longWait": "the Masterwork reveal runs 84 ticks after the confirm and the take holds until its last star fades",
+    "expect": {
+      "visual": "The player opens Enchanting, reviews the Masterwork choice and confirms. The book shows the new perks and the Masterworked Enchanting notification."
+    }
+  }
+}

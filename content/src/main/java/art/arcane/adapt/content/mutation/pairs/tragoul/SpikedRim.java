@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -24,10 +25,16 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import java.util.Map;
+import java.util.UUID;
+
 /** TragOul leading Blocking, first ability: hits stopped on a shield still meet Thorns, harder and sooner. */
 public final class SpikedRim extends PairAbility<SpikedRim.Config> {
   private static final Id WEAKNESS = Id.minecraft("weakness");
   private static final int RIM_TICKS = 20;
+  private static final long HUD_MIN_MILLIS = 1_000L;
+
+  private final Map<UUID, Long> lastOnPlayer = playerState();
 
   public SpikedRim(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cactus"));
@@ -46,8 +53,16 @@ public final class SpikedRim extends PairAbility<SpikedRim.Config> {
       return;
     }
     LivingRef attacker = ThornsHits.attacker(e);
-    if (attacker != null && ThornsHits.thorns(player) > 0D) {
-      fire(player, attacker, null, false);
+    if (attacker == null || ThornsHits.thorns(player) <= 0D) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    Long last = lastOnPlayer.get(player.uuid());
+    if (attacker instanceof PlayerRef && last != null && now - last < getConfig().playerCooldownMillis) {
+      return;
+    }
+    if (fire(player, attacker, null, false) && attacker instanceof PlayerRef) {
+      lastOnPlayer.put(player.uuid(), now);
     }
   }
 
@@ -58,11 +73,17 @@ public final class SpikedRim extends PairAbility<SpikedRim.Config> {
     if (attacker == null || !attacker.isValid() || attacker.isDead() || !canDamageTarget(player, attacker)) {
       return Outcome.MISSED;
     }
-    double damage = ThornsHits.thorns(player) * byLevel(getConfig().thornsMultiplierByLevel, use.level());
+    boolean human = attacker instanceof PlayerRef;
+    double multiplier = byLevel(getConfig().thornsMultiplierByLevel, use.level());
+    double damage = ThornsHits.thorns(player) * (human ? Math.min(multiplier, getConfig().playerThornsMultiplierCap) : multiplier);
     ThornsHits.strike(this, player, attacker, damage);
     int frailty = byLevel(getConfig().frailtyTicksByLevel, use.level());
-    if (frailty > 0) {
+    if (frailty > 0 && !human) {
       attacker.addEffect(EffectInstance.of(WEAKNESS, frailty, 0).withAmbient(true));
+    }
+    long wait = human ? Math.max(cooldownMillis(use.level()), getConfig().playerCooldownMillis) : cooldownMillis(use.level());
+    if (wait >= HUD_MIN_MILLIS) {
+      HudStatus.cooldown(player, this, wait);
     }
     TragoulCues.layer(player, LayerSpec.of(TragOulDeclarations.LAYER_SPIKED_RIM).forTicks(RIM_TICKS));
     Loc hit = attacker.location().add(0, attacker.height() * 0.6D, 0);
@@ -78,6 +99,10 @@ public final class SpikedRim extends PairAbility<SpikedRim.Config> {
     double[] thornsMultiplierByLevel = {1D, 1.5D, 2D};
     @ConfigDoc(value = "Curse of Frailty weakness put on the attacker, in ticks, at levels 1, 2 and 3; 0 puts none.", impact = "Higher values keep blocked attackers weak longer.")
     int[] frailtyTicksByLevel = {0, 60, 80};
+    @ConfigDoc(value = "Most Thorns multiples a blocked hit from a player sends back, whatever the level.", impact = "Higher values make shields hurt players who hit them more.")
+    double playerThornsMultiplierCap = 1D;
+    @ConfigDoc(value = "Milliseconds between Thorns replies to blocked hits from players, at least the level's own wait.", impact = "Lower values let players who keep hitting the shield take more Thorns.")
+    long playerCooldownMillis = 1_000L;
 
     public Config() {
       cooldownMillisByLevel = new long[]{1_500L, 1_000L, 500L};

@@ -1,10 +1,12 @@
 package art.arcane.adapt.content.adaptation.brewing;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
+import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.content.skill.SkillBrewing;
 import art.arcane.adapt.engine.masterwork.Masteries;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
@@ -36,6 +38,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -114,6 +117,25 @@ class BrewingMasteriesTest {
 
     assertThat(bystander.effect(BLINDNESS)).isNotNull();
     assertThat(late.effect(BLINDNESS)).isNotNull();
+  }
+
+  @Test
+  void poisonersRackDrawsOneLowCloudInTheBrewColourInsteadOfARingPerPulse() {
+    buy(PoisonersRack.ID);
+    List<AdaptEffectEvent> cues = new ArrayList<>();
+    adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (event.type() == AdaptEffectEvent.Type.CUE && BrewingDeclarations.Cues.POISONERS_CLOUD.equals(event.cue())) {
+        cues.add(event);
+      }
+    });
+
+    splash(EffectInstance.of(BLINDNESS, 600, 0));
+    platform.scheduler().advance(45);
+
+    assertThat(cues).hasSize(1);
+    assertThat(cues.getFirst().args().color("color", null)).isNotNull();
+    assertThat(cues.getFirst().args().number("radius", 0D)).isPositive();
+    assertThat(cues.getFirst().args().integer("ticks", 0)).isPositive();
   }
 
   @Test

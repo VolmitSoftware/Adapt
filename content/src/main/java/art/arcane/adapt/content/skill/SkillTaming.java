@@ -59,6 +59,7 @@ import art.arcane.adapt.content.adaptation.taming.upgraded.Alpha;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -96,7 +97,7 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
   public SkillTaming() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFFAA00));
+    setColor(SkillMaterial.TAMING.primary());
     setInterval(3480);
     setIcon(Id.minecraft("lead"));
     registerAdaptation(TamingHealthBoost.ID, TamingHealthBoost::new);
@@ -121,8 +122,8 @@ public class SkillTaming extends SimpleSkill<SkillTaming.Config> {
         .toolUpgrade(OneMind.ID, OneMind::new, List.of(TamingAlphasCommand.ID, TamingBeastRecall.ID, TamingFetch.ID), Set.of())
         .upgrade(BloodBond.ID, BloodBond::new,
             List.of(TamingSharedPain.ID, TamingGuardianInstinct.ID, TamingLastBreath.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("entity.wolf.ambient"), Id.minecraft("entity.parrot.eat"),
-            Id.minecraft("entity.parrot.fly"), Id.minecraft("entity.wolf.pant")))
+        .sounds(SoundPalette.of(Id.minecraft("entity.wolf.hurt"), Id.minecraft("block.tripwire.attach"),
+            Id.minecraft("entity.wolf.ambient"), Id.minecraft("entity.wolf.pant")))
         .tint(Rgb.of(0xcfc4b0))
         // Alpha's Command with a bone.
         .build());

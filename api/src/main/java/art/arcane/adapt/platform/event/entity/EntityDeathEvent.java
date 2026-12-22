@@ -10,6 +10,7 @@ import org.jetbrains.annotations.ApiStatus;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.IntFunction;
 
 /**
  * A living entity died. Posted after the platform decided the drops and before they spawn. The core event cannot be
@@ -29,6 +30,8 @@ public class EntityDeathEvent extends AdaptEvent {
   private final List<ItemRef> drops;
   private int droppedExp;
   private boolean platformCancelled;
+  private int lootingLevel = -1;
+  private IntFunction<List<ItemRef>> lootRoller;
 
   public EntityDeathEvent(LivingRef entity, PlayerRef killer, EntityRef directDamager, EntityRef causingEntity,
                           DamageCause cause, List<ItemRef> drops, int droppedExp) {
@@ -87,6 +90,36 @@ public class EntityDeathEvent extends AdaptEvent {
   /** Experience the death drops. */
   public int droppedExp() {
     return droppedExp;
+  }
+
+  /** Looting level a handler re-rolled the drops with, or -1 when the drops are vanilla's. */
+  public int lootingLevel() {
+    return lootingLevel;
+  }
+
+  /**
+   * Re-rolls the creature's loot table at this Looting level and replaces {@link #drops()} with the result, so later
+   * handlers see the new drops. Only for natural kills; the caller checks its farm rules first. Does nothing where
+   * the platform cannot roll the table (players, creatures without a table).
+   */
+  public void setLootingLevel(int level) {
+    IntFunction<List<ItemRef>> roller = lootRoller;
+    if (roller == null) {
+      return;
+    }
+    List<ItemRef> rolled = roller.apply(Math.max(0, level));
+    if (rolled == null) {
+      return;
+    }
+    lootingLevel = Math.max(0, level);
+    drops.clear();
+    drops.addAll(rolled);
+  }
+
+  /** Set by the platform bridge: rolls the creature's table at a Looting level, or returns null when it cannot. */
+  @ApiStatus.Internal
+  public void setLootRoller(IntFunction<List<ItemRef>> lootRoller) {
+    this.lootRoller = lootRoller;
   }
 
   /** Changes the dropped experience; negative values become 0. */

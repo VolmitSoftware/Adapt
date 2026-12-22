@@ -2,7 +2,7 @@ package art.arcane.adapt.content.adaptation.excavation;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -16,7 +16,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /**
@@ -24,8 +27,11 @@ import java.util.function.Predicate;
  * down, otherwise upright across the view. The break runs one tick after the dig so the origin is gone first.
  */
 public final class ExcavationPlane {
+  private static final Map<Id, BiConsumer<PlayerRef, List<BlockRef>>> CARVED_ANY = new ConcurrentHashMap<>();
+
   private final Adaptation<?> owner;
   private final List<int[]> cells;
+  private final BiPredicate<PlayerRef, BlockRef> soft;
   private final BiConsumer<PlayerRef, List<BlockRef>> onCarved;
 
   /**
@@ -38,9 +44,29 @@ public final class ExcavationPlane {
 
   /** A plane of the {@code reach} rings around the dug block, taken nearest ring first. */
   public ExcavationPlane(Adaptation<?> owner, int reach, BiConsumer<PlayerRef, List<BlockRef>> onCarved) {
+    this(owner, reach, (PlayerRef player, BlockRef block) -> ExcavationBlocks.softFor(player, block.type()), onCarved);
+  }
+
+  /** A plane of the {@code reach} rings whose blocks {@code soft} accepts as diggable ground. */
+  public ExcavationPlane(Adaptation<?> owner, int reach, BiPredicate<PlayerRef, BlockRef> soft,
+                         BiConsumer<PlayerRef, List<BlockRef>> onCarved) {
     this.owner = owner;
     this.cells = cells(reach);
+    this.soft = soft;
     this.onCarved = onCarved;
+  }
+
+  /** Hears every plane carve of every owner under {@code source} until the subscription is cancelled. */
+  public static Subscription onCarvedAny(Id source, BiConsumer<PlayerRef, List<BlockRef>> listener) {
+    CARVED_ANY.put(source, listener);
+    return () -> CARVED_ANY.remove(source, listener);
+  }
+
+  private void carved(PlayerRef player, List<BlockRef> carved) {
+    onCarved.accept(player, carved);
+    for (BiConsumer<PlayerRef, List<BlockRef>> listener : CARVED_ANY.values()) {
+      listener.accept(player, carved);
+    }
   }
 
   /** Schedules the plane around {@code origin}; false when no neighbour qualifies. */
@@ -60,7 +86,7 @@ public final class ExcavationPlane {
       BlockRef target = origin.relative(dx, dy, dz);
       Loc targetLocation = target.location();
       if ((AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(targetLocation))
-          || !ExcavationBlocks.isShovelable(target.type())
+          || !soft.test(p, target)
           || !allowed.test(target.type())
           || !owner.canBlockBreak(p, targetLocation)) {
         continue;
@@ -88,8 +114,8 @@ public final class ExcavationPlane {
       return;
     }
 
-    ItemRef hand = player.inventory().mainHand();
-    if (!ItemKinds.isShovel(hand)) {
+    ItemRef hand = ShovelInHand.resolve(player);
+    if (hand == null) {
       return;
     }
 
@@ -110,7 +136,7 @@ public final class ExcavationPlane {
       BlockRef target = origin.relative(offset[0], offset[1], offset[2]);
       Loc targetLocation = target.location();
       if ((AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(targetLocation))
-          || !ExcavationBlocks.isShovelable(target.type())
+          || !soft.test(player, target)
           || !allowed.test(target.type())
           || !owner.canBlockBreak(player, targetLocation)) {
         continue;
@@ -122,7 +148,7 @@ public final class ExcavationPlane {
       }
 
       BlockStateRef blockData = target.state();
-      if (BonusBreaks.breakBlock(player, target, durabilityCost)) {
+      if (ExcavationBatches.breaking(player, () -> BonusBreaks.breakBlock(player, target, durabilityCost))) {
         sweepCells.add(offset);
         sweepData.add(blockData);
         carved.add(target);
@@ -138,7 +164,7 @@ public final class ExcavationPlane {
     }
 
     ExcavationTunneler.planeSweepFx(owner, originCenter, sweepCells, sweepData, carved.size(), player);
-    onCarved.accept(player, carved);
+    carved(player, carved);
   }
 
   private boolean wavePlane(PlayerRef player, BlockRef origin, int bonus, int durabilityCost, Predicate<Id> allowed,
@@ -152,18 +178,18 @@ public final class ExcavationPlane {
     }
     List<BlockRef> carved = new ArrayList<>(ordered.size());
     return ExcavationFidelity.breakWave(player, ordered, 2, 3, (BlockRef target) -> {
-      ItemRef held = player.inventory().mainHand();
-      if (!player.isOnline() || !ItemKinds.isShovel(held) || !ExcavationBlocks.isShovelable(target.type())
+      ItemRef held = ShovelInHand.resolve(player);
+      if (!player.isOnline() || held == null || !soft.test(player, target)
           || !allowed.test(target.type()) || !owner.canBlockBreak(player, target.location())
           || !BonusBreaks.canCharge(held, durabilityCost)) {
         return;
       }
-      if (BonusBreaks.breakBlock(player, target, durabilityCost)) {
+      if (ExcavationBatches.breaking(player, () -> BonusBreaks.breakBlock(player, target, durabilityCost))) {
         carved.add(target);
       }
     }, () -> {
       if (!carved.isEmpty() && player.isOnline()) {
-        onCarved.accept(player, List.copyOf(carved));
+        carved(player, List.copyOf(carved));
       }
     });
   }

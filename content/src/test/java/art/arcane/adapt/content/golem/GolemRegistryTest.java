@@ -630,6 +630,54 @@ class GolemRegistryTest extends AdaptTestBase {
     assertThat(drops).extracting(ItemRef::type).containsExactly(Id.minecraft("fishing_rod"));
   }
 
+  private static final DataKey<String> BODY_STATION = DataKey.adapt("test_body_station", DataCodecs.STRING);
+
+  @Test
+  void deathDropsAnItemAnAbilityStoredOnTheBody() {
+    settings.set(new GolemSettings(true, false, 1500, 8, 32, Map.of(), Map.of(), GolemSettings.defaults().allowedCores(), 0D, 0D));
+    GolemRegistry.dropOnRelease(BODY_STATION);
+    onlineOwner();
+    MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
+    registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.ANGLER);
+    golem.data().set(BODY_STATION, platform.encodeItem(GolemTestItems.stack(Id.minecraft("anvil"), 1)));
+    List<ItemRef> drops = new ArrayList<>();
+    EntityDeathEvent death = mock(EntityDeathEvent.class);
+    when(death.entity()).thenReturn(golem);
+    when(death.drops()).thenReturn(drops);
+
+    registry.on(death);
+
+    assertThat(drops).extracting(ItemRef::type).containsExactly(Id.minecraft("anvil"));
+    assertThat(golem.data().has(BODY_STATION)).isFalse();
+  }
+
+  @Test
+  void releaseReturnsAnItemAnAbilityStoredOnTheBodyToItsOwner() {
+    GolemRegistry.dropOnRelease(BODY_STATION);
+    onlineOwner();
+    MobRef golem = golem(new AtomicReference<>(at(0, 64, 0)));
+    GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.BREAKER);
+    golem.data().set(BODY_STATION, platform.encodeItem(GolemTestItems.stack(Id.minecraft("loom"), 1)));
+
+    assertThat(registry.release(handle)).isTrue();
+
+    assertThat(platform.returned).extracting(returned -> returned.item().type()).containsExactly(Id.minecraft("loom"));
+  }
+
+  @Test
+  void packingReturnsAnItemAnAbilityStoredOnTheBodyToItsOwner() {
+    GolemRegistry.dropOnRelease(BODY_STATION);
+    onlineOwner();
+    MobRef golem = golem(new AtomicReference<>(at(3, 64, 3)));
+    GolemHandle handle = registry.bind(owner, golem, GolemBody.IRON, GolemCoreType.GATHERER);
+    golem.data().set(BODY_STATION, platform.encodeItem(GolemTestItems.stack(Id.minecraft("crafting_table"), 1)));
+
+    registry.pack(handle, CompletableFuture.completedFuture(null), 0L).join().orElseThrow();
+
+    assertThat(platform.returned).extracting(returned -> returned.item().type()).containsExactly(Id.minecraft("crafting_table"));
+    assertThat(golem.data().has(BODY_STATION)).isFalse();
+  }
+
   @Test
   void aRetiredGolemRefusesANewHeldTool() {
     onlineOwner();

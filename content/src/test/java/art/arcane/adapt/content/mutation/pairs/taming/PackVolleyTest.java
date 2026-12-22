@@ -1,6 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.client.protocol.ClientProtocol;
+import art.arcane.adapt.client.protocol.HudGlyph;
+import art.arcane.adapt.client.protocol.ServerFrame;
+import art.arcane.adapt.client.server.hud.ClientHud;
+import art.arcane.adapt.client.server.hud.RecordingHudLink;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -33,7 +38,29 @@ class PackVolleyTest {
   }
 
   @Test
-  void aPetsKillMakesTheNextArrowPierceOneMore() {
+  void theChargesShowOnTheHudAndClearWithTheLastArrow() {
+    RecordingHudLink link = new RecordingHudLink();
+    ClientHud.install(link);
+    try {
+      link.grant(pets.player.uuid(), ClientProtocol.HUD);
+      pets.learn(1);
+      pets.kill(pets.enemy("zombie", 3.5D, 0.5D), pets.wolf(1.5D, 0.5D));
+
+      assertThat(link.frames()).filteredOn((ServerFrame frame) -> frame instanceof ServerFrame.HudStatus).last()
+          .isInstanceOfSatisfying(ServerFrame.HudStatus.class, (ServerFrame.HudStatus status) -> {
+            assertThat(status.glyph()).isEqualTo(HudGlyph.CHARGES);
+            assertThat(status.stacks()).isEqualTo(2);
+          });
+      shoot();
+      shoot();
+      assertThat(link.frames()).last().isInstanceOf(ServerFrame.HudClear.class);
+    } finally {
+      ClientHud.uninstall();
+    }
+  }
+
+  @Test
+  void aPetsKillMakesTheNextTwoArrowsPierceOneMore() {
     pets.learn(1);
     PetMob wolf = pets.wolf(1.5D, 0.5D);
     pets.kill(pets.enemy("zombie", 3.5D, 0.5D), wolf);
@@ -42,15 +69,16 @@ class PackVolleyTest {
     FakeProjectile second = shoot();
 
     assertThat(first.pierceLevel()).isEqualTo(1);
-    assertThat(second.pierceLevel()).isZero();
+    assertThat(second.pierceLevel()).isEqualTo(1);
+    assertThat(shoot().pierceLevel()).isZero();
   }
 
   @Test
-  void theTopLevelChargesThreeArrows() {
+  void theTopLevelChargesSixArrows() {
     pets.learn(3);
     pets.kill(pets.enemy("zombie", 3.5D, 0.5D), pets.wolf(1.5D, 0.5D));
 
-    assertThat(pets.handler(PackVolley.class).charges(pets.player)).isEqualTo(3);
+    assertThat(pets.handler(PackVolley.class).charges(pets.player)).isEqualTo(6);
   }
 
   @Test

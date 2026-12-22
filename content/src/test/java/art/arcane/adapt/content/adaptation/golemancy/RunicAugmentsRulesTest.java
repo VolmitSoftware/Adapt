@@ -38,7 +38,7 @@ class RunicAugmentsRulesTest {
     assertThat(frost.unlockedSlots()).isZero();
     assertThat(frost.slotUnlockLevels()).containsExactly(1, 3, 5);
     assertThat(frost.maxTier()).isZero();
-    assertThat(frost.tierUnlockLevels()).containsExactly(1, 3, 5);
+    assertThat(frost.tierUnlockLevels()).containsExactly(1, 3, 5, 0);
     assertThat(frost.blocks(GolemRuneType.EMBER)).isTrue();
     assertThat(copper.unlockedSlots()).isEqualTo(3);
     assertThat(copper.slotUnlockLevels()).containsExactly(1, 1, 3, 5);
@@ -65,7 +65,7 @@ class RunicAugmentsRulesTest {
   void aTierNoLevelReachesUnlocksAtNoLevel() {
     GolemRuneLayout capped = RunicAugmentsRules.layout(1, EXTRA_SLOTS, List.of(1, 1, 2, 2, 2), 5, Set.of(), 5, 0);
 
-    assertThat(capped.tierUnlockLevels()).containsExactly(1, 3, 0);
+    assertThat(capped.tierUnlockLevels()).containsExactly(1, 3, 0, 0);
   }
 
   @Test

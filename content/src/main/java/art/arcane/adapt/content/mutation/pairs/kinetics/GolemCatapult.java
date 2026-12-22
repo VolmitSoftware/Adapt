@@ -22,6 +22,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.mutation.pairs.MaceSmash;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -71,7 +72,7 @@ public final class GolemCatapult extends PairAbility<GolemCatapult.Config> {
     if (fall == null || golems.isEmpty()) {
       return Outcome.MISSED;
     }
-    double damage = smashDamage(fall) * byLevel(getConfig().shareByLevel, use.level());
+    double damage = MaceSmash.damage(fall, null) * byLevel(getConfig().shareByLevel, use.level());
     int thrown = 0;
     for (MobRef golem : golems) {
       List<LivingRef> foes = KineticsKit.foes(this, p, golem.location(), getConfig().throwRange, KineticsKit.MAX_CREATURES);
@@ -109,14 +110,6 @@ public final class GolemCatapult extends PairAbility<GolemCatapult.Config> {
     foe.damage(damage, p);
     ShockPort.current().shock(foe.location(), new ShockSpec(getConfig().landingReach + 1D, 0.5D, 4, p));
     cue(foe.location(), KineticsKit.cue(CUE_LAND, this), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(Particles.EXPLOSION, 1, 0, 0, 0, 0, 0));
-  }
-
-  /** A vanilla mace smash's damage after {@code fall} blocks: 6, plus 4 a block for 3, 2 a block for 5, then 1. */
-  static double smashDamage(double fall) {
-    double first = Math.min(3D, fall);
-    double second = Math.min(5D, Math.max(0D, fall - 3D));
-    double rest = Math.max(0D, fall - 8D);
-    return 6D + (first * 4D) + (second * 2D) + rest;
   }
 
   @ConfigDescription("Windburst from your smash throws your golems too, and a golem that lands on a creature deals part of the smash.")

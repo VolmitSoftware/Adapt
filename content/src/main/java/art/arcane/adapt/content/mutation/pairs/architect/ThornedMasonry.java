@@ -123,7 +123,7 @@ public final class ThornedMasonry extends PairAbility<ThornedMasonry.Config> {
   @ConfigDescription("Hostiles touching your recent blocks take damage each second and you heal part of it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long a placed block carries thorns at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep older builds thorned.")
-    long[] windowMillisByLevel = {30_000L, 45_000L, 60_000L};
+    long[] windowMillisByLevel = {60_000L, 120_000L, 180_000L};
     @ConfigDoc(value = "Damage a second to a touching hostile at levels 1, 2 and 3.", impact = "Higher values hurt more.")
     double[] damageByLevel = {1D, 1.5D, 2D};
     @ConfigDoc(value = "Share of the damage you heal at levels 1, 2 and 3.", impact = "Higher values heal you more.")

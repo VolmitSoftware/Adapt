@@ -88,7 +88,7 @@ public final class ScoutArrow extends PairAbility<ScoutArrow.Config> {
     @ConfigDoc(value = "Blocks around the arrow searched at levels 1, 2 and 3.", impact = "Higher values reveal more but search more blocks.")
     int[] radiusByLevel = {3, 5, 6};
     @ConfigDoc(value = "Ticks the outlines stay at levels 1, 2 and 3.", impact = "Higher values keep the outlines up longer.")
-    int[] outlineTicksByLevel = {100, 160, 200};
+    int[] outlineTicksByLevel = {180, 240, 320};
     @ConfigDoc(value = "Level from which ores are outlined too.", impact = "Lower values show ores sooner.")
     int oreLevel = 3;
     @ConfigDoc(value = "Most outlines one arrow shows.", impact = "Higher values show more of a rich area.")

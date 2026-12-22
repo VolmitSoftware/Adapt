@@ -55,7 +55,7 @@ public final class StoneGhost extends GhostRefill<StoneGhost.Config> {
   @ConfigDescription("Ghost's Armor refills faster underground.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How much faster Ghost's Armor refills underground at levels 1, 2 and 3.", impact = "Higher values rebuild the layer sooner.")
-    double[] fasterByLevel = {0.2D, 0.35D, 0.5D};
+    double[] fasterByLevel = {0.35D, 0.5D, 0.75D};
     @ConfigDoc(value = "Least hardness of the block underfoot that counts as stone.", impact = "Lower values let dirt and gravel count.")
     double stoneHardness = 1.5D;
     @ConfigDoc(value = "Blocks over your head searched for a stone ceiling.", impact = "Higher values count taller caves.")

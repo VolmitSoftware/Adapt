@@ -12,6 +12,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -76,6 +77,7 @@ public final class SidewaysSmash extends PairAbility<SidewaysSmash.Config> {
       return Outcome.MISSED;
     }
     double fall = byLevel(getConfig().fallBlocksByLevel, use.level());
+    HudStatus.cooldown(player, this, cooldownMillis(use.level()));
     double damage = player.attributeValue(Attributes.ATTACK_DAMAGE) + smashBonus(fall);
     target.damage(damage, player);
     AdaptAttributeService.get().applyTimed(target, getId().toString(), SLOT, Attributes.ARMOR,

@@ -193,6 +193,12 @@ public class ArchitectScaffolder extends SimpleAdaptation<ArchitectScaffolder.Co
     AdaptApi.scheduler().runAt(block.location(), () -> expireScaffold(block, 0), delayTicks);
   }
 
+  /** Whether {@code block} holds a live scaffold: one this ability placed that has not dissolved or been broken. */
+  public boolean isScaffold(BlockRef block) {
+    ScaffoldMark mark = scaffolds.isEmpty() ? null : scaffolds.get(ArchitectDemolition.BlockKey.of(block));
+    return mark != null && mark.material().equals(block.type());
+  }
+
   private boolean buildingArmed(PlayerRef player) {
     return (!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_SCAFFOLD) ? BindingRoute.down(player, ArchitectDeclarations.BIND_SCAFFOLD) : player.isSneaking()) || preference(player, CONTROL) == Control.ARMED;
   }

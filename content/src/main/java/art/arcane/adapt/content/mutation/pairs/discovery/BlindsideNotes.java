@@ -15,6 +15,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.SpeciesNotes;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.Unaware;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -26,7 +27,8 @@ import art.arcane.adapt.platform.value.Id;
 
 /**
  * Discovery leading Stealth, second ability: your Field Notes bonus against a species counts for more on hits the
- * creature never saw coming.
+ * creature never saw coming, judged as Stealth judges it: unseen, out of its sight, or from its rear half while it is not
+ * after you.
  */
 public final class BlindsideNotes extends PairAbility<BlindsideNotes.Config> {
   public BlindsideNotes(MutationSlot slot) {
@@ -45,7 +47,7 @@ public final class BlindsideNotes extends PairAbility<BlindsideNotes.Config> {
       return;
     }
     PlayerRef attacker = SpeciesNotes.attacker(e.damager());
-    if (attacker == null || getActiveLevel(attacker) <= 0 || !unaware(victim, attacker)) {
+    if (attacker == null || getActiveLevel(attacker) <= 0 || !Unaware.of(attacker, victim)) {
       return;
     }
     fire(attacker, victim, null, false, e);
@@ -67,12 +69,6 @@ public final class BlindsideNotes extends PairAbility<BlindsideNotes.Config> {
     cue(victim, FxCue.of(DiscoveryDeclarations.CUE_INK_SLASH), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter ignored) -> {
     });
     return Outcome.INSTANT;
-  }
-
-  /** Whether the creature was not after the attacker and could not see them. */
-  static boolean unaware(MobRef victim, PlayerRef attacker) {
-    LivingRef target = victim.target();
-    return (target == null || !target.uuid().equals(attacker.uuid())) && !victim.hasLineOfSight(attacker);
   }
 
   double multiplier(int level) {

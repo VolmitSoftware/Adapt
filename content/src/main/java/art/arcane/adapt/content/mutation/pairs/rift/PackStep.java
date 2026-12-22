@@ -80,9 +80,9 @@ public final class PackStep extends PairAbility<PackStep.Config> {
   @ConfigDescription("A thrown ender pearl or a blink brings your nearest pets along.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most pets brought along at levels 1, 2 and 3.", impact = "Higher values bring more of your pack.")
-    int[] petsByLevel = {1, 1, 2};
+    int[] petsByLevel = {1, 2, 4};
     @ConfigDoc(value = "Blocks from where you left within which a pet is brought, at levels 1, 2 and 3.", impact = "Higher values reach pets farther away.")
-    double[] reachByLevel = {8D, 10D, 12D};
+    double[] reachByLevel = {10D, 14D, 18D};
     @ConfigDoc(value = "Blocks from your arrival within which a pet already counts as beside you and stays put.", impact = "Higher values leave more nearby pets where they are.")
     double alreadyNearBlocks = 4D;
   }

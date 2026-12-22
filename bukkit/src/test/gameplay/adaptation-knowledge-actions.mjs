@@ -358,7 +358,7 @@ export const knowledgeBehaviorCases = new Map([
         },
     }],
     ['adapt:enchanting/anvil_savant', {
-        stage: 'knowledge-anvil', prepare: input => prepare(input), trigger: anvil,
+        stage: 'knowledge-anvil', particle: 'dust_color_transition', prepare: input => prepare(input), trigger: anvil,
         quantity: ({ unlearned, active }) => unlearned.preview.knowledge.repairCost - active.preview.knowledge.repairCost,
         verify: ({ context, unlearned, active }) => {
             context.expect(active.preview.knowledge.repairCost < unlearned.preview.knowledge.repairCost, 'Learned anvil preview has lower actual cost')

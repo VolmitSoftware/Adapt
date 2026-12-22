@@ -121,6 +121,6 @@ public final class DonorSalvage extends PairAbility<DonorSalvage.Config> {
   @ConfigDescription("A donor stripped bare by a transfer while you sneak breaks down into part of its main ingredient.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the main ingredient returned at levels 1, 2 and 3.", impact = "Higher values return more.")
-    double[] returnByLevel = {0.25D, 0.4D, 0.5D};
+    double[] returnByLevel = {0.4D, 0.55D, 0.75D};
   }
 }

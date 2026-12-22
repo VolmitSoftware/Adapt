@@ -46,7 +46,7 @@ class LongEmberTest {
     resist();
     bench.advance(3);
 
-    int stretched = 1000 + (int) Math.round(1000 * (WatchKit.potionExtension(bench.player) + 0.5D));
+    int stretched = 1000 + (int) Math.round(1000 * (WatchKit.potionExtension(bench.player) + 0.75D));
     assertThat(bench.player.effect(FIRE_RESISTANCE).durationTicks()).isEqualTo(stretched);
   }
 
@@ -58,7 +58,7 @@ class LongEmberTest {
     resist();
     bench.advance(3);
 
-    int stretched = 1000 + (int) Math.round(1000 * (WatchKit.potionExtension(bench.player) + 0.5D));
+    int stretched = 1000 + (int) Math.round(1000 * (WatchKit.potionExtension(bench.player) + 0.75D));
     assertThat(bench.player.effect(FIRE_RESISTANCE).durationTicks()).isEqualTo(stretched);
   }
 

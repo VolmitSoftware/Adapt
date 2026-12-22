@@ -8,10 +8,15 @@ import art.arcane.adapt.platform.event.entity.EntityPushedByEntityAttackEvent;
 import art.arcane.adapt.platform.event.entity.EntityWorldEvent;
 import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
+import art.arcane.adapt.platform.event.player.ShieldDisableEvent;
 import art.arcane.adapt.platform.value.Vec3;
+import org.bukkit.Material;
 import org.bukkit.Statistic;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.inventory.CraftingInventory;
 
@@ -20,6 +25,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.entity;
+import static art.arcane.adapt.bukkit.event.BukkitEventMaps.living;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.player;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.vec;
 import static art.arcane.adapt.bukkit.event.BukkitTranslations.cancel;
@@ -27,7 +33,8 @@ import static art.arcane.adapt.bukkit.event.BukkitTranslations.cancel;
 /**
  * Stand-ins for Paper-only events, built from the nearest Bukkit event. Loaded only on servers without Paper's API, where
  * they post the same core events with less detail: jumps cannot be cancelled, crafts report one result per click, and
- * entities count as added a tick after they spawn or when their chunk loads.
+ * entities count as added a tick after they spawn or when their chunk loads, and a shield disable is seen in the hit
+ * that causes it and undone or changed on the next tick.
  */
 @SuppressWarnings("removal")
 final class SpigotFallbackTranslations {
@@ -39,7 +46,7 @@ final class SpigotFallbackTranslations {
   }
 
   static List<Translation<?>> all() {
-    return List.of(KNOCKBACK, JUMP, ADD_ON_SPAWN, ADD_ON_LOAD, REMOVE_FROM_WORLD, CRAFTED);
+    return List.of(KNOCKBACK, JUMP, ADD_ON_SPAWN, ADD_ON_LOAD, REMOVE_FROM_WORLD, CRAFTED, SHIELD_DISABLE);
   }
 
   static final Translation<org.bukkit.event.entity.EntityKnockbackEvent> KNOCKBACK = new Translation<>(
@@ -62,6 +69,9 @@ final class SpigotFallbackTranslations {
       EntityKnockbackEvent core = event instanceof org.bukkit.event.entity.EntityKnockbackByEntityEvent byEntity
           ? new EntityPushedByEntityAttackEvent(entity(event.getEntity()), cause, knockback, entity(byEntity.getSourceEntity()))
           : new EntityKnockbackEvent(entity(event.getEntity()), cause, knockback);
+      if (event instanceof org.bukkit.event.entity.EntityKnockbackByEntityEvent byEntity) {
+        core.setSources(entity(byEntity.getSourceEntity()), null);
+      }
       core.setCancelled(cancelled);
       poster.post(core);
       cancel(event, cancelled, core);
@@ -155,4 +165,57 @@ final class SpigotFallbackTranslations {
       poster.post(report);
     }
   };
+
+  /** Vanilla's shield cooldown after a disabling hit. */
+  static final int SHIELD_DISABLE_TICKS = 100;
+
+  static final Translation<org.bukkit.event.entity.EntityDamageByEntityEvent> SHIELD_DISABLE = shieldDisable(AdaptApi::scheduler);
+
+  /**
+   * Spigot fires no shield event, so a hit by an axe on a player who is blocking counts as a disable. The cooldown is set
+   * after the damage event, so a cancel or a new length is applied to the shield cooldown on the next tick.
+   */
+  static Translation<org.bukkit.event.entity.EntityDamageByEntityEvent> shieldDisable(Supplier<AdaptScheduler> scheduler) {
+    return new Translation<>(org.bukkit.event.entity.EntityDamageByEntityEvent.class, List.of(ShieldDisableEvent.class)) {
+      @Override
+      public Class<? extends ShieldDisableEvent> target(org.bukkit.event.entity.EntityDamageByEntityEvent event) {
+        return event.getEntity() instanceof Player victim && victim.isBlocking() && disables(event.getDamager())
+            ? ShieldDisableEvent.class
+            : null;
+      }
+
+      @Override
+      public boolean cancelled(org.bukkit.event.entity.EntityDamageByEntityEvent event) {
+        return false;
+      }
+
+      @Override
+      public void bridge(org.bukkit.event.entity.EntityDamageByEntityEvent event, Poster poster) {
+        if (event.isCancelled() || !(event.getEntity() instanceof Player victim)) {
+          return;
+        }
+        ShieldDisableEvent core = new ShieldDisableEvent(player(victim), GapEventMaps.itemOrEmpty(shield(victim)),
+            living((LivingEntity) event.getDamager()), SHIELD_DISABLE_TICKS);
+        poster.post(core);
+        if (!core.isCancelled() && core.ticks() == SHIELD_DISABLE_TICKS) {
+          return;
+        }
+        int ticks = core.isCancelled() ? 0 : core.ticks();
+        scheduler.get().runEntity(core.player(), () -> victim.setCooldown(Material.SHIELD, ticks), 1L);
+      }
+    };
+  }
+
+  static boolean disables(Entity damager) {
+    if (!(damager instanceof LivingEntity attacker)) {
+      return false;
+    }
+    EntityEquipment equipment = attacker.getEquipment();
+    return equipment != null && equipment.getItemInMainHand().getType().name().endsWith("_AXE");
+  }
+
+  static ItemStack shield(Player player) {
+    ItemStack off = player.getInventory().getItemInOffHand();
+    return off.getType() == Material.SHIELD ? off : player.getInventory().getItemInMainHand();
+  }
 }

@@ -4,14 +4,20 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
+import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -26,12 +32,14 @@ import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
  * Swords leading Enchanting, first ability: a sword hit on a creature in enchanted gear strips one level from its
@@ -41,6 +49,7 @@ import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 public final class StolenRunes extends PairAbility<StolenRunes.Config> {
   private static final List<EquipmentSlot> GEAR = List.of(EquipmentSlot.MAIN_HAND, EquipmentSlot.OFF_HAND,
       EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+  private static final Rgb RUNE_GOLD = Rgb.of(0xF2D98A);
   private static final DataKey<String> LOAN = DataKey.adapt("stolen_runes_loan", DataCodecs.STRING);
 
   private final Map<String, Long> robbed = new ConcurrentHashMap<>();
@@ -117,11 +126,41 @@ public final class StolenRunes extends PairAbility<StolenRunes.Config> {
     int ticks = (int) Math.max(1L, loanMillis / 50L);
     AdaptApi.scheduler().runEntity(target, () -> giveBack(target, rune), ticks);
     AdaptApi.scheduler().runEntity(player, () -> settle(player, loan), ticks + 1);
-    if (!FidelityKit.fly(gear, target.location().add(0, 1, 0), player)) {
-      fx(target.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, player)
-          .particle(Particles.ENCHANT, 16, 0.3D, 0.5D, 0.3D, 0.6D, 0D);
+    Loc from = gearPoint(target, rune.slot(), player.location());
+    Loc hand = SwordsPack.mainHand(player, 1.0D, 0.4D);
+    Vec3 arrival = new Vec3(hand.x() - from.x(), hand.y() - from.y(), hand.z() - from.z());
+    cue(from, new FxCue(SwordsPairCues.STOLEN_RUNES, FxArgs.builder().entity("to", player.uuid()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+            .particle(Particles.ENCHANT, 10, arrival.x(), arrival.y(), arrival.z(), 0D, 1D)
+            .particle(Particles.dust(RUNE_GOLD, 0.6F), 2, arrival.x(), arrival.y(), arrival.z(), 0D, 0D));
+    PackScene flight = SwordsPack.card(this, from, player, PackLook.FLIGHT_ENCHANTING, null, 0.25D, 8);
+    if (flight != null) {
+      flight.move(0, arrival, new Vec3(0.25D, 0.25D, 0.25D), 8);
     }
     return Outcome.lasting(target, ticks);
+  }
+
+  /**
+   * Where the stripped piece sits on {@code target}, on the surface facing {@code toward}: head at the eyes, chest at
+   * 0.6 of the height, legs at 0.35, feet at the ground, hands at half height out to that side.
+   */
+  static Loc gearPoint(LivingRef target, EquipmentSlot slot, Loc toward) {
+    Loc feet = target.location();
+    double height = target.height();
+    double y = switch (slot) {
+      case HEAD -> target.eyeLocation().y() - feet.y() - 0.1D;
+      case CHEST -> height * 0.6D;
+      case LEGS -> height * 0.35D;
+      case FEET -> 0.1D;
+      default -> height * 0.5D;
+    };
+    double yaw = Math.toRadians(feet.yaw());
+    Vec3 right = new Vec3(-Math.cos(yaw), 0D, -Math.sin(yaw));
+    double side = slot == EquipmentSlot.MAIN_HAND ? 1D : slot == EquipmentSlot.OFF_HAND ? -1D : 0D;
+    Vec3 out = new Vec3(toward.x() - feet.x(), 0D, toward.z() - feet.z());
+    Vec3 face = out.lengthSquared() < 1.0E-6D ? Vec3.ZERO : out.normalize().multiply(target.width() * 0.5D);
+    Vec3 offset = right.multiply(side * target.width() * 0.5D).add(face);
+    return feet.add(offset.x(), y, offset.z());
   }
 
   /** Puts the stripped level back on the creature's gear when the piece is still the one it was taken from. */
@@ -228,7 +267,7 @@ public final class StolenRunes extends PairAbility<StolenRunes.Config> {
   @ConfigDescription("A sword hit strips one enchantment level from a creature's gear and lends it to your sword.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the level stays stripped and lent at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep the stolen level longer.")
-    long[] loanMillisByLevel = {6_000L, 8_000L, 10_000L};
+    long[] loanMillisByLevel = {10_000L, 14_000L, 18_000L};
     @ConfigDoc(value = "Time before the same creature can be robbed again at levels 1, 2 and 3, in milliseconds.", impact = "Lower values let you strip one foe more often.")
     long[] targetCooldownMillisByLevel = {12_000L, 10_000L, 8_000L};
   }

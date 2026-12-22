@@ -3,7 +3,9 @@ package art.arcane.adapt.api.ability;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
 
 import java.util.Objects;
@@ -27,6 +29,17 @@ public final class AbilityDamage {
   public static void deal(LivingRef target, double amount, EntityRef source) {
     Engine.bridge().combat().dealAbilityDamage(Objects.requireNonNull(target, "target"), amount,
         Objects.requireNonNull(source, "source"));
+  }
+
+  /**
+   * {@link #deal} as the vanilla damage type {@code damageType}, such as {@code minecraft:magic} or
+   * {@code minecraft:in_fire}, credited to {@code source}. It goes through the damage event like {@code deal}, so
+   * protection, PvP and the armor rules of that type apply. A type the server does not know lands as plain damage from
+   * {@code source}. Needs a running core.
+   */
+  public static void dealAs(LivingRef target, double amount, Id damageType, PlayerRef source) {
+    Engine.bridge().combat().dealAbilityDamageAs(Objects.requireNonNull(target, "target"), amount,
+        Objects.requireNonNull(damageType, "damageType"), Objects.requireNonNull(source, "source"));
   }
 
   /**

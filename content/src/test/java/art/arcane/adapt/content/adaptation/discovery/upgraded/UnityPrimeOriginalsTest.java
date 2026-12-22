@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.discovery.upgraded;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
@@ -18,6 +19,7 @@ import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerExpChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -32,6 +34,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 
@@ -179,6 +182,72 @@ class UnityPrimeOriginalsTest {
 
     assertThat(player.inventory().mainHand().damage()).isEqualTo(100);
     verify(experience, never()).setExperiencePoints(any(), anyInt());
+  }
+
+  @Test
+  void unityPrimesMendShowsTheMendGlint() {
+    mutate();
+    profile.getData().getSkillLine("discovery").setAdaptation(unity, 1);
+    installExperience(25);
+    FakeItem pick = FakeItem.tool("iron_pickaxe", 250);
+    pick.enchant("mending", 1);
+    pick.setDamage(100);
+    player.holding(pick);
+    player.setSneaking(true);
+    List<AdaptEffectEvent> glints = effects("mend_glint");
+
+    press();
+
+    assertThat(glints).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.args().integer("from", -1)).isEqualTo(100);
+      assertThat(event.args().integer("to", -1)).isZero();
+    });
+  }
+
+  @Test
+  void unityPrimesWorldArmorShowsThroughWorldArmorsChips() {
+    stoneAround();
+    mutate();
+    profile.getData().getSkillLine("discovery").setAdaptation(unity, 1);
+    List<AdaptEffectEvent> chips = effects("world_armor");
+
+    for (int pass = 0; pass < 6; pass++) {
+      unity.boostOwned(player);
+    }
+
+    assertThat(chips).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.owner()).isSameAs(armor);
+      assertThat(event.args().id("block", null)).isEqualTo(art.arcane.adapt.platform.value.Id.minecraft("stone"));
+      assertThat(event.args().flag("falling")).isFalse();
+    });
+  }
+
+  @Test
+  void aBurstOfOrbsSharesOneGlintAtMost() {
+    mutate();
+    profile.getData().getSkillLine("discovery").setAdaptation(unity, 1);
+    List<AdaptEffectEvent> glints = effects("unity");
+
+    for (int orb = 0; orb < 40; orb++) {
+      adapt.post(new PlayerExpChangeEvent(player, 3));
+    }
+
+    assertThat(glints).hasSizeLessThanOrEqualTo(1);
+    assertThat(glints).allSatisfy((AdaptEffectEvent event) -> {
+      assertThat(event.args().has("viewer")).isFalse();
+      assertThat(event.args().has("skill")).isTrue();
+    });
+  }
+
+  private List<AdaptEffectEvent> effects(String name) {
+    art.arcane.adapt.platform.value.Id cue = art.arcane.adapt.platform.value.Id.adapt("discovery/" + name);
+    List<AdaptEffectEvent> effects = new ArrayList<>();
+    adapt.bus().register(this, AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (cue.equals(event.cue())) {
+        effects.add(event);
+      }
+    });
+    return effects;
   }
 
   private PlayerInteractEvent press() {

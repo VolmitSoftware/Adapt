@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.brewing;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.BrewingRecipe;
@@ -17,8 +18,10 @@ import art.arcane.adapt.platform.world.BrewingStandRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -32,6 +35,14 @@ public final class BrewingBrews {
   public static final List<String> DEFENSIVE = List.of("adapt:brewing/absorption", "adapt:brewing/healthboost",
       "adapt:brewing/resistance", "adapt:brewing/saturation");
   public static final List<String> HASTE = List.of("adapt:brewing/haste");
+  private static final List<String> VANILLA_POTIONS = List.of("night_vision", "long_night_vision", "invisibility",
+      "long_invisibility", "leaping", "long_leaping", "strong_leaping", "fire_resistance", "long_fire_resistance",
+      "swiftness", "long_swiftness", "strong_swiftness", "slowness", "long_slowness", "strong_slowness", "turtle_master",
+      "long_turtle_master", "strong_turtle_master", "water_breathing", "long_water_breathing", "healing",
+      "strong_healing", "harming", "strong_harming", "poison", "long_poison", "strong_poison", "regeneration",
+      "long_regeneration", "strong_regeneration", "strength", "long_strength", "strong_strength", "weakness",
+      "long_weakness", "slow_falling", "long_slow_falling", "wind_charged", "weaving", "oozing", "infested");
+  private static volatile MaxLevels maxLevels;
 
   private BrewingBrews() {
   }
@@ -142,6 +153,40 @@ public final class BrewingBrews {
         stand.get().setBottle(slot, bottle);
       }
     }
+  }
+
+  /**
+   * The highest amplifier any brew makes for {@code effect}: the vanilla potions and every registered adaptation's
+   * brewing recipes, read once per content revision; -1 when nothing brews it.
+   */
+  public static int maxBrewedLevel(Id effect) {
+    long revision = AdaptApi.isRunning() ? AdaptApi.content().revision() : -1L;
+    MaxLevels levels = maxLevels;
+    if (levels == null || levels.revision() != revision) {
+      levels = new MaxLevels(revision, collectMaxLevels(revision >= 0L));
+      maxLevels = levels;
+    }
+    return levels.levels().getOrDefault(effect, -1);
+  }
+
+  private static Map<Id, Integer> collectMaxLevels(boolean running) {
+    Map<Id, Integer> levels = new HashMap<>();
+    for (String potion : VANILLA_POTIONS) {
+      for (EffectInstance effect : AdaptApi.platform().host().registries().potionEffects(Id.minecraft(potion))) {
+        levels.merge(effect.type(), effect.amplifier(), Math::max);
+      }
+    }
+    if (running) {
+      for (Adaptation<?> adaptation : AdaptApi.content().adaptations()) {
+        for (EffectInstance effect : effectsOf(adaptation.getBrewingRecipes())) {
+          levels.merge(effect.type(), effect.amplifier(), Math::max);
+        }
+      }
+    }
+    return Map.copyOf(levels);
+  }
+
+  private record MaxLevels(long revision, Map<Id, Integer> levels) {
   }
 
   private static Optional<Adaptation<?>> original(Skill<?> skill, String name) {

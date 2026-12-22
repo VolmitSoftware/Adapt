@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -48,6 +49,7 @@ import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.GeneratedStructure;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
@@ -136,28 +138,46 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
     }
 
     PlayerProfile profile = getPlayer(player);
-    FirstVisits.Visit visit = profile == null ? FirstVisits.Visit.NONE : FirstVisits.record(profile, player);
+    if (profile == null) {
+      return;
+    }
+    List<GeneratedStructure> around = FirstVisits.structuresAround(player.location());
+    Id fresh = firstUnlogged(profile, around);
+    FirstVisits.Visit visit = FirstVisits.record(profile, player, around);
     if (visit != FirstVisits.Visit.NONE) {
-      rewardDiscovery(player, level, visit == FirstVisits.Visit.STRUCTURE);
+      rewardDiscovery(player, level, visit == FirstVisits.Visit.STRUCTURE ? fresh : null);
     }
   }
 
-  /** The banner's args: the viewer, the kind and the place named, a structure where one holds the player. */
-  private static FxArgs bannerArgs(PlayerRef player, boolean structure) {
-    FxArgs.Builder args = FxArgs.builder().entity("viewer", player.uuid()).flag("structure", structure)
-        .id("biome", player.world().blockAt(player.location()).biome());
-    if (structure) {
-      List<GeneratedStructure> around = FirstVisits.structuresAround(player.location());
-      if (!around.isEmpty()) {
-        args.id("place", around.get(0).structure());
+  /** The structure type a first visit here would log: the first around the player not yet logged, or null. */
+  private static @Nullable Id firstUnlogged(PlayerProfile profile, List<GeneratedStructure> around) {
+    for (GeneratedStructure structure : around) {
+      if (!FirstVisits.logged(profile, structure.structure())) {
+        return structure.structure();
       }
+    }
+    return null;
+  }
+
+  /** The banner's args: the viewer, the kind and the place named, the structure just logged on a structure visit. */
+  private static FxArgs bannerArgs(PlayerRef player, @Nullable Id structure) {
+    FxArgs.Builder args = FxArgs.builder().entity("viewer", player.uuid()).flag("structure", structure != null)
+        .id("biome", player.world().blockAt(player.location()).biome());
+    if (structure != null) {
+      args.id("place", structure);
     }
     return args.build();
   }
 
-  private void rewardDiscovery(PlayerRef player, int level, boolean structure) {
+  /** The Long Road line for a structure type just logged, which Sixth Sense will now pass over. */
+  static Text loggedLine(Id structure) {
+    return Text.key("adapt.discovery.trailblazer.long_road_logged")
+        .withMarkup("structure", DiscoverySixthSense.structureName(structure, structure));
+  }
+
+  private void rewardDiscovery(PlayerRef player, int level, @Nullable Id structure) {
     double xpAmount = firstVisitXp(getLevelPercent(level), getConfig().firstVisitXpBase, getConfig().firstVisitXpFactor);
-    if (structure) {
+    if (structure != null) {
       xpAmount *= getConfig().structureXpMultiplier;
     }
 
@@ -174,7 +194,19 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
 
     cue(player.location(), new FxCue(DiscoveryDeclarations.CUE_BANNER, bannerArgs(player, structure)),
         FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
-            .chord(Sounds.ITEM_BOOK_PAGE_TURN, 0.35F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, structure ? 1.0F : 1.4F));
+            .chord(Sounds.ITEM_BOOK_PAGE_TURN, 0.35F, 0.8F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.35F, structure != null ? 1.0F : 1.4F));
+    if (structure != null && senseSkips(player, structure)) {
+      HudStatus.show(player, this, loggedLine(structure));
+    }
+  }
+
+  private boolean senseSkips(PlayerRef player, Id structure) {
+    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+      if (adaptation instanceof DiscoverySixthSense sense) {
+        return LongRoad.skips(sense, player, structure);
+      }
+    }
+    return false;
   }
 
   private void clearPulseCooldown(PlayerRef player) {
@@ -190,6 +222,18 @@ public class DiscoveryTrailblazer extends SimpleAdaptation<DiscoveryTrailblazer.
     if (profile != null) {
       profile.skill(getSkillId()).flush();
     }
+  }
+
+  /** The number of biomes Trailblazer has logged for the player. */
+  public static int biomeCount(PlayerRef player) {
+    PlayerProfile data = AdaptApi.players().find(player).orElse(null);
+    return data == null ? 0 : FirstVisits.biomeCount(data);
+  }
+
+  /** Whether Trailblazer has logged this biome or structure for the player. */
+  public static boolean logged(PlayerRef player, Id biomeOrStructure) {
+    PlayerProfile data = AdaptApi.players().find(player).orElse(null);
+    return data != null && (FirstVisits.biomeLogged(data, biomeOrStructure) || FirstVisits.logged(data, biomeOrStructure));
   }
 
   public static double firstVisitXp(double levelPercent, double base, double factor) {

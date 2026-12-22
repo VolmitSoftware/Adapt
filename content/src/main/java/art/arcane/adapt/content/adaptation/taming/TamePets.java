@@ -1,12 +1,16 @@
 package art.arcane.adapt.content.adaptation.taming;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -14,17 +18,68 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 
 /** A player's living tamed pets around them, and the leap a pet makes toward a point. */
 public final class TamePets {
+  private static final List<BiPredicate<EntityRef, UUID>> REGISTERED = new CopyOnWriteArrayList<>();
+  private static final List<BiConsumer<LivingRef, PlayerRef>> LEAP_LISTENERS = new CopyOnWriteArrayList<>();
+
   private TamePets() {
   }
 
-  /** A living, tamed pet whose owner is {@code ownerId}. */
+  /** A living pet whose owner is {@code ownerId}: tamed by them, or claimed for them through {@link #registerPet}. */
   public static boolean isOwnedPet(EntityRef entity, UUID ownerId) {
-    return entity instanceof LivingRef living && entity.has(EntityTrait.TAMEABLE) && living.isValid() && !living.isDead()
-        && ownerId.equals(entity.tameOwner()) && AdaptApi.platform().host().animals().isTamed(entity);
+    if (!(entity instanceof LivingRef living) || !living.isValid() || living.isDead()) {
+      return false;
+    }
+    if (entity.has(EntityTrait.TAMEABLE) && ownerId.equals(entity.tameOwner()) && AdaptApi.platform().host().animals().isTamed(entity)) {
+      return true;
+    }
+    for (BiPredicate<EntityRef, UUID> owned : REGISTERED) {
+      if (owned.test(entity, ownerId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Whether the owner's pet preference on {@code adaptation} lets a {@code species} pet take part in it. */
+  public static boolean accepts(Adaptation<?> adaptation, PlayerRef owner, Id species) {
+    return adaptation.preference(owner, TamingPreferences.PETS).accepts(species);
+  }
+
+  /** Lets entities that cannot be tamed count as a player's pets wherever {@link #isOwnedPet} is asked. */
+  public static Subscription registerPet(BiPredicate<EntityRef, UUID> owned) {
+    REGISTERED.add(owned);
+    return () -> REGISTERED.remove(owned);
+  }
+
+  /** Hears every pet leap made through {@link #leap} or a pack send, with the pet and its online owner. */
+  public static Subscription onLeap(BiConsumer<LivingRef, PlayerRef> listener) {
+    LEAP_LISTENERS.add(listener);
+    return () -> LEAP_LISTENERS.remove(listener);
+  }
+
+  /**
+   * The owner's pets within {@code radius} that fight: mobs that are not sitting, not mounts and not ridden; a tamed
+   * pet must be a kind that attacks.
+   */
+  public static List<LivingRef> combatPets(PlayerRef owner, double radius) {
+    List<LivingRef> pets = new ArrayList<>();
+    for (LivingRef pet : near(owner, radius)) {
+      if (!(pet instanceof MobRef) || pet.has(EntityTrait.HORSE) || !pet.passengers().isEmpty()
+          || AdaptApi.platform().host().animals().isSitting(pet)) {
+        continue;
+      }
+      if (!pet.has(EntityTrait.TAMEABLE) || TamePackCommand.isCombatCapableTameable(pet)) {
+        pets.add(pet);
+      }
+    }
+    return pets;
   }
 
   /**
@@ -80,6 +135,17 @@ public final class TamePets {
     if (leap.lengthSquared() > 1.0E-4) {
       Vec3 scaled = leap.normalize().multiply(strength);
       pet.setVelocity(scaled.withY(Math.max(0.25, scaled.y())));
+      UUID ownerId = pet.tameOwner();
+      PlayerRef owner = ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
+      if (owner != null) {
+        leapt(pet, owner);
+      }
+    }
+  }
+
+  static void leapt(LivingRef pet, PlayerRef owner) {
+    for (BiConsumer<LivingRef, PlayerRef> listener : LEAP_LISTENERS) {
+      listener.accept(pet, owner);
     }
   }
 }

@@ -27,7 +27,10 @@ import art.arcane.adapt.platform.value.Rgb;
 import java.util.Map;
 import java.util.UUID;
 
-/** Blocking leading Swords, second ability: what Interpose covers an ally from is marked for your sword. */
+/**
+ * Blocking leading Swords, second ability: whatever hits an ally beside your raised shield (another player, your pet or
+ * golem, or a villager) is marked for your sword.
+ */
 public final class InterposedMark extends ShieldAbility<InterposedMark.Config> {
   private static final Rgb SIGIL = Rgb.of(0xD9DEE8);
   private final Map<UUID, Mark> marks = playerState();
@@ -43,7 +46,7 @@ public final class InterposedMark extends ShieldAbility<InterposedMark.Config> {
   }
 
   @Override
-  protected void onInterpose(PlayerRef guard, PlayerRef ally, EntityDamageEvent hit, double redirected) {
+  protected void onInterpose(PlayerRef guard, LivingRef ally, EntityDamageEvent hit, double redirected) {
     if (hit instanceof EntityDamageByEntityEvent byEntity) {
       LivingRef attacker = BlockingParry.attacker(byEntity.damager());
       if (attacker != null && !attacker.uuid().equals(guard.uuid())) {
@@ -88,11 +91,15 @@ public final class InterposedMark extends ShieldAbility<InterposedMark.Config> {
   private record Mark(UUID target, long until) {
   }
 
-  @ConfigDescription("Interpose marks the attacker it covered an ally from; your sword hits on it deal more for a while.")
+  @ConfigDescription("Hits on an ally or villager beside your raised shield mark the attacker; your sword hits on it deal more for a while.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra sword damage on the marked attacker at levels 1, 2 and 3.", impact = "Higher values make the answer hit harder.")
     double[] bonusByLevel = {0.15D, 0.25D, 0.35D};
     @ConfigDoc(value = "How long a mark lasts, in milliseconds.", impact = "Higher values give more time to answer.")
     long markMillis = 5_000L;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{9000L, 7000L, 5000L};
+    }
   }
 }

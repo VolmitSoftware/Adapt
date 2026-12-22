@@ -54,7 +54,7 @@ class MineralBrewTest {
 
     BrewEvent brew = brew(mined());
 
-    assertThat(Brews.effects(brew.results().get(0))).contains(EffectInstance.of(BrewTestKit.SPEED, 10500, 0));
+    assertThat(Brews.effects(brew.results().get(0))).contains(EffectInstance.of(BrewTestKit.SPEED, 11100, 0));
   }
 
   @Test
@@ -74,12 +74,12 @@ class MineralBrewTest {
   }
 
   @Test
-  void theTopLevelAddsHalfAgain() {
+  void theTopLevelDoublesTheExtraTime() {
     bench.ability("brewing", "pickaxe", AbilitySlot.THIRD, 3);
 
     BrewEvent brew = brew(mined());
 
-    assertThat(Brews.effects(brew.results().get(0))).contains(EffectInstance.of(BrewTestKit.SPEED, 12600, 0));
+    assertThat(Brews.effects(brew.results().get(0))).contains(EffectInstance.of(BrewTestKit.SPEED, 15600, 0));
   }
 
   @Test

@@ -42,8 +42,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Rift leading Ranged, second ability: a Rift Blink while drawing a bow keeps the draw, and the arrow loosed soon after
- * landing seeks the creature in your sights like a Heartseeker shot.
+ * Blink while drawing or sprinting with a bow, or land a pearl with your bow ready. Your next shot homes in on the
+ * creature in your sights.
  */
 public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
   private static final Id CUE = Id.adapt("rift/blink_draw");
@@ -62,7 +62,8 @@ public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerTeleportEvent e) {
     PlayerRef player = e.player();
-    if (RiftBlinkShifts.blinked(e) && player.isHandRaised() && holdsBow(player) && getActiveLevel(player) > 0) {
+    if (getActiveLevel(player) > 0 && holdsBow(player) && (RiftMoves.isPearl(e)
+        || (RiftBlinkShifts.blinked(e) && (player.isHandRaised() || player.isSprinting())))) {
       drawnUntil.put(player.uuid(), System.currentTimeMillis() + Math.max(0L, getConfig().windowMillis));
     }
   }
@@ -176,12 +177,12 @@ public final class BlinkDraw extends PairAbility<BlinkDraw.Config> {
   private record Release(long tick, Id launcher, LivingRef target) {
   }
 
-  @ConfigDescription("A Rift Blink while drawing keeps the draw, and the next arrow seeks the creature in your sights.")
+  @ConfigDescription("Blink while drawing or sprinting with a bow, or land a pearl with your bow ready. Your next shot homes in on the creature in your sights.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How far the arrow loosed after the blink can lock on at levels 1, 2 and 3, in blocks.", impact = "Higher values lock on to creatures further away.")
     double[] lockRangeByLevel = {12D, 16D, 20D};
     @ConfigDoc(value = "How long after the blink the loosed arrow still locks on, in milliseconds.", impact = "Higher values give more time to aim.")
-    long windowMillis = 1_000L;
+    long windowMillis = 2_500L;
     @ConfigDoc(value = "Longest the arrow steers toward its target, in ticks.", impact = "Higher values follow targets further.")
     int seekTicks = 60;
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)

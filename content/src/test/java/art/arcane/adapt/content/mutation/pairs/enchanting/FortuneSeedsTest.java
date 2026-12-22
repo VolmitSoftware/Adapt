@@ -70,10 +70,10 @@ class FortuneSeedsTest {
   void aStackTooBigForTheLevelKeepsTheBook() {
     bench.ability("enchanting", "herbalism", AbilitySlot.SECOND, 1);
 
-    InventoryClickEvent click = Moves.bookClick(bench, new FakeItem(Id.minecraft("wheat_seeds"), 20), Moves.book("fortune", 3));
+    InventoryClickEvent click = Moves.bookClick(bench, new FakeItem(Id.minecraft("wheat_seeds"), 33), Moves.book("fortune", 3));
 
     assertThat(click.cursor().isEmpty()).isFalse();
-    assertThat(harvest(new FakeItem(Id.minecraft("wheat_seeds"), 20))).isEqualTo(2);
+    assertThat(harvest(new FakeItem(Id.minecraft("wheat_seeds"), 33))).isEqualTo(2);
   }
 
   @Test

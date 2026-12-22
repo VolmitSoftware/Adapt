@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.event.player.PlayerFishEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.Environment;
 
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -51,16 +52,20 @@ public final class LavaFishing extends PairAbility<LavaFishing.Config> {
     statLore(v, Format.pc(Math.min(1D, getConfig().baseChance * byLevel(getConfig().multiplierByLevel, level)), 0), 1);
   }
 
+  private static boolean hotLine(PlayerRef player) {
+    return player.world().environment() == Environment.NETHER || player.hasEffect(FIRE_RESISTANCE);
+  }
+
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void onCast(PlayerFishEvent e) {
     PlayerRef player = e.player();
     BuoyancyPort buoyancy = BuoyancyPort.current();
     if (e.state() != PlayerFishEvent.State.FISHING || !buoyancy.available() || getActiveLevel(player) <= 0
-        || !player.hasEffect(FIRE_RESISTANCE)) {
+        || !hotLine(player)) {
       return;
     }
     EntityRef hook = e.hook();
-    if (buoyancy.buoyant(hook, LAVA, 0)) {
+    if (hook != null && buoyancy.buoyant(hook, LAVA, 0)) {
       cue(hook, FxCue.of(SeaborneDeclarations.Cues.LAVA_BOBBER), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
           (FxEmitter fallback) -> {
           });
@@ -71,8 +76,8 @@ public final class LavaFishing extends PairAbility<LavaFishing.Config> {
   public void on(PlayerFishEvent e) {
     PlayerRef player = e.player();
     EntityRef hook = e.hook();
-    if ((e.state() != PlayerFishEvent.State.REEL_IN && e.state() != PlayerFishEvent.State.IN_GROUND)
-        || getActiveLevel(player) <= 0 || !player.hasEffect(FIRE_RESISTANCE) || hook.ticksLived() < getConfig().waitTicks
+    if (hook == null || (e.state() != PlayerFishEvent.State.REEL_IN && e.state() != PlayerFishEvent.State.IN_GROUND)
+        || getActiveLevel(player) <= 0 || !hotLine(player) || hook.ticksLived() < getConfig().waitTicks
         || !(hook.isInLava() || LAVA.equals(hook.world().blockAt(hook.location()).type()))) {
       return;
     }
@@ -103,19 +108,19 @@ public final class LavaFishing extends PairAbility<LavaFishing.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("With Fire Resistance on you, a bobber left in lava and reeled in can bring up quartz, magma cream, blaze rods and other Nether loot.")
+  @ConfigDescription("Fish lava in the Nether, or use Fire Resistance elsewhere. Let the bobber settle for two seconds before reeling in quartz, magma cream, blaze rods or other Nether loot.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a lava cast catches something, before the level multiplier.", impact = "Higher values catch more often.")
     double baseChance = 0.5D;
     @ConfigDoc(value = "Times the catch chance at levels 1, 2 and 3.", impact = "Higher values catch more often.")
-    double[] multiplierByLevel = {1D, 1.25D, 1.5D};
+    double[] multiplierByLevel = {1.25D, 1.6D, 2D};
     @ConfigDoc(value = "Ticks the bobber must sit in lava before a reel can catch.", impact = "Higher values make each catch take longer.")
-    int waitTicks = 100;
+    int waitTicks = 40;
     @ConfigDoc(value = "Vanilla XP dropped with each lava catch.", impact = "Higher values give more XP.")
     int vanillaXp = 2;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 25_000L, 20_000L};
+      cooldownMillisByLevel = new long[]{16_000L, 12_000L, 8_000L};
     }
   }
 }

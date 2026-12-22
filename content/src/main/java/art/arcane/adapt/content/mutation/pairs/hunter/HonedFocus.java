@@ -104,7 +104,7 @@ public final class HonedFocus extends PairAbility<HonedFocus.Config> {
   @ConfigDescription("Apex Predator's ramp climbs past its cap with a Masterwork weapon, by its Masterwork durability.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Masterwork durability per extra ramp step at levels 1, 2 and 3.", impact = "Lower values give more steps from the same weapon.")
-    int[] durabilityPerStepByLevel = {150, 120, 100};
+    int[] durabilityPerStepByLevel = {100, 75, 50};
     @ConfigDoc(value = "Most extra ramp steps.", impact = "Higher values let a Masterwork weapon ramp further.")
     int maxSteps = 3;
   }

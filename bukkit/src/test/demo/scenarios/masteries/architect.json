@@ -1,0 +1,328 @@
+{
+  "high_steel": {
+    "site": "lot",
+    "view": "bank",
+    "shot": "both",
+    "set": "architect-ledge",
+    "start": [
+      0.5,
+      4,
+      1.2,
+      171,
+      18
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:architect/foundation 3",
+      "adaptqa proof mastery {actor} architect/high_steel reset rs",
+      "adaptqa proof masterwork {actor} architect on mw",
+      "adaptqa proof mastery {actor} architect/high_steel grant ms",
+      "adaptqa demo config {actor} adapt:architect/foundation duration 1000"
+    ],
+    "rig": "foundation glass lasts three seconds; the take sets it to one second so the mastery's hold past the timer fits a short clip",
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_bricks 24",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+    ],
+    "downward": "the actor watches the glass forming under their feet as they walk off the knoll",
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 18,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 62
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          3.94,
+          -0.14
+        ],
+        "aimError": 0.45
+      },
+      {
+        "verb": "idle",
+        "ticks": 18
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 71
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 67
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "tripod",
+      "fit": 3,
+      "x": 6.413,
+      "y": 5.5,
+      "z": -0.735,
+      "yaw": 89.9965,
+      "pitch": 5.7388
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "y"
+        ],
+        "op": "delta>=",
+        "value": -0.5,
+        "at": "result",
+        "control": true,
+        "text": "past the foundation's timer the glass stays while its builder stands on it, so the actor stays at ledge height; without High Steel it vanishes and they drop"
+      }
+    ],
+    "expect": {
+      "visual": "The actor sneaks off the edge of the grassy knoll and tinted glass forms under them out over the drop; they stop out on it, look round past the moment the glass would vanish, and it holds them up."
+    },
+    "povSubject": {
+      "point": [
+        0.5,
+        3.94,
+        -1.32
+      ]
+    }
+  },
+  "site_stores": {
+    "site": "lot",
+    "view": "home",
+    "shot": "pov",
+    "set": "architect-yard",
+    "start": [
+      0.5,
+      0,
+      1.0,
+      180,
+      14
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:architect/demolition 3",
+      "adaptqa proof mastery {actor} architect/site_stores reset rs",
+      "adaptqa proof masterwork {actor} architect on mw",
+      "adaptqa proof mastery {actor} architect/site_stores grant ms"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_bricks 24",
+      "item replace entity {actor} hotbar.1 with minecraft:oak_planks 24",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "execute as {actor} at @s run summon minecraft:marker ~0.5 ~0.5 ~-2.5 {Tags:[\"rowEnd\"]}"
+    ],
+    "downward": "the row is laid on the ground within arm's reach, so the actor looks down at it",
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 30,
+        "style": "instant"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          0.0,
+          -2.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.0,
+          0.5,
+          -2.6
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 175,
+        "pitch": 28,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.0,
+          0.5,
+          -2.6
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "placed"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.6,
+          -2.0
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 20
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=rowEnd,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "placed",
+        "text": "the actor finishes the row of brick, plank and brick"
+      },
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=rowEnd,limit=1] if block ~ ~ ~ minecraft:air",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "one tap on the plank takes the whole fresh row, the brick at the end too, whatever the block; Demolition alone takes only the plank"
+      }
+    ],
+    "expect": {
+      "visual": "A brick and a plank already lie on the ground; the actor lays a second brick against the plank, sees the plank was wrong, taps it, and the whole fresh row comes back into the hotbar at once."
+    }
+  }
+}

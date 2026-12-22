@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
@@ -7,11 +8,16 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.List;
+
 /** Rules shared by the hunter adaptations that answer being struck and by Adrenaline's low-health scaling. */
 public final class HunterStruck {
   public static final Id HUNGER = Id.minecraft("hunger");
   public static final Id POISON = Id.minecraft("poison");
   public static final Id REGENERATION = Id.minecraft("regeneration");
+  /** The original adaptations that answer being struck, which Blood Frenzy and its siblings replace on mutation. */
+  static final List<Id> STRUCK = List.of(HunterStrength.ID, HunterSpeed.ID, HunterRegen.ID, HunterResistance.ID,
+      HunterInvis.ID, HunterJumpBoost.ID, HunterLuck.ID);
 
   private HunterStruck() {
   }
@@ -20,6 +26,24 @@ public final class HunterStruck {
   public static boolean suppressed(Adaptation<?> owner, PlayerRef p) {
     return !owner.preference(p, HunterPreferences.RESERVE).permits(p.foodLevel())
         || (AdaptApi.settings().hungerEffectPausesHunterAdaptations() && p.hasEffect(HUNGER));
+  }
+
+  /** True when the player holds Blood Frenzy or any original struck adaptation, enabled and active. */
+  public static boolean holdsStruck(PlayerRef player) {
+    if (active(BloodFrenzy.ID, player)) {
+      return true;
+    }
+    for (Id id : STRUCK) {
+      if (active(id, player)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean active(Id id, PlayerRef player) {
+    Adaptation<?> adaptation = AdaptApi.content().adaptation(id).orElse(null);
+    return adaptation != null && adaptation.isEnabled() && adaptation.getActiveLevel(player) > 0;
   }
 
   /** The level a Struck boon fires at: the active level plus the player's Bloodrush stacks, 0 when not active. */

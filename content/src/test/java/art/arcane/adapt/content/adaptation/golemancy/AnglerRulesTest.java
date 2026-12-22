@@ -31,9 +31,9 @@ class AnglerRulesTest {
 
   @Test
   void catchTimesAndLuckFollowTheLevel() {
-    assertThat(AnglerRules.catchSeconds(config.catchIntervalSecondsByLevel, 1)).isEqualTo(60);
-    assertThat(AnglerRules.catchSeconds(config.catchIntervalSecondsByLevel, 5)).isEqualTo(25);
-    assertThat(AnglerRules.catchSeconds(config.catchIntervalSecondsByLevel, 0)).isEqualTo(60);
+    assertThat(AnglerRules.catchSeconds(config.catchIntervalSecondsByLevel, 1)).isEqualTo(50);
+    assertThat(AnglerRules.catchSeconds(config.catchIntervalSecondsByLevel, 5)).isEqualTo(20);
+    assertThat(AnglerRules.catchSeconds(config.catchIntervalSecondsByLevel, 0)).isEqualTo(50);
     assertThat(AnglerRules.catchSeconds(List.of(0, -4), 2)).isEqualTo(1);
     assertThat(AnglerRules.luck(config.luckByLevel, 2)).isZero();
     assertThat(AnglerRules.luck(config.luckByLevel, 3)).isEqualTo(1);

@@ -12,12 +12,14 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.RewindShadows;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -25,6 +27,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.Map;
@@ -88,11 +91,13 @@ public final class EchoStrike extends Signature<EchoStrike.Config> {
     int delay = Math.max(1, getConfig().delayTicks);
     PlayerRef player = use.player();
     // Catch the sword before the attacker can change slots. Only the last few ticks show the shade.
-    var sword = player.inventory().mainHand().copy();
+    ItemRef sword = player.inventory().mainHand().copy();
     float yaw = player.location().yaw();
     int windup = Math.min(6, delay - 1);
     if (!AdaptApi.scheduler().runEntity(target, () -> {
-      if (!target.isValid() || target.isDead() || !player.isOnline()) {
+      if (!target.isValid() || target.isDead() || !player.isOnline() || player.isDead()
+          || !player.location().sameWorld(target.location()) || getActiveLevel(player) <= 0
+          || !TargetRules.harmable(this, player, target) || Mutations.farmed(player, target)) {
         return;
       }
       target.damage(echo, ECHO_DAMAGE);
@@ -118,9 +123,9 @@ public final class EchoStrike extends Signature<EchoStrike.Config> {
   @ConfigDescription("Every third sword hit strikes again a second later as an after-image.")
   public static class Config extends Signature.Config {
     @ConfigDoc(value = "Share of the third hit's damage the echo deals at level 1.", impact = "Higher values make the echo hit harder.")
-    double damageShareAtFirstLevel = 0.35;
+    double damageShareAtFirstLevel = 0.7D;
     @ConfigDoc(value = "Share of the third hit's damage the echo deals at the top level.", impact = "Higher values make the echo hit harder.")
-    double damageShareAtTopLevel = 0.5;
+    double damageShareAtTopLevel = 1D;
     @ConfigDoc(value = "Sword hits needed for each echo.", impact = "Lower values echo more often.")
     int hitsPerEcho = 3;
     @ConfigDoc(value = "Ticks between the hit and its echo.", impact = "Higher values make the after-image land later.")

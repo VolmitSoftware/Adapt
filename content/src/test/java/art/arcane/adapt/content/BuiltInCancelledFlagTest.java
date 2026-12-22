@@ -2,6 +2,8 @@ package art.arcane.adapt.content;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.engine.ComponentRegistrar;
 import art.arcane.adapt.engine.mutation.MutatedSkill;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -36,7 +38,11 @@ class BuiltInCancelledFlagTest {
         components.add(skill);
         components.addAll(SkillHost.ownedAdaptations(skill));
       }
+      List<MutationSlot> offered = new ArrayList<>();
       for (MutatedSkill mutated : registry.getBuiltMutatedSkills()) {
+        for (Signature<?> signature : mutated.getSignatures()) {
+          offered.add(signature.getSlot());
+        }
         components.addAll(mutated.builtParts());
       }
       List<String> refused = new ArrayList<>();
@@ -47,6 +53,8 @@ class BuiltInCancelledFlagTest {
         }
       }
 
+      // The registrar retires a rejected signature before builtParts() can expose it.
+      assertThat(offered).containsExactlyInAnyOrderElementsOf(registry.getPairRegistry().signatureSlots());
       assertThat(components).hasSizeGreaterThan(300);
       assertThat(refused).isEmpty();
       assertThat(platform.log().warnings()).noneMatch(line -> line.contains("ignoreCancelled = false"));

@@ -55,7 +55,6 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.menu.MenuClick;
 import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
-import art.arcane.adapt.platform.menu.MenuSession;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.format.C;
 import art.arcane.adapt.util.common.inventorygui.GuiCloseSuppression;
@@ -415,7 +414,6 @@ final class AdaptationGuiSupport {
       return;
     }
 
-    int delayTicks = AdaptConfig.get().getLearnUnlearnButtonDelayTicks();
     int currentLevel = Math.max(SkillUpgrades.keptFloor(adaptation, currentPlayer.getData()),
         paidLevel(skillLine, adaptation.getId().toString()));
     if (ownsLevel(currentLevel, lvl)) {
@@ -423,25 +421,21 @@ final class AdaptationGuiSupport {
       int updatedLevel = skillLine.getAdaptationLevel(adaptation.getId().toString());
       if (updatedLevel < currentLevel) {
         playUnlearned(adaptation, player, spw);
-        if (delayTicks != 0) {
-          AdaptHud.guiTitle(player, " ", C.GRAY + AdaptLanguage.text(
-              SnippetsMessages.ADAPT_MENU_UNLEARNED_TITLE,
-              trusted("adaptation", adaptation.getShortName(currentLevel))
-          ));
-        }
-        closeAndReopenAfterLevelChange(adaptation, player, currentPage, delayTicks);
+        AdaptHud.guiTitle(player, " ", C.GRAY + AdaptLanguage.text(
+            SnippetsMessages.ADAPT_MENU_UNLEARNED_TITLE,
+            trusted("adaptation", adaptation.getShortName(currentLevel))
+        ));
+        refreshPage(adaptation, player, currentPage);
         return;
       }
 
       playUnlearnRefused(player, spw);
       notifyDependents(adaptation, player, currentPlayer, lvl - 1, unlearnResult);
-      if (delayTicks != 0) {
-        AdaptHud.guiTitle(player, " ", C.RED + "" + C.BOLD + AdaptLanguage.text(
-            SnippetsMessages.ADAPT_MENU_MAY_NOT_UNLEARN_TITLE,
-            trusted("adaptation", adaptation.getShortName(currentLevel))
-        ));
-      }
-      Tasks.runEntity(player, () -> openAdaptationPage(adaptation, player, currentPage), delayTicks);
+      AdaptHud.guiTitle(player, " ", C.RED + "" + C.BOLD + AdaptLanguage.text(
+          SnippetsMessages.ADAPT_MENU_MAY_NOT_UNLEARN_TITLE,
+          trusted("adaptation", adaptation.getShortName(currentLevel))
+      ));
+      refreshPage(adaptation, player, currentPage);
       return;
     }
 
@@ -456,7 +450,7 @@ final class AdaptationGuiSupport {
       }
       if (gate == LearnGate.CONFIRM_PERMANENT) {
         askPermanentConfirmation(player, spw);
-        Tasks.runEntity(player, () -> openAdaptationPage(adaptation, player, currentPage), 1);
+        refreshPage(adaptation, player, currentPage);
         return;
       }
 
@@ -464,13 +458,11 @@ final class AdaptationGuiSupport {
           AdaptationLearningTransaction.learn(adaptation, player, lvl, debugLearningClick);
       if (result == AdaptationLearningTransaction.Result.LEARNED) {
         playLearned(adaptation, player, spw);
-        if (delayTicks != 0) {
-          AdaptHud.guiTitle(player, " ", C.GRAY + AdaptLanguage.text(
-              SnippetsMessages.ADAPT_MENU_LEARNED_TITLE,
-              trusted("adaptation", adaptation.getShortName(lvl))
-          ));
-        }
-        closeAndReopenAfterLevelChange(adaptation, player, currentPage, delayTicks);
+        AdaptHud.guiTitle(player, " ", C.GRAY + AdaptLanguage.text(
+            SnippetsMessages.ADAPT_MENU_LEARNED_TITLE,
+            trusted("adaptation", adaptation.getShortName(lvl))
+        ));
+        refreshPage(adaptation, player, currentPage);
       } else {
         playRefused(player, spw);
         notifyLearningFailure(adaptation, player, currentPlayer, result);
@@ -612,30 +604,9 @@ final class AdaptationGuiSupport {
     openGui(adaptation, player, page);
   }
 
-  private static void closeAndReopenAfterLevelChange(Adaptation<?> adaptation, PlayerRef player, int page, int delayTicks) {
-    closeCurrentAdaptationGui(player);
-    int reopenDelay = Math.max(0, delayTicks);
-    Tasks.runEntity(player, () -> reopenAdaptationPageIfReady(adaptation, player, page), reopenDelay);
-  }
-
-  static void closeCurrentAdaptationGui(PlayerRef player) {
-    if (player == null || !player.isOnline()) {
-      return;
-    }
-
-    GuiCloseSuppression.suppress(player);
-    MenuSession open = AdaptCore.platform().menus().current(player);
-    if (open != null) {
-      open.close();
-    }
-  }
-
-  private static void reopenAdaptationPageIfReady(Adaptation<?> adaptation, PlayerRef player, int page) {
-    if (player == null || !GuiCloseSuppression.windowFree(player)) {
-      return;
-    }
-
-    openAdaptationPage(adaptation, player, page);
+  /** Redraws the page in place on the next tick, once the click that changed it has finished. */
+  private static void refreshPage(Adaptation<?> adaptation, PlayerRef player, int page) {
+    Tasks.runEntity(player, () -> openAdaptationPage(adaptation, player, page), 1);
   }
 
   /** What a page of an original the player works with without learning says it is: kept, or lent by an upgrade. */

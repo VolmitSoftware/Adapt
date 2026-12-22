@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.RecordingFx;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
@@ -65,5 +67,18 @@ class StudiedStrikeTest {
     strike.getConfig().studyMillisByLevel = new long[]{0L, 0L, 0L};
     strike.onTick();
     bench.advance(2);
+  }
+
+  @Test
+  void thePlainBlowShowsSixCritsAndNoSweep() {
+    bench.platform.fx().clear();
+
+    study(1);
+    bench.platform.fx().clear();
+    bench.kit.hit(bench.player, zombie, 10D, false);
+
+    assertThat(bench.platform.fx().particles()).anyMatch((RecordingFx.Particle p) -> p.spec().type().equals(Id.minecraft("crit")) && p.count() == 6);
+    assertThat(bench.platform.fx().particles()).noneMatch((RecordingFx.Particle p) -> p.spec().type().equals(Id.minecraft("crit")) && p.count() == 12);
+    assertThat(bench.platform.fx().particles()).noneMatch((RecordingFx.Particle p) -> p.spec().type().equals(Id.minecraft("sweep_attack")));
   }
 }

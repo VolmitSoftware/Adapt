@@ -1,15 +1,19 @@
 package art.arcane.adapt.content.adaptation.tragoul.upgraded;
 
-import art.arcane.adapt.engine.platform.EngineLastDamage;
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.tragoul.ServantTestRaise;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSpirit;
+import art.arcane.adapt.content.golem.ServantFrame;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillTragOul;
-import art.arcane.adapt.content.golem.ServantFrame;
 import art.arcane.adapt.engine.mutation.SkillMutations;
+import art.arcane.adapt.engine.platform.EngineLastDamage;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -493,6 +497,53 @@ class TragoulUpgradesRuntimeTest {
     }
 
     assertThat(tide.blood(player)).isZero();
+  }
+
+  @Test
+  void crimsonTideShowsTheReservoirAsAMeterOnlyItsOwnerSees() {
+    List<String> sent = new ArrayList<>();
+    AdaptPorts.install(ScreenPort.class, new ScreenPort() {
+      @Override
+      public boolean renders(PlayerRef viewer) {
+        return true;
+      }
+
+      @Override
+      public boolean hud(PlayerRef viewer, Id widget, FxArgs args) {
+        sent.add(viewer.name() + " " + widget + " " + args.text(HudWidgets.KEY, "") + " "
+            + args.integer(HudWidgets.TICKS, -1) + " " + Math.round(args.number(HudWidgets.VALUE, -1D) * 1000D));
+        return true;
+      }
+    });
+    try {
+      mutate();
+      CrimsonTide tide = learn(CrimsonTide.class, 1);
+      tide.getConfig().combatWindowMillis = 0L;
+      tide.getConfig().bloodDrainIntervalMillis = 1L;
+      tide.getConfig().bloodDrainPerInterval = 0D;
+      tide.getConfig().healPercentBase = 1D;
+      player.setHealth(20D);
+      FakeLiving natural = platform.world().add(zombie(2.5D));
+
+      hit(natural, player, 4D);
+      platform.scheduler().advance(2);
+      long share = Math.round(tide.blood(player) / tide.getReservoirHealth(1) * 1000D);
+
+      assertThat(share).isPositive();
+      assertThat(sent).containsExactly("Bloodbinder adapt:hud/meter tragoul/reservoir 0 " + share);
+
+      tide.getConfig().bloodDrainPerInterval = 1000D;
+      long hitMillis = System.currentTimeMillis();
+      while (System.currentTimeMillis() <= hitMillis) {
+        Thread.onSpinWait();
+      }
+      tide.onTick();
+
+      assertThat(tide.blood(player)).isZero();
+      assertThat(sent).hasSize(2).last().isEqualTo("Bloodbinder adapt:hud/meter tragoul/reservoir 1 0");
+    } finally {
+      AdaptPorts.uninstall(ScreenPort.class);
+    }
   }
 
   @Test

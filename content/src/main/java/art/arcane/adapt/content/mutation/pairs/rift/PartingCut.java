@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
-import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -19,10 +18,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.rift.RiftCues;
-import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -33,14 +32,15 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Rift leading Swords, second ability: Void Skin's escape leaves an after image where you stood, and it cuts the
- * attacker once with your sword.
+ * Blink with a sword and your afterimage cuts the nearest hostile mob you leave behind. On a Voidborn save it
+ * strikes the attacker instead.
  */
 public final class PartingCut extends PairAbility<PartingCut.Config> {
   private static final Id CUE = Id.adapt("rift/parting_cut");
@@ -50,7 +50,6 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
 
   public PartingCut(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_sword"));
-    requires(RiftVoidSkin.ID);
   }
 
   @Override
@@ -74,6 +73,13 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
   public void on(PlayerTeleportEvent e) {
     PlayerRef player = e.player();
     Attack attack = lethal.remove(player.uuid());
+    if (getActiveLevel(player) > 0 && RiftBlinkShifts.blinked(e) && ItemKinds.isSword(player.inventory().mainHand())) {
+      Loc from = RiftMoves.from(e);
+      for (LivingRef foe : TargetRules.hostiles(this, player, from, getConfig().meleeReach, 1)) {
+        fire(player, foe, from, false, e);
+      }
+      return;
+    }
     if (attack == null || System.currentTimeMillis() - attack.at() > ATTACKER_MEMORY_MILLIS
         || getActiveLevel(player) <= 0 || !RiftMoves.isVoidSave(e)) {
       return;
@@ -98,7 +104,7 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
     Loc image = RiftMoves.from(e);
     double reach = getConfig().reach;
     if (!attacker.location().sameWorld(image) || attacker.location().distanceSquared(image) > reach * reach
-        || !mayHurt(player, attacker)) {
+        || !TargetRules.harmable(this, player, attacker)) {
       return Outcome.MISSED;
     }
     double damage = player.attributeValue(Attributes.ATTACK_DAMAGE) * byLevel(getConfig().damageShareByLevel, use.level());
@@ -123,10 +129,6 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
     return Outcome.INSTANT;
   }
 
-  private boolean mayHurt(PlayerRef player, LivingRef attacker) {
-    return attacker instanceof PlayerRef ? canPVP(player, attacker.location()) : canPVE(player, attacker);
-  }
-
   private static LivingRef attacker(EntityDamageByEntityEvent e) {
     EntityRef causing = e.causingEntity();
     if (causing instanceof LivingRef living) {
@@ -138,8 +140,10 @@ public final class PartingCut extends PairAbility<PartingCut.Config> {
   private record Attack(LivingRef attacker, long at) {
   }
 
-  @ConfigDescription("Void Skin's escape leaves an after image that cuts the attacker once with your sword.")
+  @ConfigDescription("Blink with a sword and your afterimage cuts the nearest hostile mob you leave behind. On a Voidborn save it strikes the attacker instead.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Reach of the afterimage on an ordinary blink in blocks.", impact = "Higher values reach enemies farther from the departure point.")
+    double meleeReach = 4D;
     @ConfigDoc(value = "Share of your sword's attack damage the cut deals, at levels 1, 2 and 3.", impact = "Higher values cut harder.")
     double[] damageShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Farthest the attacker can be from where you stood for the cut to reach, in blocks.", impact = "Higher values let the after image cut ranged attackers farther away.")

@@ -75,7 +75,7 @@ public final class PackSecondWind extends PairAbility<PackSecondWind.Config> {
   @ConfigDescription("Second Wind from a bare-hand kill also heals your pets nearby.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health each pet gets back at levels 1, 2 and 3.", impact = "Higher values keep the pack fighting.")
-    double[] healByLevel = {2D, 3D, 4D};
+    double[] healByLevel = {4D, 6D, 8D};
     @ConfigDoc(value = "Blocks around you pets must be to be healed.", impact = "Higher values heal pets farther away.")
     double petRadius = 8D;
   }

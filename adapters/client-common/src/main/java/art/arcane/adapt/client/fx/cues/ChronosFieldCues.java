@@ -4,6 +4,7 @@ import art.arcane.adapt.api.fx.StoppedTime;
 import art.arcane.adapt.api.fx.TemporalFragments;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -12,7 +13,7 @@ import java.util.Random;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 
-/** The bomb arrests flying sand. Stasis catches petals in flight. Frozen Moment splits the air. */
+/** The bomb arrests flying sand. Stasis holds sand and amethyst still. Frozen Moment splits the ground into crystal. */
 final class ChronosFieldCues {
     private static final Rgb AMBER_DUST = Rgb.of(0xD9A441);
     /** Ceiling of a held dome's cue; its anchor ends it first. */
@@ -27,6 +28,14 @@ final class ChronosFieldCues {
     private static final long PULSE_FORGET_NANOS = 40L * TICK_NANOS;
     /** Each pulsed dome by place: when it first pulsed, when it last did, and whether its end cue has played. */
     private static final Map<String, long[]> PULSES = new ConcurrentHashMap<>();
+    private static final Id SAND_SHELL = Shells.texture("suspended_sand");
+    private static final double SHELL_ALPHA = 0.2D;
+    private static final double RING_ALPHA = 0.4D;
+    private static final double RING_WIDTH = 0.25D;
+    private static final double SHELL_IN = 6.0D;
+    private static final double SHELL_OUT = 10.0D;
+    private static final int SHELL_SLOT = 100;
+    private static final int SPLIT_TINT = 0xB58AE6;
 
     private ChronosFieldCues() {
     }
@@ -172,18 +181,38 @@ final class ChronosFieldCues {
         return Math.max(0.5, k.number("radius", 3));
     }
 
-    private static void held(CueKit k, StoppedTime style) {
-        draw(k::mesh, style, k.anchor(), radius(k), k.age() + 1, 0, 1);
+    /** The ground under {@code center} and, for Frozen Moment, under each split's end, as this client sees it. */
+    static StoppedTime.Floor floor(CueKit k, StoppedTime style, Vec3 center, double radius) {
+        int reach = style.groundReach(radius);
+        return style.floor(radius, (double dx, double dz) -> {
+            Vec3 hit = k.groundAt(center.add(dx, 0.0D, dz), reach);
+            return hit == null ? Double.NaN : hit.y() - CueKit.GROUND_LIFT - center.y();
+        });
+    }
+
+    static void held(CueKit k, StoppedTime style) {
+        double radius = radius(k);
+        StoppedTime.Floor floor = floor(k, style, k.anchor(), radius);
+        draw(k::mesh, style, k.anchor(), radius, floor, k.age() + 1, 0, 1);
+        if (style == StoppedTime.STASIS) {
+            volume(k, k.anchor(), radius, floor, Shells.ease((k.age() + 1.0D) / SHELL_IN));
+        }
     }
 
     private static void edge(CueKit k, StoppedTime style) {
         Pulsed frame = pulse(k, style.name());
-        if (frame != null) {
-            draw(frame, style, k.anchor(), radius(k), frame.age + 1, 0, frame.strength);
+        if (frame == null) {
+            return;
+        }
+        double radius = radius(k);
+        StoppedTime.Floor floor = floor(k, style, k.anchor(), radius);
+        draw(frame, style, k.anchor(), radius, floor, frame.age + 1, 0, frame.strength);
+        if (style == StoppedTime.STASIS) {
+            volume(k, k.anchor(), radius, floor, Shells.ease((frame.age + 1.0D) / SHELL_IN) * frame.strength);
         }
     }
 
-    private static void release(CueKit k, StoppedTime style) {
+    static void release(CueKit k, StoppedTime style) {
         if (k.at(0)) {
             endPulse(k, style.name());
             if (style == StoppedTime.FROZEN) {
@@ -193,34 +222,73 @@ final class ChronosFieldCues {
             }
         }
         if (style == StoppedTime.FROZEN && k.at(4)) {
-            k.sound("minecraft:block.glass.break", 0.21, 1.6);
+            k.sound("minecraft:block.small_amethyst_bud.break", 0.3, 1.2);
         }
-        draw(k::mesh, style, k.anchor(), radius(k), style.lock(), k.age() + 1, 1 - k.progress() * k.progress());
+        double radius = radius(k);
+        StoppedTime.Floor floor = floor(k, style, k.anchor(), radius);
+        draw(k::mesh, style, k.anchor(), radius, floor, style.lock(), k.age() + 1, 1 - k.progress() * k.progress());
+        if (style == StoppedTime.STASIS) {
+            double left = 1.0D - Math.min(1.0D, (k.age() + 1.0D) / SHELL_OUT);
+            volume(k, k.anchor(), radius, floor, 0.5D * left * left);
+        }
     }
 
-    private static void draw(BiConsumer<Integer, WorldMeshes.Mesh> show, StoppedTime style, Vec3 center,
-                             double radius, double age, double release, double strength) {
-        for (int i = 0; i < style.parts(); i++) {
-            show.accept(i, WorldMeshes.piece(center, style.shape(i), style.pose(i, radius, age, release))
-                    .tint(style.tint(i)).alpha(strength));
-        }
-        if (style != StoppedTime.STASIS) {
+    /**
+     * The Stasis Field look round {@code center} for a cue at {@code age} of its lifetime: it locks over the style's
+     * lock ticks, holds, and releases over the style's release ticks before the lifetime ends. It fills this cue's
+     * surfaces 0 to {@link #STASIS_SLOTS} - 1.
+     */
+    static void stasis(CueKit k, Vec3 center, double radius, int age, double strength) {
+        StoppedTime style = StoppedTime.STASIS;
+        StoppedTime.Floor floor = floor(k, style, center, radius);
+        int releaseAt = Math.max(style.lock(), k.lifetime() - style.release());
+        if (age < releaseAt) {
+            draw(k::mesh, style, center, radius, floor, age + 1, 0, strength);
             return;
         }
-        // Short curls stop dead with the leading petal. Leave the space between gusts open.
-        for (int i = 0; i < style.parts(); i += 3) {
-            Vec3[] path = new Vec3[12];
-            double[] widths = new double[path.length];
-            for (int j = 0; j < path.length; j++) {
-                double t = j / 11.0;
-                double delay = t * 6.5;
-                path[j] = style.drift(i, radius, Math.min(age, style.lock()) - Math.max(0, delay - release),
-                        Math.max(0, release - delay)).add(0, 0.14 * Math.sin(5 * t), 0);
-                widths[j] = 0.001 + 0.083 * (1 - t) * Shells.ease(age / 4);
+        double gone = Math.min(1.0D, (age - releaseAt) / (double) Math.max(1, style.release() - 1));
+        draw(k::mesh, style, center, radius, floor, style.lock(), age - releaseAt + 1, strength * (1.0D - gone * gone));
+    }
+
+    /** How many surfaces {@link #stasis} draws. */
+    static final int STASIS_SLOTS = StoppedTime.STASIS.parts();
+
+    private static void draw(BiConsumer<Integer, WorldMeshes.Mesh> show, StoppedTime style, Vec3 center, double radius,
+                             StoppedTime.Floor floor, double age, double release, double strength) {
+        for (int i = 0; i < style.parts(); i++) {
+            if (style.drawn(i, floor)) {
+                show.accept(i, WorldMeshes.piece(center, style.shape(i), style.pose(i, radius, age, release, floor))
+                        .tint(style.tint(i)).alpha(strength));
             }
-            show.accept(style.parts() + i / 3, WorldMeshes.ribbon(MeshArt.BAND, center, path, widths)
-                    .tint(0xE8BBFF).alpha(0.83 * strength));
         }
+    }
+
+    /**
+     * The stasis volume: a faint sand-glass shell at the radius and a sand ring on the ground under the centre. From
+     * inside, only the ring and the far half of the shell show.
+     */
+    private static void volume(CueKit k, Vec3 center, double radius, StoppedTime.Floor floor, double strength) {
+        if (strength <= 0.0D) {
+            return;
+        }
+        if (floor.present()) {
+            Vec3 ground = center.add(0.0D, floor.height() + CueKit.GROUND_LIFT, 0.0D);
+            k.mesh(SHELL_SLOT, WorldMeshes.disc(SAND_SHELL, ground, Math.max(0.0D, radius - RING_WIDTH), radius).segments(48)
+                    .tint(StoppedTime.SAND_TINT).alpha(RING_ALPHA * strength));
+        }
+        Vec3 viewer = FieldLookCues.viewer(k);
+        double reach = radius + 1.0D;
+        WorldMeshes.Mesh shell = Shells.sphere(SAND_SHELL, center, radius);
+        if (k.followsSelf() || viewer != null && viewer.subtract(center).lengthSquared() < reach * reach) {
+            Vec3 away = viewer == null ? Vec3.ZERO : CueKit.flat(center.subtract(viewer));
+            if (away.lengthSquared() < 0.09D) {
+                away = CueKit.flat(k.look());
+            }
+            double facing = Math.atan2(-away.z(), away.x());
+            shell = shell.sweep(facing - Math.PI * 0.5D, facing + Math.PI * 0.5D)
+                    .repeat(Math.max(1, Shells.tiles(radius) / 2)).ends(0.2D, 0.2D);
+        }
+        k.mesh(SHELL_SLOT + 1, shell.tint(StoppedTime.SAND_TINT).alpha(SHELL_ALPHA * strength));
     }
 
     private static void stasisCast(CueKit k) {
@@ -232,26 +300,37 @@ final class ChronosFieldCues {
                 0.11 * (1 - t), 0.46 * (1 - t)).turn(t).tint(0xFFDEF5));
     }
 
-    /** The cut races from the thrown shard to each of the five fracture roots. */
-    private static void split(CueKit k) {
+    /** The cut races along the ground from under the thrown shard to each split's foot. */
+    static void split(CueKit k) {
         if (k.at(0)) {
-            k.sound("minecraft:block.glass.break", 0.45, 1.4);
+            k.sound("minecraft:block.amethyst_block.break", 0.5, 1.2);
         }
-        for (int i = 0; i < 5; i++) {
-            Vec3 foot = StoppedTime.FROZEN.pose(i * 5, radius(k), 0, 0).translation();
+        StoppedTime style = StoppedTime.FROZEN;
+        double radius = radius(k);
+        StoppedTime.Floor floor = floor(k, style, k.anchor(), radius);
+        if (!floor.present()) {
+            return;
+        }
+        double lift = floor.height() + 0.05D;
+        for (int i = 0; i < StoppedTime.SPLITS; i++) {
+            if (!style.drawn(i * StoppedTime.SECTIONS, floor)) {
+                continue;
+            }
+            Vec3 seam = style.pose(i * StoppedTime.SECTIONS, radius, style.lock(), 0, floor).translation().withY(0.0D);
+            Vec3 foot = seam.multiply(2.0D).subtract(seam.normalize().multiply(0.05D * radius));
             Vec3 bend = CueKit.side(foot).multiply(0.15);
             double head = Shells.ease((k.age() + 1 - i % 3) / 3.0);
-            Vec3[] path = {foot.multiply(0.04), foot.multiply(0.28).add(bend).add(0, 0.12, 0),
-                    foot.multiply(0.45).subtract(bend), foot.multiply(0.79).add(bend), foot};
+            Vec3[] path = {foot.multiply(0.04), foot.multiply(0.28).add(bend), foot.multiply(0.45).subtract(bend),
+                    foot.multiply(0.79).add(bend), foot};
             for (int j = 0; j < path.length; j++) {
-                path[j] = path[j].multiply(head).add(0, 0.05, 0);
+                path[j] = path[j].multiply(head).withY(lift);
             }
             k.mesh(i, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), path, new double[]{0.001, 0.036, 0.09, 0.05, 0.01})
-                    .tint(0xABF2FF).alpha((1 - k.progress()) * head));
+                    .tint(SPLIT_TINT).alpha((1 - k.progress()) * head));
         }
     }
 
-    private static void grip(CueKit k) {
+    static void grip(CueKit k) {
         double close = Shells.ease((k.age() + 1) / 4.0);
         for (int i = 0; i < 3; i++) {
             int sign = i == 0 ? -1 : 1;
@@ -259,10 +338,10 @@ final class ChronosFieldCues {
             Vec3[] path = {new Vec3(sign * 0.36, 0.02, z), new Vec3(sign * 0.23, 0.16 * close, z),
                     new Vec3(sign * 0.28, 0.26 * close, z), new Vec3(sign * 0.1, (0.52 - 0.1 * i) * close, z)};
             k.mesh(i, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), path, new double[]{0.02, 0.11, 0.065, 0.002})
-                    .tint(0xD7FFFF).alpha(1 - k.progress() * k.progress()));
+                    .tint(StoppedTime.SAND_TINT).alpha(1 - k.progress() * k.progress()));
         }
         if (k.at(0)) {
-            k.sound("minecraft:block.glass.place", 0.18, 1.6);
+            k.sound("minecraft:block.amethyst_cluster.place", 0.25, 1.4);
         }
     }
 

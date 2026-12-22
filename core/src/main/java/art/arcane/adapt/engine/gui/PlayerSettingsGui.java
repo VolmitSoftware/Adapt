@@ -7,6 +7,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.DarkMode;
+import art.arcane.adapt.engine.preference.HudLines;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.preference.PlayerSetting;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -28,6 +29,7 @@ import art.arcane.adapt.util.common.inventorygui.GuiWindow;
 import art.arcane.adapt.util.common.misc.MenuSounds;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -62,9 +64,15 @@ public final class PlayerSettingsGui {
   }
 
   private static void render(GuiWindow window, AdaptPlayer player, boolean update) {
-    window.setElement(GuiLayout.centeredPosition(0, 2), 1, element(window, player, AestheticEffects.SETTING,
-        CommonPreferences.Toggle.ON, CommonPreferences.Toggle.OFF));
-    window.setElement(GuiLayout.centeredPosition(1, 2), 1, element(window, player, DarkMode.SETTING, PageTone.DARK, PageTone.LIGHT));
+    List<PlayerSetting<CommonPreferences.Toggle>> toggles = new ArrayList<>();
+    toggles.add(AestheticEffects.SETTING);
+    toggles.addAll(HudLines.settings());
+    int count = toggles.size() + 1;
+    for (int index = 0; index < toggles.size(); index++) {
+      window.setElement(GuiLayout.centeredPosition(index, count), 1, element(window, player, toggles.get(index),
+          CommonPreferences.Toggle.ON, CommonPreferences.Toggle.OFF));
+    }
+    window.setElement(GuiLayout.centeredPosition(toggles.size(), count), 1, element(window, player, DarkMode.SETTING, PageTone.DARK, PageTone.LIGHT));
     if (update) {
       window.update();
     }

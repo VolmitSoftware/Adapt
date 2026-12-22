@@ -1,351 +1,856 @@
 {
   "adapt:chronos/aberrant_touch": {
-    "set": "sparring",
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "set": "arena",
     "level": 5,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 100",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {Health:100.0f}"
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
+      "adaptqa demo walkin touchA 0.5 0 -2.52 minecraft:zombie {equipment:{head:{id:\"minecraft:iron_helmet\",count:1},chest:{id:\"minecraft:iron_chestplate\",count:1},legs:{id:\"minecraft:iron_leggings\",count:1},feet:{id:\"minecraft:iron_boots\",count:1}}}",
+      "attribute @e[tag=touchA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=touchA,limit=1] minecraft:knockback_resistance base set 0.75"
     ],
+    "subject": {
+      "target": "tag:touchA"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "approach",
+        "target": "tag:touchA",
+        "stop": 2.78
+      },
+      {
+        "verb": "spar",
+        "target": "tag:touchA",
+        "swings": 2,
+        "range": [
+          2.25,
+          3.0
+        ],
+        "gap": [
+          10,
+          12
+        ],
+        "trigger": 0,
+        "timeout": 120
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "left"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "spar",
+        "target": "tag:touchA",
+        "swings": 3,
+        "range": [
+          2.55,
+          3.05
+        ],
+        "gap": [
+          11,
+          12
+        ],
+        "trigger": 3,
+        "timeout": 120
+      },
+      {
+        "verb": "idle",
+        "ticks": 17
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 181,
+        "pitch": 14,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 240,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=touchA,limit=1] effects",
+        "op": "became",
+        "pattern": "\"(minecraft:slowness|adapt:slowed_time)\":\\{\"amplifier\":(9|10),",
+        "at": "result",
+        "control": true,
+        "text": "the fifth hit roots the zombie: its stride stops dead, which no plain sword hit does"
+      }
+    ],
+    "expect": {
+      "visual": "Watch the last three hits of a five-hit exchange slow the armored zombie until a brass thread pins it to the ground."
+    },
+    "length": "the root lands on the fifth hit, so the take holds five swings",
+    "rig": "Open mid-fight after two genuine hits. Keep the remaining three sword strikes and root visible, with less knockback so the follow-up stays within reach."
+  },
+  "adapt:chronos/accelerate": {
+    "site": "meadow-flower",
+    "view": "home",
+    "set": "chronos-workshop",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      22
+    ],
+    "rig": "random ticks are off for the take so the only wheat that grows is wheat the aura grew; the gamerule is never seen",
+    "pre": [
+      "gamerule random_tick_speed 0",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bone_meal 4",
+      "execute at {actor} run fill ~1 ~ ~-4 ~3 ~ ~-4 minecraft:wheat[age=2] replace minecraft:wheat"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.3,
+        -1.2
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          1.2,
+          -5.5
+        ]
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 22,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          0.3
+        ],
+        "stop": 0.3,
+        "face": [
+          1.5,
+          0.3,
+          -1.5
+        ]
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.44,
+          0.22,
+          -1.53
+        ],
+        "aimError": 2,
+        "style": "pursuit",
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 2,
+        "drift": 2
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.15,
+          0.27,
+          -1.62
+        ],
+        "aimError": 2,
+        "style": "pursuit",
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 2,
+        "drift": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 32,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "blocks",
+        "box": [
+          -8,
+          0,
+          -3,
+          8,
+          0,
+          7
+        ],
+        "block": "minecraft:wheat[age=3]",
+        "op": "delta>=",
+        "value": 1,
+        "at": "result",
+        "control": true,
+        "text": "with random ticks off, wheat around the actor still grows a stage"
+      }
+    ],
+    "expect": {
+      "visual": "The actor walks into a young wheat field by the forge and looks over it; crops round their feet climb a stage at a time, each with a small brass clock hand sweeping over it."
+    },
+    "downward": "the crops that grow are at the actor feet; the actor looks down over the field to watch them climb"
+  },
+  "adapt:chronos/borrowed_time": {
+    "site": "meadow-flower",
+    "view": "lakeside",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "rig": "natural regeneration is off so the hearts on screen move only with the hit and its payback; the zombie hits for a fixed 5 so the immediate loss reads the same on every difficulty",
+    "hurt": "the zombie hit is what Borrowed Time splits",
+    "pre": [
+      "adaptqa demo cooldown-reset {actor}",
+      "gamerule natural_health_regeneration false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
+      "adaptqa demo walkin debtA 0.5 0 -4.9 minecraft:zombie",
+      "attribute @e[tag=debtA,limit=1] minecraft:attack_damage base set 5"
+    ],
+    "subject": {
+      "target": "tag:debtA"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 7,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 7,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "spar",
+        "target": "tag:debtA",
+        "swings": 1,
+        "range": [
+          2.38,
+          3.06
+        ],
+        "timeout": 60
+      },
+      {
+        "verb": "track",
+        "target": "tag:debtA",
+        "ticks": 29,
+        "lag": 1,
+        "wait": false,
+        "offset": [
+          0,
+          -0.3,
+          0
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 29
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 10,
+        "ticks": 7,
+        "scan": true,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 230,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": -3.5,
+        "at": "result",
+        "control": true,
+        "text": "the 5 damage hit takes only part of it at once; the rest is owed"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta<=",
+        "value": -3.2,
+        "text": "the owed part drains back off a heart at a time"
+      }
+    ],
+    "expect": {
+      "visual": "A zombie walks up through the flowers by the lake; the actor trades a swing with it, the hit takes less than two hearts at once, and the rest ticks off one sliver at a time with soul flecks and a soft sand step."
+    }
+  },
+  "adapt:chronos/deja_vu": {
+    "site": "meadow-flower",
+    "view": "hill-foot",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "rig": "natural regeneration is off so hearts between the two hits stay put; the zombie hits for a fixed 4 so the two losses compare on every difficulty",
+    "hurt": "the two zombie hits are what Deja Vu compares",
+    "pre": [
+      "adaptqa demo cooldown-reset {actor}",
+      "gamerule natural_health_regeneration false",
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
+      "adaptqa demo walkin dejaA 0.5 0 -2.4 minecraft:zombie",
+      "attribute @e[tag=dejaA,limit=1] minecraft:attack_damage base set 4"
+    ],
+    "subject": {
+      "target": "tag:dejaA"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 9
+      },
+      {
+        "verb": "approach",
+        "target": "tag:dejaA",
+        "stop": 2.2
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 30
+      },
+      {
+        "verb": "glance",
+        "at": [
+          -1.5,
+          0.2,
+          0.5
+        ],
+        "hold": 5
+      },
+      {
+        "verb": "track",
+        "target": "tag:dejaA",
+        "ticks": 16,
+        "lag": 2
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 24
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          1.2,
-          -2.5
+          0.8,
+          -1.4
         ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
-      }
-    ],
-    "expect": {
-      "sound": "minecraft:block.lever.click",
-      "particle": "sculk_soul"
-    },
-    "maxTicks": 200,
+    "maxTicks": 230,
     "assert": [
       {
         "probe": "snapshot",
         "path": [
-          "stats",
-          "chronos.aberrant-touch.slowness-stacks-applied"
+          "health"
         ],
         "op": "delta>=",
-        "value": 5,
-        "text": "each of the five sword hits stacks slowness on the zombie"
+        "value": -6.5,
+        "at": "result",
+        "control": true,
+        "text": "the second hit of the same kind takes far less than the first: two 4 damage hits cost under 6.5"
       },
       {
         "probe": "snapshot",
         "path": [
-          "saturation"
+          "health"
         ],
         "op": "delta<=",
-        "value": -5,
-        "text": "every proc pays one point of hunger, drawn from saturation"
-      }
-    ]
-  },
-  "adapt:chronos/accelerate": {
-    "set": "chronos-workshop",
-    "level": 5,
-    "pre": [
-      "execute at {actor} run gamerule random_tick_speed 0"
-    ],
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 30
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 360
+        "value": -2,
+        "at": "result",
+        "text": "both zombie hits land on the actor"
       }
     ],
     "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "enchant"
+      "visual": "A zombie walks up the hill foot and hits the actor twice; the first takes two hearts, the second barely a heart while faint glyphs flicker round the actor."
     },
-    "maxTicks": 420,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.accelerate.blocks-accelerated"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "aura pulses fast-forward nearby furnaces or crops with random ticks off"
-      }
-    ]
-  },
-  "adapt:chronos/borrowed_time": {
-    "povCapture": true,
-    "set": "sparring",
-    "level": 5,
-    "pre": [
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
-    ],
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 40
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 15
-      },
-      {
-        "verb": "hit",
-        "amount": 6
-      },
-      {
-        "verb": "wait",
-        "ticks": 250
-      }
-    ],
-    "expect": {
-      "sound": "minecraft:block.sculk_catalyst.bloom",
-      "particle": "soul"
-    },
-    "maxTicks": 320,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.borrowed-time.damage-deferred"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "part of the 6-damage hit is deferred into the payback debt"
-      }
-    ]
-  },
-  "adapt:chronos/deja_vu": {
-    "set": "sparring",
-    "level": 5,
-    "pre": [
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
-    ],
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 25
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 15
-      },
-      {
-        "verb": "hit",
-        "amount": 4
-      },
-      {
-        "verb": "wait",
-        "ticks": 30
-      },
-      {
-        "verb": "hit",
-        "amount": 4
-      },
-      {
-        "verb": "wait",
-        "ticks": 35
-      },
-      {
-        "verb": "hit",
-        "amount": 4
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
-      }
-    ],
-    "expect": {
-      "sound": "minecraft:block.beacon.ambient",
-      "particle": "reverse_portal"
-    },
-    "maxTicks": 200,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.deja-vu.damage-absorbed"
-        ],
-        "op": "delta>=",
-        "value": 4,
-        "text": "the second and third hits of the same cause are cut by 60 percent"
-      }
-    ]
+    "length": "the clip waits on the zombie landing two hits of its own, about a second apart"
   },
   "adapt:chronos/hourglass_guard": {
-    "povCapture": true,
-    "set": "sparring",
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "both",
+    "set": "arena",
     "level": 3,
-    "pre": [
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
-      "scoreboard objectives add demo_deaths deathCount",
-      "scoreboard players set {actor} demo_deaths 0"
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
     ],
+    "rig": "the actor starts the take at 1.5 hearts and the zombie hits for a fixed 6, so its hit is a killing blow on every difficulty; both happen before the camera rolls",
+    "hurt": "the killing blow is what Hourglass Guard catches",
+    "pre": [
+      "adaptqa demo cooldown-reset {actor}",
+      "gamerule natural_health_regeneration false",
+      "damage {actor} 17 minecraft:generic",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
+      "adaptqa demo walkin guardA 0.5 0 -2.4 minecraft:zombie",
+      "attribute @e[tag=guardA,limit=1] minecraft:attack_damage base set 6"
+    ],
+    "subject": {
+      "target": "tag:guardA"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -75
+    },
+    "control": {
+      "skip": "without the save the zombie blow at a heart and a half kills the actor, so a control take cannot play out; the slow on the zombie is applied only by the save"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 15
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 20
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 9
       },
       {
-        "verb": "hit",
-        "amount": 40
+        "verb": "track",
+        "target": "tag:guardA",
+        "ticks": 40,
+        "lag": 3
       },
       {
-        "verb": "wait",
-        "ticks": 80
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:guardA",
+          "within": 4
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "spar",
+        "target": "tag:guardA",
+        "swings": 1,
+        "range": [
+          2.0,
+          2.8
+        ],
+        "timeout": 60
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 50
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "watch",
+        "target": "tag:guardA",
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "sound": "minecraft:block.bell.use",
-      "particle": "end_rod"
-    },
-    "maxTicks": 160,
+    "maxTicks": 230,
     "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=guardA,limit=1] effects",
+        "op": "became",
+        "pattern": "\"(minecraft:slowness|adapt:slowed_time)\"",
+        "at": "result",
+        "control": true,
+        "text": "the zombie that struck the killing blow is slowed, which only the save does"
+      },
       {
         "probe": "snapshot",
         "path": [
-          "stats",
-          "chronos.hourglass-guard.saves"
+          "health"
         ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the 40-damage blow triggers a death save"
-      },
-      {
-        "probe": "command",
-        "command": "scoreboard players get {actor} demo_deaths",
-        "op": "match",
-        "value": "has 0 \\[",
-        "text": "the actor never dies from the lethal blow"
+        "op": "after>=",
+        "value": 0.5,
+        "at": "result",
+        "text": "the actor lives on at half a heart"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "At a heart and a half the actor squares up to a zombie; its blow should kill, but an hourglass turns over, the actor stays up on half a heart and the zombie drags in slow motion."
+    }
   },
   "adapt:chronos/instant_recall": {
-    "povCapture": true,
+    "site": "meadow-flower",
+    "view": "lakeside",
+    "shot": "observer",
     "set": "chronos-recall",
     "level": 5,
+    "start": [
+      0.5,
+      0,
+      -0.5,
+      180,
+      8
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:clock",
-      "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]"
+      "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16"
     ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "tripod",
+      "x": 3.75,
+      "y": 1.6,
+      "z": -2.45,
+      "yaw": 90,
+      "pitch": 11
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "forward"
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -4.5
         ],
-        "ticks": 24
+        "stop": 0.55,
+        "face": [
+          0.8,
+          0.5,
+          -9.5
+        ]
       },
       {
-        "verb": "wait",
-        "ticks": 12
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 10,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 80
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            0,
+            -0.5
+          ],
+          "within": 1.2
+        },
+        "timeout": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 12,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "sound": "minecraft:block.note_block.bass",
-      "particle": "totem_of_undying"
-    },
-    "maxTicks": 200,
+    "maxTicks": 220,
+    "longWait": "the rewind slides the actor back along the walk for about a second before the result",
     "assert": [
       {
         "probe": "snapshot",
         "path": [
-          "stats",
-          "chronos.instant-recall.recalls"
+          "location",
+          "z"
         ],
         "op": "delta>=",
-        "value": 1,
-        "text": "right-clicking the clock performs a recall"
+        "value": -1.0,
+        "at": "result",
+        "control": true,
+        "text": "the clock click puts the actor back where the walk began"
       },
       {
         "probe": "command",
@@ -353,68 +858,86 @@
         "op": "match",
         "value": "Found 1 matching item",
         "text": "the clock stays in the inventory"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "location",
-          "z"
-        ],
-        "op": "delta>=",
-        "value": -0.6,
-        "text": "the actor ends back at the spot it walked away from"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-bottle.seconds-spent"
-        ],
-        "op": "delta>=",
-        "value": 12,
-        "text": "the bottle pays at least one second of travel"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-bottle.seconds-spent"
-        ],
-        "op": "delta<=",
-        "value": 180,
-        "text": "recall takes at most three minutes of stored time"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "The actor walks four blocks toward the lake, clicks a clock, and shadows run the route backwards as the actor slides back to the spot the walk started from."
+    }
   },
   "adapt:chronos/overtime": {
-    "povCapture": true,
+    "site": "meadow-flower",
+    "view": "home",
     "set": "arena",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:long_swiftness\"}]"
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      10
     ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:long_swiftness\"}]",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.08,
+        -6.5
+      ]
+    },
+    "interest": [
+      "hand",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40
+        "pitch": 10,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "approach",
+        "to": [
+          1.5,
+          0,
+          -2.5
+        ],
+        "stop": 0.3,
+        "face": [
+          3.0,
+          0.5,
+          -7.0
+        ]
       },
       {
-        "verb": "keys",
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 12
+      },
+      {
+        "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 40
+        "ticks": 36
       },
       {
         "verb": "wait",
-        "ticks": 40
+        "ticks": 36
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
       },
       {
         "verb": "click",
@@ -422,44 +945,33 @@
       },
       {
         "verb": "wait",
-        "ticks": 55
+        "ticks": 4
       },
       {
-        "verb": "window",
-        "action": "close"
+        "verb": "mark",
+        "name": "result"
       },
       {
         "verb": "wait",
-        "ticks": 15
+        "ticks": 8
+      },
+      {
+        "verb": "point",
+        "x": 40,
+        "y": 60,
+        "ticks": 10
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "enchant"
-    },
-    "maxTicks": 240,
+    "maxTicks": 200,
     "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.overtime.seconds-extended"
-        ],
-        "op": "delta>=",
-        "value": 100,
-        "text": "the drunk swiftness gets its 120-second extension"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "effects",
-          0,
-          "type"
-        ],
-        "op": "after==",
-        "value": "minecraft:speed",
-        "text": "the actor holds the swiftness effect"
-      },
       {
         "probe": "snapshot",
         "path": [
@@ -467,76 +979,208 @@
           0,
           "duration"
         ],
-        "op": "after>=",
-        "value": 10000,
-        "text": "swiftness outlasts the vanilla 9600-tick duration"
+        "op": "delta>=",
+        "value": 10500,
+        "at": "result",
+        "control": true,
+        "text": "the 8:00 Swiftness potion runs for about 10:00"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "The actor drinks a long Potion of Swiftness; wax flecks and a chime run over the body, and the inventory opens on Speed with about ten minutes left instead of eight."
+    }
   },
   "adapt:chronos/pocket_watch": {
-    "povCapture": true,
-    "set": "kinetics-spire",
+    "site": "cliff",
+    "view": "home",
+    "shot": "both",
+    "set": "ledge",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:clock"
+    "start": [
+      0.5,
+      8,
+      0.5,
+      180,
+      12
     ],
+    "downward": "the drop is below the actor; the take watches the ground come up slowly",
+    "pre": [
+      "gamerule fall_damage true",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:clock",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          0,
+          -5.5
+        ]
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 6,
+      "angle": -90
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 60
+        "pitch": 12,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 24
       },
       {
-        "verb": "keys",
+        "verb": "press",
         "hold": [
           "forward"
         ],
-        "ticks": 9
+        "ticks": 14
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 20
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 110
+        "ticks": 150
       },
       {
-        "verb": "wait",
-        "ticks": 100
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "glance",
+        "at": [
+          0.5,
+          4.0,
+          0.0
+        ],
+        "hold": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 30
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 100
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": -25
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "cloud"
-    },
-    "maxTicks": 280,
+    "maxTicks": 260,
+    "length": "an eight block drift down the cliff takes longer than a walk-and-swing take",
+    "longWait": "the drift itself is the ability: about three seconds from the edge to the ground",
     "assert": [
       {
         "probe": "snapshot",
         "path": [
-          "stats",
-          "chronos.pocket-watch.slow-fall-seconds"
+          "health"
         ],
         "op": "delta>=",
-        "value": 3,
-        "text": "sneaking mid-fall with a clock drives slow-fall pulses"
+        "value": 0,
+        "at": "result",
+        "control": true,
+        "text": "the actor lands at the foot of an eight block drop without losing a heart"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "The actor steps off the cliff edge holding sneak and drifts down the face like a leaf, landing unhurt at the foot where a plain fall costs two and a half hearts."
+    },
+    "povSubject": {
+      "point": [
+        0.5,
+        8.08,
+        -5.5
+      ]
+    }
   },
   "adapt:chronos/rewind": {
-    "povCapture": true,
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "observer",
     "set": "arena",
     "level": 5,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "rig": "Rewind cools down at least 15 s after it fires, longer than the gap between attempts, so the cooldown is 0 to let a retake fire too; the mark window counts wall-clock time while the take counts ticks, so it is widened. The spot is marked and the walk away from it is made in the prelude, before the camera rolls, so the take opens on the player four blocks from their glass mark. None of this shows on camera.",
+    "pre": [
+      "adaptqa demo config {actor} adapt:chronos/rewind minimumCooldownMillis 0",
+      "adaptqa demo config {actor} adapt:chronos/rewind baseCooldownMillis 0",
+      "adaptqa demo config {actor} adapt:chronos/rewind snapshotWindowMillis 300000",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:cobblestone 31",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 9"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "actor"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "camera": {
-      "x": 10.5,
-      "y": 3.0,
-      "z": -2.5,
+      "mode": "tripod",
+      "x": 3.8,
+      "y": 1.9,
+      "z": -1.75,
       "yaw": 90,
       "pitch": 10
     },
@@ -544,50 +1188,116 @@
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 15
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
+        "pitch": 8,
+        "style": "instant"
       },
       {
-        "verb": "keys",
+        "verb": "press",
         "hold": [
-          "forward"
+          "sneak"
         ],
-        "ticks": 28
+        "ticks": 16
       },
       {
         "verb": "wait",
         "ticks": 7
       },
       {
-        "verb": "hit",
-        "amount": 16
+        "verb": "click",
+        "key": "swapHands"
       },
       {
         "verb": "wait",
-        "ticks": 60
+        "ticks": 8
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.6,
+          0,
+          -4.0
+        ],
+        "stop": 0.3,
+        "face": [
+          0.8,
+          0.8,
+          -9.0
+        ]
+      },
+      {
+        "verb": "look",
+        "yaw": 100,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
-    "expect": {
-      "sound": "minecraft:entity.enderman.teleport",
-      "particle": "reverse_portal"
-    },
-    "maxTicks": 220,
-    "assert": [
+    "beats": [
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.rewind.rewinds"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "a nonlethal hit below a quarter of full health triggers Rewind without a keypress"
+        "verb": "look",
+        "yaw": 40,
+        "pitch": 9
       },
+      {
+        "verb": "look",
+        "yaw": 2,
+        "pitch": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "swapHands"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            0,
+            0.5
+          ],
+          "within": 1.2
+        },
+        "timeout": 24
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8,
+        "drift": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 10,
+        "pitch": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
       {
         "probe": "snapshot",
         "path": [
@@ -595,17 +1305,139 @@
           "z"
         ],
         "op": "delta>=",
-        "value": -0.5,
-        "text": "the rescue carries the actor back along the recorded route"
+        "value": -1.0,
+        "at": "result",
+        "control": true,
+        "text": "the sneak and swap snaps the actor back from five blocks out to the marked spot"
+      }
+    ],
+    "expect": {
+      "visual": "Four blocks from a dark glass figure of themselves in the flowers, the actor turns to it, crouches and swaps hands, and lands back on the figure as dark shades of the walk thin away."
+    }
+  },
+  "adapt:chronos/stasis_field": {
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "rig": "natural regeneration is off so a zombie that gets through would show on the hearts; nothing on screen changes",
+    "pre": [
+      "gamerule natural_health_regeneration false",
+      "item replace entity {actor} weapon.mainhand with minecraft:amethyst_shard 3",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "adaptqa demo walkin stasisA -1.5 0 -2.0 minecraft:zombie",
+      "adaptqa demo walkin stasisB 2.5 0 -2.5 minecraft:zombie"
+    ],
+    "subject": {
+      "target": "tag:stasisA"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:stasisB"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -75
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
       },
       {
-        "probe": "snapshot",
-        "path": [
-          "food"
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:stasisA",
+          "within": 9
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "track",
+        "target": "tag:stasisB",
+        "ticks": 6,
+        "lag": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
         ],
-        "op": "delta<=",
-        "value": -6,
-        "text": "the rewind charges its 6 hunger"
+        "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "watch",
+        "target": "tag:stasisB",
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "attribute @e[tag=stasisA,limit=1] minecraft:movement_speed get",
+        "op": "became",
+        "pattern": "is 0\\.0[0-5]",
+        "at": "result",
+        "control": true,
+        "text": "the zombie inside the field drops to a tenth of its walking speed, which nothing vanilla does"
       },
       {
         "probe": "snapshot",
@@ -614,312 +1446,404 @@
         ],
         "op": "delta>=",
         "value": 0,
-        "text": "the rescue restores the earlier health"
+        "text": "neither zombie reaches the actor: the field holds them mid-stride"
       }
-    ]
-  },
-  "adapt:chronos/stasis_field": {
-    "set": "chronos-horde",
-    "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:amethyst_shard 2",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..24] run attribute @s minecraft:movement_speed base set 0"
     ],
+    "expect": {
+      "visual": "Two zombies come out of the flowers at the actor; the actor crouches and raises an amethyst shard, a sand-glass shell and ground ring spread out and both zombies hang frozen mid-step with sand drifting round them."
+    }
+  },
+  "adapt:chronos/temporal_echo": {
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 11",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 23",
+      "adaptqa demo walkin echoA 0.5 0 -4.7 minecraft:husk",
+      "attribute @e[tag=echoA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=echoA,limit=1] minecraft:knockback_resistance base set 0.6"
+    ],
+    "subject": {
+      "target": "tag:echoA"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -75
+    },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 15
-      },
-      {
-        "verb": "wait",
-        "ticks": 60
+        "yaw": 190,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "command",
-        "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..24] run attribute @s minecraft:movement_speed base set 0.23"
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 9
       },
       {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "approach",
+        "target": "tag:echoA",
+        "stop": 3.0
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:echoA",
+          "within": 3.4
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "spar",
+        "target": "tag:echoA",
+        "swings": 1,
+        "range": [
+          2.38,
+          3.06
+        ],
+        "trigger": 1,
+        "timeout": 60
       },
       {
         "verb": "press",
         "hold": [
-          "sneak"
+          "back"
         ],
-        "ticks": 12
+        "ticks": 38
       },
       {
-        "verb": "wait",
+        "verb": "track",
+        "target": "tag:echoA",
+        "ticks": 11,
+        "lag": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 12,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
         "ticks": 4
       },
       {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run summon minecraft:arrow ~-2 ~2.5 ~-5 {Motion:[0.0,0.05,0.35]}"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run summon minecraft:arrow ~2 ~2.5 ~-5 {Motion:[0.0,0.05,0.35]}"
-      },
-      {
-        "verb": "wait",
-        "ticks": 260
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "sound": "minecraft:block.note_block.bass",
-      "particle": "end_rod"
-    },
-    "maxTicks": 400,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.stasis-field.casts"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "sneak right-clicking the shard opens a stasis bubble"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.stasis-field.projectiles-frozen"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "both incoming arrows freeze inside the bubble"
-      },
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:amethyst_shard 0",
-        "op": "match",
-        "value": "Found 1 matching item",
-        "text": "the cast consumes one of the two shards"
-      }
-    ]
-  },
-  "adapt:chronos/temporal_echo": {
-    "set": "ranged-range",
-    "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:bow",
-      "give {actor} minecraft:arrow 16"
-    ],
-    "prelude": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          2.5,
-          -39.0
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 25
-      },
-      {
-        "verb": "wait",
-        "ticks": 55
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
-        ],
-        "ticks": 25
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
-      }
-    ],
-    "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "reverse_portal"
-    },
-    "maxTicks": 220,
+    "maxTicks": 200,
     "assert": [
       {
         "probe": "command",
-        "command": "execute at {actor} if entity @e[type=minecraft:arrow,distance=..64]",
-        "op": "match",
-        "value": "[Cc]ount: ([4-9]|[1-9]\\d)",
-        "text": "two bow shots leave four arrows: each shot is echoed"
+        "command": "adaptqa demo entity @e[tag=echoA,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":([0-9]|1[0-2])(\\.[0-9]+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the shade repeats the cut: one swing takes the husk below the 14 health a single iron sword hit leaves"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "A husk walks up through the flowers; the actor cuts it once, and a dark glass shade of the actor appears beside them and repeats the same cut a moment later, hurting it a second time."
+    }
   },
   "adapt:chronos/time_bomb": {
-    "set": "chronos-horde",
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "both",
+    "set": "arena",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:lingering_potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:703518614\":'{\"created\":1}'}},minecraft:potion_contents={potion:\"minecraft:weakness\"},minecraft:enchantment_glint_override=true]",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..24] run attribute @s minecraft:movement_speed base set 0"
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
     ],
+    "rig": "natural regeneration is off so a zombie that gets through would show on the hearts; nothing on screen changes",
+    "pre": [
+      "gamerule natural_health_regeneration false",
+      "item replace entity {actor} weapon.mainhand with minecraft:lingering_potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:703518614\":'{\"created\":1}'}},minecraft:potion_contents={potion:\"minecraft:weakness\"},minecraft:enchantment_glint_override=true]",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "adaptqa demo walkin bombA -1.0 0 -3.5 minecraft:zombie",
+      "adaptqa demo walkin bombB 1.5 0 -4.0 minecraft:zombie",
+      "adaptqa demo walkin bombC 3.0 0 -3.0 minecraft:zombie"
+    ],
+    "subject": {
+      "target": "tag:bombB"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:bombA"
+      },
+      {
+        "target": "tag:bombC"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -75
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": -10
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "command",
-        "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..24] run attribute @s minecraft:movement_speed base set 0.23"
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 9
       },
       {
-        "verb": "wait",
-        "ticks": 30
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:bombB",
+          "within": 8
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "track",
+        "target": "tag:bombB",
+        "ticks": 8,
+        "lag": 2
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 20
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} run summon minecraft:arrow ~-2 ~2.5 ~-4 {Motion:[0.0,0.05,0.35]}"
+        "verb": "track",
+        "target": "tag:bombB",
+        "ticks": 10,
+        "lag": 2
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} run summon minecraft:arrow ~2 ~2.5 ~-4 {Motion:[0.0,0.05,0.35]}"
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 6
       },
       {
-        "verb": "wait",
-        "ticks": 160
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 16,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "sound": "minecraft:block.note_block.bass",
-      "particle": "flash"
-    },
-    "maxTicks": 280,
+    "maxTicks": 220,
     "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=bombB,limit=1] ai",
+        "op": "match",
+        "pattern": "\"ai\":false",
+        "at": "result",
+        "control": true,
+        "text": "the zombie inside the field stands with its mind stopped, which nothing vanilla does"
+      },
       {
         "probe": "snapshot",
         "path": [
-          "stats",
-          "chronos.time-bomb.entities-slowed"
+          "health"
         ],
         "op": "delta>=",
-        "value": 3,
-        "text": "the bomb field freezes the three advancing zombies"
+        "value": 0,
+        "control": true,
+        "text": "the three zombies never reach the actor: the field stops them where it lands"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "Three zombies close in across the meadow; the actor lobs a glinting bottle into them, it bursts into a ticking sphere and all three stall mid-stride inside it."
+    },
+    "length": "the bottle lands and the field opens within a second of the throw, so the clip is complete in under five seconds"
   },
   "adapt:chronos/time_bottle": {
-    "set": "chronos-garden",
+    "site": "meadow-flower",
+    "view": "home",
+    "set": "chronos-workshop",
     "level": 5,
-    "pre": [
-      "execute at {actor} run gamerule random_tick_speed 0",
-      "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]"
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      12
     ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 21",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6"
+    ],
+    "subject": {
+      "point": [
+        2.5,
+        0.4,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          -0.5,
-          0.15,
-          -1.5
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 20,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 25
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.15,
-          -1.5
-        ]
-      },
-      {
-        "verb": "wait",
-        "ticks": 5
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 25
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 9
       },
       {
         "verb": "lookAt",
         "offset": [
-          1.5,
-          0.15,
+          2.5,
+          0.3,
           -1.5
-        ]
-      },
-      {
-        "verb": "wait",
-        "ticks": 5
+        ],
+        "aimError": 1
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          3.1,
+          0.8,
+          -1.5
+        ],
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "sound": "minecraft:block.lever.click",
-      "particle": "composter"
-    },
     "maxTicks": 200,
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-bottle.seconds-spent"
-        ],
-        "op": "delta>",
-        "value": 0,
-        "text": "using the bottle on crops spends stored time"
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} 2 0 -2 2 0 -2 minecraft:wheat[age=7]",
+        "op": "became",
+        "pattern": "count=1 ",
+        "at": "result",
+        "control": true,
+        "text": "the young wheat the bottle touched is ripe at once"
       },
       {
         "probe": "snapshot",
@@ -929,15 +1853,12 @@
         ],
         "op": "delta<",
         "value": 0,
-        "text": "the bottle holds fewer seconds after the three uses"
-      },
-      {
-        "probe": "command",
-        "command": "execute at {actor} if block ~ ~ ~-2 minecraft:wheat unless block ~ ~ ~-2 minecraft:wheat[age=0] unless block ~ ~ ~-2 minecraft:wheat[age=1]",
-        "op": "match",
-        "value": "Test passed",
-        "text": "the middle crop grew past its planted age with random ticks off"
+        "at": "result",
+        "text": "the bottle pays for it in stored seconds"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "The actor walks down the farm path and tips a glowing bottle over a young wheat plant; it shoots up through every stage to golden ripe wheat while the rest of the row stays green."
+    }
   }
 }

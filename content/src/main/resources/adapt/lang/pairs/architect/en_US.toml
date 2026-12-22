@@ -1,54 +1,80 @@
 # Abilities of the mutations architect leads: [mutated.signature.architect.<partner>.<first|second|third>]
 
 [mutated.signature.architect.agility.first]
-name = "Handhold Masonry"
-description = "Blocks you placed recently are handholds: a Wall Jump kick off one launches harder, and your own blocks give extra kicks once Wall Jump runs out."
-lore1 = "Handhold time after placing"
-lore2 = "Extra kicks per airtime"
-lore3 = "Stronger launch"
+name = "Free Climb"
+description = "Blocks you placed are holds. Cling to them in mid-air, build from the wall while you hang, then kick off with your mid-air charges back."
+usage = "Sneak in the air beside a block you placed"
+lore1 = "Hang per latch"
+lore2 = "Hang per airtime"
+lore3 = "Stronger kick"
+lore4 = "Extra build reach while hanging"
 
 [mutated.signature.architect.agility.second]
-name = "Running Brickbat"
-description = "Brickbat throws carry your run: a block thrown while Wind Up carries you hits harder the closer you are to top speed."
-lore1 = "Extra damage at top speed"
+name = "Skirmisher's Brick"
+description = "Running lets you throw blocks harder and more often. At full speed the wait is halved. An airborne hit restores a mid-air charge and Air Dash."
+lore1 = "Damage multiplier at full speed"
+lore2 = "Damage cap"
+lore3 = "Refunds per airtime"
 
 [mutated.signature.architect.agility.third]
-name = "Demolition Slide"
-description = "Slipstream Slide into blocks you placed and they break straight back into your inventory as you pass through."
-lore1 = "Blocks per slide"
+name = "Slide Wall"
+description = "Slide while holding blocks and a wall of them rises behind you, then folds back into your pack a few seconds later."
+usage = "Sprint, then tap sneak, with blocks in hand"
+lore1 = "Wall size"
+lore2 = "Wall stands for"
 
 [mutated.signature.architect.blocking.first]
-name = "Mirrored Masonry"
-description = "Glass you placed recently can send shots back: a projectile that hits it may fly back at its shooter, and the glass holds."
-lore1 = "Glass mirrors shots for"
-lore2 = "Chance per shot"
+name = "Planted Rampart"
+description = "Living Wall plants a rampart of the block in your hotbar instead of glass: bigger, lasting longer, following your chalk guide, and sending shots back. Sneak-punch it to fold it back into your inventory."
+usage = "Plant Living Wall with blocks in your hotbar"
+lore1 = "Rampart size"
+lore2 = "Rampart stands for"
+lore3 = "Player shots sent back at, up to"
 
 [mutated.signature.architect.blocking.second]
-name = "Gate Guard"
-description = "Take Bastion Stance and your Redstone Remote pulses its bound block, so planting your shield can slam a gate shut or light a signal."
-lore1 = "Remote reach"
+name = "Bastion Step"
+description = "Each perfect block raises a step of your blocks under you, up to three high, and shoves back the mobs beside it."
+usage = "Perfect Guard a melee hit"
+lore1 = "Tallest step"
+lore2 = "Stands after the last rise"
+lore3 = "Mob shove"
+lore4 = "Cooldown after it sinks"
+lore5 = "Blocked shots raise it"
 
 [mutated.signature.architect.blocking.third]
-name = "Return Brick"
-description = "After your shield blocks a hit, your next Brickbat throw within 3 seconds spends your Counter Guard stacks for damage and knocks its target back."
-lore1 = "Damage per stack"
+name = "Counter Volley"
+description = "Each hit your shield blocks loads a brick from your hotbar; a perfect guard, or a block at full load, fires them all back at the attacker. Stone volleys hit for about 7 to 17, obsidian up to 60."
+usage = "Block hits with your shield"
+lore1 = "Most bricks loaded"
+lore2 = "Damage per heft"
+lore3 = "Most damage per brick"
+lore4 = "Most volley damage to a player"
+lore5 = "Reach"
+lightest_first = "Throw lightest bricks first"
 
 [mutated.signature.architect.excavation.first]
-name = "Ground Sourced"
-description = "Placing your last dirt, sand, gravel, clay or mud refills your hand from matching ground nearby, dug with the shovel on your hotbar."
-lore1 = "Ground reach"
-lore2 = "Blocks a minute"
+name = "Spoil Line"
+description = "With a chalk guide on your wand, soil you dig with a shovel flies to the guide and builds it, instead of dropping."
+usage = "Dig soft ground with a chalk guide on your wand"
+lore1 = "Guide reach"
 
 [mutated.signature.architect.excavation.second]
-name = "Wide Eraser"
-description = "Mason's Eraser on one of your placed blocks also takes the matching placed blocks touching it."
-lore1 = "Extra blocks per erase"
+name = "Cut and Fill"
+description = "Grade the ground inside your chalk guide to its level: high ground is dug away and the low ground filled with it."
+usage = "Sneak-right-click the ground in a chalk guide with a shovel"
+lore1 = "Blocks per grade"
+lore2 = "Blocks per tick"
+stone = "{count} hard blocks left standing"
+short = "Ran out of soil: {count} cells left open"
 
 [mutated.signature.architect.excavation.third]
-name = "Survey Chalk"
-description = "A Chalk Line guide you finish lights up the ore near its path, so you can plan a road or tunnel around what is in the rock."
-lore1 = "Blocks searched either side"
-lore2 = "Ore glows for"
+name = "Berm Wave"
+description = "Your Earth Mover wave raises a berm of earth where it ends. Mobs it throws hit the berm, get hurt and slowed, and stay behind it."
+usage = "Send an Earth Mover wave"
+lore1 = "Berm width"
+lore2 = "Berm height"
+lore3 = "Stands for"
+lore4 = "Impact damage"
 
 [mutated.signature.architect.pickaxe.first]
 name = "Face Carver"
@@ -69,8 +95,9 @@ lore1 = "Blocks fired a minute"
 
 [mutated.signature.architect.taming.first]
 name = "Hod Carrier"
-description = "When Supply Line has nothing left to refill your last block, your nearest donkey, mule or llama walks over so you can restock from its packs. Chested ones answer first."
-lore1 = "Call range"
+description = "When your last block runs out, your chested donkey, mule or llama nearby restocks your hand from its packs, sending the same block over to you."
+lore1 = "Pack reach"
+lore2 = "Blocks per restock"
 
 [mutated.signature.architect.taming.second]
 name = "Kennel Yard"
@@ -80,46 +107,60 @@ lore2 = "Speed on standing"
 
 [mutated.signature.architect.taming.third]
 name = "Chalk Leash"
-description = "Your standing pets inside a Chalk Line circle you drew stay inside it and go after hostiles that cross the line."
-lore1 = "Widest circle, blocks across"
-usage = "Keep the Chalk Wand with your circle in your hotbar or off hand"
+description = "Tie a pet to a fence post and it guards a chalk-ringed yard around it, going after hostiles that cross the line."
+lore1 = "Yard width, blocks across"
 
 [mutated.signature.architect.brewing.first]
 name = "Tinctured Mortar"
-description = "Blocks you build with a splash or lingering potion in your off hand take in the brew. Each creature standing on one gets its effect."
+description = "Blocks you build with a splash or lingering potion in your off hand take in the brew. Helpful effects reach you, other players and pets standing on them; harmful ones reach hostile mobs. A creature the brew kills drops nothing."
 usage = "Sneak-place blocks with a splash or lingering potion in your off hand"
 lore1 = "Blocks per potion"
 lore2 = "Block keeps the brew for"
 
 [mutated.signature.architect.brewing.second]
-name = "Potion Supply Line"
-description = "Drink or throw the last potion of a kind in your hand and the same brew refills it from your bundles, backpacks and shulker boxes."
-lore1 = "Refills a minute"
+name = "Bell Jar"
+description = "A potion you throw lands under a glass ring that keeps mobs inside the splash and makes a lingering cloud last longer. A harmful splash lands once more on the mobs still inside."
+usage = "Throw a splash or lingering potion"
+lore1 = "Glass stands for"
+lore2 = "Longer lingering cloud"
+lore3 = "Cooldown"
 
 [mutated.signature.architect.brewing.third]
-name = "Sealed Stillroom"
-description = "A brewing stand inside a room you built yourself, walls, floor and roof, brews faster and its potions last longer."
-lore1 = "Widest room"
-lore2 = "Faster brewing"
+name = "Distillery Row"
+description = "Brewing stands you placed in a row brew together: one ingredient in one stand brews every stand's bottles."
+usage = "Start a brew in one stand of a row you built"
+lore1 = "Stands in a row"
+lore2 = "Bottles from one ingredient"
 
 [mutated.signature.architect.golemancy.first]
-name = "Mason's Golem"
-description = "Build a frost, iron or copper golem from blocks you placed and it wakes bound to you. A golem you built takes less damage and is repaired with its body block."
-usage = "Right-click your golem with its body block to repair it"
+name = "Stonebound"
+description = "Build a golem from any four solid blocks of one type and a carved pumpkin. It binds to you with no core, as tough as the stone it is made of, heals from its body block and drops only those blocks when it dies."
 lore1 = "Less damage taken"
-lore2 = "Health per block"
+lore2 = "Health healed per block"
 
 [mutated.signature.architect.golemancy.second]
-name = "Golem Stairwell"
-description = "A golem standing on an Elevator rides it toward its home floor, so it can work every floor of your tower."
-lore1 = "Longest ride in blocks"
-lore2 = "Golems per ride"
+name = "Journeyman Golem"
+description = "Give a golem a chalk guide or a Mason's Template and it builds it from its linked chest while you stay within 64 blocks."
+usage = "Right-click a bound golem with a Chalk Wand or Mason's Template"
+lore1 = "Blocks laid per second"
+lore2 = "Most blocks in one job"
+lore3 = "Golems building at once"
+too_big = "That job is over {count} blocks."
+no_supply = "The golem has no chest linked and carries nothing to build with."
+no_block = "Hold a block in your off hand or hotbar, or put one in the golem's chest."
+crew_full = "{count} golems are already building."
+away = "The golem waits for you to come back."
+done = "Built {placed} blocks."
+empty = "Out of blocks after {placed}."
+skipped = "{count} cells skipped."
 
 [mutated.signature.architect.golemancy.third]
-name = "Catch Scaffold"
-description = "When one of your golems falls 4 blocks or more, or drops toward lava or the void, a scaffold of glass appears under it and holds it."
-lore1 = "One catch per golem every"
-lore2 = "Scaffold lasts"
+name = "Masonry Plating"
+description = "Bolt building blocks onto your golems as armor plates. Harder blocks protect more, four plates stop knockback, obsidian or blackstone stops fire, and a heavy hit knocks a plate off."
+usage = "Right-click your golem with blocks"
+lore1 = "Plates per golem"
+lore2 = "Most armor from plates"
+full = "That golem has all the plates it can carry."
 
 [mutated.signature.architect.ranged.first]
 name = "Masonry Bolt"
@@ -134,9 +175,8 @@ lore1 = "Damage"
 
 [mutated.signature.architect.ranged.third]
 name = "Signal Arrow"
-description = "An arrow that hits a target block you placed fires your Redstone Remotes, so a shot can open a far gate or start a machine."
-lore1 = "Reach to bound block"
-lore2 = "Remotes fired per hit"
+description = "Shoot a lever or stone button you placed and it fires a Wireless Redstone pulse, as your Redstone Remote would."
+lore1 = "Shot reach"
 
 [mutated.signature.architect.tragoul.first]
 name = "Thorned Masonry"
@@ -147,8 +187,8 @@ lore3 = "Share of damage healed"
 
 [mutated.signature.architect.tragoul.second]
 name = "Marrow Masonry"
-description = "When Magic Foundation runs out and leaves you over the drop, it keeps going on your health and lays bone blocks instead. It lays only a limited number every few minutes."
-lore1 = "Bone blocks per half heart"
+description = "When Magic Foundation runs out of glass, build a crossing from bone blocks. Stored blood pays before spare health. The block allowance recovers every 90 seconds."
+lore1 = "Blocks per blood or health point"
 lore2 = "Hearts left when it stops"
 
 [mutated.signature.architect.tragoul.third]
@@ -159,36 +199,56 @@ lore2 = "Extra damage per splinter"
 
 [mutated.signature.architect.chronos.first]
 name = "Build Memory"
-description = "Recent placements lost to fire, explosions or other players return after a delay if the space stays clear. Containers and blocks with stored data are left out."
-lore1 = "Remembered for"
-lore2 = "Comes back after"
-lore3 = "Blocks per blast"
+description = "Blocks you placed that are blown up, burned or torn out by mobs grow back where they were a few seconds later."
+lore1 = "Comes back after"
+lore2 = "Blocks per explosion or fire"
 
 [mutated.signature.architect.chronos.second]
-name = "Delay Fuse"
-description = "Use a Redstone Remote with a clock in your off hand to send its pulse later instead of now. At the top level it pulses again and again for a short run."
-lore1 = "Delay"
-lore2 = "Extra pulses after the first"
+name = "Echo Mason"
+description = "Record a build with your clock, then replay it anywhere: your echo places the same blocks in the same order, paid from your supplies. Stored time makes it instant."
+usage = "Sneak and swap hands with a clock"
+lore1 = "Placements per recording"
+lore2 = "Replay speed, times your own"
+lore3 = "Blocks rushed per stored second"
+lore4 = "Repeats along a chalk guide"
+recording = "Recording: build by hand, then sneak and swap again to stop."
+saved = "Recorded {count} placements."
+empty = "Nothing recorded."
+full = "The recording is full."
+refused = "{count} blocks could not be placed there."
+missing = "The echo stopped: out of {item}."
+erased = "Took back {count} blocks of the echo."
 
 [mutated.signature.architect.chronos.third]
-name = "Echo Fill"
-description = "A Builder's Wand fill echoes: a couple of seconds later the same fill runs again one layer further out, paid from your inventory."
-lore1 = "Echo layers"
+name = "Held Moment"
+description = "Place a block close to a monster and everything hostile beside it is frozen in time for a moment, arrows included."
+lore1 = "Freeze radius in blocks"
+lore2 = "Freeze time"
+lore3 = "Cooldown"
 
 [mutated.signature.architect.herbalism.first]
-name = "Garden Wand"
-description = "Builder's Wand also plants. Aim at farmland, grass or dirt with seeds, saplings or flowers in hand and the wand fills the flat ground, one item per spot."
-lore1 = "Spots per fill"
+name = "Field Plan"
+description = "Chalk a field and one hoe stroke tills, waters and sows it. After that, a Harvest Moon swing anywhere in it reaps and replants the whole field."
+usage = "Sneak-right-click with a hoe inside a chalk guide"
+lore1 = "Fields kept"
+lore2 = "Plots per field"
 
 [mutated.signature.architect.herbalism.second]
 name = "Bramble Throw"
-description = "With Brickbat, sweet berries and cobwebs can be thrown. The throw plants a berry bush or a web at the creature's feet, holding it in place."
-lore1 = "Bush or web lasts"
+description = "Throw a sweet berry and a bramble snare springs up around the target and the mobs beside it. Players are only slowed."
+usage = "Left-click the air with sweet berries"
+lore1 = "Held for"
+lore2 = "Also holds hostiles within, in blocks"
+lore3 = "Same mob held again after"
 
 [mutated.signature.architect.herbalism.third]
-name = "Hand Pick"
-description = "With an empty hand or a non-tool, breaking leaves, grass, ferns, vines and other plants drops them whole, so you can gather plants without shears."
-lore1 = "Plant groups kept"
+name = "Greenhouse"
+description = "A room you built with a glass roof becomes a greenhouse: its plants keep growing while you are nearby, and one hoe harvest reaps the whole greenhouse."
+usage = "Build a room with a glass roof and plant inside"
+lore1 = "Largest room, wide x tall"
+lore2 = "Growth spots every 2 s"
+lore3 = "Crops per hoe harvest"
+lore4 = "Greenhouses"
 
 [mutated.signature.architect.rift.first]
 name = "Far Elevator"
@@ -226,33 +286,50 @@ description = "Punching a stone block you placed turns it into its next stonecut
 usage = "Punch a stone block you placed with an empty hand, without sneaking"
 lore1 = "Shapes past the placed block"
 
+[mutated.signature.architect.crafting.first]
+name = "Cutting on the Fly"
+description = "Builds and placements that run short of stairs, slabs, walls and other cut or crafted blocks cut them from the base blocks you carry, then your bags, then your nearby chests."
+lore1 = "Base blocks from carried containers"
+lore2 = "Base blocks from placed containers"
+lore3 = "Placed container range"
+
 [mutated.signature.architect.crafting.second]
-name = "Recut in Place"
-description = "Swap a placed stair, slab or wall for another shape of the same family. A bigger shape takes a slab from you, a smaller one gives one back."
-usage = "Sneak-punch a placed stair, slab or wall with a block in hand"
-lore1 = "Families unlocked: stone, wood, all"
+name = "Breakdown Charge"
+description = "In a fight, break down a crafted block you placed and its parts burst across the nearby mobs."
+usage = "Sneak-punch a crafted block you placed"
+lore1 = "Burst damage"
+lore2 = "Burst radius"
+lore3 = "Punch range"
 
 [mutated.signature.architect.crafting.third]
-name = "Offcut Refund"
-description = "Mason's Eraser works on your older placements too: stairs, slabs and walls you placed long ago come straight back to your inventory."
-lore1 = "Oldest placement returned"
+name = "Workshop Walls"
+description = "A room you built with a crafting table becomes your workshop: recipe book crafts anywhere take what they are missing from its chests."
+usage = "Place a crafting table inside a room you built"
+lore1 = "Containers fed from"
+lore2 = "Workshop range"
+lore3 = "Workshops"
 
 [mutated.signature.architect.hunter.first]
-name = "Pitfall Scaffolds"
-description = "Scaffolding you sneak-place gives way under hostile mobs. The mob drops through and is held as if caught in a snare, and the scaffold comes back to you."
-usage = "Sneak-place scaffolding"
-lore1 = "Mob held for"
-lore2 = "Armed scaffolds at once"
+name = "Headwall"
+description = "A mob you hit that runs or backs away meets a wall of the ground raised across its path. It is slowed and stopped there, and your next melee hit keeps your hunt going."
+lore1 = "Wall size"
+lore2 = "Wall stands for"
+lore3 = "Follow-up bonus without a ramp"
 
 [mutated.signature.architect.hunter.second]
-name = "Snare Fence"
-description = "Set a Hunter's Snare with Builder's Wand ready and a line of snares is laid ahead of you from your inventory, each armed as if set by hand."
-lore1 = "Snares per line"
+name = "Trophy Hall"
+description = "A head or signature drop of a mob in an item frame you placed, inside a room you built, makes you hit that species harder and take less from it, wherever you are. A head counts double."
+usage = "Put a head or a drop of that mob in an item frame in your hall"
+lore1 = "Damage dealt and cut per species"
+lore2 = "Most species that count"
+lore3 = "Head counts"
 
 [mutated.signature.architect.hunter.third]
-name = "Stoning the Quarry"
-description = "Brickbat hits build Predator Focus on their target and mark it with Blood Trail, so you can wear down prey before you close in."
-lore1 = "Most focus stacks"
+name = "Marking Stone"
+description = "A Brickbat hit marks the mob: it glows for you alone and a blood trail starts on it. Your hunting ramp on it starts several stacks up, or your hits on it deal more when you hold no ramp."
+lore1 = "Ramp head start in stacks"
+lore2 = "Hit bonus without a ramp"
+lore3 = "Marked for"
 
 [mutated.signature.architect.seaborne.first]
 name = "Dry Caisson"
@@ -261,7 +338,7 @@ lore1 = "Most water blocks pumped"
 
 [mutated.signature.architect.seaborne.second]
 name = "Breathing Scaffold"
-description = "A scaffold placed underwater holds a pocket of air. Swimming next to one refills your air a little at a time."
+description = "Sneak and place scaffolding underwater to make an air pocket. Keep up to eight pockets and refill your entire air bar in one pulse at top rank."
 usage = "Sneak-place scaffolding underwater"
 lore1 = "Bubbles a second"
 lore2 = "Pockets at once"
@@ -272,36 +349,44 @@ description = "An Elevator ride through water ends with a full air bar."
 lore1 = "Longest ride in blocks"
 
 [mutated.signature.architect.discovery.first]
-name = "Built Bulwark"
-description = "Blocks you placed nearby give armor by their hardness. At the top level, standing in a room you built with a roof and four walls gives the most."
-lore1 = "Block hardness multiplier"
-lore2 = "Reach in blocks"
+name = "Salvage Rights"
+description = "When you enter a structure for the first time, for a while its blocks come away instantly as themselves, a whole run at a time."
+lore1 = "Salvage time per structure"
+lore2 = "Blocks per run"
 
 [mutated.signature.architect.discovery.second]
-name = "Lookout Tower"
-description = "Stand on top of a tall scaffolding column and Keen Eye looks all the way around you and farther than usual, lighting up hostiles."
-lore1 = "Column height needed"
-lore2 = "Sight range"
+name = "Field Sketches"
+description = "Structures you discover add their pieces to your sketchbook. Load one into your Mason's Template and stamp it, paid from your supplies."
+usage = "Sneak and swap hands with a Mason's Template"
+lore1 = "Structure types you can sketch"
+lore2 = "Sections kept per structure type"
+lore3 = "Blocks per side of a section"
+title = "Sketchbook"
+load = "Click to load into your Mason's Template"
+sketched = "Sketched: {structure}"
+loaded = "Sketch loaded: {count} blocks"
+full = "Your sketchbook is full"
 
 [mutated.signature.architect.discovery.third]
-name = "Studied Brickbat"
-description = "A Brickbat kill of a species new to your Field Notes drops extra rolls of its loot."
-lore1 = "Extra loot rolls"
+name = "Village Founder"
+description = "Villagers whose bed and workstation you placed give you hero prices every time you trade, and restock more often."
+lore1 = "Hero of the Village level matched"
+lore2 = "Restocks per work day"
 
 [mutated.signature.architect.kinetics.first]
 name = "Bounce Pad"
-description = "Magic Foundation glass bounces you like slime and takes the fall. From level 2, mobs bounce too."
+description = "Mace and spear hits bounce creatures into the air. Strike one against a wall to crush and daze it. Tinted foundation glass also catches your fall."
 lore1 = "Bounce height"
 
 [mutated.signature.architect.kinetics.second]
 name = "Momentum Brick"
-description = "A Brickbat thrown while you move fast hits harder, the faster the harder. Standing throws are unchanged."
+description = "Running throws drive creatures backward. Hit one against a wall to double the speed bonus and daze it."
 lore1 = "Blocks a second per damage"
 lore2 = "Most extra damage"
 
 [mutated.signature.architect.kinetics.third]
 name = "Braced Block"
-description = "For a few seconds after a landed mace smash, the blocks you place are braced: explosions and pistons cannot move them for a while."
+description = "Mace smashes throw nearby monsters into the air and reinforce your walls against explosions. Built floors launch monsters higher."
 lore1 = "Blocks braced"
 lore2 = "Braced for"
 
@@ -323,36 +408,52 @@ description = "A Brickbat that lands without hitting anything makes a noise wher
 lore1 = "Lure range"
 
 [mutated.signature.architect.axes.first]
-name = "Sawyer's Fill"
-description = "A Builder's Wand fill of planks that runs short cuts the matching logs you carry into planks. From level 2 it strips logs for stripped log fills."
-lore1 = "Logs per fill"
+name = "Felling Line"
+description = "Fell a tree in the stance Timberfall leaves free and it falls along your aim, landing as a log beam that bridges gaps and crushes what it lands on."
+usage = "Break a natural log with an axe in the stance Timberfall does not use (standing, by default)"
+lore1 = "Longest beam"
+lore2 = "Crush per log"
+lore3 = "Most crush damage"
 
 [mutated.signature.architect.axes.second]
-name = "Log Toss"
-description = "Brickbat can throw a log, and it lands like an axe blow, adding damage to what it hits."
-lore1 = "Extra damage"
+name = "Stake Ring"
+description = "Where your thrown axe lands, a ring of log stakes bursts up and pens the mobs inside. Mobs knocked into a stake are hurt and sundered."
+usage = "Throw your axe with logs in your inventory"
+lore1 = "Ring radius"
+lore2 = "Stakes stand for"
+lore3 = "Stake hit damage"
 
 [mutated.signature.architect.axes.third]
-name = "Timber Brace"
-description = "Logs you build over open air grow your Bark Hide, one stack of absorption for every few logs."
-usage = "Sneak-place logs over open air"
-lore1 = "Logs per stack"
+name = "Clearcut"
+description = "Fell one tree inside your chalk guide and every tree standing in it comes down, logs straight to your pack."
+usage = "Sneak-break a log inside a finished chalk guide"
+lore1 = "Most trees"
+lore2 = "Blocks per tick"
+replant = "Replant stumps"
 
 [mutated.signature.architect.enchanting.first]
-name = "Library Wing"
-description = "Bookshelves you placed near an enchanting table power it, not only the ring two blocks out. It still counts at most 15 shelves."
-lore1 = "Shelf reach"
+name = "Grand Library"
+description = "An enchanting table in a library you built enchants at full power and adds extra enchantments that fit the item."
+usage = "Enchant at a table inside your library"
+lore1 = "Bookshelves you placed in the room"
+lore2 = "Extra enchantments per enchant"
+lore3 = "Lowest level of a multi-level extra"
 
 [mutated.signature.architect.enchanting.second]
-name = "Lapis Footing"
-description = "Magic Foundation keeps going past its budget by burning lapis lazuli from your inventory."
-lore1 = "Blocks per lapis"
+name = "Enchanted Paving"
+description = "Bind a boots book to a stack of blocks at an anvil. Paths you lay from it give its effect to anyone walking or riding on them."
+usage = "Combine blocks with a boots book in an anvil"
+lore1 = "Blocks bound per book"
+lore2 = "Speed on Soul Speed III paving"
+item = "{enchant} paving, {left} blocks left"
 
 [mutated.signature.architect.enchanting.third]
-name = "Efficient Eraser"
-description = "Mason's Eraser with an Efficiency tool takes back several of your placements at once: the block you hit and the matching ones touching it."
-lore1 = "Blocks per hit"
-lore2 = "Efficiency needed"
+name = "Inscribed Halls"
+description = "Bind an enchanted book into a lectern in a room you built and the whole room carries its enchantment for you, your pets and players who may build there."
+usage = "Sneak-right-click your lectern with an enchanted book"
+lore1 = "Largest hall inside"
+lore2 = "Books per hall"
+lore3 = "Halls"
 
 [mutated.signature.architect.nether.first]
 name = "Lava Footing"
@@ -366,7 +467,7 @@ lore1 = "Burns for"
 
 [mutated.signature.architect.nether.third]
 name = "Ghast Bulwark"
-description = "When Ghast Ward softens a fireball aimed at you, blocks you place in the next 2 seconds are blast proof for a while."
+description = "With Ghast Ward, the blocks you place while a ghast is hunting you are blast proof for a while, so you can wall it off."
 lore1 = "Blocks set"
 lore2 = "Blast proof for"
 

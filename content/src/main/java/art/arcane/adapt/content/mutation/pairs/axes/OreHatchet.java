@@ -122,9 +122,9 @@ public final class OreHatchet extends PairAbility<OreHatchet.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A thrown axe that strikes ore splits it into your inventory, smelted, and follows the vein from level 2.")
+  @ConfigDescription("A thrown axe that strikes ore splits it into your inventory, smelted, and follows the connected vein.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ore blocks split per throw at levels 1, 2 and 3.", impact = "Higher values follow veins further.")
-    int[] blocksByLevel = {1, 3, 6};
+    int[] blocksByLevel = {4, 8, 16};
   }
 }

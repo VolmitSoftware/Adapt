@@ -33,9 +33,12 @@ public final class EffectInstance {
     this.icon = icon;
   }
 
-  /** Effect with particles and icon shown and no ambient flag. */
+  /**
+   * Effect with the icon shown, no ambient flag and the vanilla swirl hidden. Call {@code withParticles(true)} only where
+   * the swirl is the intended look, such as a potion item or an effect on a target that others are meant to see.
+   */
   public static EffectInstance of(Id type, int durationTicks, int amplifier) {
-    return new EffectInstance(type, durationTicks, amplifier, false, true, true);
+    return new EffectInstance(type, durationTicks, amplifier, false, false, true);
   }
 
   /** This effect with or without the ambient flag. */

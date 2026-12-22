@@ -61,7 +61,7 @@ public final class SiftedSeeds extends PairAbility<SiftedSeeds.Config> {
     @ConfigDoc(value = "Herbalist's Luck chance a dig rolls against, before the level share.", impact = "Higher values find more.")
     double luckChance = 0.1D;
     @ConfigDoc(value = "Share of that chance at levels 1, 2 and 3.", impact = "Higher values find more.")
-    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    double[] shareByLevel = {0.75D, 1D, 1.5D};
     @ConfigDoc(value = "Seeds and saplings a find can be.", impact = "Changes what turns up.")
     List<String> finds = new ArrayList<>(List.of("wheat_seeds", "beetroot_seeds", "pumpkin_seeds", "melon_seeds",
         "oak_sapling", "birch_sapling"));

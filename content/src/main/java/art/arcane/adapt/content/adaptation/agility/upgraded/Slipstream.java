@@ -11,6 +11,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.LingeringSound;
@@ -22,6 +23,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.agility.AgilityMarathoner;
+import art.arcane.adapt.content.adaptation.agility.AgilityRecharge;
 import art.arcane.adapt.content.adaptation.agility.AgilityRunRamp;
 import art.arcane.adapt.content.adaptation.agility.AgilitySlide;
 import art.arcane.adapt.content.adaptation.agility.AgilitySlipstreamSlide;
@@ -29,6 +31,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.EntityExhaustionEvent;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
@@ -40,8 +43,11 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Wind Up, Slipstream Slide and Marathoner fused: running keeps adding speed up to a ceiling that rises with level, a
@@ -59,6 +65,16 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
   private final Cooldowns slideCarry = cooldowns();
   private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_SLIDE);
   private static final List<Consumer<PlayerRef>> SLIDE_WATCHERS = new CopyOnWriteArrayList<>();
+  private static final List<BiConsumer<PlayerRef, Double>> RESET_WATCHERS = new CopyOnWriteArrayList<>();
+  private static final List<Predicate<PlayerTeleportEvent>> KEPT_TELEPORTS = new CopyOnWriteArrayList<>();
+  /** The combined movement cap every source of run speed stays under. */
+  private static final double COMBINED_MOVEMENT_CAP = 1.5D;
+  private final Map<UUID, Long> heldUntil = playerState();
+  private final Map<UUID, Long> carriedUntil = playerState();
+  private final Map<UUID, Long> filledUntil = playerState();
+  private final Map<UUID, Double> seeds = playerState();
+  private final Map<UUID, Map<Id, Double>> ceilingBonuses = playerState();
+  private final Map<UUID, Map<Id, Double>> rampRates = playerState();
 
   public Slipstream() {
     super(ID);
@@ -70,7 +86,7 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
         (PlayerRef p) -> kernel.sync(p, ID, new MotionTuning(getActiveLevel(p), Map.of(
             "speed", getSlideForce(getActiveLevel(p)),
             "maxTicks", (double) getSlideTicks(getActiveLevel(p)),
-            "cooldown", (double) Math.max(1L, getSlideCooldownMillis(getActiveLevel(p)) / 50L)))));
+            "cooldown", (double) Math.max(1L, AgilityRecharge.scale(this, p, getSlideCooldownMillis(getActiveLevel(p))) / 50L)))));
   }
 
   private void slid(PlayerRef p, MotionResult result) {
@@ -129,7 +145,6 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
     statLore(v, featherfootLevel(level), 5);
   }
 
-  /** The level Featherfoot runs at for a holder of this upgrade at {@code level}: its top level at this one's top. */
   /** Whether the player's run has reached Slipstream's top speed. */
   public boolean atFullSpeed(PlayerRef p) {
     int level = getActiveLevel(p);
@@ -139,6 +154,189 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
   /** Whether the player is in a Slipstream slide. */
   public boolean sliding(PlayerRef p) {
     return MotionGrant.live() ? kernelSliding(p) : slide.sliding(p.uuid());
+  }
+
+  /** The run speed bonus Slipstream gives the player now, as a share of walking speed; 0 when not running. */
+  public double bonus(PlayerRef p) {
+    return runRamp.bonus(p.uuid());
+  }
+
+  /** The run speed share Slipstream gives the player now, from the run ramp; 0 when not running. */
+  public double runBonus(PlayerRef p) {
+    return runRamp.bonus(p.uuid());
+  }
+
+  /** The player's run bonus as a share of Slipstream's top bonus, 0 to 1; 0 without Slipstream. */
+  public static double bonusShare(PlayerRef player) {
+    Slipstream stream = AdaptApi.content().adaptation(ID).filter(Slipstream.class::isInstance).map(Slipstream.class::cast)
+        .orElse(null);
+    int level = stream == null ? 0 : stream.getActiveLevel(player);
+    if (level <= 0) {
+      return 0D;
+    }
+    double top = stream.getMaximumSpeedBonus(level);
+    return top <= 0D ? 0D : Math.max(0D, Math.min(1D, stream.bonus(player) / top));
+  }
+
+  /**
+   * Keeps the run bonus from resetting when the run stops until {@code untilMillis}; it never raises it, 0 releases,
+   * and death, logout, a world change, a mount, a glide or a swim still end it.
+   */
+  public void holdRun(UUID player, long untilMillis) {
+    if (untilMillis <= 0L) {
+      heldUntil.remove(player);
+    } else {
+      heldUntil.put(player, untilMillis);
+    }
+  }
+
+  /**
+   * Keeps the run bonus through a sprint stop for {@code millis} once it has reached the configured minimum; a smaller
+   * bonus is left to reset.
+   */
+  public void hold(PlayerRef p, long millis) {
+    if (millis > 0L && runRamp.bonus(p.uuid()) >= getConfig().holdMinimumBonus) {
+      holdRun(p.uuid(), System.currentTimeMillis() + millis);
+    }
+  }
+
+  /** Counts the run as carried for {@code millis}, as a slide does, so a sprint stop inside it keeps building. */
+  public void carry(PlayerRef player, long millis) {
+    carriedUntil.put(player.uuid(), System.currentTimeMillis() + Math.max(0L, millis));
+  }
+
+  /**
+   * Raises the run ceiling by {@code share} of walking speed for {@code source}; 0 removes it. The ceiling stays under
+   * the combined movement cap.
+   */
+  public void ceilingBonus(UUID player, Id source, double share) {
+    perSource(ceilingBonuses, player, source, share, 0D);
+  }
+
+  /** Multiplies how fast the run builds for {@code source}; the highest source wins and 1 removes it. */
+  public void rampRate(UUID player, Id source, double multiplier) {
+    perSource(rampRates, player, source, multiplier, 1D);
+  }
+
+  /** Sets the run to its ceiling and keeps it there for {@code millis} while the player runs. */
+  public void fill(UUID player, long millis) {
+    filledUntil.put(player, System.currentTimeMillis() + Math.max(0L, millis));
+    AgilityRunRamp.State state = runRamp.states.get(player);
+    PlayerRef p = AdaptApi.platform().host().player(player);
+    int level = p == null ? 0 : getActiveLevel(p);
+    if (state != null && level > 0) {
+      state.runningTicks = Math.max(state.runningTicks, ticksFor(p, level, ceiling(player, level)));
+      state.snapNext = true;
+    }
+  }
+
+  /** Starts the player's next run at {@code bonus}, held to the live ceiling, instead of from nothing. */
+  public void seed(UUID player, double bonus) {
+    if (bonus <= 0D) {
+      seeds.remove(player);
+    } else {
+      seeds.put(player, bonus);
+    }
+  }
+
+  /** Lifts the current run bonus to at least {@code floor}, held to the live ceiling; a higher bonus stays. */
+  public void raiseBonus(UUID player, double floor) {
+    AgilityRunRamp.State state = runRamp.states.get(player);
+    PlayerRef p = AdaptApi.platform().host().player(player);
+    int level = p == null ? 0 : getActiveLevel(p);
+    if (state == null || level <= 0) {
+      return;
+    }
+    double target = Math.min(floor, ceiling(player, level));
+    if (target > runRamp.bonus(player)) {
+      state.runningTicks = Math.max(state.runningTicks, ticksFor(p, level, target));
+      state.snapNext = true;
+    }
+  }
+
+  /** Adds {@code steps} steps to the current run toward the ceiling. */
+  public void bump(PlayerRef player, int steps) {
+    AgilityRunRamp.State state = runRamp.states.get(player.uuid());
+    int level = getActiveLevel(player);
+    if (state != null && level > 0 && steps > 0) {
+      state.runningTicks += steps * ticksPerStep(player.uuid());
+    }
+  }
+
+  /** Makes the next slide ready at once. */
+  public void resetSlide(UUID player) {
+    slideCooldown.clear(player);
+    PlayerRef p = AdaptApi.platform().host().player(player);
+    if (p != null && kernel.granted(player)) {
+      kernel.charge(p, kernel.state(p).charges(), 0);
+    }
+    HudStatus.clear(player, this, HudGlyph.COOLDOWN);
+  }
+
+  /** Teleports {@code keep} accepts, such as rift arrivals, do not stop the slide or the run. */
+  public static Subscription keepOnRiftTeleport(Predicate<PlayerTeleportEvent> keep) {
+    KEPT_TELEPORTS.add(keep);
+    return () -> KEPT_TELEPORTS.remove(keep);
+  }
+
+  /** Reports the bonus a run had as it ends for any reason, before it is cleared. */
+  public static Subscription onReset(BiConsumer<PlayerRef, Double> watcher) {
+    RESET_WATCHERS.add(watcher);
+    return () -> RESET_WATCHERS.remove(watcher);
+  }
+
+  private static void perSource(Map<UUID, Map<Id, Double>> values, UUID player, Id source, double value, double none) {
+    if (Math.abs(value - none) < 1.0E-9D) {
+      Map<Id, Double> held = values.get(player);
+      if (held != null) {
+        held.remove(source);
+        if (held.isEmpty()) {
+          values.remove(player);
+        }
+      }
+      return;
+    }
+    values.computeIfAbsent(player, (UUID ignored) -> new ConcurrentHashMap<>()).put(source, value);
+  }
+
+  /** The player's run ceiling now: the level's top bonus plus every ceiling source, under the combined cap. */
+  private double ceiling(UUID player, int level) {
+    double ceiling = getMaximumSpeedBonus(level);
+    Map<Id, Double> extra = ceilingBonuses.get(player);
+    if (extra != null) {
+      for (double share : extra.values()) {
+        ceiling += share;
+      }
+    }
+    return Math.max(0D, Math.min(COMBINED_MOVEMENT_CAP, ceiling));
+  }
+
+  private double ticksPerStep(UUID player) {
+    double rate = 1D;
+    Map<Id, Double> rates = rampRates.get(player);
+    if (rates != null) {
+      for (double multiplier : rates.values()) {
+        rate = Math.max(rate, multiplier);
+      }
+    }
+    return getConfig().ticksPerStep / Math.max(1.0E-3D, rate);
+  }
+
+  private double ticksFor(PlayerRef p, int level, double bonus) {
+    double perStep = getSpeedPerStep(level);
+    return perStep <= 0D ? 0D : (bonus / perStep) * ticksPerStep(p.uuid());
+  }
+
+  private static boolean before(Map<UUID, Long> until, UUID id) {
+    Long end = until.isEmpty() ? null : until.get(id);
+    if (end == null) {
+      return false;
+    }
+    if (System.currentTimeMillis() < end) {
+      return true;
+    }
+    until.remove(id, end);
+    return false;
   }
 
   public int featherfootLevel(int level) {
@@ -159,19 +357,53 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
 
     int level = getActiveLevel(p);
     boolean running = p.isSprinting() || carried(id, level);
-    if (!running || level <= 0 || !AgilityRunRamp.eligible(p, true)) {
-      runRamp.clear(p);
+    boolean eligible = level > 0 && AgilityRunRamp.eligible(p, true);
+    if (!running && eligible && before(heldUntil, id)) {
+      return;
+    }
+    if (!running || !eligible) {
+      reset(p);
       return;
     }
 
-    runRamp.update(p, ramp(level), System.currentTimeMillis());
+    if (!runRamp.tracking(id)) {
+      startRun(p, level);
+    }
+    if (before(filledUntil, id)) {
+      AgilityRunRamp.State state = runRamp.states.get(id);
+      state.runningTicks = Math.max(state.runningTicks, ticksFor(p, level, ceiling(id, level)));
+      state.snapNext = true;
+    }
+    runRamp.update(p, ramp(p, level), System.currentTimeMillis());
+  }
+
+  private void startRun(PlayerRef p, int level) {
+    Double seed = seeds.remove(p.uuid());
+    if (seed == null && !before(filledUntil, p.uuid())) {
+      return;
+    }
+    AgilityRunRamp.State state = runRamp.states.computeIfAbsent(p.uuid(), (UUID ignored) -> new AgilityRunRamp.State());
+    if (seed != null) {
+      state.runningTicks = ticksFor(p, level, Math.min(seed, ceiling(p.uuid(), level)));
+      state.snapNext = true;
+    }
+  }
+
+  private void reset(PlayerRef p) {
+    double bonus = runRamp.bonus(p.uuid());
+    if (bonus > 0D && !RESET_WATCHERS.isEmpty()) {
+      for (BiConsumer<PlayerRef, Double> watcher : RESET_WATCHERS) {
+        watcher.accept(p, bonus);
+      }
+    }
+    runRamp.clear(p);
   }
 
   @Handle
   public void on(PlayerToggleSprintEvent e) {
     PlayerRef p = e.player();
-    if (!e.isSprinting() && !carried(p.uuid(), getActiveLevel(p))) {
-      runRamp.clear(p);
+    if (!e.isSprinting() && !carried(p.uuid(), getActiveLevel(p)) && !before(heldUntil, p.uuid())) {
+      reset(p);
     }
   }
 
@@ -215,7 +447,17 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(PlayerTeleportEvent e) {
+    for (Predicate<PlayerTeleportEvent> keep : KEPT_TELEPORTS) {
+      if (keep.test(e)) {
+        return;
+      }
+    }
     slide.stop(e.player());
+  }
+
+  @Handle
+  public void on(PlayerChangedWorldEvent e) {
+    forgetHolds(e.player().uuid());
   }
 
   private void attemptSlide(PlayerRef p) {
@@ -225,7 +467,7 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
     }
 
     int level = getActiveLevel(p);
-    long cooldownMillis = getSlideCooldownMillis(level);
+    long cooldownMillis = AgilityRecharge.scale(this, p, getSlideCooldownMillis(level));
     if (level <= 0 || !slideCooldown.isReady(id, cooldownMillis)) {
       return;
     }
@@ -248,18 +490,37 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
   }
 
   private boolean carried(UUID id, int level) {
-    return slide.sliding(id) || slideCarry.remaining(id, (getSlideTicks(level) * 50L) + getConfig().carryGraceMillis) > 0;
+    return slide.sliding(id) || slideCarry.remaining(id, (getSlideTicks(level) * 50L) + getConfig().carryGraceMillis) > 0
+        || before(carriedUntil, id);
   }
 
   private void clear(PlayerRef p) {
-    runRamp.clear(p);
+    reset(p);
     slide.stop(p);
+    forgetHolds(p.uuid());
+  }
+
+  private void forgetHolds(UUID id) {
+    heldUntil.remove(id);
+    carriedUntil.remove(id);
+    filledUntil.remove(id);
+    seeds.remove(id);
   }
 
   public AgilityRunRamp.Ramp ramp(int level) {
     double speedPerStep = getSpeedPerStep(level);
     return new AgilityRunRamp.Ramp(getConfig().ticksPerStep, false,
         (double progress) -> Math.min(getMaximumSpeedBonus(level), progress * speedPerStep), getConfig().speedLerpPerTick, getConfig().movementVelocityThreshold);
+  }
+
+  private AgilityRunRamp.Ramp ramp(PlayerRef p, int level) {
+    if (ceilingBonuses.isEmpty() && rampRates.isEmpty()) {
+      return ramp(level);
+    }
+    double speedPerStep = getSpeedPerStep(level);
+    double ceiling = ceiling(p.uuid(), level);
+    return new AgilityRunRamp.Ramp(ticksPerStep(p.uuid()), false,
+        (double progress) -> Math.min(ceiling, progress * speedPerStep), getConfig().speedLerpPerTick, getConfig().movementVelocityThreshold);
   }
 
   public double getMaximumSpeedBonus(int level) {
@@ -317,6 +578,8 @@ public class Slipstream extends SkillUpgrade<Slipstream.Config> {
     double maximumSpeedBonusBase = 0.4;
     @ConfigDoc(value = "Highest relative movement speed added per level.", impact = "Higher values reward higher levels more.")
     double maximumSpeedBonusPerLevel = 0.2;
+    @ConfigDoc(value = "Smallest run bonus, as a share of walking speed, that a hold keeps through a sprint stop.", impact = "Higher values stop short runs from being held.")
+    double holdMinimumBonus = 0.2;
     @ConfigDoc(value = "Featherfoot level at upgrade level 0; each upgrade level adds one.", impact = "Higher values unlock more Featherfoot surfaces sooner.")
     int featherfootLevelBase = 1;
   }

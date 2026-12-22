@@ -18,6 +18,9 @@ import static java.util.Map.entry;
  * Level-ups finish within 28 ticks and Masterworks within 56, including their fading tails.
  */
 final class SkillFlourishes {
+  /** How much wider a rank's strokes draw than the score's widths, so a level-up reads from eight blocks away. */
+  static final double RANK_WIDTH = 1.8;
+
   private SkillFlourishes() {}
 
   private record Score(PackLook brush, List<Flight> level, List<Flight> master) {}
@@ -218,7 +221,7 @@ final class SkillFlourishes {
           ink(20, 33, 19, -16,28,-2, -19,22,6, -8,15,12, 9,13,11, 21,18,3),
           gold(28, 43, 7, 8,13,11, 17,15,8, 24,22,0, 21,26,-5))),
       // A small hop answers a call. Two playful chases meet and a tail wags.
-      entry("taming", score(PackLook.FLIGHT_TAMING, Wake.LEAF,
+      entry("taming", score(PackLook.FLIGHT_TAMING, Wake.THREAD,
           gold(0, 8, 7, -3,12,4, -9,8,6, -12,4,5),
           ink(7, 18, 11, -17,2,1, -12,4,5, -9,9,6, -6,8,6, -5,2,4),
           ink(0, 22, 12, -24,3,0, -17,10,5, -11,2,8, -4,9,9, 3,2,8, 9,6,4),
@@ -267,7 +270,7 @@ final class SkillFlourishes {
   // change independently. Eight depth and height variations keep the joins fixed through rank 1,000.
   private static List<Flight> grow(Score score, int level) {
     if (level < 1) {
-      return score.level();
+      return score.level().stream().map((Flight f) -> new Flight(f.start(), f.end(), f.width() * RANK_WIDTH, f.gold(), f.path(), f.wake())).toList();
     }
     double reach = 1 + .38 * (level - 1D) / (level + 24D);
     double emphasis = switch (level % 5) {
@@ -316,7 +319,7 @@ final class SkillFlourishes {
           Collections.reverse(path);
         }
       }
-      return new Flight(f.start(), f.end(), f.width(), f.gold(), path, f.wake());
+      return new Flight(f.start(), f.end(), f.width() * RANK_WIDTH, f.gold(), path, f.wake());
     }).toList();
   }
 

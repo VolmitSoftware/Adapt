@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.ranged;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
+import art.arcane.adapt.content.adaptation.ranged.SeekTrail;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.Trueflight;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -39,9 +40,15 @@ final class SeekingArrows {
    */
   void track(ProjectileRef arrow, LivingRef target, double turnRadians, int ticks, double range,
              ContentComponent owner, @Nullable ParticleSpec accent) {
+    track(arrow, target, turnRadians, ticks, range, owner, accent, null);
+  }
+
+  /** As {@link #track(ProjectileRef, LivingRef, double, int, double, ContentComponent, ParticleSpec)}, the streak in {@code colors}. */
+  void track(ProjectileRef arrow, LivingRef target, double turnRadians, int ticks, double range,
+             ContentComponent owner, @Nullable ParticleSpec accent, @Nullable SeekTrail.Colors colors) {
     if (seeking.size() < LIMIT) {
       seeking.put(arrow.uuid(), new Seek(arrow, target, turnRadians, AdaptApi.clock().tick() + ticks, range * range,
-          arrow.velocity().length(), owner, accent));
+          arrow.velocity().length(), owner, accent, colors));
     }
   }
 
@@ -86,7 +93,7 @@ final class SeekingArrows {
       return;
     }
     HeartseekerGuidance.fly(arrow, turn(velocity.normalize(), aim.normalize(), seek.turnRadians()), speed);
-    HeartseekerGuidance.trail(seek.owner(), arrow, seek.accent());
+    HeartseekerGuidance.trail(seek.owner(), arrow, seek.accent(), seek.colors());
   }
 
   /** {@code from} turned toward {@code to} by at most {@code maxRadians}; both are unit vectors. */
@@ -101,6 +108,7 @@ final class SeekingArrows {
   }
 
   private record Seek(ProjectileRef arrow, LivingRef target, double turnRadians, long untilTick, double rangeSquared,
-                      double launchSpeed, ContentComponent owner, @Nullable ParticleSpec accent) {
+                      double launchSpeed, ContentComponent owner, @Nullable ParticleSpec accent,
+                      @Nullable SeekTrail.Colors colors) {
   }
 }

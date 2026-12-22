@@ -14,14 +14,6 @@ import art.arcane.adapt.content.mutation.pairs.rift.AnchorRiftKernel;
 import art.arcane.adapt.api.input.Gesture;
 import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.motion.MotionAbility;
-import art.arcane.adapt.api.motion.MotionBody;
-import art.arcane.adapt.api.motion.MotionInput;
-import art.arcane.adapt.api.motion.MotionResult;
-import art.arcane.adapt.api.motion.MotionState;
-import art.arcane.adapt.api.motion.MotionTuning;
-import art.arcane.adapt.api.motion.MotionKernels;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSnapKernel;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkKernel;
@@ -37,7 +29,6 @@ import art.arcane.adapt.content.mutation.pairs.rift.BankedGlobes;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
@@ -58,8 +49,6 @@ public final class RiftDeclarations {
   public static final Binding POCKET_STORE = bind("pocket_store", VanillaAction.DROP, Gesture.PRESS,
       Id.adapt("rift/inflated_pocket_dimension"));
   /** Void Kip's predicted launch on Jump, granted for the armed window after a save. */
-  public static final Id KERNEL_VOID_KIP = Id.adapt("rift/void_kip");
-  public static final Id CUE_VOID_KIP = Id.adapt("rift/void_kip");
   /** A predicted snap the server starts for a Rift move, drawn as a blink rather than Chronos's rewind. */
   public static final Id KERNEL_SNAP = Id.adapt("rift/server_snap");
   /** Landing Pad's floor: a temporary void-glass tile that removes itself. */
@@ -106,7 +95,6 @@ public final class RiftDeclarations {
     }
     declarations.motion(RiftBlinkKernel.ID, new RiftBlinkKernel(BLINK.id()));
     declarations.motion(AnchorRiftKernel.ID, new AnchorRiftKernel(DESCENT.id()));
-    declarations.motion(KERNEL_VOID_KIP, voidKip());
     declarations.motion(KERNEL_SNAP, new ChronosSnapKernel(KERNEL_SNAP, RiftCues.BLINK, false));
     for (Id cue : RiftCues.ALL) {
       declarations.cue(cue, cue.equals(RiftCues.GATE) ? CueSource.renderer().registered() : CueSource.renderer());
@@ -122,20 +110,6 @@ public final class RiftDeclarations {
         swap(Particles.WITCH.type(), RiftCues.VOID_MOTE.type(), new Rgb(150, 70, 220)),
         swap(Particles.DRAGON_BREATH.type(), RiftCues.VOID_MOTE.type(), new Rgb(110, 40, 170)),
         swap(Particles.ENCHANT.type(), Id.adapt("tear_edge"), null))));
-  }
-
-  /** Void Kip's push along the look on the first Jump off the ground; tuning sets the speed. */
-  public static MotionAbility voidKip() {
-    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
-      MotionState aged = state.aged();
-      if (!input.pressed(VanillaAction.JUMP) || aged.cooldownTicks() > 0 || MotionKernels.takeoffRise(body) < 0.0D) {
-        return MotionResult.pass(aged);
-      }
-      Vec3 look = input.look();
-      double speed = tuning.scalar("speed", 0.6D);
-      return MotionResult.act(aged.withCooldown(10), new Vec3(look.x() * speed, look.y() * speed, look.z() * speed))
-          .withCue(FxCue.of(CUE_VOID_KIP));
-    };
   }
 
   private static Binding bind(String name, VanillaAction follows, Gesture gesture, Id... owners) {

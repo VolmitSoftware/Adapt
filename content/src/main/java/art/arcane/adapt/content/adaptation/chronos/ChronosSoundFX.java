@@ -29,6 +29,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 public final class ChronosSoundFX {
+  private static final Id SAND_PLACE = Id.minecraft("block.sand.place");
+
   private ChronosSoundFX() {
   }
 
@@ -191,6 +193,11 @@ public final class ChronosSoundFX {
     play(owner, FxKind.AESTHETIC, cause, center, Sounds.BLOCK_NOTE_BLOCK_BASS, 0.14f, Math.max(0.3f, Math.min(2f, clamped * 0.78f)));
     play(owner, FxKind.AESTHETIC, cause, center, Sounds.BLOCK_LEVER_CLICK, 0.22f, clamped);
     play(owner, FxKind.AESTHETIC, cause, center, Sounds.ENTITY_ITEM_FRAME_ROTATE_ITEM, 0.15f, Math.min(2f, clamped + 0.18f));
+  }
+
+  /** One light sand tick as a layer of a restoration lands, rising a little per layer. */
+  public static void playLayerLanded(ContentComponent owner, PlayerRef cause, Loc at, int layer) {
+    play(owner, FxKind.AESTHETIC, cause, at, SAND_PLACE, 0.3f, Math.min(1.5f, 1.2f + 0.05f * layer));
   }
 
   private static void emit(ContentComponent owner, FxKind kind, PlayerRef cause, Loc at, Id sound, float volume,

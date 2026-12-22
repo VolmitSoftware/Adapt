@@ -22,6 +22,7 @@ public final class FakeInventory implements PlayerInventoryRef {
   private final InventoryRoom room = new InventoryRoom();
   private int heldSlot;
   private ItemRef cursor = FakeItem.empty();
+  private boolean copyingWrites;
 
   public FakeInventory() {
     this(0);
@@ -58,9 +59,15 @@ public final class FakeInventory implements PlayerInventoryRef {
     return item == null ? FakeItem.empty() : item;
   }
 
+  /** Stores a copy on every slot write, as Bukkit and vanilla inventories do, so a written stack is a new instance. */
+  public FakeInventory copyingWrites() {
+    copyingWrites = true;
+    return this;
+  }
+
   @Override
   public void setItem(int slot, ItemRef item) {
-    slots[slot] = item == null || item.isEmpty() ? null : item;
+    slots[slot] = item == null || item.isEmpty() ? null : copyingWrites ? item.copy() : item;
   }
 
   @Override

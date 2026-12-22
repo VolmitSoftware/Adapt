@@ -109,7 +109,9 @@ public final class NetherKernels {
       if (aged.charges() < 1) {
         return MotionResult.pass(aged);
       }
-      Vec3 look = tuning.scalar("flat", 0D) > 0D ? unit(input.look().withY(0D)) : unit(input.look());
+      Vec3 aim = input.look();
+      Vec3 look = tuning.scalar("flat", 0D) > 0D
+          ? unit(new Vec3(tuning.scalar("aimX", aim.x()), 0D, tuning.scalar("aimZ", aim.z()))) : unit(aim);
       if (look == null) {
         return MotionResult.pass(aged);
       }

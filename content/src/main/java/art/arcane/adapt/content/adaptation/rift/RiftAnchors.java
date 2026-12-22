@@ -1,7 +1,10 @@
 package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.content.BuiltinData;
+import art.arcane.adapt.content.adaptation.rift.upgraded.PocketRealm;
 import art.arcane.adapt.content.data.Json;
 import art.arcane.adapt.content.skill.RiftDeclarations;
 import art.arcane.adapt.platform.value.BlockPos;
@@ -22,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Every placed Rift Anchor with its owner, kept in {@code data/rift-anchors.json} so the network survives restarts,
@@ -35,9 +39,33 @@ public final class RiftAnchors {
   private final List<Anchor> anchors = new ArrayList<>();
   private final Map<Spot, Anchor> bySpot = new HashMap<>();
   private final Map<String, Integer> lost = new HashMap<>();
+  private Consumer<Anchor> lostListener = (Anchor unused) -> {
+  };
 
   private RiftAnchors(Path file) {
     this.file = file;
+  }
+
+  /**
+   * The player's anchor to return to, from the running Pocket Realm: their first anchor block, else their first
+   * waystone; null when they have none or Pocket Realm is not loaded.
+   */
+  public static @Nullable Anchor primary(UUID owner) {
+    Skill<?> rift = AdaptApi.isRunning() ? AdaptApi.content().skill(Id.adapt("rift")).orElse(null) : null;
+    if (rift == null) {
+      return null;
+    }
+    for (Adaptation<?> upgrade : rift.getUpgrades()) {
+      if (upgrade instanceof PocketRealm realm) {
+        return realm.primaryAnchor(owner);
+      }
+    }
+    return null;
+  }
+
+  /** Told with each anchor block record this store drops, whether broken or forgotten. */
+  public synchronized void onLost(Consumer<Anchor> listener) {
+    lostListener = listener;
   }
 
   public static RiftAnchors load() {
@@ -210,9 +238,12 @@ public final class RiftAnchors {
   }
 
   private void forget(Anchor anchor) {
-    anchors.remove(anchor);
+    boolean removed = anchors.remove(anchor);
     bySpot.remove(anchor.spot(), anchor);
     save();
+    if (removed && !anchor.blockless()) {
+      lostListener.accept(anchor);
+    }
   }
 
   /** Records a new anchor of {@code owner} at {@code block}, unless one is there already or the owner has {@code max}. */
@@ -260,6 +291,9 @@ public final class RiftAnchors {
     if (removed) {
       bySpot.remove(anchor.spot(), anchor);
       save();
+      if (!anchor.blockless()) {
+        lostListener.accept(anchor);
+      }
     }
     return removed;
   }

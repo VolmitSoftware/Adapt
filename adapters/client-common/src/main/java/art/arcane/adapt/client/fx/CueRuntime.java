@@ -21,9 +21,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Runs named cues on the client thread: a bespoke {@link CueRenderer} when one is registered for the id, else the
- * data definition at {@code assets/<ns>/adapt_fx/cues/<path>.json}. A cue with neither draws nothing. An attached cue,
- * and a one-shot cue registered with {@link #releases}, does not vanish when it stops: the surfaces of its last tick
- * fade and draw in over {@link #RELEASE_TICKS}, following its entity.
+ * data definition at {@code assets/<ns>/adapt_fx/cues/<path>.json}. A cue with neither draws nothing. A cue does not
+ * vanish when it stops: the surfaces of its last tick fade and draw in over {@link #RELEASE_TICKS}, following its
+ * entity. Only a one-shot cue registered with {@link #endsHard} stops on its last tick.
  */
 public final class CueRuntime {
     /** Most cues running at once; older ones keep running and new ones are dropped. */
@@ -35,9 +35,11 @@ public final class CueRuntime {
 
     private static final Map<Id, CueRenderer> BESPOKE = new ConcurrentHashMap<>();
     private static final Map<Id, Optional<CueRenderer>> DEFINED = new ConcurrentHashMap<>();
-    private static final Set<Id> RELEASED = ConcurrentHashMap.newKeySet();
+    private static final Set<Id> HARD = ConcurrentHashMap.newKeySet();
+    /** Farthest a one-shot cue without an entity may start from an earlier run of itself and still replace its fade. */
+    private static final double RESTART_REACH_SQUARED = 1.0D;
     private static final List<Running> ACTIVE = new ArrayList<>();
-    private static final Set<Integer> ANCHORED = new HashSet<>();
+    private static final Map<Integer, CueInstance> ANCHORED = new HashMap<>();
     private static final Map<Integer, Shown> FIELDS = new HashMap<>();
     private static final int ANCHOR_SCAN_TICKS = 5;
     private static int anchorScan;
@@ -50,14 +52,27 @@ public final class CueRuntime {
         BESPOKE.put(Objects.requireNonNull(cue, "cue"), Objects.requireNonNull(renderer, "renderer"));
     }
 
-    /** Has the one-shot {@code cue} fade out its last surfaces when its lifetime ends, as attached cues always do. */
-    public static void releases(Id cue) {
-        RELEASED.add(Objects.requireNonNull(cue, "cue"));
+    /**
+     * Has the one-shot {@code cue} stop on its last tick instead of fading out its last surfaces; for a flash already
+     * gone by then, such as an impact under 4 ticks. An attached cue always fades.
+     */
+    public static void endsHard(Id cue) {
+        HARD.add(Objects.requireNonNull(cue, "cue"));
+    }
+
+    /** Whether {@code cue} fades out its last surfaces once it stops. */
+    static boolean fadesOut(Id cue, boolean attached) {
+        return attached || !HARD.contains(cue);
     }
 
     /** Whether a Java renderer is registered for {@code cue}. */
     public static boolean coded(Id cue) {
         return BESPOKE.containsKey(cue);
+    }
+
+    /** Every Java renderer registered so far, by cue id. */
+    public static Map<Id, CueRenderer> coded() {
+        return Map.copyOf(BESPOKE);
     }
 
     /** Renderers can read a pose directly from an attachment, including its exact end tick. */
@@ -142,7 +157,10 @@ public final class CueRuntime {
         }
     }
 
-    /** Starts the synced cue of each effect anchor this client sees, once per anchor, attached to it. */
+    /**
+     * Starts the synced cue of each effect anchor this client sees, once per anchor, attached to it, and hands a running
+     * one new arguments when the anchor's synced arguments change.
+     */
     private static void anchors() {
         Set<Integer> running = new HashSet<>();
         for (Running active : ACTIVE) {
@@ -150,10 +168,15 @@ public final class CueRuntime {
                 running.add(active.instance.entityId());
             }
         }
-        ANCHORED.retainAll(running);
+        ANCHORED.keySet().retainAll(running);
         ClientFx.anchors((Integer entityId, FxCue cue) -> {
-            if (ANCHORED.add(entityId)) {
-                start(new CueInstance(cue.id(), null, null, entityId, -1 - entityId, cue.args()));
+            CueInstance shown = ANCHORED.get(entityId);
+            if (shown == null) {
+                CueInstance instance = new CueInstance(cue.id(), null, null, entityId, -1 - entityId, cue.args());
+                ANCHORED.put(entityId, instance);
+                start(instance);
+            } else if (!shown.args().equals(cue.args())) {
+                shown.update(cue.args());
             }
         });
     }
@@ -215,10 +238,27 @@ public final class CueRuntime {
         if (renderer == null || ACTIVE.size() >= MAX_ACTIVE) {
             return;
         }
+        ACTIVE.removeIf((Running earlier) -> supersedes(instance, earlier.instance));
         Running running = new Running(instance, renderer);
         if (step(running)) {
             ACTIVE.add(running);
         }
+    }
+
+    /**
+     * Whether {@code newer} replaces the fade of {@code older}: the same cue started again on the same entity, or
+     * without one at about the same spot, so a cue the server plays every tick does not stack fading copies.
+     */
+    static boolean supersedes(CueInstance newer, CueInstance older) {
+        if (!older.releasing() || !older.cue().equals(newer.cue()) || older.entityId() != newer.entityId()) {
+            return false;
+        }
+        if (newer.entityId() != FxFrame.NO_ENTITY) {
+            return true;
+        }
+        Vec3 from = older.anchor();
+        Vec3 to = newer.anchor();
+        return from != null && to != null && from.distanceSquared(to) <= RESTART_REACH_SQUARED;
     }
 
     private static boolean step(Running running) {
@@ -245,7 +285,7 @@ public final class CueRuntime {
 
     /** Starts the fade of a cue that stopped; one that drew this tick shows its first faded frame on the next. */
     private static boolean release(CueInstance instance, boolean drewNow) {
-        if (!(instance.attached() || RELEASED.contains(instance.cue())) || instance.lastDrawn().isEmpty()) {
+        if (!fadesOut(instance.cue(), instance.attached()) || instance.lastDrawn().isEmpty()) {
             return false;
         }
         instance.release();

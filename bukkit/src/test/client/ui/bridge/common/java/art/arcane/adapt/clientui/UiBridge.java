@@ -28,12 +28,15 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.function.BooleanSupplier;
+import java.util.random.RandomGenerator;
 
 public final class UiBridge {
     private static final Logger LOGGER = LoggerFactory.getLogger("AdaptUiBridge");
@@ -43,9 +46,15 @@ public final class UiBridge {
     private static HttpServer server;
     private static String token;
     private static long ticks;
+    private static double partial;
+    // `state` is read-only and answered on the next frame: on a loaded host a reply that waits for the tick cost a tick
+    // per read, and a beat makes several (site proof run, 2026-12-17).
+    private static final Set<String> FRAME_OPS = Set.of("look", "track", "film", "drift", "interest", "state", "project");
     private static boolean muted;
     private static double cursorX;
     private static double cursorY;
+    private static boolean screenWasOpen;
+    private static final CursorMotion POINTER = new CursorMotion();
 
     private UiBridge() {
     }
@@ -55,7 +64,8 @@ public final class UiBridge {
             start();
         }
         ticks++;
-        Footage.tick(client);
+        partial = 0.0D;
+        Footage.tick();
         Gameplay.tick(client);
         TakeEvidence.sample(client);
         MarkProbe.tick(ticks);
@@ -71,20 +81,53 @@ public final class UiBridge {
             if (request == null) {
                 break;
             }
-            if (request.result().isDone()) {
-                continue;
+            run(client, request);
+        }
+    }
+
+    /**
+     * Called before every rendered frame: runs the view requests at the head of the queue now instead of at the next
+     * tick, so a turn or a camera move starts within a frame of its command. Every other request keeps its tick.
+     */
+    static void frame(Minecraft client, float framePartial) {
+        partial = framePartial;
+        for (int processed = 0; processed < 16; processed++) {
+            Request request = REQUESTS.peek();
+            if (request == null || !FRAME_OPS.contains(Json.string(request.input(), "op", "state"))) {
+                break;
             }
-            try {
-                execute(client, request);
-            } catch (RuntimeException failure) {
-                LOGGER.error("Adapt UI bridge command failed", failure);
-                request.result().completeExceptionally(failure);
-            }
+            REQUESTS.poll();
+            run(client, request);
+        }
+    }
+
+    private static void run(Minecraft client, Request request) {
+        if (request.result().isDone()) {
+            return;
+        }
+        try {
+            execute(client, request);
+        } catch (RuntimeException failure) {
+            LOGGER.error("Adapt UI bridge command failed", failure);
+            request.result().completeExceptionally(failure);
         }
     }
 
     static long ticks() {
         return ticks;
+    }
+
+    /** The bridge time of the frame being drawn: the tick plus the partial of the last frame since it. */
+    static double now() {
+        return ticks + partial;
+    }
+
+    public static double cursorX() {
+        return cursorX;
+    }
+
+    public static double cursorY() {
+        return cursorY;
     }
 
     public static void close() {
@@ -133,7 +176,7 @@ public final class UiBridge {
         try {
             while (!Thread.currentThread().isInterrupted()) {
                 if (!Files.exists(input) || Files.exists(output)) {
-                    Thread.sleep(10);
+                    Thread.sleep(2);
                     continue;
                 }
                 String data = Files.readString(input);
@@ -262,15 +305,31 @@ public final class UiBridge {
                 request.result().complete(ok());
             }
             case "mouse-move" -> {
-                moveCursor(client, Json.number(input, "x"), Json.number(input, "y"));
-                request.result().complete(ok());
+                double x = Json.number(input, "x");
+                double y = Json.number(input, "y");
+                long moveTicks = Json.integer(input, "ticks", -1);
+                JsonObject reply = ok();
+                if (moveTicks == 0) {
+                    moveCursor(client, x, y);
+                    POINTER.place(x, y);
+                    reply.addProperty("moveTicks", 0);
+                } else {
+                    POINTER.observe(cursorX, cursorY);
+                    double land = input.has("land") ? Json.number(input, "land") : CursorMotion.LAND;
+                    reply.addProperty("moveTicks", POINTER.move(ticks, x, y, (int) Math.max(0L, moveTicks), land, pointerRandom()));
+                }
+                request.result().complete(reply);
             }
             case "mouse-down", "mouse-up" -> {
+                int button = button(input);
+                int mask = Modifiers.mask(input);
+                boolean down = op.equals("mouse-down");
+                Step press = new Step(request.result());
                 if (input.has("x")) {
-                    moveCursor(client, Json.number(input, "x"), Json.number(input, "y"));
+                    press.until(new Glide(Json.number(input, "x"), Json.number(input, "y"), 1.0D));
                 }
-                Platform.button(client, button(input), op.equals("mouse-down"), Modifiers.mask(input));
-                request.result().complete(ok());
+                press.add(() -> Platform.button(client, button, down, mask));
+                STEPS.addLast(press);
             }
             case "click" -> {
                 double x = Json.number(input, "x");
@@ -278,14 +337,27 @@ public final class UiBridge {
                 int button = button(input);
                 int mask = Modifiers.mask(input);
                 long count = Json.integer(input, "count", 1);
+                boolean human = !input.has("human") || input.get("human").getAsBoolean();
                 Step click = new Step(request.result());
-                click.add(() -> Modifiers.hold(client, input, true));
-                click.add(() -> moveCursor(client, x, y));
+                if (mask != 0) {
+                    click.add(() -> Modifiers.hold(client, input, true));
+                }
+                Glide glide = new Glide(x, y, CursorMotion.LAND);
+                click.until(() -> glide.getAsBoolean() && POINTER.dwelled(ticks));
                 for (long index = 0; index < count; index++) {
-                    click.add(() -> Platform.button(client, button, true, mask));
+                    click.add(() -> {
+                        Gameplay.view().clicked(ticks);
+                        Platform.button(client, button, true, mask);
+                    });
+                    for (long held = human ? Gameplay.view().clickHold() : 1; held > 1; held--) {
+                        click.add(() -> {
+                        });
+                    }
                     click.add(() -> Platform.button(client, button, false, mask));
                 }
-                click.add(() -> Modifiers.hold(client, input, false));
+                if (mask != 0) {
+                    click.add(() -> Modifiers.hold(client, input, false));
+                }
                 STEPS.addLast(click);
             }
             case "drag" -> {
@@ -300,21 +372,17 @@ public final class UiBridge {
                 double endY = to.get(1).getAsDouble();
                 Step drag = new Step(request.result());
                 drag.add(() -> Modifiers.hold(client, input, true));
-                drag.add(() -> moveCursor(client, startX, startY));
+                drag.until(new Glide(startX, startY, 0.0D));
+                drag.until(() -> POINTER.dwelled(ticks));
                 drag.add(() -> Platform.button(client, button, true, mask));
-                for (long index = 1; index <= steps; index++) {
-                    double fraction = (double) index / steps;
-                    drag.add(() -> moveCursor(client, startX + (endX - startX) * fraction, startY + (endY - startY) * fraction));
-                }
+                drag.add(() -> POINTER.move(ticks, endX, endY, (int) steps, 0.0D, pointerRandom()));
+                drag.until(() -> !POINTER.moving());
                 drag.add(() -> Platform.button(client, button, false, mask));
                 drag.add(() -> Modifiers.hold(client, input, false));
                 STEPS.addLast(drag);
             }
             case "scroll" -> {
-                if (input.has("x")) {
-                    moveCursor(client, Json.number(input, "x"), Json.number(input, "y"));
-                }
-                Platform.scroll(client, input.has("dx") ? Json.number(input, "dx") : 0.0D, input.has("dy") ? Json.number(input, "dy") : 0.0D);
+                Platform.scroll(client, 0.0D, Json.number(input, "amount"));
                 request.result().complete(ok());
             }
             case "key" -> {
@@ -322,7 +390,9 @@ public final class UiBridge {
                 int mask = Modifiers.mask(input);
                 String action = Json.string(input, "action", "tap");
                 Step press = new Step(request.result());
-                press.add(() -> Modifiers.hold(client, input, true));
+                if (mask != 0) {
+                    press.add(() -> Modifiers.hold(client, input, true));
+                }
                 if (!action.equals("release")) {
                     press.add(() -> {
                         Keys.hold(key, true);
@@ -335,15 +405,19 @@ public final class UiBridge {
                         Platform.key(client, key, false, mask);
                     });
                 }
-                press.add(() -> Modifiers.hold(client, input, false));
+                if (mask != 0) {
+                    press.add(() -> Modifiers.hold(client, input, false));
+                }
                 STEPS.addLast(press);
             }
             case "keys" -> {
                 requirePlayer(client);
                 JsonObject keys = input.getAsJsonObject("keys");
-                long lease = Json.integer(input, "ticks", 0);
                 keys.keySet().forEach(Gameplay.Action::of);
-                keys.entrySet().forEach(key -> Gameplay.hold(client, key.getKey(), key.getValue().getAsBoolean(), lease));
+                Gameplay.keys(client, keys, Json.integer(input, "ticks", 0), !input.has("human") || input.get("human").getAsBoolean());
+                if (input.has("stopNear")) {
+                    Gameplay.walkTo(input.getAsJsonObject("stopNear"));
+                }
                 request.result().complete(ok());
             }
             case "hold" -> {
@@ -353,7 +427,7 @@ public final class UiBridge {
             }
             case "press-action" -> {
                 requirePlayer(client);
-                Gameplay.click(client, Json.string(input, "action", ""));
+                Gameplay.click(client, Json.string(input, "action", ""), !input.has("human") || input.get("human").getAsBoolean());
                 request.result().complete(ok());
             }
             case "jump-sequence" -> {
@@ -382,8 +456,60 @@ public final class UiBridge {
             }
             case "look" -> {
                 requirePlayer(client);
-                Gameplay.look(client, (float) Json.number(input, "yaw"), (float) Json.number(input, "pitch"));
+                int turnTicks = Gameplay.look(client, Json.number(input, "yaw"), Json.number(input, "pitch"),
+                        (int) Json.integer(input, "ticks", 0), ViewMotion.Style.of(Json.string(input, "style", "saccade")),
+                        input.has("aimError") ? Json.number(input, "aimError") : 0.0D,
+                        input.has("size") ? Json.number(input, "size") : 0.0D,
+                        input.has("maxSpeed") ? Json.number(input, "maxSpeed") / FrameSchedule.TICKS_PER_SECOND : 0.0D);
+                JsonObject reply = state(client);
+                reply.addProperty("turnTicks", turnTicks);
+                request.result().complete(reply);
+            }
+            case "human-seed" -> {
+                Gameplay.view().reseed(input.get("seed").getAsLong(),
+                        input.has("sensitivity") ? Json.number(input, "sensitivity") : ViewMotion.DEFAULT_SENSITIVITY);
+                request.result().complete(ok());
+            }
+            case "track" -> {
+                requirePlayer(client);
+                Gameplay.track(input);
                 request.result().complete(state(client));
+            }
+            case "film" -> {
+                requirePlayer(client);
+                Gameplay.film(input);
+                request.result().complete(ok());
+            }
+            case "drift" -> {
+                Gameplay.drift(input);
+                request.result().complete(ok());
+            }
+            case "interest" -> {
+                Gameplay.interest(input);
+                request.result().complete(ok());
+            }
+            case "pose-trail" -> {
+                String action = Json.string(input, "action", "");
+                JsonObject reply = ok();
+                switch (action) {
+                    case "start" -> {
+                        Gameplay.poseTrail(true, input.getAsJsonObject("framing"));
+                        reply.addProperty("framing", input.has("framing"));
+                    }
+                    case "stop" -> {
+                        reply.add("trail", Gameplay.poseTrailRows());
+                        reply.add("frames", Gameplay.frameTrailRows());
+                        Gameplay.addFraming(reply);
+                        Gameplay.poseTrail(false, null);
+                    }
+                    default -> throw new IllegalArgumentException("pose-trail action must be start or stop");
+                }
+                request.result().complete(reply);
+            }
+            case "project" -> {
+                JsonObject reply = ok();
+                reply.add("screen", Gameplay.project(client, input.getAsJsonArray("points")));
+                request.result().complete(reply);
             }
             case "type" -> {
                 Platform.type(client, Json.string(input, "text", ""));
@@ -396,6 +522,14 @@ public final class UiBridge {
             case "close-screen" -> {
                 Platform.setScreen(client, null);
                 request.result().complete(ok());
+            }
+            case "gamma" -> {
+                double gamma = Json.number(input, "value");
+                if (!(gamma >= 0.0 && gamma <= 1.0)) {
+                    throw new IllegalArgumentException("gamma must be 0.0 to 1.0, got " + gamma);
+                }
+                client.options.gamma().set(gamma);
+                request.result().complete(state(client));
             }
             case "gui-scale" -> {
                 Platform.setGuiScale(client, (int) Json.integer(input, "scale", 0));
@@ -412,11 +546,9 @@ public final class UiBridge {
                 });
                 STEPS.addLast(settle);
             }
-            case "record-start" -> {
-                Footage.start(input);
-                request.result().complete(ok());
-            }
+            case "record-start" -> request.result().complete(Footage.start(client, input));
             case "record-stop" -> Footage.stop(request.result());
+            case "record-until" -> request.result().complete(Footage.until(Json.integer(input, "tick", 0)));
             case "screenshot" -> {
                 Path path = Path.of(Json.string(input, "path", ""));
                 if (!path.isAbsolute()) {
@@ -447,9 +579,9 @@ public final class UiBridge {
 
     private static void runStep(Minecraft client, Step step) {
         try {
-            Runnable action = step.actions().pollFirst();
-            if (action != null) {
-                action.run();
+            BooleanSupplier action = step.actions().peekFirst();
+            if (action != null && action.getAsBoolean()) {
+                step.actions().pollFirst();
             }
             if (step.actions().isEmpty()) {
                 STEPS.pollFirst();
@@ -460,6 +592,49 @@ public final class UiBridge {
             Keys.clear();
             step.result().completeExceptionally(failure);
         }
+    }
+
+    /**
+     * Applies the pointer at the start of a tick. A screen that opens puts the pointer at its centre, where a player's
+     * hand starts after the game releases the mouse.
+     */
+    static void cursorTick(Minecraft client) {
+        boolean open = Platform.screen(client) != null;
+        if (open && !screenWasOpen) {
+            double x = client.getWindow().getGuiScaledWidth() / 2.0D;
+            double y = client.getWindow().getGuiScaledHeight() / 2.0D;
+            moveCursor(client, x, y);
+            POINTER.place(x, y);
+        }
+        screenWasOpen = open;
+        pointerAt(client, ticks);
+    }
+
+    /** Applies the pointer for a rendered frame {@code partial} of a tick after the last one. */
+    static void cursorFrame(Minecraft client, float partial) {
+        pointerAt(client, ticks + (double) partial);
+    }
+
+    private static void pointerAt(Minecraft client, double now) {
+        boolean open = Platform.screen(client) != null;
+        if (!open && !POINTER.moving()) {
+            return;
+        }
+        double factor = (double) client.getWindow().getScreenWidth() / Math.max(1, client.getWindow().getGuiScaledWidth());
+        POINTER.quantum(1.0D / Math.max(1.0e-6D, factor));
+        POINTER.observe(cursorX, cursorY);
+        double[] point = POINTER.evaluate(now, open, pointerRandom());
+        if (point[0] != cursorX || point[1] != cursorY) {
+            moveCursor(client, point[0], point[1]);
+        }
+    }
+
+    static boolean cursorMoving() {
+        return POINTER.moving();
+    }
+
+    private static RandomGenerator pointerRandom() {
+        return Gameplay.view().pointerRandom();
     }
 
     private static void moveCursor(Minecraft client, double scaledX, double scaledY) {
@@ -492,6 +667,9 @@ public final class UiBridge {
         result.addProperty("minecraft", BuildInfo.MINECRAFT);
         result.addProperty("loader", BuildInfo.LOADER);
         result.addProperty("pendingSteps", STEPS.size());
+        result.addProperty("cursorMoving", POINTER.moving());
+        Gameplay.describeView(client, result);
+        result.add("capture", Footage.describe());
         Screen screen = Platform.screen(client);
         result.add("screen", ScreenInfo.describe(screen));
         Overlay overlay = Overlays.current(client);
@@ -526,13 +704,16 @@ public final class UiBridge {
         playerState.addProperty("connected", player != null && client.getConnection() != null);
         if (player != null) {
             playerState.addProperty("name", player.getName().getString());
+            playerState.addProperty("uuid", player.getUUID().toString());
             playerState.addProperty("x", player.getX());
             playerState.addProperty("y", player.getY());
             playerState.addProperty("z", player.getZ());
             playerState.add("inventory", inventory(player));
         }
         Gameplay.describe(client, playerState);
+        Skins.describe(client, playerState);
         result.add("player", playerState);
+        result.add("players", Skins.players(client));
         result.add("events", Recorder.snapshot());
         result.add("marks", MarkProbe.snapshot());
         return result;
@@ -556,6 +737,7 @@ public final class UiBridge {
     static JsonObject ok() {
         JsonObject result = new JsonObject();
         result.addProperty("ok", true);
+        result.addProperty("ticks", ticks);
         return result;
     }
 
@@ -568,13 +750,52 @@ public final class UiBridge {
     private record Request(JsonObject input, CompletableFuture<JsonObject> result) {
     }
 
-    private record Step(Deque<Runnable> actions, CompletableFuture<JsonObject> result) {
+    /** Actions run one per tick; an {@link #until} action repeats each tick until it reports done. */
+    private record Step(Deque<BooleanSupplier> actions, CompletableFuture<JsonObject> result) {
         Step(CompletableFuture<JsonObject> result) {
             this(new ArrayDeque<>(), result);
         }
 
         void add(Runnable action) {
-            actions.addLast(action);
+            actions.addLast(() -> {
+                action.run();
+                return true;
+            });
+        }
+
+        void until(BooleanSupplier done) {
+            actions.addLast(done);
+        }
+    }
+
+    /**
+     * Done once the pointer rests within {@link CursorMotion#CLICK_REACH} of (x, y). A pointer further away glides
+     * there first, landing within {@code land} units, as a hand would before it clicks.
+     */
+    private static final class Glide implements BooleanSupplier {
+        private final double x;
+        private final double y;
+        private final double land;
+        private boolean planned;
+
+        private Glide(double x, double y, double land) {
+            this.x = x;
+            this.y = y;
+            this.land = land;
+        }
+
+        @Override
+        public boolean getAsBoolean() {
+            if (POINTER.moving()) {
+                return false;
+            }
+            if (planned || Math.hypot(cursorX - x, cursorY - y) <= CursorMotion.CLICK_REACH && land > 0.0D) {
+                return true;
+            }
+            planned = true;
+            POINTER.observe(cursorX, cursorY);
+            POINTER.move(ticks, x, y, 0, land, pointerRandom());
+            return false;
         }
     }
 }

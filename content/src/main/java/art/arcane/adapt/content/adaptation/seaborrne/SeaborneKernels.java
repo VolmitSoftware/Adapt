@@ -29,7 +29,7 @@ public final class SeaborneKernels {
    * {@code lava} scale, which is 0 unless Lava Jet lends it. With {@code yield} set, a swimmer in rain leaves the press
    * to Tidecaller.
    */
-  public static MotionAbility hydroJet(Id binding, Id cue) {
+  public static MotionAbility hydroJet(Id binding, Id cue, Id lavaCue) {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
       double scale = fluidScale(body, tuning);
@@ -59,7 +59,7 @@ public final class SeaborneKernels {
           .withGravity(0D)
           .withPose(Pose.SWIMMING)
           .spending(1)
-          .withCue(FxCue.of(cue));
+          .withCue(FxCue.of(body.fluid() == MotionBody.Fluid.LAVA ? lavaCue : cue));
     };
   }
 

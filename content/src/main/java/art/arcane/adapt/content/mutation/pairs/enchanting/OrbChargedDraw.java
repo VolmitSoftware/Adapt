@@ -132,7 +132,7 @@ public final class OrbChargedDraw extends PairAbility<OrbChargedDraw.Config> {
     @ConfigDoc(value = "Damage each stored orb adds to the next shot.", impact = "Higher values make charged shots hit harder.")
     double damagePerOrb = 1D;
     @ConfigDoc(value = "Most orbs stored for the next shot at levels 1, 2 and 3.", impact = "Higher values allow bigger charged shots.")
-    int[] maximumOrbsByLevel = {3, 4, 5};
+    int[] maximumOrbsByLevel = {4, 6, 8};
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
     List<String> launchers = new ArrayList<>(ShotFilter.ANY);
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)

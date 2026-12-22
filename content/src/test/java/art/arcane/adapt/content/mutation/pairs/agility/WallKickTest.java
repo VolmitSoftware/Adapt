@@ -1,19 +1,21 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
-import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
-import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.content.adaptation.unarmed.upgraded.SeismicThrow;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillUnarmed;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.value.Id;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -56,6 +58,36 @@ class WallKickTest {
     bench.kit.hit(bench.player, zombie, 3D, false);
 
     assertThat(zombie.hasEffect(Id.minecraft("slowness"))).isFalse();
+  }
+
+  @Test
+  void theHeldCreatureTakesOneSlamOnLanding() {
+    learn(3);
+    SeismicThrow thrower = AgilityParents.learn(bench, "unarmed", SeismicThrow.class, 3);
+    AgilityMob victim = AgilityMob.at(bench, "zombie", 0.5D, 2.5D);
+    assertThat(thrower.grab(bench.player, victim, 80)).isTrue();
+    AgilityParents.sprintJump(bench);
+    AgilityParents.leftClickAir(bench);
+    bench.advance(2);
+    assertThat(victim.damageTaken()).isZero();
+    bench.player.setOnGround(true);
+    bench.advance(3);
+    assertThat(thrower.held(bench.player.uuid())).isNull();
+    assertThat(victim.damageTaken()).isEqualTo(12D);
+  }
+
+  @Test
+  void releasingBeforeLandingCancelsTheSlam() {
+    learn(3);
+    SeismicThrow thrower = AgilityParents.learn(bench, "unarmed", SeismicThrow.class, 3);
+    AgilityMob victim = AgilityMob.at(bench, "zombie", 0.5D, 2.5D);
+    assertThat(thrower.grab(bench.player, victim, 80)).isTrue();
+    AgilityParents.sprintJump(bench);
+    AgilityParents.leftClickAir(bench);
+    thrower.grab.forget(bench.player);
+    bench.player.setOnGround(true);
+    bench.advance(3);
+    assertThat(victim.damageTaken()).isZero();
   }
 
   private void latch() {

@@ -23,16 +23,6 @@ final class Stillness {
         }
     }
 
-    /** The shield edge catches a glint as the arm braces. */
-    static void guard(CueKit k) {
-        double yaw = Math.toRadians(k.number("yaw", 0));
-        Vec3 front = new Vec3(-Math.sin(yaw), 0, Math.cos(yaw));
-        Vec3 side = CueKit.side(front);
-        Vec3 rim = front.multiply(.54).add(side.multiply(-.52)).add(0, .17 - .56 * k.progress(), 0);
-        MeshArt.taper(k, 0, UnarmedCues.GUARD.packed(), k.number("points", 6) * .006, .95 * MeshArt.fade(k.age(), 9),
-                rim.add(side.multiply(.14)).add(0, -.06, 0), rim, rim.add(0, .15, 0), rim.add(0, .24, 0));
-    }
-
     /** The last grain of borrowed time rises back up the cuff. */
     static void hours(CueKit k) {
         Vec3 side = CueKit.side(k.heading());
@@ -55,45 +45,6 @@ final class Stillness {
                 drop.add(0, .06, 0), drop.add(0, .12 + .16 * t, 0));
         if (k.at(6)) {
             k.sound("minecraft:block.pointed_dripstone.drip_water", .35, 1.2);
-        }
-    }
-
-    /** A warm shaving curls off the charged bench. */
-    static void craft(CueKit k) {
-        double t = k.progress();
-        Vec3 curl = new Vec3(-.36 + .64 * t, .02 + .12 * t, -.24 + .43 * t);
-        MeshArt.taper(k, 0, 0xFFDC97, .062, .98 * MeshArt.fade(k.age(), 13), curl.add(-.08, .09, 0),
-                curl.add(0, .13, .03), curl.add(.05, .08, .06), curl, curl.add(-.19, -.05, -.06));
-        if (k.at(0)) {
-            k.sound("minecraft:block.amethyst_block.chime", .35, 1.3);
-        }
-    }
-
-    /** Two uneven draughts under the door die out at the player's feet. */
-    static void room(CueKit k) {
-        for (int i = 0; i < 2; i++) {
-            int age = k.age() - i * 3;
-            if (age < 0 || age >= 9) {
-                continue;
-            }
-            double t = Shells.ease(age / 9.0);
-            Vec3 floor = new Vec3((i == 0 ? -1 : 1) * (.94 - .62 * t), -.94, .32 - i * .54);
-            MeshArt.taper(k, i, 0xFFF2D9, .043, .82 * (1 - t), floor.add(.04, .04, -.08), floor,
-                    floor.add(-.03, .01, .12), floor.add(.13, .02, .39 - .16 * i));
-        }
-        if (k.at(0)) {
-            k.sound("minecraft:block.wool.place", .31, .6);
-        }
-    }
-
-    /** A fresh sprout uncurls on the golem's crown. */
-    static void sprout(CueKit k) {
-        double t = Shells.ease(k.progress());
-        Vec3 tip = new Vec3(.25 * t, .03 + .25 * t, -.06);
-        MeshArt.taper(k, 0, 0xB7EA8C, .08, .98 * MeshArt.fade(k.age(), 12),
-                tip.add(.13 * t, -.06, 0), tip, tip.add(-.08, -.04, .02), Vec3.ZERO);
-        if (k.at(0)) {
-            k.sound("minecraft:block.azalea_leaves.place", .32, 1.5);
         }
     }
 

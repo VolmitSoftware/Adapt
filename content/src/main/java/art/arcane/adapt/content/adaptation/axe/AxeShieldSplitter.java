@@ -33,7 +33,9 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
@@ -49,6 +51,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -57,6 +60,9 @@ import java.util.UUID;
 public class AxeShieldSplitter extends SimpleAdaptation<AxeShieldSplitter.Config> {
   public static final Id ID = Id.adapt("axe/shield_splitter");
   private static final Id SHIELD = Id.minecraft("shield");
+  private static final Id OAK_PLANKS = Id.minecraft("oak_planks");
+  /** One half of a split shield: a plank plate about half a shield wide. */
+  private static final Vec3 SHIELD_HALF = new Vec3(0.28D, 0.62D, 0.06D);
   private final Map<UUID, PendingDisable> pendingDisables = playerState();
 
   public AxeShieldSplitter() {
@@ -97,8 +103,30 @@ public class AxeShieldSplitter extends SimpleAdaptation<AxeShieldSplitter.Config
   void splitThrown(EntityDamageByEntityEvent e, PlayerRef p, LivingRef target) {
     int level = getActiveDamageLevel(p, target);
     if (level > 0 && isActivelyBlocking(target)) {
-      split(e, p, target, level, Hurler.bonus(this, p));
+      boolean hurled = Hurler.bonus(this, p);
+      split(e, p, target, level, hurled);
+      if (hurled) {
+        Hurler.bite(this, p, target);
+      }
     }
+  }
+
+  /**
+   * Lowers the raised shield of {@code target} as Shield Splitter does: a blocking player's shield goes on cooldown for
+   * at least {@code ticks}, a mob holding one up drops it. False when the target is not blocking, the attacker may not
+   * damage it, or Shield Splitter is not registered.
+   */
+  public static boolean disable(PlayerRef attacker, LivingRef target, int ticks) {
+    AxeShieldSplitter splitter = AdaptApi.content().adaptation(ID).filter(AxeShieldSplitter.class::isInstance)
+        .map(AxeShieldSplitter.class::cast).orElse(null);
+    if (splitter == null || !splitter.isActivelyBlocking(target) || !splitter.canDamageTarget(attacker, target)) {
+      return false;
+    }
+    if (target instanceof PlayerRef blocker) {
+      blocker.setCooldown(SHIELD, Math.max(blocker.cooldownTicks(SHIELD), ticks));
+    }
+    target.stopUsingItem();
+    return true;
   }
 
   /** The Shield Splitter adaptation registered under {@code skill}, or null when it has none. */
@@ -128,10 +156,18 @@ public class AxeShieldSplitter extends SimpleAdaptation<AxeShieldSplitter.Config
     Loc struck = target.location().add(0D, target.height() * 0.6D, 0D);
     Loc facing = p.location();
     FxArgs split = facing == null ? FxArgs.EMPTY : FxArgs.builder().vector("direction", facing.direction()).build();
+    Vec3 flat = facing == null ? Vec3.ZERO
+        : new Vec3(facing.x() - target.location().x(), 0D, facing.z() - target.location().z());
+    Vec3 out = flat.lengthSquared() < 1.0E-6D ? Vec3.ZERO : flat.normalize();
+    Loc shield = struck.add(out.multiply(0.4D));
+    double drop = target.height() * 0.6D;
     cue(struck, new FxCue(AxesDeclarations.CUE_SHIELD_SPLIT, split), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-        (FxEmitter fallback) -> fallback
-            .burst(Particles.CRIT, 8, 0.3D)
-            .chord(Sounds.ITEM_SHIELD_BREAK, 0.8F, 0.9F, Sounds.ITEM_AXE_STRIP, 0.5F, 0.7F));
+        (FxEmitter fallback) -> {
+          fallback.burst(Particles.CRIT, 4, 0.2D)
+              .chord(Sounds.BLOCK_WOOD_BREAK, 0.9F, 0.75F, Sounds.ITEM_AXE_STRIP, 0.5F, 0.7F);
+          AxeShards.blocks(this, p, shield, out, OAK_PLANKS, 2, SHIELD_HALF, 0.5D, drop, 18);
+          AxeShards.pack(this, p, shield, out, PackLook.PLATE, SkillMaterial.AXES_BARK, 2, SHIELD_HALF, 0.5D, drop, 6, 6);
+        });
 
     AdaptApi.scheduler().runEntity(p, () -> rewardBreak(p));
   }

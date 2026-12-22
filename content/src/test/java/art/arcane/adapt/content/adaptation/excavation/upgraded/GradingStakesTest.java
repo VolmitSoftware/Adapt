@@ -33,6 +33,7 @@ import art.arcane.adapt.testkit.FakeWorld;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
 import art.arcane.adapt.testkit.XpPaid;
+import art.arcane.adapt.content.adaptation.excavation.blocks.ExcavationFuel;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -92,6 +93,12 @@ class GradingStakesTest {
   }
 
   @Test
+  void aGradeWithNothingToFillOrCutSettlesAsDirtAndASlamLastsItsLength() {
+    assertThat(GradingStakes.gradeBlock(java.util.Map.of(), java.util.List.of())).isEqualTo(Id.minecraft("dirt"));
+    assertThat(Landshaper.slamTicks(6)).isEqualTo(14);
+  }
+
+  @Test
   void theStakesCutBumpsAndFillHolesWithTheDugSoilUsingTheHotbarShovel() {
     Landshaper landshaper = mutateAndLearn(1);
     world.set(2, GROUND + 1, 12, "dirt").set(2, GROUND + 2, 12, "dirt");
@@ -111,6 +118,140 @@ class GradingStakesTest {
     assertThat(player.inventory().heldSlot()).isEqualTo(2);
     assertThat(shovel.damage()).isEqualTo(2 * landshaper.getConfig().durabilityCostPerBlock);
     assertThat(XpPaid.by(profile, landshaper)).isPositive();
+  }
+
+  @Test
+  void theFirstStakeIsReadableAsTheCornerAndThePlannedArea() {
+    Landshaper landshaper = mutateAndLearn(1);
+    holdStakes(landshaper);
+    assertThat(GradingStakes.corner(player.inventory().mainHand())).isNull();
+    assertThat(GradingStakes.planned(player, player.inventory().mainHand())).isNull();
+
+    plant(2, 12);
+
+    BlockRef corner = GradingStakes.corner(player.inventory().mainHand());
+    assertThat(corner).isNotNull();
+    assertThat(List.of(corner.x(), corner.y(), corner.z())).containsExactly(2, GROUND, 12);
+    GradingStakes.Grade planned = GradingStakes.planned(player, player.inventory().mainHand());
+    int reach = landshaper.getGradeSide(1) - 1;
+    assertThat(planned).isEqualTo(new GradingStakes.Grade(world, 2 - reach, 2 + reach, 12 - reach, 12 + reach, GROUND));
+  }
+
+  @Test
+  void aGradeHookCanTakeOverTheGradeOrHearItFinish() {
+    Landshaper landshaper = mutateAndLearn(1);
+    world.set(2, GROUND + 1, 12, "dirt");
+    holdStakes(landshaper);
+    List<GradingStakes.Grade> replaced = new ArrayList<>();
+    art.arcane.adapt.api.input.Subscription takeOver = GradingStakes.onGrade("test-take-over", new GradingStakes.GradeHook() {
+      @Override
+      public boolean replace(PlayerRef p, GradingStakes.Grade g) {
+        replaced.add(g);
+        return true;
+      }
+
+      @Override
+      public void after(PlayerRef p, GradingStakes.Grade g, List<BlockRef> cut, List<BlockRef> filled) {
+      }
+    });
+    try {
+      plant(0, 10);
+      plant(5, 15);
+      platform.scheduler().advance(RUN);
+    } finally {
+      takeOver.cancel();
+    }
+    assertThat(replaced).containsExactly(new GradingStakes.Grade(world, 0, 5, 10, 15, GROUND));
+    assertThat(world.blockAt(2, GROUND + 1, 12).type()).isEqualTo(DIRT);
+
+    List<BlockRef> cuts = new ArrayList<>();
+    art.arcane.adapt.api.input.Subscription listen = GradingStakes.onGrade("test-after", new GradingStakes.GradeHook() {
+      @Override
+      public boolean replace(PlayerRef p, GradingStakes.Grade g) {
+        return false;
+      }
+
+      @Override
+      public void after(PlayerRef p, GradingStakes.Grade g, List<BlockRef> cut, List<BlockRef> filled) {
+        cuts.addAll(cut);
+      }
+    });
+    try {
+      plant(0, 10);
+      plant(5, 15);
+      platform.scheduler().advance(RUN);
+    } finally {
+      listen.cancel();
+    }
+    assertThat(world.blockAt(2, GROUND + 1, 12).isAir()).isTrue();
+    assertThat(cuts).hasSize(1);
+  }
+
+  @Test
+  void aCutRuleBreaksRockTheGradeWouldStopAt() {
+    Landshaper landshaper = mutateAndLearn(1);
+    world.set(2, GROUND + 1, 12, "stone").set(2, GROUND + 2, 12, "dirt");
+    holdStakes(landshaper);
+    List<BlockRef> broken = new ArrayList<>();
+    art.arcane.adapt.api.input.Subscription rule = GradingStakes.extendCut(new GradingStakes.CutRule() {
+      @Override
+      public boolean cuts(PlayerRef p, BlockRef cell) {
+        return cell.type().equals(Id.minecraft("stone"));
+      }
+
+      @Override
+      public int breakTicks(PlayerRef p, BlockRef cell) {
+        return 2;
+      }
+
+      @Override
+      public boolean breakCell(PlayerRef p, BlockRef cell) {
+        broken.add(cell);
+        world.set(cell.x(), cell.y(), cell.z(), "air");
+        return true;
+      }
+
+      @Override
+      public int sideBonus(PlayerRef p) {
+        return 0;
+      }
+
+      @Override
+      public ItemRef fill(PlayerRef p, Id material) {
+        return null;
+      }
+    });
+    try {
+      plant(0, 10);
+      plant(5, 15);
+      platform.scheduler().advance(RUN);
+    } finally {
+      rule.cancel();
+    }
+
+    assertThat(broken).hasSize(1);
+    assertThat(world.blockAt(2, GROUND + 1, 12).isAir()).isTrue();
+    assertThat(world.blockAt(2, GROUND + 2, 12).isAir()).isTrue();
+  }
+
+  @Test
+  void aUseRouteThatTakesTheClickStopsTheStakes() {
+    Landshaper landshaper = mutateAndLearn(1);
+    holdStakes(landshaper);
+    List<BlockRef> firsts = new ArrayList<>();
+    art.arcane.adapt.api.input.Subscription route = GradingStakes.useRoute("test-route",
+        (PlayerRef p, art.arcane.adapt.api.mutation.ToolUse use, BlockRef first) -> {
+          firsts.add(first);
+          return true;
+        });
+    try {
+      plant(2, 12);
+    } finally {
+      route.cancel();
+    }
+    assertThat(firsts).hasSize(1);
+    assertThat(firsts.getFirst()).isNull();
+    assertThat(GradingStakes.corner(player.inventory().mainHand())).isNull();
   }
 
   @Test
@@ -196,6 +337,87 @@ class GradingStakesTest {
       }
     }
     assertThat(filled).isEqualTo(1);
+  }
+
+  @Test
+  void holesPastTheInventoryAreFilledFromAddedSoilSources() {
+    Landshaper landshaper = mutateAndLearn(1);
+    world.set(3, GROUND, 13, "air").set(3, GROUND - 1, 13, "air").set(4, GROUND, 14, "air");
+    player.inventory().setItem(20, new FakeItem(SAND, 2));
+    holdStakes(landshaper);
+    int[] stored = {1};
+    art.arcane.adapt.api.input.Subscription source = ExcavationFuel.addSource(new ExcavationFuel.SoilSource() {
+      @Override
+      public int available(PlayerRef p) {
+        return stored[0];
+      }
+
+      @Override
+      public int take(PlayerRef p, int amount) {
+        int taken = Math.min(amount, stored[0]);
+        stored[0] -= taken;
+        return taken;
+      }
+    });
+    try {
+      plant(0, 10);
+      plant(5, 15);
+      platform.scheduler().advance(RUN);
+    } finally {
+      source.cancel();
+    }
+
+    assertThat(stored[0]).isZero();
+    assertThat(world.blockAt(3, GROUND, 13).isAir()).isFalse();
+    assertThat(world.blockAt(3, GROUND - 1, 13).isAir()).isFalse();
+    assertThat(world.blockAt(4, GROUND, 14).isAir()).isFalse();
+  }
+
+  @Test
+  void aCutRuleFillIsTakenBeforeTheInventory() {
+    Landshaper landshaper = mutateAndLearn(1);
+    world.set(4, GROUND, 14, "air");
+    player.inventory().setItem(20, new FakeItem(SAND, 1));
+    holdStakes(landshaper);
+    List<Id> asked = new ArrayList<>();
+    art.arcane.adapt.api.input.Subscription rule = GradingStakes.extendCut(new GradingStakes.CutRule() {
+      @Override
+      public boolean cuts(PlayerRef p, BlockRef cell) {
+        return false;
+      }
+
+      @Override
+      public int breakTicks(PlayerRef p, BlockRef cell) {
+        return 1;
+      }
+
+      @Override
+      public boolean breakCell(PlayerRef p, BlockRef cell) {
+        return false;
+      }
+
+      @Override
+      public int sideBonus(PlayerRef p) {
+        return 0;
+      }
+
+      @Override
+      public ItemRef fill(PlayerRef p, Id material) {
+        asked.add(material);
+        return new FakeItem(material, 1);
+      }
+    });
+    try {
+      plant(0, 10);
+      plant(5, 15);
+      platform.scheduler().advance(RUN);
+    } finally {
+      rule.cancel();
+    }
+
+    assertThat(asked).containsExactly(SAND);
+    assertThat(world.blockAt(4, GROUND, 14).type()).isEqualTo(SAND);
+    assertThat(count(SAND)).isEqualTo(1);
   }
 
   @Test

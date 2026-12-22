@@ -28,12 +28,14 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /**
- * Discovery leading Ranged, second ability: a Cartographer Pulse with a bow in your off hand also fires a burning flare
- * arrow toward the structure and leaves a long marker line pointing at it.
+ * Discovery leading Ranged, second ability: a Cartographer Pulse while you carry a bow or crossbow also fires a burning
+ * flare arrow toward the structure and leaves a long marker line pointing at it.
  */
 public final class PulseFlare extends PairAbility<PulseFlare.Config> {
 
   private static final Id ARROW = Id.minecraft("arrow");
+  private static final Id BOW = Id.minecraft("bow");
+  private static final Id CROSSBOW = Id.minecraft("crossbow");
   private static final Id LINE_BLOCK = Id.minecraft("red_stained_glass");
   private static final Rgb FLARE = new Rgb(255, 90, 40);
 
@@ -64,9 +66,15 @@ public final class PulseFlare extends PairAbility<PulseFlare.Config> {
   }
 
   private void beforePulse(PlayerRef player) {
-    if (getActiveLevel(player) > 0 && ItemKinds.isRanged(player.inventory().offHand())) {
+    if (getActiveLevel(player) > 0 && carriesBow(player)) {
       pulses.before(player.uuid(), statOf(player, StatWatch.PULSES));
     }
+  }
+
+  /** Inventory counts skip the off hand on some platforms, so it is read on its own. */
+  private static boolean carriesBow(PlayerRef player) {
+    return ItemKinds.isRanged(player.inventory().offHand()) || player.inventory().contains(BOW, 1)
+        || player.inventory().contains(CROSSBOW, 1);
   }
 
   private void afterPulse(PlayerRef player) {
@@ -119,10 +127,10 @@ public final class PulseFlare extends PairAbility<PulseFlare.Config> {
     return Math.max(20, byLevel(getConfig().flareTicksByLevel, level));
   }
 
-  @ConfigDescription("A Cartographer Pulse with a bow in your off hand fires a flare and leaves a marker toward the structure.")
+  @ConfigDescription("A Cartographer Pulse while you carry a bow fires a flare and leaves a marker toward the structure.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the flare and its marker last at levels 1, 2 and 3, in ticks.", impact = "Higher values keep the marker up longer.")
-    int[] flareTicksByLevel = {600, 1200, 1800};
+    int[] flareTicksByLevel = {1200, 2400, 3600};
     @ConfigDoc(value = "Speed of the flare arrow.", impact = "Higher values fire the flare farther.")
     double flareSpeed = 3D;
     @ConfigDoc(value = "Length of the marker line, in blocks.", impact = "Higher values draw a longer marker.")

@@ -1,0 +1,165 @@
+{
+  "wardens": {
+    "site": "meadow-plains",
+    "view": "far-shore",
+    "shot": "both",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill golemancy 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:golem/animus_binding 5",
+      "adaptqa demo learn {actor} adapt:golem/iron_frame 1",
+      "adaptqa demo learn {actor} adapt:golem/guardian_core 5",
+      "adapt set skill tragoul 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:tragoul/skeletal_servant 5",
+      "adaptqa demo learn {actor} adapt:golem/bone_frame 1",
+      "adaptqa proof mastery {actor} golemancy/wardens reset rs",
+      "adaptqa proof masterwork {actor} golemancy on mw",
+      "adaptqa proof mastery {actor} golemancy/wardens grant ms"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "gamerule show_advancement_messages false",
+      "kill @e[tag=ceremonyFoe]",
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "adaptqa demo give {actor} 1 crook 1",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_ingot 4",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 12",
+      "execute at {actor} run summon minecraft:iron_golem ~1.6 ~ ~-0.6 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"wardIron\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
+      "adaptqa demo bind {actor} wardIron guardian"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "command",
+        "text": "adaptqa demo walkin wardHusk 0.5 0 -8.5 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60.0f}"
+      },
+      {
+        "verb": "command",
+        "text": "attribute @e[tag=wardHusk,limit=1] minecraft:attack_damage base set 0"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 181,
+        "pitch": 9,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "track",
+        "target": "tag:wardHusk",
+        "ticks": 30,
+        "lag": 2,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:wardHusk",
+          "within": 5
+        },
+        "timeout": 90
+      },
+      {
+        "verb": "glance",
+        "target": "tag:adapt-qa-golemancy-iron-golem",
+        "hold": 4
+      },
+      {
+        "verb": "spar",
+        "target": "tag:wardHusk",
+        "swings": 1,
+        "range": [
+          2.2,
+          3.0
+        ],
+        "trigger": 1,
+        "timeout": 60
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:wardIron",
+        "ticks": 11,
+        "lag": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "tag:wardHusk"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:adapt-qa-golemancy-iron-golem"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "attribute @e[tag=wardHusk,limit=1] minecraft:movement_speed get",
+        "op": "became",
+        "pattern": " 0\\.1[5-9]",
+        "at": "result",
+        "control": true,
+        "text": "the husk the actor hit beside their guardian loses a fifth of its speed"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=wardIron,limit=1] target",
+        "op": "match",
+        "pattern": "\"type\":\"minecraft:husk\"",
+        "text": "the guardian goes for the husk the actor hit"
+      }
+    ],
+    "expect": {
+      "visual": "A husk closes in; the actor cuts at it once beside their guardian golem, the husk drags its feet slowed and the golem wheels round and punches it."
+    }
+  }
+}

@@ -157,7 +157,7 @@ public final class PodLeader extends PairAbility<PodLeader.Config> {
   @ConfigDescription("Feed a dolphin raw cod or salmon and it follows you as a pet for a while, with Tame Health and Tame Damage, and goes for whatever hits you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Minutes the dolphin stays with you at levels 1, 2 and 3.", impact = "Higher values keep it longer.")
-    int[] minutesByLevel = {3, 6, 10};
+    int[] minutesByLevel = {6, 12, 20};
     @ConfigDoc(value = "Max health the dolphin gains per Tame Health level.", impact = "Higher values make it tougher.")
     double healthPerLevel = 4D;
     @ConfigDoc(value = "Attack damage the dolphin gains per Tame Damage level.", impact = "Higher values make it hit harder.")

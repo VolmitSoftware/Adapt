@@ -164,7 +164,7 @@ class ExcavationRuntimeTest {
     AdaptPorts.install(WorldDataPort.class, new FakePlacements());
     BlockRef dirt = world.set(0, 60, 0, "dirt").blockAt(0, 60, 0);
     if (placed) {
-      XpProvenance.recordPlacement(dirt);
+      XpProvenance.recordPlacement(dirt, null);
     }
     List<ItemEntityRef> entities = new ArrayList<>();
     entities.add(world.createItemEntity(dirt.center().position(), FakeItem.of("dirt")));

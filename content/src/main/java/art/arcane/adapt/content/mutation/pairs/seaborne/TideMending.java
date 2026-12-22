@@ -46,7 +46,7 @@ public final class TideMending extends PairAbility<TideMending.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     PlayerRef player = SeaborneKit.thrower(e.damager());
-    if (player == null || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
+    if (player == null || e.damage() <= 0D || !(e.entity() instanceof LivingRef target) || getActiveLevel(player) <= 0) {
       return;
     }
     ItemRef trident = ((ProjectileRef) e.damager()).item();
@@ -65,11 +65,13 @@ public final class TideMending extends PairAbility<TideMending.Config> {
     }
     ItemRef trident = projectile.item();
     PlayerRef player = use.player();
-    if (trident == null || trident.damage() <= 0 || player.inventory().removeItem(SHARD, 1) <= 0) {
+    int points = byLevel(getConfig().durabilityByLevel, use.level());
+    if (trident == null || trident.isUnbreakable() || trident.damage() <= 0 || points <= 0
+        || (trident.damage() < points && !player.isSneaking()) || player.inventory().removeItem(SHARD, 1) <= 0) {
       return Outcome.MISSED;
     }
     ItemRef mended = trident.copy();
-    mended.setDamage(Math.max(0, trident.damage() - byLevel(getConfig().durabilityByLevel, use.level())));
+    mended.setDamage(Math.max(0, trident.damage() - points));
     projectile.setItem(mended);
     cue(projectile.location(),
         new FxCue(SeaborneDeclarations.Cues.TIDE_MEND, FxArgs.builder().entity("source", player.uuid()).build()),
@@ -79,9 +81,9 @@ public final class TideMending extends PairAbility<TideMending.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A thrown trident that hits comes back with durability restored, spending a prismarine shard.")
+  @ConfigDescription("Every damaging throw can use a prismarine shard to repair your trident. Shards wait for a full repair's worth of wear unless you crouch at impact.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Durability restored per prismarine shard at levels 1, 2 and 3.", impact = "Higher values mend tridents faster.")
-    int[] durabilityByLevel = {3, 6, 10};
+    int[] durabilityByLevel = {8, 12, 20};
   }
 }

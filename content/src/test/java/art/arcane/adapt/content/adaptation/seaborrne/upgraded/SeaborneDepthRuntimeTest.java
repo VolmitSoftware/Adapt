@@ -105,6 +105,22 @@ class SeaborneDepthRuntimeTest {
   }
 
   @Test
+  void aPlacedShrineIsTheChosenOneAndLeviathanAnswersItsLevelReads() {
+    mutate(profile);
+    Leviathan leviathan = upgrade(Leviathan.class);
+    assertThat(leviathan.wetAmplifier(player)).isEqualTo(-1);
+    assertThat(leviathan.swimEfficiency(player)).isZero();
+    learn(Leviathan.class, 1);
+    assertThat(TideShrine.chosen(player)).isNull();
+
+    placedShrine(leviathan);
+
+    assertThat(TideShrine.chosen(player)).isEqualTo(leviathan.shrinesOf(player).getFirst());
+    assertThat(leviathan.wetAmplifier(player)).isGreaterThanOrEqualTo(0);
+    assertThat(leviathan.swimEfficiency(player)).isPositive();
+  }
+
+  @Test
   void noShellNoShrine() {
     mutate(profile);
     Leviathan leviathan = learn(Leviathan.class, 1);

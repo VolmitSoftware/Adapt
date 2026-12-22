@@ -101,6 +101,6 @@ public final class KnuckleStash extends PairAbility<KnuckleStash.Config> {
   @ConfigDescription("Bare hand kills send their drops into your ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most items one kill sends to the ender chest at levels 1, 2 and 3.", impact = "Higher values stash more of each kill; the rest drops as usual.")
-    int[] itemsByLevel = {4, 8, 16};
+    int[] itemsByLevel = {12, 24, 48};
   }
 }

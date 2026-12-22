@@ -5,7 +5,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -15,16 +17,25 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordCyclone;
 import art.arcane.adapt.content.adaptation.sword.SwordFlow;
 import art.arcane.adapt.content.adaptation.sword.SwordPreferences;
+import art.arcane.adapt.content.adaptation.sword.SwordStrikes;
+import art.arcane.adapt.content.mutation.pairs.CritMarks;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
+import java.util.function.ToDoubleBiFunction;
 import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 import art.arcane.adapt.content.adaptation.sword.SwordsBladeFlow;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
@@ -41,6 +52,11 @@ public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
   static final int WHETSTONE_LEVEL = 2;
   private final Cooldowns slashCooldowns = cooldowns();
   private final Whetstone whetstone;
+  private final Map<UUID, Long> protectedUntil = playerState();
+  private static final List<SlashListener> SLASH_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<Predicate<PlayerRef>> KEEPS = new CopyOnWriteArrayList<>();
+  private static final List<ToDoubleBiFunction<PlayerRef, LivingRef>> SLASH_BONUSES = new CopyOnWriteArrayList<>();
+  private static final Map<Id, GrindRules> GRIND_RULES = new ConcurrentHashMap<>();
 
   public TempestFlow() {
     super(ID);
@@ -75,8 +91,8 @@ public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
-    if (combat == null) {
+    MeleeContext combat = resolveMeleeContext(e);
+    if (combat == null || !SwordStrikes.countsAsSword(combat.attacker(), combat.weapon())) {
       return;
     }
 
@@ -87,7 +103,7 @@ public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
     int cap = getStackCap(level);
     long now = System.currentTimeMillis();
     long slashCooldown = (long) getConfig().slashCooldownMillis;
-    if (e.isCritical() && flow.stacks(id, now) >= cap && slashCooldowns.isReady(id, slashCooldown)) {
+    if (CritMarks.isCritical(e) && flow.stacks(id, now) >= cap && slashCooldowns.isReady(id, slashCooldown)) {
       slashCooldowns.mark(id, slashCooldown);
       release(e, combat);
     }
@@ -102,7 +118,8 @@ public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageEvent e) {
-    if (e.entity() instanceof PlayerRef player && e.finalDamage() > 0 && flow.holds(player.uuid())) {
+    if (e.entity() instanceof PlayerRef player && e.finalDamage() > 0 && flow.holds(player.uuid())
+        && protectedUntil.getOrDefault(player.uuid(), 0L) <= System.currentTimeMillis() && !kept(player)) {
       flow.clear(player);
       FidelityKit.hide(player, SwordsDeclarations.LAYER_BLADE_TRAIL);
     }
@@ -115,7 +132,8 @@ public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
     int candidateLimit = SwordCyclone.candidateLimit(getConfig().maxCandidatesPerActivation);
     int targetFxLimit = preferenceEnabled(player, SwordPreferences.VISUALS)
         ? SwordCyclone.targetFxLimit(getConfig().maxTargetFxPerActivation) : 0;
-    e.setDamage(e.damage() + damage);
+    LivingRef primary = combat.target();
+    e.setDamage(e.damage() + damage + slashBonus(player, primary));
     cyclone.release(new SwordCyclone.Strike(player, combat.target(), level, getSlashRadius(level), damage,
         candidateLimit, SwordCyclone.affectedLimit(getConfig().maxAffectedPerActivation, candidateLimit), targetFxLimit,
         getConfig().ignorePassiveMobs || preferenceEnabled(player, SwordPreferences.IGNORE_PASSIVE),
@@ -123,8 +141,157 @@ public class TempestFlow extends SkillUpgrade<TempestFlow.Config> {
         (PlayerRef owner, List<LivingRef> hits) -> {
           xpOnMobs(owner, hits, getConfig().xpPerTargetHit);
           addStat(owner, "swords.tempest-flow.mobs-hit", hits.size());
+          for (LivingRef hit : hits) {
+            double flat = hit.uuid().equals(primary.uuid()) ? 0D : slashBonus(owner, hit);
+            if (flat > 0D) {
+              AdaptApi.scheduler().runEntity(hit, () -> AbilityDamage.deal(hit, flat, owner));
+            }
+          }
+          Vec3 facing = owner.location().direction();
+          for (SlashListener listener : SLASH_LISTENERS) {
+            listener.slashed(owner, damage, facing, hits, true);
+          }
         });
     cue(player, MutationCue.FIGHT);
+  }
+
+  /** Reports each crimson slash Tempest Flow releases, on the player's thread once every target was handled. */
+  public static Subscription onSlash(SlashListener listener) {
+    SLASH_LISTENERS.add(listener);
+    return () -> SLASH_LISTENERS.remove(listener);
+  }
+
+  public interface SlashListener {
+    void slashed(PlayerRef player, double damage, Vec3 facing, List<LivingRef> hit, boolean fullStack);
+  }
+
+  /** Hits the player takes before {@code untilMillis} do not break the flow; a later time already set is kept. */
+  public void protect(UUID player, long untilMillis) {
+    protectedUntil.merge(player, untilMillis, Math::max);
+  }
+
+  /** Taking damage does not break the flow of a player while {@code keep} holds for them. */
+  public static Subscription keepOnDamage(Predicate<PlayerRef> keep) {
+    KEEPS.add(keep);
+    return () -> KEEPS.remove(keep);
+  }
+
+  /** Removes one flow stack, keeping the window; the last stack clears the flow. */
+  public void dropOne(PlayerRef player) {
+    long now = System.currentTimeMillis();
+    int stacks = flow.stacks(player.uuid(), now);
+    if (stacks > 0) {
+      flow.keep(player, getStackCap(Math.max(1, getActiveLevel(player))), now, stacks - 1);
+    }
+  }
+
+  /** Adds one flow stack at the player's cap and window; returns the stacks held, 0 without Tempest Flow. */
+  public int add(PlayerRef player) {
+    return addStacks(player, 1);
+  }
+
+  /** Adds up to {@code count} flow stacks at the player's cap and window; returns the stacks held. */
+  public int addStacks(PlayerRef player, int count) {
+    int level = getActiveLevel(player);
+    if (level <= 0) {
+      return 0;
+    }
+    long now = System.currentTimeMillis();
+    if (count <= 0) {
+      return flow.stacks(player.uuid(), now);
+    }
+    int cap = getStackCap(level);
+    long window = (long) getConfig().windowMillis;
+    SwordFlow.Step step = flow.build(player, cap, window, now);
+    for (int added = 1; added < count && step.stacks() < cap; added++) {
+      step = flow.build(player, cap, window, now);
+    }
+    SwordsBladeFlow.showTrail(player, step.stacks(), window);
+    return step.stacks();
+  }
+
+  /** Shortens the player's slash cooldown by {@code share} of its full length. */
+  public void refundSlash(PlayerRef p, double share) {
+    long cooldown = (long) getConfig().slashCooldownMillis;
+    slashCooldowns.shorten(p.uuid(), cooldown, Math.round(cooldown * Math.max(0D, Math.min(1D, share))));
+  }
+
+  /** Flat damage added to each creature a crimson slash hits, the struck target included; summed over providers. */
+  public static Subscription slashBonus(ToDoubleBiFunction<PlayerRef, LivingRef> flat) {
+    SLASH_BONUSES.add(flat);
+    return () -> SLASH_BONUSES.remove(flat);
+  }
+
+  /**
+   * Per-player grind rules from {@code source}, read each time a whetstone grinds: the most grinds a sword holds, the
+   * combat time each lasts, and levels added to the upgrade each grind scales with (capped at that upgrade's top
+   * level). The highest answer across sources wins. Registering again under {@code source} replaces its rules.
+   */
+  public static Subscription grindRules(Id source, GrindRules rules) {
+    GRIND_RULES.put(source, rules);
+    return () -> GRIND_RULES.remove(source, rules);
+  }
+
+  public interface GrindRules {
+    int maxGrinds(PlayerRef p);
+
+    long grindMillis(PlayerRef p);
+
+    int levelBonus(PlayerRef p);
+  }
+
+  /**
+   * Applies the Serrated and Weighted grinds on {@code sword} to a hit that was not a melee swing, without spending
+   * their combat time.
+   */
+  public void grind(PlayerRef attacker, LivingRef target, ItemRef sword) {
+    whetstone.strike(attacker, target, sword);
+  }
+
+  /** Whether {@code target} still bleeds from a Serrated grind of {@code owner}. */
+  public boolean serratedFrom(LivingRef target, PlayerRef owner) {
+    return whetstone.serratedFrom(target, owner);
+  }
+
+  int maxGrinds(PlayerRef p) {
+    int most = 1;
+    for (GrindRules rules : GRIND_RULES.values()) {
+      most = Math.max(most, rules.maxGrinds(p));
+    }
+    return most;
+  }
+
+  long grindMillis(PlayerRef p) {
+    long millis = (long) getConfig().whetstoneCombatMillis;
+    for (GrindRules rules : GRIND_RULES.values()) {
+      millis = Math.max(millis, rules.grindMillis(p));
+    }
+    return millis;
+  }
+
+  int grindLevelBonus(PlayerRef p) {
+    int bonus = 0;
+    for (GrindRules rules : GRIND_RULES.values()) {
+      bonus = Math.max(bonus, rules.levelBonus(p));
+    }
+    return bonus;
+  }
+
+  private static boolean kept(PlayerRef player) {
+    for (Predicate<PlayerRef> keep : KEEPS) {
+      if (keep.test(player)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static double slashBonus(PlayerRef player, LivingRef target) {
+    double flat = 0D;
+    for (ToDoubleBiFunction<PlayerRef, LivingRef> bonus : SLASH_BONUSES) {
+      flat += Math.max(0D, bonus.applyAsDouble(player, target));
+    }
+    return flat;
   }
 
   public int getStackCap(int level) {

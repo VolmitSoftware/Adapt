@@ -5,9 +5,10 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.axe.AxeGroundSmash;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.content.skill.SkillAxes;
-import art.arcane.adapt.content.skill.SkillChronos;
+import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -34,10 +35,10 @@ class AxesBindingTest {
   @BeforeEach
   void start() {
     keys = FakeBindings.install();
-    axes = new AxesBench(data, List.of(SkillAxes.class, SkillChronos.class));
+    axes = new AxesBench(data, List.of(SkillAxes.class, SkillTaming.class));
     axes.bench.player.holding(FakeItem.tool("iron_axe", 250));
     zombie = MutationKit.zombie(axes.bench.world, 1.3D, 61D, 0.5D);
-    axes.bench.ability("axes", "chronos", AbilitySlot.FIRST, 1);
+    axes.bench.ability("axes", "taming", AbilitySlot.SECOND, 1);
   }
 
   @AfterEach
@@ -93,10 +94,9 @@ class AxesBindingTest {
 
   @Test
   void theGroundSmashKeyIsListedOnTheAdaptationAndItsPairs() {
-    HangingMoment moment = axes.bench.handler("axes", "chronos", HangingMoment.class);
-
-    assertThat(AxesDeclarations.Bindings.GROUND_SMASH.ownedBy(AxeGroundSmash.ID)).isTrue();
-    assertThat(AxesDeclarations.Bindings.GROUND_SMASH.ownedBy(moment.getId())).isTrue();
+    LaunchAndSnap launch = axes.bench.handler("axes", "taming", AbilitySlot.SECOND, LaunchAndSnap.class);
+    assertThat(AxesDeclarations.Bindings.GROUND_SMASH.owners()).containsExactlyInAnyOrder(
+        AxeGroundSmash.ID, Id.adapt("mutated/axes/adapt/pickaxe/signature/first"), launch.getId());
   }
 
   private void land() {

@@ -109,9 +109,9 @@ class DiscoveryFindCuesTest {
 
     @Test
     void armorPlatesCloseAsSurfacesNotMoteRings() {
-        Recorder sink = play(DiscoveryFindCues::armorMotes, 8, FxArgs.builder().number("snap", 1.0D).build());
+        Recorder sink = play(DiscoveryFindCues::armorMotes, 8, FxArgs.EMPTY);
         assertTrue(sink.drawn.isEmpty());
-        assertEquals(16, sink.meshes);
+        assertEquals(8, sink.meshes);
     }
 
     @Test

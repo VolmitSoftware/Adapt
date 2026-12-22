@@ -242,7 +242,7 @@ public final class FastHours extends PairAbility<FastHours.Config> {
   @ConfigDescription("Mining inside your own field gives Haste, and each break there keeps the field up longer.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Haste amplifier inside the field at levels 1, 2 and 3; 0 is Haste I.", impact = "Higher values mine faster.")
-    int[] hasteAmplifierByLevel = {0, 1, 2};
+    int[] hasteAmplifierByLevel = {1, 2, 3};
     @ConfigDoc(value = "Ticks each block broken inside the field adds to it.", impact = "Higher values keep the field up longer per block.")
     int extendTicksPerBlock = 10;
     @ConfigDoc(value = "Longest a field can last with its added time, as a multiple of its own time, at levels 1, 2 and 3.", impact = "Higher values let mining hold the field longer.")

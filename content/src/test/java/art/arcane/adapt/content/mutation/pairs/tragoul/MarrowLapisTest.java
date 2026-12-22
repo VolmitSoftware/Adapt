@@ -42,7 +42,7 @@ class MarrowLapisTest {
   }
 
   @Test
-  void aCollectedGlobePaysOneLapisOfTheNextEnchant() {
+  void aCollectedGlobePaysTwoLapisOfTheNextEnchant() {
     bench.ability("tragoul", "enchanting", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("tragoul", "enchanting", AbilitySlot.SECOND, MarrowLapis.class)).isNotNull();
     collect();
@@ -50,14 +50,14 @@ class MarrowLapisTest {
     enchant(2);
     bench.advance(2);
 
-    assertThat(bench.count(LAPIS)).isEqualTo(1);
+    assertThat(bench.count(LAPIS)).isEqualTo(2);
     enchant(2);
     bench.advance(2);
-    assertThat(bench.count(LAPIS)).isEqualTo(1);
+    assertThat(bench.count(LAPIS)).isEqualTo(2);
   }
 
   @Test
-  void theTopLevelBanksThreeLapisPerGlobe() {
+  void theTopLevelBanksSixLapisPerGlobe() {
     bench.ability("tragoul", "enchanting", AbilitySlot.SECOND, 3);
     collect();
 
@@ -65,6 +65,12 @@ class MarrowLapisTest {
     bench.advance(2);
 
     assertThat(bench.count(LAPIS)).isEqualTo(3);
+    enchant(2);
+    bench.advance(2);
+    assertThat(bench.count(LAPIS)).isEqualTo(6);
+    enchant(2);
+    bench.advance(2);
+    assertThat(bench.count(LAPIS)).isEqualTo(6);
   }
 
   @Test

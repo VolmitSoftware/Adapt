@@ -19,8 +19,10 @@ import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -41,7 +43,10 @@ import java.util.List;
  */
 public final class SkullArrow extends PairAbility<SkullArrow.Config> {
   private static final Id WITHER = Id.minecraft("wither");
-  private static final ProjectileMemo<Double> SKULLS = ProjectileMemo.create();
+  private record Payload(double strength, boolean explosive) {
+  }
+
+  private static final ProjectileMemo<Payload> SKULLS = ProjectileMemo.create();
 
   public SkullArrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("skeleton_skull"));
@@ -55,7 +60,7 @@ public final class SkullArrow extends PairAbility<SkullArrow.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
-    if (player == null || !ArrowShots.fullDraw(e) || !ArrowShots.holds(player.inventory().offHand(), NetherSkullToss.WITHER_SKELETON_SKULL)
+    if (player == null || !ArrowShots.fullDraw(e)
         || getActiveLevel(player) <= 0) {
       return;
     }
@@ -64,18 +69,25 @@ public final class SkullArrow extends PairAbility<SkullArrow.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
-    Double strength = SKULLS.get(e.projectile());
-    PlayerRef player = strength == null || e.isCancelled() ? null : ArrowShots.owner(e.projectile(), getConfig().projectiles);
+    Payload payload = SKULLS.get(e.projectile());
+    PlayerRef player = payload == null || e.isCancelled() ? null : ArrowShots.owner(e.projectile(), getConfig().projectiles);
     if (player == null) {
       return;
     }
     SKULLS.remove(e.projectile());
     Loc at = e.projectile().location();
-    at.world().createExplosion(at.position(), (float) (getConfig().blastPower * strength), false, false, player);
+    if (getActiveLevel(player) <= 0) {
+      return;
+    }
+    if (payload.explosive()) {
+      at.world().createExplosion(at.position(), (float) (getConfig().blastPower * payload.strength()), false, false, player);
+    }
     double radius = getConfig().witherRadius;
-    int ticks = (int) Math.round(getConfig().witherTicks * strength);
+    int ticks = (int) Math.round(getConfig().witherTicks * payload.strength());
     for (EntityRef entity : at.world().nearbyEntities(at.position(), radius, radius, radius)) {
-      if (entity instanceof LivingRef living && !living.uuid().equals(player.uuid()) && !living.isDead() && canDamageTarget(player, living)) {
+      if (entity instanceof LivingRef living && !living.isDead() && !TargetRules.claimed(living)
+          && (living.has(EntityTrait.MONSTER) || living.has(EntityTrait.ENEMY)) && TargetRules.harmable(this, player, living)
+          && living.location().distanceSquared(at) <= radius * radius && player.hasLineOfSight(living)) {
         living.addEffect(EffectInstance.of(WITHER, ticks, getConfig().witherAmplifier));
       }
     }
@@ -88,23 +100,29 @@ public final class SkullArrow extends PairAbility<SkullArrow.Config> {
     EntityShootBowEvent shot = context(EntityShootBowEvent.class);
     PlayerRef player = use.player();
     ItemRef skull = player.inventory().offHand();
-    if (shot == null || !ArrowShots.holds(skull, NetherSkullToss.WITHER_SKELETON_SKULL)) {
+    if (shot == null) {
       return Outcome.MISSED;
     }
-    ArrowShots.tip(ArrowShots.arrow(shot), skull);
-    if (player.gameMode() != GameMode.CREATIVE) {
+    boolean explosive = ArrowShots.holds(skull, NetherSkullToss.WITHER_SKELETON_SKULL);
+    if (explosive) {
+      ArrowShots.tip(ArrowShots.arrow(shot), skull);
+    }
+    if (explosive && player.gameMode() != GameMode.CREATIVE) {
       skull.setAmount(skull.amount() - 1);
       player.inventory().setOffHand(skull.amount() <= 0 ? AdaptApi.platform().host().items().empty() : skull);
     }
-    SKULLS.set(ArrowShots.arrow(shot), byLevel(getConfig().strengthByLevel, use.level()));
+    double strength = byLevel(getConfig().strengthByLevel, use.level());
+    SKULLS.set(ArrowShots.arrow(shot), new Payload(explosive ? strength : strength * getConfig().spectralShare, explosive));
     cue(player.location(), new FxCue(RangedPairCues.SKULL_NOCK, FxArgs.builder()
             .vector("direction", player.eyeLocation().direction()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
         (FxEmitter fallback) -> fallback.burst(Particles.SMOKE, 6, 0.3D));
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A fully drawn arrow carries the wither skeleton skull in your off hand and bursts as a wither skull where it hits.")
+  @ConfigDescription("A full draw sends a spectral skull that withers monsters around the impact. Carry a wither skeleton skull in your off hand to spend it for a longer, explosive burst.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Fraction of Wither duration on a shot without a physical skull.", impact = "Higher values strengthen the free burst.")
+    double spectralShare = 0.6D;
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
     List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)

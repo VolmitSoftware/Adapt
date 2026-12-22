@@ -132,4 +132,17 @@ class LavaFootingTest {
 
     assertThat(rig.bench.breakBlock(lava).isCancelled()).isTrue();
   }
+
+  @Test
+  void theCrustGoesOutOnEnteringACellThenOnlyAsAFiveTickRefresh() {
+    BlockRef cell = rig.bench.world.blockAt(0, SignatureBench.Y - 1, 0);
+    BlockRef next = rig.bench.world.blockAt(1, SignatureBench.Y - 1, 0);
+    LavaFooting.Crust sent = new LavaFooting.Crust(cell, 1_000L);
+
+    assertThat(LavaFooting.sends(null, cell, 1_000L)).isTrue();
+    assertThat(LavaFooting.sends(sent, cell, 1_050L)).isFalse();
+    assertThat(LavaFooting.sends(sent, cell, 1_200L)).isFalse();
+    assertThat(LavaFooting.sends(sent, cell, 1_250L)).isTrue();
+    assertThat(LavaFooting.sends(sent, next, 1_050L)).isTrue();
+  }
 }

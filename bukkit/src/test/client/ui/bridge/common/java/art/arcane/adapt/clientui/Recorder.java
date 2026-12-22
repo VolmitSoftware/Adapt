@@ -12,11 +12,13 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.Iterator;
 import java.util.List;
 
 /** Keeps the last vanilla action bar messages and toasts the client showed, for checks on what reached vanilla UI. */
 public final class Recorder {
     private static final int LIMIT = 64;
+    private static final int EFFECT_LIMIT = 256;
     private static final Deque<JsonObject> ACTION_BAR = new ArrayDeque<>();
     private static final Deque<JsonObject> TOASTS = new ArrayDeque<>();
 
@@ -26,15 +28,30 @@ public final class Recorder {
         if (System.getProperty("adapt.ui.mailbox") == null) {
             return;
         }
-        JsonObject previous = EFFECTS.peekLast();
-        if (previous != null && previous.get("tick").getAsLong() == UiBridge.ticks()
-                && previous.get("type").getAsString().equals(type) && previous.get("name").getAsString().equals(name)) {
-            return;
+        // One row per name and tick: ambient particles (spores, leaves) otherwise push a sound out of the window
+        // before the next state read sees it.
+        long now = UiBridge.ticks();
+        Iterator<JsonObject> recent = EFFECTS.descendingIterator();
+        while (recent.hasNext()) {
+            JsonObject previous = recent.next();
+            if (previous.get("tick").getAsLong() != now) {
+                break;
+            }
+            if (previous.get("type").getAsString().equals(type) && previous.get("name").getAsString().equals(name)) {
+                return;
+            }
         }
         JsonObject entry = stamp();
         entry.addProperty("type", type);
         entry.addProperty("name", name);
-        add(EFFECTS, entry);
+        EFFECTS.addLast(entry);
+        // Only one row per particle type and client tick. Sounds have their own request hook.
+        if ("particle".equals(type)) {
+            TakeEvidence.add(type, name, now);
+        }
+        while (EFFECTS.size() > EFFECT_LIMIT) {
+            EFFECTS.pollFirst();
+        }
     }
 
     private Recorder() {
@@ -42,7 +59,9 @@ public final class Recorder {
 
     public static synchronized void actionBar(Component message, boolean animate) {
         JsonObject entry = stamp();
-        entry.addProperty("text", message == null ? "" : message.getString());
+        String text = plain(message);
+        entry.addProperty("text", text);
+        TakeEvidence.add("actionbar", text, 1);
         entry.addProperty("animated", animate);
         if (message != null) {
             entry.add("textRuns", TextRuns.describe(message));

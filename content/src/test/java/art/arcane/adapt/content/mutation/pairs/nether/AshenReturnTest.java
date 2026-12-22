@@ -38,6 +38,42 @@ class AshenReturnTest {
   }
 
   @Test
+  void aBlockedLandingKeepsThePearl() {
+    nether.learn(AbilitySlot.FIRST, 3, AshenReturn.class);
+    standOnStone();
+    nether.bench.player.inventory().addItem(FakeItem.of("ender_pearl"));
+    wade();
+    nether.bench.player.setHealth(4D);
+    nether.bench.world.set(0, SignatureBench.Y + 1, 0, "stone");
+    assertThat(lava(2D).isCancelled()).isFalse();
+    assertThat(nether.bench.count(AshenReturn.ENDER_PEARL)).isOne();
+  }
+
+  @Test
+  void aBurningLandingKeepsThePearl() {
+    nether.learn(AbilitySlot.FIRST, 3, AshenReturn.class);
+    standOnStone();
+    nether.bench.player.inventory().addItem(FakeItem.of("ender_pearl"));
+    wade();
+    nether.bench.player.setHealth(4D);
+    nether.bench.world.set(0, SignatureBench.Y, 0, "fire");
+    assertThat(lava(2D).isCancelled()).isFalse();
+    assertThat(nether.bench.count(AshenReturn.ENDER_PEARL)).isOne();
+  }
+
+  @Test
+  void aRemovedLandingKeepsThePearl() {
+    nether.learn(AbilitySlot.FIRST, 3, AshenReturn.class);
+    standOnStone();
+    nether.bench.player.inventory().addItem(FakeItem.of("ender_pearl"));
+    wade();
+    nether.bench.player.setHealth(4D);
+    nether.bench.world.set(0, SignatureBench.Y - 1, 0, "air");
+    assertThat(lava(2D).isCancelled()).isFalse();
+    assertThat(nether.bench.count(AshenReturn.ENDER_PEARL)).isOne();
+  }
+
+  @Test
   void burningLowInLavaBlinksYouBackForAPearl() {
     nether.learn(AbilitySlot.FIRST, 1, AshenReturn.class);
     standOnStone();

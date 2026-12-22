@@ -6,7 +6,7 @@
       "class": "Witherblade",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/sword/upgraded/Witherblade.java",
       "fuses": ["adapt:sword/poison_blade", "adapt:sword/bloody_blade"],
-      "triggers": ["EntityDamageByEntityEvent", "EntityRegainHealthEvent"]
+      "triggers": ["EntityDamageByEntityEvent", "EntityRegainHealthEvent", "EntityDeathEvent"]
     },
     {
       "name": "adapt:swords/upgrade/tempest_flow",

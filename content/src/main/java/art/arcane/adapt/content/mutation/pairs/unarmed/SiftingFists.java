@@ -92,6 +92,6 @@ public final class SiftingFists extends PairAbility<SiftingFists.Config> {
   @ConfigDescription("Break gravel, sand or dirt with an empty hand for a chance to replace its normal drop with a common Archaeologist find.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance per block at levels 1, 2 and 3.", impact = "Higher values find more.")
-    double[] chanceByLevel = {0.02D, 0.03D, 0.04D};
+    double[] chanceByLevel = {0.1D, 0.2D, 0.3D};
   }
 }

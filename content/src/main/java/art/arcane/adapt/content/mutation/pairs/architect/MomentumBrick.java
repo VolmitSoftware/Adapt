@@ -12,8 +12,12 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.mutation.pairs.Momentum;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.Roots;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -72,8 +76,16 @@ public final class MomentumBrick extends PairAbility<MomentumBrick.Config> {
   public Outcome run(BlockUse use) {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     double bonus = bonus(use.player(), use.level());
-    if (e == null || bonus <= 0D) {
+    LivingRef target = use.target();
+    if (e == null || e.isCancelled() || target == null || bonus <= 0D || !TargetRules.harmable(this, use.player(), target)) {
       return Outcome.MISSED;
+    }
+    Vec3 direction = target.location().position().subtract(use.player().location().position());
+    if (TargetRules.movable(use.player(), target) && Momentum.backed(target, direction)) {
+      bonus *= getConfig().wallMultiplier;
+      Roots.daze(this, target, getConfig().dazeTicks, use.player());
+    } else {
+      Momentum.drive(this, use.player(), target, direction, bonus * getConfig().pushPerDamage, 0.25D);
     }
     e.setDamage(e.damage() + bonus);
     cue(e.entity().location().add(0D, 1D, 0D), FxCue.of(ArchitectDeclarations.Cues.SPEED_STREAK), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
@@ -91,8 +103,14 @@ public final class MomentumBrick extends PairAbility<MomentumBrick.Config> {
     return Math.min(byLevel(getConfig().maxDamageByLevel, level), steps);
   }
 
-  @ConfigDescription("Brickbat throws hit harder the faster you move.")
+  @ConfigDescription("Running throws drive creatures backward. Hit one against a wall to double the speed bonus and daze it.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Multiplier to the speed bonus when the target is against a wall.", impact = "Higher values reward pinning a creature against stone.")
+    double wallMultiplier = 2D;
+    @ConfigDoc(value = "Horizontal force for each bonus damage point.", impact = "Higher values push farther.")
+    double pushPerDamage = 0.28D;
+    @ConfigDoc(value = "Ticks creatures stay dazed after a wall impact.", impact = "Higher values give more time to follow up.")
+    int dazeTicks = 40;
     @ConfigDoc(value = "Blocks a second of your speed per point of damage at levels 1, 2 and 3.", impact = "Lower values add damage at lower speeds.")
     double[] speedPerDamageByLevel = {2D, 1.5D, 1D};
     @ConfigDoc(value = "Most damage speed adds at levels 1, 2 and 3.", impact = "Higher values reward faster throws more.")

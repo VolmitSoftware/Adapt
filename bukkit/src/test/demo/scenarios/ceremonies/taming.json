@@ -1,0 +1,280 @@
+{
+  "level_up": {
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "observer",
+    "set": "taming-field",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bone 14",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:lead",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7",
+      "adaptqa demo walkin luW 1.5 0 -9.0 minecraft:wolf"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 9,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 10
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:luW",
+          "within": 3.5
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "watch",
+        "target": "tag:luW",
+        "ticks": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "waitFor",
+        "particle": "minecraft:heart",
+        "timeout": 44
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "sprint"
+        ],
+        "ticks": 1
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "glance",
+        "yaw": 183,
+        "pitch": 2,
+        "hold": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "levelUp": {
+      "skill": "adapt:taming",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if data entity @e[tag=luW,limit=1] Owner",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "the stray wolf is tamed by the bones"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "taming"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "at": "result",
+        "text": "the XP for the tame carries Taming from under the rank 15 line to over it"
+      }
+    ],
+    "expect": {
+      "visual": "In the plains a stray wolf trots up and the actor feeds it bones until it is tamed; the tame crosses into Taming rank 15 and the level-up plays round them while they glance up at it."
+    }
+  },
+  "masterwork": {
+    "site": "meadow-plains",
+    "view": "home",
+    "set": "taming-field",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill taming 20 player={actor}",
+      "adaptqa proof masterwork {actor} taming off mw"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bone 14",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:lead",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 12
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:taming",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        0.5,
+        1.62,
+        -1.5
+      ]
+    },
+    "settle": 110,
+    "length": "the Masterwork sits three pages deep in the menu (skills, Taming, Masterwork) and is armed then confirmed",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "♥ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Taming"
+      }
+    ],
+    "expect": {
+      "visual": "Standing in the plains, the actor opens the skills menu, picks Taming, arms Masterwork and confirms it; the page turns to Masterworked under the Masterworked Taming toast and the pointer moves up to the perk it grants."
+    }
+  }
+}

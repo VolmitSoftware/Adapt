@@ -146,7 +146,7 @@ public final class DeepBlink extends PairAbility<DeepBlink.Config> {
     @ConfigDoc(value = "Blink length multiplier underwater at levels 1, 2 and 3.", impact = "Higher values carry underwater blinks further.")
     double[] distanceMultiplierByLevel = {1.25D, 1.5D, 2D};
     @ConfigDoc(value = "Air bubbles refilled by an underwater blink at levels 1, 2 and 3; one bubble is 30 ticks of air.", impact = "Higher values let you stay under longer.")
-    int[] bubblesByLevel = {3, 5, 10};
+    int[] bubblesByLevel = {5, 8, 10};
     @ConfigDoc(value = "Longest time an underwater pearl keeps flying straight, in ticks.", impact = "Higher values keep long pearl throws level; the pearl falls again once it leaves the water.")
     int straightPearlTicks = 60;
   }

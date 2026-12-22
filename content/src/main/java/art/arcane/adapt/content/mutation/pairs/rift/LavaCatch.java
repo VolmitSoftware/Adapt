@@ -114,6 +114,6 @@ public final class LavaCatch extends PairAbility<LavaCatch.Config> {
   @ConfigDescription("Items about to burn in lava or fire near you go into your ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How near the burning item must be, in blocks, at levels 1, 2 and 3.", impact = "Higher values catch items farther from you; 16 is the most.")
-    double[] reachByLevel = {4D, 6D, 8D};
+    double[] reachByLevel = {6D, 9D, 12D};
   }
 }

@@ -65,8 +65,14 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
+
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSlide.Config> {
   public static final Id ID = Id.adapt("agility/slipstream_slide");
@@ -85,6 +91,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
   private final Cooldowns lastSprint = cooldowns();
   private final AgilitySlide slide = new AgilitySlide(this);
   private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_SLIDE);
+  private static final List<Consumer<PlayerRef>> SLIDE_WATCHERS = new CopyOnWriteArrayList<>();
 
   public AgilitySlipstreamSlide() {
     super(ID);
@@ -113,7 +120,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     kernel.sync(p, ID, new MotionTuning(level, Map.of(
         "speed", getSlideForce(level),
         "maxTicks", (double) Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier())),
-        "cooldown", (double) Math.max(1L, SkillAgility.flowCooldown(this, p, getCooldownMillis(level)) / 50L))));
+        "cooldown", (double) Math.max(1L, AgilityRecharge.scale(this, p, SkillAgility.flowCooldown(this, p, getCooldownMillis(level))) / 50L))));
   }
 
   private void slid(PlayerRef p, MotionResult result) {
@@ -126,11 +133,12 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     }
     AgilityStamina.spend(p, getConfig().hungerCost);
     int maxTicks = Math.max(3, (int) (getSlideTicks(level) * preference(p, DURATION).multiplier()));
-    HudStatus.cooldown(p, this, (maxTicks * 50L) + SkillAgility.flowCooldown(this, p, getCooldownMillis(level)));
+    HudStatus.cooldown(p, this, (maxTicks * 50L) + AgilityRecharge.scale(this, p, SkillAgility.flowCooldown(this, p, getCooldownMillis(level))));
     addStat(p, "agility.slipstream-slide.slides", 1);
     SkillAgility.flow(this, p, "slipstream-slide");
     MomentumLine.slid(this, p);
     xp(p, getConfig().xpPerSlide);
+    started(p);
     if (level >= getMaxLevel()) {
       slide.slowThroughKernel(p, getSlideTicks(level), getSlowDurationTicks(), slowAmount(getConfig().slowAmplifier));
     }
@@ -223,7 +231,7 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     }
 
     UUID id = p.uuid();
-    long cooldownMillis = SkillAgility.flowCooldown(this, p, getCooldownMillis(level));
+    long cooldownMillis = AgilityRecharge.scale(this, p, SkillAgility.flowCooldown(this, p, getCooldownMillis(level)));
     if (!slideCooldown.isReady(id, cooldownMillis)) {
       return;
     }
@@ -247,9 +255,27 @@ public class AgilitySlipstreamSlide extends SimpleAdaptation<AgilitySlipstreamSl
     SkillAgility.flow(this, p, "slipstream-slide");
     MomentumLine.slid(this, p);
     xp(p, getConfig().xpPerSlide);
+    started(p);
 
     if (level >= getMaxLevel()) {
       slide.slowThrough(p, getSlideTicks(level), getSlowDurationTicks(), slowAmount(getConfig().slowAmplifier));
+    }
+  }
+
+  /** Whether the player is in a Slipstream Slide slide. */
+  public boolean sliding(PlayerRef p) {
+    return MotionGrant.live() ? kernel.state(p).phase() == AgilityKernels.SLIDING : slide.sliding(p.uuid());
+  }
+
+  /** Called on the player's thread as each Slipstream Slide slide starts. */
+  public static Subscription onSlide(Consumer<PlayerRef> watcher) {
+    SLIDE_WATCHERS.add(watcher);
+    return () -> SLIDE_WATCHERS.remove(watcher);
+  }
+
+  private static void started(PlayerRef p) {
+    for (Consumer<PlayerRef> watcher : SLIDE_WATCHERS) {
+      AdaptApi.scheduler().runEntity(p, () -> watcher.accept(p));
     }
   }
 

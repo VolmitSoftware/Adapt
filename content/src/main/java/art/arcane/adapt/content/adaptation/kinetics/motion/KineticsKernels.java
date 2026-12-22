@@ -118,7 +118,8 @@ public final class KineticsKernels {
 
   /**
    * Meteor Cadence: while the server keeps one charge armed (a mace in hand), a fall accelerates smoothly to an exact
-   * terminal cap.
+   * terminal cap. {@code steerX} and {@code steerZ} add sideways speed each diving tick, held to {@code steerCap}
+   * blocks per tick, so a steered dive is predicted on the client too.
    */
   public static MotionAbility meteor() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
@@ -130,12 +131,11 @@ public final class KineticsKernels {
       }
       double cap = tuning.scalar("cap", 2.4D);
       double falling = Math.max(body.velocity().y() - tuning.scalar("accel", 0.08D), -cap);
-      Vec3 velocity = body.velocity().withY(falling);
+      Vec3 velocity = steer(body.velocity(), tuning).withY(falling);
       if (aged.phase() == DIVING) {
         return MotionResult.act(aged, velocity);
       }
-      FxCue cue = new FxCue(KineticsMotionIds.CUE_METEOR, FxArgs.builder().number("cap", cap).build());
-      return MotionResult.act(aged.enter(DIVING, Vec3.ZERO), velocity).withCue(cue);
+      return MotionResult.act(aged.enter(DIVING, Vec3.ZERO), velocity);
     };
   }
 
@@ -172,6 +172,23 @@ public final class KineticsKernels {
       }
       return MotionResult.act(aged, body.velocity());
     };
+  }
+
+  private static Vec3 steer(Vec3 velocity, MotionTuning tuning) {
+    double steerX = tuning.scalar("steerX", 0.0D);
+    double steerZ = tuning.scalar("steerZ", 0.0D);
+    if (steerX == 0.0D && steerZ == 0.0D) {
+      return velocity;
+    }
+    double x = velocity.x() + steerX;
+    double z = velocity.z() + steerZ;
+    double cap = Math.max(0.0D, tuning.scalar("steerCap", 0.6D));
+    double speed = Math.sqrt((x * x) + (z * z));
+    if (speed > cap && speed > EPSILON) {
+      x *= cap / speed;
+      z *= cap / speed;
+    }
+    return new Vec3(x, velocity.y(), z);
   }
 
   static Vec3 flat(Vec3 vector) {

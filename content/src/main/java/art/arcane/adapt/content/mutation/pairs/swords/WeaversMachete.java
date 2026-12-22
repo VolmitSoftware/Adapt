@@ -141,7 +141,7 @@ public final class WeaversMachete extends PairAbility<WeaversMachete.Config> {
   @ConfigDescription("Plants cut by Machete add up to sticks and string in your inventory; cobwebs always give string.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Plants cut for one stick or string at levels 1, 2 and 3.", impact = "Lower values give crafting stock faster.")
-    int[] plantsPerItemByLevel = {16, 12, 8};
+    int[] plantsPerItemByLevel = {10, 7, 4};
     @ConfigDoc(value = "Most plants one swing cuts.", impact = "Higher values cut more per swing.")
     int maxPlantsPerSwing = 16;
 

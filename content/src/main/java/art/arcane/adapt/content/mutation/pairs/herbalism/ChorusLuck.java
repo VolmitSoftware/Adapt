@@ -67,6 +67,6 @@ public final class ChorusLuck extends PairAbility<ChorusLuck.Config> {
   @ConfigDescription("Herbalist's Luck works on chorus plants: breaking one can drop an ender pearl.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a broken chorus plant drops an ender pearl at levels 1, 2 and 3, from 0 to 1.", impact = "Higher values drop pearls more often.")
-    double[] chanceByLevel = {0.02D, 0.04D, 0.06D};
+    double[] chanceByLevel = {0.05D, 0.1D, 0.2D};
   }
 }

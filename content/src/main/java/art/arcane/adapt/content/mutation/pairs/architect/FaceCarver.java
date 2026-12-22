@@ -135,7 +135,7 @@ public final class FaceCarver extends PairAbility<FaceCarver.Config> {
   @ConfigDescription("With a pickaxe in the off hand, Builder's Wand mines the face you aim at one block deep.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most blocks one carve mines at levels 1, 2 and 3.", impact = "Higher values clear bigger faces at once.")
-    int[] blocksByLevel = {4, 9, 16};
+    int[] blocksByLevel = {9, 16, 25};
     @ConfigDoc(value = "Pickaxe durability spent per block at levels 1, 2 and 3.", impact = "Higher values wear the pickaxe faster.")
     int[] durabilityByLevel = {2, 2, 1};
   }

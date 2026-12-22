@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
@@ -42,6 +43,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.mutation.pairs.NetherBurn;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -57,6 +59,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 
 public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
   public static final Id ID = Id.adapt("nether/magma_skin");
@@ -64,6 +68,7 @@ public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
   public static final PlayerPreference<CommonPreferences.Toggle> OWN_FIRE = CommonPreferences.toggle("own-fire", Text.key("adapt.nethermagmaskin.preferences.preference_own_fire"), CommonPreferences.Toggle.ON);
 
   private static final Map<UUID, Integer> MAGMA_PULSES = new ConcurrentHashMap<>();
+  private static final List<BiConsumer<PlayerRef, LivingRef>> IGNITES = new CopyOnWriteArrayList<>();
 
   public NetherMagmaSkin() {
     super(ID);
@@ -114,7 +119,19 @@ public class NetherMagmaSkin extends SimpleAdaptation<NetherMagmaSkin.Config> {
 
       addStat(p, "nether.magma-skin.attackers-ignited", 1);
       xp(p, getConfig().xpOnReflect);
+      if (e.damager() instanceof LivingRef attacker) {
+        NetherBurn.markIgnited(attacker, p);
+        for (BiConsumer<PlayerRef, LivingRef> listener : IGNITES) {
+          listener.accept(p, attacker);
+        }
+      }
     });
+  }
+
+  /** Calls {@code listener} with the player and the attacker each time Magma Skin sets a melee attacker alight. */
+  public static Subscription onIgnite(BiConsumer<PlayerRef, LivingRef> listener) {
+    IGNITES.add(listener);
+    return () -> IGNITES.remove(listener);
   }
 
   @Handle(priority = EventPriority.HIGH)

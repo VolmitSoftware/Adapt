@@ -1,10 +1,10 @@
 package art.arcane.adapt.content.adaptation.rift;
 
-import art.arcane.adapt.engine.ability.EngineAbilityCharge;
 import art.arcane.adapt.SchedulerForwarding;
 import art.arcane.adapt.api.ability.AbilityDefaultCost;
 import art.arcane.adapt.api.ability.AbilityOutcome;
-import art.arcane.adapt.api.content.DeathSaveSlot;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.engine.ability.EngineAbilityCharge;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
@@ -19,11 +19,10 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
+import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
 import art.arcane.adapt.util.common.scheduling.Tasks;
-import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
 
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -34,6 +33,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -59,6 +63,37 @@ class RiftVoidSkinCooldownTest {
       assertThat(fixture.teleport.isDone()).isFalse();
       assertThat(RiftVoidEscape.DEATH_SAVE.isReady(fixture.player, System.currentTimeMillis())).isFalse();
       verify(fixture.damage).setCancelled(true);
+    }
+  }
+
+  @Test
+  void aFailedEscapeRefundsTheReservedFruitOnceWithoutCreatingAPearl() throws Exception {
+    try (Fixture fixture = new Fixture()) {
+      FakeItem fruit = new FakeItem(Id.minecraft("chorus_fruit"), 3);
+      when(fixture.inventory.contents()).thenReturn(List.of(fruit));
+      doAnswer(call -> {
+        AbilityDefaultCost cost = call.getArgument(4);
+        assertThat(cost.take()).isTrue();
+        return new EngineAbilityCharge(UUID.randomUUID(), AbilityOutcome.ALLOWED_DEFAULT, false, "", "", List.of());
+      }).when(fixture.skin).payItemCostDeferred(eq(fixture.player), eq("chorus"), any(ItemRef.class), eq(3),
+          any(AbilityDefaultCost.class));
+      AtomicBoolean paid = new AtomicBoolean();
+      Subscription offer = RiftVoidEscape.offerFruit((PlayerRef player) ->
+          new RiftVoidEscape.FruitPayment(3, (PlayerRef saved) -> paid.set(true)));
+      try {
+        fixture.skin.on(fixture.damage);
+        verify(fixture.inventory).clear(0);
+        fixture.teleport.complete(false);
+        fixture.quit();
+        ArgumentCaptor<ItemRef> refund = ArgumentCaptor.forClass(ItemRef.class);
+        verify(fixture.inventory, times(1)).addItem(refund.capture());
+        assertThat(refund.getValue().type()).isEqualTo(fruit.type());
+        assertThat(refund.getValue().amount()).isEqualTo(3);
+        assertThat(paid).isFalse();
+        assertThat(fixture.saved).doesNotContainKey(fixture.reservationKey.id());
+      } finally {
+        offer.cancel();
+      }
     }
   }
 

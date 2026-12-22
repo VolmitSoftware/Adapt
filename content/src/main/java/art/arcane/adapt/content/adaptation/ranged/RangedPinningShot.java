@@ -180,6 +180,25 @@ public class RangedPinningShot extends SimpleAdaptation<RangedPinningShot.Config
     rewardProc(authorization.ownerId());
   }
 
+  /**
+   * Pins {@code target} for {@code ticks} at {@code owner}'s Pinning Shot strength from a source other than an arrow.
+   * Never the owner, their pets or a protected creature, and a player only where PvP is allowed. False when refused.
+   */
+  public boolean pin(PlayerRef owner, LivingRef target, int ticks) {
+    int level = getActiveLevel(owner);
+    if (ticks <= 0 || level <= 0 || target.isDead() || target.uuid().equals(owner.uuid())
+        || isProtectedTarget(owner.uuid(), target)
+        || !(target instanceof PlayerRef ? canPVP(owner, target.location()) : canPVE(owner, target.location()))) {
+      return false;
+    }
+    RangedSnares.pin(this, target, getAmplifier(level), ticks);
+    LayerPort layers = LayerPort.current();
+    if (layers.available()) {
+      layers.show(target, LayerSpec.of(RangedFidelity.LAYER_PIN_TETHER).forTicks(ticks));
+    }
+    return true;
+  }
+
   private ShotAuthorization readShotAuthorization(ProjectileRef projectile) {
     DataHolder data = projectile.data();
     Integer level = data.get(shotLevelKey);

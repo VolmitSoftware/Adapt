@@ -10,12 +10,7 @@ final class SeaborneMomentCues {
     private static final Rgb FOAM = new Rgb(220, 240, 250);
     private static final Rgb DEEP = new Rgb(30, 90, 140);
     private static final Rgb GOLD = new Rgb(250, 210, 110);
-    private static final Rgb SOUL_INK = new Rgb(60, 70, 110);
-    private static final Rgb FROST = new Rgb(200, 230, 255);
     private static final Rgb STEAM = new Rgb(235, 235, 240);
-    private static final Rgb BREW = new Rgb(170, 90, 210);
-    private static final Rgb COPPER = new Rgb(225, 130, 80);
-    private static final Rgb STORM = new Rgb(170, 210, 255);
     private static final Rgb MAGMA = new Rgb(255, 120, 30);
 
     private SeaborneMomentCues() {
@@ -211,11 +206,6 @@ final class SeaborneMomentCues {
                 k.sound("minecraft:item.armor.equip_chain", 0.4D, 1.4D);
             }
         });
-        cues.cue("chart_unfurl", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:item.book.page_turn", 0.7D, 1.0D);
-            }
-        });
     }
 
     /** Trident returns, hits, ricochets and harpoon lines. */
@@ -257,20 +247,6 @@ final class SeaborneMomentCues {
             if (k.at(4)) {
                 k.cone(k.brush("adapt:steel_spark", "minecraft:crit"), to, to.subtract(k.anchor()), 50.0D, 5, 0.1D, 0.25D);
                 k.sound(Id.minecraft("item.trident.hit"), to, 0.4D, 1.6D);
-            }
-        });
-        cues.cue("harpoon_reel", 10, (CueKit k) -> {
-            Vec3 owner = k.entity("source");
-            Vec3 chest = owner == null ? k.anchor() : owner.add(0.0D, 1.0D, 0.0D);
-            Vec3 span = chest.subtract(k.anchor());
-            Vec3 pull = span.lengthSquared() > 1.0E-6D ? span.normalize() : Vec3.UP;
-            if (k.at(0)) {
-                k.sound("minecraft:item.trident.return", 0.5D, 0.8D);
-            }
-            if (k.age() < 8 && k.every(2)) {
-                double t = k.age() / 8.0D;
-                k.point(k.brush("adapt:thread", "minecraft:crit").tint(new Rgb(200, 200, 190)), k.anchor().add(span.multiply(t)), Vec3.ZERO);
-                k.point(k.brush("adapt:bubble_stream", "minecraft:bubble"), k.anchor().add(span.multiply(t * 0.5D)), pull.multiply(0.25D));
             }
         });
         cues.cue("pin_snag", 10, (CueKit k) -> {
@@ -341,33 +317,6 @@ final class SeaborneMomentCues {
                 k.sound("minecraft:entity.player.attack.strong", 0.9D, 0.8D);
             }
         });
-        cues.cue("ram_impact", 10, (CueKit k) -> {
-            Vec3 heading = k.heading();
-            Vec3 face = k.anchor().subtract(heading.multiply(0.4D)).add(heading.multiply(k.age() * 0.06D));
-            SeaFoam.RAM.draw(k, 0, face, heading, k.progress(), FOAM.packed());
-            if (k.at(0)) {
-                k.cone(k.brush("minecraft:splash"), face, heading, 40.0D, 6, 0.15D, 0.25D);
-                k.sound("minecraft:item.shield.block", 0.9D, 0.7D);
-            }
-        });
-        cues.cue("wake_share", 12, (CueKit k) -> {
-            Rgb color = k.color("color", BREW);
-            Vec3 owner = k.entity("source");
-            if (owner != null && k.age() < 6) {
-                Vec3 from = owner.add(0.0D, 1.0D, 0.0D);
-                double t = (k.age() + 1) / 6.0D;
-                k.point(k.dust(color, 0.9F), from.add(k.anchor().subtract(from).multiply(t)), Vec3.ZERO);
-                k.point(k.brush("minecraft:bubble"), from.add(k.anchor().subtract(from).multiply(Math.max(0.0D, t - 0.15D))), Vec3.ZERO);
-            }
-            int land = owner == null ? 0 : 6;
-            if (k.age() >= land) {
-                double after = (k.age() - land + 1.0D) / Math.max(2.0D, k.lifetime() - land);
-                SeaFoam.SHARE.draw(k, 0, k.anchor(), k.heading(), after, color.packed());
-            }
-            if (k.at(land)) {
-                k.sound("minecraft:block.brewing_stand.brew", 0.35D, 1.6D);
-            }
-        });
         cues.cue("maelstrom_surge", 10, (CueKit k) -> {
             Vec3 heading = k.vector("direction", k.look());
             Vec3 along = heading.lengthSquared() > 1.0E-6D ? heading.normalize() : k.look();
@@ -376,25 +325,6 @@ final class SeaborneMomentCues {
                     k.age() * 0.09D, Looks.strength(k, 1.0D, 5.0D), 0xBFE6F5);
             if (k.at(0)) {
                 k.sound("minecraft:item.trident.riptide_3", 0.5D, 1.3D);
-            }
-        });
-        cues.cue("surface_launch", 12, (CueKit k) -> {
-            double life = (k.age() + 1.0D) / k.lifetime();
-            ElementLooks.splash(k, 0, k.anchor(), 0.5D + 0.35D * life, 1.5D * Math.sin(Math.PI * Math.min(1.0D, life * 1.25D)),
-                    Shells.ease((k.lifetime() - k.age()) / 5.0D));
-            if (k.at(0)) {
-                k.sound("minecraft:entity.dolphin.splash", 0.8D, 1.1D);
-            }
-            if (k.during(3, 10) && k.every(2)) {
-                k.point(k.brush("adapt:bubble_stream", "minecraft:bubble"), k.at(k.gauss(0.15D), -0.3D, k.gauss(0.15D)), new Vec3(0.0D, 0.12D, 0.0D));
-            }
-        });
-        cues.cue("breach_landing", 10, (CueKit k) -> {
-            double life = (k.age() + 1.0D) / k.lifetime();
-            ElementLooks.splash(k, 0, k.anchor(), 0.3D + 0.35D * life, 0.5D * Math.sin(Math.PI * Math.min(1.0D, life * 1.4D)),
-                    Shells.ease((k.lifetime() - k.age()) / 4.0D));
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.splash", 0.35D, 1.4D);
             }
         });
         cues.cue("lava_haul", 14, (CueKit k) -> {
@@ -421,26 +351,6 @@ final class SeaborneMomentCues {
 
     /** Lightning, frost, soul-ink and rift moments. */
     private static void storms(CueSet cues) {
-        cues.cue("thunder_dash_strike", 10, (CueKit k) -> {
-            double strike = ElementLooks.strike(k, 2);
-            ElementLooks.bolt(k, 0, k.at(0.0D, 6.0D, 0.0D), k.anchor(), 0.055D, strike, STORM.packed());
-            ElementLooks.splash(k, ElementLooks.BOLT_SLOTS, k.at(0.0D, -0.9D, 0.0D), 0.35D + 0.04D * k.age(),
-                    0.7D * Math.sin(Math.PI * Math.min(1.0D, (k.age() + 1.0D) / 8.0D)), strike);
-            if (k.at(0)) {
-                k.sound("minecraft:item.trident.thunder", 0.4D, 1.5D);
-            }
-            if (k.at(1)) {
-                k.scatter(k.brush("adapt:shock_arc", "minecraft:electric_spark"), k.anchor(), 5, 0.3D, 0.08D);
-            }
-        });
-        cues.cue("storm_chain", 8, (CueKit k) -> {
-            Vec3 to = k.vector("to", k.at(0.0D, 0.0D, 1.0D));
-            ElementLooks.bolt(k, 0, k.anchor(), to, 0.04D, ElementLooks.strike(k, 2), COPPER.packed());
-            if (k.at(2)) {
-                k.scatter(k.brush("adapt:shock_arc", "minecraft:electric_spark"), to, 4, 0.3D, 0.05D);
-                k.sound(Id.minecraft("block.copper_bulb.turn_on"), to, 0.5D, 1.3D);
-            }
-        });
         cues.cue("sunder_shred", 8, (CueKit k) -> {
             double swing = Shells.ease((k.age() + 1.0D) / 4.0D);
             ElementLooks.slash(k, 0, k.anchor(), Vec3.UP, CueKit.flat(k.look()), 0.8D, 0.35D, Math.toRadians(-60.0D + 120.0D * swing),
@@ -451,31 +361,6 @@ final class SeaborneMomentCues {
             }
             if (k.during(2, 7) && k.every(2)) {
                 k.point(k.brush("minecraft:bubble"), k.anchor().add(k.gauss(0.2D), 0.0D, k.gauss(0.2D)), new Vec3(0.0D, 0.05D, 0.0D));
-            }
-        });
-        cues.cue("frost_lock", 16, (CueKit k) -> {
-            double rise = ElementLooks.stand(k, 3.0D, 6.0D);
-            double snap = Shells.ease((k.age() + 1.0D) / 6.0D);
-            ElementLooks.spikes(k, 0, k.at(0.0D, -0.9D, 0.0D), ElementLooks.ICE_TEXTURE, 0.85D, 1.4D * rise, 0.15D + 0.4D * snap, 0.9D,
-                    Math.min(1.0D, rise * 2.0D), 0xFFFFFF);
-            if (k.age() >= 5) {
-                Looks.shell(k, 1, k.anchor(), 0.55D, false, 0.6D * ElementLooks.stand(k, 8.0D, 6.0D), FROST.packed());
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:block.powder_snow.place", 0.5D, 0.8D);
-            }
-            if (k.at(6)) {
-                k.sound("minecraft:block.glass.place", 0.5D, 0.7D);
-            }
-        });
-        cues.cue("frailty_curse", 16, (CueKit k) -> {
-            double strength = k.envelope(2, 8);
-            Looks.wave(k, 0, k.at(0.0D, -0.8D, 0.0D), 0.4D, 2.8D, 0x6E7AB8);
-            if (k.age() < 12 && k.every(3) && k.count(2, strength) > 0) {
-                k.point(k.dust(SOUL_INK, 1.4F), k.at(k.gauss(0.8D), -0.6D, k.gauss(0.8D)), Vec3.ZERO);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:particle.soul_escape", 0.7D, 0.8D);
             }
         });
         cues.cue("rift_exit", 10, (CueKit k) -> {

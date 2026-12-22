@@ -2,8 +2,10 @@ package art.arcane.adapt.content.adaptation.ranged;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
-import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.Trueflight;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -23,7 +25,10 @@ public final class HeartseekerGuidance {
   private HeartseekerGuidance() {
   }
 
-  /** The living entity the player is looking at within {@code range}, if the whole ray is in loaded, owned chunks. */
+  /**
+   * The living entity the player is looking at within {@code range}, if the whole ray is in loaded, owned chunks. When
+   * nothing is in plain sight, a creature behind walls that a {@link Trueflight#treatVisible} rule lets the player see.
+   */
   public static LivingRef lockCandidate(PlayerRef player, double range) {
     Loc eye = player.eyeLocation();
     Vec3 direction = eye.direction();
@@ -39,7 +44,16 @@ public final class HeartseekerGuidance {
         (EntityRef entity) -> entity instanceof LivingRef && !entity.uuid().equals(player.uuid())
             && !entity.has(EntityTrait.ARMOR_STAND)
     );
-    return hit != null && hit.entity() instanceof LivingRef target ? target : null;
+    if (hit != null && hit.entity() instanceof LivingRef target) {
+      return target;
+    }
+    if (!Trueflight.anyTreatedVisible()) {
+      return null;
+    }
+    RayHit behindWall = player.world().rayTraceEntityHit(eye.position(), direction, range, 0.6D,
+        (EntityRef entity) -> entity instanceof LivingRef living && !entity.uuid().equals(player.uuid())
+            && Trueflight.seenThroughWalls(player, living));
+    return behindWall != null && behindWall.entity() instanceof LivingRef found ? found : null;
   }
 
   public static boolean rayPathOwned(Loc origin, Vec3 direction, double distance) {
@@ -75,20 +89,24 @@ public final class HeartseekerGuidance {
     arrow.setVelocity(normalized.multiply(speed));
   }
 
-  /**
-   * Keeps {@code owner}'s {@link SeekTrail} on the arrow; where no client draws it, draws {@code accent} once where the
-   * arrow flies instead. A null accent draws nothing.
-   */
+  /** As {@link #trail(ContentComponent, ProjectileRef, ParticleSpec, SeekTrail.Colors)} in the default streak. */
   public static void trail(ContentComponent owner, ProjectileRef arrow, @Nullable ParticleSpec accent) {
-    if (SeekTrail.hold(owner, arrow)) {
+    trail(owner, arrow, accent, null);
+  }
+
+  /**
+   * Keeps {@code owner}'s {@link SeekTrail} on the arrow in {@code colors} for every client that draws it, and draws
+   * {@code accent} once where the arrow flies for every nearby client that does not. A null accent draws nothing.
+   */
+  public static void trail(ContentComponent owner, ProjectileRef arrow, @Nullable ParticleSpec accent,
+                           @Nullable SeekTrail.Colors colors) {
+    SeekTrail.hold(owner, arrow, colors);
+    if (accent == null) {
       return;
     }
     PlayerRef shooter = arrow.shooter() instanceof PlayerRef player ? player : null;
-    if (accent == null || !Fx.particlesAllowed(owner, FxKind.AESTHETIC, shooter)) {
-      return;
-    }
-    Loc at = arrow.location();
-    AdaptApi.platform().fx().particle(at.world(), accent, at.x(), at.y(), at.z(), 1, 0D, 0D, 0D, 0D);
+    RangedFidelity.plain(owner, arrow.location(), FxPriority.TRAIL, FxKind.AESTHETIC, shooter,
+        (FxEmitter plain) -> plain.particle(accent, 1, 0D, 0D, 0D, 0D, 0D));
   }
 
   /**

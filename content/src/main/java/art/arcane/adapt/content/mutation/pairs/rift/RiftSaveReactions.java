@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.content.adaptation.rift.RiftVoidEscape;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
 import art.arcane.adapt.content.adaptation.rift.upgraded.Voidborn;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -24,29 +23,6 @@ public final class RiftSaveReactions {
   public static boolean escaping(PlayerRef player) {
     RiftVoidSkin skin = PairAbility.owned(RiftVoidSkin.ID, RiftVoidSkin.class);
     return voidbornEscaping(player) || (skin != null && skin.escape.isEscaping(player));
-  }
-
-  /**
-   * The plain pearls the escape that would answer a killing hit right now keeps back, or -1 when no escape is ready:
-   * none is learned, it is switched off, or the shared death-save cooldown runs.
-   */
-  public static int reserve(PlayerRef player, long now) {
-    if (RiftVoidEscape.DEATH_SAVE.remaining(player, now) > 0L) {
-      return -1;
-    }
-    Voidborn voidborn = PairAbility.owned(Voidborn.ID, Voidborn.class);
-    if (voidborn != null && voidborn.escape.isAccepting() && voidborn.getActiveLevel(player) > 0) {
-      return 0;
-    }
-    RiftVoidSkin skin = PairAbility.owned(RiftVoidSkin.ID, RiftVoidSkin.class);
-    if (skin != null && skin.escape.isAccepting() && skin.getActiveLevel(player) > 0) {
-      return switch (skin.preference(player, RiftVoidSkin.RESERVE)) {
-        case NONE -> 0;
-        case ONE -> 1;
-        case FOUR -> 4;
-      };
-    }
-    return -1;
   }
 
   /**

@@ -1,8 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
-import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -14,7 +14,6 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.UseTimePort;
-import art.arcane.adapt.content.adaptation.chronos.ChronosPocketWatch;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -30,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Chronos leading Ranged, second ability: while Pocket Watch slows your fall your bow draws faster, so a partly drawn
+ * Chronos leading Ranged, second ability: while you fall or drift with Pocket Watch your bow draws faster, so a partly drawn
  * shot leaves with the strength of a longer draw, up to a full one.
  */
 public final class HangingDraw extends PairAbility<HangingDraw.Config> {
@@ -40,7 +39,6 @@ public final class HangingDraw extends PairAbility<HangingDraw.Config> {
 
   public HangingDraw(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bow"));
-    requires(ChronosPocketWatch.ID);
   }
 
   @Override
@@ -62,7 +60,7 @@ public final class HangingDraw extends PairAbility<HangingDraw.Config> {
       return;
     }
     int level = getActiveLevel(player);
-    if (level > 0 && WatchKit.drifting(player)) {
+    if (level > 0 && airborne(player)) {
       UseTimePort.current().scale(player, item.type(), 1D + byLevel(getConfig().fasterByLevel, level), DRAW_TICKS);
     }
   }
@@ -71,16 +69,21 @@ public final class HangingDraw extends PairAbility<HangingDraw.Config> {
   public void on(EntityShootBowEvent e) {
     if (e.isCancelled() || !(e.shooter() instanceof PlayerRef player) || e.force() >= 1F
         || !ShotFilter.launcher(getConfig().launchers, e.bow())
-        || getActiveLevel(player) <= 0 || !WatchKit.drifting(player)) {
+        || getActiveLevel(player) <= 0 || !airborne(player)) {
       return;
     }
     fire(player, null, player.location(), false, e);
   }
 
+  private static boolean airborne(PlayerRef player) {
+    return WatchKit.drifting(player) || (!player.isOnGround() && !player.isFlying() && !player.isGliding()
+        && !player.isInWater() && !player.isInLava() && !player.isClimbing() && player.velocity().y() < -0.05D);
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     EntityShootBowEvent e = context(EntityShootBowEvent.class);
-    if (e == null || e.force() <= 0F) {
+    if (e == null || e.projectile() == null || e.force() <= 0F) {
       return Outcome.MISSED;
     }
     if (UseTimePort.current().factor(use.player(), e.bow().type()) <= 1D) {
@@ -97,10 +100,10 @@ public final class HangingDraw extends PairAbility<HangingDraw.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("While Pocket Watch slows your fall, your bow draws faster.")
+  @ConfigDescription("Draw your bow faster as you fall or drift with Pocket Watch. A quick shot can reach full strength, with the same speed limit as a full draw.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How much faster the bow draws at levels 1, 2 and 3.", impact = "Higher values give fuller shots from short draws.")
-    double[] fasterByLevel = {0.25D, 0.4D, 0.6D};
+    double[] fasterByLevel = {0.35D, 0.6D, 0.9D};
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
     List<String> launchers = new ArrayList<>(ShotFilter.BOW);
   }

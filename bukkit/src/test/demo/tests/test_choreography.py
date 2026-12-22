@@ -47,6 +47,40 @@ def clicked_widgets(entry: choreography.Entry) -> list[str]:
     return clicked
 
 
+def records_pov(entry: choreography.Entry) -> bool:
+    """The entry queues an actor first-person take, which the hidden client always captures live."""
+    return choreography.shot_of({'shot': entry.shot, 'camera': entry.camera}) in ('pov', 'both')
+
+
+# Golemancy items that arm the reveal (labels, glow and nodes) while held: RevealRules.reveals.
+REVEAL_ITEM = re.compile(r'demo give \{actor\} (\d) (crook|node/\S+|\S*core)\b')
+
+
+def golem_reveal(entry: choreography.Entry) -> tuple[bool, bool]:
+    """Whether a reveal item is held while recording, and whether every such hold began with a real held-slot change.
+    A demo give into the selected slot fires no held-item event, so only a slot switch arms the reveal."""
+    reveal_slots: set[int] = {int(match.group(1)) for text in entry.pre for match in [REVEAL_ITEM.search(text)] if match}
+    held: int = 0
+    armed: bool = False
+    holds_on_camera: bool = False
+    armed_on_camera: bool = True
+    for recording, beats in ((False, entry.prelude), (True, entry.beats)):
+        if recording and held in reveal_slots:
+            holds_on_camera = True
+            armed_on_camera = armed_on_camera and armed
+        for beat in beats:
+            if beat.get('verb') != 'slot':
+                continue
+            index: int = beat['index']
+            if index != held:
+                armed = index in reveal_slots
+            held = index
+            if recording and held in reveal_slots:
+                holds_on_camera = True
+                armed_on_camera = armed_on_camera and armed
+    return holds_on_camera, armed_on_camera
+
+
 class ChoreographyTest(unittest.TestCase):
     def test_isolated_takes_have_known_ids_and_reviewable_gameplay(self) -> None:
         demo = Path(__file__).resolve().parents[1]
@@ -217,7 +251,7 @@ class ChoreographyTest(unittest.TestCase):
         commands: str = ' '.join(str(beat.get('text', '')) for beat in entry.beats)
         for adaptation in ('adapt:golem/gatherer_core', 'adapt:golem/guardian_core', 'adapt:golem/node_weaving'):
             self.assertIn('adapt gui target=' + adaptation + ' ', commands)
-        self.assertTrue(entry.pov_capture)
+        self.assertTrue(records_pov(entry))
 
     def test_nether_covers_every_matrix_id_exactly_once(self) -> None:
         sheet: choreography.Sheet = choreography.load_skill(ROOT, 'nether')
@@ -291,7 +325,7 @@ class ChoreographyTest(unittest.TestCase):
                                       'adapt:golem/gatherer_core'})
         for identifier in sorted(node_clips):
             with self.subTest(entry=identifier):
-                self.assertTrue(entries[identifier].pov_capture)
+                self.assertTrue(records_pov(entries[identifier]))
 
     def test_node_weaving_selects_a_channel_before_demonstrating_three_axis_shifting(self) -> None:
         entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['adapt:golem/node_weaving']
@@ -314,13 +348,24 @@ class ChoreographyTest(unittest.TestCase):
 
     def test_golemancy_clips_that_show_nodes_or_labels_arm_the_reveal_with_a_hotbar_switch(self) -> None:
         entries: dict[str, choreography.Entry] = choreography.load_skill(ROOT, 'golemancy').entries
-        crook: str = 'demo give {actor} 1 crook'
-        for identifier in ('adapt:golem/harvester_core', 'adapt:golem/breaker_core', 'adapt:golem/angler_core', 'adapt:golem/lumber_core', 'adapt:golem/rancher_core',
-                           'adapt:golem/sorter_core', 'adapt:golem/node_weaving', 'adapt:golem/animus_binding', 'adapt:golem/copper_frame', 'adapt:golem/overseer'):
+        revealing: list[str] = []
+        for identifier, entry in entries.items():
+            holds, armed = golem_reveal(entry)
+            if not holds:
+                continue
+            revealing.append(identifier)
             with self.subTest(entry=identifier):
-                entry: choreography.Entry = entries[identifier]
-                self.assertTrue(any(crook in text for text in entry.pre))
-                self.assertTrue(any(beat.get('verb') == 'slot' and beat.get('index') == 1 for beat in entry.beats))
+                self.assertTrue(armed, 'a reveal item is held on camera without a hotbar switch onto it')
+        self.assertTrue({'adapt:golem/harvester_core', 'adapt:golem/node_weaving', 'adapt:golem/overseer'} <= set(revealing), revealing)
+
+    def test_golem_reveal_needs_a_switch_onto_the_given_item(self) -> None:
+        given: list[str] = ['adaptqa demo give {actor} 0 blank_core 1', 'adaptqa demo give {actor} 1 crook 1']
+        held_from_the_start: choreography.Entry = choreography.build_entry('x', {'pre': given, 'prelude': [{'verb': 'slot', 'index': 0}], 'beats': []}, dict)
+        switched_back: choreography.Entry = choreography.build_entry('x', {'pre': given, 'prelude': [{'verb': 'slot', 'index': 2}, {'verb': 'slot', 'index': 0}], 'beats': []}, dict)
+        switched_on_camera: choreography.Entry = choreography.build_entry('x', {'pre': given[1:], 'beats': [{'verb': 'slot', 'index': 1}]}, dict)
+        self.assertEqual(golem_reveal(held_from_the_start), (True, False))
+        self.assertEqual(golem_reveal(switched_back), (True, True))
+        self.assertEqual(golem_reveal(switched_on_camera), (True, True))
 
     def test_golemancy_clips_never_wait_for_the_sound_of_an_immediate_click(self) -> None:
         entries: dict[str, choreography.Entry] = choreography.load_skill(ROOT, 'golemancy').entries
@@ -332,19 +377,19 @@ class ChoreographyTest(unittest.TestCase):
     def test_the_bone_frame_clip_captures_its_owner_only_servant_reveal_live(self) -> None:
         entry: choreography.Entry = choreography.load_skill(ROOT, 'golemancy').entries['adapt:golem/bone_frame']
         self.assertIn('demo give {actor} 1 crook', ' '.join(entry.pre))
-        self.assertTrue(entry.pov_capture)
+        self.assertTrue(records_pov(entry))
 
     def test_every_sheet_names_a_known_world(self) -> None:
         for sheet in sorted((ROOT / 'bukkit' / 'src' / 'test' / 'demo' / 'sheets').glob('*.json')):
             self.assertEqual(choreography.world_problems(choreography.load_skill(ROOT, sheet.stem).world), [], sheet.name)
 
-    def test_sheet_without_a_world_plays_on_the_iris_demo_world(self) -> None:
+    def test_sheet_without_a_world_plays_on_the_overworld(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_skill(root, {'x-one': {'skip': 'Nothing visible.'}})
             sheet: choreography.Sheet = choreography.load_skill(root, 'x')
-        self.assertEqual(sheet.world, 'iris:adapt_demo')
-        self.assertEqual(choreography.OVERWORLD, 'iris:adapt_demo')
+        self.assertEqual(sheet.world, 'minecraft:overworld')
+        self.assertEqual(choreography.OVERWORLD, 'minecraft:overworld')
 
     def test_declared_world_is_returned_and_is_not_an_adaptation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -358,15 +403,15 @@ class ChoreographyTest(unittest.TestCase):
 
     def test_unknown_world_is_reported(self) -> None:
         self.assertEqual(choreography.world_problems('minecraft:the_end'),
-                         ['world must be iris:adapt_demo or minecraft:the_nether, not minecraft:the_end'])
-        self.assertEqual(choreography.world_problems('world_nether'), ['world must be iris:adapt_demo or minecraft:the_nether, not world_nether'])
+                         ['world must be minecraft:overworld or minecraft:the_nether, not minecraft:the_end'])
+        self.assertEqual(choreography.world_problems('world_nether'), ['world must be minecraft:overworld or minecraft:the_nether, not world_nether'])
 
     def test_world_that_is_not_text_is_reported_as_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             write_skill(root, {'world': None, 'x-one': {'skip': 'Nothing visible.'}})
             sheet: choreography.Sheet = choreography.load_skill(root, 'x')
-        self.assertEqual(choreography.world_problems(sheet.world), ['world must be iris:adapt_demo or minecraft:the_nether, not null'])
+        self.assertEqual(choreography.world_problems(sheet.world), ['world must be minecraft:overworld or minecraft:the_nether, not null'])
 
     def test_unknown_verb_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -399,34 +444,39 @@ class ChoreographyTest(unittest.TestCase):
             problems = choreography.validate(choreography.load_skill(root, 'x').entries, {'x-one'})
             self.assertTrue(any('skip' in p and 'beats' in p for p in problems))
 
-    def test_agility_marathoner_compares_matched_live_sprints(self) -> None:
+    def test_agility_marathoner_compares_a_live_sprint_against_the_control_take(self) -> None:
         entry: choreography.Entry = choreography.load_skill(ROOT, 'agility').entries['adapt:agility/marathoner']
         self.assertEqual(entry.skip, '')
-        self.assertTrue(entry.pov_capture)
+        self.assertTrue(records_pov(entry))
         self.assertIsNotNone(entry.expect_visual)
-        runs: list[dict] = [beat for beat in entry.beats if beat['verb'] == 'keys']
-        self.assertEqual(runs, [{'verb': 'keys', 'hold': ['forward', 'sprint'], 'ticks': 80}] * 2)
-        actions: list[str] = [beat['text'].split()[-1] if beat['verb'] == 'command' else 'sprint'
-                             for beat in entry.beats if beat['verb'] in ('command', 'keys')]
-        self.assertEqual(actions, ['baseline', 'sprint', 'finish', 'learned', 'sprint', 'finish', 'clear'])
+        self.assertEqual(entry.control, {'expect': choreography.CONTROL_EXPECT})
+        self.assertTrue(any(beat['verb'] == 'approach' and beat.get('sprint') is True for beat in entry.beats))
+        self.assertFalse(any(beat['verb'] == 'command' for beat in entry.beats))
+        self.assertTrue(any(check.get('control') is True and check.get('path') == ['saturation'] for check in entry.assertions))
 
-    def test_discovery_polymath_compares_actual_sword_awards(self) -> None:
+    def test_discovery_polymath_compares_an_actual_award_against_the_control_take(self) -> None:
         entry: choreography.Entry = choreography.load_skill(ROOT, 'discovery').entries['adapt:discovery/polymath']
         self.assertEqual(entry.skip, '')
-        self.assertTrue(entry.pov_capture)
+        self.assertTrue(records_pov(entry))
         self.assertIsNotNone(entry.expect_visual)
-        actions: list[str] = [beat['text'].split()[-1] if beat['verb'] == 'command' else beat['key']
-                             for beat in entry.beats if beat['verb'] in ('command', 'click')]
-        self.assertEqual(actions, ['baseline', 'attack', 'finish', 'learned', 'attack', 'finish', 'clear'])
+        self.assertEqual(entry.control, {'expect': choreography.CONTROL_EXPECT})
+        self.assertFalse(any(beat['verb'] == 'command' for beat in entry.beats))
+        self.assertTrue(any(check.get('control') is True and check.get('path') == ['discovery', 'xpMultiplier'] for check in entry.assertions))
+        self.assertTrue(any(check.get('path', [None])[0] == 'xp' and check.get('op', '').startswith('delta') for check in entry.assertions))
 
     def test_lapis_return_keeps_table_open_until_actual_refund(self) -> None:
         entry: choreography.Entry = choreography.load_skill(ROOT, 'enchanting').entries['adapt:enchanting/lapis_return']
+        verbs: list[str] = [beat['verb'] for beat in entry.beats]
         button: int = next(index for index, beat in enumerate(entry.beats)
                            if beat['verb'] == 'window' and beat['action'] == 'button')
-        self.assertEqual(entry.beats[button + 1], {'verb': 'wait', 'ticks': 5})
-        self.assertEqual(entry.beats[button + 2], {'verb': 'window', 'action': 'close'})
-        self.assertEqual(entry.expect_sound, 'minecraft:block.amethyst_block.chime')
-        self.assertEqual(entry.expect_particle, 'glow')
+        result: int = entry.beats.index({'verb': 'mark', 'name': 'result'})
+        close: int = entry.beats.index({'verb': 'screenKey', 'key': 'escape'})
+        self.assertLess(button, result)
+        self.assertLess(result, close)
+        self.assertNotIn('screenKey', verbs[:result])
+        self.assertGreater(sum(beat.get('ticks', 0) for beat in entry.beats[result:close] if beat['verb'] in ('idle', 'wait')), 0)
+        refund: dict = next(check for check in entry.assertions if check.get('control') is True)
+        self.assertEqual((refund['at'], refund['op'], refund['pattern']), ('result', 'became', 'Found 3 matching'))
 
     def test_keys_and_press_need_a_hold(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -573,14 +623,20 @@ class ChoreographyTest(unittest.TestCase):
             root: Path = Path(tmp)
             write_skill(root, {'x-one': {'set': 'arena', 'expect': {}, 'beats': [{'verb': 'wait', 'ticks': 5}]}})
             problems: list[str] = choreography.validate(choreography.load_skill(root, 'x').entries, {'x-one'})
-            self.assertEqual(problems, ['x-one: expect.sound, expect.particle or expect.visual is required'])
+            self.assertEqual(problems, ['x-one: expect.sound, expect.particle or expect.visual is required without an outcome assertion'])
 
     def test_agility_entries_aim_before_recording(self) -> None:
         for identifier, entry in choreography.load_skill(ROOT, 'agility').entries.items():
             if entry.skip:
                 continue
             self.assertTrue(entry.prelude and entry.prelude[0]['verb'] in ('look', 'lookAt'), identifier)
-            self.assertNotIn(entry.beats[0]['verb'], ('look', 'lookAt'), identifier)
+            aim: dict = entry.prelude[0]
+            opening: dict = entry.beats[0]
+            # The clip may open on a small human adjustment of the prelude's aim, never on the aim itself.
+            if opening['verb'] == 'look' and aim['verb'] == 'look':
+                self.assertLessEqual(abs(opening['yaw'] - aim['yaw']) + abs(opening['pitch'] - aim['pitch']), 20, identifier)
+            else:
+                self.assertNotEqual(opening['verb'], 'lookAt', identifier)
 
 
     def test_slot_index_must_be_a_hotbar_index(self) -> None:
@@ -941,6 +997,177 @@ class RedesignedFieldsTest(unittest.TestCase):
 
     def test_the_new_verbs_are_part_of_the_vocabulary(self) -> None:
         self.assertTrue({'mark', 'keybind', 'chat', 'point', 'mouse', 'hold', 'drag', 'screenKey', 'scroll', 'waitUi'} <= choreography.VERBS)
+
+
+
+class RealismVocabularyTest(unittest.TestCase):
+    def problems(self, body: dict) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            write_skill(Path(tmp), {'x-one': {'set': 'arena', 'expect': {'sound': 'a'}, 'beats': [{'verb': 'wait', 'ticks': 1}], **body}})
+            return choreography.validate(choreography.load_skill(Path(tmp), 'x').entries, {'x-one'})
+
+    def test_instant_turns_are_only_legal_in_the_prelude(self) -> None:
+        instant: dict = {'verb': 'look', 'yaw': 0, 'pitch': 0, 'style': 'instant'}
+        self.assertEqual(self.problems({'prelude': [instant]}), [])
+        self.assertEqual(self.problems({'beats': [instant]}), ['x-one: beat 0 look style instant is only allowed in the prelude'])
+
+    def test_turn_fields_are_validated(self) -> None:
+        bad: list[tuple[dict, str]] = [({'verb': 'look', 'yaw': 0, 'pitch': 0, 'style': 'snap'}, 'look style must be saccade, pursuit or instant'),
+                                       ({'verb': 'lookAt', 'offset': [0, 0, 0], 'aimError': -1}, 'lookAt aimError must be a number from 0 to 10'),
+                                       ({'verb': 'lookAt', 'offset': [0, 0, 0], 'aimError': 11}, 'lookAt aimError must be'),
+                                       ({'verb': 'look', 'yaw': 0}, 'look needs a numeric yaw and a pitch from -90 to 90'),
+                                       ({'verb': 'look', 'yaw': 0, 'pitch': 91}, 'look needs a numeric yaw'),
+                                       ({'verb': 'lookAt', 'offset': [0, 0]}, 'lookAt offset must be [x, y, z]')]
+        for beat, expected in bad:
+            with self.subTest(beat=beat):
+                self.assertTrue(any(expected in problem for problem in choreography.beat_problems(beat)), choreography.beat_problems(beat))
+        self.assertEqual(choreography.beat_problems({'verb': 'lookAt', 'offset': [1, 2, 3], 'style': 'pursuit', 'aimError': 2.5, 'ticks': 8}), [])
+
+    def test_new_verbs_accept_their_documented_shapes(self) -> None:
+        good: list[dict] = [{'verb': 'approach', 'to': [1, 0, 5]}, {'verb': 'approach', 'to': [1, 0, 5], 'stop': 2, 'sprint': True, 'face': [2, 1, 6]},
+                            {'verb': 'glance', 'at': [3, 1, 0]}, {'verb': 'glance', 'yaw': 40, 'pitch': -10, 'hold': 12},
+                            {'verb': 'track', 'target': 'tag:demo_mob', 'ticks': 30}, {'verb': 'track', 'point': [0, 1, 4], 'ticks': 10, 'lag': 3, 'offset': [0, 1, 0]},
+                            {'verb': 'idle', 'ticks': 12}, {'verb': 'watch', 'at': [0, 0, 3], 'ticks': 30}, {'verb': 'watch', 'target': 'tag:result', 'ticks': 45}]
+        for beat in good:
+            with self.subTest(beat=beat):
+                self.assertEqual(choreography.beat_problems(beat), [])
+
+    def test_new_verbs_reject_malformed_beats(self) -> None:
+        bad: list[tuple[dict, str]] = [
+            ({'verb': 'approach'}, 'approach needs either to [x, y, z] or a moving target'), ({'verb': 'approach', 'to': [0, 0, 1], 'stop': 0}, 'approach stop must be'),
+            ({'verb': 'approach', 'to': [0, 0, 1], 'sprint': 1}, 'approach sprint must be true or false'),
+            ({'verb': 'approach', 'to': [0, 0, 1], 'face': 'up'}, 'approach face must be [x, y, z]'),
+            ({'verb': 'glance'}, 'glance needs one of at'), ({'verb': 'glance', 'at': [0, 0, 1], 'yaw': 0, 'pitch': 0}, 'glance needs one of at'),
+            ({'verb': 'glance', 'at': [0, 0, 1], 'hold': 0}, 'glance hold must be'),
+            ({'verb': 'track', 'ticks': 5}, 'track needs either target or point'), ({'verb': 'track', 'target': 'zombie', 'ticks': 5}, 'track target must be'),
+            ({'verb': 'track', 'target': 'tag:', 'ticks': 5}, 'track target must be'), ({'verb': 'track', 'point': [0, 0, 1]}, 'track ticks must be'),
+            ({'verb': 'track', 'target': 'opponent', 'ticks': 5}, 'track targets the opponent, but'),
+            ({'verb': 'idle'}, 'idle ticks must be'), ({'verb': 'watch', 'at': [0, 0, 1], 'ticks': 3}, 'watch ticks must be an integer from 4 to 45'),
+            ({'verb': 'watch', 'at': [0, 0, 1], 'ticks': 46}, 'watch ticks must be'), ({'verb': 'watch', 'ticks': 30}, 'watch needs either target or at')]
+        for beat, expected in bad:
+            with self.subTest(beat=beat):
+                found: list[str] = choreography.beat_problems(beat)
+                self.assertTrue(any(expected in problem for problem in found), found)
+
+    def test_pilot_vocabulary_accepts_moving_targets_carry_drift_and_wait_conditions(self) -> None:
+        good: list[dict] = [
+            {'verb': 'approach', 'target': 'tag:walkin', 'stop': 2.0}, {'verb': 'approach', 'to': [0, 0, 3], 'carry': True, 'face': False},
+            {'verb': 'glance', 'target': 'tag:walkin'}, {'verb': 'track', 'target': 'tag:walkin', 'ticks': 20, 'wait': False},
+            {'verb': 'idle', 'ticks': 20, 'drift': 2.0}, {'verb': 'waitFor', 'near': {'target': 'tag:walkin', 'within': 3.0}},
+            {'verb': 'waitFor', 'crosshair': 'entity'}, {'verb': 'waitFor', 'state': 'inWater'},
+            {'verb': 'screenKey', 'key': 'q', 'mods': ['shift']}]
+        for beat in good:
+            with self.subTest(beat=beat):
+                self.assertEqual(choreography.beat_problems(beat), [])
+
+    def test_the_opponent_may_approach_the_actor_but_the_actor_may_not_approach_itself(self) -> None:
+        self.assertEqual(choreography.beat_problems({'verb': 'approach', 'target': 'actor', 'stop': 2.7, 'actor': 'opponent'}, True), [])
+        self.assertTrue(any('target must be' in problem for problem in choreography.beat_problems({'verb': 'approach', 'target': 'actor', 'stop': 2.7}, True)))
+
+    def test_pilot_vocabulary_rejects_malformed_fields(self) -> None:
+        bad: list[tuple[dict, str]] = [
+            ({'verb': 'approach', 'to': [0, 0, 3], 'carry': 1}, 'carry'), ({'verb': 'idle', 'ticks': 20, 'drift': 9.0}, 'drift'),
+            ({'verb': 'track', 'point': [0, 0, 1], 'ticks': 5, 'wait': 'no'}, 'wait'), ({'verb': 'waitFor', 'crosshair': 'sky'}, 'crosshair'),
+            ({'verb': 'waitFor', 'state': 'flying'}, 'state'), ({'verb': 'waitFor', 'near': {'target': 'tag:x'}}, 'within'),
+            ({'verb': 'screenKey', 'key': 'q', 'mods': ['hyper']}, 'mods')]
+        for beat, expected in bad:
+            with self.subTest(beat=beat):
+                found: list[str] = choreography.beat_problems(beat)
+                self.assertTrue(any(expected in problem for problem in found), found)
+
+    def test_outcome_assertion_stands_in_for_expect(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root: Path = Path(tmp)
+            write_skill(root, {'x-one': {'set': 'arena', 'expect': {}, 'beats': [{'verb': 'wait', 'ticks': 5}],
+                                         'assert': [{'probe': 'command', 'text': 'moved', 'command': 'x', 'op': 'became', 'value': '1'}]}})
+            problems: list[str] = choreography.validate(choreography.load_skill(root, 'x').entries, {'x-one'})
+            self.assertEqual([problem for problem in problems if 'expect' in problem], [])
+
+    def test_the_opponent_can_walk_glance_and_track_in_an_opponent_entry(self) -> None:
+        for beat in ({'verb': 'approach', 'to': [0, 0, 3], 'actor': 'opponent'}, {'verb': 'glance', 'at': [0, 1, 0], 'actor': 'opponent'},
+                     {'verb': 'track', 'target': 'opponent', 'ticks': 5}):
+            with self.subTest(beat=beat):
+                self.assertEqual(choreography.beat_problems(beat, True), [])
+        self.assertIn('idle cannot target the opponent', choreography.beat_problems({'verb': 'idle', 'ticks': 5, 'actor': 'opponent'}, True))
+
+    def test_realism_entry_fields_are_loaded(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            write_skill(Path(tmp), {'x-one': {'subject': {'target': 'tag:demo_mob'}, 'camera': {'mode': 'follow'}, 'control': {'expect': 'absent'},
+                                              'rig': 'needs luck', 'downward': 'digging', 'longWait': 'crop growth', 'hitReason': 'no mob deals magic'},
+                                    'x-two': {'camera': {'x': 1, 'y': 2, 'z': 3, 'yaw': 0, 'pitch': 0}}, 'x-three': {'camera': {'follow': True}}})
+            entries: dict[str, choreography.Entry] = choreography.load_skill(Path(tmp), 'x').entries
+        one: choreography.Entry = entries['x-one']
+        self.assertEqual((one.subject, one.camera_mode, one.control), ({'target': 'tag:demo_mob'}, 'follow', {'expect': 'absent'}))
+        self.assertEqual((one.rig, one.downward, one.long_wait, one.hit_reason), ('needs luck', 'digging', 'crop growth', 'no mob deals magic'))
+        self.assertEqual([entries[key].camera_mode for key in ('x-two', 'x-three')], ['tripod', 'follow'])
+
+    def test_realism_entry_fields_default_to_absent_and_an_observer_pans(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            write_skill(Path(tmp), {'x-one': {}})
+            entry: choreography.Entry = choreography.load_skill(Path(tmp), 'x').entries['x-one']
+        self.assertEqual((entry.subject, entry.control, entry.rig, entry.downward, entry.long_wait, entry.hit_reason, entry.camera_mode),
+                         (None, None, None, None, None, None, 'pan'))
+
+    def test_well_formed_realism_fields_pass(self) -> None:
+        for body in ({'subject': {'point': [1, 0, 2]}}, {'subject': {'target': 'actor'}}, {'subject': {'target': 'tag:x'}},
+                     {'camera': {'mode': 'tripod', 'x': 0, 'y': 1, 'z': 2, 'yaw': 0, 'pitch': 0}}, {'control': {'skip': 'passive stat'}},
+                     {'rig': 'luck 100 makes the roll certain'}):
+            with self.subTest(body=body):
+                self.assertEqual(self.problems(body), [])
+
+    def test_malformed_realism_fields_are_reported(self) -> None:
+        bad: list[tuple[dict, str]] = [
+            ({'subject': {'point': [1, 2]}}, 'subject point must be [x, y, z]'), ({'subject': {'target': 'zombie'}}, 'subject target must be'),
+            ({'subject': {'target': 'opponent'}}, 'subject targets the opponent, but'), ({'subject': [0, 0, 0]}, 'subject must be'),
+            ({'subject': {'point': [0, 0, 0], 'target': 'actor'}}, 'subject must be'), ({'camera': {'mode': 'dolly'}}, 'camera mode must be tripod, pan or follow'),
+            ({'control': {'expect': 'present'}}, 'control must be'), ({'control': {'skip': ' '}}, 'control must be'),
+            ({'rig': ''}, 'rig must be a non-empty reason'), ({'downward': 5}, 'downward must be a non-empty reason'),
+            ({'longWait': ''}, 'longWait must be'), ({'hitReason': []}, 'hitReason must be')]
+        for body, expected in bad:
+            with self.subTest(body=body):
+                found: list[str] = self.problems(body)
+                self.assertTrue(any(expected in problem for problem in found), found)
+
+
+def entry_problems(tmp: str, fields: dict) -> list[str]:
+    root = Path(tmp)
+    write_skill(root, {'x-one': dict({'set': 'arena', 'expect': {'sound': 'a'}, 'beats': [{'verb': 'wait', 'ticks': 1}]}, **fields)})
+    return choreography.validate(choreography.load_skill(root, 'x').entries, {'x-one'})
+
+
+class CameraVocabularyTest(unittest.TestCase):
+    def test_spar_needs_a_target_and_takes_swings_a_range_a_trigger_swing_and_a_timeout(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(beat_problems(tmp, {'verb': 'spar', 'target': 'tag:mob', 'swings': 3, 'range': [2, 3.5], 'trigger': 2, 'timeout': 120,
+                                                 'gap': [7, 11]}), [])
+        for beat in ({'verb': 'spar'}, {'verb': 'spar', 'target': 'tag:mob', 'swings': 7}, {'verb': 'spar', 'target': 'tag:mob', 'range': [3, 2]},
+                     {'verb': 'spar', 'target': 'tag:mob', 'range': [0.5, 3]}, {'verb': 'spar', 'target': 'tag:mob', 'swings': 2, 'trigger': 3},
+                     {'verb': 'spar', 'target': 'tag:mob', 'gap': [4, 8]}, {'verb': 'spar', 'target': 'tag:mob', 'gap': [9, 7]},
+                     {'verb': 'spar', 'target': 'tag:mob', 'gap': 8}):
+            with self.subTest(beat=beat), tempfile.TemporaryDirectory() as tmp:
+                self.assertTrue(beat_problems(tmp, beat))
+
+    def test_calm_false_is_only_for_turning_verbs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(beat_problems(tmp, {'verb': 'look', 'yaw': 0, 'pitch': 0, 'calm': False}), [])
+        for beat in ({'verb': 'look', 'yaw': 0, 'pitch': 0, 'calm': True}, {'verb': 'wait', 'ticks': 2, 'calm': False}):
+            with self.subTest(beat=beat), tempfile.TemporaryDirectory() as tmp:
+                self.assertTrue(beat_problems(tmp, beat))
+
+    def test_a_projectile_can_be_tracked_and_watched(self) -> None:
+        for beat in ({'verb': 'track', 'target': 'projectile', 'ticks': 20}, {'verb': 'watch', 'target': 'projectile', 'ticks': 20}):
+            with self.subTest(beat=beat), tempfile.TemporaryDirectory() as tmp:
+                self.assertEqual(beat_problems(tmp, beat), [])
+
+    def test_interest_level_up_camera_fit_and_angle_and_flourish_are_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(entry_problems(tmp, {'interest': ['subject', 'hand', {'point': [0, 1, 2]}, {'target': 'tag:mob'}],
+                                                  'levelUp': {'skill': 'adapt:agility', 'level': 5, 'short': 3},
+                                                  'camera': {'fit': 4, 'angle': 160}, 'flourish': 'the level-up has no in-world cause here'}), [])
+        for fields in ({'interest': ['sky']}, {'interest': 'hand'}, {'levelUp': {'skill': 'adapt:agility', 'level': 0, 'short': 3}},
+                       {'levelUp': {'skill': 'adapt:agility', 'level': 5}}, {'camera': {'fit': 0}}, {'camera': {'angle': 200}}, {'flourish': ''}):
+            with self.subTest(fields=fields), tempfile.TemporaryDirectory() as tmp:
+                self.assertTrue(entry_problems(tmp, fields))
 
 
 if __name__ == '__main__':

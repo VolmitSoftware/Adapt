@@ -40,7 +40,7 @@ public final class PackWriter {
     public static final String PAINT_FONT = NAMESPACE + ":ui/paint";
     public static final String DARK_PAINT_FONT = NAMESPACE + ":ui/paint_dark";
     public static final int FIRST_CODEPOINT = 0xE000;
-    /** The resource pack formats of the clients the pack is for: 26.1.2 (84.0) through 26.4 (104.0). */
+    /** The resource pack formats of the clients the pack is for: 26.1.2 (84.0) through 26.4.1 (104.0). */
     public static final int MIN_FORMAT = 84;
     public static final int MAX_FORMAT = 104;
     private static final int SPACE_POWERS = 11;

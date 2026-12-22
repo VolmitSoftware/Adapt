@@ -49,7 +49,7 @@ class ProspectorsEyeTest {
   @Test
   void anOreKindNotMinedEnoughStaysHidden() {
     ProspectorsEye eye = learn(1);
-    PlayerApi.profile(bench.profile).addStat("discovery.pairs.prospectors-eye.mined.iron_ore", 64);
+    PlayerApi.profile(bench.profile).addStat("discovery.pairs.prospectors-eye.mined.iron_ore", 47);
 
     eye.onTick();
     bench.advance(2);
@@ -60,7 +60,7 @@ class ProspectorsEyeTest {
   @Test
   void theTopLevelUnlocksWithLessMining() {
     ProspectorsEye eye = learn(3);
-    PlayerApi.profile(bench.profile).addStat("discovery.pairs.prospectors-eye.mined.iron_ore", 64);
+    PlayerApi.profile(bench.profile).addStat("discovery.pairs.prospectors-eye.mined.iron_ore", 47);
 
     eye.onTick();
     bench.advance(2);

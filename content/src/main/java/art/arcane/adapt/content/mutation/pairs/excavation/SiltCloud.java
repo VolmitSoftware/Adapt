@@ -115,7 +115,7 @@ public final class SiltCloud extends PairAbility<SiltCloud.Config> {
     int maxTargets = 8;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 10_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4000L};
     }
   }
 }

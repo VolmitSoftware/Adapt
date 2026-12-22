@@ -101,7 +101,7 @@ public final class QuarryArcher extends PairAbility<QuarryArcher.Config> {
   @ConfigDescription("Arrows shot standing on stone carry extra damage for each Stone Skin stack.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra arrow damage per Stone Skin stack at levels 1, 2 and 3.", impact = "Higher values make mine archery hit harder.")
-    double[] damagePerStackByLevel = {0.03D, 0.04D, 0.05D};
+    double[] damagePerStackByLevel = {0.04D, 0.06D, 0.08D};
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
     List<String> launchers = new ArrayList<>(ShotFilter.ANY);
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)

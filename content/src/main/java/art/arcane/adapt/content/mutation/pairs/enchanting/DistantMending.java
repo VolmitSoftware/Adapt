@@ -12,7 +12,9 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -75,8 +77,9 @@ public final class DistantMending extends PairAbility<DistantMending.Config> {
     bow.setDamage(bow.damage() - repaired);
     player.inventory().setHand(hand, bow);
     e.setDroppedExp(e.droppedExp() - spent);
-    EnchantingPairKit.feedBook(this, e.entity().location().add(0, 0.5D, 0), player, hand, AdaptParticles.XP_GLINT,
-        AdaptParticles.XP_GLINT, null, (FxEmitter fx) -> fx
+    EnchantingPairKit.feedBook(this, EnchantingDeclarations.CUE_FEED, e.entity().location().add(0, 0.5D, 0), player, hand, AdaptParticles.XP_GLINT,
+        AdaptParticles.XP_GLINT, null, EnchantingCues.FEED_LIFT, EnchantingPairKit.NO_EXTRA,
+        (FxEmitter fx) -> fx
             .particle(Particles.HAPPY_VILLAGER, 4, 0, 0, 0, 0.3D, 0.03D));
     return Outcome.INSTANT;
   }
@@ -96,8 +99,8 @@ public final class DistantMending extends PairAbility<DistantMending.Config> {
     @ConfigDoc(value = "Durability one point of experience repairs before the level multiplier, as vanilla Mending does.", impact = "Higher values repair more.")
     double repairPerExperience = 2D;
     @ConfigDoc(value = "Repair multiplier at levels 1, 2 and 3.", impact = "Higher values repair more.")
-    double[] repairMultiplierByLevel = {1.5D, 1.75D, 2D};
+    double[] repairMultiplierByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Blocks a kill must be from you at levels 1, 2 and 3.", impact = "Lower values count closer kills.")
-    double[] rangeByLevel = {20D, 16D, 12D};
+    double[] rangeByLevel = {16D, 12D, 8D};
   }
 }

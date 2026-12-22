@@ -15,7 +15,6 @@ public final class TragOulCues {
 
     private static final Rgb BLOOD = new Rgb(150, 8, 16);
     private static final Rgb DARK_BLOOD = new Rgb(70, 0, 8);
-    private static final Rgb WITHER = new Rgb(28, 24, 30);
     private static final Rgb PLAGUE = new Rgb(96, 128, 40);
     /** How far a stream into the player runs before it stops short of the camera. */
     private static final double SHORT = 0.65D;
@@ -33,33 +32,16 @@ public final class TragOulCues {
         graves(cues);
         trails(cues);
         TragOulHitCues.register(cues);
+        TragOulRowCues.register(cues);
+        TragOulPairCuesA.register(cues);
+        TragOulAxesPairCues.register(cues);
+        TragOulBloodGuardCues.register(cues);
+        TragOulBrewingCues.register(cues);
+        TragOulChronosPairCues.register(cues);
+        TragOulDiscoveryPairCues.register(cues);
     }
 
     private static void thorns(CueSet cues) {
-        cues.cue("thorns", 8, (CueKit k) -> {
-            Vec3 hit = k.anchor().add(0.0D, 1.0D, 0.0D);
-            Vec3 chest = target(k, hit);
-            spikes(k, k.brush("adapt:bone_shard", "minecraft:crit"), chest, hit, 3);
-            if (k.at(3)) {
-                k.cone(k.brush("adapt:bone_shard", "minecraft:crit"), hit, hit.subtract(chest), 50.0D, 6, 0.15D, 0.35D);
-                k.sound("adapt:tragoul.thorns", 0.7D, k.flag("lethal") ? 0.8D : 1.3D);
-            }
-            if (k.at(4) && k.flag("lethal")) {
-                k.cone(k.brush("adapt:blood_drop", "minecraft:damage_indicator"), hit, Vec3.UP, 60.0D, 5, 0.1D, 0.25D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.attack.crit", 0.4D, 1.4D);
-            }
-        });
-        cues.cue("stone_thorns", 8, (CueKit k) -> {
-            Vec3 chest = target(k, k.anchor());
-            spikes(k, k.brush("adapt:rock_chip", "minecraft:crit"), chest, k.anchor(), 3);
-            if (k.at(3)) {
-                k.cone(k.block(null), k.anchor(), k.anchor().subtract(chest), 45.0D, 10, 0.12D, 0.3D);
-                k.sound("minecraft:block.stone.break", 0.8D, 0.8D);
-                k.sound("adapt:tragoul.thorns", 0.5D, 0.9D);
-            }
-        });
         cues.cue("briar_thorns", 8, (CueKit k) -> {
             Vec3 chest = target(k, k.anchor());
             spikes(k, k.brush("adapt:bone_shard", "minecraft:crit"), chest, k.anchor(), 3);
@@ -69,27 +51,6 @@ public final class TragOulCues {
             if (k.at(3)) {
                 k.cone(k.brush("adapt:leaf_fall", "minecraft:falling_spore_blossom"), k.anchor(), k.anchor().subtract(chest), 50.0D, 6, 0.1D, 0.25D);
                 k.sound("adapt:tragoul.thorns", 0.6D, 1.1D);
-            }
-        });
-        cues.cue("sickness_thorns", 9, (CueKit k) -> {
-            Rgb tint = k.color("tint", PLAGUE);
-            Vec3 chest = target(k, k.anchor());
-            spikes(k, k.brush("adapt:plague", "minecraft:witch").tint(tint), chest, k.anchor(), 3);
-            if (k.age() >= 3) {
-                Looks.shell(k, 0, k.anchor(), 0.2D + 0.2D * Shells.ease((k.age() - 2.0D) / 3.0D), false, Shells.ease((9.0D - k.age()) / 4.0D),
-                        tint.packed());
-            }
-            if (k.at(3)) {
-                k.sound("adapt:tragoul.thorns", 0.5D, 1.1D);
-                k.sound("minecraft:block.brewing_stand.brew", 0.4D, 1.6D);
-            }
-        });
-        cues.cue("pain_plating", 8, (CueKit k) -> {
-            if (k.at(4)) {
-                k.sound("minecraft:item.armor.equip_iron", 0.6D, 0.8D);
-            }
-            if (k.at(0)) {
-                k.sound("adapt:tragoul.thorns", 0.4D, 1.6D);
             }
         });
         cues.cue("rim_spikes", 7, (CueKit k) -> {
@@ -123,7 +84,7 @@ public final class TragOulCues {
         cues.cue("drain", 10, (CueKit k) -> {
             Vec3 chest = k.at(0.0D, 1.1D, 0.0D);
             Vec3 source = k.vector("from", target(k, chest));
-            Vec3 stop = shortOf(source, chest, SHORT);
+            Vec3 stop = k.vector("stop", shortOf(source, chest, SHORT));
             double amount = Math.min(1.0D, 0.35D + k.number("amount", 1.0D) * 0.15D);
             reel(k, k.brush("adapt:blood_mote", "minecraft:dust"), source, stop, 0, 6, k.count(3, amount), 0.08D);
             ribbon(k, k.dust(BLOOD, (float) (0.6D + amount)), source, stop, 0, 6, 8, 0.12D);
@@ -152,14 +113,6 @@ public final class TragOulCues {
             Looks.tether(k, 0, k.anchor(), reach, 0.07D, Looks.strength(k, 1.0D, 4.0D), SOUL_CORD);
             if (k.at(2)) {
                 k.point(k.brush("adapt:soul_wisp", "minecraft:soul"), reach, Vec3.ZERO);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:particle.soul_escape", 0.4D, 1.4D);
-            }
-        });
-        cues.cue("siphon_link", 9, (CueKit k) -> {
-            if (k.at(6)) {
-                k.sound("minecraft:entity.wolf.pant", 0.4D, 1.3D);
             }
             if (k.at(0)) {
                 k.sound("minecraft:particle.soul_escape", 0.4D, 1.4D);
@@ -206,28 +159,6 @@ public final class TragOulCues {
             }
             if (k.at(0)) {
                 k.sound("adapt:tragoul.drain", 0.4D, 0.9D);
-            }
-        });
-        cues.cue("counter_lash", 8, (CueKit k) -> {
-            Vec3 mob = target(k, k.anchor());
-            whip(k, k.dust(BLOOD, 1.1F), k.anchor(), mob, 0, 4);
-            if (k.at(4)) {
-                k.cone(k.brush("adapt:blood_drop", "minecraft:damage_indicator"), mob, mob.subtract(k.anchor()), 40.0D, 8, 0.08D, 0.2D);
-                k.point(k.brush("adapt:impact_ring", "minecraft:crit"), mob, Vec3.ZERO);
-                k.sound("adapt:tragoul.thorns", 0.4D, 1.5D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.attack.sweep", 0.5D, 1.3D);
-            }
-        });
-        cues.cue("pet_link", 9, (CueKit k) -> {
-            if (k.at(6)) {
-                k.sound("minecraft:entity.wolf.growl", 0.35D, 1.4D);
-            }
-        });
-        cues.cue("soul_soil", 6, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.soul_sand.step", 0.5D, 0.8D);
             }
         });
         cues.cue("heal_pulse", 6, (CueKit k) -> {
@@ -277,7 +208,6 @@ public final class TragOulCues {
     }
 
     private static void bursts(CueSet cues) {
-        cues.cue("nova", 14, TragOulCues::nova);
         cues.cue("golem_nova", 12, (CueKit k) -> {
             double radius = k.number("radius", 4.0D);
             if (k.at(0)) {
@@ -291,7 +221,6 @@ public final class TragOulCues {
                 k.sound("minecraft:block.stone.break", 0.8D, 0.7D);
             }
         });
-        cues.cue("hit_flash", 5, TragOulCues::novaHit);
         cues.cue("wither_blood", 14, (CueKit k) -> {
             double radius = k.number("radius", 5.0D);
             Vec3 floor = k.at(0.0D, 0.1D, 0.0D);
@@ -348,11 +277,6 @@ public final class TragOulCues {
                 k.sound("minecraft:block.azalea_leaves.place", 0.6D, 0.9D);
             }
         });
-        cues.cue("flight_response", 6, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.big_fall", 0.35D, 1.6D);
-            }
-        });
     }
 
     static void bloodWave(CueKit k) {
@@ -376,33 +300,26 @@ public final class TragOulCues {
         }
     }
 
-    // Two uneven hooked splinters peel away from the body and fall back into the ground.
-    static void nova(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.bone_block.break", .55, .65);
-            k.sound("minecraft:block.respawn_anchor.deplete", .3, .85);
-        }
-        double spread = Math.clamp(k.number("radius", 4) * .19, .48, 1.32);
+    /**
+     * Corpse Explosion's two hooked splinters, without sounds: a {@code blood} one and a {@code bone} one peel away from the
+     * anchor, spread by {@code radius}, and fall back into the ground over ticks 0 to 10, in surfaces
+     * {@code slotBase} and {@code slotBase + 1}.
+     */
+    static void splinters(CueKit k, int slotBase, double radius, int blood, int bone) {
+        double spread = Math.clamp(radius * .19, .48, 1.32);
         for (int i = 0; i < 2; i++) {
             double t = (k.age() + 1 - i * 2) / 10.0;
             if (t <= 0 || t >= 1) continue;
             double lift = 4 * t * (1 - t);
             double bend = (i == 0 ? -1 : .72) * spread * Shells.ease(t * 1.7);
             double height = (i == 0 ? .79 : 1.17) * lift;
-            MeshArt.taper(k, i, i == 0 ? k.color("tint", BLOOD).packed() : 0xE7D3B0, .10, lift,
+            MeshArt.taper(k, slotBase + i, i == 0 ? blood : bone, .10, lift,
                     new Vec3(.12 * bend, .06, -.08),
                     new Vec3(.63 * bend, .10 + .18 * height, -.21),
                     new Vec3(bend, .09 + .54 * height, .03),
                     new Vec3(.94 * bend, .06 + .82 * height, .17),
                     new Vec3(.61 * bend, .06 + height, .24));
         }
-    }
-
-    static void novaHit(CueKit k) {
-        double t = k.age() / 4.0;
-        MeshArt.taper(k, 0, k.color("tint", BLOOD).packed(), .055, 1 - t,
-                new Vec3(-.41, .13 - .21 * t, .12), new Vec3(-.29, -.15 - .21 * t, .30),
-                new Vec3(.04, -.18 - .21 * t, .4), new Vec3(.26, -.09 - .21 * t, .31));
     }
 
     private static void servants(CueSet cues) {
@@ -436,21 +353,6 @@ public final class TragOulCues {
                 k.sound("minecraft:block.bone_block.place", 0.5D, 0.9D);
             }
         });
-        cues.cue("bone_scatter", 10, (CueKit k) -> {
-            if (k.at(0)) {
-                k.cone(k.brush("adapt:bone_shard", "minecraft:crit"), k.anchor(), Vec3.UP, 85.0D, 10, 0.15D, 0.35D);
-                k.sound("minecraft:entity.skeleton.death", 0.6D, 0.8D);
-                k.sound("minecraft:block.bone_block.break", 0.6D, 0.9D);
-            }
-        });
-        cues.cue("bone_regather", 12, (CueKit k) -> {
-            if (k.at(7)) {
-                k.sound("minecraft:entity.skeleton.ambient", 0.8D, 0.6D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:block.bone_block.place", 0.6D, 0.7D);
-            }
-        });
         cues.cue("role_switch", 7, (CueKit k) -> {
             Looks.swirl(k, 0, k.anchor(), 0.5D, 0.4D + 1.6D * Shells.ease((k.age() + 1.0D) / 5.0D), k.age() * 0.08D, Looks.strength(k, 1.0D, 3.0D),
                     0xE8E0CC);
@@ -468,8 +370,6 @@ public final class TragOulCues {
             if (k.at(9)) {
                 k.sound("minecraft:block.enchantment_table.use", 0.6D, 1.2D);
             }
-        });
-        cues.cue("sentinel_post", 1, (CueKit k) -> {
         });
         cues.cue("servant_ward", 1, (CueKit k) -> {
             if (k.at(0)) {
@@ -513,11 +413,6 @@ public final class TragOulCues {
                 k.sound("minecraft:block.conduit.ambient.short", 0.5D, 1.0D);
             }
         });
-        cues.cue("skull_crown", 10, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.wither_skeleton.hurt", 0.7D, 0.7D);
-            }
-        });
         cues.cue("skull_ember", 1, (CueKit k) -> {
         });
         cues.cue("wither_smoke", 1, (CueKit k) -> {
@@ -526,24 +421,6 @@ public final class TragOulCues {
             Looks.shell(k, 0, k.anchor(), 0.25D + 0.2D * Shells.ease((k.age() + 1.0D) / 3.0D), false, Shells.ease((6.0D - k.age()) / 4.0D), 0x4A3C5A);
             if (k.at(0)) {
                 k.sound("minecraft:entity.wither.hurt", 0.3D, 1.6D);
-            }
-        });
-        cues.cue("dark_slash", 6, (CueKit k) -> {
-            Vec3 body = k.at(0.0D, 1.1D, 0.0D);
-            Vec3 heading = CueKit.flat(k.heading());
-            Vec3 side = CueKit.side(heading);
-            double fade = Looks.strength(k, 1.0D, 4.0D);
-            double swing = Shells.ease((k.age() + 1.0D) / 3.0D);
-            ElementLooks.slash(k, 0, body, Vec3.UP.add(side.multiply(0.6D)), heading, 0.9D, 0.35D, Math.toRadians(-50.0D + 100.0D * swing), fade, 0x7A5AA0);
-            if (k.age() >= 1) {
-                double back = Shells.ease(k.age() / 3.0D);
-                ElementLooks.slash(k, 1, body, Vec3.UP.subtract(side.multiply(0.6D)), heading, 0.9D, 0.35D, Math.toRadians(50.0D - 100.0D * back), fade, 0x7A5AA0);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.attack.sweep", 0.5D, 0.6D);
-            }
-            if (k.at(1)) {
-                k.sound("minecraft:entity.phantom.bite", 0.4D, 0.7D);
             }
         });
         cues.cue("owner_trail", 1, (CueKit k) -> {
@@ -577,15 +454,6 @@ public final class TragOulCues {
     }
 
     private static void marrow(CueSet cues) {
-        cues.cue("marrow_crack", 8, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.bone_block.break", 0.6D, 1.3D);
-            }
-            Looks.wave(k, 0, k.anchor(), 0.1D, 0.55D, 5, 7, 1, 0xE8E0CC);
-            if (k.at(5)) {
-                k.sound("minecraft:block.bone_block.fall", 0.5D, 1.1D);
-            }
-        });
         cues.cue("bone_block_crack", 9, (CueKit k) -> {
             double burst = Shells.ease((k.age() + 1.0D) / 3.0D);
             ElementLooks.spikes(k, 0, k.at(0.0D, -0.9D, 0.0D), ElementLooks.BONE_TEXTURE, 0.3D + 0.3D * burst, 0.55D * burst, -0.5D, 0.9D,
@@ -610,30 +478,6 @@ public final class TragOulCues {
                 k.point(k.brush("adapt:impact_ring", "minecraft:crit"), k.anchor(), Vec3.ZERO);
                 k.sound("minecraft:block.bone_block.break", 0.8D, 0.9D);
                 k.sound("minecraft:entity.player.attack.strong", 0.6D, 0.9D);
-            }
-        });
-        cues.cue("fish_scales", 8, (CueKit k) -> {
-            if (k.at(1)) {
-                k.sound("minecraft:block.bone_block.hit", 0.6D, 1.4D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.cod.flop", 0.7D, 1.2D);
-            }
-        });
-        cues.cue("fossil", 9, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:item.brush.brushing.gravel", 0.6D, 1.0D);
-            }
-            if (k.at(3)) {
-                k.sound("minecraft:block.bone_block.hit", 0.5D, 1.5D);
-            }
-        });
-        cues.cue("bottling", 8, (CueKit k) -> {
-            if (k.at(5)) {
-                k.sound("minecraft:item.bottle.fill", 0.6D, 0.8D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:block.brewing_stand.brew", 0.4D, 1.3D);
             }
         });
         cues.cue("marrow_lapis", 9, (CueKit k) -> {
@@ -662,39 +506,14 @@ public final class TragOulCues {
                 k.sound("minecraft:entity.skeleton.hurt", 0.5D, 1.2D);
             }
         });
-        cues.cue("reservoir", 1, (CueKit k) -> {
-        });
         cues.cue("ballast", 1, (CueKit k) -> {
         });
     }
 
     private static void lances(CueSet cues) {
-        cues.cue("lance_hit", 7, (CueKit k) -> {
-            Vec3 body = k.anchor().add(0.0D, 0.6D, 0.0D);
-            if (k.at(0)) {
-                k.cone(k.brush("adapt:bone_shard", "minecraft:crit"), body, k.heading().multiply(-1.0D), 45.0D, 8, 0.15D, 0.3D);
-                k.cone(k.brush("adapt:blood_drop", "minecraft:damage_indicator"), body, Vec3.UP, 60.0D, 4, 0.08D, 0.2D);
-                k.sound("minecraft:item.trident.hit", 0.7D, k.number("pitch", 1.0D));
-                k.sound("adapt:tragoul.thorns", 0.4D, 1.4D);
-            }
-        });
-        cues.cue("lance_launch", 7, (CueKit k) -> {
-            Looks.gather(k, 0, k.at(0.0D, -0.8D, 0.0D), 0.5D, 1.4D, 0xC0202C);
-            if (k.at(3)) {
-                k.cone(k.brush("adapt:bone_shard", "minecraft:crit"), k.anchor(), Vec3.UP, 15.0D, 6, 0.3D, 0.5D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:item.trident.riptide_1", 0.5D, 1.3D);
-                k.sound("minecraft:entity.wither.shoot", 0.25D, 1.8D);
-            }
-        });
         cues.cue("blood_lance", 1, (CueKit k) -> {
         });
-        cues.cue("fist_lance", 1, (CueKit k) -> {
-        });
         cues.cue("tracking_lance", 1, (CueKit k) -> {
-        });
-        cues.cue("bleed_drips", 22, (CueKit k) -> {
         });
         cues.cue("frailty_drips", 24, (CueKit k) -> {
         });
@@ -744,13 +563,17 @@ public final class TragOulCues {
                 k.sound("minecraft:entity.wither.ambient", 0.2D, 1.8D);
             }
         });
-        cues.cue("curse_glyphs", 12, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.enchantment_table.use", 0.4D, 0.6D);
-            }
-        });
         cues.cue("plague_vintner", 10, (CueKit k) -> {
             Rgb tint = k.color("tint", PLAGUE);
+            if (k.integer("phase", 1) == 0) {
+                double rise = Shells.ease((k.age() + 1.0D) / 6.0D);
+                ElementLooks.ring(k, 0, k.at(0.0D, 0.1D, 0.0D), Vec3.UP, 0.3D + 0.9D * rise, 0.14D,
+                        Shells.ease((k.lifetime() - k.age()) / 5.0D), tint.packed());
+                if (k.at(0)) {
+                    k.sound("minecraft:entity.witch.drink", 0.6D, 0.6D);
+                }
+                return;
+            }
             Vec3 source = target(k, k.anchor());
             arcReel(k, k.dust(tint, 1.2F), source, k.anchor(), 0, 6, 1.3D, 3);
             if (k.age() >= 6) {
@@ -760,10 +583,6 @@ public final class TragOulCues {
             }
             if (k.at(6)) {
                 k.scatter(k.brush("adapt:plague", "minecraft:witch").tint(tint), k.anchor(), 5, 0.2D, 0.02D);
-                k.sound("minecraft:block.brewing_stand.brew", 0.5D, 1.4D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.witch.throw", 0.4D, 0.8D);
             }
         });
         cues.cue("plague_mark", 8, (CueKit k) -> {
@@ -780,14 +599,6 @@ public final class TragOulCues {
                 k.sound("minecraft:entity.player.attack.nodamage", 0.6D, 0.6D);
             }
         });
-        cues.cue("stolen_seconds", 12, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.3D);
-            }
-            if (k.at(8)) {
-                k.sound("minecraft:entity.experience_orb.pickup", 0.3D, 1.8D);
-            }
-        });
         cues.cue("pact", 12, (CueKit k) -> {
             if (k.flag("buff")) {
                 int index = k.integer("index", 0);
@@ -800,14 +611,6 @@ public final class TragOulCues {
             pactThreads(k, k.anchor(), 2);
             if (k.at(1)) {
                 k.sound("minecraft:block.respawn_anchor.charge", 0.5D, 0.7D);
-            }
-        });
-        cues.cue("pact_shield", 9, (CueKit k) -> {
-            if (k.at(4)) {
-                k.sound("minecraft:block.respawn_anchor.charge", 0.3D, 1.5D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:item.shield.block", 0.6D, 0.7D);
             }
         });
         cues.cue("pact_boon", 7, (CueKit k) -> {
@@ -869,18 +672,6 @@ public final class TragOulCues {
                 k.sound("minecraft:block.gravel.break", 0.6D, 0.6D);
             }
         });
-        cues.cue("bone_wall", 9, (CueKit k) -> {
-            double height = Math.max(1.0D, k.integer("height", 2));
-            Looks.wave(k, 0, k.at(0.0D, -0.45D, 0.0D), 0.3D, 1.0D, 0, 4, 3, 0xD8D0C0);
-            double grow = Shells.ease((k.age() + 1.0D) / 5.0D);
-            ElementLooks.spikes(k, 1, k.at(0.0D, -0.5D, 0.0D), ElementLooks.BONE_TEXTURE, 0.55D, height * grow, 0.3D, 1.1D,
-                    Shells.ease((k.lifetime() - k.age()) / 3.0D), 0xE8E0CC);
-            if (k.during(0, 4)) {
-                double top = -0.5D + height * (k.age() + 1) / 5.0D;
-                k.scatter(k.brush("adapt:bone_shard", "minecraft:crit"), k.at(0.0D, top, 0.0D), 1, 0.3D, 0.05D);
-                k.sound("minecraft:block.bone_block.place", 0.7D, 0.6D + k.age() * 0.15D);
-            }
-        });
         cues.cue("grave_page", 12, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:item.book.page_turn", 0.7D, 0.8D);
@@ -904,13 +695,6 @@ public final class TragOulCues {
                 k.sound("minecraft:entity.enderman.teleport", 0.7D, 0.6D);
             }
         });
-        cues.cue("seep_stain", 40, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.honey_block.slide", 0.4D, 0.6D);
-            }
-        });
-        cues.cue("blood_trail", 1, (CueKit k) -> {
-        });
         cues.cue("tide_ward", 12, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.conduit.activate", 0.4D, 1.5D);
@@ -924,40 +708,6 @@ public final class TragOulCues {
     }
 
     private static void trails(CueSet cues) {
-        cues.cue("death_swing", 8, (CueKit k) -> {
-            double radius = k.number("radius", 3.0D);
-            Vec3 heading = CueKit.flat(Vec3.fromRotation((float) k.number("yaw", 0.0D), 0.0F));
-            double swing = Shells.ease((k.age() + 1.0D) / 5.0D);
-            ElementLooks.slash(k, 0, k.at(0.0D, 1.0D, 0.0D), Vec3.UP, heading, radius, Math.min(1.2D, radius * 0.35D),
-                    Math.toRadians(-300.0D * swing), Looks.strength(k, 1.0D, 4.0D), 0xC0303A);
-            int count = k.integer("count", 0);
-            for (int index = 0; index < count; index++) {
-                Vec3 mob = k.entity("t" + index);
-                if (mob != null) {
-                    Vec3 from = mob.add(0.0D, 1.0D, 0.0D);
-                    reel(k, k.brush("adapt:blood_mote", "minecraft:dust"), from, shortOf(from, k.at(0.0D, 1.1D, 0.0D), SHORT), 2, 7, 2, 0.06D);
-                }
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.attack.sweep", 0.8D, 0.6D);
-            }
-            if (k.at(2)) {
-                k.sound("minecraft:item.axe.strip", 0.5D, 0.6D);
-            }
-            if (k.at(6)) {
-                k.sound("adapt:tragoul.drain", 0.4D, 1.3D);
-            }
-        });
-        cues.cue("splinters", 8, (CueKit k) -> {
-            Vec3 from = target(k, k.anchor());
-            Vec3 flight = k.anchor().subtract(from);
-            double reach = Shells.ease((k.age() + 1.0D) / 3.0D);
-            Looks.tether(k, 0, from, from.add(flight.multiply(reach)), 0.04D, Looks.strength(k, 1.0D, 4.0D), 0xE8E0CC);
-            if (k.at(0)) {
-                k.cone(k.brush("adapt:bone_shard", "minecraft:crit"), k.anchor(), flight, 25.0D, 5, 0.25D, 0.45D);
-                k.sound("minecraft:block.bone_block.break", 0.6D, 1.4D);
-            }
-        });
         cues.cue("bone_dig", 7, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.stone.break", 0.7D, 0.9D);
@@ -1023,11 +773,6 @@ public final class TragOulCues {
         for (int k = 0; k < total; k++) {
             kit.point(brush, head.add(kit.gauss(0.05D), kit.gauss(0.05D), kit.gauss(0.05D)), Vec3.ZERO);
         }
-    }
-
-    /** A lash that snaps from {@code from} to {@code to}: the line draws in, then whips with a sideways kick. */
-    private static void whip(CueKit kit, CueKit.Brush brush, Vec3 from, Vec3 to, int start, int end) {
-        ribbon(kit, brush, from, to, start, end, 12, 0.25D);
     }
 
     /** Spikes punching out of {@code chest} toward {@code hit}: beads racing down the line over {@code ticks}. */

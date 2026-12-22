@@ -1,37 +1,44 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.content.mutation.pairs.swords.SwordsKit;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Agility leading Swords, first ability: launching off a wall toward a creature arms your next sword swing within a
@@ -41,8 +48,8 @@ public final class WallSpringCut extends PairAbility<WallSpringCut.Config> {
   private static final Id CUE_CUT = Id.adapt("agility/wall_spring_cut");
   private static final Id CUE_REACH = Id.adapt("agility/reach_arc");
   private static final String SLOT = "wall-spring-cut";
-  private final AgilityMoves.ReleaseSpotter releases = new AgilityMoves.ReleaseSpotter(
-      this, this::watchesWallKick, this::onWallKick);
+  private Subscription releases = Subscription.NONE;
+  private final Set<UUID> sweeping = ConcurrentHashMap.newKeySet();
   private final Map<UUID, Long> armedAt = playerState();
 
   public WallSpringCut(MutationSlot slot) {
@@ -54,20 +61,32 @@ public final class WallSpringCut extends PairAbility<WallSpringCut.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().reachByLevel, level), 1), 1);
     statLore(v, Format.f(byLevel(getConfig().refillsByLevel, level)), 2);
+    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 1), 3);
+    statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 4);
+    statLore(v, Format.duration(getConfig().protectMillis, 1), 5);
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void before(PlayerToggleSneakEvent e) {
-    releases.before(e);
+  @Override
+  protected void onRuntimeActivated() {
+    releases = AgilityMoves.onMove((PlayerRef player, AgilityMoves.MoveKind move) -> {
+      if (getActiveLevel(player) <= 0 || !ItemKinds.isSword(player.inventory().mainHand())) {
+        return;
+      }
+      if (move == AgilityMoves.MoveKind.WALL_JUMP) {
+        onWallKick(player);
+      }
+      TempestFlow flow = SwordsKit.tempestFlow(player);
+      if (flow != null) {
+        flow.add(player);
+        flow.protect(player.uuid(), System.currentTimeMillis() + getConfig().protectMillis);
+      }
+    });
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void after(PlayerToggleSneakEvent e) {
-    releases.after(e);
-  }
-
-  private boolean watchesWallKick(PlayerRef player) {
-    return getActiveLevel(player) > 0;
+  @Override
+  public void unregister() {
+    releases.cancel();
+    super.unregister();
   }
 
   private void onWallKick(PlayerRef player) {
@@ -84,33 +103,53 @@ public final class WallSpringCut extends PairAbility<WallSpringCut.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    if (armedAt.isEmpty() || !(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef)) {
+    if (e.cause() != DamageCause.ENTITY_ATTACK || e.damage() <= 0D || !(e.damager() instanceof PlayerRef player)
+        || !(e.entity() instanceof LivingRef target) || sweeping.contains(player.uuid())
+        || !ItemKinds.isSword(player.inventory().mainHand()) || getActiveDamageLevel(player, target) <= 0) {
       return;
     }
     Long at = armedAt.remove(player.uuid());
-    if (at != null && AgilityMoves.now() - at <= getConfig().windowTicks
-        && ItemKinds.isSword(player.inventory().mainHand()) && getActiveLevel(player) > 0) {
-      fire(player, e.entity(), e.entity().location(), false, e);
+    boolean kicked = at != null && AgilityMoves.now() - at <= getConfig().windowTicks;
+    int cap = SwordsKit.flowCap(player);
+    if (kicked || cap > 0 && SwordsKit.flowStacks(player) >= cap) {
+      fire(player, target, target.location(), false, new Cut(e, kicked));
     }
+  }
+
+  private record Cut(EntityDamageByEntityEvent hit, boolean kicked) {
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
+    Cut cut = context(Cut.class);
     PlayerRef player = use.player();
-    if (e == null) {
+    if (cut == null || !sweeping.add(player.uuid())) {
       return Outcome.MISSED;
     }
-    double sweep = e.damage() * getConfig().cycloneShare;
-    double radius = getConfig().cycloneRadius;
-    for (EntityRef nearby : e.entity().nearbyEntities(radius, 1.5D, radius)) {
-      if (nearby instanceof LivingRef living && !(nearby instanceof PlayerRef) && !nearby.uuid().equals(e.entity().uuid())
-          && getActiveDamageLevel(player, living) > 0) {
-        living.damage(sweep, player);
+    EntityDamageByEntityEvent e = cut.hit;
+    double radius = byLevel(getConfig().radiusByLevel, use.level());
+    double sweep = e.damage() * byLevel(getConfig().shareByLevel, use.level());
+    int struck = 0;
+    try {
+      for (EntityRef nearby : e.entity().nearbyEntities(radius, 1.5D, radius)) {
+        if (nearby instanceof MobRef living && !nearby.uuid().equals(e.entity().uuid())
+            && !TargetRules.claimed(living) && TargetRules.harmable(this, player, living)
+            && e.entity().location().distance(living.location()) <= radius && player.hasLineOfSight(living)
+            && getActiveDamageLevel(player, living) > 0) {
+          living.damage(sweep, player);
+          if (++struck >= getConfig().victimCap) {
+            break;
+          }
+        }
       }
+    } finally {
+      sweeping.remove(player.uuid());
     }
-    if (byLevel(getConfig().refillsByLevel, use.level()) > 0) {
+    if (cut.kicked && byLevel(getConfig().refillsByLevel, use.level()) > 0) {
       AgilityMoves.refundAirCharges(player, byLevel(getConfig().refillsByLevel, use.level()));
+    }
+    if (!cut.kicked && struck == 0) {
+      return Outcome.MISSED;
     }
     cue(e.entity().location(), AgilityMoves.cue(CUE_CUT, this), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
       MotionRigs.sweep(this, e.entity().location().add(0D, 1D, 0D), player.location().direction(), Math.max(1.2D, radius), 140D,
@@ -138,7 +177,7 @@ public final class WallSpringCut extends PairAbility<WallSpringCut.Config> {
     return false;
   }
 
-  @ConfigDescription("A wall jump toward a creature arms a cyclone sword cut with extra reach.")
+  @ConfigDescription("Agility moves build and guard Tempest Flow. A full flow or a wall jump gives the sword a sweeping cut.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra reach of the armed swing at levels 1, 2 and 3, in blocks.", impact = "Higher values hit from farther.")
     double[] reachByLevel = {0.5D, 1D, 1.5D};
@@ -146,10 +185,14 @@ public final class WallSpringCut extends PairAbility<WallSpringCut.Config> {
     int[] refillsByLevel = {0, 1, 1};
     @ConfigDoc(value = "Ticks after the launch the swing stays armed.", impact = "Higher values give more time to land it.")
     long windowTicks = 20L;
-    @ConfigDoc(value = "Share of the hit the cyclone deals to each creature around the target.", impact = "Higher values cut the crowd harder.")
-    double cycloneShare = 0.5D;
-    @ConfigDoc(value = "Radius of the cyclone around the target, in blocks.", impact = "Higher values reach more of the crowd.")
-    double cycloneRadius = 2.5D;
+    @ConfigDoc(value = "Share of sword damage dealt to nearby creatures.", impact = "Higher values cut harder.")
+    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Radius of a sweeping cut in blocks.", impact = "Higher values cut wider.")
+    double[] radiusByLevel = {2.5D, 3D, 3.5D};
+    @ConfigDoc(value = "Time each move keeps a hit from breaking flow in milliseconds.", impact = "Higher values make a chain easier to hold.")
+    long protectMillis = 1_000L;
+    @ConfigDoc(value = "Maximum additional creatures per cut.", impact = "Higher values hit more of a crowd.")
+    int victimCap = 8;
     @ConfigDoc(value = "Farthest a creature can be for the launch to count as toward it, in blocks.", impact = "Higher values arm from farther away.")
     double aimRange = 8D;
     @ConfigDoc(value = "Cosine of the widest angle between your look and the creature.", impact = "Lower values accept looser aim.")

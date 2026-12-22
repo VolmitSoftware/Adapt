@@ -78,7 +78,7 @@ public final class PetWarden extends PairAbility<PetWarden.Config> {
   @ConfigDescription("A mob that hurts one of your pets near a Guardian golem becomes that golem's target.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks from the hurt pet within which a Guardian takes up its defence at levels 1, 2 and 3.", impact = "Higher values guard pets from farther away.")
-    double[] radiusByLevel = {16D, 20D, 24D};
+    double[] radiusByLevel = {20D, 26D, 32D};
     @ConfigDoc(value = "How long the Guardian stays on the attacker before it returns, in milliseconds.", impact = "Higher values keep the Guardian on it longer.")
     long commandMillis = 15_000L;
   }

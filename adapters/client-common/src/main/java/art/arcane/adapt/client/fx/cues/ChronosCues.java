@@ -1,13 +1,21 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.api.fx.ChronosBind;
+import art.arcane.adapt.api.fx.FxPiece;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
-import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
+
 
 /** Chronos's coded cues. */
 public final class ChronosCues {
+    static final int TIME_LORD_TICKS = 12;
+    static final int ROOT_TICKS = 20;
+    static final double THREAD_WIDTH = .078D;
+    static final double PREY_THREAD_WIDTH = .09D;
     private ChronosCues() {
     }
 
@@ -20,19 +28,17 @@ public final class ChronosCues {
         cues.cue("bottle_empty", 4, ChronosCues::bottleEmpty);
         cues.cue("bottle_full", 1, ChronosCues::bottleFull);
         cues.cue("sand_pour", 4, ChronosCues::sandPour);
-        cues.cue("root", 14, ChronosCues::root);
+        cues.cue("root", ROOT_TICKS, ChronosCues::root);
         cues.cue("freeze", 6, ChronosCues::freeze);
         cues.cue("debt", 1, ChronosCues::debt);
         cues.cue("overtime", 2, ChronosCues::overtime);
         cues.cue("overtime_stretch", 1, ChronosCues::overtimeStretch);
         cues.cue("hourglass", 6, ChronosCues::hourglass);
+        cues.cue("time_lord_restored", TIME_LORD_TICKS, ChronosCues::timeLordRestored);
         cues.cue("slowfall", 1, ChronosCues::slowfall);
         cues.cue("pocket_drift", 1, ChronosCues::pocketDrift);
         cues.cue("restore", 2, ChronosCues::restore);
-        cues.cue("long_undo", 1, ChronosCues::longUndo);
-        cues.cue("long_undo_block", 1, ChronosCues::longUndoBlock);
         cues.cue("overclock", 6, ChronosCues::overclock);
-        cues.cue("paused_potions", 3, ChronosCues::pausedPotions);
         cues.cue("season_turn", 1, ChronosCues::seasonTurn);
         ChronosAdaptRewindCues.register(cues);
         ChronosPairCues.register(cues);
@@ -92,17 +98,52 @@ public final class ChronosCues {
         }
     }
 
-    /** A thread catches, then draws its tail into the contact point. */
+    /**
+     * A thread catches, then draws its tail into the contact point. Rooted Prey's thread is brass with a bone tip that
+     * stays at its end, and two blood drops fall from there to the ground and spread.
+     */
     static void root(CueKit k) {
         ChronosBind bind = ChronosBind.read(k.args());
         if (k.at(0)) {
-            k.sound(bind.sound, k.anchor(), .38, bind.pitch);
+            k.sound(bind.sound, k.anchor(), bind.volume, bind.pitch);
         }
         double width = k.number("width", .6);
         Vec3 forward = k.heading();
         catchThread(k, bind, forward, width, k.age(), 0);
         if (bind == ChronosBind.ECHO) {
             catchThread(k, bind, forward, width, k.age() - 2, 1);
+        }
+        if (bind == ChronosBind.ROOTED_PREY) {
+            preyResult(k, bind, forward, width);
+        }
+    }
+
+    /** Rooted Prey's Hunter result: the bone tip riding and then holding the thread's end, and the blood it draws. */
+    private static void preyResult(CueKit k, ChronosBind bind, Vec3 forward, double width) {
+        int ticks = bind.ticks();
+        Vec3 tip = k.anchor().add(bind.point(forward, width, Math.min(ticks, k.age() + 1)));
+        if (k.age() < ticks + 7) {
+            double alpha = k.age() <= ticks + 3 ? 1.0D : (ticks + 7.0D - k.age()) / 4.0D;
+            k.mesh(2, WorldMeshes.piece(tip, FxPiece.SHARD, new Transform(Vec3.ZERO, Quat.IDENTITY,
+                    new Vec3(0.05D, 0.16D, 0.05D), Quat.IDENTITY)).tint(SkillMaterial.HUNTER_BONE.packed()).alpha(alpha));
+        }
+        int fall = k.age() - ticks;
+        Vec3 end = k.anchor().add(bind.point(forward, width, ticks));
+        Vec3 floor = k.groundAt(end);
+        Vec3 ground = floor == null ? new Vec3(end.x(), k.anchor().y() + CueKit.GROUND_LIFT, end.z()) : floor;
+        if (fall >= 0 && fall < 4) {
+            for (int drop = 0; drop < 2; drop++) {
+                double start = end.y() - 0.06D * drop;
+                double y = Math.max(ground.y(), start - 0.04D * fall * (fall + 1));
+                k.mesh(3 + drop, WorldMeshes.sphere(MeshArt.BAND, new Vec3(end.x() + 0.05D * (drop - 0.5D), y, end.z()), 0.04D)
+                        .tint(SkillMaterial.HUNTER_BLOOD.packed()));
+            }
+        }
+        if (fall >= 1 && fall <= 10) {
+            double radius = 0.12D * (10 - fall) / 9.0D;
+            if (radius > 1.0E-3D) {
+                k.mesh(5, WorldMeshes.disc(MeshArt.BAND, ground, 0.0D, radius).segments(16).tint(SkillMaterial.HUNTER_BLOOD.packed()));
+            }
         }
     }
 
@@ -116,7 +157,9 @@ public final class ChronosCues {
         for (int i = 0; i < points.length; i++) {
             points[i] = bind.point(forward, width, head + (tail - head) * i / 8).add(0, -.12 * slot, 0);
         }
-        MeshArt.taper(k, slot, slot == 0 ? bind.tint : 0x362746, .078, .96 * Math.min(1, (head - tail) / 2), points);
+        boolean prey = bind == ChronosBind.ROOTED_PREY;
+        MeshArt.taper(k, slot, slot == 0 ? bind.tint : 0x362746, prey ? PREY_THREAD_WIDTH : THREAD_WIDTH,
+                .96 * Math.min(1, (head - tail) / 2), points);
     }
 
     /** A single fleck pinned to the point where a projectile stopped. */
@@ -163,6 +206,18 @@ public final class ChronosCues {
         }
     }
 
+    /** A restoration finished: a brass dial closes flat on the clicked block's top face, sand settles on it, a bell. */
+    static void timeLordRestored(CueKit k) {
+        double radius = Math.max(1.0D, Math.min(3.0D, k.number("radius", 2.0D) * 0.5D));
+        if (k.at(0)) {
+            ChronosArt.closing(k, k.anchor().add(0.0D, CueKit.GROUND_LIFT * 2.0D, 0.0D), radius, 12, radius * 0.07D);
+            k.sound("minecraft:block.bell.resonate", 0.4D, 0.8D);
+        }
+        if (k.at(2)) {
+            ChronosArt.sandFall(k, k.anchor().add(0.0D, 0.8D, 0.0D), 6, 0.3D);
+        }
+    }
+
     /** Slow fall starting or running out: one soft ring under the feet and a chime. */
     private static void slowfall(CueKit k) {
         ChronosArt.pulse(k, k.anchor(), 0.5D, 8, 0.03D);
@@ -189,20 +244,6 @@ public final class ChronosCues {
         }
     }
 
-    /** Long Undo: the deep chime of time running back; each block shows its own going. */
-    private static void longUndo(CueKit k) {
-        k.sound("minecraft:block.amethyst_block.resonate", 0.5D, 0.6D);
-    }
-
-    /** One block of a Long Undo as the server clears it: a few of its own fragments lift off where it stood. */
-    private static void longUndoBlock(CueKit k) {
-        Id type = k.id("block", null);
-        if (type != null) {
-            k.scatter(k.block(type), k.anchor(), 4, 0.3D, 0.04D);
-        }
-        k.sound("minecraft:block.sand.step", 0.2D, 1.4D + k.random().nextDouble() * 0.3D);
-    }
-
     /** Overclock cast: four hands spin fast over the head for a moment. */
     private static void overclock(CueKit k) {
         Vec3 dial = k.anchor().add(0.0D, 1.2D, 0.0D);
@@ -210,16 +251,6 @@ public final class ChronosCues {
             k.sound("minecraft:block.respawn_anchor.charge", 0.4D, 1.6D);
         }
         ChronosArt.hands(k, dial, 0.5D, 4, 45.0D * k.age());
-    }
-
-    /** Paused Potions: a ring shuts on the player; the HUD shows the waiting effects. */
-    private static void pausedPotions(CueKit k) {
-        if (k.during(0, 1)) {
-            ChronosArt.closing(k, k.anchor().add(0.0D, 0.3D, 0.0D), k.at(0) ? 0.7D : 0.45D, k.at(0) ? 12 : 8, 0.05D);
-        }
-        if (k.at(0)) {
-            k.sound("minecraft:block.brewing_stand.brew", 0.5D, 1.5D);
-        }
     }
 
     /** Season Turn: a few sprouts and a chime over each batch of crops it ages. */

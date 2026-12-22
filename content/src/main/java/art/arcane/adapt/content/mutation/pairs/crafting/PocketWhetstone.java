@@ -27,8 +27,8 @@ import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /**
- * Crafting leading Swords, second ability: sneak right-click with a sword in hand and a grindstone in the other to run
- * Whetstone Ritual without a placed grindstone, at part of its bonus.
+ * Crafting leading Swords, second ability: sneak right-click with a sword and a carried grindstone to run
+ * Whetstone Ritual without setting the grindstone down.
  */
 public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
   private static final Id GRINDSTONE = Id.minecraft("grindstone");
@@ -45,7 +45,7 @@ public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
-    if (e.hand() != Hand.MAIN_HAND || !e.action().isRightClick()) {
+    if (e.hand() != Hand.MAIN_HAND || !e.startsItemUse() || e.isUseDenied()) {
       return;
     }
     if (hone(e.player())) {
@@ -55,7 +55,8 @@ public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
 
   private boolean hone(PlayerRef player) {
     if (!player.isSneaking() || !player.inventory().mainHand().type().path().endsWith("_sword")
-        || !GRINDSTONE.equals(player.inventory().offHand().type()) || getActiveLevel(player) <= 0) {
+        || getActiveLevel(player) <= 0 || !(GRINDSTONE.equals(player.inventory().offHand().type())
+        || player.inventory().offHand().isEmpty() && player.inventory().contains(GRINDSTONE, 1))) {
       return false;
     }
     return fire(player, null, player.location(), false);
@@ -83,13 +84,13 @@ public final class PocketWhetstone extends PairAbility<PocketWhetstone.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A grindstone held in the other hand runs Whetstone Ritual on your sword at part of its bonus.")
+  @ConfigDescription("Sharpen a sword anywhere with a carried grindstone. At top rank the portable ritual gives a quarter more sharpness damage.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Share of the ritual's sharpness a held grindstone gives at levels 1, 2 and 3.", impact = "Higher values sharpen closer to a placed grindstone.")
-    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Share of the ritual's sharpness a portable grindstone gives at levels 1, 2 and 3.", impact = "Higher values increase the portable bonus.")
+    double[] shareByLevel = {0.8D, 1D, 1.25D};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{60_000L, 60_000L, 60_000L};
+      cooldownMillisByLevel = new long[]{35_000L, 25_000L, 15_000L};
     }
   }
 }

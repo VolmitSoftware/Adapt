@@ -45,6 +45,7 @@ import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -54,12 +55,14 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Config> {
   public static final Id ID = Id.adapt("tame/alphas_command");
-  private final TamePackCommand pack = new TamePackCommand(this, cooldowns(), (PlayerRef p) -> {
+  private final TamePackCommand pack = new TamePackCommand(this, cooldowns(), (PlayerRef p, LivingRef target, List<MobRef> pets, boolean sneaking) -> {
     addStat(p, "taming.alphas-command.commands", 1);
     xp(p, getConfig().xpPerCommand);
     if (masterworked(p) && getSkill() instanceof SkillTaming taming) {
@@ -169,6 +172,26 @@ public class TamingAlphasCommand extends SimpleAdaptation<TamingAlphasCommand.Co
         }
       });
     }
+  }
+
+  /** The creature Alpha's Command currently marks for the owner's pack, or null. */
+  public @Nullable LivingRef markedTarget(PlayerRef owner) {
+    return pack.markedBy(owner.uuid());
+  }
+
+  /**
+   * Sends the owner's pets within {@code radius} at {@code target} under Alpha's Command's target rules, spending no
+   * bone and leaving its cooldown alone. Returns how many pets went; 0 when Alpha's Command is not loaded, the owner
+   * has not learned it or the target is not a fair one.
+   */
+  public static int send(PlayerRef owner, LivingRef target, double radius) {
+    if (!(AdaptApi.content().adaptation(ID).orElse(null) instanceof TamingAlphasCommand command) || !command.isEnabled()) {
+      return 0;
+    }
+    List<MobRef> sent = new ArrayList<>();
+    command.pack.command(owner, target, (int level) -> new TamePackCommand.Tuning(radius, command.getFocusTicks(level),
+        command.getConfig().focusSpeedAmplifier, 0L, TamePackCommand.petLimit(command.getConfig().maxPets), false, 0D), sent);
+    return sent.size();
   }
 
   @Handle

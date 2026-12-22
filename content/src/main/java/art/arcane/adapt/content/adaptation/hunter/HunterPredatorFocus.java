@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.hunter;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -34,6 +35,8 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.adaptation.hunter.upgraded.ApexPredator;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -45,16 +48,20 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 
 public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Config> {
   public static final Id ID = Id.adapt("hunter/predator_focus");
   private static final Rgb FOCUS_RED = new Rgb(190, 40, 40);
-  private final HunterRamp ramps = new HunterRamp(playerState());
+  private static final List<ApexPredator.RampHook> RAMP_HOOKS = new CopyOnWriteArrayList<>();
+  final HunterRamp ramps = new HunterRamp(playerState());
   private final Map<UUID, Map<UUID, Kept>> kept = playerState();
 
   public HunterPredatorFocus() {
@@ -89,6 +96,65 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     return Math.max(1, getConfig().rampCapBase + (int) Math.round(getLevelPercent(level) * getConfig().rampCapFactor));
   }
 
+  public long getDecayMillis() {
+    return getConfig().decayMillis;
+  }
+
+  /**
+   * Consulted when this ramp starts on a new target (raise the start) and when the target changes (keep the stacks).
+   * One hook per class: registering a hook of the same class replaces it.
+   */
+  public static void ramp(ApexPredator.RampHook hook) {
+    RAMP_HOOKS.removeIf((ApexPredator.RampHook existing) -> existing.getClass() == hook.getClass());
+    RAMP_HOOKS.add(hook);
+  }
+
+  /** Sets the player's Predator Focus ramp on {@code target} to {@code stacks}, capped; nothing without it. */
+  public static void setStacks(PlayerRef player, LivingRef target, int stacks) {
+    Adaptation<?> adaptation = AdaptApi.content().adaptation(ID).orElse(null);
+    if (!(adaptation instanceof HunterPredatorFocus focus) || !focus.isEnabled()) {
+      return;
+    }
+    int level = focus.getActiveLevel(player);
+    if (level <= 0) {
+      return;
+    }
+    int cap = focus.getRampCap(level);
+    int set = Math.min(cap, Math.max(0, stacks));
+    focus.ramps.set(player.uuid(), target.uuid(), set, System.currentTimeMillis());
+    HunterRamp.reticle(player, target, set, cap, focus.getDecayMillis());
+  }
+
+  /** Counts one hit by {@code owner} on {@code target} into the owner's ramp, as a strike of their own would. */
+  public void addStack(PlayerRef owner, LivingRef target) {
+    int level = getActiveLevel(owner);
+    if (level <= 0) {
+      return;
+    }
+    int cap = getRampCap(level);
+    int stacks = ramps.hit(owner.uuid(), target.uuid(), cap, 1, getConfig().decayMillis, System.currentTimeMillis());
+    HunterRamp.reticle(owner, target, stacks, cap, getConfig().decayMillis);
+  }
+
+  /** The damage bonus the owner's ramp gives against {@code target} now, as a fraction; 0 without one. */
+  public double bonus(PlayerRef owner, LivingRef target) {
+    if (getActiveLevel(owner) <= 0) {
+      return 0D;
+    }
+    int stacks = ramps.stacks(owner.uuid(), target.uuid(), getConfig().decayMillis, System.currentTimeMillis());
+    return HunterRamp.damageMultiplier(stacks, getConfig().perStackBonus) - 1D;
+  }
+
+  /** The living creature the hunter last struck within {@code withinMillis}, or null. */
+  public @Nullable LivingRef lastTarget(PlayerRef hunter, long withinMillis) {
+    UUID target = ramps.target(hunter.uuid(), withinMillis, System.currentTimeMillis());
+    if (target == null) {
+      return null;
+    }
+    EntityRef entity = AdaptApi.platform().host().entity(target);
+    return entity instanceof LivingRef living && living.isValid() && !living.isDead() ? living : null;
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     AttackContext attack = resolveAttackContext(e);
@@ -102,11 +168,27 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     long now = System.currentTimeMillis();
 
     boolean masterwork = masterworked(p);
-    boolean held = Stalker.holds(this, p, target);
     if (masterwork) {
-      restoreKept(p.uuid(), target.uuid(), now, held);
+      restoreKept(p.uuid(), target.uuid(), now);
     }
-    int stacks = ramps.hit(p.uuid(), target.uuid(), cap, 1, held ? Long.MAX_VALUE : getConfig().decayMillis, now);
+    long decay = getConfig().decayMillis;
+    boolean fresh = ramps.stacks(p.uuid(), target.uuid(), decay, now) <= 0;
+    if (fresh && !RAMP_HOOKS.isEmpty()) {
+      carry(p, target, cap, now);
+      fresh = ramps.stacks(p.uuid(), target.uuid(), decay, now) <= 0;
+    }
+    int stacks = ramps.hit(p.uuid(), target.uuid(), cap, 1, decay, now);
+    if (fresh && !RAMP_HOOKS.isEmpty() && target instanceof LivingRef living) {
+      for (ApexPredator.RampHook hook : RAMP_HOOKS) {
+        stacks = Math.max(stacks, Math.min(cap, hook.start(p, living, stacks)));
+      }
+      ramps.set(p.uuid(), target.uuid(), stacks, now);
+    }
+    if (fresh && stacks < cap && target instanceof LivingRef snared && Stalker.pounces(this, p, snared)) {
+      stacks = cap;
+      ramps.set(p.uuid(), target.uuid(), stacks, now);
+      Stalker.pounceFx(this, p, snared);
+    }
     if (masterwork) {
       keep(p.uuid(), target.uuid(), stacks, now);
     }
@@ -133,6 +215,22 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     }
   }
 
+  /** Keeps the live stacks across a target change when a ramp hook carries them. */
+  private void carry(PlayerRef p, EntityRef target, int cap, long now) {
+    UUID previous = ramps.target(p.uuid(), getConfig().decayMillis, now);
+    if (previous == null || previous.equals(target.uuid()) || !(target instanceof LivingRef to)
+        || !(AdaptApi.platform().host().entity(previous) instanceof LivingRef from)) {
+      return;
+    }
+    int stacks = ramps.stacks(p.uuid(), previous, getConfig().decayMillis, now);
+    for (ApexPredator.RampHook hook : RAMP_HOOKS) {
+      if (stacks > 0 && hook.carry(p, from, to)) {
+        ramps.set(p.uuid(), target.uuid(), Math.min(cap, stacks), now);
+        return;
+      }
+    }
+  }
+
   @Override
   public void onMasterworkChanged(PlayerRef player, boolean masterworked) {
     if (!masterworked) {
@@ -140,11 +238,8 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     }
   }
 
-  /**
-   * Masterwork: picks the ramp back up at the stacks this mob held when the player last struck it; a mob Stalker
-   * {@code held} keeps them for as long as it stays snared.
-   */
-  private void restoreKept(UUID playerId, UUID targetId, long now, boolean held) {
+  /** Masterwork: picks the ramp back up at the stacks this mob held when the player last struck it. */
+  private void restoreKept(UUID playerId, UUID targetId, long now) {
     Map<UUID, Kept> memory = kept.get(playerId);
     if (memory == null) {
       return;
@@ -153,7 +248,7 @@ public class HunterPredatorFocus extends SimpleAdaptation<HunterPredatorFocus.Co
     synchronized (memory) {
       stored = memory.get(targetId);
     }
-    if (stored != null && (held || now - stored.at() <= getConfig().masterworkKeptMillis)
+    if (stored != null && now - stored.at() <= getConfig().masterworkKeptMillis
         && ramps.stacks(playerId, targetId, getConfig().decayMillis, now) < stored.stacks()) {
       ramps.set(playerId, targetId, stored.stacks(), now);
     }

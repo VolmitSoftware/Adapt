@@ -42,7 +42,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class BlinkBulwark extends PairAbility<BlinkBulwark.Config> {
   private static final Id CUE = Id.adapt("rift/blink_bulwark");
-  private static final Id FLASH_LAYER = LayerLook.declare(Id.adapt("rift/shell_flash"), LayerLook.aura(0xC9A8FF));
+  private static final Id FLASH_LAYER = LayerLook.declare(Id.adapt("rift/shell_flash"), LayerLook.NONE);
   private static final Id TRAIL = Id.adapt("rift/blink_bulwark_trail");
   private static final int TRAIL_TICKS = 60;
 

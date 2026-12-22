@@ -98,6 +98,6 @@ public final class ArrowRiposte extends PairAbility<ArrowRiposte.Config> {
   @ConfigDescription("Blocking a shot with your shield arms a riposte for your next arrow.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the bow riposte stays armed at levels 1, 2 and 3, in milliseconds.", impact = "Higher values give more time to shoot back.")
-    long[] windowMillisByLevel = {2_000L, 3_000L, 4_000L};
+    long[] windowMillisByLevel = {3000L, 4500L, 6000L};
   }
 }

@@ -152,7 +152,7 @@ public final class KelpTincture extends PairAbility<KelpTincture.Config> {
   @ConfigDescription("Dried kelp and nautilus shells brew Brine and Tide Draughts for life in the water.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long a draught lasts when brewed at levels 1, 2 and 3, in ticks.", impact = "Higher values keep the draught going longer.")
-    int[] draughtTicksByLevel = {1200, 2400, 3600};
+    int[] draughtTicksByLevel = {2400, 4800, 7200};
     @ConfigDoc(value = "Strength of Brine Skin's regeneration and Dolphin's Grace at levels 1, 2 and 3.", impact = "Higher values heal and swim faster.")
     int[] strengthByLevel = {1, 2, 2};
   }

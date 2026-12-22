@@ -108,7 +108,7 @@ public final class WallDriver extends HurlAbility<WallDriver.Config> {
   @ConfigDescription("A creature thrown with Grapple into stone breaks a hole in it and takes extra damage.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra damage the thrown creature takes at levels 1, 2 and 3.", impact = "Higher values hurt it more.")
-    double[] damageByLevel = {2D, 3D, 4D};
+    double[] damageByLevel = {3D, 5D, 7D};
     @ConfigDoc(value = "How many blocks deep the hole goes at levels 1, 2 and 3.", impact = "Higher values break deeper.")
     int[] depthByLevel = {1, 2, 2};
     @ConfigDoc(value = "Longest a thrown creature is watched for a wall, in ticks.", impact = "Higher values catch longer throws.")

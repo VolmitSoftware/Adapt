@@ -21,9 +21,7 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -31,11 +29,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Crafting leading Nether, third ability: with a blast furnace in hand, right-click lava or a magma block to smelt
- * the raw ore you carry on the spot.
+ * A carried blast furnace smelts a mixed load over natural heat. Crouching with raw ore
+ * selects just that metal and also works on a running furnace.
  */
 public final class FieldSmelter extends PairAbility<FieldSmelter.Config> {
   private static final Id BLAST_FURNACE = Id.minecraft("blast_furnace");
+  private static final Set<Id> FURNACES = Set.of(BLAST_FURNACE, Id.minecraft("furnace"));
   private static final Set<Id> HEAT = Set.of(Id.minecraft("lava"), Id.minecraft("magma_block"));
   private static final Map<Id, Id> SMELTS = Map.of(
       Id.minecraft("raw_iron"), Id.minecraft("iron_ingot"),
@@ -60,9 +59,17 @@ public final class FieldSmelter extends PairAbility<FieldSmelter.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
+    if (e.hand() != Hand.MAIN_HAND || !e.startsItemUse() || e.isUseDenied() || getActiveLevel(player) <= 0) {
+      return;
+    }
+    Id held = player.inventory().mainHand().type();
+    boolean selected = player.isSneaking() && SMELTS.containsKey(held);
+    if (!selected && !BLAST_FURNACE.equals(held)) {
+      return;
+    }
     BlockRef heat = e.clickedBlock() != null ? e.clickedBlock() : player.targetBlock(5);
-    if (e.hand() != Hand.MAIN_HAND || !e.action().isRightClick() || heat == null || !HEAT.contains(heat.type())
-        || !BLAST_FURNACE.equals(player.inventory().mainHand().type()) || getActiveLevel(player) <= 0) {
+    if (heat == null || !(HEAT.contains(heat.type()) || selected && FURNACES.contains(heat.type())
+        && "true".equals(heat.state().property("lit")))) {
       return;
     }
     if (fire(player, null, heat.location(), Mutations.farmed(heat))) {
@@ -74,10 +81,15 @@ public final class FieldSmelter extends PairAbility<FieldSmelter.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int left = byLevel(getConfig().itemsByLevel, use.level());
+    Id held = player.inventory().mainHand().type();
+    boolean selected = SMELTS.containsKey(held);
     int smelted = 0;
     for (Map.Entry<Id, Id> smelt : SMELTS.entrySet()) {
       if (left <= 0) {
         break;
+      }
+      if (selected && !held.equals(smelt.getKey())) {
+        continue;
       }
       int taken = player.inventory().removeItem(smelt.getKey(), left);
       if (taken > 0) {
@@ -96,13 +108,13 @@ public final class FieldSmelter extends PairAbility<FieldSmelter.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A blast furnace in hand smelts carried raw ore on lava or a magma block.")
+  @ConfigDescription("Smelt ore over lava or magma. A held blast furnace processes a mixed load. Sneak with raw ore or ancient debris to smelt just that material, also at a lit furnace or blast furnace.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Raw ore smelted per use at levels 1, 2 and 3.", impact = "Higher values smelt more at once.")
-    int[] itemsByLevel = {8, 16, 32};
+    int[] itemsByLevel = {16, 32, 64};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 20_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{16_000L, 10_000L, 6_000L};
     }
   }
 }

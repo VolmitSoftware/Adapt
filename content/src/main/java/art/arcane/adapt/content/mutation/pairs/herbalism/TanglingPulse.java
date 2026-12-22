@@ -122,7 +122,7 @@ public final class TanglingPulse extends PairAbility<TanglingPulse.Config> {
     int maxMobs = 12;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 10_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{9000L, 7000L, 5000L};
     }
   }
 }

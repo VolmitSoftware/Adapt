@@ -12,16 +12,20 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.entity.PiglinBarterEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -33,13 +37,15 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Ranged leading Nether, third ability: shooting a piglin while holding a gold ingot in the off hand hands it the
- * ingot instead of hurting it, so it barters with you as Piglin Broker trades, and Fetch Shot brings the result to you.
+ * Ranged leading Nether, third ability: a soft, half-drawn arrow at a calm adult piglin hands it a gold ingot from your
+ * inventory instead of hurting it, so it barters with you as Piglin Broker trades, and Fetch Shot brings the result
+ * to you. Full-draw shots and piglins already after you are hurt as usual.
  */
 public final class GoldenShot extends PairAbility<GoldenShot.Config> {
   private static final Id PIGLIN = Id.minecraft("piglin");
   private static final Id GOLD_INGOT = Id.minecraft("gold_ingot");
   private static final int PENDING_LIMIT = 64;
+  private static final ProjectileMemo<Boolean> SOFT = ProjectileMemo.create();
   private final Map<UUID, Pending> pending = new ConcurrentHashMap<>();
 
   public GoldenShot(MutationSlot slot) {
@@ -56,15 +62,30 @@ public final class GoldenShot extends PairAbility<GoldenShot.Config> {
     statLore(v, getConfig().ingotsPerShot, 1);
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityShootBowEvent e) {
+    PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
+    if (player != null && !ArrowShots.fullDraw(e) && getActiveLevel(player) > 0) {
+      SOFT.set(ArrowShots.arrow(e), true);
+    }
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     PlayerRef player = ArrowShots.archer(e, getConfig().projectiles);
-    if (player == null || !PIGLIN.equals(e.entity().type()) || !ArrowShots.holds(player.inventory().offHand(), GOLD_INGOT)
-        || getActiveLevel(player) <= 0) {
+    if (player == null || !(e.damager() instanceof ProjectileRef arrow) || !SOFT.has(arrow)
+        || !PIGLIN.equals(e.entity().type()) || !(e.entity() instanceof MobRef piglin) || getActiveLevel(player) <= 0
+        || (piglin.target() != null && piglin.target().uuid().equals(player.uuid()))
+        || !AdaptApi.platform().host().animals().isAdult(piglin)
+        || (player.gameMode() != GameMode.CREATIVE && !player.inventory().contains(GOLD_INGOT, getConfig().ingotsPerShot))) {
       return;
     }
-    if (fire(player, e.entity(), e.entity().location(), false)) {
+    if (fire(player, piglin, piglin.location(), false)) {
       e.setCancelled(true);
+      SOFT.remove(arrow);
+      if (ArrowShots.movable(arrow)) {
+        arrow.remove();
+      }
     }
   }
 
@@ -91,14 +112,12 @@ public final class GoldenShot extends PairAbility<GoldenShot.Config> {
   public Outcome run(BlockUse use) {
     EntityRef piglin = use.target();
     PlayerRef player = use.player();
-    ItemRef gold = player.inventory().offHand();
-    if (piglin == null || !ArrowShots.holds(gold, GOLD_INGOT)) {
+    int ingots = getConfig().ingotsPerShot;
+    if (piglin == null) {
       return Outcome.MISSED;
     }
-    int ingots = Math.min(getConfig().ingotsPerShot, gold.amount());
-    if (player.gameMode() != GameMode.CREATIVE) {
-      gold.setAmount(gold.amount() - ingots);
-      player.inventory().setOffHand(gold.amount() <= 0 ? AdaptApi.platform().host().items().empty() : gold);
+    if (player.gameMode() != GameMode.CREATIVE && player.inventory().removeItem(GOLD_INGOT, ingots) < ingots) {
+      return Outcome.MISSED;
     }
     ItemEntityRef handed = piglin.world().dropItem(piglin.location().position(),
         AdaptApi.platform().host().items().create(GOLD_INGOT, ingots));
@@ -114,17 +133,19 @@ public final class GoldenShot extends PairAbility<GoldenShot.Config> {
   private record Pending(UUID player, long untilTick) {
   }
 
-  @ConfigDescription("Shooting a piglin with a gold ingot in your off hand hands it the ingot, and its barter comes to you.")
+  @ConfigDescription("A half-drawn arrow at a calm piglin hands it gold from your inventory, and its barter comes to you.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
+    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
-    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS);
     @ConfigDoc(value = "Gold ingots one shot hands over.", impact = "Higher values spend more gold per shot.")
     int ingotsPerShot = 1;
     @ConfigDoc(value = "Ticks the handed ingot's barter is still sent to you.", impact = "Higher values wait longer for slow piglins.")
     int barterTicks = 300;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 7_000L, 4_000L};
+      cooldownMillisByLevel = new long[]{7000L, 4500L, 2500L};
     }
   }
 }

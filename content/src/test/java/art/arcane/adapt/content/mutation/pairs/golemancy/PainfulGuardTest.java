@@ -55,12 +55,12 @@ class PainfulGuardTest {
     hit(guardian.mob(), zombie);
     bench.advance(2);
 
-    assertThat(zombie.damageTaken()).isCloseTo(1D, within(1.0E-9D));
-    assertThat(guardian.mob().health()).isCloseTo(51D, within(1.0E-9D));
+    assertThat(zombie.damageTaken()).isCloseTo(1.5D, within(1.0E-9D));
+    assertThat(guardian.mob().health()).isCloseTo(51.5D, within(1.0E-9D));
   }
 
   @Test
-  void theTopLevelDrainsTwoHealth() {
+  void theTopLevelDrainsThreeHealth() {
     bench.ability("golemancy", "tragoul", AbilitySlot.THIRD, 3);
     GolemRig.Golem guardian = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
     FakeLiving zombie = MutationKit.zombie(bench.world, 4.5D, SignatureBench.Y, 0.5D);
@@ -68,7 +68,7 @@ class PainfulGuardTest {
     hit(guardian.mob(), zombie);
     bench.advance(2);
 
-    assertThat(zombie.damageTaken()).isCloseTo(2D, within(1.0E-9D));
+    assertThat(zombie.damageTaken()).isCloseTo(3D, within(1.0E-9D));
   }
 
   @Test

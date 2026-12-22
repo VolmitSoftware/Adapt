@@ -66,7 +66,7 @@ public abstract class DisarmAbility<C extends PairAbility.Config> extends PairAb
     }
     Held before = held.remove(player.uuid());
     UnbrokenCombo combo = UnarmedKit.combo(player);
-    if (before == null || before.dispatchId() != e.dispatchId() || combo == null || !combo.finished(player, e)) {
+    if (e.isCancelled() || before == null || before.dispatchId() != e.dispatchId() || combo == null || !combo.finished(player, e)) {
       return;
     }
     ItemRef now = victim.equipment(before.hand());
@@ -74,7 +74,9 @@ public abstract class DisarmAbility<C extends PairAbility.Config> extends PairAb
       return;
     }
     ItemEntityRef dropped = dropped(victim.location(), before.item(), before.lying());
-    disarmed(player, victim, before.item(), dropped != null && canSnatchItem(player, dropped) ? dropped : null);
+    if (dropped == null || canSnatchItem(player, dropped)) {
+      disarmed(player, victim, before.item(), dropped);
+    }
   }
 
   /** The item entities like {@code item} already lying near {@code at}. */

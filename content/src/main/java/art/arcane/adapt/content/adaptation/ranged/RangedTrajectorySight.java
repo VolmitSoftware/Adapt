@@ -66,6 +66,7 @@ import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerStopUsingItemEvent;
@@ -105,6 +106,7 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
   private static final Id BOW = Id.minecraft("bow");
   private static final Id CROSSBOW = Id.minecraft("crossbow");
   private static final Id TRIDENT = Id.minecraft("trident");
+  private static final int OFF_HAND_SLOT = 40;
   private static final Id SNOWBALL = Id.minecraft("snowball");
   private static final Id EGG = Id.minecraft("egg");
   private static final Id ENDER_PEARL = Id.minecraft("ender_pearl");
@@ -238,6 +240,26 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
   public void on(PlayerItemHeldEvent e) {
     PlayerRef p = e.player();
     restartAfterItemChange(p);
+  }
+
+  /**
+   * A launcher that lands in either hand by give, pickup or craft fires no held-slot change. Wear and crossbow loading
+   * keep the item type and leave a running preview alone.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerInventorySlotChangeEvent e) {
+    PlayerRef p = e.player();
+    if (inHand(e.slot(), p.inventory().heldSlot()) && !sameType(e.oldItem(), e.newItem()) && hasActiveAdaptation(p)) {
+      restartAfterItemChange(p);
+    }
+  }
+
+  static boolean inHand(int slot, int heldSlot) {
+    return slot == heldSlot || slot == OFF_HAND_SLOT;
+  }
+
+  static boolean sameType(ItemRef before, ItemRef after) {
+    return before.isEmpty() ? after.isEmpty() : !after.isEmpty() && before.type().equals(after.type());
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -902,6 +924,22 @@ public class RangedTrajectorySight extends SimpleAdaptation<RangedTrajectorySigh
   static void viewerDust(PlayerRef viewer, Loc at, Rgb color, float size, int count, double spread) {
     FxHost fx = AdaptApi.platform().fx();
     fx.particle(viewer, Particles.dust(color, size), at.x(), at.y(), at.z(), count, spread, spread, spread, 0.0D, false);
+  }
+
+  /**
+   * Draws the Trajectory Sight arc once for a shot that is not an arrow, such as a sling clod, launched from the
+   * player's eye at {@code launchVelocity} and falling {@code gravity} blocks per tick per tick with light drag. Call it
+   * each tick while the player aims; nothing shows for a player without Trajectory Sight.
+   */
+  public static void track(PlayerRef player, Vec3 launchVelocity, double gravity) {
+    RangedTrajectorySight sight = AdaptApi.content().adaptation(ID).filter(RangedTrajectorySight.class::isInstance)
+        .map(RangedTrajectorySight.class::cast).orElse(null);
+    int level = sight == null || !sight.isEnabled() ? 0 : sight.getActiveLevel(player);
+    if (level <= 0 || launchVelocity.lengthSquared() <= EPSILON) {
+      return;
+    }
+    sight.renderTrajectory(player, sight.getSegments(level), new ShotPreview(launchVelocity, RicochetPreview.disabled(),
+        new BallisticsProfile(sight.getConfig().lightProjectileDragFactor, gravity), PreviewTrigger.SNEAK_PROJECTILE));
   }
 
   public TrajectoryInk.Style inkStyle() {

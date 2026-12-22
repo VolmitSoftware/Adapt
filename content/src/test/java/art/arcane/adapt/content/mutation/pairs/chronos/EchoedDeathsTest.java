@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -13,12 +14,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
+import art.arcane.adapt.testkit.RecordingFx;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -79,6 +82,31 @@ class EchoedDeathsTest {
     recall.recall();
 
     assertThat(survivor.damageTaken()).isZero();
+  }
+
+  @Test
+  void eachBlastSendsItsRadiusAndDrawsBloodAndBoneForViewersWithoutCues() {
+    bench.ability("chronos", "tragoul", AbilitySlot.FIRST, 1);
+    recall.mark();
+    kill(20.5D);
+    List<AdaptEffectEvent> blasts = new ArrayList<>();
+    bench.adapt.bus().register(this, AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (event.type() == AdaptEffectEvent.Type.CUE && Id.adapt("chronos/echoed_deaths").equals(event.cue())) {
+        blasts.add(event);
+      }
+    });
+    bench.platform.fx().clear();
+
+    recall.recall();
+    bench.advance(20);
+
+    TragoulCorpseExplosion explosion = (TragoulCorpseExplosion) bench.registry.getAdaptation(TragoulCorpseExplosion.ID);
+    assertThat(blasts).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.args().number("radius", 0D)).isEqualTo(explosion.getRadius(1));
+      assertThat(event.args().has("tint")).isFalse();
+    });
+    assertThat(bench.platform.fx().particles()).noneMatch((RecordingFx.Particle p) -> p.spec().type().equals(Id.minecraft("soul"))
+        || p.spec().type().equals(Id.minecraft("damage_indicator")));
   }
 
   private double oneEcho(FakeLiving like) {

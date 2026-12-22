@@ -44,8 +44,8 @@ class StoneTrailTest {
   }
 
   @Test
-  void eightBlocksNeedTheSecondLevel() {
-    wall(8);
+  void twelveBlocksNeedTheSecondLevel() {
+    wall(12);
 
     assertThat(trail.shows(hunter.bench.player, prey, 1)).isFalse();
     assertThat(trail.shows(hunter.bench.player, prey, 2)).isTrue();

@@ -33,6 +33,11 @@ public final class FakeProjectile extends FakeEntity implements ProjectileRef {
   private float pitch;
   private PotionContents arrowPotion = PotionContents.EMPTY;
   private int glowingTicks = 200;
+  private double gravityScale = 1.0D;
+  private Vec3 acceleration = Vec3.ZERO;
+  private int deflections;
+  private ItemRef pickupItem;
+  private boolean charged;
 
   public FakeProjectile(Id type, Loc location) {
     super(type, location);
@@ -208,5 +213,66 @@ public final class FakeProjectile extends FakeEntity implements ProjectileRef {
         return ((FakeWorld) location.world()).add(copy);
       }
     };
+  }
+
+  @Override
+  public void setGravityScale(double scale) {
+    gravityScale = scale;
+  }
+
+  /** The last value {@link #setGravityScale} set; 1 until then. */
+  public double gravityScale() {
+    return gravityScale;
+  }
+
+  @Override
+  public Vec3 acceleration() {
+    return acceleration;
+  }
+
+  @Override
+  public void setAcceleration(Vec3 acceleration) {
+    this.acceleration = acceleration == null ? Vec3.ZERO : acceleration;
+  }
+
+  @Override
+  public void deflect(Vec3 direction, EntityRef newOwner) {
+    double speed = velocity().length();
+    Vec3 heading = direction == null || direction.lengthSquared() == 0.0D ? velocity().multiply(-1.0D).normalize()
+        : direction.normalize();
+    setVelocity(heading.multiply(speed));
+    acceleration = heading.multiply(acceleration.length());
+    if (newOwner != null) {
+      shooter = newOwner;
+    }
+    deflections++;
+  }
+
+  /** How many times {@link #deflect} was called. */
+  public int deflections() {
+    return deflections;
+  }
+
+  @Override
+  public void setPickupItem(ItemRef item) {
+    if (isArrow()) {
+      pickupItem = item;
+    }
+  }
+
+  /** The item {@link #setPickupItem} set, or null. */
+  public ItemRef pickupItem() {
+    return pickupItem;
+  }
+
+  @Override
+  public void setCharged(boolean charged) {
+    if (Id.minecraft("wither_skull").equals(type())) {
+      this.charged = charged;
+    }
+  }
+
+  public boolean charged() {
+    return charged;
   }
 }

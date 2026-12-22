@@ -13,6 +13,8 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -73,36 +75,44 @@ public final class TragoulDrain {
       return;
     }
     if (cursedMultiplier == 1D) {
-      AdaptApi.scheduler().runEntity(attacker, () -> captureAttackerOwned(defender, attacker, drainDamage));
+      AdaptApi.scheduler().runEntity(attacker, () -> captureAttackerOwned(defender, attacker, drainDamage, null));
       return;
     }
     AdaptApi.scheduler().runEntity(attacker, () -> captureAttackerOwned(defender, attacker,
-        TragoulCurseOfFrailty.cursed(attacker) ? (int at) -> drainDamage.applyAsDouble(at) * cursedMultiplier : drainDamage));
+        TragoulCurseOfFrailty.cursed(attacker) ? (int at) -> drainDamage.applyAsDouble(at) * cursedMultiplier : drainDamage,
+        null));
   }
 
   /** Drains {@code damage} from {@code target} and restores what it took to {@code player}; false when not queued. */
   public boolean drain(PlayerRef player, LivingRef target, double damage) {
+    return drain(player, target, damage, null);
+  }
+
+  /** As {@link #drain(PlayerRef, LivingRef, double)}, the blood stopping at {@code stop}, such as a wall between them. */
+  public boolean drain(PlayerRef player, LivingRef target, double damage, @Nullable Vec3 stop) {
     if (!acceptingWork.get() || damage <= 0D || player.uuid().equals(target.uuid())) {
       return false;
     }
-    return AdaptApi.scheduler().runEntity(target, () -> captureAttackerOwned(player, target, (int level) -> damage));
+    return AdaptApi.scheduler().runEntity(target, () -> captureAttackerOwned(player, target, (int level) -> damage, stop));
   }
 
   public void stop() {
     acceptingWork.set(false);
   }
 
-  private void captureAttackerOwned(PlayerRef defender, LivingRef attacker, IntToDoubleFunction damageAt) {
+  private void captureAttackerOwned(PlayerRef defender, LivingRef attacker, IntToDoubleFunction damageAt,
+                                    @Nullable Vec3 stop) {
     if (!acceptingWork.get() || !attacker.isValid() || attacker.isDead()) {
       return;
     }
 
     AttackerSnapshot snapshot = new AttackerSnapshot(attacker, attacker.location(), attacker instanceof PlayerRef,
         isProtectedAttacker(defender, attacker), !Mutations.farmed(defender, attacker));
-    AdaptApi.scheduler().runEntity(defender, () -> authorizeDrainOwnerOwned(defender, snapshot, damageAt));
+    AdaptApi.scheduler().runEntity(defender, () -> authorizeDrainOwnerOwned(defender, snapshot, damageAt, stop));
   }
 
-  private void authorizeDrainOwnerOwned(PlayerRef defender, AttackerSnapshot attacker, IntToDoubleFunction damageAt) {
+  private void authorizeDrainOwnerOwned(PlayerRef defender, AttackerSnapshot attacker, IntToDoubleFunction damageAt,
+                                        @Nullable Vec3 stop) {
     if (!acceptingWork.get() || !defender.isOnline() || attacker.protectedFriendly()
         || !defender.world().equals(attacker.location().world())) {
       return;
@@ -115,7 +125,7 @@ public final class TragoulDrain {
 
     double damage = damageAt.applyAsDouble(level);
     if (damage > 0D) {
-      AdaptApi.scheduler().runEntity(attacker.entity(), () -> applyDrainAttackerOwned(defender, attacker, damage));
+      AdaptApi.scheduler().runEntity(attacker.entity(), () -> applyDrainAttackerOwned(defender, attacker, damage, stop));
     }
   }
 
@@ -131,7 +141,7 @@ public final class TragoulDrain {
     return owner.isProtectedFriendly(defender, attacker);
   }
 
-  private void applyDrainAttackerOwned(PlayerRef defender, AttackerSnapshot attacker, double damage) {
+  private void applyDrainAttackerOwned(PlayerRef defender, AttackerSnapshot attacker, double damage, @Nullable Vec3 stop) {
     LivingRef target = attacker.entity();
     if (!acceptingWork.get() || !target.isValid() || target.isDead()) {
       return;
@@ -144,12 +154,13 @@ public final class TragoulDrain {
     double drained = Math.max(0D, healthBefore - target.health());
     if (drained > 0D) {
       AdaptApi.scheduler().runEntity(defender,
-          () -> completeDrainOwnerOwned(defender, drainOrigin, drained, attacker.natural()), 1);
+          () -> completeDrainOwnerOwned(defender, drainOrigin, drained, attacker.natural(), stop), 1);
     }
   }
 
   /** Only a natural attacker's drain past full health reaches {@code onOverflow}; a farmed one only heals. */
-  private void completeDrainOwnerOwned(PlayerRef defender, Loc drainOrigin, double drained, boolean natural) {
+  private void completeDrainOwnerOwned(PlayerRef defender, Loc drainOrigin, double drained, boolean natural,
+                                       @Nullable Vec3 stop) {
     if (!acceptingWork.get() || !defender.isOnline() || defender.isDead()) {
       return;
     }
@@ -161,7 +172,7 @@ public final class TragoulDrain {
     if (healed > 0D) {
       defender.setHealth(currentHealth + healed);
       onHeal.accept(defender, healed);
-      TragoulHealing.drainFx(owner, drainOrigin, defender, healed);
+      TragoulHealing.drainFx(owner, drainOrigin, defender, healed, stop);
     }
     if (natural && drained > healed) {
       onOverflow.accept(defender, drained - healed);

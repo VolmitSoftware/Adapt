@@ -144,7 +144,7 @@ public final class TidalPain extends PairAbility<TidalPain.Config> {
   @ConfigDescription("While wet, Will of Pain's healing past full health becomes absorption.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most absorption the ward holds at levels 1, 2 and 3.", impact = "Higher values store more of the drain.")
-    double[] maxWardByLevel = {2D, 4D, 6D};
+    double[] maxWardByLevel = {4D, 6D, 8D};
     @ConfigDoc(value = "Ticks the ward lasts after it last grew.", impact = "Higher values keep the absorption longer.")
     long wardTicks = 200L;
     @ConfigDoc(value = "Ticks after the ward grows in which further growth plays no new cue.", impact = "Higher values keep a long fight quieter.")

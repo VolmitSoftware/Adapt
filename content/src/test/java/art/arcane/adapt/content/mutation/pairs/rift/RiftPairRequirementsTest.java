@@ -50,14 +50,12 @@ class RiftPairRequirementsTest {
   }
 
   @Test
-  void voidSkinSaveReactionsRequireVoidSkin() {
+  void onlyTheDedicatedSaveReactionRequiresVoidSkin() {
     assertRequires("taming", AbilitySlot.THIRD, PetAnchor.class, RiftVoidSkin.ID);
-    assertRequires("pickaxe", AbilitySlot.THIRD, PetrifiedEscape.class, RiftVoidSkin.ID);
-    assertRequires("architect", AbilitySlot.THIRD, PanicRoom.class, RiftVoidSkin.ID);
-    assertRequires("agility", AbilitySlot.THIRD, VoidKip.class, RiftVoidSkin.ID);
-    assertRequires("hunter", AbilitySlot.THIRD, CorneredVoid.class, RiftVoidSkin.ID);
-    assertRequires("stealth", AbilitySlot.THIRD, VoidFade.class, RiftVoidSkin.ID);
-    assertRequires("swords", AbilitySlot.SECOND, PartingCut.class, RiftVoidSkin.ID);
+    assertThat(bench.handler("rift", "pickaxe", AbilitySlot.THIRD, PetrifiedEscape.class).getRequired()).doesNotContain(RiftVoidSkin.ID);
+    assertThat(bench.handler("rift", "hunter", AbilitySlot.THIRD, CorneredVoid.class).getRequired()).doesNotContain(RiftVoidSkin.ID);
+    assertThat(bench.handler("rift", "stealth", AbilitySlot.THIRD, VoidFade.class).getRequired()).doesNotContain(RiftVoidSkin.ID);
+    assertThat(bench.handler("rift", "swords", AbilitySlot.SECOND, PartingCut.class).getRequired()).doesNotContain(RiftVoidSkin.ID);
   }
 
   @Test

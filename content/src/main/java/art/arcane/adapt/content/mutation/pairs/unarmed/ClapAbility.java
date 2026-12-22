@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedHolds;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedShockwave;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -17,7 +18,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * An ability that is a Shockwave Clap. A mutated player no longer has Shockwave Clap itself (Seismic Throw took it
@@ -28,19 +31,31 @@ import java.util.Set;
  */
 public abstract class ClapAbility<C extends ClapAbility.Config> extends PairAbility<C> {
   private final UnarmedShockwave wave = new UnarmedShockwave(this, this::pushed);
+  private final Map<UUID, Long> grabMisses = playerState();
+  private final UnarmedHolds.Grabbing grabWatcher = (PlayerRef holder, LivingRef target, boolean held) -> {
+    if (target == null && !held) {
+      grabMisses.put(holder.uuid(), System.currentTimeMillis());
+    }
+  };
   private Subscription clapKey = Subscription.NONE;
 
   protected ClapAbility(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
   }
 
+  /** A sneak-hit that fails to grab makes the swing that follows a miss, not a clap, for this long. */
+  static final long GRAB_MISS_MILLIS = 1_000L;
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    InteractAction action = e.action();
-    if (action != InteractAction.LEFT_CLICK_AIR && action != InteractAction.LEFT_CLICK_BLOCK) {
+    if (e.action() != InteractAction.LEFT_CLICK_AIR) {
       return;
     }
     PlayerRef player = e.player();
+    Long missed = grabMisses.get(player.uuid());
+    if (missed != null && System.currentTimeMillis() - missed < GRAB_MISS_MILLIS) {
+      return;
+    }
     if (player.isSneaking() && BindingRoute.vanilla(player, UnarmedDeclarations.CLAP)) {
       clap(player);
     }
@@ -49,11 +64,13 @@ public abstract class ClapAbility<C extends ClapAbility.Config> extends PairAbil
   @Override
   protected void onRuntimeActivated() {
     clapKey = BindingRoute.on(this, UnarmedDeclarations.CLAP, this::clap);
+    UnarmedHolds.watchGrab(grabWatcher);
   }
 
   @Override
   public void unregister() {
     clapKey.cancel();
+    UnarmedHolds.unwatchGrab(grabWatcher);
     super.unregister();
   }
 

@@ -53,7 +53,7 @@ class BlastCoverTest {
   void farPetsTakeTheFullBlast() {
     nether.learn(AbilitySlot.THIRD, 1, BlastCover.class);
 
-    assertThat(explode(pet(10D)).damage()).isEqualTo(10D);
+    assertThat(explode(pet(14D)).damage()).isEqualTo(10D);
   }
 
   private FakeLiving pet(double x) {

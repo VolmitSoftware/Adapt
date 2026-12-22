@@ -4,12 +4,15 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.pairs.VanillaAbsorption;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.testkit.RecordingFx;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -68,5 +71,19 @@ class GhostBoardTest {
     board.onTick();
 
     assertThat(VanillaAbsorption.kept(shield.bench.player)).isZero();
+  }
+
+  @Test
+  void plainBoardAshReachesOnlyItsHolder() {
+    GhostBoard board = shield.ability(AbilitySlot.THIRD, 1, GhostBoard.class);
+    shield.shield();
+    shield.bench.player.setBlocking(true);
+
+    board.onTick();
+
+    List<RecordingFx.Particle> ash = shield.bench.platform.fx().particles().stream()
+        .filter((RecordingFx.Particle particle) -> particle.spec().equals(Particles.WHITE_ASH)).toList();
+    assertThat(ash).isNotEmpty();
+    assertThat(ash).allMatch((RecordingFx.Particle particle) -> shield.bench.player.equals(particle.viewer()));
   }
 }

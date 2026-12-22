@@ -37,17 +37,18 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
-import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.entity.ItemSpawnEvent;
 import art.arcane.adapt.platform.event.entity.PiglinBarterEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
@@ -57,6 +58,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -73,6 +75,7 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
       Id.minecraft("gilded_blackstone"), Id.minecraft("gold_ore"), Id.minecraft("deepslate_gold_ore"),
       Id.minecraft("nether_gold_ore"));
   private static final int CALM_TICKS = 100;
+  private static final Id PIGLIN_CELEBRATE = Id.minecraft("entity.piglin.celebrate");
   private static final Set<PiglinBarterEvent> BROKERED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
   private final Map<UUID, Long> provokedAt = playerState();
@@ -124,7 +127,7 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
       return;
     }
 
-    if (improve(this, e.piglin().location(), broker, e.outcome(), getExtraRollChance(level), getRareBonusChance(level),
+    if (improve(this, e.piglin(), broker, e.outcome(), getExtraRollChance(level), getRareBonusChance(level),
         getAmountMultiplier(level))) {
       xp(broker, getConfig().xpOnBoostedBarter);
       addStat(broker, "nether.piglin-broker.improved-barters", 1);
@@ -183,54 +186,51 @@ public class NetherPiglinBroker extends SimpleAdaptation<NetherPiglinBroker.Conf
   }
 
   /**
-   * Adds the extra roll and the rare bonus to a barter's outcome by chance and plays the toss from the piglin at
-   * {@code from} to {@code broker}; returns whether anything was added.
+   * Adds the extra roll and the rare bonus to a barter's outcome by chance and marks each where it lands once the
+   * {@code piglin} throws it; returns whether anything was added.
    */
-  public static boolean improve(Adaptation<?> owner, Loc from, PlayerRef broker, List<ItemRef> outcome,
+  public static boolean improve(ContentComponent owner, EntityRef piglin, PlayerRef broker, List<ItemRef> outcome,
                                 double extraRollChance, double rareBonusChance, double amountMultiplier) {
     if (outcome.isEmpty()) {
       return false;
     }
 
     ThreadLocalRandom random = ThreadLocalRandom.current();
-    boolean extraRoll = false;
-    boolean rareBonus = false;
+    List<BarterMarks.Mark> marks = new ArrayList<>(2);
     if (random.nextDouble() <= extraRollChance) {
       ItemRef bonus = outcome.get(random.nextInt(outcome.size())).copy();
       int amount = Math.max(1, (int) Math.round(bonus.amount() * amountMultiplier));
       bonus.setAmount(Math.min(bonus.maxStackSize(), amount));
       outcome.add(bonus);
-      extraRoll = true;
+      marks.add(bonusMark(bonus, false));
     }
 
     if (random.nextDouble() <= rareBonusChance) {
-      outcome.add(getRareBonusRoll());
-      rareBonus = true;
+      ItemRef rare = getRareBonusRoll();
+      outcome.add(rare);
+      marks.add(bonusMark(rare, true));
     }
 
-    if (!extraRoll && !rareBonus) {
+    if (marks.isEmpty()) {
       return false;
     }
-
-    Loc at = broker.location().add(0D, 1.0D, 0D);
-    boolean bonus = rareBonus;
-    AxeFidelity.cue(owner, from.add(0D, 1.2D, 0D), NetherDeclarations.Cues.BROKER_TOSS,
-        FxArgs.builder().entity("target", broker.uuid()).flag("bonus", bonus).build(), FxPriority.TRANSITION,
-        FxKind.AESTHETIC, broker, () -> legacyImproveFx(owner, broker, at, bonus));
+    BarterMarks.expect(owner, piglin, broker, NetherDeclarations.Cues.BROKER_BONUS, marks);
     return true;
   }
 
-  private static void legacyImproveFx(ContentComponent owner, PlayerRef broker, Loc at, boolean rareBonus) {
-    FxEmitter emit = Fx.now(owner, at, FxPriority.TRANSITION, FxKind.AESTHETIC, broker)
-        .particle(Particles.WAX_ON, 2, 0D, 0.52D, 0D, 0.11D, 0.035D)
-        .burst(Particles.CRIT, 4, 0.3D)
-        .chord(Sounds.ENTITY_PIGLIN_ADMIRING_ITEM, 0.9F, 1.25F, Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F);
-    emit.sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.3F, 1.2F);
-    if (rareBonus) {
-      emit.column(Particles.END_ROD, 3, 1.2D)
-          .particle(Particles.GLOW, 1, 0D, 0.5D, 0D, 0D, 0.0D)
-          .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.5F, 1.3F);
-    }
+  static BarterMarks.Mark bonusMark(ItemRef stack, boolean rare) {
+    FxArgs args = FxArgs.builder().flag("rare", rare).build();
+    return new BarterMarks.Mark(stack, (ItemEntityRef item) -> args, (FxEmitter fallback) -> {
+      fallback.particle(Particles.WAX_ON, 3, 0D, 0.2D, 0D, 0.2D, 0.02D);
+      if (rare) {
+        fallback.particle(Particles.GLOW, 1, 0D, 0.3D, 0D, 0D, 0.0D).sound(PIGLIN_CELEBRATE, 0.5F, 1.1F);
+      }
+    });
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ItemSpawnEvent e) {
+    BarterMarks.spawned(this, e);
   }
 
   /** Marks a barter another adaptation already brokered, so this one does not add its rolls a second time. */

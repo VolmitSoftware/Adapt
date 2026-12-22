@@ -36,11 +36,14 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.GeneratedStructure;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -53,8 +56,10 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
   static final String BANK = "discovery.explorers-luck.bank";
   private static final long SCAN_INTERVAL_MILLIS = 1200L;
   private static final long APPRAISE_COOLDOWN_MILLIS = 400L;
+  private static final Id PLAYER = Id.minecraft("player");
   private final Cooldowns scanThrottle = cooldowns();
   private final Cooldowns appraiseCooldowns = cooldowns();
+  private final Map<UUID, GeneratedStructure> current = playerState();
 
   public ExplorersLuck() {
     super(ID);
@@ -96,10 +101,17 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
   void visitOwned(PlayerRef player) {
     int level = getActiveLevel(player);
     if (level <= 0) {
+      current.remove(player.uuid());
       return;
     }
     PlayerProfile data = getPlayer(player);
-    FirstVisits.Visit visit = FirstVisits.record(data, player);
+    List<GeneratedStructure> around = FirstVisits.structuresAround(player.location());
+    if (around.isEmpty()) {
+      current.remove(player.uuid());
+    } else {
+      current.put(player.uuid(), around.get(0));
+    }
+    FirstVisits.Visit visit = FirstVisits.record(data, player, around);
     if (visit == FirstVisits.Visit.NONE) {
       return;
     }
@@ -133,9 +145,34 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
       return;
     }
     PlayerProfile data = getPlayer(killer);
+    SpeciesNotes.countKill(data, species);
     if (SpeciesNotes.record(data, species, getConfig().bonusPerKill, getSpeciesCap(level))) {
       pay(killer, data, level, DiscoveryFieldNotes.firstKillXp(getLevelPercent(level), getConfig().killXpBase, getConfig().killXpFactor));
+      SpeciesNotes.firstKill(killer, species);
     }
+  }
+
+  /** The banked bonus damage against the species at the player's level; above 0 means the species is banked. */
+  public double banked(PlayerRef player, Id species) {
+    int level = getActiveLevel(player);
+    return level <= 0 || PLAYER.equals(species) ? 0D : SpeciesNotes.bankedBonus(getPlayer(player), species, getSpeciesCap(level));
+  }
+
+  /** The banked bonus over the species cap at the player's level, 0 to 1. */
+  public double knowledge(PlayerRef player, Id species) {
+    int level = getActiveLevel(player);
+    double cap = level <= 0 ? 0D : getSpeciesCap(level);
+    return cap <= 0D ? 0D : Math.min(1D, banked(player, species) / cap);
+  }
+
+  /** The structure the player stood in at the last scan, or null. */
+  public @Nullable GeneratedStructure currentStructure(PlayerRef player) {
+    return current.get(player.uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    current.remove(e.player().uuid());
   }
 
   @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -223,7 +260,7 @@ public class ExplorersLuck extends SkillUpgrade<ExplorersLuck.Config> {
     return getConfig().payoutBase + (level * getConfig().payoutPerLevel);
   }
 
-  double getSpeciesCap(int level) {
+  public double getSpeciesCap(int level) {
     return DiscoveryFieldNotes.perSpeciesCap(getLevelPercent(level), getConfig().speciesCapBase, getConfig().speciesCapFactor);
   }
 

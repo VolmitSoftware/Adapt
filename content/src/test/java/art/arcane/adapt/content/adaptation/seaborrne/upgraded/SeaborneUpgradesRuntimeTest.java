@@ -18,6 +18,7 @@ import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.PlayerAnimationEvent;
 import art.arcane.adapt.platform.event.player.PlayerFishEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -92,6 +93,26 @@ class SeaborneUpgradesRuntimeTest {
     assertThat(player.absorption()).isGreaterThan(0D);
     assertThat(player.foodLevel()).isGreaterThan(10);
     assertThat(damage(10D)).isEqualTo(10D);
+  }
+
+  @Test
+  void leviathanTimesTheRainFedGraceFromTheLastRealWaterContact() {
+    Leviathan leviathan = upgrade(Leviathan.class);
+    assertThat(leviathan.wetUntil(player.uuid())).isZero();
+    mutate();
+    learn(Leviathan.class, 3);
+    player.setSwimming(true);
+    long before = System.currentTimeMillis();
+
+    tick(leviathan);
+    long until = leviathan.wetUntil(player.uuid());
+    player.setSwimming(false);
+    tick(leviathan);
+
+    assertThat(until).isGreaterThan(before);
+    assertThat(leviathan.wetUntil(player.uuid())).isEqualTo(until);
+    adapt.post(new PlayerQuitEvent(player));
+    assertThat(leviathan.wetUntil(player.uuid())).isZero();
   }
 
   @Test

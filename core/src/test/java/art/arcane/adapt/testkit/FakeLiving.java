@@ -14,6 +14,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -53,6 +54,8 @@ public class FakeLiving extends FakeEntity implements LivingRef {
 
   private int maxNoDamageTicks = 20;
   private ItemRef activeItem;
+  private boolean collidable = true;
+  private final List<Hand> swings = new ArrayList<>();
 
   public FakeLiving(Id type, Loc location) {
     super(type, location);
@@ -444,6 +447,12 @@ public class FakeLiving extends FakeEntity implements LivingRef {
 
   @Override
   public void swingHand(Hand hand) {
+    swings.add(hand);
+  }
+
+  /** Every hand {@link #swingHand} swung, in order. */
+  public List<Hand> swings() {
+    return List.copyOf(swings);
   }
 
   @Override
@@ -468,5 +477,15 @@ public class FakeLiving extends FakeEntity implements LivingRef {
   public void stopUsingItem() {
     handRaised = false;
     activeItem = null;
+  }
+
+  @Override
+  public void setCollidable(boolean collidable) {
+    this.collidable = collidable;
+  }
+
+  /** The last value {@link #setCollidable} set; true until then. */
+  public boolean collidable() {
+    return collidable;
   }
 }

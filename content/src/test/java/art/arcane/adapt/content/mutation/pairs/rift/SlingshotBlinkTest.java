@@ -38,7 +38,7 @@ class SlingshotBlinkTest {
   }
 
   @Test
-  void aRunningBlinkReachesTwoBlocksFurtherAndKeepsTheSpeedAtTheFirstLevel() {
+  void aRunningBlinkReachesThreeBlocksFurtherAndKeepsTheSpeedAtTheFirstLevel() {
     bench.ability("rift", "kinetics", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("rift", "kinetics", AbilitySlot.SECOND, SlingshotBlink.class)).isNotNull();
     run(0.3D);
@@ -46,7 +46,7 @@ class SlingshotBlinkTest {
     PlayerTeleportEvent e = blink(10.5D);
     bench.advance(1);
 
-    assertThat(e.to().x()).isCloseTo(12.5D, within(1.0E-9D));
+    assertThat(e.to().x()).isCloseTo(13.5D, within(1.0E-9D));
     assertThat(bench.player.velocity().x()).isCloseTo(0.3D, within(1.0E-9D));
   }
 
@@ -68,7 +68,7 @@ class SlingshotBlinkTest {
     PlayerTeleportEvent e = bench.adapt.post(new PlayerTeleportEvent(bench.player, bench.player.location(), to,
         TeleportCause.PLUGIN));
 
-    assertThat(e.to().x()).isCloseTo(12.5D, within(1.0E-9D));
+    assertThat(e.to().x()).isCloseTo(13.5D, within(1.0E-9D));
   }
 
   @Test

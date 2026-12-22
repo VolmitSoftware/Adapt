@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
@@ -138,7 +139,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
   public SkillSeaborne() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x5555FF));
+    setColor(SkillMaterial.SEABORNE.primary());
     setInterval(2120);
     setIcon(Id.minecraft("trident"));
     registerAdaptation(SeaborneOxygen.ID, SeaborneOxygen::new);
@@ -166,7 +167,7 @@ public class SkillSeaborne extends SimpleSkill<SkillSeaborne.Config> {
         .upgrade(DeepFortune.ID, DeepFortune::new,
             List.of(SeaborneFishersFantasy.ID, SeaborneFishWhisperer.ID, SeaborneDeepSalvager.ID), Set.of())
         .sounds(SoundPalette.of(Id.minecraft("entity.dolphin.attack"), Id.minecraft("entity.fishing_bobber.retrieve"),
-            Id.minecraft("entity.generic.swim"), Id.minecraft("entity.puffer_fish.blow_up")))
+            Id.minecraft("entity.generic.swim"), Id.minecraft("block.pointed_dripstone.drip_water")))
         .tint(Rgb.of(0x6ab8f0))
         // Hydro Jet's double-tap preference; Tidecaller's and Maelstrom's swings.
         .build());

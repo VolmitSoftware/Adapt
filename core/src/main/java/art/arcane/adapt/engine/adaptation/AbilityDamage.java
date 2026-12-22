@@ -2,6 +2,7 @@ package art.arcane.adapt.engine.adaptation;
 
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.value.Id;
 
 /**
  * Damage an ability deals in a player's name. The server reports it as that player's attack, so while it lands
@@ -22,18 +23,12 @@ public final class AbilityDamage {
    * strike, never against the strike.
    */
   public static void deal(LivingRef target, double amount, EntityRef source) {
-    int[] depth = DEPTH.get();
-    depth[0]++;
-    int ticks = target.noDamageTicks();
-    double lastHurt = target.lastHurtAmount();
-    try {
-      target.setNoDamageTicks(0);
-      target.damage(amount, source);
-    } finally {
-      target.setNoDamageTicks(ticks);
-      target.setLastHurtAmount(lastHurt);
-      depth[0]--;
-    }
+    land(target, () -> target.damage(amount, source));
+  }
+
+  /** {@link #deal} as the vanilla damage type {@code damageType}; an unknown type lands as plain damage. */
+  public static void dealAs(LivingRef target, double amount, Id damageType, EntityRef source) {
+    land(target, () -> target.damage(amount, damageType, source));
   }
 
   /** Takes the hurt cooldown like any other hit, for a strike that repeats on one target. */
@@ -58,5 +53,20 @@ public final class AbilityDamage {
 
   public static boolean dealing() {
     return DEPTH.get()[0] > 0;
+  }
+
+  private static void land(LivingRef target, Runnable damage) {
+    int[] depth = DEPTH.get();
+    depth[0]++;
+    int ticks = target.noDamageTicks();
+    double lastHurt = target.lastHurtAmount();
+    try {
+      target.setNoDamageTicks(0);
+      damage.run();
+    } finally {
+      target.setNoDamageTicks(ticks);
+      target.setLastHurtAmount(lastHurt);
+      depth[0]--;
+    }
   }
 }

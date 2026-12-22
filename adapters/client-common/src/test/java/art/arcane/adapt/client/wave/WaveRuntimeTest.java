@@ -1,5 +1,8 @@
 package art.arcane.adapt.client.wave;
 
+import art.arcane.adapt.api.world.FlyInPath;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.client.fx.ItemFlight;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
@@ -81,7 +84,7 @@ class WaveRuntimeTest {
         WaveRuntime runtime = new WaveRuntime();
         RecordingWorld world = new RecordingWorld();
         runtime.accept(new FxFrame.FlyIn(Id.minecraft("experience_bottle"), 2, new Vec3(0, 0, 0), new Vec3(4, 0, 0),
-                FxFrame.NO_ENTITY, 4, 1.0D, null, 9));
+                FxFrame.NO_ENTITY, 4, 1.0D, null, 9, FlyInSpec.FlightEnd.HAND, FlyInSpec.Orientation.SPIN));
 
         for (int tick = 0; tick < 6; tick++) {
             runtime.tick(world);
@@ -91,12 +94,101 @@ class WaveRuntimeTest {
         assertEquals(0, world.sprites.size());
     }
 
+    @Test
+    void aFlightToASpotLandsWholeAndAPointFlightShrinksIntoIt() {
+        WaveRuntime runtime = new WaveRuntime();
+        RecordingWorld world = new RecordingWorld();
+        runtime.accept(new FxFrame.FlyIn(Id.minecraft("oak_log"), 1, Vec3.ZERO, new Vec3(4, 0, 0), FxFrame.NO_ENTITY, 4,
+                0.0D, null));
+        runtime.accept(new FxFrame.FlyIn(Id.minecraft("ender_pearl"), 1, Vec3.ZERO, new Vec3(0, 0, 4), FxFrame.NO_ENTITY,
+                4, 0.0D, null, 0, FlyInSpec.FlightEnd.POINT, FlyInSpec.Orientation.SPIN));
+
+        for (int tick = 0; tick < 4; tick++) {
+            runtime.tick(world);
+        }
+
+        ItemFlight.Model log = world.models.get(6);
+        ItemFlight.Model pearl = world.models.get(7);
+        assertEquals("minecraft:oak_log", log.item().toString());
+        assertEquals(4.0D, log.position().x(), 1.0E-9D);
+        assertEquals(FlyInPath.ITEM_SCALE, log.scale(), 1.0E-9D);
+        assertEquals(4.0D, pearl.position().z(), 1.0E-9D);
+        assertEquals(0.0D, pearl.scale(), 1.0E-9D);
+        assertEquals(4, world.ends);
+    }
+
+    @Test
+    void aFlightToAnEntityFlysToItsLandingAndShrinksIntoIt() {
+        WaveRuntime runtime = new WaveRuntime();
+        RecordingWorld world = new RecordingWorld();
+        world.landing = new Vec3(2, 1, 0);
+        runtime.accept(new FxFrame.FlyIn(Id.minecraft("arrow"), 1, Vec3.ZERO, new Vec3(9, 9, 9), 7, 4, 0.0D, null, 0,
+                FlyInSpec.FlightEnd.OFF_HAND, FlyInSpec.Orientation.NOSE_FIRST));
+
+        for (int tick = 0; tick < 4; tick++) {
+            runtime.tick(world);
+        }
+
+        assertEquals(List.of("7:OFF_HAND", "7:OFF_HAND", "7:OFF_HAND", "7:OFF_HAND"), world.landings);
+        ItemFlight.Model last = world.models.get(3);
+        assertEquals(2.0D, last.position().x(), 1.0E-9D);
+        assertEquals(1.0D, last.position().y(), 1.0E-9D);
+        assertEquals(0.0D, last.scale(), 1.0E-9D);
+        ItemFlight.Model first = world.models.get(0);
+        assertEquals(FlyInPath.turn(FlyInSpec.Orientation.NOSE_FIRST, FlyInPath.tangent(Vec3.ZERO, world.landing, 0.0D, 0.25D),
+                1.0D, FlyInPath.SPIN_PER_TICK), first.rotation());
+    }
+
+    @Test
+    void aFlightToAnEntityThisClientDoesNotHaveEndsAtHandHeightOverItsLastKnownFeet() {
+        WaveRuntime runtime = new WaveRuntime();
+        RecordingWorld world = new RecordingWorld();
+        runtime.accept(new FxFrame.FlyIn(Id.minecraft("diamond"), 1, Vec3.ZERO, new Vec3(4, 64, 0), 7, 2, 0.0D, null));
+
+        runtime.tick(world);
+        runtime.tick(world);
+
+        Vec3 end = world.models.get(1).position();
+        assertEquals(64.0D + FlyInPath.HAND_HEIGHT, end.y(), 1.0E-9D);
+    }
+
+    @Test
+    void aRepeatOfAFlightTakenThisTickIsDropped() {
+        WaveRuntime runtime = new WaveRuntime();
+        FxFrame.FlyIn stack = new FxFrame.FlyIn(Id.minecraft("cobblestone"), 1, Vec3.ZERO, new Vec3(4, 0, 0), 7, 8, 0.6D,
+                null);
+        runtime.accept(stack);
+        runtime.accept(stack);
+        runtime.accept(new FxFrame.FlyIn(Id.minecraft("coal"), 1, Vec3.ZERO, new Vec3(4, 0, 0), 7, 8, 0.6D, null));
+
+        assertEquals(2, runtime.running());
+        runtime.tick(new RecordingWorld());
+        runtime.accept(stack);
+        assertEquals(3, runtime.running());
+    }
+
+    @Test
+    void aFlightOnTheSamePathWithAnotherCountArcOrSoundIsKept() {
+        WaveRuntime runtime = new WaveRuntime();
+        runtime.accept(new FxFrame.FlyIn(Id.minecraft("cobblestone"), 1, Vec3.ZERO, new Vec3(4, 0, 0), 7, 8, 0.6D, null));
+        runtime.accept(new FxFrame.FlyIn(Id.minecraft("cobblestone"), 6, Vec3.ZERO, new Vec3(4, 0, 0), 7, 8, 0.6D, null));
+        runtime.accept(new FxFrame.FlyIn(Id.minecraft("cobblestone"), 1, Vec3.ZERO, new Vec3(4, 0, 0), 7, 8, 1.2D, null));
+        runtime.accept(new FxFrame.FlyIn(Id.minecraft("cobblestone"), 1, Vec3.ZERO, new Vec3(4, 0, 0), 7, 8, 0.6D,
+                Id.minecraft("entity.item.pickup")));
+
+        assertEquals(4, runtime.running());
+    }
+
     private static final class RecordingWorld implements WaveWorld {
         private final List<String> calls = new ArrayList<>();
         private final List<String> orbs = new ArrayList<>();
         private final List<String> sprites = new ArrayList<>();
         private final List<String> sounds = new ArrayList<>();
+        private final List<ItemFlight.Model> models = new ArrayList<>();
+        private final List<String> landings = new ArrayList<>();
+        private Vec3 landing;
         private int bounces;
+        private int ends;
 
         @Override
         public void destroyProgress(int id, int x, int y, int z, int stage) {
@@ -109,8 +201,9 @@ class WaveRuntimeTest {
         }
 
         @Override
-        public void itemSprite(Id item, double x, double y, double z) {
-            sprites.add(x + "," + y);
+        public void item(Object key, ItemFlight.Model model) {
+            sprites.add(model.position().x() + "," + model.position().y());
+            models.add(model);
         }
 
         @Override
@@ -124,8 +217,14 @@ class WaveRuntimeTest {
         }
 
         @Override
-        public double[] entityPosition(int entityId) {
-            return null;
+        public Vec3 landing(int entityId, FlyInSpec.FlightEnd end) {
+            landings.add(entityId + ":" + end);
+            return landing;
+        }
+
+        @Override
+        public void endTick() {
+            ends++;
         }
     }
 }

@@ -2,12 +2,17 @@ package art.arcane.adapt.api.item;
 
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.RegistryLookup;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.ToolKind;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
@@ -15,9 +20,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /** The rules behind {@link Tools}, over a port so they run without a server. */
-final class ToolResolver {
+@ApiStatus.Experimental
+public final class ToolResolver {
   static final List<ToolKind> MINING = List.of(ToolKind.PICKAXE, ToolKind.AXE, ToolKind.SHOVEL);
   private static final Map<ToolKind, Set<Id>> TOOL_TAGS = Map.of(
       ToolKind.PICKAXE, tags("minecraft:pickaxes", "forge:tools/pickaxes", "c:pickaxes", "fabric:pickaxes"),
@@ -39,6 +46,73 @@ final class ToolResolver {
       ToolKind.SHOVEL, materials("shovel"),
       ToolKind.HOE, materials("hoe"),
       ToolKind.SWORD, materials("sword"));
+
+  private static final int HOTBAR_SLOTS = 9;
+  private static final int STORAGE_SLOTS = 36;
+  private static final Id EFFICIENCY = Id.minecraft("efficiency");
+  private static final Map<String, Integer> TIER_SPEEDS = Map.of("wooden_", 2, "stone_", 4, "copper_", 5, "iron_", 6,
+      "diamond_", 8, "netherite_", 9, "golden_", 12);
+
+  /** Where {@link #best} looks: the hotbar, or the hotbar, main inventory and off hand. */
+  public enum Scope {
+    HOTBAR, INVENTORY
+  }
+
+  /**
+   * The fastest stack in {@code scope} that serves {@code block} as a {@code kind}, ranked by its tier's vanilla
+   * destroy speed plus Efficiency; null when none serves it. The stack is the inventory's own.
+   */
+  public static @Nullable ItemRef best(PlayerRef p, ToolKind kind, BlockRef block, Scope scope) {
+    BlockStateRef state = block.state();
+    return choose(candidates(p.inventory(), scope), (ItemRef item) -> Tools.serves(item, state, kind));
+  }
+
+  static List<ItemRef> candidates(PlayerInventoryRef inventory, Scope scope) {
+    List<ItemRef> found = new ArrayList<>();
+    int end = scope == Scope.HOTBAR ? HOTBAR_SLOTS : STORAGE_SLOTS;
+    for (int slot = 0; slot < end; slot++) {
+      ItemRef item = inventory.item(slot);
+      if (item != null && !item.isEmpty()) {
+        found.add(item);
+      }
+    }
+    ItemRef offHand = inventory.offHand();
+    if (scope == Scope.INVENTORY && offHand != null && !offHand.isEmpty()) {
+      found.add(offHand);
+    }
+    return found;
+  }
+
+  static @Nullable ItemRef choose(List<ItemRef> candidates, Predicate<ItemRef> serves) {
+    ItemRef best = null;
+    int bestSpeed = Integer.MIN_VALUE;
+    for (ItemRef item : candidates) {
+      if (!serves.test(item)) {
+        continue;
+      }
+      int speed = speed(item);
+      if (speed > bestSpeed) {
+        best = item;
+        bestSpeed = speed;
+      }
+    }
+    return best;
+  }
+
+  /** The tier's vanilla destroy speed, 1 for an unknown tier, plus Efficiency's level squared plus one. */
+  static int speed(ItemRef item) {
+    int speed = 1;
+    if (item.type().isMinecraft()) {
+      for (Map.Entry<String, Integer> tier : TIER_SPEEDS.entrySet()) {
+        if (item.type().path().startsWith(tier.getKey())) {
+          speed = tier.getValue();
+          break;
+        }
+      }
+    }
+    int efficiency = item.enchantmentLevel(EFFICIENCY);
+    return efficiency > 0 ? speed + (efficiency * efficiency) + 1 : speed;
+  }
 
   /** What the resolver reads from the platform. */
   interface Port {

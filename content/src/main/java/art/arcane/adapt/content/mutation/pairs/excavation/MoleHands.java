@@ -144,7 +144,7 @@ public final class MoleHands extends PairAbility<MoleHands.Config> {
   @ConfigDescription("Bare hands dig soft ground at near shovel speed, spreading and finding treasure at higher levels.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of an iron shovel's speed bare hands reach at levels 1, 2 and 3.", impact = "Higher values dig faster.")
-    double[] shovelSpeedByLevel = {0.6D, 0.8D, 1D};
+    double[] shovelSpeedByLevel = {0.8D, 1D, 1.25D};
     @ConfigDoc(value = "How much faster an iron shovel digs soft ground than a bare hand.", impact = "Higher values speed the hands up more.")
     double shovelSpeedMultiplier = 6D;
     @ConfigDoc(value = "Level from which a bare-hand dig spreads through the face.", impact = "Lower values spread sooner; above 3 turns it off.")

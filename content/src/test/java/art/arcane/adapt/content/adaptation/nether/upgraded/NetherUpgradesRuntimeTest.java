@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.nether.upgraded;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.engine.mutation.SkillMutations;
@@ -226,7 +227,7 @@ class NetherUpgradesRuntimeTest {
   }
 
   @Test
-  void hellwalkerSwimsThroughLavaAtAShareOfWaterSpeedAndSeesClearly() {
+  void hellwalkerSwimsThroughLavaAtAShareOfWaterSpeedUnderFireResistanceAlone() {
     mutate();
     Hellwalker hellwalker = learn(Hellwalker.class, 1);
     world.environment(Environment.NORMAL, 1L);
@@ -239,7 +240,8 @@ class NetherUpgradesRuntimeTest {
 
     assertThat(lava.isCancelled()).isTrue();
     assertThat(player.effect(FIRE_RESISTANCE)).isNotNull();
-    assertThat(player.effect(NIGHT_VISION)).isNotNull();
+    assertThat(player.effect(NIGHT_VISION)).isNull();
+    assertThat(player.effect(NetherDeclarations.LAVA_SIGHT.id())).isNull();
     assertThat(player.velocity().x()).isCloseTo(hellwalker.getConfig().waterSwimSpeed * hellwalker.getSwimShare(1),
         within(1.0E-9D));
     assertThat(hellwalker.getSwimShare(1)).isCloseTo(0.6D, within(1.0E-9D));
@@ -267,39 +269,40 @@ class NetherUpgradesRuntimeTest {
   }
 
   @Test
-  void hellwalkerTakesBackItsNightVisionWhenYouLeaveTheLava() {
+  void hellwalkerTakesBackItsFireResistanceWhenYouLeaveTheLava() {
     mutate();
     Hellwalker hellwalker = learn(Hellwalker.class, 1);
     submerge();
     player.setFoodLevel(20);
     hellwalker.onTick();
     platform.scheduler().advance(2);
-    assertThat(player.effect(NIGHT_VISION)).isNotNull();
+    assertThat(player.effect(FIRE_RESISTANCE)).isNotNull();
+    assertThat(player.effect(NIGHT_VISION)).isNull();
 
     world.set(0, 61, 0, "air");
     world.set(0, 62, 0, "air");
     hellwalker.onTick();
     platform.scheduler().advance(2);
 
-    assertThat(player.effect(NIGHT_VISION)).isNull();
+    assertThat(player.effect(FIRE_RESISTANCE)).isNull();
   }
 
   @Test
-  void hellwalkerLeavesYourOwnNightVisionWhenYouLeaveTheLava() {
+  void hellwalkerLeavesYourOwnFireResistanceWhenYouLeaveTheLava() {
     mutate();
     Hellwalker hellwalker = learn(Hellwalker.class, 1);
     submerge();
     player.setFoodLevel(20);
     hellwalker.onTick();
     platform.scheduler().advance(2);
-    player.addEffect(EffectInstance.of(NIGHT_VISION, 200, 0));
+    player.addEffect(EffectInstance.of(FIRE_RESISTANCE, 200, 0));
 
     world.set(0, 61, 0, "air");
     world.set(0, 62, 0, "air");
     hellwalker.onTick();
     platform.scheduler().advance(2);
 
-    assertThat(player.effect(NIGHT_VISION)).isNotNull();
+    assertThat(player.effect(FIRE_RESISTANCE)).isNotNull();
   }
 
   @Test
@@ -312,7 +315,7 @@ class NetherUpgradesRuntimeTest {
     EntityDamageEvent lava = adapt.post(damage(DamageCause.LAVA, "lava", 4D));
 
     assertThat(lava.isCancelled()).isFalse();
-    assertThat(player.effect(NIGHT_VISION)).isNull();
+    assertThat(player.effect(FIRE_RESISTANCE)).isNull();
   }
 
   @Test

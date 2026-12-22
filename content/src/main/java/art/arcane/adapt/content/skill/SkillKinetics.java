@@ -16,6 +16,7 @@ import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
@@ -168,7 +169,7 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
     super(ID);
     needs(PlatformNeed.item("mace"));
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFFAA00));
+    setColor(SkillMaterial.KINETICS.primary());
     setInterval(1000);
     setIcon(ContentIds.itemOr(Id.minecraft("mace"), Id.minecraft("anvil")));
     registerAdaptation(KineticsMoonJump.ID, KineticsMoonJump::new);
@@ -200,8 +201,8 @@ public class SkillKinetics extends SimpleSkill<SkillKinetics.Config> {
             List.of(KineticsChargeLance.ID, KineticsPhalanxReach.ID, KineticsImpalePin.ID), Set.of())
         .upgrade(Featherweight.ID, Featherweight::new,
             List.of(KineticsMoonJump.ID, KineticsRubberSoul.ID, KineticsSoftCatch.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("block.piston.extend"), Id.minecraft("entity.slime.jump_small"),
-            Id.minecraft("block.slime_block.fall"), Id.minecraft("entity.slime.squish_small")))
+        .sounds(SoundPalette.of(Id.minecraft("entity.zombie.attack_wooden_door"), Id.minecraft("block.piston.extend"),
+            Id.minecraft("block.dispenser.launch"), Id.minecraft("block.piston.contract")))
         .tint(Rgb.of(0xffe68a))
         // Mass Shift, and Terminal Toggle's double-tap preference.
         .build());

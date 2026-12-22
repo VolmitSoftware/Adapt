@@ -126,7 +126,7 @@ public final class BlackstoneLibrary extends PairAbility<BlackstoneLibrary.Confi
     @ConfigDoc(value = "Most bookshelves nether stone counts as.", impact = "Higher values allow better offers.")
     int maximumShelves = 15;
     @ConfigDoc(value = "Chance each offer turns into a fire enchantment at levels 1, 2 and 3.", impact = "Higher values offer fire more often.")
-    double[] leanByLevel = {0.25D, 0.4D, 0.5D};
+    double[] leanByLevel = {0.4D, 0.65D, 0.85D};
     @ConfigDoc(value = "Levels past the usual maximum a fire offer may reach at levels 1, 2 and 3.", impact = "Higher values allow stronger fire enchantments.")
     int[] pastCapByLevel = {0, 0, 1};
     @ConfigDoc(value = "Blocks around the table searched for nether stone.", impact = "Higher values count a wider room.")

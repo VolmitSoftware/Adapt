@@ -99,10 +99,20 @@ class GolemRuneEffectsTest {
 
   @Test
   void withoutTierUpEveryRuneKeepsItsSlottedTierAndAMissingRuneStaysAtZero() {
-    for (int tier = GolemRuneType.MIN_TIER; tier <= GolemRuneType.MAX_TIER; tier++) {
+    for (int tier = GolemRuneType.MIN_TIER; tier < GolemRuneType.MAX_TIER; tier++) {
       assertThat(GolemRuneEffects.effectiveTier(tier, false, 0.25D)).isEqualTo(new GolemRuneEffects.Tier(tier, 1D));
     }
     assertThat(GolemRuneEffects.effectiveTier(0, true, 0.25D)).isEqualTo(new GolemRuneEffects.Tier(0, 1D));
+  }
+
+  @Test
+  void aTierFourRuneReadsTierThreeTimesOnePointFiveAndEntropyOnePointTwoFive() {
+    assertThat(GolemRuneEffects.effectiveTier(4, false, 0.25D)).isEqualTo(new GolemRuneEffects.Tier(4, 1.5D));
+    assertThat(GolemRuneEffects.effectiveTier(GolemRuneType.MIGHT, 4, true, 0.25D)).isEqualTo(new GolemRuneEffects.Tier(4, 1.5D));
+    assertThat(GolemRuneEffects.effectiveTier(GolemRuneType.ENTROPY, 4, true, 0.25D)).isEqualTo(new GolemRuneEffects.Tier(4, 1.25D));
+    assertThat(GolemRuneEffects.effectiveTier(GolemRuneType.MIGHT, 3, true, 0.25D)).isEqualTo(new GolemRuneEffects.Tier(3, 1.25D));
+    assertThat(GolemRuneType.isTier(4)).isTrue();
+    assertThat(GolemRuneType.isTier(5)).isFalse();
   }
 
   @Test

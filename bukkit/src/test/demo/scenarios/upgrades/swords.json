@@ -1,274 +1,110 @@
 {
   "adapt:swords/upgrade/witherblade": {
-    "set": "sparring",
-    "level": 7,
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill swords 30 player={actor}",
-      "adapt set skill pickaxe 30 player={actor}",
-      "adaptqa demo mutate {actor} swords pickaxe",
-      "adaptqa demo learn {actor} adapt:swords/upgrade/witherblade 7"
-    ],
-    "camera": {
-      "x": 5.3,
-      "y": 2.4,
-      "z": 1.25,
-      "yaw": 115,
-      "pitch": 15
-    },
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}"
-    ],
-    "prelude": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.2,
-          -2.5
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 80
-      }
-    ],
-    "expect": {
-      "visual": "One sword hit withers the zombie and it keeps bleeding."
-    },
-    "maxTicks": 160,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "swords.witherblade.bleed-damage"
-        ],
-        "op": "delta>",
-        "value": 0,
-        "text": "the withering hit makes the zombie bleed"
-      }
-    ]
-  },
-  "adapt:swords/upgrade/tempest_flow": {
-    "set": "swords-cluster",
+    "site": "meadow-birch",
+    "view": "dell",
+    "set": "arena",
     "level": 3,
+    "start": [0.5, 0, 1.5, 180, 8],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill swords 30 player={actor}",
       "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} swords pickaxe",
-      "adaptqa demo learn {actor} adapt:swords/upgrade/tempest_flow 3"
+      "adaptqa demo learn {actor} adapt:swords/upgrade/witherblade 3"
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:max_health base set 200",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {Health:200f}",
-      "execute at {actor} as @e[type=!minecraft:player,type=!minecraft:zombie,distance=..96] run tp @s ~ -200 ~",
-      "effect give {actor} minecraft:jump_boost 30 1 true",
-      "execute at {actor} run fill ~-4 ~-1 ~-6 ~4 ~-1 ~2 minecraft:stone",
-      "execute at {actor} run tp @e[type=minecraft:zombie,distance=..18] ~ -200 ~",
-      "execute at {actor} run summon minecraft:husk ~0 ~ ~-2.2 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200f,Tags:[\"tempest_primary\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}",
-      "execute at {actor} run summon minecraft:husk ~1.4 ~ ~-2.3 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200f,Tags:[\"tempest_neighbor\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}",
-      "execute at {actor} run summon minecraft:husk ~-1.4 ~ ~-2.3 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Health:200f,Tags:[\"tempest_other\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}]}"
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 23",
+      "adaptqa demo walkin witherZ 0.4 0 -3.35 minecraft:zombie",
+      "attribute @e[tag=witherZ,limit=1] minecraft:attack_damage base set 0"
     ],
+    "subject": {"target": "tag:witherZ"},
+    "interest": ["subject", "hand"],
+    "control": {"expect": "absent"},
     "prelude": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.1,
-          -1.7
-        ]
-      }
+      {"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 9,
+        "ticks": 7,
+        "style": "pursuit"
       },
       {
-        "verb": "click",
-        "key": "attack"
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:witherZ",
+          "within": 5
+        },
+        "timeout": 60
       },
       {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
+        "verb": "spar",
+        "target": "tag:witherZ",
+        "swings": 1,
+        "range": [
+          2.48,
+          3.06
+        ],
+        "timeout": 70
       },
       {
         "verb": "press",
         "hold": [
-          "jump"
+          "back"
         ],
-        "ticks": 2
+        "ticks": 30
       },
       {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
-        "verb": "lookAt",
+        "verb": "track",
+        "target": "tag:witherZ",
+        "ticks": 13,
+        "lag": 2,
         "offset": [
-          0.5,
-          1.1,
-          -1.7
+          0,
+          -0.15,
+          0
         ]
       },
       {
         "verb": "mark",
-        "name": "trigger"
+        "name": "result"
       },
       {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
-      }
-    ],
-    "expect": {
-      "visual": "Five chained hits, then a falling critical releases a crimson slash across the cluster."
-    },
-    "maxTicks": 260,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "swords.tempest-flow.mobs-hit"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "the full-stack critical slash strikes more than the primary zombie"
-      },
-      {
-        "probe": "command",
-        "command": "execute at {actor} run data get entity @e[tag=tempest_neighbor,distance=..8,limit=1] Health",
-        "op": "match",
-        "value": "data: (?:19[0-9]|1[0-8][0-9])(?:\\.\\d+)?f$",
-        "text": "the connected critical slash also damages a second real mob the actor never aimed at"
-      }
-    ]
-  },
-  "adapt:swords/upgrade/duelists_verdict": {
-    "set": "sparring",
-    "level": 5,
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill swords 30 player={actor}",
-      "adapt set skill pickaxe 30 player={actor}",
-      "adaptqa demo mutate {actor} swords pickaxe",
-      "adaptqa demo learn {actor} adapt:swords/upgrade/duelists_verdict 5"
-    ],
-    "camera": {
-      "x": 5.3,
-      "y": 2.4,
-      "z": 1.25,
-      "yaw": 115,
-      "pitch": 15
-    },
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1"
-    ],
-    "prelude": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.2,
-          -2.5
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
+        "verb": "idle",
         "ticks": 10
       },
       {
-        "verb": "click",
-        "key": "attack"
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 10,
+        "ticks": 6
       },
       {
-        "verb": "wait",
-        "ticks": 16
+        "verb": "idle",
+        "ticks": 4
       },
       {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "Two hits on the lone zombie land with the duel bonus."
-    },
-    "maxTicks": 160,
+    "maxTicks": 200,
     "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "swords.duelists-verdict.focused-hits"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "each hit on the lone foe counts as a Duelist's Verdict duel hit"
-      }
-    ]
+      {"probe": "command", "command": "adaptqa demo entity @e[tag=witherZ,limit=1] effects", "op": "became", "pattern": "minecraft:wither", "at": "result", "control": true, "text": "one cut withers the zombie; a plain sword hit lays no wither"}
+    ],
+    "expect": {"visual": "In the dell the actor cuts a zombie once; a blackened wound opens on its side and greys to ash, flakes drift off it and a dark band runs along the sword while the zombie withers."}
   },
   "adapt:swords/upgrade/witherblade#overcharge": {
-    "set": "sparring",
+    "site": "meadow-birch",
+    "view": "valley",
+    "set": "arena",
     "level": 3,
+    "start": [0.5, 0, 1.5, 180, 8],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill swords 30 player={actor}",
@@ -276,61 +112,245 @@
       "adaptqa demo mutate {actor} swords ranged",
       "adaptqa demo learn {actor} adapt:swords/upgrade/witherblade 3"
     ],
-    "camera": {
-      "x": 5.3,
-      "y": 2.4,
-      "z": 1.25,
-      "yaw": 115,
-      "pitch": 15
-    },
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}",
-      "give {actor} minecraft:arrow 5"
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 5",
+      "adaptqa demo walkin chargeZ 0.4 0 -3.35 minecraft:zombie",
+      "attribute @e[tag=chargeZ,limit=1] minecraft:attack_damage base set 0"
     ],
+    "subject": {"target": "tag:chargeZ"},
+    "interest": ["subject", "hand"],
+    "control": {"expect": "absent"},
+    "prelude": [
+      {"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 9,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:chargeZ",
+          "within": 5
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "spar",
+        "target": "tag:chargeZ",
+        "swings": 1,
+        "range": [
+          2.48,
+          3.06
+        ],
+        "timeout": 70
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "track",
+        "target": "tag:chargeZ",
+        "ticks": 13,
+        "lag": 2,
+        "offset": [
+          0,
+          -0.15,
+          0
+        ]
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 10,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {"probe": "command", "command": "clear {actor} minecraft:arrow 0", "op": "became", "pattern": "Found 4 matching", "at": "result", "control": true, "text": "the overcharged cut burns one arrow, the Ranged fuel"},
+      {"probe": "command", "command": "adaptqa demo entity @e[tag=chargeZ,limit=1] effects", "op": "became", "pattern": "minecraft:wither\":\\{\"amplifier\":\\d+,\"duration\":1[0-4]\\d[,}]", "at": "result", "control": true, "text": "the wither runs past 100 ticks, half again the 100 a level 3 cut lays without the overcharge"}
+    ],
+    "expect": {"visual": "In the valley the actor cuts a zombie once with an arrow quiver at the belt; the wound blackens and an arrow is spent, the wither on the zombie lasting half again as long."}
+  },
+  "adapt:swords/upgrade/tempest_flow": {
+    "site": "meadow-birch",
+    "view": "valley",
+    "shot": "both",
+    "set": "arena",
+    "level": 1,
+    "start": [0.5, 0, 1.5, 180, 7],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill swords 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
+      "adaptqa demo mutate {actor} swords pickaxe",
+      "adaptqa demo learn {actor} adapt:swords/upgrade/tempest_flow 1"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 23",
+      "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
+      "adaptqa demo walkin tempA 0.4 0 -2.6 minecraft:zombie",
+      "attribute @e[tag=tempA,limit=1] minecraft:attack_damage base set 0",
+      "adaptqa demo walkin tempB 2.6 0 -3.8 minecraft:zombie",
+      "attribute @e[tag=tempB,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {"target": "tag:tempA"},
+    "interest": ["subject", {"target": "tag:tempB"}],
+    "camera": {"mode": "pan", "fit": 4, "angle": -70},
+    "control": {"expect": "absent"},
+    "prelude": [
+      {"verb": "look", "yaw": 180, "pitch": 7, "style": "instant"}
+    ],
+    "beats": [
+      {"verb": "look", "yaw": 186, "pitch": 8},
+      {"verb": "waitFor", "near": {"target": "tag:tempA", "within": 5}, "timeout": 50},
+      {"verb": "spar", "target": "tag:tempA", "swings": 3, "range": [2.2, 3.0], "gap": [12, 14], "trigger": 0, "timeout": 80},
+      {"verb": "track", "target": "tag:tempA", "ticks": 20, "lag": 2, "offset": [0, -0.2, 0], "wait": false},
+      {"verb": "press", "hold": ["jump"], "ticks": 2},
+      {"verb": "idle", "ticks": 7},
+      {"verb": "waitFor", "crosshair": "entity", "timeout": 6},
+      {"verb": "click", "key": "attack"},
+      {"verb": "mark", "name": "trigger"},
+      {"verb": "idle", "ticks": 6},
+      {"verb": "mark", "name": "result"},
+      {"verb": "idle", "ticks": 8},
+      {"verb": "lookAt", "offset": [2.4, 1.0, -3.8]},
+      {"verb": "idle", "ticks": 4},
+      {"verb": "mark", "name": "settled"}
+    ],
+    "maxTicks": 200,
+    "length": "three hits fill the flow before the falling crit can release the slash",
+    "assert": [
+      {"probe": "command", "command": "adaptqa demo entity @e[tag=tempB,limit=1] health", "op": "became", "pattern": "\"health\":(1[0-6]|[0-9])(\\.\\d+)?[,}]", "at": "result", "control": true, "text": "the full-flow crit slashes the second zombie the actor never aimed at; plain sword sweeps take a point at most"}
+    ],
+    "expect": {"visual": "Two zombies come through the valley; three quick cuts build the gold trail on the blade, then a jumping crit on the first releases a crimson slash that catches the second one too."}
+  },
+  "adapt:swords/upgrade/duelists_verdict": {
+    "site": "meadow-birch",
+    "view": "home",
+    "set": "arena",
+    "level": 3,
+    "start": [0.5, 0, 1.5, 180, 8],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill swords 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
+      "adaptqa demo mutate {actor} swords pickaxe",
+      "adaptqa demo learn {actor} adapt:swords/upgrade/duelists_verdict 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:netherite_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 23",
+      "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
+      "adaptqa demo walkin verdictZ 0.4 0 -1.8 minecraft:zombie",
+      "attribute @e[tag=verdictZ,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {"target": "tag:verdictZ"},
+    "interest": ["subject"],
+    "control": {"expect": "absent"},
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.2,
-          -2.5
-        ]
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 9,
+        "ticks": 6,
+        "style": "pursuit"
       },
       {
-        "verb": "click",
-        "key": "attack"
+        "verb": "spar",
+        "target": "tag:verdictZ",
+        "swings": 2,
+        "range": [
+          2.18,
+          2.97
+        ],
+        "gap": [
+          11,
+          12
+        ],
+        "trigger": 2,
+        "timeout": 90
       },
       {
-        "verb": "wait",
-        "ticks": 2
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 19
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 16,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "One sword hit spends an arrow and withers the zombie for half again as long."
-    },
-    "maxTicks": 160,
+    "maxTicks": 200,
     "assert": [
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:arrow 0",
-        "op": "match",
-        "value": "Found 4 ",
-        "text": "the overcharge spends one arrow, the Ranged Fuel"
-      },
-      {
-        "probe": "command",
-        "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,sort=nearest,limit=1] active_effects[{id:\"minecraft:wither\"}].duration",
-        "op": "match",
-        "value": "data: (?:10[1-9]|1[1-4]\\d|150)$",
-        "text": "the wither outlasts the 100 ticks a level 3 hit gives without the overcharge (150 ticks with it)"
-      }
-    ]
+      {"probe": "command", "command": "execute if entity @e[tag=verdictZ]", "op": "became", "pattern": "Test failed", "at": "settled", "control": true, "text": "alone with the actor, the zombie falls to two netherite cuts; without the upgrade it takes three"}
+    ],
+    "expect": {"visual": "One zombie walks up to the actor alone in the glade; two netherite cuts land heavy and it drops before a third is needed."}
   }
 }

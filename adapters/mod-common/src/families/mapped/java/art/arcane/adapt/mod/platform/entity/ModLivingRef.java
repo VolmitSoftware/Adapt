@@ -621,4 +621,10 @@ public class ModLivingRef extends ModEntityRef implements LivingRef {
             case ADD_MULTIPLIED_TOTAL -> AttributeOperation.ADD_MULTIPLIED_TOTAL;
         };
     }
+
+    /** The entity ref of this version has no fire immunity read, so living entities answer it here. */
+    @Override
+    public boolean fireImmune() {
+        return living().fireImmune();
+    }
 }

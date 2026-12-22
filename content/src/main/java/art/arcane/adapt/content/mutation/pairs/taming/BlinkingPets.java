@@ -148,7 +148,7 @@ public final class BlinkingPets extends PairAbility<BlinkingPets.Config> {
     @ConfigDoc(value = "Longest blink at levels 1, 2 and 3, in blocks.", impact = "Higher values close more ground.")
     double[] blinkByLevel = {6D, 8D, 10D};
     @ConfigDoc(value = "Time between two blinks of the same pet at levels 1, 2 and 3, in milliseconds.", impact = "Lower values blink more often.")
-    long[] petGapMillisByLevel = {10_000L, 7_000L, 5_000L};
+    long[] petGapMillisByLevel = {6500L, 4500L, 3000L};
     @ConfigDoc(value = "Distance from its target past which a pet blinks toward it, in blocks.", impact = "Lower values blink sooner.")
     double targetGap = 6D;
     @ConfigDoc(value = "Distance from you past which a pet blinks after you, in blocks. Keep it under 12, where the game already teleports a following pet to you.", impact = "Lower values blink sooner.")

@@ -53,7 +53,7 @@ class OvertimeInstinctTest {
     bench.advance(3);
 
     long once = Math.round(100 * WatchKit.potionExtension(bench.player));
-    assertThat(bench.player.effect(REGENERATION).durationTicks()).isEqualTo(100 + (int) (once * 2));
+    assertThat(bench.player.effect(REGENERATION).durationTicks()).isEqualTo(100 + (int) (once + Math.round(125D * WatchKit.potionExtension(bench.player))));
   }
 
   @Test

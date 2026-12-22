@@ -9522,10 +9522,6 @@ description = ["Schakelt het opzoeken van aangepaste modellen uit de modelconfig
 label = "Automatische kleurverlopen"
 description = ["Regelt automatische kleurverlopen in de sectie core.automaticGradients."]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "Vertraging leer-/afleerknop in ticks"
-description = ["Duur of timing gebruikt door de sectie core.learnUnlearnButtonDelayTicks."]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "Voorzorgslimiet receptenlijst"
 description = ["Maximumlimiet toegepast op de sectie core.maxRecipeListPrecaution."]
@@ -34944,7 +34940,6 @@ lore2 = "Duur van behouden snelheid"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Chorusboomgaard"
-description = "Elk rijp gewas dat je oogst laat de chorusbloemen in de buurt één stap groeien, als geforceerde groei. Een chorusvrucht stuurt je naar de plek waar je naar kijkt in plaats van een willekeurige."
 lore1 = "Bereik van chorusfruit in blokken"
 lore2 = "Bloemen per oogst"
 
@@ -36530,7 +36525,6 @@ lore3 = "Meeste barsten"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "Terugroepgreep"
-description = "Een terugspoeling van Tweede Kans terwijl je een mob in de greep van Seismische Worp hebt, neemt de mob met je mee terug. Sleep een creeper naar waar je een paar seconden geleden was en gooi hem dan."
 lore1 = "Grootste mob, keer jouw grootte"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "Sluip + linksklik, of sluip + rechtsklik in de lucht, met een klok."
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "Pijlstop"
-description = "Bevries vijandige pijlen, drietanden en vuurballen bij je. Als ze verdergaan, vliegen ze terug naar hun schutters als jouw eigen schoten, met de doorboring van je Stormschot en de strik van Web van de Jager."
 lore1 = "Bevriezingsstraal in blokken"
 lore2 = "Bevroren voor"
 usage = "Sluip + rechtsklik in de lucht met een klok."
@@ -36614,7 +36607,6 @@ lore2 = "Mobs tegelijk onttrokken"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "Getrokken Bom"
-description = "Week je Bevroren Moment-veld in een drankje: schadelijke effecten blijven op de mobs die het vastzet, nuttige op jou binnenin."
 lore1 = "Drankkracht"
 usage = "Gooi Bevroren Moment met een gebrouwen drankje in je tweede hand."
 
@@ -36658,8 +36650,6 @@ usage = "Sluip + rechtsklik met een bijl op een gevallen voorwerp"
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "Geworpen Sloop"
-description = "Een Werpbijl die tussen gevallen voorwerpen landt ontleedt ze, en de materialen blijven liggen waar ze vielen."
-lore1 = "Gevallen stapels per worp"
 lore2 = "Hoofdmateriaal terug"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "Een betoverd voorwerp ontleden met Deconstructie kan een van zijn
 lore1 = "Boekkans"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "Ontlede Uitrusting"
-description = "Uitrusting die een mob liet vallen ontleden met Deconstructie telt als kills voor de Veldnotities van die soort."
-lore1 = "Doden per stuk"
 lore2 = "Dagelijks maximum per soort"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "Bonus verbrand per redding"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "Bloedige Maakkunst"
-description = "Een bewaarde bol in je tweede hand wordt verbruikt bij het volgende recept voor gereedschap of harnas. Een bloedbol laat het Meesterwerk vanaf de top van zijn bereik rollen, zeker op niveau 3; een botbol geeft één van elk ingrediënt terug."
 lore1 = "Bloedbol: bovenste deel van het bereik"
 usage = "Sluip over een bloedbol van Botoogst om hem te houden"
 
@@ -36908,9 +36894,7 @@ condition = "Kost XP-niveaus; één tegelijk maken"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Lopende Werkplaats"
-description = "Open een werkstation in de thuiskist van een van je golems terwijl de golem binnen 96 blokken ervan is, zonder de honger van Draagbare Tafels. Eerst een werkbank, vanaf niveau 2 steenzagen, weefgetouwen en kartografietafels, op niveau 3 aambeelden en slijpstenen. Hij opent het werkstation van de hoogste rang in de kist."
 lore1 = "Soorten werkstations die het opent"
-usage = "Sluip + rechtsklik op je golem met een lege hand"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "Riftambachtsman"
@@ -36929,7 +36913,6 @@ lore1 = "Snelheid teruggegeven"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "Rennende Bank"
-description = "Elk recept dat je midden in een sprint uit een Draagbare Tafel haalt spaart een paar seconden harnas van Pantser Op op."
 lore1 = "Harnas vastgehouden per voorwerp"
 lore2 = "Langste harnasvasthouding"
 
@@ -36952,8 +36935,6 @@ lore1 = "Doorzochte Rugzakken"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "Ballastpakken"
-description = "Volle rugzakken die je draagt verzwaren je op een nuttige manier: terwijl je sluipt met een strijdknots of speer, voegt elke rugzak iets toe aan de terugslagweerstand van Zwaar Frame."
-lore1 = "Terugslagweerstand per pak"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "Handwikkels"
@@ -37056,8 +37037,6 @@ lore1 = "Bonusstapels bij de volgende treffer"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "Wanhopige Zone"
-description = "Het bereik van Dode zone groeit naarmate je gezondheid daalt, zoals Adrenaline je schade laat groeien."
-lore1 = "Extra bereik bij lage gezondheid (blokken)"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "Opgerold Frame"
@@ -37106,7 +37085,6 @@ lore2 = "Schilduitschakeltijd"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "Boombeving"
-description = "Met een strijdknots naast een boom neerslaan schudt hem uit elkaar. Stammen breken alsof ze gehakt zijn en vallen in je inventaris, en losse bladeren komen mee naar beneden."
 lore1 = "Meeste stammen geveld"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "Vondsten getoond voor"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "Zakborstelen"
-description = "In de Zakvorm van Massaverschuiving borstel je verdacht zand en grind sneller af en kan Archeoloog twee keer rollen."
 lore1 = "Kans op dubbele streek"
 lore2 = "Kans op tweede worp"
 
@@ -37152,13 +37129,8 @@ lore2 = "Deel van de slag"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "Zaaislag"
-description = "Een knotsklap op gras, aarde of akkerland bloeit uit: gewassen in de buurt groeien, en zaden die je bij je hebt planten het lege akkerland in die ring."
-lore1 = "Bereik (blokken)"
-lore2 = "Groeistadia"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "Luchtzaaien"
-description = "Terwijl je met Eindsnelheidswissel boven akkerland hangt, vallen zaden uit je inventaris en planten zich onder je."
 lore1 = "Geplante zaden per seconde"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "Meeste pijlen"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "Gesteunde Trek"
-description = "Schrap staan in Zwaar Frame maakt je richten stabieler. De snelheidsstraf van Zware trek krimpt zolang je stilstaat."
 lore1 = "Strafvermindering"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "Houd sluipen ingedrukt en spring met blokken in je hoofdhand"
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "Wandduw"
-description = "Een duw van Dode zone die een aanvaller tegen een muur drijft die je bouwde, laat hem hard tegen de muur slaan: hij krijgt schade en wordt vertraagd."
 lore1 = "Klapschade"
 lore2 = "Traagheid"
 
@@ -37335,7 +37305,6 @@ usage = "Wissel naar een klok en rechtsklik ermee voordat het venster afloopt"
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "Betoveringsbreker"
-description = "Een gelande knotsklap schakelt een tijdje de hoogste betovering op elk harnasstuk van een mob uit. Op niveau 3 kan een kill in die tijd er een als boek laten vallen."
 lore1 = "Betoveringen eraf voor"
 lore2 = "Boekkans"
 
@@ -37378,7 +37347,6 @@ lore2 = "Extra schade met Zwavelsteen"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "Bevingsschuilplaats"
-description = "De schrapzetting van Bevingswacht verzacht ook explosies en vuurballen zolang hij duurt."
 lore1 = "Minder explosieschade"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "Duur van Weerstand"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "Zadelsprong"
-description = "Val op je eigen paard, ezel, muilezel, lama, strider of varken en je belandt direct in het zadel zonder valschade. Het rijdier krijgt een korte stoot Snelheid."
 lore1 = "Snelheidsniveau van het rijdier"
 lore2 = "Snelheidsduur van het rijdier"
 
@@ -37618,8 +37585,6 @@ lore2 = "Lading opgeslagen eenmaal per"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "Wolkenscheerder"
-description = "Een glijpartij door een blijvende wolk die je gooide neemt het effect op terwijl je erdoor gaat. Je houdt het nog een paar seconden nadat je de wolk verlaat."
-lore1 = "Extra effecttijd"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "Flesontwijking"
@@ -37641,8 +37606,6 @@ lore1 = "Golem binnen, in blokken"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "Golemvangst"
-description = "Landen op een van je eigen Golemantie-golems beëindigt de val daar. Je krijgt geen valschade en de golem krijgt er een klein deel van."
-lore1 = "Langste val, in blokken"
 lore2 = "Deel van de valschade dat de golem krijgt"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "Mobs per glijpartij"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "Botrol"
-description = "Een val die te lang is voor de rol van Onaantastbaar wordt toch gerold op een bot uit je inventaris, en het bot vangt een deel van de val op."
 lore1 = "Weggenomen valschade"
 usage = "Sluip terwijl je landt"
 
@@ -37809,8 +37771,6 @@ lore2 = "Kans per schot"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "Poortwachter"
-description = "Neem Bastionhouding aan en je Redstone-Afstandsbediening geeft een puls aan het gekoppelde blok, zodat je schild planten een poort kan dichtslaan of een signaal kan aansteken."
-lore1 = "Bereik van de afstandsbediening"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "Terugwerpsteen"
@@ -37853,8 +37813,6 @@ lore1 = "Gebakken blokken per minuut"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "Mortelsjouwer"
-description = "Als Aanvoerlijn niets meer heeft om je laatste blok aan te vullen, loopt je dichtstbijzijnde ezel, muilezel of lama naar je toe zodat je uit zijn bepakking kunt aanvullen. Dieren met een kist reageren eerst."
-lore1 = "Roepbereik"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "Kennelplaats"
@@ -37864,8 +37822,6 @@ lore2 = "Snelheid bij opstaan"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "Krijtlijn"
-description = "Je staande huisdieren binnen een Krijtlijn-cirkel die je tekende blijven erbinnen en gaan achter vijanden aan die de lijn overschrijden."
-lore1 = "Breedste cirkel, blokken breed"
 usage = "Houd de Krijtstaf met je cirkel in je hotbar of tweede hand"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "Aanvullingen per minuut"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "Verzegelde stookkamer"
-description = "Een brouwstandaard in een kamer die je zelf bouwde, met muren, vloer en dak, brouwt sneller en zijn drankjes duren langer."
 lore1 = "Breedste ruimte"
 lore2 = "Sneller brouwen"
 
@@ -37918,8 +37873,6 @@ lore1 = "Schade"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "Signaalpijl"
-description = "Een pijl die een doelwitblok raakt dat je plaatste activeert je Redstone-Afstandsbedieningen, zodat een schot een verre poort kan openen of een machine kan starten."
-lore1 = "Bereik tot gebonden blok"
 lore2 = "Afgevuurde afstandsbedieningen per treffer"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "Zichtbereik"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "Bestudeerde baksteenworp"
-description = "Een kill met Baksteenworp van een soort die nieuw is in je Veldnotities laat extra buitrondes vallen."
-lore1 = "Extra buitworpen"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "Stuiterkussen"
@@ -38085,7 +38036,6 @@ lore2 = "Meeste extra schade"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "Verstevigd blok"
-description = "Een paar seconden na een gelande knotsklap zijn de blokken die je plaatst verankerd: explosies en zuigers kunnen ze een tijdje niet verplaatsen."
 lore1 = "Verstevigde blokken"
 lore2 = "Verstevigd voor"
 
@@ -38150,7 +38100,6 @@ lore1 = "Brandt voor"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "Ghastbolwerk"
-description = "Als Ghastschild een vuurbal op jou verzwakt, zijn blokken die je in de volgende 2 seconden plaatst een tijdje explosiebestendig."
 lore1 = "Geplaatste blokken"
 lore2 = "Explosiebestendig voor"
 
@@ -38307,13 +38256,9 @@ lore1 = "Meegedragen betoveringen"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "Ongeschreven harnas"
-description = "Elke Splijten-stapel die je op een doelwit legt verzwakt ook de Bescherming op zijn harnas met één niveau zolang de stapel duurt. Betoverde uitrusting is geen muur meer tegen je bijl."
-lore1 = "Meeste genegeerde Beschermingsniveaus"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "Gekoppelde worp"
-description = "Koppel een betoverde bijl met Zielkoppeling of Zielgesmeed, en een geworpen bijl die mist vliegt na een moment terug naar je hand in plaats van te blijven liggen waar hij viel."
-lore1 = "Terugkeertijd"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "Steelvelder"
@@ -38324,8 +38269,6 @@ usage = "Sluip en breek een karmozijnen of verwrongen stam met een bijl"
 
 [adapt.mutated.signature.axes.nether.third]
 name = "Verkoolde bast"
-description = "Zolang je Bastpantser-absorptie hebt, vreet branden die niet meer op, en de vermindering van Ghastschild op vuurballen en explosies is sterker."
-lore1 = "Factor van explosievermindering"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "Rode boog"
@@ -38352,8 +38295,6 @@ lore2 = "Inslagschade per stapel"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "Bastbord"
-description = "Zolang je Bastpantser-stapels hebt, kosten geblokte treffers schors in plaats van de duurzaamheid van je schild, en de verbruikte schors repareert je schild een beetje."
-lore1 = "Geblokkeerde treffers per stapel"
 lore2 = "Herstelde duurzaamheid per stapel"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "Deel van de duw van Uitvalschot"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "Velslag"
-description = "Een bijlslag op een zwevende mob beëindigt zijn Zweving en smijt hem omlaag, met schade als hij landt."
 lore1 = "Smakschade"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "Meeste stuiters"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "Botbast"
-description = "Zonder botten in je inventaris kan Mergpantser in plaats daarvan een Bastpantser-stapel gebruiken en daarmee een deel van een zware klap opvangen."
 lore1 = "Deel van de treffer dat wordt opgenomen"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "Rechtsklik met een bijl in de lucht naar een verre stam"
 
 [adapt.mutated.signature.axes.rift.third]
 name = "Splijtende flits"
-description = "Een Schildsplijter-treffer op een blokkerende vijand flitst hem achteruit door de leegte, waardoor hij zijn houvast verliest."
 lore1 = "Teruggeteleporteerde blokken"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "Een paar seconden nadat je je bijl gooit, voegen je slagen met bl
 lore1 = "Venster na een worp"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "Bastknokkels"
-description = "Elke Bastpantser-stapel die je draagt hardt je vuisten en geeft extra schade met blote handen."
 lore1 = "Schade per stapel"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "Slingerafstand in blokken"
 lore2 = "Wachttijd per golem"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "Gedrilde skeletten"
-description = "Botgolems met een zwaard vechten met je zwaardvaardigheden: Bloederig Zwaard laat bloeden, Vergiftigd Zwaard vergiftigt en Pees Doorsnijden vertraagt."
 lore1 = "Deel van je zwaardaanpassingsniveaus"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "Tijd tussen salvo's"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "Golemspringplank"
-description = "Je eigen golem telt voor jou als slijmblok: land erop om terug omhoog te stuiteren zonder valschade. Een knotsklap vanuit die stuiter telt de boog als val."
 lore1 = "Stuithoogte per gevallen blok"
 lore2 = "Deel van de stuit dat als val telt"
 
@@ -38796,7 +38729,6 @@ lore1 = "Sneller Nether-gesteente opruimen"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "Opgravingsgolem"
-description = "Een Breker-golem met een borstel in zijn thuiskist bewerkt het verdachte zand en grind bij hem en rolt voor elk blok één keer je Archeoloog-bonus. Het blok blijft liggen zodat jij het kunt afborstelen."
 lore1 = "Deel van je Archeoloog-kans"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "Meeste vastgehouden ervaringspunten"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "Sluimeruren"
-description = "Elke Sluimerende golem die je bij je hebt spaart de tijd dat hij slaapt op in de Tijd in een Fles die je bij je hebt."
 lore1 = "Flestijd per golem per uur"
 lore2 = "Meeste opgeslagen tijd"
 
@@ -38907,7 +38838,6 @@ lore1 = "In de enderkist gehouden golems"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "Golemwetsteen"
-description = "Kopergolems die thuis een slijpsteen binnen bereik hebben slijpen de zwaarden in hun thuiskist, zoals Wetsteenritueel, zodat je reservezwaarden klaar zijn als je ze pakt."
 lore1 = "Blijft scherp voor"
 lore2 = "Tijd per zwaard"
 lore3 = "Extra schade per slag"
@@ -38934,7 +38864,6 @@ lore1 = "Hoogste niveau van Traagheid en Zwakte"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "Dekkingsmerk"
-description = "Als Tussenkomen een treffer opvangt voor een bondgenoot, markeer je de aanvaller. Je zwaardslagen op hem doen een paar seconden meer."
 lore1 = "Extra zwaardschade op de markering"
 lore2 = "Markering duurt"
 
@@ -39007,8 +38936,6 @@ lore1 = "Blindheid"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "Runenstoot"
-description = "Een Bolwerkstoot verlaagt de betoveringen op het wapen van de geraakte mob kort met een niveau."
-lore1 = "Verzwakt voor"
 lore2 = "Betoveringen omlaag gebracht"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "Duurzaamheid hersteld op een Meesterwerk-schild"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "Sapherstel"
-description = "Geblokte treffers kunnen je schild repareren vanuit de boerderij: als de reparatie slaagt, eet hij beendermeel of zaden uit je inventaris en repareert hij meer."
 lore1 = "Duurzaamheid per beendermeel"
-lore2 = "Duurzaamheid per zaadje"
 lore3 = "Kans dat een geblokte treffer de reparatie activeert"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "Van de duurzaamheid van het schild gebruikt"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Kettingpasser"
-description = "Elk maliënharnasstuk dat je draagt vermindert de duurzaamheid die je schild verliest aan geblokte treffers."
 lore1 = "Minder schildslijtage per deel"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "Gedeelde Teug"
-description = "Tussenkomen voor een bondgenoot deelt ook een tijdje je nuttige drankeffecten met hem."
 lore1 = "Gedeeld voor"
 lore2 = "Wachttijd per speler tussen delingen"
 usage = "Sluip en blokkeer bij een bondgenoot onder 40% gezondheid"
@@ -39092,11 +39015,9 @@ usage = "Sluip en blokkeer bij een bondgenoot onder 40% gezondheid"
 name = "Gedeelde Voorraadkast"
 description = "Schade die je met Tussenkomen op je schild neemt wordt deels uit je voedsel betaald, zoals Hongerig Schild je eigen treffers betaalt, wat het schild spaart."
 lore1 = "Opgevangen schade betaald met voedsel"
-usage = "Sluip en blokkeer bij een bondgenoot onder 40% gezondheid"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "Verre Tussenkomst"
-description = "Tussenkomen bereikt bondgenoten via de rift. Je kunt een deel van een treffer opvangen voor een gewonde bondgenoot die je ziet, ver buiten het normale bereik."
 lore1 = "Extra dekkingsbereik, in blokken"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "Sluip terwijl je blokkeert"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "Vang de Val"
-description = "Tussenkomen dekt ook vallen: een bondgenoot in de buurt die hard landt terwijl jij blokkeert, krijgt een deel van de val op je schild opgevangen."
 lore1 = "Val opgevangen door je schild"
 lore2 = "Dekkingsbereik, in blokken"
 
@@ -39177,7 +39097,6 @@ lore1 = "Wereldpantser verhoogd met"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "Bijenwacht"
-description = "Treffers van dichtbij die je blokkeert sturen bijen uit de buurt op de aanvaller af. Ze steken één keer en vliegen naar huis zonder te sterven."
 lore1 = "Gestuurde bijen"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "Wachttijd per huisdier"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "Doorsijpelende Scherf"
-description = "Een spatdrankje dat je brouwde en dat breekt op een blok dat je plaatste, sijpelt door de verbonden blokken die je plaatste. Elk blok geeft het effect aan wat erop staat, dus één fles dekt een muur of vloer die je bouwde."
 lore1 = "Verbonden blokken"
 lore2 = "Effectduur bij elk blok"
 
@@ -39382,7 +39300,6 @@ lore1 = "Genezingssterkte"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "Patinabrouwsel"
-description = "Een spatdrankje van Gebotteld Verval laat je kopergolem één patinafase ouder worden voor meer harnas, en een spatdrankje van Gebottelde Haast schraapt hem één fase terug voor meer snelheid. De fase blijft een tijdje."
 lore1 = "Stadium vastgehouden voor"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "Langere drankjes"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "Graverdrank"
-description = "Drink een drankje van Haast dat je brouwde met een schep in je hand en Tunnelaar graaft bij elke keer graven zonder te sluipen zolang het duurt."
 lore1 = "Langste graaftijd"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "Door je redstone toegevoegde duur"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "Beklede Rand"
-description = "Drink een schadelijk drankje dat je brouwde terwijl je een schild vasthoudt en het raakt jou niet. In plaats daarvan leggen je volgende geblokte treffers dat effect op de aanvaller."
 lore1 = "Geblokkeerde klappen per bekleding"
 lore2 = "Effect op de aanvaller"
 
@@ -39448,8 +39363,6 @@ lore1 = "Duur van de drank"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "Beklede Terugwinning"
-description = "Pijlen die je met Pijlherstel terugkrijgt van een wezen onder een van je drankjes kunnen terugkomen bewerkt met dat drankje."
-lore1 = "Kans dat een teruggewonnen pijl bedekt is"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "Bloeddestillaat"
@@ -39459,7 +39372,6 @@ lore2 = "Extra genezing door levensdiefstal"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "Levenstinctuur"
-description = "Een Gebotteld Leven drinken dat je zelf brouwde windt Laatste riten terug en verkort wat er nog over is van de hersteltijd."
 lore1 = "Afkoeltijd verkort"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "Duur van de drank"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "Blootstonicum"
-description = "Zonder harnas, zoals Glazen Kanon vecht, duren drankjes die je brouwde langer op jou."
 lore1 = "Langere brouwsels"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "Trofeeën van gevolgde kills"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "Strikaas"
-description = "Een blijvend drankje dat je brouwde en op een Jagersstrik gooit die je de laatste 10 minuten zette, trekt erin. Als een monster over de strik struikelt, barst de wolk om hem heen uit."
 lore1 = "Breedte van de uitbarsting in blokken"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "Getijdendrank"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "Inktfles"
-description = "Een spatdrankje van Blindheid of Gebottelde Duisternis dat je brouwde en dat in water landt, verspreidt zich als de wolk van Inktsluier, breder dan de spat en verblindend voor elk monster erin."
 lore1 = "Extra breedte in blokken"
 lore2 = "Blind voor"
 
@@ -39650,12 +39559,10 @@ lore2 = "Slingerkracht"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "Verende Nevel"
-description = "Jij en je bondgenoten die in een blijvende wolk landen die je gooide, stuiteren zoals met Rubberen ziel en krijgen daar geen valschade."
 lore1 = "Stuiterkracht"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "Verzwaard Drankje"
-description = "Een drankje drinken dat je brouwde terwijl je een strijdknots of speer in je hoofdhand hebt geeft je een tijdje de terugslagweerstand van Zwaar Frame, zonder de vertraging."
 lore1 = "Verzwaring duurt"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "Sluip tijdens het drinken van het drankje"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "Schaduwbrouwsel"
-description = "Brouwstandaards van jou in het donker krijgen een grotere bonus van Aanhoudend Brouwsel."
 lore1 = "Grotere bonus van Meesterdistilleerder"
-lore2 = "Helderste lichtniveau dat telt"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "Betoverde Flesjes"
@@ -39688,7 +39593,6 @@ lore1 = "Verloren ervaring"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "Reinigende Scherf"
-description = "Een spatdrankje van Genezing of Regeneratie dat je brouwde, gegooid op een vervloekt voorwerp op de grond, kan Vloek van Verdwijning of Binding ervan afwassen."
 lore1 = "Kans per vloek"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "Pantser duurt"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "Gelukkige Graaf"
-description = "Zolang Jagersgeluk na een treffer actief is, komen de zeldzame beloningen van Archeoloog vaker voor."
 lore1 = "Kans op zeldzame vondst"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "Zoekbereik"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "Eerste Voetstap"
-description = "Landen in een bioom waar je nog nooit was kost je minder valschade en geeft je een snelheidsstoot."
 lore1 = "Weggenomen valschade"
 lore2 = "Snelheidsboost duurt"
 
@@ -39816,7 +39718,6 @@ unseen = "Onbewust van je"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "Blinde-Hoeknotities"
-description = "Je Veldnotities-schadebonus voor een soort telt zwaarder bij treffers die dat wezen nooit zag aankomen."
 lore1 = "Gespaarde killschade bij ongeziene klappen"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "Ingrediëntkans"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "Eerste-Blikmerk"
-description = "Het eerste bezoek aan een bioom of bouwwerk markeert de plek. Een tijdje kun je ernaar terugkeren."
 lore1 = "Markering duurt"
 lore2 = "Terugkeerbereik in blokken"
 usage = "Rechtsklik met een klok"
@@ -40011,7 +39911,6 @@ lore3 = "Vergrendeling duurt"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "Pulssignaalvuur"
-description = "Een Cartografenpuls met een boog in je tweede hand vuurt ook een brandende lichtpijl richting het bouwwerk en laat een markeerlijn achter die ernaar wijst. Kost één pijl."
 lore1 = "Signaalvuur duurt"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "Extra genezing van Karmozijnen Vloed"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "Dienaar van de Pelgrim"
-description = "Elk type bouwwerk dat je voor het eerst vindt roept een gratis Skeletdienaar naast je op die met je mee naar binnen loopt. Hij heeft geen botten nodig."
 lore1 = "Dienaar duurt"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "Kans op snifferei"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Inheemse Grond"
-description = "Een Cartografenpuls met een zaailing of zaden in je tweede hand richt je kompas op het dichtstbijzijnde land waar die plant in het wild groeit."
 lore1 = "Zoekbereik in blokken"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "Bereik rond de landing"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "Atlasoproep"
-description = "Als Leegtegeboren geen veilige plek in de buurt vindt, flitst het je naar het dichtstbijzijnde bouwwerk in je Atlas van de Ontdekkingsreiziger in plaats van het wereldspawnpunt."
 lore1 = "Structuurbereik in blokken"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "Weggenomen valschade"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "Slijpsteenveer"
-description = "De betoveringen van laarzen afslijpen spaart ze op als luchtdashes, één per verwijderd niveau. Dash in de lucht voordat ze vervagen."
 lore1 = "Max. opgeslagen sprints"
 lore2 = "Vervagingstijd"
 usage = "Sluip + zwaai in de lucht"
@@ -40200,7 +40095,6 @@ lore2 = "Max. niveaus betaald in gezondheid"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "Pijnecho"
-description = "De gezondheid die Wil van Pijn wegzuigt laadt het betoverde boek in je hoofdhand op."
 lore1 = "Uitgedeelde halve harten per laadstap"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "Houd een boek met 2+ betoveringen in je tweede hand en rechtsklik met e
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "Ruïnetafel"
-description = "Een betoveringstafel bij een bouwwerk kan zijn schatbetovering aanbieden: Snel Sluipen bij een oeroude stad, Zielensnelheid bij een bastion, IJsloper bij een iglo of Herstel bij een fort."
 lore1 = "Schatkans per aanbieding"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "Boeken per stuk"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "Zoekend Boek"
-description = "Een schatboek zoals Herstel, IJsloper of Zielensnelheid maakt van een kompas een wijzer naar het dichtstbijzijnde bouwwerk dat die betovering bevat."
 lore1 = "Kompasgebruiken per boek"
 usage = "Klik het boek op een kompas en gebruik dan het kompas"
 one_compass = "Eén kompas tegelijk"
-not_found = "Geen {structure} in de buurt"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Groene Tafel"
@@ -40284,7 +40175,6 @@ lore1 = "Max. getelde niveaus Doornen"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "Vloekslag"
-description = "Een vloek die je bij een slijpsteen opheft blijft op je vuist. Je volgende stoten richten hem op het doelwit: Binding zet het vast, Verdwijning verbergt het en laat het zijn doelwit vergeten."
 lore1 = "Behekste klappen"
 lore2 = "Duur"
 usage = "Sluip terwijl je het resultaat van de slijpsteen pakt"
@@ -40334,7 +40224,6 @@ lore3 = "Scherpte vanaf niveau"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "Vastgehouden Kennis"
-description = "Treffers die je met een schild blokkeert terwijl er een betoverd boek in je hoofdhand zit laden dat boek op, alsof je ervaring had opgeraapt."
 lore1 = "Ervaring geteld per geblokkeerde klap"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "Sluip tijdens het betoveren van een broek"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "Verborgen Studie"
-description = "Ervaring die je verzamelt terwijl Schaduwversmelting je verbergt laadt het betoverde boek in je tweede hand sneller op."
 lore1 = "Verborgen-ladingsvermenigvuldiger"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "Doornschaduw"
-description = "Een mob die je vindt en raakt terwijl je verborgen bent krijgt je Doornen extra sterk en wordt even blind."
 lore1 = "Doornenvermenigvuldiger"
 lore2 = "Duur van Blindheid"
 
@@ -40447,8 +40334,6 @@ lore2 = "Niveaus boven het vanilla-maximum"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "Vuurvaste Band"
-description = "Voorwerpen met Zielkoppeling of Zielgesmeed die bij je vallen verbranden nooit in lava of vuur."
-lore1 = "Gedekte voorwerpen per minuut"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Hellevuurstudie"
@@ -40489,12 +40374,10 @@ lore1 = "Tijd per erts"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "Gehard Drankje"
-description = "Drink een willekeurig drankje, flessen water inbegrepen, terwijl je andere hand een beschadigd houweel vasthoudt, en het houweel krijgt wat duurzaamheid terug. Het werkt alleen terwijl je Repareerritme of Eeuwig Houweel hebt (je houweel breekt nooit en mijnen repareert het)."
 lore1 = "Herstelde duurzaamheid"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "Laaiend Smelten"
-description = "Passief: ijzer-, goud- en kopererts dat Moederader smelt (die ertsen laten staven vallen als ze met een houweel worden gemijnd) kan nog één staaf extra laten vallen zolang je blazepoeder bij je hebt. Eén blazepoeder brandt voor elke paar zo gemijnde ertsen. Zijdezacht schakelt het uit."
 lore1 = "Kans op extra staaf"
 lore2 = "Ertsen per poeder"
 
@@ -40516,13 +40399,10 @@ lore2 = "Gescande plek onthouden voor"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "Boekgebonden Houweel"
-description = "Passief: draag een betoverd boek met Geluk of Zijdezacht bij je, en erts dat je hakt met een houweel zonder die betoveringen leent het. Het boek wordt nooit verbruikt."
-lore1 = "Hoogste geleende Fortuin-niveau"
 usage = "Sluip tijdens het hakken voor Zijdezacht, of hak normaal voor Fortuin"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "Reparatiepact"
-description = "Passief: als Eeuwig Houweel een houweel met Reparatie behoedt voor breken (het stopt bij zijn laatste duurzaamheidspunt), worden ervaringsbollen om je heen naar je toe getrokken, zodat Reparatie het kan beginnen te repareren."
 lore1 = "Aantrekkingsstraal"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -40538,8 +40418,6 @@ usage = "Hak het blok onder je voeten zonder te sluipen"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Groevebeving"
-description = "Passief: om de paar gemijnde blokken stijgt de mijn-Weerstand van Eeuwig Houweel een niveau. Elke strijdknotsklap (een strijdknotstreffer tijdens een val) die landt terwijl die op je ligt, geeft je een paar seconden extra harnashardheid, meer voor elk niveau van die Weerstand. Het stapelt op de steun van Bevingswacht."
-lore1 = "Hardheid per Weerstandsniveau"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "Aderuitbarsting"
@@ -40576,7 +40454,6 @@ lore1 = "Dienaar duurt"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "Grafrover"
-description = "Passief: een natuurlijk hoofd of schedel die je met een houweel mijnt kan ook een beenderbol van Botoogst laten vallen. Raap hem op voor hij vervaagt om korte willekeurige voordelen te krijgen."
 lore1 = "Kans op bol"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -40599,15 +40476,8 @@ name = "Groevevuisten"
 description = "Passief: elk steen- of diepleisteenblok dat je met een houweel mijnt slaat wat extra stootschade op, tot een limiet, een paar seconden bewaard na je laatste blok. Wissel naar een lege hand en je volgende klap voegt alles toe."
 lore1 = "Meeste opgeslagen stootschade"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "Handen van de Laatste Zwaai"
-description = "Passief: met Titanenvuisten mijnen je blote handen, als Eeuwig Houweel je houweel behoedt voor breken (het stopt bij zijn laatste duurzaamheidspunt), een tijdje steen en diepleisteen met een deel van de snelheid van dat houweel."
-lore1 = "Snelle handen duren"
-lore2 = "Deel van de snelheid van het houweel"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "Aardverschuivingslading"
-description = "Passief: met Titanenvuisten verbruikt een sprintende stoot met een lege hand terwijl de mijn-Weerstand van Eeuwig Houweel op je ligt (om de paar gemijnde blokken stijgt hij een niveau) die Weerstand om het doelwit van je weg te slingeren, verder voor elk verbruikt niveau."
 lore1 = "Slingerafstand per Weerstandsniveau"
 lore2 = "Meeste verbruikte Weerstandsniveaus"
 
@@ -40659,7 +40529,6 @@ lore1 = "Trofeeworpen per spawner"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "Valkuil"
-description = "Breek het blok waarop een vijandige mob staat met een houweel om hem in het gat te laten vallen, een paar seconden vertraagd. Met Spoor van de Sluiper begint ook zijn bloedspoor op de mob (een gloeiend spoor dat alleen jij ziet) bij elke gezondheid."
 lore1 = "Vertraagd voor"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -40674,7 +40543,6 @@ lore1 = "Meeste omlijnde containers"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "Blusslag"
-description = "Passief: terwijl je in water of regen staat, verandert het mijnen van een blok naast lava met een houweel de lava die dat blok raakt in obsidiaan, of in keitjes waar de lava stroomt, voordat hij je kan bereiken."
 lore1 = "Geblust lavablokken per blok"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -40703,7 +40571,6 @@ lore1 = "Deel van de onderzoeksstraal"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "Gepolijst Relikwie"
-description = "Passief: met Geluk van de Ontdekkingsreiziger laat elk natuurlijk hoofd of elke schedel die je met een houweel mijnt, het soort dat Trofeeën Poetsen beloont, ook een golf extra ervaringsbollen vallen."
 lore1 = "Ervaringsvermenigvuldiger"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -40716,8 +40583,6 @@ usage = "Rechtsklik met een houweel op een erts"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "Sintelsmelter"
-description = "Passief: terwijl een van je golems met een Sintel-rune (Runenversterkingen) in de buurt is, wordt ijzer-, goud- en kopererts dat je met een houweel hakt tot staven gesmolten, met een betere kans op een extra staaf, en de staven gaan rechtstreeks naar je inventaris. Zijdezacht schakelt het uit."
-lore1 = "Bereik van de Sintel-golem"
 lore2 = "Vermenigvuldiger van kans op extra staaf"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -40729,7 +40594,6 @@ usage = "Rechtsklik met een houweel op ijzer- of kopererts"
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "Reservehouweel"
-description = "Passief: als Eeuwig Houweel je houweel behoedt voor breken (het stopt bij zijn laatste duurzaamheidspunt), brengt je dichtstbijzijnde koperen golem of golem met een Verzamelaar-kern je het beste reservehouweel uit zijn thuiskist."
 lore1 = "Golembereik"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -40795,8 +40659,6 @@ lore1 = "Kans om het zwaard te redden"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "Trofeekerf"
-description = "Passief: elk natuurlijk hoofd of elke schedel die je met een houweel mijnt, het soort dat Trofeeën Poetsen beloont, telt als doden voor het Erfstukkling-zwaard op je actiebalk (een zwaard met een naam uit een aambeeld dat om de paar doden sterker wordt)."
-lore1 = "Toegevoegde doden per hoofd"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "Mijnwerkersbolwerk"
@@ -40811,8 +40673,6 @@ lore1 = "Opgevangen vallende blokken per minuut"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "Rotsvast"
-description = "Passief: zolang de mijn-Weerstand van Eeuwig Houweel is opgebouwd voorbij zijn eerste niveau (om de paar gemijnde blokken stijgt hij een niveau), schakelt een bijlklap die je geheven schild uitschakelt, het voor minder tijd uit."
-lore1 = "Schild eerder terug met"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "Ader tot Blok"
@@ -40835,11 +40695,6 @@ name = "Ertshond"
 description = "Passief: als je een erts met een houweel mijnt, rent je dichtstbijzijnde getemde wolf naar het dichtstbijzijnde andere blok van dat erts in de buurt en gaat dan zitten, en dat erts gloeit een paar seconden voor je, zelfs door gesteente heen."
 lore1 = "Zoekstraal voor erts"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "Pakllama"
-description = "Passief: als je inventaris geen ruimte heeft, worden drops van blokken die je met een houweel mijnt verplaatst naar naast je getemde lama in de buurt, waar ze op je wachten zonder te verdwijnen en alleen jij ze kunt oppakken."
-lore1 = "Llamabereik"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "Ritmeheling"
 description = "Passief: elke keer dat Eeuwig Houweel je houweel repareert terwijl je mijnt, wordt je dichtstbijzijnde gewonde huisdier een beetje genezen."
@@ -40853,7 +40708,6 @@ usage = "Sluip stil met een schild in je tweede hand"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "Stootschot"
-description = "Een pijl die je kort na een Bolwerkstoot loslaat vliegt als volledig gespannen schot, en Drijvers tilt de mob die je stootte op als hij raakt."
 lore1 = "Tijdvenster na een stoot"
 lore2 = "Hefkracht"
 
@@ -40909,8 +40763,6 @@ description = "Pijlen die je afschiet terwijl je eigen paard galoppeert nemen ee
 lore1 = "Extra schade op volle snelheid"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "Uitkijkpapegaai"
-description = "Met je papegaai van je schouder en dichtbij worden vijanden die je niet kunt zien omlijnd terwijl je je boog spant."
 lore1 = "Omlijningsbereik"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -40921,7 +40773,6 @@ lore2 = "Schade per kaatsing"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "Vastgenageld"
-description = "Een pijltreffer op een wezen dat je Strikpijl vastpinde en tegen een blok staat dat je plaatste, spijkert het aan de muur. Het kan even helemaal niet bewegen."
 lore1 = "Vastgenageld voor"
 lore2 = "Hetzelfde doelwit opnieuw na"
 
@@ -40940,7 +40791,6 @@ usage = "Span een boog volledig met het drankje in je tweede hand"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "Verbrijzelend Schot"
-description = "Schiet een spatdrankje uit de lucht, van jou of van een heks, en het barst op die plek open met een bredere wolk."
 lore1 = "Vermenigvuldiger van spetterstraal"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -40967,12 +40817,9 @@ lore2 = "Vermenigvuldiger van kans op boek op grote afstand"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "Beschermingsbreker"
-description = "Doorborende pijlen gaan door Bescherming heen alsof het harnas kaal was. Elk niveau Bescherming dat het doelwit draagt voegt schade toe in plaats van het af te trekken."
-lore1 = "Schade per Beschermingsniveau"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "Herworpen Schot"
-description = "Een volledig gespannen pijl die een betoveringstafel raakt schudt het aanbod voor je opnieuw, zoals Aanbod Vernieuwen, voor dezelfde lapis en niveaus."
 lore1 = "Verste tafel bij je vandaan"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -41136,7 +40983,6 @@ usage = "Bekijk een wezen met een gespannen boog"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "Penseelschot"
-description = "Een pijl in verdacht zand of grind borstelt het meteen af met de worpen van Archeoloog, en Ophaalschot brengt de vondst naar je toe."
 lore1 = "Kans op zeldzame vondst"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -41159,18 +41005,14 @@ lore2 = "Extra schade"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "Bramenpijl"
-description = "Een pijl die in gras, aarde of akkerland steekt plant daar een zoete-bessenstruik, met één zoete bes uit je inventaris. Mobs die erin vastzitten worden vertraagd en gekwetst zoals door elke struik."
-lore1 = "Groeifase van de struik"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "Stuifmeelpijl"
-description = "De pijl barst in stuifmeel open waar hij landt en laat de gewassen eromheen groeien."
 lore1 = "Groeistraal"
 usage = "Schiet met een bloem in je tweede hand"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "Vogelverschrikkerhouding"
-description = "Pijlen die je afschiet terwijl je op akkerland staat vliegen sneller, zodat je je eigen veld kunt bewaken."
 lore1 = "Extra pijlsnelheid"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -41186,7 +41028,6 @@ lore1 = "Doelwit brandt voor"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "Gouden Schot"
-description = "De piglin ruilt met je alsof hij de staaf kreeg. Ophaalschot brengt het resultaat naar je toe."
 lore1 = "Staven per schot"
 usage = "Schiet op een piglin terwijl je een goudstaaf in je tweede hand hebt"
 
@@ -41219,7 +41060,6 @@ lore1 = "Vertraagd voor"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "Jongleerschot"
-description = "Een doelwit dat je Strikpijl optilt ligt open voor je vallende zwaai: kritieke zwaardtreffers erop, de slag achter Karmozijnen Cycloon, doen extra schade."
 lore1 = "Extra schade"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -41234,7 +41074,6 @@ lore1 = "Uit je enderkist verplaatste schilden per breuk"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "Pijlenschat"
-description = "Pijlen en drietanden die je schild tegenhoudt worden naar je enderkist getrokken in plaats van te vallen."
 lore1 = "Aantrekkingsbereik in blokken"
 lore2 = "Niveau waarop ook drietanden worden aangetrokken"
 
@@ -41410,8 +41249,6 @@ lore2 = "Golembereik in blokken"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "Ertsbinding"
-description = "Markeer een erts met een gewone enderparel en gooi hem dan om het erts van afstand te hakken en de drops naar je toe te trekken, gesmolten als Automatisch Smelten voor je werkt."
-lore1 = "Verste gemarkeerde erts (blokken)"
 usage = "Sluip-sla een erts met een enderparel en gooi dan."
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -41421,7 +41258,6 @@ lore1 = "Vasthouden bij aankomst"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "Ankerrift"
-description = "Als Leegtegeboren je uit zweving laat vallen met een strijdknots in je hand, wordt de val een Meteoorcadans-duik, en de landing slaat harder op de grond om je heen naarmate je verder viel."
 lore1 = "Meeste getelde valblokken"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -41471,9 +41307,6 @@ lore2 = "Crafters die werken"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "Bergingsportkey"
-description = "Koppel een gezonken kist of vat aan een Reliekschrijn Portkey en open het vanaf het oppervlak."
-lore1 = "Bindbereik in blokken"
-usage = "Sluip + linksklik met een Portkey op het water terwijl je naar de kist kijkt."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Vracht op Afstand"
@@ -41573,7 +41406,6 @@ lore1 = "Duur van onzichtbaarheid"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "Chorusontsnapping"
-description = "Leegtegeboren kan een chorusvrucht gebruiken in plaats van een enderparel als je die niet hebt."
 lore1 = "Chorusfruit per redding"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -41695,7 +41527,6 @@ usage = "Houd een schild in je tweede hand en gebruik Hydrojet"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "Straalspoor"
-description = "Een Hydrojet neemt je brouwsels mee. Spelers waar je langs jet krijgen kort een kopie van de gunstige effecten van drankjes die je brouwde en dronk."
 lore1 = "Kopieën duren"
 lore2 = "Gedeelde effecten"
 
@@ -41756,7 +41587,6 @@ lore1 = "Kans op extra vis"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "Diepe Lijn"
-description = "Als je onder Y 0 vist, kunnen vangsten ruw ijzer, goud of koper, lapis of zelden een diamant opleveren, en met Moederader komen de ruwe ertsen als staven boven."
 lore1 = "Ertsaandeel van bonusworpen"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -41838,7 +41668,6 @@ lore1 = "Vastgehouden voor"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "Donderspurt"
-description = "In de regen roept een Luchtdash die binnen 2 blokken van een mob eindigt de bliksem van Stormslag op hem af."
 lore1 = "Stormslagschade"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -41893,7 +41722,6 @@ lore1 = "Kans op relikwie"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "Duikklok"
-description = "Onder water binnen 3 blokken van een ijzergolem die aan jou gebonden is staan vult je lucht aan, alsof Organische Zuurstoftank die uit de golem haalde."
 lore1 = "Luchtbellen aangevuld per seconde"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -42037,7 +41865,6 @@ lore2 = "Reagerende huisdieren"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "Modderkluit"
-description = "Kluiten van modder of klei van Kluitenwerper plakken aan wat ze raken, vertragen het en geven je Roofdierfocus-stapels die je volgende treffer van dichtbij erop verbruikt."
 lore1 = "Traagheid"
 lore2 = "Focusstapels per kluit"
 
@@ -42083,8 +41910,6 @@ lore1 = "Extra steenblokken per schacht"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "Schildschuilplaats"
-description = "Een schacht van Landvormer graven met een schild maakt er een schuttersputje van. Schoten van boven worden geblokkeerd alsof je schild geheven is."
-lore1 = "Dekkingsduur"
 usage = "Houd een schild in je tweede hand als je een schacht van Landvormer graaft."
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -42099,7 +41924,6 @@ lore1 = "Gecompenseerde ontbrekende trek"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "Rivierbedtunnel"
-description = "Een schacht van Landvormer onder water markeert voor jou de kisten en tonnen die rond de schacht begraven liggen, zoals Diepzeeberger ze markeert."
 lore1 = "Zoekstraal"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -42151,10 +41975,7 @@ lore1 = "Hoogste betoveringsniveau"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "Begraven Vloek"
-description = "Een vervloekt voorwerp dat je begraaft in een gat dat je groef, werkt zich na een tijdje gereinigd weer naar boven."
-lore1 = "Begraven gedurende"
 lore2 = "Voorwerpen per gat"
-usage = "Laat een vervloekt voorwerp vallen in een gat dat je de laatste 2 minuten met een schep groef en vul het op."
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "Titaangraver"
@@ -42263,7 +42084,6 @@ lore1 = "Aandeel van de basisvondstkans"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "Aardeballast"
-description = "Zonder enderparel bij je verbruikt een dodelijke treffer aarde uit je enderkist om je weg te flitsen, zoals Leegtehuid dat met een parel doet."
 lore1 = "Aarde per redding"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -42377,7 +42197,6 @@ lore2 = "Oplaadsnelheid van het boek"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Overwoekering"
-description = "Sporenbloei laat ook de blokken verweren die je in de buurt plaatste: keien en stenen bakstenen worden bemost, en ranken hangen aan hun onderkant. Alleen je eigen plaatsingen veranderen."
 lore1 = "Verweringsbereik"
 lore2 = "Liaankans"
 
@@ -42394,7 +42213,6 @@ lore1 = "Kans op extra stadium per puls"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "Sporenwolk"
-description = "Een Sporenbloei met een blijvend drankje in je tweede hand laat de wolk van dat drankje boven de opgebloeide grond hangen. De fles wordt verbruikt."
 lore1 = "Wolkduur"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -42415,7 +42233,6 @@ usage = "Sluip + gebruik een karmozijnen of verwrongen zwam op netherrack."
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "Zwermzwaard"
-description = "Met een bloem in je tweede hand volgen de bijen om je heen het doelwit van je zwaard en steken het, en de steken dragen het gif van je Vergiftigd Zwaard."
 lore1 = "Bijen in de zwerm"
 lore2 = "Aandeel van de gifduur van Vergiftigd Zwaard"
 
@@ -42478,7 +42295,6 @@ lore1 = "Wachtboog"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "Veldbakker"
-description = "Een Oogstmaan-ronde met een werkbank in je tweede hand bakt de oogst ter plekke: tarwe tot brood, aardappels tot gepofte aardappels en bieten tot soep (één kom per soep). Vanaf niveau 2 voegt Proviandmeester een portie toe."
 lore1 = "Gebakken deel van de oogst"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -42511,7 +42327,6 @@ lore2 = "Padstraal"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "Zwermdekking"
-description = "Terwijl je een bloem vasthoudt, zwermen de bijen om je heen rond een mob die jou als doelwit kiest en verblinden hem, zodat hij je kwijtraakt."
 lore1 = "Gestuurde bijen"
 lore2 = "Blindheid"
 
@@ -42579,7 +42394,6 @@ lore2 = "Haastduur"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "Korfmarkering"
-description = "Terwijl je een bloem vasthoudt, vallen de bijen om je heen de mob aan die je net raakte, en komen daarna naar je terug."
 lore1 = "Gestuurde bijen"
 lore2 = "Achtervolgingstijd"
 
@@ -42640,7 +42454,6 @@ lore1 = "Parelkans per plant"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "Grafcompost"
-description = "Compostcascade neemt het rotte vlees, de botten en de Botoogst-bollen op de grond eromheen op. Elke bol laat de gewassen binnen zijn bereik groeien."
 lore1 = "Stadia per bol"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -42709,12 +42522,10 @@ lore1 = "Extra Regeneratie per laag"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "Groot-wildsplijting"
-description = "Met Toproofdier voegt elke laag Splijtende Houw op een verwoester, warden, ijzergolem of ander groot wild iets toe aan je schade ertegen."
 lore1 = "Schade per versnipperstapel"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "Groot-wildkompas"
-description = "Alwetendheid meldt de dichtstbijzijnde wilde verwoester, warden of oudere bewaker met zijn afstand en richting."
 lore1 = "Bereik in blokken"
 readout = "{name}: {distance} blokken {bearing}"
 
@@ -42749,7 +42560,6 @@ lore2 = "Gewicht van de verloren golemgezondheid"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "Zwermroep"
-description = "Met Wilde Groei stuurt geraakt worden terwijl je een bloem vasthoudt bijen in de buurt op de aanvaller af."
 lore1 = "Meeste gestuurde bijen"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -42792,7 +42602,6 @@ lore1 = "Wolkstraal in blokken"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "Schaduwherstel"
-description = "De regeneratie van Bloedrazernij na een treffer is één niveau sterker en duurt langer terwijl je onzichtbaar bent of in een Rookvlucht-wolk staat."
 lore1 = "Vermenigvuldiger van de regeneratietijd"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -42833,7 +42642,6 @@ lore1 = "Kans om een klap van voren te stoppen"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "Slagtandwacht"
-description = "Met Toproofdier geeft het blokkeren van een verwoester, warden, ijzergolem of ander groot wild geen terugslag en slijt je schild minder."
 lore1 = "Minder schildslijtage"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -42848,7 +42656,6 @@ lore1 = "Omgezette drops per doding"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "Gelukkig Ambacht"
-description = "Jagersgeluk van een treffer verhoogt ook een tijdje je Meesterwerk-worpen: uitrusting die je gewoon maakt krijgt een tweede kans op Meesterwerk."
 lore1 = "Tweede meesterwerkkans"
 lore2 = "Geluktijd na een klap"
 
@@ -42943,7 +42750,6 @@ lore1 = "Boekkans"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "Trofeeboek"
-description = "Een zuivere kill op groot wild kan een betoverd boek achterlaten dat past bij dat soort prooi: Verdelging voor de wither en ondode bazen, Spietsen voor oudere bewakers, Scherpte voor de rest."
 lore1 = "Boekkans"
 lore2 = "Boekniveau"
 
@@ -42993,7 +42799,6 @@ lore1 = "Tijd tussen flitsresets"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "Parelstrik"
-description = "Een mob die in je strik zit wordt gemarkeerd, zodat je volgende enderparel hem verplaatst naar waar de parel landt."
 lore1 = "Tag duurt"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -43067,8 +42872,6 @@ lore1 = "Bewerkte drops"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "Gloedhout"
-description = "Passief: terwijl je in brand staat, kunnen stammen en hout die je met een bijl in je hoofdhand breekt in plaats daarvan als houtskool vallen."
-lore1 = "Verkoolde stammen"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "Piglinapotheker"
@@ -43113,7 +42916,6 @@ lore1 = "Kans op extra voorwerp"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "Smeedhanden"
-description = "Passief: terwijl je in brand staat, kunnen ijzer-, goud- en kopererts dat je delft staven laten vallen in plaats van ruw erts. Op het hoogste niveau valt oud puin als netherietschroot."
 lore1 = "Gesmolten erts"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -43177,7 +42979,6 @@ lore2 = "Kans op ontsteking bij een beet"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "Asletters"
-description = "Passief: als je een brandende mob doodt terwijl je in brand staat of een wapen met Vuuraspect vasthoudt, kan hij een betoverd boek laten vallen met de hoogste betovering op de uitrusting die hij droeg. Alleen mobs met betoverde uitrusting tellen."
 lore1 = "Boekkans"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -43254,7 +43055,6 @@ lore1 = "Van de schedelschade gedronken"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "Schedelfles"
-description = "Een blijvend drankje in je tweede hand rijdt mee op de witherschedels die je met Witherkoning gooit: waar de schedel inslaat, geeft een wolk een paar seconden zijn effecten aan alles erin. Schadelijke effecten raken alleen anderen, nuttige alleen jou."
 lore1 = "Wolkstraal"
 lore2 = "Van de drankduur"
 
@@ -43294,7 +43094,6 @@ lore2 = "Van je Ghastschild"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "Ghastschuilplaats"
-description = "Passief: terwijl je een schild heft, krijgen spelers achter je minder schade van ghastvuurballen en andere explosies."
 lore1 = "Van je Ghastschild"
 lore2 = "Dekkingsbereik"
 
@@ -43317,7 +43116,6 @@ lore2 = "Explosiekracht"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "Afgeschudde Wither"
-description = "Passief: elke keer dat Wither-schade op jou wordt geannuleerd, zoals door de Wither-weerstand van Witherkoning, worden je volgende paar pijlen opgeladen. Een opgeladen pijl geeft de mob of speler die hij raakt een paar seconden Wither."
 lore1 = "Opgeladen pijlen"
 lore2 = "Wither bij een treffer"
 
@@ -43388,7 +43186,6 @@ lore2 = "Huisdierbereik"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Lavaploeg"
-description = "Heff je schild terwijl je met Hellewandelaar over lava schrijdt (bewegen op lava duwt je erover) om een golf voor je uit te duwen die mobs voor je in brand zet en terugwerpt. Elke golf die raakt kost één hongerpunt (een halve drumstick)."
 lore1 = "Golflengte"
 lore2 = "Brandtijd"
 
@@ -43420,12 +43217,10 @@ lore1 = "Padbreedte"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "Striderstorm"
-description = "Passief: terwijl je een strider rijdt, richten je speerklappen meer schade aan naarmate de strider sneller beweegt, plus bonusvuurschade, en zetten ze het doelwit in brand."
 lore1 = "Vuurschade per klap"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "Striderpoort"
-description = "Passief: als een teleportatie, zoals een Rift Poort-sprong (een poortvoorwerp dat je terugbrengt naar een gebonden plek), je verplaatst terwijl je een strider rijdt, wordt de strider meegenomen en land je weer in zijn zadel."
 lore1 = "Langste meegenomen sprong"
 
 [adapt.mutated.signature.stealth.nether.third]
@@ -43600,7 +43395,6 @@ lore2 = "Ring blijft staan voor"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "Doordrenkte Rook"
-description = "Een Rookbommetje mengt een blijvend drankje door de wolk. Mobs die erin verblind worden krijgen ook het effect. Eén drankje per worp."
 lore1 = "Deel van de drankjestijd"
 usage = "Houd een blijvend drankje in je andere hand."
 
@@ -43612,12 +43406,9 @@ usage = "Houd buskruit in je tweede hand."
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "Plaagrook"
-description = "Gif of Wither verspreidt zich door een wolk van een Rookbommetje: één mob erin die het draagt geeft het door aan elke andere mob in de wolk, eens per bommetje."
-lore1 = "Duur van het verspreide effect"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "Sprongaanval"
-description = "Een treffer terwijl je ongezien bent, binnen 1 s na een luchtdash of het loslaten van een muur, doodt meteen zoals Doodsmerk, ook bij mobs boven de gezondheidslimiet daarvan."
 lore1 = "Gezondheidslimiet van Doodsmerk verhoogd tot"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "Deel van de materialen dat je krijgt"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "Gestolen Patroon"
-description = "Een ongeziene treffer op een plunderaar, verdediger of piglin kan het patroon van zijn wapen afkijken. De volgende keer dat je dat wapen maakt krijg je een deel van de ingrediënten terug."
 lore1 = "Kans per ongeziene treffer"
 lore2 = "Deel van de teruggegeven materialen"
 
@@ -43697,13 +43487,10 @@ lore2 = "Meeste drops per trek"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Overloopgrijpen"
-description = "Als je inventaris vol is, stuurt Voorwerp Grijpen wat het pakt naar je dichtstbijzijnde Verzamelaar-golem, die het naar huis brengt. Alleen terwijl je sluipt: de drops landen aan de voeten van de golem, en een werkende Verzamelaar brengt ze naar huis."
 lore1 = "Bereik van de Verzamelaar-golem (blokken)"
-usage = "Sluip met een volle inventaris"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Lavagrijpen"
-description = "Terwijl je sluipt, trekt Voorwerp Grijpen drops uit lava en vuur voordat ze verbranden."
 lore1 = "Bereik over lava en vuur (blokken)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "Ertsbereik (blokken)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "Stille Houthakker"
-description = "Terwijl Schaduwversmelting je verbergt, verbreken stammen die je met een bijl hakt je sluier niet, en het vallende hout alarmeert niemand."
-lore1 = "Stammen per hurkbeurt"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "Schaduwverkenning"
@@ -43809,12 +43594,10 @@ lore1 = "Blokken om weg te sluipen"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "Blinde Hoek"
-description = "Snede van de Beul maakt een wezen dat je niet gezien heeft af bij een hoger deel van zijn gezondheid."
 lore1 = "Toegevoegd aan de drempel voor weinig gezondheid"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "Gebroken Zwaard"
-description = "Als je zwaard breekt of in een gevecht uit je hand raakt, gaan je vuisten klaar omhoog: Combo-keten begint met stapels erop."
 lore1 = "Start-combostapels"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "Herstelde gezondheid (halve harten)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "Baksteenparade"
-description = "Een blok tussen jou en een aanvaller plaatsen net als hij uithaalt vangt de treffer op als blokkade en zet je Riposte-venster klaar."
-lore1 = "Plaatsingsvenster"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "Pijlriposte"
@@ -43941,7 +43722,6 @@ lore2 = "Olie blijft op het zwaard"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "Geslepen Knokkels"
-description = "Wetsteenritueel slijpt ook je knokkels: IJzeren vuisten raakt harder zolang het zwaard scherp blijft."
 lore1 = "Klapschade"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "Grond brandt gedurende"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "Lava-uitval"
-description = "Een Uitvalslag boven lava draagt je met een lange pas en Vuurweerstand naar de overkant, en je laarzen raken aan de andere kant de grond."
 lore1 = "Breedste overgestoken lava"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "Aandeel van de schade van een klap"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "Vloeiend Schrift"
-description = "Als een Klingstroom-reeks eindigt zonder dat je geraakt bent, vloeien de stapels in het betoverde boek in je tweede hand als lading van Echo van Kennis."
 lore1 = "Lading per stapel"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "Trofeekans"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "Lama-artillerie"
-description = "Je lama's spugen naar wat je beschiet of wat jou kwetst. Het spuug draagt je Vastpinschot, plus Drijvers op niveau 3."
 lore1 = "Tijd tussen spugen per lama"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "Verste gehaalde kill in blokken"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "Reliekhond"
-description = "Een wolf van jou zonder taak snuffelt verdacht zand en grind in de buurt op, graaft het uit en brengt je wat Archeoloog gevonden zou hebben."
 lore1 = "Snuifstraal"
 lore2 = "Tijd tussen graafbeurten"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "Lavahalen"
-description = "Je wolven zonder taak waden lava in voor een gevallen voorwerp en brengen het terug, veilig voor de hitte terwijl ze dat doen. Een voorwerp waar ze op afgaan verbrandt niet."
 lore1 = "Haalbereik"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "Slepen duurt"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "Vervloekte Communie"
-description = "Passief: Elke Vloek van binding of Vloek van verdwijning op het harnas dat je draagt, laat Karmozijnen Vloed aanvallers harder straffen. Een mob of speler die je raakt, verliest extra gezondheid, die jij krijgt, en krijgt extra doornenschade, meer voor elke vloek."
-lore1 = "Meer onttrekking per vloek"
-lore2 = "Doornenschade per vloek"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "Weerhaakterugkeer"
@@ -44725,8 +44497,6 @@ lore1 = "Bereik tot gebeten mobs"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "Visgraten"
-description = "Passief: Als een treffer landt terwijl je in water of regen bent en je geen botten meer hebt voor Doodloos (dat één bot verbruikt om een deel van een zware treffer op te vangen), wordt in plaats daarvan één rauwe kabeljauw of zalm verbruikt en vangt die een deel van de treffer op."
-lore1 = "Deel van de absorptie van een bot per vis"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "Getijdenpijn"
@@ -44756,7 +44526,6 @@ lore2 = "Meeste opgeslagen val"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "Kloof Leeggetrokken"
-description = "Passief: de afzuiging van Karmozijnen Vloed neemt gezondheid van wie je kwetst en geeft die aan jou. Als een mob of speler je raakt, zuigt het ook de mob leeg die vastzit in een Ender Taglock-parel die je bij je hebt (sluip + linksklik met een enderparel op een mob), als hij binnen bereik is."
 lore1 = "Blokken afstand waarop wordt onttrokken"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "Gezondheidsverlies per seconde"
 lore2 = "Spoor duurt"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "Zielengrondafzuiging"
-description = "Passief: Zolang je op zielenzand of zielengrond staat, geneest de schade die je aanricht je voor een extra deel bovenop de genezing van Karmozijnen Vloed (die een deel van alle schade die je aanricht als gezondheid teruggeeft), met een eigen limiet per seconde."
 lore1 = "Meer afzuigingsgenezing"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "Uitgestelde schade gewist per kill"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "Schedel Opgewekt"
-description = "Een skeletdienaar die je oproept met een witherskeletschedel in je tweede hand draagt de schedel, die verbruikt wordt, en doet meer schade, en vanaf niveau 3 geven zijn treffers ook Wither."
 lore1 = "Extra schade"
-lore2 = "Wither bij treffer"
-usage = "Sluip + rechtsklik met botten, een witherskeletschedel in je tweede hand"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "Botgravers"
@@ -44844,7 +44608,6 @@ usage = "Sluip + rechtsklik met botten, een betoverd boek in je tweede hand"
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "Vallende Dienaar"
-description = "Een skeletdienaar die je tijdens een val oproept landt een paar blokken voor je op de grond. Als je volgende treffer van dichtbij binnen een paar seconden ook tijdens een val landt, krijgen vijandige mobs rond die dienaar een deel van de schade."
 lore1 = "Deel van je slag"
 usage = "Sluip + rechtsklik met botten terwijl je valt"
 
@@ -44855,7 +44618,6 @@ lore1 = "Meegedragen afstandseffecten"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "Parelgraf"
-description = "Een skeletdienaar die je oproept terwijl je enderparel nog in de lucht is, gaat naar waar de parel landt in plaats van aan je voeten te blijven."
 lore1 = "Dienaren per worp"
 usage = "Gooi een enderparel en sluip + rechtsklik met botten voordat hij landt"
 
@@ -44872,9 +44634,7 @@ lore1 = "Dienaarbereik vanaf jou"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "Door IJzer Opgewekt"
-description = "Een skeletdienaar die je oproept terwijl je met de Staf van de ambachtsmeester in je tweede hand naar een van je golems kijkt, verschijnt naast die golem en houdt daar de wacht in plaats van je te volgen."
 lore1 = "Golembereik"
-usage = "Sluip + rechtsklik met botten terwijl je naar je golem kijkt, de Staf van de ambachtsmeester in je tweede hand"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "Veldknechten"
@@ -44883,9 +44643,7 @@ lore1 = "Bereik"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "Witherdienaren"
-description = "Een skeletdienaar die je oproept met een witherskeletschedel in je tweede hand draagt de schedel, die verbruikt wordt, en elke treffer van hem geeft een paar seconden Wither."
 lore1 = "Wither per treffer"
-usage = "Sluip + rechtsklik met botten, een witherskeletschedel in je tweede hand"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "Stille Dienaren"
@@ -44899,9 +44657,6 @@ lore1 = "Harnasverwijderingsstapels per doelwit"
 lore2 = "Slaat schilden neer"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "Schildkraker-Klap"
-description = "Een Schokgolfklap duwt wezens door hun geheven schilden heen en schakelt de schilden uit, zoals een bijl zou doen."
-lore1 = "Schilden omlaag gedurende"
 usage = "Sluip en sla in de lucht"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "Vuurbestendigheid gedurende"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "Zakkenrollersstoot"
-description = "Een ontwapening door een afmaker met een treffer die de mob niet zag aankomen kan het losgeslagen voorwerp direct in je inventaris leggen."
-lore1 = "Kans om het in te steken"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "Zenuwslag"
@@ -44981,7 +44734,6 @@ lore1 = "Opgeslagen harten per seconde"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "Plaagklap"
-description = "Een Schokgolfklap verspreidt het Gif en de Wither van de wezens in zijn kegel naar alles wat erin staat."
 lore1 = "Deel van de verspreide tijd"
 usage = "Sluip en sla in de lucht"
 
@@ -45062,7 +44814,6 @@ lore2 = "Benodigde gesloten kanten, dak inbegrepen"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "Gestolen Tonicum"
-description = "Een sprintstoot rukt één gunstig effect van het doelwit af en legt het op jou met de resterende tijd. Aanhoudend Brouwsel rekt alles wat je pakt."
 lore1 = "Meeste weggenomen tijd"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "Keer zo snel"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "Windvlaagdosis"
-description = "Een Schokgolfklap blaast een blijvende drankwolk vooruit langs zijn kegel. Mobs die hij wegslingert nemen het effect van de wolk mee."
 lore1 = "Effect meegedragen gedurende"
 usage = "Sluip en sla in de lucht"
 
@@ -45088,19 +44838,13 @@ lore1 = "Keer zo snel"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "Strippende Slag"
-description = "Als de afmaker van Ongebroken Combo een betoverd voorwerp uit de hand van een mob slaat, kan zijn hoogste betovering ernaast als boek loskomen."
-lore1 = "Kans"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "Knock-outkennis"
-description = "Een sprintstoot die een mob in betoverde uitrusting doodt, laat de ervaring van Mystieke Afzuiging voor die uitrusting nog eens aan je voeten vallen."
-lore1 = "Ervaringsvermenigvuldiger"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "Ongeschreven Greep"
-description = "Bereik hoge stapels Ongebroken Combo en je volgende stoot tilt een tijdje de hoogste betovering van het vastgehouden wapen van het doelwit. Het vecht tegen je met een kaal lemmet."
 lore1 = "Benodigde combostapels"
-lore2 = "Weggehaald gedurende"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "Valklap"
@@ -45127,8 +44871,6 @@ lore2 = "Muurkaatsen"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "Pijlvangst"
-description = "Vang inkomende pijlen met je blote handen. De pijl gaat naar je inventaris."
-lore1 = "Vangbereik"
 usage = "Sla met lege handen op een aankomende pijl"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "Extra bereik in blokken"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "Klingvangst"
-description = "Als de afmaker van Ongebroken Combo een zwaard uit de hand van een mob slaat, kan het in je lege hoofdhand landen. Je eerste treffer ermee is een Snede van de Beul-treffer, ongeacht de gezondheid van het doelwit."
-lore1 = "Vangkans"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "Van Hand naar Gevest"
@@ -45228,7 +44968,6 @@ usage = "Sla met een lege hand op de voet van een boom"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "Gestolen Bijltje"
-description = "Een afmaker van Ongebroken Combo die een bijl losslaat slingert hem direct terug naar de drager als Werpbijl-treffer."
 lore1 = "Schade"
 
 [adapt.mutated.signature.unarmed.axes.third]

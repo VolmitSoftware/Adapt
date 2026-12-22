@@ -5,7 +5,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.content.adaptation.rift.RiftDoorway;
 import art.arcane.adapt.content.adaptation.rift.RiftGate;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -16,15 +15,11 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Shortens a Rift Gate channel for Quick Gate, Gate Sprint and Shortcut Through Hell. Each cut keeps a share of the
- * channel; cuts on one channel multiply, and the trip leaves early with the gate's own Blindness trimmed to the part
- * that follows arrival.
+ * Shortens a Rift Gate channel for Shortcut Through Hell. Each cut keeps a share of the
+ * channel; cuts on one channel multiply, and the trip leaves early.
  */
 public final class RiftGateTimings {
-  private static final Id BLINDNESS = Id.minecraft("blindness");
   private static final Id LEVITATION = Id.minecraft("levitation");
-  private static final int BLINDNESS_AMPLIFIER = 10;
-  private static final int BLINDNESS_TICKS = 100;
   private static final int SHORTEST_CHANNEL_TICKS = 10;
   private static final Map<UUID, Plan> PLANS = new ConcurrentHashMap<>();
 
@@ -37,19 +32,16 @@ public final class RiftGateTimings {
     return gate == null ? null : gate.pendingChannels.get(player.uuid());
   }
 
-  /**
-   * Keeps {@code share} of the channel the player started this tick; {@code clearBlindness} takes away the Blindness that
-   * follows arrival. False when the player is in no channel.
-   */
-  public static boolean cut(PlayerRef player, double share, boolean clearBlindness) {
-    return cut(player, share, clearBlindness, null);
+  /** Keeps {@code share} of the channel the player started this tick. False when the player is in no channel. */
+  public static boolean cut(PlayerRef player, double share) {
+    return cut(player, share, null);
   }
 
   /**
-   * As {@link #cut(PlayerRef, double, boolean)}; where the gate is a standing doorway its ends form on the shorter
-   * clock instead, and {@code rim}, when set, burns their rims in that colour.
+   * As {@link #cut(PlayerRef, double)}; where the gate is a standing doorway its ends form on the shorter clock instead,
+   * and {@code rim}, when set, burns their rims in that colour.
    */
-  public static boolean cut(PlayerRef player, double share, boolean clearBlindness, @Nullable Rgb rim) {
+  public static boolean cut(PlayerRef player, double share, @Nullable Rgb rim) {
     RiftGate gate = gate();
     RiftGate.GateChannel channel = gate == null ? null : gate.pendingChannels.get(player.uuid());
     if (channel == null) {
@@ -60,7 +52,6 @@ public final class RiftGateTimings {
     long token;
     synchronized (plan) {
       plan.share *= Math.max(0D, Math.min(1D, share));
-      plan.clearBlindness |= clearBlindness;
       ticks = channelTicks(plan.share);
       token = ++plan.token;
     }
@@ -89,14 +80,6 @@ public final class RiftGateTimings {
       return;
     }
     PLANS.remove(player.uuid(), plan);
-    EffectInstance blindness = player.effect(BLINDNESS);
-    if (RiftGate.isOwnedChannelEffect(blindness, BLINDNESS_AMPLIFIER, BLINDNESS_TICKS)) {
-      player.removeEffect(BLINDNESS);
-      if (!plan.clearBlindness) {
-        player.addEffect(EffectInstance.of(BLINDNESS, BLINDNESS_TICKS - RiftGate.CHANNEL_TICKS, BLINDNESS_AMPLIFIER)
-            .withAmbient(true).withParticles(false).withIcon(false));
-      }
-    }
     if (RiftGate.isOwnedChannelEffect(player.effect(LEVITATION), 0, RiftGate.CHANNEL_TICKS)) {
       player.removeEffect(LEVITATION);
     }
@@ -139,7 +122,6 @@ public final class RiftGateTimings {
   private static final class Plan {
     private final RiftGate.GateChannel channel;
     private double share = 1D;
-    private boolean clearBlindness;
     private long token;
 
     private Plan(RiftGate.GateChannel channel) {

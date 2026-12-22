@@ -44,6 +44,7 @@ public final class ArchitectTemporaryBlocks {
   private final int variant;
   private final boolean foundation;
   private final List<Id> materials;
+  private volatile boolean breakable;
 
   public ArchitectTemporaryBlocks(SimpleAdaptation<?> owner, String journal, Consumer<BlockRef> expired) {
     this(owner, journal, ArchitectDeclarations.PLAIN, expired);
@@ -243,7 +244,16 @@ public final class ArchitectTemporaryBlocks {
   public void on(BlockBreakEvent e) {
     if (activeBlocks.contains(e.block())) {
       e.setCancelled(true);
+      if (breakable) {
+        remove(e.block(), true);
+      }
     }
+  }
+
+  /** Lets a player break a raised block: it goes away early with no drops instead of the break being refused. */
+  public ArchitectTemporaryBlocks breakable(boolean breakable) {
+    this.breakable = breakable;
+    return this;
   }
 
   /** Whether this effect still holds the block at this position. */

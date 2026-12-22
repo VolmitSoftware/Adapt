@@ -92,6 +92,7 @@ class HunterMasteriesTest {
     assertThat(hunter.getMasteries().stream().mapToInt((Mastery mastery) -> mastery.members().size()).sum())
         .isEqualTo(10);
     assertThat(Masteries.perk(hunter, Masteries.group(hunter, Cornered.ID))).contains("Below 60% health");
+    assertThat(Masteries.perk(hunter, Masteries.group(hunter, Stalker.ID))).contains("full Predator Focus ramp");
     assertThat(Masteries.perk(hunter, Masteries.group(hunter, TrophyHunter.ID))).contains("50+ max health");
     assertThat(Masteries.capstoneText(hunter)).isEqualTo("At 2 Bloodrush stacks, your hits knock attackers back 2x as far.");
   }
@@ -141,41 +142,59 @@ class HunterMasteriesTest {
   }
 
   @Test
-  void stalkerKeepsTheRampOnASnaredMobAndTheMobBleeds() {
+  void stalkerOpensTheRampAtItsCapOnASnaredMob() {
     buy(Stalker.ID);
     HunterPredatorFocus focus = rampThatNeverWaits();
-    HunterBloodTrail trail = learn(HunterBloodTrail.class, 1);
     FakeLiving zombie = snared();
+    long bites = bites();
 
-    hit(zombie, 10D);
-    hit(zombie, 10D);
-    double third = hit(zombie, 10D).damage();
+    double first = hit(zombie, 10D).damage();
 
-    assertThat(trail.wounds.trails(player.uuid(), zombie.uuid())).isTrue();
-    assertThat(third).isCloseTo(10D * HunterRamp.damageMultiplier(3, focus.getConfig().perStackBonus), within(1.0E-9D));
+    assertThat(first).isCloseTo(10D * fullRamp(focus), within(1.0E-9D));
+    assertThat(bites()).isEqualTo(bites + 1L);
   }
 
   @Test
-  void aSnaredMobLosesTheRampWithoutStalker() {
+  void aSnaredMobTakesAPlainOpeningHitWithoutStalker() {
     rampThatNeverWaits();
     FakeLiving zombie = snared();
-
-    hit(zombie, 10D);
-    hit(zombie, 10D);
+    long bites = bites();
 
     assertThat(hit(zombie, 10D).damage()).isCloseTo(10D, within(1.0E-9D));
+    assertThat(bites()).isEqualTo(bites);
   }
 
   @Test
-  void stalkerLetsTheRampRunOutOnAMobNoSnareHolds() {
+  void stalkerLeavesTheOpeningHitOnAMobNoSnareHoldsPlain() {
     buy(Stalker.ID);
     rampThatNeverWaits();
     FakeLiving zombie = zombie(1.5D, 0.5D);
 
-    hit(zombie, 10D);
-    hit(zombie, 10D);
-
     assertThat(hit(zombie, 10D).damage()).isCloseTo(10D, within(1.0E-9D));
+  }
+
+  @Test
+  void stalkerPouncesOnlyOnTheHitThatOpensTheRamp() {
+    buy(Stalker.ID);
+    HunterPredatorFocus focus = learn(HunterPredatorFocus.class, 5);
+    FakeLiving zombie = snared();
+    hit(zombie, 10D);
+    long bites = bites();
+
+    double second = hit(zombie, 10D).damage();
+
+    assertThat(second).isCloseTo(10D * fullRamp(focus), within(1.0E-9D));
+    assertThat(bites()).isEqualTo(bites);
+  }
+
+  /** The damage multiplier of the player's Predator Focus ramp at its cap. */
+  private double fullRamp(HunterPredatorFocus focus) {
+    return HunterRamp.damageMultiplier(focus.getRampCap(focus.getActiveLevel(player)), focus.getConfig().perStackBonus);
+  }
+
+  /** Fox bites the player has heard: Stalker's pounce plays one. */
+  private long bites() {
+    return player.heardSounds().stream().filter(Id.minecraft("entity.fox.bite")::equals).count();
   }
 
   @Test

@@ -90,6 +90,7 @@ import java.util.function.Consumer;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 
 public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
@@ -105,7 +106,7 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
     super(ID);
     xpSource("smelt", Text.key("adapt.xp_guide.crafting.smelt"));
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFFFF55));
+    setColor(SkillMaterial.CRAFTING.primary());
     setInterval(3789);
     setIcon(Id.minecraft("crafting_table"));
     registerAdaptation(CraftingDeconstruction.ID, CraftingDeconstruction::new);
@@ -130,8 +131,8 @@ public class SkillCrafting extends SimpleSkill<SkillCrafting.Config> {
             List.of(CraftingDeconstruction.ID, CraftingReconstruction.ID, CraftingCompactor.ID), Set.of(CraftingDeconstruction.ID, CraftingReconstruction.ID))
         .toolUpgrade(FieldWorkshop.ID, FieldWorkshop::new,
             List.of(CraftingStations.ID, CraftingBackpacks.ID, CraftingBulkArtisan.ID), Set.of(CraftingStations.ID, CraftingBackpacks.ID, CraftingBulkArtisan.ID))
-        .sounds(SoundPalette.of(Id.minecraft("ui.stonecutter.take_result"), Id.minecraft("block.anvil.hit"),
-            Id.minecraft("ui.loom.select_pattern"), Id.minecraft("ui.stonecutter.select_recipe")))
+        .sounds(SoundPalette.of(Id.minecraft("block.anvil.hit"), Id.minecraft("ui.stonecutter.take_result"),
+            Id.minecraft("block.metal.place"), Id.minecraft("ui.stonecutter.select_recipe")))
         .tint(Rgb.of(0xc08450))
         // Compactor and Unmaker.
         .build());

@@ -33,6 +33,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
@@ -41,18 +42,30 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmoke;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.fx.TradeLooks;
+import art.arcane.adapt.content.mutation.pairs.discovery.ResistCost;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config> {
   public static final Id ID = Id.adapt("discovery/xp_resist");
@@ -60,6 +73,10 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
 
   private static final long COOLDOWN_MILLIS = 15000L;
   private static final long FAIL_FX_THROTTLE_MILLIS = 3000L;
+  private static final Set<DamageCause> UNBLOCKABLE = Set.of(DamageCause.VOID, DamageCause.KILL, DamageCause.WORLD_BORDER);
+  private static final List<CostSource> COST_SOURCES = new CopyOnWriteArrayList<>();
+  private static final List<Consumer<ResistSave>> SAVES = new CopyOnWriteArrayList<>();
+  private static final Map<UUID, SaveOverride> OVERRIDES = new ConcurrentHashMap<>();
   private final Cooldowns cooldowns = cooldowns();
   private final Cooldowns failFxThrottle = cooldowns();
 
@@ -137,21 +154,38 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
     UUID id = p.uuid();
     if (cooldowns.isReady(id, COOLDOWN_MILLIS)) {
       int xpCost = getXpTaken(level);
+      OVERRIDES.remove(id);
+      ResistCost.consumeFullBlock(p);
+      ExperienceLevelCharge defaultCharge = new ExperienceLevelCharge(p, xpCost);
+      boolean sourcePaid = paidBySource(p, xpCost);
       int reserve = preference(p, XP_RESERVE).amount();
-      if (reserve > 0 && p.level() - xpCost < reserve) {
+      if (!sourcePaid && reserve > 0 && p.level() - xpCost < reserve) {
         playCostFailure(p, xpCost + reserve);
         return;
       }
       double effectiveness = getEffectiveness(getLevelPercent(level));
       double originalDamage = e.damage();
-      ExperienceLevelCharge defaultCharge = new ExperienceLevelCharge(p, xpCost);
-      if (!payExperienceCost(p, "experience-levels", xpCost, defaultCharge::take)) {
+      if (!sourcePaid && !payExperienceCost(p, "experience-levels", xpCost, defaultCharge::take)) {
         playCostFailure(p, xpCost);
         return;
       }
-      e.setDamage(Math.max(0D, e.damage() * (1D - effectiveness)));
+      boolean breakable = !UNBLOCKABLE.contains(e.cause());
+      SaveOverride paid = OVERRIDES.remove(id);
+      boolean fullBlock = ResistCost.consumeFullBlock(p) && breakable;
+      long cooldown = COOLDOWN_MILLIS;
+      if (paid != null && breakable) {
+        effectiveness = Math.max(effectiveness, Math.min(1D, paid.floorReduction()));
+        cooldown = Math.min(cooldown, Math.max(0L, paid.cooldownMillis()));
+      }
+      if (fullBlock) {
+        e.setCancelled(true);
+      } else {
+        e.setDamage(Math.max(0D, e.damage() * (1D - effectiveness)));
+      }
       xp(p, 5);
-      cooldowns.mark(id, COOLDOWN_MILLIS);
+      cooldowns.mark(id, cooldown);
+      post(new ResistSave(p, attacker(e), defaultCharge.wasTaken() ? xpCost : 0, originalDamage,
+          fullBlock ? 0D : e.damage()));
       addStat(p, "discovery.xp-resist.saves", 1);
       if (masterworked(p)) {
         StealthSmoke.shakeOff(p, getConfig().masterworkShakeOffRadius);
@@ -193,6 +227,73 @@ public class DiscoveryXpResist extends SimpleAdaptation<DiscoveryXpResist.Config
           .particle(Particles.SMOKE, 2, 0, 0, 0, 0.05, 0.01)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.5F, 0.5F));
     }
+  }
+
+  /** Ends the save's own cooldown for the player. */
+  public void clearCooldown(UUID player) {
+    cooldowns.clear(player);
+  }
+
+  /**
+   * Called by a cost source while it pays a save: that save removes at least {@code floorReduction} of the hit and
+   * starts a cooldown of at most {@code cooldownMillis}. Never applies to void, kill command or world border damage.
+   */
+  public static void override(PlayerRef player, double floorReduction, long cooldownMillis) {
+    OVERRIDES.put(player.uuid(), new SaveOverride(floorReduction, cooldownMillis));
+  }
+
+  /** Asked, in order, before levels are spent on a save; the first that pays covers it. */
+  public static Subscription registerCostSource(CostSource source) {
+    COST_SOURCES.add(source);
+    return () -> COST_SOURCES.remove(source);
+  }
+
+  /** Called once after each save resolves. */
+  public static Subscription onSave(Consumer<ResistSave> listener) {
+    SAVES.add(listener);
+    return () -> SAVES.remove(listener);
+  }
+
+  private static boolean paidBySource(PlayerRef player, int levels) {
+    for (CostSource source : COST_SOURCES) {
+      if (source.pay(player, levels)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static void post(ResistSave save) {
+    for (Consumer<ResistSave> listener : SAVES) {
+      listener.accept(save);
+    }
+  }
+
+  private static @Nullable EntityRef attacker(EntityDamageEvent e) {
+    if (!(e instanceof EntityDamageByEntityEvent byEntity)) {
+      return null;
+    }
+    EntityRef damager = byEntity.damager();
+    return damager instanceof ProjectileRef projectile && projectile.shooter() != null ? projectile.shooter() : damager;
+  }
+
+  /** Pays the levels of a save some other way. */
+  public interface CostSource {
+    /** Pays a save priced at {@code levels} levels; false when this source cannot. */
+    boolean pay(PlayerRef player, int levels);
+  }
+
+  /**
+   * One resolved save.
+   *
+   * @param levelsSpent the vanilla levels taken, 0 when a source or ability paid
+   * @param attacker    the direct attacker or the shooter of the projectile, or null
+   */
+  public record ResistSave(PlayerRef player, @Nullable EntityRef attacker, int levelsSpent, double damageBefore,
+                           double damageAfter) {
+  }
+
+  private record SaveOverride(double floorReduction, long cooldownMillis) {
   }
 
   private boolean isCriticalHealthDamage(PlayerRef p, EntityDamageEvent e) {

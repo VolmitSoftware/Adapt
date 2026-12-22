@@ -72,7 +72,7 @@ public final class CaveAmbush extends PairAbility<CaveAmbush.Config> {
   @ConfigDescription("A sneaking pickaxe hit on a mob that has not noticed you lands as an armor-piercing Assassinate strike.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Armor points the point goes through at levels 1, 2 and 3.", impact = "Higher values hit armored mobs harder.")
-    int[] armorIgnoredByLevel = {2, 3, 4};
+    int[] armorIgnoredByLevel = {3, 5, 7};
     @ConfigDoc(value = "Damage multiplier of the ambush strike.", impact = "Higher values make the opening hit stronger.")
     double strikeMultiplier = 1.5D;
     @ConfigDoc(value = "Share of damage one armor point would have stopped, given back by the pierce.", impact = "Higher values make each ignored point count for more.")

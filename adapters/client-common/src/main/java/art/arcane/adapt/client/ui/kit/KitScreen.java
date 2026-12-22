@@ -207,6 +207,7 @@ public abstract class KitScreen extends UiScreen {
 
     @Override
     public void render(UiDraw draw, int mouseX, int mouseY, float delta) {
+        UiFrameClock.game().frame(delta);
         draw.legacyPalette(theme.legacyColours());
         try {
             renderInk(draw, mouseX, mouseY);
@@ -232,6 +233,7 @@ public abstract class KitScreen extends UiScreen {
             }
             overlay.render(frame);
         }
+        paintOver(frame);
         renderTooltip(draw, mouseX, mouseY);
         draw.popPose();
         long now = motion.now();
@@ -239,6 +241,10 @@ public abstract class KitScreen extends UiScreen {
             probedAt = now;
             UiProbe.publish(this, probe());
         }
+    }
+
+    /** Paints above the tree and every overlay, under the tooltip; starts its own layer when it draws anything. */
+    protected void paintOver(UiFrame frame) {
     }
 
     /** The QA probe JSON for the current layout. */

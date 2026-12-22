@@ -18,6 +18,7 @@ import art.arcane.adapt.api.hold.Hold;
 import art.arcane.adapt.api.hold.HoldEnd;
 import art.arcane.adapt.api.hold.HoldPort;
 import art.arcane.adapt.api.hold.HoldSpec;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -52,6 +53,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 
 /**
  * Web Snare, Pinning Shot and Floaters fused: a Snare Arrow hit wraps the target in temporary cobwebs, pins it and lifts
@@ -64,7 +69,11 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
   private static final Rgb WEB_WHITE = new Rgb(235, 235, 235);
   public final RangedWebs webs = new RangedWebs(this);
   private static final Id SHEARS = Id.minecraft("shears");
+  private static final Id LEVITATION = Id.minecraft("levitation");
+  private static final List<BiPredicate<PlayerRef, LivingRef>> GROUND_OVERRIDES = new CopyOnWriteArrayList<>();
+  private static final List<BiConsumer<PlayerRef, LivingRef>> CAGE_LISTENERS = new CopyOnWriteArrayList<>();
   private final Map<UUID, Long> cagedUntil = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> cageEnds = new ConcurrentHashMap<>();
   private final Map<UUID, Hold> webbed = new ConcurrentHashMap<>();
   private final SnareArrow snareArrow;
 
@@ -117,13 +126,22 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
     }
 
     cagedUntil.values().removeIf((Long until) -> until <= now);
+    cageEnds.values().removeIf((Long until) -> until <= now);
     cagedUntil.put(target.uuid(), now + getConfig().recageMillis);
     int durationTicks = getDurationTicks(level);
-    if (!wrap(target, durationTicks)) {
+    boolean grounded = grounded(player, target);
+    Loc anchor = grounded ? target.location() : target.location().add(0D, getConfig().cageLift, 0D);
+    if (!holdAt(target, anchor, durationTicks)) {
       cage(player, target, now + (durationTicks * 50L));
       RangedSnares.pin(this, target, getConfig().pinAmplifier, durationTicks);
       RangedSnares.dampen(target, getConfig().horizontalVelocityFactor);
-      RangedSnares.levitate(target, durationTicks, getConfig().liftAmplifier);
+      if (!grounded) {
+        RangedSnares.levitate(target, durationTicks, getConfig().liftAmplifier);
+      }
+    }
+    cageEnds.put(target.uuid(), now + (durationTicks * 50L));
+    for (BiConsumer<PlayerRef, LivingRef> listener : CAGE_LISTENERS) {
+      listener.accept(player, target);
     }
     cue(target.location().add(0, target.height() * 0.5D, 0), new FxCue(RangedFidelity.CUE_HUNTERS_WEB, FxArgs.builder().integer("ticks", durationTicks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter emitter) -> {
@@ -134,6 +152,74 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
     LingeringSound lingering = linger(target);
     AdaptApi.scheduler().runEntity(target, lingering::stop, durationTicks);
     AdaptApi.scheduler().runEntity(player, () -> rewardCage(player, target));
+  }
+
+  /**
+   * Marks an arrow the plugin spawned as a spent Snare Arrow at the shooter's Hunter's Web level, so its hit cages. False
+   * when the shooter cannot use Snare Arrows.
+   */
+  public boolean armSnare(PlayerRef shooter, ProjectileRef arrow) {
+    int level = snareArrow.level(shooter);
+    if (level <= 0 || !arrow.isValid() || RangedHeartseeker.isSeekingProjectile(arrow)) {
+      return false;
+    }
+    WEB_LEVEL.set(arrow, level);
+    return true;
+  }
+
+  /**
+   * Keeps a live cage on {@code target} {@code ticks} longer: the hold, or the pin and the lift, run on, and the target
+   * cannot be caged again before it ends. Cobwebs already spun still clear at their own time. False with no live cage.
+   */
+  public boolean extend(LivingRef target, int ticks) {
+    long now = System.currentTimeMillis();
+    Long until = cageEnds.get(target.uuid());
+    if (ticks <= 0 || until == null || until <= now || target.isDead()) {
+      return false;
+    }
+    long next = until + (ticks * 50L);
+    int remaining = (int) ((next - now) / 50L);
+    Hold hold = webbed.get(target.uuid());
+    if (hold != null) {
+      Loc at = hold.fixedAt().orElse(null);
+      if (at == null || !webbed.remove(target.uuid(), hold)) {
+        return false;
+      }
+      hold.drop();
+      if (!holdAt(target, at, remaining)) {
+        cageEnds.remove(target.uuid());
+        return false;
+      }
+    } else {
+      RangedSnares.pin(this, target, getConfig().pinAmplifier, remaining);
+      if (target.effect(LEVITATION) != null) {
+        RangedSnares.levitate(target, remaining, getConfig().liftAmplifier);
+      }
+    }
+    cageEnds.put(target.uuid(), next);
+    cagedUntil.merge(target.uuid(), next, Math::max);
+    return true;
+  }
+
+  /** Cages where {@code ground} accepts the shooter and target hold the target on the ground instead of lifting it. */
+  public static Subscription groundOverride(BiPredicate<PlayerRef, LivingRef> ground) {
+    GROUND_OVERRIDES.add(ground);
+    return () -> GROUND_OVERRIDES.remove(ground);
+  }
+
+  /** Runs {@code listener} with the shooter and the creature each time a Snare Arrow cages one. */
+  public static Subscription onCage(BiConsumer<PlayerRef, LivingRef> listener) {
+    CAGE_LISTENERS.add(listener);
+    return () -> CAGE_LISTENERS.remove(listener);
+  }
+
+  private static boolean grounded(PlayerRef player, LivingRef target) {
+    for (BiPredicate<PlayerRef, LivingRef> ground : GROUND_OVERRIDES) {
+      if (ground.test(player, target)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -165,6 +251,7 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
   public void unregister() {
     super.unregister();
     cagedUntil.clear();
+    cageEnds.clear();
     for (Hold hold : webbed.values()) {
       hold.drop();
     }
@@ -173,18 +260,27 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
   }
 
   /**
-   * Wraps the target in a web cage on a hold anchor fixed in the air above where it was hit, with strands to the blocks
-   * around it; false where real holds do not exist, so the cobweb cage is spun instead.
+   * Wraps the target in a web cage on a hold anchor fixed at {@code anchor}, with strands to the blocks around it; false
+   * where real holds do not exist, so the cobweb cage is spun instead.
    */
-  private boolean wrap(LivingRef target, int durationTicks) {
+  private boolean holdAt(LivingRef target, Loc anchor, int durationTicks) {
     HoldPort holds = HoldPort.current();
     if (!holds.available()) {
       return false;
     }
+    AtomicReference<Hold> started = new AtomicReference<>();
     HoldSpec spec = HoldSpec.builder(Double.MAX_VALUE).breakFree(HoldSpec.BreakFree.NEVER).maxTicks(durationTicks)
-        .onEnd((HoldEnd end) -> webbed.remove(target.uuid())).build();
-    Optional<Hold> hold = holds.beginFixed(target, target.location().add(0D, getConfig().cageLift, 0D), spec);
-    hold.ifPresent((Hold held) -> webbed.put(target.uuid(), held));
+        .onEnd((HoldEnd end) -> {
+          Hold held = started.get();
+          if (held != null) {
+            webbed.remove(target.uuid(), held);
+          }
+        }).build();
+    Optional<Hold> hold = holds.beginFixed(target, anchor, spec);
+    hold.ifPresent((Hold held) -> {
+      started.set(held);
+      webbed.put(target.uuid(), held);
+    });
     return hold.isPresent();
   }
 
@@ -199,6 +295,7 @@ public class HuntersWeb extends SkillUpgrade<HuntersWeb.Config> {
       return false;
     }
     webbed.remove(e.entity().uuid());
+    cageEnds.remove(e.entity().uuid());
     hold.drop();
     cue(e.entity().location().add(0, e.entity().height() * 0.5D, 0), new FxCue(RangedFidelity.CUE_WEB_CUT, FxArgs.builder()
             .vector("direction", cutter.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, cutter,

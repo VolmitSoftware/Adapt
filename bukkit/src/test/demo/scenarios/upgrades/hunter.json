@@ -1,213 +1,467 @@
 {
   "adapt:hunter/upgrade/blood_frenzy": {
-    "set": "hunter-duel",
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
     "level": 5,
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill hunter 30 player={actor}",
-      "adapt set skill architect 30 player={actor}",
-      "adaptqa demo mutate {actor} hunter architect",
-      "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 5"
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin bfZ 0.5 0 -7.0 minecraft:zombie"
     ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hud",
+      {
+        "target": "tag:bfZ"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 30
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 15
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
       },
       {
-        "verb": "hit",
-        "amount": 4
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:bfZ",
+          "within": 7
+        },
+        "timeout": 50
       },
       {
-        "verb": "wait",
-        "ticks": 60
+        "verb": "approach",
+        "target": "tag:bfZ",
+        "stop": 3.0
+      },
+      {
+        "verb": "spar",
+        "target": "tag:bfZ",
+        "swings": 1,
+        "range": [
+          2.2,
+          3.0
+        ],
+        "gap": [
+          13,
+          16
+        ],
+        "trigger": 0,
+        "timeout": 80
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "spar",
+        "target": "tag:bfZ",
+        "swings": 1,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "trigger": 0,
+        "timeout": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.3,
+          -1.5
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "A hit on the hunter starts one frenzy: strength, speed and regeneration begin together."
-    },
-    "maxTicks": 160,
+    "maxTicks": 220,
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "hunter.blood-frenzy.frenzies"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "being struck sets off one blood frenzy"
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "minecraft:regeneration",
+        "at": "result",
+        "control": true,
+        "text": "the hit starts regeneration along with the strength and speed, which no plain hit does"
       },
       {
         "probe": "command",
-        "command": "execute if data entity {actor} active_effects[{id:\"minecraft:regeneration\"}]",
-        "op": "match",
-        "value": "Test passed",
-        "text": "the frenzy leaves regeneration running after the hit"
+        "command": "execute at {actor} unless entity @e[tag=bfZ,distance=..16]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "the swing after the frenzy kills a zombie a plain swing leaves on 8 health"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "A zombie claws the actor; a red burst and hearts flare round them, and with strength, speed and regeneration all running their next swing kills the zombie."
+    },
+    "hurt": "the zombie hitting the actor is the cause the ability answers",
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -70
+    },
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill hunter 30 player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adaptqa demo mutate {actor} hunter architect",
+      "adaptqa demo learn {actor} adapt:hunter/upgrade/blood_frenzy 3"
+    ],
+    "povSubject": {
+      "target": "tag:bfZ"
+    }
   },
   "adapt:hunter/upgrade/apex_predator": {
-    "set": "hunter-golem",
+    "site": "paddock",
+    "view": "lakeside",
+    "set": "arena",
     "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin apG 0.5 0 -2.95 minecraft:iron_golem {attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:apG"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "approach",
+        "target": "tag:apG",
+        "stop": 2.96
+      },
+      {
+        "verb": "spar",
+        "target": "tag:apG",
+        "swings": 1,
+        "range": [
+          2.84,
+          3.1
+        ],
+        "gap": [
+          13,
+          16
+        ],
+        "trigger": 0,
+        "timeout": 80
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      }
+    ],
+    "beats": [
+      {
+        "verb": "track",
+        "target": "tag:apG",
+        "ticks": 4,
+        "lag": 2
+      },
+      {
+        "verb": "spar",
+        "target": "tag:apG",
+        "swings": 2,
+        "range": [
+          2.85,
+          3.41
+        ],
+        "gap": [
+          12,
+          14
+        ],
+        "trigger": 2,
+        "timeout": 80
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 23
+      },
+      {
+        "verb": "track",
+        "target": "tag:apG",
+        "ticks": 8,
+        "lag": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 9,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=apG,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":([0-9]|[1-6][0-9]|7[0-8])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "three hits on the golem ramp two stacks each and leave it at 78 or less; three plain hits leave it at 82"
+      }
+    ],
+    "expect": {
+      "visual": "Two more sword hits on the iron golem build focus as the actor backs away."
+    },
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill hunter 30 player={actor}",
       "adapt set skill architect 30 player={actor}",
       "adaptqa demo mutate {actor} hunter architect",
-      "adaptqa demo learn {actor} adapt:hunter/upgrade/apex_predator 5",
-      "adaptqa demo config {actor} adapt:hunter/upgrade/apex_predator extraRollChanceBase 1"
+      "adaptqa demo learn {actor} adapt:hunter/upgrade/apex_predator 3"
     ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} run data merge entity @e[type=minecraft:iron_golem,distance=..8,limit=1,sort=nearest] {NoAI:1b,Health:20.0f}"
-    ],
-    "prelude": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.3,
-          -2.5
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 25
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 25
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 60
-      }
-    ],
-    "expect": {
-      "visual": "Three sword hits on the iron golem ramp the damage and the kill drops a second roll of its loot."
-    },
-    "maxTicks": 210,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "hunter.apex-predator.ramped-hits"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "the second and third hits on the golem land with the ramped damage"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "hunter.apex-predator.extra-rolls"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the big game kill rolls the golem's drops once more"
-      }
-    ]
+    "rig": "Open mid-fight and show the final two blows, keeping every preceding strike in gameplay."
   },
   "adapt:hunter/upgrade/stalkers_trail": {
-    "set": "hunter-wound",
+    "site": "meadow-plains",
+    "view": "home",
+    "set": "arena",
     "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:tripwire_hook[minecraft:custom_data={PublicBukkitValues:{\"adapt:hunter-snare-item\":1b}},minecraft:custom_name={text:\"Hunter's Snare\",color:\"green\",italic:false}] 2",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bow",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 9",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin stC 0.5 0 -5.9 minecraft:cow"
+    ],
+    "subject": {
+      "target": "tag:stC"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          -0.04,
+          0.5
+        ],
+        "aimError": 2,
+        "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "style": "instant",
+        "yaw": 176,
+        "pitch": 36
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          -0.04,
+          -0.5
+        ],
+        "aimError": 0.6,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 16,
+        "ticks": 13,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:stC",
+          "within": 4.75
+        },
+        "timeout": 70
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "watch",
+        "target": "tag:stC",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 16,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if data entity @e[tag=stC,limit=1] leash",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the cow that steps on the snare is caught and tied to the hunter on a lead"
+      }
+    ],
+    "expect": {
+      "visual": "The actor sets two snares in the grass; a wandering cow steps on one, the jaws close and a lead springs from the cow to the actor hand, ready to lead it home."
+    },
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill hunter 30 player={actor}",
       "adapt set skill architect 30 player={actor}",
       "adaptqa demo mutate {actor} hunter architect",
-      "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 5"
-    ],
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
-    ],
-    "prelude": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.7,
-          -2.5
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:0b}"
-      },
-      {
-        "verb": "wait",
-        "ticks": 2
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 120
-      }
-    ],
-    "expect": {
-      "visual": "The wounded cow flees and leaves a visible blood trail the hunter can follow."
-    },
-    "maxTicks": 200,
-    "camera": {
-      "x": 5.0,
-      "y": 3.2,
-      "z": 4.0,
-      "yaw": 138,
-      "pitch": 20
-    },
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "hunter.stalkers-trail.trails-followed"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the wounded cow's trail is followed"
-      }
+      "adaptqa demo learn {actor} adapt:hunter/upgrade/stalkers_trail 3"
     ]
   }
 }

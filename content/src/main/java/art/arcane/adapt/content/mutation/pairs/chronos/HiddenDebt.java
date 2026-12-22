@@ -127,6 +127,6 @@ public final class HiddenDebt extends PairAbility<HiddenDebt.Config> {
   @ConfigDescription("While Shadowmeld or Umbral Form hides you, Borrowed Time stops collecting and the debt shrinks.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the debt that fades each second while hidden at levels 1, 2 and 3.", impact = "Higher values clear the debt faster.")
-    double[] decayShareByLevel = {0.05D, 0.1D, 0.15D};
+    double[] decayShareByLevel = {0.1D, 0.2D, 0.3D};
   }
 }

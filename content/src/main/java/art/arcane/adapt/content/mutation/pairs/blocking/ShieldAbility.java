@@ -3,17 +3,28 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
+import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.content.adaptation.blocking.BashLanded;
 import art.arcane.adapt.content.adaptation.blocking.BlockingCounterGuard;
 import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
+import art.arcane.adapt.content.adaptation.taming.TamePets;
+import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
-import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.AdaptEvent;
@@ -22,6 +33,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerStopUsingItemEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
@@ -30,6 +43,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 import java.util.function.ToDoubleBiFunction;
 
 /**
@@ -39,7 +53,7 @@ import java.util.function.ToDoubleBiFunction;
  * <p>A player who mutated Blocking reads 0 on the originals its upgrades stand in for (Perfect Guard, Counter Guard,
  * Mirror Block, Interpose, Bastion Stance, Shield Wall, Tempered Guard), so their code never runs for anyone who
  * holds one of these abilities. This kit carries small copies of their rules instead: Perfect Guard's timed raise,
- * Counter Guard's stacks and strike, Interpose's cover of a wounded ally and Bastion Stance's sneak-block. Several
+ * Counter Guard's stacks and strike, Interpose's cover of an ally and Bastion Stance's sneak-block. Several
  * abilities of one player share one copy: one stack per blocked hit, one counter per parry, one cover per hit.
  */
 public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAbility<C> {
@@ -54,6 +68,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   private final BlockingParry raised = new BlockingParry(this, playerState());
   private final Map<UUID, Before> defenders = playerState();
   private final Map<UUID, Long> allies = playerState();
+  private final Subscription bashes;
 
   protected ShieldAbility(MutationSlot slot, Class<C> config, Id icon, Hook hook, Hook... more) {
     super(slot, config, icon);
@@ -62,10 +77,12 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     if (widensParries(getClass())) {
       WIDENERS.add(this);
     }
+    bashes = hooks.contains(Hook.BASH) ? BashLanded.listen(this::bashLanded) : Subscription.NONE;
   }
 
   @Override
   public void unregister() {
+    bashes.cancel();
     ALL.remove(this);
     WIDENERS.remove(this);
     super.unregister();
@@ -95,19 +112,53 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   protected void onParry(PlayerRef defender, @Nullable LivingRef attacker, EntityDamageByEntityEvent hit) {
   }
 
-  /** A Bulwark Bash the striker just landed on the target with this hit. */
-  protected void onBash(PlayerRef striker, LivingRef target, EntityDamageByEntityEvent hit) {
+  /** A Bulwark Bash or Tempered Aegis bash the striker just landed on the target. */
+  protected void onBash(PlayerRef striker, LivingRef target, BashLanded bash) {
+  }
+
+  /** The defender just lowered a raised shield. */
+  protected void onLowered(PlayerRef defender) {
+  }
+
+  /**
+   * Runs {@link #onBlocked} and the Counter stacks of every Blocking ability {@code owner} holds, as if the owner's
+   * shield had blocked {@code hit}; never a parry. Stacks rise once per hit however often this runs; callers rate
+   * limit their own sources.
+   */
+  public static void creditBlock(PlayerRef owner, LivingRef attacker, EntityDamageByEntityEvent hit) {
+    for (ShieldAbility<?> ability : ALL) {
+      if (ability.getActiveLevel(owner) <= 0) {
+        continue;
+      }
+      if (ability.hooks.contains(Hook.COUNTER)) {
+        Guard.gain(owner, hit, 1, Guard.MAX_STACKS);
+      }
+      if (ability.hooks.contains(Hook.BLOCK)) {
+        ability.onBlocked(owner, attacker, hit);
+      }
+    }
+  }
+
+  private void bashLanded(BashLanded bash) {
+    if (getActiveLevel(bash.striker()) > 0) {
+      onBash(bash.striker(), bash.target(), bash);
+    }
   }
 
   /** A parry just spent the defender's counter stacks on a strike back at the attacker. */
   protected void onCounter(PlayerRef defender, LivingRef attacker, CounterSpend spend) {
   }
 
-  /** The guard's shield just took {@code redirected} of a hit meant for a wounded ally. */
-  protected void onInterpose(PlayerRef guard, PlayerRef ally, EntityDamageEvent hit, double redirected) {
+  /** The guard's shield just took {@code redirected} of a hit meant for an ally ({@link Guard#allyOf}). */
+  protected void onInterpose(PlayerRef guard, LivingRef ally, EntityDamageEvent hit, double redirected) {
   }
 
-  /** How far from a wounded ally this ability's guard may stand and still cover it. */
+  /** Whether a cover draws the shared interpose tether; false for an ability whose own cue shows the cover. */
+  protected boolean coverTether() {
+    return true;
+  }
+
+  /** How far from an ally this ability's guard may stand and still cover it. */
   protected double coverRange(PlayerRef guard, LivingRef ally) {
     return Guard.COVER_RANGE;
   }
@@ -170,15 +221,18 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
         settleDefence(defender, before.parry(), e);
       }
     }
-    if (hooks.contains(Hook.BASH) && !e.isCancelled() && e.damager() instanceof PlayerRef striker
-        && e.entity() instanceof LivingRef target && BlockingBulwarkBash.landed(striker, e) && getActiveLevel(striker) > 0) {
-      onBash(striker, target, e);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void lowered(PlayerStopUsingItemEvent e) {
+    if (BlockingShields.isShield(e.item()) && getActiveLevel(e.player()) > 0) {
+      onLowered(e.player());
     }
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void beforeCover(EntityDamageEvent e) {
-    if (hooks.contains(Hook.INTERPOSE) && e.entity() instanceof PlayerRef ally && Guard.cover(this, ally, e, this::coverRange)) {
+    if (hooks.contains(Hook.INTERPOSE) && e.entity() instanceof LivingRef ally && Guard.cover(this, ally, e, this::coverRange)) {
       allies.put(ally.uuid(), e.dispatchId());
     }
   }
@@ -186,13 +240,15 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR)
   public void afterCover(EntityDamageEvent e) {
-    if (!(e.entity() instanceof PlayerRef ally) || !allies.remove(ally.uuid(), e.dispatchId())) {
+    if (!(e.entity() instanceof LivingRef ally) || !allies.remove(ally.uuid(), e.dispatchId())) {
       return;
     }
     Guard.Cover cover = Guard.covered(e);
     if (cover != null && !e.isCancelled() && getActiveLevel(cover.guard()) > 0) {
-      GuardFx.tether(this, cover.guard(), ally, BlockingDeclarations.CUE_INTERPOSE, null, cover.guard(), (FxEmitter none) -> {
-      });
+      if (coverTether()) {
+        GuardFx.tether(this, cover.guard(), ally, BlockingDeclarations.CUE_INTERPOSE, null, cover.guard(), (FxEmitter none) -> {
+        });
+      }
       onInterpose(cover.guard(), ally, e, cover.redirected());
     }
   }
@@ -256,7 +312,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
 
   /**
    * The copies of the replaced Blocking originals one player's abilities share: counter stacks, the counter strike
-   * of a parry, and the cover of a wounded ally.
+   * of a parry, and the cover of an ally.
    */
   public static final class Guard {
     /** Counter Guard's stack cap at its middle level. */
@@ -264,10 +320,9 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     /** Counter Guard's strike: this much plus {@link #DAMAGE_PER_STACK} per stack spent. */
     public static final double BASE_COUNTER_DAMAGE = 2D;
     public static final double DAMAGE_PER_STACK = 0.5D;
-    /** Interpose's reach, share and wounded-ally health line at its middle level. */
+    /** Interpose's reach and share at its middle level. */
     public static final double COVER_RANGE = 6D;
     public static final double COVER_SHARE = 0.4D;
-    public static final double COVER_HEALTH = 0.4D;
     /** The farthest any ability lets a guard cover from. */
     public static final double MAX_COVER_RANGE = 24D;
 
@@ -275,6 +330,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     private static final Map<UUID, Long> COUNTED = new ConcurrentHashMap<>();
     private static final Map<UUID, CounterSpend> COUNTERS = new ConcurrentHashMap<>();
     private static final Map<UUID, Cover> COVERS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> ARCED = new ConcurrentHashMap<>();
 
     private Guard() {
     }
@@ -352,31 +408,73 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
     }
 
     /**
-     * Covers a wounded ally once per hit: the nearest sneak-blocking guard within reach who holds {@code owner}
-     * takes {@link #COVER_SHARE} of it on the shield. True when this hit is covered by such a guard.
+     * Counter Guard's damage for {@code stacks} spent stacks, dealt {@code delayTicks} from now if the attacker is still
+     * there, with no discharge; false when nothing was scheduled.
      */
-    static boolean cover(PairAbility<?> owner, PlayerRef ally, EntityDamageEvent e, ToDoubleBiFunction<PlayerRef, LivingRef> range) {
+    public static boolean strikeLater(PlayerRef defender, LivingRef attacker, int stacks, long delayTicks) {
+      double damage = BASE_COUNTER_DAMAGE + (stacks * DAMAGE_PER_STACK);
+      return AdaptApi.scheduler().runEntity(attacker, () -> {
+        if (attacker.isValid() && !attacker.isDead() && defender.isValid()) {
+          AbilityDamage.deal(attacker, damage, defender);
+        }
+      }, delayTicks);
+    }
+
+    /**
+     * Covers an ally ({@link #allyOf}) once per hit: the nearest blocking guard within reach who holds {@code owner}
+     * and whose shield still has wear to give takes {@link #COVER_SHARE} of it on the shield. True when this hit is
+     * covered by such a guard, whichever ability claimed it first.
+     */
+    public static boolean cover(PairAbility<?> owner, LivingRef ally, EntityDamageEvent e,
+                                ToDoubleBiFunction<PlayerRef, LivingRef> range) {
       Cover done = COVERS.get(ally.uuid());
       if (done != null && done.hit().dispatchId() == e.dispatchId()) {
         return owner.getActiveLevel(done.guard()) > 0;
       }
-      if (e.damage() <= 0D || ally.maxHealth() <= 0D || ally.health() > ally.maxHealth() * COVER_HEALTH) {
+      if (e.damage() <= 0D || !coverable(ally)) {
         return false;
       }
-      PlayerRef guard = guardFor(owner, ally, MAX_COVER_RANGE, true, range);
+      PlayerRef guard = guardFor(owner, ally, MAX_COVER_RANGE, false, range,
+          (PlayerRef candidate) -> allyOf(candidate, ally) && absorbs(candidate));
       if (guard == null) {
         return false;
       }
       double redirected = e.damage() * COVER_SHARE;
       e.setDamage(e.damage() - redirected);
-      COVERS.put(ally.uuid(), new Cover(e, guard, redirected));
+      Cover cover = new Cover(e, guard, redirected);
+      COVERS.put(ally.uuid(), cover);
       takeOnShield(owner, guard, redirected);
+      if (!(ally instanceof PlayerRef)) {
+        AdaptApi.scheduler().runEntity(guard, () -> COVERS.remove(ally.uuid(), cover), 1);
+      }
       return true;
     }
 
-    static @Nullable Cover covered(EntityDamageEvent e) {
+    /** Whether anyone could count {@code victim} as an ally, checked before any guard is looked for. */
+    private static boolean coverable(LivingRef victim) {
+      return victim instanceof PlayerRef || victim.has(EntityTrait.VILLAGER) || victim.has(EntityTrait.GOLEM)
+          || victim.tameOwner() != null;
+    }
+
+    /** The cover a guard gave this hit, or null when none did. */
+    public static @Nullable Cover covered(EntityDamageEvent e) {
       Cover cover = COVERS.get(e.entity().uuid());
       return cover != null && cover.hit().dispatchId() == e.dispatchId() ? cover : null;
+    }
+
+    /**
+     * Whom a guard may cover: another player, the guard's own tamed animal or bound golem, or a villager or wandering
+     * trader.
+     */
+    public static boolean allyOf(PlayerRef guard, LivingRef victim) {
+      if (victim.uuid().equals(guard.uuid())) {
+        return false;
+      }
+      if (victim instanceof PlayerRef || victim.has(EntityTrait.VILLAGER) || TamePets.isOwnedPet(victim, guard.uuid())) {
+        return true;
+      }
+      return victim.has(EntityTrait.GOLEM) && GolemancyRuntime.handle(victim)
+          .map((GolemHandle golem) -> guard.uuid().equals(golem.owner())).orElse(false);
     }
 
     /**
@@ -385,16 +483,23 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
      */
     public static @Nullable PlayerRef guardFor(PairAbility<?> owner, LivingRef ally, double scan, boolean sneaking,
                                                ToDoubleBiFunction<PlayerRef, LivingRef> range) {
+      return guardFor(owner, ally, scan, sneaking, range, (PlayerRef guard) -> true);
+    }
+
+    private static @Nullable PlayerRef guardFor(PairAbility<?> owner, LivingRef ally, double scan, boolean sneaking,
+                                                ToDoubleBiFunction<PlayerRef, LivingRef> range, Predicate<PlayerRef> accept) {
       PlayerRef best = null;
       double bestDistance = Double.MAX_VALUE;
-      for (EntityRef near : ally.nearbyEntities(scan, scan, scan)) {
-        if (!(near instanceof PlayerRef guard) || guard.uuid().equals(ally.uuid()) || !guard.isBlocking()
-            || (sneaking && !guard.isSneaking()) || !BlockingShields.held(owner, guard) || owner.getActiveLevel(guard) <= 0) {
+      Loc at = ally.location();
+      for (PlayerRef guard : ally.world().players()) {
+        double distance = guard.location().distanceSquared(at);
+        if (distance > scan * scan || distance >= bestDistance || guard.uuid().equals(ally.uuid()) || !guard.isBlocking()
+            || (sneaking && !guard.isSneaking()) || !BlockingShields.held(owner, guard) || owner.getActiveLevel(guard) <= 0
+            || !accept.test(guard)) {
           continue;
         }
         double reach = Math.min(scan, range.applyAsDouble(guard, ally));
-        double distance = guard.location().distanceSquared(ally.location());
-        if (distance <= reach * reach && distance < bestDistance) {
+        if (distance <= reach * reach) {
           bestDistance = distance;
           best = guard;
         }
@@ -402,10 +507,46 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
       return best;
     }
 
-    /** Wears the guard's shield for {@code damage} it took for someone else, a point per point, never breaking it. */
-    public static void takeOnShield(PairAbility<?> owner, PlayerRef guard, double damage) {
+    /**
+     * Wears the guard's shield for {@code damage} it took for someone else, a point per point, never breaking it. A
+     * shield on its last point takes nothing, since the wear could never land; false then, and the caller keeps the
+     * whole hit where it was.
+     */
+    public static boolean takeOnShield(PairAbility<?> owner, PlayerRef guard, double damage) {
+      if (!absorbs(guard)) {
+        return false;
+      }
       int cost = Math.max(1, (int) Math.ceil(damage));
       AdaptApi.scheduler().runEntity(guard, () -> BlockingShields.wear(owner, guard, cost));
+      return true;
+    }
+
+    /**
+     * Settles a hit {@code owner} cancelled as a block outside vanilla's shield arc: the preferred shield wears a point
+     * per point of it, the block sound plays, and Mirror Guard's block listeners, then {@link #creditBlock} for a
+     * natural living attacker, run. Never a parry. Runs once per hit however many abilities call it; nothing happens
+     * while the shield is on its last durability point.
+     */
+    public static void blockedFromArc(PairAbility<?> owner, PlayerRef defender, EntityDamageByEntityEvent hit) {
+      if (!defender.uuid().equals(hit.entity().uuid())) {
+        return;
+      }
+      Long before = ARCED.put(defender.uuid(), hit.dispatchId());
+      if ((before != null && before == hit.dispatchId()) || !takeOnShield(owner, defender, hit.damage())) {
+        return;
+      }
+      Fx.now(owner, defender, FxPriority.COMBAT, FxKind.FUNCTIONAL, defender).sound(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 1.0F);
+      MirrorGuard.notifyBlocked(defender, hit);
+      LivingRef attacker = BlockingParry.attacker(hit.damager());
+      if (attacker != null && !Mutations.farmed(defender, attacker)) {
+        creditBlock(defender, attacker, hit);
+      }
+    }
+
+    /** Whether the guard's held shield has more than its last point of durability. */
+    private static boolean absorbs(PlayerRef guard) {
+      ItemRef shield = BlockingShields.preferred(guard);
+      return BlockingShields.isShield(shield) && shield.maxDamage() - shield.damage() > 1;
     }
 
     static void forget(UUID player) {
@@ -413,6 +554,7 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
       COUNTED.remove(player);
       COUNTERS.remove(player);
       COVERS.remove(player);
+      ARCED.remove(player);
     }
 
     static void clear() {
@@ -420,9 +562,11 @@ public abstract class ShieldAbility<C extends PairAbility.Config> extends PairAb
       COUNTED.clear();
       COUNTERS.clear();
       COVERS.clear();
+      ARCED.clear();
     }
 
-    record Cover(EntityDamageEvent hit, PlayerRef guard, double redirected) {
+    /** A covered hit: the guard whose shield took {@code redirected} of it. */
+    public record Cover(EntityDamageEvent hit, PlayerRef guard, double redirected) {
     }
   }
 }

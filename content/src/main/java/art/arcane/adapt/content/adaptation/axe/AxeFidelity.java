@@ -10,10 +10,6 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.projectile.Thrown;
-import art.arcane.adapt.api.projectile.ThrownHit;
-import art.arcane.adapt.api.projectile.ThrownPort;
-import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.world.BreakWavePort;
@@ -35,16 +31,13 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/** The modded paths the Axes and Pickaxes abilities share: staged breaks, falling pieces, fly-ins, shocks, layers. */
+/** The modded paths the Axes and Pickaxes abilities share: staged breaks, fly-ins, shocks, layers. */
 public final class AxeFidelity {
   /** Bark Hide's registered effect: its stacks raise max absorption where the attribute exists. */
   public static final CustomEffect.Definition BARK_HIDE = CustomEffect.builder(AdaptIds.Effects.BARK_HIDE,
@@ -162,59 +155,6 @@ public final class AxeFidelity {
       return true;
     }
     return port.show(entity, LayerSpec.of(layer).value(value).forTicks(ticks));
-  }
-
-  /**
-   * Captured blocks of a piece about to fall: their states and offsets from {@code pivot}, taken before they break.
-   */
-  public record Piece(Loc pivot, List<BlockStateRef> states, List<Vec3> offsets) {
-    public static Piece of(Loc pivot, List<BlockRef> blocks) {
-      if (!ThrownPort.current().available()) {
-        return new Piece(pivot, List.of(), List.of());
-      }
-      List<BlockStateRef> states = new ArrayList<>(blocks.size());
-      List<Vec3> offsets = new ArrayList<>(blocks.size());
-      for (BlockRef block : blocks) {
-        states.add(block.state());
-        offsets.add(new Vec3(block.x() - Math.floor(pivot.x()), block.y() - Math.floor(pivot.y()),
-            block.z() - Math.floor(pivot.z())));
-      }
-      return new Piece(pivot, states, offsets);
-    }
-  }
-
-  /**
-   * Tips {@code piece} away from {@code thrower} as one rigid {@code style} entity that breaks apart where it lands.
-   * The blocks themselves break through the caller's normal path; the piece only shows the fall. Empty where no
-   * client draws thrown blocks.
-   */
-  public static Optional<Thrown> fall(EntityRef thrower, Piece piece, Id style, @Nullable Consumer<ThrownHit> onLand) {
-    ThrownPort port = ThrownPort.current();
-    if (!port.available() || piece.states().isEmpty()) {
-      return Optional.empty();
-    }
-    Vec3 away = tipDirection(thrower.location().position(), piece.pivot().position());
-    ThrownSpec spec = ThrownSpec.builder(style)
-        .spin(6D)
-        .gravity(0.06D)
-        .drag(0.02D)
-        .lifetimeTicks(80)
-        .onHit((ThrownHit hit) -> {
-          hit.thrown().remove();
-          if (onLand != null) {
-            onLand.accept(hit);
-          }
-        })
-        .build();
-    if (piece.states().size() == 1) {
-      return port.throwBlock(thrower, piece.states().get(0), piece.pivot(), away.multiply(0.18D).add(0D, 0.12D, 0D), spec);
-    }
-    return port.throwBlocks(thrower, piece.states(), piece.offsets(), piece.pivot(), away.multiply(0.12D), spec);
-  }
-
-  /** The felled-tree style for a whole tree, the plain thrown block for a single log. */
-  public static Id pieceStyle(int blocks) {
-    return blocks > 1 ? AdaptIds.EntityStyles.FELLED_TREE : AdaptIds.EntityStyles.THROWN_BLOCK;
   }
 
   /** The horizontal direction from {@code from} toward {@code to}, normalized; along +X when they share a column. */

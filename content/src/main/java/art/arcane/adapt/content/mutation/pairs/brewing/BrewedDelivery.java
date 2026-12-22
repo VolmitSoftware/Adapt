@@ -87,6 +87,6 @@ public final class BrewedDelivery extends PairAbility<BrewedDelivery.Config> {
   @ConfigDescription("Your stands send finished potions straight into your ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Bottles each brew sends at levels 1, 2 and 3.", impact = "Higher values send more of each brew.")
-    int[] bottlesByLevel = {1, 2, 3};
+    int[] bottlesByLevel = {2, 4, 6};
   }
 }

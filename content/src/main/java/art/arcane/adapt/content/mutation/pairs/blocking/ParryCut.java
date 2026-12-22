@@ -83,7 +83,7 @@ public final class ParryCut extends ShieldAbility<ParryCut.Config> {
   @ConfigDescription("A parry with a sword in your main hand cuts the attacker at once and makes it bleed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of your sword hit the cut deals at levels 1, 2 and 3.", impact = "Higher values make the cut hit harder.")
-    double[] hitShareByLevel = {0.6D, 0.8D, 1D};
+    double[] hitShareByLevel = {1D, 1.25D, 1.5D};
     @ConfigDoc(value = "Sword hit used when the attack damage attribute cannot be read.", impact = "Higher values make the cut hit harder on such servers.")
     double fallbackSwordDamage = 6D;
     @ConfigDoc(value = "Bleed damage per pulse, as Bloody Blade deals.", impact = "Higher values make the bleed hurt more.")

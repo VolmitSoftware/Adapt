@@ -11,10 +11,12 @@ import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.skill.HerbalismDeclarations;
 import art.arcane.adapt.content.skill.SkillHerbalism;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
@@ -30,6 +32,9 @@ import java.util.function.Predicate;
  * age 0, and drops or pockets the rest.
  */
 public final class HerbalismHarvest {
+  private static final double DROP_LIFT = 0.15D;
+  private static final double DROP_ROLL = 0.18D;
+  private static final double DROP_HOP = 0.08D;
   private final Adaptation<?> owner;
   private final PlayerPreference<HerbalismPreferences.Materials> materials;
   private final Predicate<BlockRef> paysXp;
@@ -170,9 +175,16 @@ public final class HerbalismHarvest {
     }
     for (ItemRef i : items) {
       if (ItemKinds.isItem(i) && i.amount() > 0) {
-        p.world().dropItemNaturally(b.center().position(), i);
+        dropLow(p, b, i);
       }
     }
+  }
+
+  /** Drops {@code item} at the foot of crop {@code b} with a short roll toward the player, off the replanted seedling. */
+  private static void dropLow(PlayerRef p, BlockRef b, ItemRef item) {
+    Vec3 foot = b.location().position().add(0.5D, DROP_LIFT, 0.5D);
+    Vec3 roll = p.location().position().subtract(foot).withY(0D).normalize().multiply(DROP_ROLL);
+    p.world().dropItem(foot, item, (ItemEntityRef drop) -> drop.setVelocity(roll.withY(DROP_HOP)));
   }
 
   private void pocket(PlayerRef p, BlockRef b, List<ItemRef> items) {
@@ -189,7 +201,7 @@ public final class HerbalismHarvest {
         }
       }
       if (!allowedDrop) {
-        p.world().dropItemNaturally(b.center().position(), i);
+        dropLow(p, b, i);
         continue;
       }
       ExcavationFidelity.flyIn(i, b.center(), p, null);

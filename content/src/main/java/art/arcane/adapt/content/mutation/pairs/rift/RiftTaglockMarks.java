@@ -22,8 +22,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Taglock pearls for targets Ender Taglock does not tag itself: an ore, a log or your own golem. A plain pearl is
- * marked with a kind and a target, and throwing a marked pearl is caught before vanilla launches it.
+ * Taglock pearls for targets Ender Taglock does not tag itself: a log or your own golem. A plain pearl is marked
+ * with a kind and a target, and throwing a marked pearl is caught before vanilla launches it.
  */
 final class RiftTaglockMarks {
   static final Id ENDER_PEARL = Id.minecraft("ender_pearl");

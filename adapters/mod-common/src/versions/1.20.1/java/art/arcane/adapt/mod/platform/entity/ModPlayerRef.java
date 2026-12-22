@@ -1,6 +1,8 @@
 package art.arcane.adapt.mod.platform.entity;
 
+import art.arcane.adapt.api.viewer.ClientStatePort;
 import art.arcane.adapt.mod.event.ClientMovement;
+import art.arcane.adapt.mod.fidelity.state.PlayerStates;
 import art.arcane.adapt.mod.platform.ModContentAliases;
 import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModPlatform;
@@ -23,6 +25,7 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.Pose;
 import art.arcane.adapt.platform.fx.SoundCategory;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.permission.PermissionHost;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -42,9 +45,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Abilities;
@@ -159,6 +164,11 @@ public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
     @Override
     public boolean isSneaking() {
         return handle().isShiftKeyDown();
+    }
+
+    @Override
+    public boolean leftHanded() {
+        return handle().getMainArm() == HumanoidArm.LEFT;
     }
 
     @Override
@@ -671,5 +681,56 @@ public final class ModPlayerRef extends ModLivingRef implements PlayerRef {
         } else {
             server.execute(task);
         }
+    }
+    /** The charge a swing would land with now, 0 to 1. */
+    @Override
+    public float attackStrength() {
+        return handle().getAttackStrengthScale(0.5F);
+    }
+
+    /** Sets the server charge and, for a client that renders it, the charge bar. */
+    @Override
+    public boolean setAttackStrength(float charge) {
+        if (!isOnline() || !Float.isFinite(charge)) {
+            return false;
+        }
+        PlayerStates.attackCharge(handle(), charge);
+        ClientStatePort.current().attackCharge(this, charge);
+        return true;
+    }
+
+    @Override
+    public boolean attack(EntityRef target) {
+        Entity victim = target == null ? null : ModRefs.entity(target);
+        if (!isOnline() || victim == null || victim.isRemoved() || victim == handle()) {
+            return false;
+        }
+        handle().attack(victim);
+        return true;
+    }
+
+    /** 1.20.1 spins for {@code ticks} without riptide damage or a trident stack; those came in 1.21. */
+    @Override
+    public boolean startRiptide(int ticks, float damage, ItemRef trident) {
+        if (!isOnline() || ticks <= 0) {
+            return false;
+        }
+        handle().startAutoSpinAttack(ticks);
+        return true;
+    }
+
+    @Override
+    public int pingMillis() {
+        return isOnline() ? Math.max(0, handle().latency) : 0;
+    }
+
+    @Override
+    public int minedCount(Id block) {
+        if (block == null) {
+            return 0;
+        }
+        return BuiltInRegistries.BLOCK.getOptional(ModConversions.identifier(block))
+            .map((net.minecraft.world.level.block.Block type) -> handle().getStats().getValue(Stats.BLOCK_MINED, type))
+            .orElse(0);
     }
 }

@@ -64,7 +64,7 @@ public final class TidalClap extends ClapAbility<TidalClap.Config> {
   @ConfigDescription("A Shockwave Clap underwater carries creatures much further and washes loose items back to you.")
   public static class Config extends ClapAbility.Config {
     @ConfigDoc(value = "Extra blocks of push underwater at levels 1, 2 and 3.", impact = "Higher values carry creatures farther.")
-    double[] extraBlocksByLevel = {2D, 3D, 4D};
+    double[] extraBlocksByLevel = {4D, 6D, 8D};
     @ConfigDoc(value = "Push added per extra block.", impact = "Higher values make each extra block stronger.")
     double forcePerBlock = 0.25D;
     @ConfigDoc(value = "Speed loose items wash back toward you.", impact = "Higher values pull items in faster.")

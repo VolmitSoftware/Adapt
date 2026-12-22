@@ -35,19 +35,19 @@ class TrailPounceTest {
   }
 
   @Test
-  void aPounceOnTrailedPreyHitsAFifthHarder() {
+  void aPounceOnTrailedPreyHitsThirtyPercentHarder() {
     hunter.relearn(AbilitySlot.SECOND, 1);
     double plain = punch(false);
 
-    assertThat(punch(true)).isCloseTo(plain * 1.2D, within(1.0E-6D));
+    assertThat(punch(true)).isCloseTo(plain * 1.3D, within(1.0E-6D));
   }
 
   @Test
-  void theTopLevelHitsHalfAgainAsHard() {
+  void theTopLevelHitsSixtyPercentHarder() {
     hunter.relearn(AbilitySlot.SECOND, 3);
     double plain = punch(false);
 
-    assertThat(punch(true)).isCloseTo(plain * 1.5D, within(1.0E-6D));
+    assertThat(punch(true)).isCloseTo(plain * 1.6D, within(1.0E-6D));
   }
 
   @Test

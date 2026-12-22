@@ -104,7 +104,7 @@ class PickaxeBreakCommitTest {
             "pendingRepairs.put(playerId, pending);",
             "AdaptApi.scheduler().runEntity(p, () -> applyDeferredRepair(p, playerId, pending), 1);",
             "e.setCancelled(true);",
-            "onRepaired.accept(p, restored);"
+            "onRepaired.repaired(p, restored, pending.block());"
         );
   }
 

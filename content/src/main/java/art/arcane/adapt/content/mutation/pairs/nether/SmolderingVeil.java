@@ -24,6 +24,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -74,6 +75,14 @@ public final class SmolderingVeil extends PairAbility<SmolderingVeil.Config> {
     clouds.remove(e.player().uuid());
   }
 
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void hide(PlayerToggleSneakEvent e) {
+    PlayerRef player = e.player();
+    if (e.isSneaking() && getActiveLevel(player) > 0 && NetherKit.kindled(player)) {
+      fire(player, null, player.location(), false);
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
@@ -103,7 +112,7 @@ public final class SmolderingVeil extends PairAbility<SmolderingVeil.Config> {
     }
   }
 
-  @ConfigDescription("While burning you leave smoke clouds that hide you from mobs inside them.")
+  @ConfigDescription("Crouch in the Nether or under Fire Resistance to drop smoke and lose nearby pursuers. Fire damage also triggers the cloud.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long each cloud lasts, in milliseconds, at levels 1, 2 and 3.", impact = "Higher values hide you longer.")
     long[] cloudMillisByLevel = {2000L, 2000L, 3000L};

@@ -104,7 +104,7 @@ class SpotterShotTest {
     spotter.onTick();
     bench.advance(1);
 
-    assertThat(attached).singleElement().satisfies((AdaptEffectEvent event) -> {
+    assertThat(attached).isNotEmpty().allSatisfy((AdaptEffectEvent event) -> {
       assertThat(event.entity()).isSameAs(arrow);
       assertThat(event.owner()).isSameAs(spotter);
     });

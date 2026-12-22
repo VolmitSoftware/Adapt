@@ -9,6 +9,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.DeathSave;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -38,10 +39,15 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 /**
  * Lich's Bargain, built on Marrow Armor and Last Rites: bones absorb part of each heavy hit, and a killing blow leaves
@@ -55,11 +61,13 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
 
   private static final Id BONE = Id.minecraft("bone");
   private static final double RING_RADIUS = 1.5D;
+  private static final List<Consumer<PlayerRef>> SAVE_LISTENERS = new CopyOnWriteArrayList<>();
 
   private final Cooldowns absorbCooldowns = cooldowns();
   private final Cooldowns raiseCooldowns = cooldowns();
   private final Map<UUID, Long> refusals = new ConcurrentHashMap<>();
   private final TragoulMarrow marrow = new TragoulMarrow(this, cooldowns());
+  private final Set<EntityDamageEvent> skipped = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
 
   public Deathless() {
     super(ID);
@@ -96,7 +104,7 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
 
   @Handle(priority = EventPriority.HIGH)
   public void onAbsorb(EntityDamageEvent e) {
-    if (!(e.entity() instanceof PlayerRef p) || e.finalDamage() < getConfig().minDamageToAbsorb) {
+    if (!(e.entity() instanceof PlayerRef p) || e.finalDamage() < getConfig().minDamageToAbsorb || skipped.contains(e)) {
       return;
     }
     withAdaptedPlayer(p, e, () -> {
@@ -112,6 +120,17 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
         cue(p, MutationCue.FIGHT);
       }
     });
+  }
+
+  /** Marks a hit a pair already absorbed, so Deathless neither absorbs it again nor starts its own absorb wait. */
+  public void skipAbsorb(EntityDamageEvent e) {
+    skipped.add(e);
+  }
+
+  /** Told, on the player's thread, after a death save left the player at 1 health. */
+  public static Subscription onSave(Consumer<PlayerRef> listener) {
+    SAVE_LISTENERS.add(listener);
+    return () -> SAVE_LISTENERS.remove(listener);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -146,6 +165,9 @@ public class Deathless extends SkillUpgrade<Deathless.Config> implements DeathSa
       int risen = raiseAround(p, level, getServantCap(level));
       cue(p, MutationCue.BOON);
       addStat(p, "tragoul.deathless.deaths-defied", 1);
+      for (Consumer<PlayerRef> listener : SAVE_LISTENERS) {
+        listener.accept(p);
+      }
       if (risen > 0) {
         addStat(p, "tragoul.deathless.servants-raised", risen);
       }

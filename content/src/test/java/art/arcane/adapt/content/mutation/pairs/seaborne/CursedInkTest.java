@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -57,6 +58,29 @@ class CursedInkTest {
     hurt();
 
     assertThat(zombie.hasEffect(Id.minecraft("weakness"))).isFalse();
+  }
+
+  @Test
+  void eachBlindedMonsterCarriesItsOwnHazeUntilTheCurseEnds() {
+    sea.ability(AbilitySlot.SECOND, 1, CursedInk.class);
+    FakeLiving first = sea.monster(2D);
+    FakeLiving second = sea.monster(3D);
+
+    try (SeaborneCueSpy spy = new SeaborneCueSpy()) {
+      hurt();
+
+      List<SeaborneCueSpy.Sent> hazes = spy.named("cursed_ink");
+      assertThat(hazes).extracting(SeaborneCueSpy.Sent::entity).containsExactlyInAnyOrder(first, second);
+      assertThat(hazes).filteredOn((SeaborneCueSpy.Sent haze) -> haze.args().flag("first")).hasSize(1);
+      assertThat(hazes).allSatisfy((SeaborneCueSpy.Sent haze) -> assertThat(haze.args().integer("ticks", 0)).isEqualTo(80));
+      assertThat(hazes).noneSatisfy((SeaborneCueSpy.Sent haze) -> assertThat(haze.attach().ended()).isTrue());
+
+      sea.bench.advance(76);
+      assertThat(hazes).noneSatisfy((SeaborneCueSpy.Sent haze) -> assertThat(haze.attach().ended()).isTrue());
+      sea.bench.advance(4);
+
+      assertThat(hazes).allSatisfy((SeaborneCueSpy.Sent haze) -> assertThat(haze.attach().ended()).isTrue());
+    }
   }
 
   private void hurt() {

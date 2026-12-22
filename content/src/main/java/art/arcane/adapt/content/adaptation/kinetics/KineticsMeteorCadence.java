@@ -1,7 +1,5 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
-import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
-import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.content.skill.KineticsDeclarations;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.input.Subscription;
@@ -13,12 +11,6 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -46,7 +38,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
   /** Ticks the masterwork safe fall outlasts the last dive refresh, so it still covers the landing tick. */
   private static final long SAFE_FALL_TICKS = 10L;
 
-  private final KineticsDive dive = new KineticsDive(this, playerState(), playerState());
+  private final KineticsDive dive = new KineticsDive(this, playerState(), playerState(), playerState());
   private Subscription diveKey = Subscription.NONE;
 
   public KineticsMeteorCadence() {
@@ -64,7 +56,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
 
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
-    dive.end(player.player());
+    endDive(player.player());
   }
 
   @Override
@@ -87,6 +79,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
   public void unregister() {
     diveKey.cancel();
     diveKey = Subscription.NONE;
+    dive.endMeteors();
     super.unregister();
   }
 
@@ -99,7 +92,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
 
   private void diveKey(PlayerRef p, boolean down) {
     if (!down && preference(p, CONTROL) == Control.SNEAK) {
-      dive.removeModifiers(p);
+      dive.release(p);
       AdaptAttributeService.get().remove(p, getId().toString(), SLOT_SAFE_FALL, Attributes.SAFE_FALL_DISTANCE);
       return;
     }
@@ -122,7 +115,7 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
 
     PlayerRef p = e.player();
     if (p.isOnGround() || p.vehicle() != null) {
-      dive.end(p);
+      endDive(p);
       return;
     }
 
@@ -155,16 +148,15 @@ public class KineticsMeteorCadence extends SimpleAdaptation<KineticsMeteorCadenc
         getDownwardAcceleration(level), getTerminalFallSpeed());
     if (dive.refresh(p, pull)) {
       addStat(p, "kinetics.meteor.dives", 1);
-      if (!MotionGrant.live()) {
-        cue(p, new FxCue(KineticsMotionIds.CUE_METEOR, FxArgs.builder().number("cap", pull.terminalFallSpeed()).build()),
-            FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fallback) ->
-                fallback.particle(Particles.CLOUD, 2, 0, 1.25D, 0, (0.65D) * 0.24, 0.012).column(Particles.FLAME, 5, 1.8D));
-      }
     }
     if (masterworked(p) && p.hasAttribute(Attributes.SAFE_FALL_DISTANCE)) {
       AdaptAttributeService.get().applyTimed(p, getId().toString(), SLOT_SAFE_FALL, Attributes.SAFE_FALL_DISTANCE,
           getConfig().masterworkSafeFallDistance, AttributeOperation.ADD_VALUE, SAFE_FALL_TICKS);
     }
+  }
+
+  private void endDive(PlayerRef p) {
+    dive.end(p);
   }
 
   private double verticalDelta(PlayerRef p) {

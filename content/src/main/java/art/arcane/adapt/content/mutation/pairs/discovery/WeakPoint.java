@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,7 +34,7 @@ public final class WeakPoint extends PairAbility<WeakPoint.Config> {
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final Id WEAKNESS = Id.minecraft("weakness");
 
-  private final Set<UUID> struck = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, Set<UUID>> struck = playerState();
 
   public WeakPoint(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone"));
@@ -47,11 +48,11 @@ public final class WeakPoint extends PairAbility<WeakPoint.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim) || victim instanceof PlayerRef
-        || !player.inventory().mainHand().isEmpty() || getActiveLevel(player) <= 0 || struck.contains(victim.uuid())) {
+        || !player.inventory().mainHand().isEmpty() || getActiveLevel(player) <= 0 || !canDamageTarget(player, victim)) {
       return;
     }
     PlayerProfile data = getPlayer(player);
-    if (data != null && SpeciesNotes.bankedBonus(data, victim.type(), Double.MAX_VALUE) <= 0D) {
+    if (player.isSneaking() || data != null && SpeciesNotes.bankedBonus(data, victim.type(), Double.MAX_VALUE) <= 0D) {
       fire(player, victim, null, false);
     }
   }
@@ -59,12 +60,13 @@ public final class WeakPoint extends PairAbility<WeakPoint.Config> {
   @Override
   public Outcome run(BlockUse use) {
     LivingRef victim = use.target();
-    if (victim == null || !struck.add(victim.uuid())) {
+    Set<UUID> seen = struck.computeIfAbsent(use.player().uuid(), (UUID id) -> ConcurrentHashMap.newKeySet());
+    if (victim == null || !seen.add(victim.uuid())) {
       return Outcome.MISSED;
     }
-    if (struck.size() > getConfig().rememberedCreatures) {
-      struck.clear();
-      struck.add(victim.uuid());
+    if (seen.size() > getConfig().rememberedCreatures) {
+      seen.clear();
+      seen.add(victim.uuid());
     }
     int ticks = getConfig().baseTicks + extraTicks(use.level());
     victim.addEffect(EffectInstance.of(SLOWNESS, ticks, 1));
@@ -83,12 +85,12 @@ public final class WeakPoint extends PairAbility<WeakPoint.Config> {
     return Math.max(0, byLevel(getConfig().extraTicksByLevel, level));
   }
 
-  @ConfigDescription("Your first punch on a creature of an unknown species finds its weak point.")
+  @ConfigDescription("Punch an unfamiliar creature to inflict Slowness II and Weakness II. Sneak and punch to expose a familiar one. Once per creature.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Slowness and weakness length before the level's extra, in ticks.", impact = "Higher values hold the creature longer.")
     int baseTicks = 60;
     @ConfigDoc(value = "Extra length at levels 1, 2 and 3, in ticks.", impact = "Higher values hold the creature longer.")
-    int[] extraTicksByLevel = {40, 60, 80};
+    int[] extraTicksByLevel = {40, 80, 120};
     @ConfigDoc(value = "Creatures remembered as already struck before the memory resets.", impact = "Lower values bound the memory.")
     int rememberedCreatures = 512;
   }

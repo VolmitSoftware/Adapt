@@ -65,11 +65,29 @@ class RiderMovesTest {
   }
 
   @Test
-  void vehicleMovesAreTranslatedIntoPlayerMoves() {
+  void vehicleMovesAreTranslatedIntoPlayerMovesAndVehicleMoves() {
     assertThat(BukkitTranslations.all())
         .filteredOn(candidate -> candidate.nativeType() == VehicleMoveEvent.class)
         .singleElement()
-        .satisfies(candidate -> assertThat(candidate.posted()).containsExactly(PlayerMoveEvent.class));
+        .satisfies(candidate -> assertThat(candidate.posted())
+            .containsExactly(PlayerMoveEvent.class, art.arcane.adapt.platform.event.entity.VehicleMoveEvent.class));
+  }
+
+  @Test
+  void everyVehicleMovePostsTheCoreVehicleMoveWithBothEnds() {
+    Boat empty = mock(Boat.class);
+    when(empty.isEmpty()).thenReturn(true);
+    List<art.arcane.adapt.platform.event.entity.VehicleMoveEvent> moves = new ArrayList<>();
+    bus.register(this, art.arcane.adapt.platform.event.entity.VehicleMoveEvent.class, EventPriority.NORMAL, moves::add);
+
+    translation.bridge(moved(empty, 1, 2), this::post);
+
+    assertThat(moves).singleElement().satisfies(move -> {
+      assertThat(move.vehicle()).isSameAs(refs.wrap(empty, EntityRef.class));
+      assertThat(move.from().x()).isEqualTo(1D);
+      assertThat(move.to().x()).isEqualTo(2D);
+    });
+    assertThat(seen).isEmpty();
   }
 
   @Test
@@ -79,7 +97,7 @@ class RiderMovesTest {
     Minecart mobRidden = mock(Minecart.class);
     when(mobRidden.getPassengers()).thenReturn(List.<Entity>of(mock(Zombie.class)));
 
-    assertThat(translation.target(moved(empty, 0, 1))).isNull();
+    assertThat(translation.alsoTarget(moved(empty, 0, 1))).isNull();
     verify(empty, never()).getPassengers();
     translation.bridge(moved(mobRidden, 0, 1), this::post);
     translation.bridge(moved(mobRidden, 1, 2), this::post);

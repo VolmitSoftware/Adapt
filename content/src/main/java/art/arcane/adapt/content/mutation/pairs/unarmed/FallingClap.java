@@ -113,7 +113,7 @@ public final class FallingClap extends ClapAbility<FallingClap.Config> {
   @ConfigDescription("A Shockwave Clap during a long fall slams down as a Windburst and cuts the fall damage.")
   public static class Config extends ClapAbility.Config {
     @ConfigDoc(value = "Radius of the slam around you at levels 1, 2 and 3.", impact = "Higher values throw more creatures.")
-    double[] radiusByLevel = {3D, 4D, 5D};
+    double[] radiusByLevel = {4D, 5D, 6D};
     @ConfigDoc(value = "Share of the fall damage cut at levels 1, 2 and 3.", impact = "Higher values land softer; 1 cancels it.")
     double[] fallCutByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Blocks you must have fallen before the clap slams.", impact = "Lower values slam from shorter drops.")
@@ -122,7 +122,7 @@ public final class FallingClap extends ClapAbility<FallingClap.Config> {
     long cushionMillis = 4000L;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};
+      cooldownMillisByLevel = new long[]{9000L, 7000L, 5000L};
     }
   }
 }

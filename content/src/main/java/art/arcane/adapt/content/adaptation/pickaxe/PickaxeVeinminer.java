@@ -32,8 +32,10 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.HiddenVein;
 import art.arcane.adapt.api.integration.Integrations;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -60,13 +62,17 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 
 public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> {
   private static final Rgb VEIN_SPARK = new Rgb(180, 220, 255);
   public static final Id ID = Id.adapt("pickaxe/veinminer");
+  private static final List<VeinListener> VEIN_LISTENERS = new CopyOnWriteArrayList<>();
   public PickaxeVeinminer() {
     super(ID);
     registerConfiguration(PickaxeVeinminer.Config.class);
@@ -130,13 +136,49 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
     Id targetFamily = PickaxeVein.veinFamily(block.type());
     int range = getRadius(level) + (getSkill() instanceof SkillPickaxes pickaxes ? pickaxes.veinminerBonusRange(p) : 0);
     List<BlockRef> siblings = PickaxeVein.siblings(this, p, block, range, getConfig().maxBlocks, Veinbreaker.gap(this, p));
-    AdaptApi.scheduler().runEntity(p, () -> mineConnectedVein(p, block, targetFamily, siblings), 1);
+    Id ore = block.type();
+    AdaptApi.scheduler().runEntity(p, () -> mineConnectedVein(p, block, ore, targetFamily, siblings), 1);
   }
 
-  private void mineConnectedVein(PlayerRef player, BlockRef origin, Id targetFamily, List<BlockRef> siblings) {
+  /**
+   * The connected natural ore of {@code origin}'s family that Veinminer would take for {@code owner}, origin left out,
+   * up to {@code cap} blocks, skipping blocks a player placed. Empty when Veinminer is not registered.
+   */
+  public static List<BlockRef> vein(PlayerRef owner, BlockRef origin, int cap) {
+    PickaxeVeinminer veinminer = AdaptApi.content().adaptation(ID).filter(PickaxeVeinminer.class::isInstance)
+        .map(PickaxeVeinminer.class::cast).orElse(null);
+    if (veinminer == null || cap <= 0 || !PickaxeVein.isVeinminable(origin.type())) {
+      return List.of();
+    }
+    int radius = veinminer.getRadius(Math.max(1, veinminer.getActiveLevel(owner)));
+    List<BlockRef> vein = PickaxeVein.siblings(veinminer, owner, origin, radius, cap + 1);
+    vein.removeIf(Mutations::farmed);
+    return vein.size() > cap ? new ArrayList<>(vein.subList(0, cap)) : vein;
+  }
+
+  /** Hears every Veinminer and Motherlode vein once it finished, with the blocks it broke. */
+  public static Subscription onVeinBroken(VeinListener listener) {
+    VEIN_LISTENERS.add(listener);
+    return () -> VEIN_LISTENERS.remove(listener);
+  }
+
+  /** Tells the {@link #onVeinBroken} listeners a vein of {@code ore} from {@code origin} broke {@code broken}. */
+  public static void veinBroken(PlayerRef player, Id ore, BlockRef origin, Set<BlockRef> broken) {
+    if (broken.isEmpty()) {
+      return;
+    }
+    Set<BlockRef> cells = Set.copyOf(broken);
+    for (VeinListener listener : VEIN_LISTENERS) {
+      listener.broken(player, ore, origin, cells);
+    }
+  }
+
+  private void mineConnectedVein(PlayerRef player, BlockRef origin, Id ore, Id targetFamily, List<BlockRef> siblings) {
+    Set<BlockRef> brokenCells = new LinkedHashSet<>();
     int successful = PickaxeVein.breakSiblings(this, player, origin, targetFamily, siblings,
         (Id type) -> preference(player, PickaxePreferences.MATERIALS).accepts(type),
         (BlockRef sibling, BlockStateRef blockData, int broken) -> {
+          brokenCells.add(sibling);
           boolean sound = (broken & 3) == 0;
           float pitch = (float) (0.8D + Math.min(0.5D, broken * 0.02D));
           cue(sibling.center(), new FxCue(PickaxesDeclarations.CUE_VEIN_CRUMB, FxArgs.builder().id("block", blockData.type())
@@ -147,7 +189,7 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
                   crumble.sound(Sounds.BLOCK_STONE_BREAK, 0.5f, pitch);
                 }
               });
-        });
+        }, (int done) -> veinBroken(player, ore, origin, brokenCells));
     completeVeinFeedback(player, origin, successful);
     if (successful > 0 && masterworked(player)) {
       findNextVein(player, origin.location(), targetFamily);
@@ -295,6 +337,12 @@ public class PickaxeVeinminer extends SimpleAdaptation<PickaxeVeinminer.Config> 
             .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5f, 1.4f));
       }
     }, 1);
+  }
+
+  /** Sees a finished vein: its ore, the swung origin and the sibling blocks it broke. */
+  @FunctionalInterface
+  public interface VeinListener {
+    void broken(PlayerRef player, Id ore, BlockRef origin, Set<BlockRef> broken);
   }
 
   private static boolean sameBlock(Loc location, BlockRef block) {

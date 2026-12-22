@@ -60,7 +60,8 @@ public final class ServerDecoyActions {
     FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
     try {
       buffer.writeVarInt(entityId);
-      buffer.writeByte(offHand ? ClientboundAnimatePacket.SWING_OFF_HAND : ClientboundAnimatePacket.SWING_MAIN_HAND);
+      // The 26.1.2 and 26.2 animation packet uses action 0 for the main hand and 3 for the off hand.
+      buffer.writeByte(offHand ? 3 : 0);
       return ClientboundAnimatePacket.STREAM_CODEC.decode(buffer);
     } finally {
       buffer.release();

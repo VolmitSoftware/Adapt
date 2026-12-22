@@ -78,6 +78,7 @@ public class GolemBreakerCore extends SimpleAdaptation<GolemBreakerCore.Config> 
 
   @Override
   public void unregister() {
+    BreakerNodeBehavior.deactivate(this);
     NodeBehaviors.unregister(NodeType.BREAKER, breaker);
     NodePanels.unregister(NodeType.BREAKER, panel);
     super.unregister();
@@ -85,6 +86,7 @@ public class GolemBreakerCore extends SimpleAdaptation<GolemBreakerCore.Config> 
 
   @Override
   protected void onRuntimeActivated() {
+    BreakerNodeBehavior.activate(this);
     NodeBehaviors.register(NodeType.BREAKER, breaker);
     NodePanels.register(NodeType.BREAKER, panel);
   }

@@ -75,14 +75,14 @@ class DeepBlinkTest {
   }
 
   @Test
-  void anUnderwaterBlinkGoesAQuarterFurtherAndRefillsThreeBubblesAtTheFirstLevel() {
+  void anUnderwaterBlinkGoesAQuarterFurtherAndRefillsFiveBubblesAtTheFirstLevel() {
     bench.ability("rift", "seaborne", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("rift", "seaborne", AbilitySlot.FIRST, DeepBlink.class)).isNotNull();
 
     PlayerTeleportEvent e = blink(10.5D);
 
     assertThat(e.to().x()).isCloseTo(13D, within(1.0E-9D));
-    assertThat(bench.player.remainingAir()).isEqualTo(90);
+    assertThat(bench.player.remainingAir()).isEqualTo(150);
   }
 
   @Test

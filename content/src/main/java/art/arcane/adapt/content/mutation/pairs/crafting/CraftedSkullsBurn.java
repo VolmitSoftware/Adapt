@@ -122,7 +122,7 @@ public final class CraftedSkullsBurn extends PairAbility<CraftedSkullsBurn.Confi
   @ConfigDescription("Wither skeleton skulls you craft can fly charged from Wither Skull Throw, hitting harder and withering longer.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a thrown crafted skull flies charged at levels 1, 2 and 3.", impact = "Higher values charge more throws.")
-    double[] chargedByLevel = {0.25D, 0.5D, 0.75D};
+    double[] chargedByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Damage times this for a charged skull.", impact = "Higher values make charged skulls hit harder.")
     double damageScale = 1.5D;
     @ConfigDoc(value = "Ticks of Wither II a charged skull leaves.", impact = "Higher values wither targets longer.")

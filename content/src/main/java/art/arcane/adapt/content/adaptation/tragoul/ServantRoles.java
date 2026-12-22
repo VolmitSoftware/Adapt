@@ -1,16 +1,24 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.UUID;
 
 /** The numbers and geometry behind each servant role. */
-final class ServantRoles {
+public final class ServantRoles {
   /** Cosine of the half-angle a guard's shield covers: 60 degrees either side of where it faces. */
   static final double SHIELD_HALF_ANGLE_COS = 0.5D;
   private static final double RETREAT_STEP = 6D;
 
   private ServantRoles() {
+  }
+
+  /** The player a skeletal servant belongs to, so its hits can be credited to them; null for anything else. */
+  public static @Nullable UUID owner(EntityRef servant) {
+    return TragoulSkeletalServant.getServantOwnerId(servant);
   }
 
   /**

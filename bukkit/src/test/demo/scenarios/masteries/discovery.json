@@ -1,0 +1,591 @@
+{
+  "field_guide": {
+    "site": "ruins",
+    "view": "home",
+    "set": "arena",
+    "level": 5,
+    "claim": false,
+    "start": [
+      0.5,
+      0,
+      0.6,
+      170,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill discovery 30 player={actor}",
+      "adapt clear stats player={actor}",
+      "adaptqa demo learn {actor} adapt:discovery/insight 5",
+      "adaptqa demo learn {actor} adapt:discovery/field_notes 5",
+      "adaptqa demo learn {actor} adapt:discovery/keen_eye 5",
+      "adaptqa proof mastery {actor} discovery/field_guide reset rs",
+      "adaptqa proof masterwork {actor} discovery on mw",
+      "adaptqa proof mastery {actor} discovery/field_guide grant ms"
+    ],
+    "rig": "the zombie villager walks in at 4 health so one sword cut finishes it at reach; the stats are cleared so the species is new to the notebook in every take",
+    "pre": [
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "kill @e[tag=ceremonyFoe]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 12",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 6",
+      "adaptqa demo walkin ceremonyFoe -0.4 0 -3.6 minecraft:zombie_villager {Health:4.0f}",
+      "attribute @e[tag=ceremonyFoe,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {
+      "target": "tag:ceremonyFoe"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "skip": "Field Guide only doubles the per-species bank that Field Notes keeps; no probe reads that bank, so the control has no value to compare"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 9,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:ceremonyFoe",
+          "within": 4.5
+        },
+        "timeout": 90
+      },
+      {
+        "verb": "spar",
+        "target": "tag:ceremonyFoe",
+        "swings": 1,
+        "range": [
+          2.46,
+          3.08
+        ],
+        "trigger": 1,
+        "timeout": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 17,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 170,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "xp",
+          "discovery"
+        ],
+        "op": "delta>=",
+        "value": 100,
+        "at": "settled",
+        "text": "the kill of a species Insight is reading pays the Field Notes bounty, banked twice over by Field Guide"
+      }
+    ],
+    "expect": {
+      "visual": "A zombie villager comes out of the old village; the actor reads it with Insight, the plate open over its head, and cuts it down in two strokes as the journal page sketches the species."
+    },
+    "adaptHud": true,
+    "settle": 120
+  },
+  "long_road": {
+    "site": "ruins",
+    "view": "home",
+    "set": "discovery-structure-approach",
+    "level": 5,
+    "claim": false,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      164,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill discovery 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:discovery/cartographer_pulse 4",
+      "adaptqa demo learn {actor} adapt:discovery/sixth_sense 5",
+      "adaptqa demo learn {actor} adapt:discovery/trailblazer 5",
+      "adaptqa proof mastery {actor} discovery/long_road reset rs",
+      "adaptqa proof masterwork {actor} discovery on mw",
+      "adaptqa proof mastery {actor} discovery/long_road grant ms"
+    ],
+    "pre": [
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "kill @e[tag=ceremonyFoe]",
+      "item replace entity {actor} weapon.mainhand with minecraft:compass",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_sword",
+      "adaptqa demo village-approach {actor}"
+    ],
+    "subject": {
+      "point": [
+        -0.5,
+        0.08,
+        -9.5
+      ]
+    },
+    "interest": [
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 163,
+        "pitch": 11,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 8,
+        "ticks": 9
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 15
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 4,
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 2,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 5,
+        "drift": 0.5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9,
+        "drift": 0.8
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 5,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 6,
+        "drift": 0.6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 140,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo village-reading {actor}",
+        "op": "became",
+        "at": "settled",
+        "pattern": "inside=true logged=true skipped=true",
+        "control": true,
+        "text": "Entering the generated village logs it in Trailblazer and makes Sixth Sense pass it over."
+      },
+      {
+        "probe": "ui",
+        "path": [
+          "hud",
+          "model",
+          "notices"
+        ],
+        "op": "became",
+        "at": "settled",
+        "pattern": "(?i)logged .*?village.*?sixth sense passes over it",
+        "text": "The first visit names the village and explains the Long Road filter on the HUD."
+      }
+    ],
+    "expect": {
+      "visual": "Walk onto the village road with a compass. Trailblazer marks the first visit and Long Road says Sixth Sense will skip that type from now on."
+    },
+    "adaptHud": true
+  },
+  "scholar": {
+    "site": "meadow-flower",
+    "view": "home",
+    "set": "arena",
+    "level": 7,
+    "claim": false,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      4
+    ],
+    "length": "the picker is two screens past the skills menu, and each pointer move takes 10 ticks so the viewer can follow it",
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill discovery 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:discovery/unity 7",
+      "adaptqa demo learn {actor} adapt:discovery/polymath 5",
+      "adaptqa demo learn {actor} adapt:discovery/relic_appraiser 5",
+      "adaptqa demo learn {actor} adapt:discovery/archaeologist 6",
+      "adaptqa proof mastery {actor} discovery/scholar reset rs",
+      "adaptqa proof masterwork {actor} discovery on mw",
+      "adaptqa proof mastery {actor} discovery/scholar grant ms"
+    ],
+    "pre": [
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "kill @e[tag=ceremonyFoe]"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.08,
+        -5.5
+      ]
+    },
+    "interest": [
+      "hud"
+    ],
+    "control": {
+      "skip": "without Scholar the picker button does not exist, so the control take has nothing to press"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 4,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "idle",
+        "ticks": 6,
+        "drift": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 6
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 60
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:discovery",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 60
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 60
+      },
+      {
+        "verb": "point",
+        "label": "Choose skills",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "label": "Scholar 0/5",
+        "timeout": 60
+      },
+      {
+        "verb": "point",
+        "label": "Pickaxe",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "label": "Scholar 1/5",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "point",
+        "label": "Scholar 1/5",
+        "ticks": 10
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 320,
+    "assert": [
+      {
+        "probe": "ui",
+        "path": [
+          "title"
+        ],
+        "op": "became",
+        "pattern": "Scholar",
+        "at": "trigger",
+        "text": "the bought Mastery card opens the Scholar picker"
+      }
+    ],
+    "expect": {
+      "visual": "The actor opens the skills menu, goes to Discovery's Masterwork page, presses Choose skills on the Scholar card and picks Pickaxe; the tile glints and reads Skipped and the count goes to 1 of 5."
+    }
+  },
+  "survivor": {
+    "site": "ruins",
+    "view": "lakeside",
+    "set": "discovery-vault",
+    "level": 3,
+    "claim": false,
+    "start": [
+      0.5,
+      0,
+      -10.0,
+      0,
+      9
+    ],
+    "settle": 200,
+    "longWait": "World Armor re-reads the blocks every 3 seconds; the clip has to outlast one update outside the ruin to show the armor holding",
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill discovery 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:discovery/world_armor 3",
+      "adaptqa demo learn {actor} adapt:discovery/xp_resist 5",
+      "adaptqa demo learn {actor} adapt:discovery/better_mending 6",
+      "adaptqa demo learn {actor} adapt:discovery/villager_att 5",
+      "adaptqa proof mastery {actor} discovery/survivor reset rs",
+      "adaptqa proof masterwork {actor} discovery on mw",
+      "adaptqa proof mastery {actor} discovery/survivor grant ms"
+    ],
+    "pre": [
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "kill @e[tag=ceremonyFoe]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 15",
+      "item replace entity {actor} hotbar.3 with minecraft:compass"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.08,
+        2.5
+      ]
+    },
+    "interest": [
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 9,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "idle",
+        "ticks": 4,
+        "drift": 1
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -2.5
+        ],
+        "stop": 0.4
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "look",
+        "yaw": 10,
+        "pitch": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 24,
+        "drift": 1
+      },
+      {
+        "verb": "look",
+        "yaw": -8,
+        "pitch": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 20,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 4,
+        "pitch": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "shot": "pov",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "attribute {actor} minecraft:armor get",
+        "op": "steady",
+        "pattern": "is ([4-9]|[1-9][0-9])(\\.|$)",
+        "at": "result",
+        "control": true,
+        "text": "the armor built inside the ruin stays up after the actor walks out onto the grass"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "z"
+        ],
+        "op": "changed",
+        "at": "result",
+        "text": "the actor has left the cover of the obsidian walls"
+      }
+    ],
+    "expect": {
+      "visual": "The actor walks out of the half buried ruined portal onto the lakeside grass; the armor bar on the HUD stays full through the next re-read instead of draining away."
+    }
+  }
+}

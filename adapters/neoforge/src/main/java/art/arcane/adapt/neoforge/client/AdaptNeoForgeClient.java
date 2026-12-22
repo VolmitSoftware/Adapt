@@ -15,8 +15,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 
@@ -29,8 +29,8 @@ public final class AdaptNeoForgeClient {
         ModRegistries.declare();
         NeoForgeKeyMappings.register(modBus);
         NeoForgeClientFidelity.register(modBus, client);
-        modBus.addListener((RegisterGuiLayersEvent event) -> {
-            event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, ClientPlatform.screenEffectsLayer(),
+        modBus.addListener((RegisterHudLayersEvent event) -> {
+            event.registerAbove(VanillaHudLayers.CAMERA_OVERLAYS, ClientPlatform.screenEffectsLayer(),
                     (GuiGraphicsExtractor graphics) -> ClientPlatform.renderScreenEffects(graphics));
             event.registerAboveAll(ClientPlatform.hudLayer(), (GuiGraphicsExtractor graphics) -> ClientPlatform.renderHud(graphics,
                     Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false)));

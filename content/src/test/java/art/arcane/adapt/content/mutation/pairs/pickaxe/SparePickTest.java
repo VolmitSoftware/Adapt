@@ -8,6 +8,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -79,5 +80,65 @@ class SparePickTest {
     PickaxeKit.pactCatch(bench);
 
     assertThat(chest.contains(NETHERITE, 1)).isTrue();
+  }
+
+  @Test
+  void aPickaxeAboutToBreakGetsASpareFromTheCopperGolemsChest() {
+    bench.kit.learn("pickaxe", "golemancy", AbilitySlot.THIRD, 1);
+    golems.golem(GolemBody.COPPER, 4.5D, 20D, List.of(), List.of(), GolemAnchor.of(bench.world.uid(), 6, 60, 6));
+
+    wearTo(9);
+
+    assertThat(bench.player.inventory().contains(NETHERITE, 1)).isTrue();
+  }
+
+  @Test
+  void aHealthyPickaxeGetsNothing() {
+    bench.kit.learn("pickaxe", "golemancy", AbilitySlot.THIRD, 3);
+    golems.golem(GolemBody.COPPER, 4.5D, 20D, List.of(), List.of(), GolemAnchor.of(bench.world.uid(), 6, 60, 6));
+
+    wearTo(11);
+
+    assertThat(chest.contains(NETHERITE, 1)).isTrue();
+  }
+
+  @Test
+  void aGolemOutOfRangeSendsNothing() {
+    bench.kit.learn("pickaxe", "golemancy", AbilitySlot.THIRD, 1);
+    golems.golem(GolemBody.COPPER, 40.5D, 20D, List.of(), List.of(), GolemAnchor.of(bench.world.uid(), 6, 60, 6));
+
+    wearTo(5);
+
+    assertThat(chest.contains(NETHERITE, 1)).isTrue();
+  }
+
+  @Test
+  void aChestWithOnlyWornPickaxesSendsNothing() {
+    bench.kit.learn("pickaxe", "golemancy", AbilitySlot.THIRD, 1);
+    golems.golem(GolemBody.COPPER, 4.5D, 20D, List.of(), List.of(), GolemAnchor.of(bench.world.uid(), 6, 60, 6));
+    chest.setItem(0, FakeItem.tool("netherite_pickaxe", 2031).withDamage(2025));
+
+    wearTo(5);
+
+    assertThat(bench.player.inventory().contains(NETHERITE, 1)).isFalse();
+  }
+
+  @Test
+  void theCooldownHoldsASecondFetch() {
+    bench.kit.learn("pickaxe", "golemancy", AbilitySlot.THIRD, 1);
+    golems.golem(GolemBody.COPPER, 4.5D, 20D, List.of(), List.of(), GolemAnchor.of(bench.world.uid(), 6, 60, 6));
+    chest.setItem(1, FakeItem.tool("diamond_pickaxe", 1561));
+
+    wearTo(5);
+    wearTo(4);
+
+    assertThat(chest.contains(Id.minecraft("diamond_pickaxe"), 1)).isTrue();
+  }
+
+  /** One point of wear on the held pickaxe that leaves it {@code left} durability. */
+  private void wearTo(int left) {
+    FakeItem pickaxe = FakeItem.tool("iron_pickaxe", 250).withDamage(250 - left - 1);
+    bench.player.holding(pickaxe);
+    bench.adapt.post(new PlayerItemDamageEvent(bench.player, pickaxe, 1, 1));
   }
 }

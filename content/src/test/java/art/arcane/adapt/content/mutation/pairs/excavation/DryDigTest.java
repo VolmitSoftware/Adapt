@@ -73,7 +73,7 @@ class DryDigTest {
 
     BlockRef dug = Ground.dig(bench, 0, 60, 3, "sand");
     boolean held = flow(dug).isCancelled();
-    bench.advance(210);
+    bench.advance(410);
 
     assertThat(held).isTrue();
     assertThat(flow(dug).isCancelled()).isFalse();

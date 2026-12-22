@@ -30,6 +30,9 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -59,6 +62,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
@@ -67,6 +71,7 @@ import java.util.List;
 public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Config> {
   public static final Id ID = Id.adapt("ranged/ricochet_bolt");
   private static final int MAX_RICOCHETS = 12;
+  static final double FACE_LIFT = 0.02D;
   private static final ProjectileMemo<Integer> RICOCHET_COUNT = ProjectileMemo.create();
   private static final ProjectileMemo<Integer> RICOCHET_MAX = ProjectileMemo.create();
   private static final ProjectileMemo<Double> BONUS_DAMAGE = ProjectileMemo.create();
@@ -217,6 +222,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
       return;
     }
     Loc hitCenter = hitBlock.center();
+    Bounce bounce = new Bounce(impactPoint(projectile.location(), hitBlock, faceDirection), hitBlock.state(), faceDirection);
     boolean foliaThreading = AdaptApi.scheduler().isRegionized();
     boolean destinationOwned = !foliaThreading
         || AdaptApi.scheduler().owns(bounceLocation);
@@ -235,7 +241,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
         return;
       }
 
-      emitRicochetFx(p, hitCenter, transition);
+      emitRicochetFx(p, bounce, transition);
       AdaptApi.scheduler().runEntity(p, () -> rewardRicochetOwned(p, transition));
       e.setCancelled(true);
       projectile.remove();
@@ -256,6 +262,7 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
         maxRicochets,
         transition.bonusDamage(),
         hitCenter,
+        bounce,
         transition,
         carried
     );
@@ -469,8 +476,8 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
       return RicochetTransferCompletion.REPLACEMENT_REJECTED;
     }
 
-    Loc hitCenter = template.hitCenter();
-    AdaptApi.scheduler().runAt(hitCenter, () -> emitRicochetFx(template.shooter(), hitCenter, template.transition()));
+    Bounce bounce = template.bounce();
+    AdaptApi.scheduler().runAt(bounce.impact(), () -> emitRicochetFx(template.shooter(), bounce, template.transition()));
     PlayerRef shooter = template.shooter();
     AdaptApi.scheduler().runEntity(shooter, () -> rewardRicochetOwned(shooter, template.transition()));
     return RicochetTransferCompletion.COMPLETED;
@@ -609,27 +616,50 @@ public class RangedRicochetBolt extends SimpleAdaptation<RangedRicochetBolt.Conf
     BONUS_DAMAGE.set(projectile, Math.max(0D, bonusDamage));
   }
 
-  void emitRicochetFx(PlayerRef cause, Loc hitCenter, RicochetTransition transition) {
+  /**
+   * A bounce seen on the struck face: chips of that block spit off along the reflection with a short streak of the new
+   * heading, the block's own hit sound and an arrow hit that rises with each bounce.
+   */
+  void emitRicochetFx(PlayerRef cause, Bounce bounce, RicochetTransition transition) {
     Vec3 reflected = transition.direction();
     int count = transition.count();
-    GearRigs.stroke(BrushPath.CUT, this, hitCenter, reflected, 0.2D, 0.4D + (count * 0.15D), GearRigs.WARD, 6, FxKind.AESTHETIC, cause, GearRigs.EVERYONE);
-    GearRigs.streak(this, hitCenter, hitCenter.position().add(reflected.multiply(1.2D)), GearRigs.WARD, 0.06D, 5, FxKind.AESTHETIC, cause,
-        GearRigs.EVERYONE);
-    fx(hitCenter, FxPriority.COMBAT, FxKind.AESTHETIC, cause)
-        .particle(Particles.ELECTRIC_SPARK, Math.max(1, getConfig().sparkParticleCount),
-            0, 0, 0, getConfig().sparkSpread, 0.02D)
-        .particle(Particles.CRIT, Math.max(1, getConfig().critParticleCount),
-            0, 0, 0, getConfig().critSpread, 0.08D)
-        .chord(
-            Sounds.BLOCK_ANVIL_HIT,
-            0.85F,
-            (float) Math.max(0.4D,
-                getConfig().bouncePitchBase - (count * getConfig().bouncePitchDropPerRicochet)),
-            Sounds.BLOCK_AMETHYST_BLOCK_HIT,
-            0.9F,
-            (float) Math.min(2D,
-                getConfig().sparkPitchBase + (count * getConfig().sparkPitchRaisePerRicochet))
-        );
+    Id block = bounce.state().type();
+    Id hitSound = RicochetSounds.hit(block);
+    float arrowPitch = bouncePitch(count);
+    Vec3 spit = reflected.multiply(0.3D);
+    cue(bounce.impact(), new FxCue(RangedFidelity.CUE_RICOCHET_BOLT_BOUNCE, FxArgs.builder().id("block", block)
+            .vector("face", bounce.face()).vector("direction", reflected).integer("count", count).id("sound", hitSound).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, cause, (FxEmitter emitter) -> emitter
+            .particle(Particles.blockCrack(bounce.state()), 6, spit.x(), spit.y(), spit.z(), 0.15D, 0.1D)
+            .particle(Particles.CRIT, 2, spit.x(), spit.y(), spit.z(), 0.1D, 0.08D)
+            .chord(hitSound, 0.6F, 1.0F, Sounds.ENTITY_ARROW_HIT, 0.5F, arrowPitch));
+  }
+
+  static float bouncePitch(int count) {
+    return (float) Math.min(2.0D, 1.2D + 0.1D * count);
+  }
+
+  /**
+   * Where the projectile met the struck face: its position pressed onto the face plane, kept within the face, then
+   * lifted {@link #FACE_LIFT} off it so nothing starts inside the block.
+   */
+  static Loc impactPoint(Loc projectile, BlockRef block, Vec3 face) {
+    Loc center = block.center();
+    double x = onFace(projectile.x(), center.x(), face.x());
+    double y = onFace(projectile.y(), center.y(), face.y());
+    double z = onFace(projectile.z(), center.z(), face.z());
+    return new Loc(projectile.world(), x + face.x() * FACE_LIFT, y + face.y() * FACE_LIFT, z + face.z() * FACE_LIFT);
+  }
+
+  private static double onFace(double at, double center, double normal) {
+    if (Math.abs(normal) > 0.5D) {
+      return center + 0.5D * Math.signum(normal);
+    }
+    return Math.max(center - 0.5D, Math.min(center + 0.5D, at));
+  }
+
+  /** The struck point, the struck block and the face normal of one bounce, carried across a region handoff. */
+  record Bounce(Loc impact, BlockStateRef state, Vec3 face) {
   }
 
   void rewardRicochetOwned(PlayerRef player, RicochetTransition transition) {

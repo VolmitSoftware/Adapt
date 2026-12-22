@@ -28,6 +28,7 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.fx.BloodThread;
 import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxPiece;
@@ -67,6 +68,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToDoubleBiFunction;
 
 public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
   public static final Id ID = Id.adapt("tragoul/globe");
@@ -78,6 +81,7 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
   private static final long WORK_WINDOW_MILLIS = 50L;
   private static final long MIN_COOLDOWN_MILLIS = 500L;
   private final Cooldowns cooldowns = cooldowns();
+  private static final Map<Id, ToDoubleBiFunction<PlayerRef, Double>> SHARES = new ConcurrentHashMap<>();
   private final Map<UUID, Boolean> sharingDamage = playerState();
   private final GlobeWorkBudget workBudget = new GlobeWorkBudget(
       MAX_ACTIVATIONS_PER_WINDOW,
@@ -154,7 +158,7 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
     }
 
     double originalDamage = e.damage();
-    double damagePerEntity = damagePerEntity(originalDamage, targetLimit, getBonusDamage(level));
+    double damagePerEntity = splitDamage(originalDamage, targetLimit, getBonusDamage(level), shareOf(p, originalDamage));
     e.setDamage(damagePerEntity);
 
     Loc chest = playerLocation.add(0, 1.0, 0);
@@ -325,6 +329,36 @@ public class TragoulGlobe extends SimpleAdaptation<TragoulGlobe.Config> {
   private double getBonusDamage(int level) {
     double configured = getConfig().bonusDamagePerLevel * level;
     return Double.isFinite(configured) ? Math.max(0D, configured) : 0D;
+  }
+
+  /**
+   * Replaces the even split for a player: while a registered {@code share} answers above 0 for them, every target takes
+   * {@code share} times the hit instead of an equal part of it. The highest answer wins; split hits never split again.
+   */
+  public static Subscription splitShare(Id source, ToDoubleBiFunction<PlayerRef, Double> share) {
+    SHARES.put(source, share);
+    return () -> SHARES.remove(source, share);
+  }
+
+  static double shareOf(PlayerRef player, double hit) {
+    double best = 0D;
+    for (ToDoubleBiFunction<PlayerRef, Double> share : SHARES.values()) {
+      double value = share.applyAsDouble(player, hit);
+      if (Double.isFinite(value) && value > best) {
+        best = value;
+      }
+    }
+    return best;
+  }
+
+  static double splitDamage(double originalDamage, int sharedTargets, double bonusDamage, double share) {
+    if (!(share > 0D)) {
+      return damagePerEntity(originalDamage, sharedTargets, bonusDamage);
+    }
+    if (!Double.isFinite(originalDamage) || !Double.isFinite(bonusDamage)) {
+      return 0D;
+    }
+    return Math.max(0D, originalDamage * share) + Math.max(0D, bonusDamage);
   }
 
   static double damagePerEntity(double originalDamage, int sharedTargets, double bonusDamage) {

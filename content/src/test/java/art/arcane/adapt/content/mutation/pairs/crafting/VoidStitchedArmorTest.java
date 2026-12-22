@@ -74,7 +74,7 @@ class VoidStitchedArmorTest {
     assertThat(hit.isCancelled()).isTrue();
     assertThat(craft.bench.count(Id.minecraft("ender_pearl"))).isZero();
     assertThat(CraftingMasterwork.bonus(craft.bench.player.inventory().armor(EquipmentSlot.CHEST)).durabilityShare())
-        .isCloseTo(0.12D, within(0.01D));
+        .isCloseTo(0.14D, within(0.01D));
   }
 
   @Test
@@ -99,6 +99,6 @@ class VoidStitchedArmorTest {
     assertThat(armor.pay(craft.bench.player, EquipmentSlot.CHEST, 1)).isTrue();
 
     assertThat(CraftingMasterwork.bonus(craft.bench.player.inventory().armor(EquipmentSlot.CHEST)).durabilityShare())
-        .isCloseTo(0.12D, within(0.01D));
+        .isCloseTo(0.14D, within(0.01D));
   }
 }

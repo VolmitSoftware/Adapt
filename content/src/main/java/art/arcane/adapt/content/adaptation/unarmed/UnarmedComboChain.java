@@ -35,13 +35,14 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -49,6 +50,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -56,9 +58,15 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
+import java.util.function.ObjIntConsumer;
 
 public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config> {
   public static final Id ID = Id.adapt("unarmed/combo_chain");
+  private static final Map<Id, ObjIntConsumer<EntityDamageByEntityEvent>> HIT_LISTENERS = new ConcurrentHashMap<>();
+  private static final Map<String, BiConsumer<PlayerRef, EntityDamageByEntityEvent>> TOP_LISTENERS = new ConcurrentHashMap<>();
   public final UnarmedCombo combo = new UnarmedCombo(this, playerState());
 
   public UnarmedComboChain() {
@@ -103,7 +111,7 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
 
     PlayerRef p = attack.attacker();
     ItemRef hand = p.inventory().mainHand();
-    if (ItemKinds.isMelee(hand)) {
+    if (UnarmedHands.weapon(p, hand)) {
       combo.drop(p);
       return;
     }
@@ -112,21 +120,54 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     int level = attack.level();
     int maxStacks = getMaxStacks(level);
     long window = getComboWindowMillis(level);
-    int stacks = Rushdown.opens(this, p, window, now)
+    int connected = combo.connected(p, e.entity().uuid());
+    int previous = connected >= 0 ? connected : combo.stacks(p, window, now);
+    int stacks = connected >= 0 ? combo.stacks(p, window, now)
+        : Rushdown.opens(this, p, window, now)
         ? combo.open(p, getConfig().masteryRushdownOpeningStacks, maxStacks, window, now)
         : combo.build(p, maxStacks, window, now);
 
     double bonus = stacks * getDamagePerStack(level);
     e.setDamage(e.damage() + bonus);
-    feedback(this, p, e.entity().location(), stacks, maxStacks);
+    if (connected < 0) {
+      feedback(this, p, e.entity().location(), stacks, maxStacks);
+    }
     xp(p, UnarmedXp.credited(this, p, e.entity(), bonus) * getConfig().xpPerBonusDamage);
     addStat(p, "unarmed.combo-chain.total-combo-hits", 1);
+    for (ObjIntConsumer<EntityDamageByEntityEvent> listener : HIT_LISTENERS.values()) {
+      listener.accept(e, stacks);
+    }
+    if (stacks >= maxStacks && previous < maxStacks) {
+      for (BiConsumer<PlayerRef, EntityDamageByEntityEvent> listener : TOP_LISTENERS.values()) {
+        listener.accept(p, e);
+      }
+    }
 
     if (stacks >= 10) {
       grantOnce(p, "challenge_unarmed_combo_10");
     }
     if (combo.hits(p) >= 25) {
       grantOnce(p, "challenge_unarmed_combo_25");
+    }
+  }
+
+  /** A bare-hand punch into the target's hurt immunity fires no damage event, so it is counted here. */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PrePlayerAttackEntityEvent e) {
+    if (!e.willAttack() || !(e.attacked() instanceof LivingRef target) || !UnarmedCombo.immune(target)) {
+      return;
+    }
+
+    PlayerRef p = e.player();
+    int level = getActiveLevel(p);
+    if (level <= 0 || UnarmedHands.weapon(p, p.inventory().mainHand()) || !canDamageTarget(p, target)) {
+      return;
+    }
+
+    int maxStacks = getMaxStacks(level);
+    int stacks = combo.connect(p, target.uuid(), maxStacks, getComboWindowMillis(level), System.currentTimeMillis());
+    if (stacks > 0) {
+      feedback(this, p, target.location(), stacks, maxStacks);
     }
   }
 
@@ -145,7 +186,7 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
     }
 
     PlayerRef p = e.player();
-    if (!hasActiveAdaptation(p) || ItemKinds.isMelee(p.inventory().mainHand())) {
+    if (!hasActiveAdaptation(p) || UnarmedHands.weapon(p, p.inventory().mainHand())) {
       return;
     }
 
@@ -187,6 +228,23 @@ public class UnarmedComboChain extends SimpleAdaptation<UnarmedComboChain.Config
   public void extend(PlayerRef p, long extensionMillis) {
     int level = getActiveLevel(p);
     combo.extend(p, getMaxStacks(level), getComboWindowMillis(level), extensionMillis, System.currentTimeMillis());
+  }
+
+  /** The damage the player's live stacks add to a bare-hand hit. */
+  public double bonus(PlayerRef player) {
+    int level = getActiveLevel(player);
+    return level <= 0 ? 0D : stacks(player) * getDamagePerStack(level);
+  }
+
+  /** Told after each combo hit with the stack count it reached; the same key again replaces the listener. */
+  public static void onComboHit(Id key, ObjIntConsumer<EntityDamageByEntityEvent> listener) {
+    HIT_LISTENERS.put(key, listener);
+  }
+
+  /** Told when a hit brings the combo to its top stack; the same key again replaces the listener. */
+  public static Subscription onTopStack(String key, BiConsumer<PlayerRef, EntityDamageByEntityEvent> hit) {
+    TOP_LISTENERS.put(key, hit);
+    return () -> TOP_LISTENERS.remove(key, hit);
   }
 
   /** The combo stacks Rushdown opens with, for its perk text. */

@@ -7,6 +7,16 @@ import static org.assertj.core.data.Offset.offset;
 
 class SeaborneNewAdaptationsScalingTest {
   @Test
+  void partialRechargeDoesNotConsumeARefund() {
+    double oneMillisecondLater = SeaborneCharges.refillCharges(2D, 1L, 2000L, 4D);
+    assertThat(SeaborneCharges.refundable(oneMillisecondLater, 5, 4)).isEqualTo(2);
+    assertThat(SeaborneCharges.refundable(3.999D, 2, 4)).isOne();
+    assertThat(SeaborneCharges.refundable(2.125D, 1, 4)).isOne();
+    assertThat(SeaborneCharges.refundable(4D, 1, 4)).isZero();
+    assertThat(SeaborneCharges.refundable(0D, -1, 4)).isZero();
+  }
+
+  @Test
   void coralGrowthChanceClampsToUnitIntervalAndScalesUp() {
     assertThat(SeaborneCoralGardener.growthChance(0.35D, 0.5D, 0D)).isCloseTo(0.35D, offset(1e-9));
     assertThat(SeaborneCoralGardener.growthChance(0.35D, 0.5D, 1D)).isEqualTo(0.85D);

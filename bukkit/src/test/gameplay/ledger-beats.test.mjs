@@ -9,7 +9,7 @@ import {
   CHAT_COMMAND_LIMIT, DEMO_SCENARIOS, MISSING, PROBE_OPS, VERB_ACTIONS, capture, ensureStage, clientPathSupported, createDriver, createOperator,
   conditionBody, conditionName, derivedScenarioRef, fillNames, functionBody, longConditionAsserts, runCondition, functionName, holds, longAssertCommands, longCommands, lookAngles, lookupScenario,
   installLongCommands, writeLongCommandPack,
-  marchBlock, measure, parseScenarioRef, plateReach, pythonRegex, realClientReasons, runSteps, runTemplate, scenarioWorld, setActorPose, toBotLook, walk, withLearnLevel,
+  marchBlock, measure, parseScenarioRef, pythonRegex, realClientReasons, runSteps, runTemplate, scenarioWorld, setActorPose, setOrigin, setReach, toBotLook, walk, withLearnLevel,
 } from './ledger-beats.mjs'
 
 const PROJECT = fileURLToPath(new URL('../../../..', import.meta.url))
@@ -152,7 +152,7 @@ test('long commands go through macro functions; no assert command is too long', 
   assert.equal(functionBody('kill @e[type=minecraft:zombie]'), 'kill @e[type=minecraft:zombie]\n')
   assert.match(functionName(template), /^c[0-9a-f]{20}$/)
   assert.deepEqual(CORPUS.filter(item => longAssertCommands(item.scenario).length).map(item => item.ref), [])
-  assert.deepEqual(CORPUS.filter(item => longConditionAsserts(item.scenario).length).map(item => item.ref), ['abilities/herbalism#excavation-1'])
+  assert.deepEqual(CORPUS.filter(item => longConditionAsserts(item.scenario).length).map(item => item.ref), ['abilities/blocking#architect-3', 'abilities/excavation#swords-1'])
   const condition = 'execute at {actor} if entity @e[type=minecraft:item,distance=..12]'
   assert.equal(conditionBody(condition), `$execute store success storage adaptproof:probe ${conditionName(condition)} byte 1 at $(actor) if entity @e[type=minecraft:item,distance=..12]\n`)
   for (const { scenario } of CORPUS) for (const text of longCommands(scenario)) assert.ok(text.length + 1 > CHAT_COMMAND_LIMIT - 32)
@@ -434,49 +434,44 @@ test('the long-command pack written before boot spares every case a data pack re
   }
 })
 
-test('plateReach keeps 96 and 320 for starts near the plate and widens to a far actor start', () => {
+test('setReach keeps 96 and 320 for starts near the set and widens to a far actor start', () => {
   const origin = { x: 3072, y: 70, z: 3072 }
-  const setReply = (x, z) => `ADAPT_QA DEMO SET demo {"actor":{"x":${x},"y":71.0,"z":${z},"yaw":0.0,"pitch":2.0},"camera":{"x":0,"y":0,"z":0,"yaw":0.0,"pitch":0.0},"cleared":0,"refunds":0}`
+  const setReply = (x, z) => `ADAPT_QA DEMO SET demo {"site":"flat","origin":{"world":"minecraft:overworld","x":3072,"y":70,"z":3072},"actor":{"x":${x},"y":71.0,"z":${z},"yaw":0.0,"pitch":2.0},"camera":{"x":0,"y":0,"z":0,"yaw":0.0,"pitch":0.0},"cleared":0,"refunds":0}`
   assert.deepEqual(setActorPose(setReply(3072.5, 3070.5)), { x: 3072.5, y: 71, z: 3070.5, yaw: 0, pitch: 2 })
-  assert.equal(setActorPose('ADAPT_QA ERROR no plate'), null)
+  assert.equal(setActorPose('ADAPT_QA ERROR no site'), null)
+  assert.deepEqual(setOrigin(setReply(3072.5, 3070.5)), origin)
+  assert.equal(setOrigin('ADAPT_QA ERROR no site'), null)
   assert.equal(setActorPose('ADAPT_QA DEMO SET demo {broken'), null)
   const plain = { pre: [] }
   const spread = { pre: ['/spreadplayers ~ ~ 0 200 false {actor}'] }
-  assert.equal(plateReach(plain, setReply(3072.5, 3070.5), origin), 96)
-  assert.equal(plateReach(plain, setReply(3072, 3072 + 64), origin), 96)
-  assert.equal(plateReach(plain, 'no reply', origin), 96)
-  assert.equal(plateReach(spread, setReply(3072.5, 3070.5), origin), 320)
-  assert.equal(plateReach({}, setReply(3072, 3072 + 300), origin), 332)
-  assert.equal(plateReach(spread, setReply(3072, 3072 + 400), origin), 432)
+  assert.equal(setReach(plain, setReply(3072.5, 3070.5), origin), 96)
+  assert.equal(setReach(plain, setReply(3072, 3072 + 64), origin), 96)
+  assert.equal(setReach(plain, 'no reply', origin), 96)
+  assert.equal(setReach(spread, setReply(3072.5, 3070.5), origin), 320)
+  assert.equal(setReach({}, setReply(3072, 3072 + 300), origin), 332)
+  assert.equal(setReach(spread, setReply(3072, 3072 + 400), origin), 432)
 })
 
-function stageOperator({ plates }) {
+function stageOperator(reply) {
   const sent = []
   const run = async text => {
     sent.push(text)
-    if (text.startsWith('/adaptqa demo world ')) return `ADAPT_QA DEMO WORLD ${text.split(' ')[3]}`
-    if (text.startsWith('/adaptqa demo locate')) return `ADAPT_QA DEMO LOCATE -576 -1152 minecraft:nether_wastes`
-    if (text.startsWith('/adaptqa demo plate')) return plates.shift() ?? 'ADAPT_QA ERROR plate failed'
+    if (text.startsWith('/adaptqa demo site ')) return reply
     return ''
   }
   return { sent, operator: { run } }
 }
 
-test('ensureStage locates the nether site again when its plate fails, a bounded number of times', async () => {
-  const context = { sleep: async () => {} }
-  const { sent, operator } = stageOperator({ plates: ['ADAPT_QA ERROR plate failed', 'ADAPT_QA DEMO PLATE -576 33 -1152'] })
-  assert.deepEqual(await ensureStage(context, operator, 'minecraft:the_nether'), { x: -576, y: 33, z: -1152 })
-  assert.equal(sent.filter(text => text.startsWith('/adaptqa demo locate')).length, 2)
-  assert.equal(sent.filter(text => text.startsWith('/adaptqa demo plate')).length, 2)
-
-  const failing = stageOperator({ plates: [] })
-  await assert.rejects(ensureStage({ sleep: async () => {} }, failing.operator, 'minecraft:the_nether'), /Plate in minecraft:the_nether at -576 -1152 failed: ADAPT_QA ERROR plate failed/)
-  assert.equal(failing.sent.filter(text => text.startsWith('/adaptqa demo locate')).length, 3)
+test('ensureStage activates the flat site once per server', async () => {
+  const context = {}
+  const { sent, operator } = stageOperator('ADAPT_QA DEMO SITE flat {"site":"flat"}')
+  await ensureStage(context, operator, 'minecraft:overworld')
+  await ensureStage(context, operator, 'minecraft:overworld')
+  assert.deepEqual(sent.filter(text => text.startsWith('/adaptqa demo site')), ['/adaptqa demo site flat'])
 })
 
-test('ensureStage plates the overworld once and does not search or retry it', async () => {
-  const { sent, operator } = stageOperator({ plates: ['ADAPT_QA ERROR plate failed'] })
-  await assert.rejects(ensureStage({ sleep: async () => {} }, operator, 'minecraft:overworld', { plate: '100,200' }), /Plate in minecraft:overworld at 100 200 failed/)
-  assert.equal(sent.filter(text => text.startsWith('/adaptqa demo locate')).length, 0)
-  assert.deepEqual(sent.filter(text => text.startsWith('/adaptqa demo plate')), ['/adaptqa demo plate 100 200'])
+test('ensureStage blocks other worlds and fails on a refused site', async () => {
+  const { operator } = stageOperator('ADAPT_QA ERROR no flat')
+  await assert.rejects(ensureStage({}, operator, 'minecraft:the_nether'), error => error.blocked === true && /no flat site/.test(error.message))
+  await assert.rejects(ensureStage({}, operator, 'minecraft:overworld'), /Site flat failed: ADAPT_QA ERROR no flat/)
 })

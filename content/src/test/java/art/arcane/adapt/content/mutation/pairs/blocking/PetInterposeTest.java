@@ -34,23 +34,23 @@ class PetInterposeTest {
   }
 
   @Test
-  void aSneakBlockTakesAThirdOfAPetsHit() {
+  void aSneakBlockTakesFortyPercentOfAPetsHit() {
     shield.ability(AbilitySlot.SECOND, 1, PetInterpose.class);
     ShieldMob wolf = ShieldMob.pet(shield.bench.platform, shield.bench.player, 3.5D, 0.5D);
     stance();
 
-    assertThat(hurt(wolf).damage()).isCloseTo(7D, within(0.001D));
+    assertThat(hurt(wolf).damage()).isCloseTo(6D, within(0.001D));
     shield.bench.advance(1);
-    assertThat(shield.bench.player.inventory().offHand().damage()).isEqualTo(3);
+    assertThat(shield.bench.player.inventory().offHand().damage()).isEqualTo(4);
   }
 
   @Test
-  void theTopLevelTakesHalf() {
+  void theTopLevelTakesSeventyPercent() {
     shield.ability(AbilitySlot.SECOND, 3, PetInterpose.class);
     ShieldMob wolf = ShieldMob.pet(shield.bench.platform, shield.bench.player, 3.5D, 0.5D);
     stance();
 
-    assertThat(hurt(wolf).damage()).isCloseTo(5D, within(0.001D));
+    assertThat(hurt(wolf).damage()).isCloseTo(3D, within(0.001D));
   }
 
   @Test

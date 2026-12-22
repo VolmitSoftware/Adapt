@@ -101,6 +101,6 @@ public final class RelicPilfer extends PairAbility<RelicPilfer.Config> {
   @ConfigDescription("An unseen hit can lift a relic from the mob for Relic Appraiser.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance an unseen hit lifts a relic at levels 1, 2 and 3.", impact = "Higher values find relics more often.")
-    double[] chanceByLevel = {0.05D, 0.1D, 0.15D};
+    double[] chanceByLevel = {0.15D, 0.25D, 0.4D};
   }
 }

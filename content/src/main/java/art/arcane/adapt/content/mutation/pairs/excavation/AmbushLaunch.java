@@ -4,6 +4,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -26,6 +27,8 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
@@ -96,10 +99,12 @@ public final class AmbushLaunch extends PairAbility<AmbushLaunch.Config> {
 
   private void strike(PlayerRef player, EntityDamageByEntityEvent e, double multiplier) {
     e.setDamage(Math.min(getConfig().maxDamage, e.damage() * multiplier));
-    ExcavationFidelity.cue(this, e.entity().location().add(0D, 1D, 0D), "ambush_launch", FxArgs.EMPTY,
+    Loc feet = e.entity().location();
+    Vec3 contact = FxAnchors.contact(e.entity(), player.location()).position();
+    Vec3 offset = contact.subtract(feet.position());
+    ExcavationFidelity.cue(this, feet, "ambush_launch", FxArgs.builder().vector("contact", contact).build(),
         FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-            .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0, 0)
-            .particle(Particles.CRIT, 2, 0, 0.15D, 0, 0.09D, 0.04D));
+            .particle(Particles.SMOKE, 4, offset.x(), offset.y(), offset.z(), 0.1D, 0.01D));
   }
 
   /** Whether {@code target} cannot see the player: Stealth's detection rules, else it is not hunting the player. */
@@ -126,7 +131,7 @@ public final class AmbushLaunch extends PairAbility<AmbushLaunch.Config> {
     double maxDamage = 30D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 16_000L, 12_000L};
+      cooldownMillisByLevel = new long[]{14_000L, 10_000L, 7000L};
     }
   }
 }

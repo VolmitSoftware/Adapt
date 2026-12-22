@@ -33,6 +33,18 @@ class TrophyRerollTest {
     bench.close();
   }
   @Test
+  void aNamedBoneNeverPaysForAReroll() {
+    bench.ability("enchanting", "hunter", AbilitySlot.SECOND, 3);
+    FakeItem bone = FakeItem.of("bone");
+    bone.setDisplayName("Lucky bone");
+    bench.player.inventory().setItem(5, bone);
+    int seed = bench.player.enchantmentSeed();
+    assertThat(Moves.sneakClickTable(bench).isCancelled()).isFalse();
+    assertThat(bench.player.enchantmentSeed()).isEqualTo(seed);
+    assertThat(bench.count(Id.minecraft("bone"))).isOne();
+  }
+
+  @Test
   void threeBonesRerollTheTableAtTheFirstLevel() {
     bench.ability("enchanting", "hunter", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("enchanting", "hunter", AbilitySlot.SECOND, TrophyReroll.class)).isNotNull();

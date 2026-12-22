@@ -9,6 +9,7 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
 import art.arcane.adapt.content.adaptation.chronos.ChronosOvertime;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.SecondChance;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
 import art.arcane.adapt.content.adaptation.chronos.upgraded.TimeLord;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -83,21 +84,21 @@ class ReplacedOriginalsTest {
   @Test
   void aPairAbilityNamesWhatItNeedsAndMarksItMetOnceLearned() {
     mutate();
-    MutationAdaptation cleanHour = ability(List.of(TimeLord.ID, StalkersTrail.ID));
+    MutationAdaptation slowBlood = ability(List.of(StalkersTrail.ID, FrozenMoment.ID));
 
-    assertThat(PairNeeds.of(cleanHour, player, profile.getData()))
+    assertThat(PairNeeds.of(slowBlood, player, profile.getData()))
         .extracting(PairNeeds.Need::met).containsOnly(false);
-    assertThat(cleanHour.getSignature().requirementsMet(player)).isFalse();
+    assertThat(slowBlood.getSignature().requirementsMet(player)).isFalse();
 
-    profile.getData().getSkillLine("chronos").setAdaptation(registry.getAdaptation(TimeLord.ID), 1);
     profile.getData().getSkillLine("hunter").setAdaptation(registry.getAdaptation(StalkersTrail.ID), 1);
+    profile.getData().getSkillLine("chronos").setAdaptation(registry.getAdaptation(FrozenMoment.ID), 1);
 
-    assertThat(PairNeeds.of(cleanHour, player, profile.getData()))
-        .extracting(PairNeeds.Need::name).containsExactly(name(TimeLord.ID), name(StalkersTrail.ID));
-    assertThat(PairNeeds.of(cleanHour, player, profile.getData()))
+    assertThat(PairNeeds.of(slowBlood, player, profile.getData()))
+        .extracting(PairNeeds.Need::name).containsExactly(name(StalkersTrail.ID), name(FrozenMoment.ID));
+    assertThat(PairNeeds.of(slowBlood, player, profile.getData()))
         .extracting(PairNeeds.Need::met).containsOnly(true);
-    assertThat(cleanHour.getSignature().requirementsMet(player)).isTrue();
-    assertThat(PairNeeds.lore(cleanHour, player, profile.getData())).allMatch((String line) -> line.startsWith(C.GREEN.toString()));
+    assertThat(slowBlood.getSignature().requirementsMet(player)).isTrue();
+    assertThat(PairNeeds.lore(slowBlood, player, profile.getData())).allMatch((String line) -> line.startsWith(C.GREEN.toString()));
   }
 
   @Test

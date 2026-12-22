@@ -2,10 +2,12 @@ package art.arcane.adapt.mod.event.entity;
 
 import art.arcane.adapt.mod.event.ModEvents;
 import art.arcane.adapt.mod.platform.ModRefs;
+import art.arcane.adapt.platform.event.entity.EntityBreakDoorEvent;
 import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Blocks changed by entities: falling blocks, copper golem statues, endermen, mob griefing and farming. */
@@ -30,6 +32,20 @@ public final class ChangeBlockHooks {
             return false;
         }
         return changing(entity, pos, entity.level().getFluidState(pos).createLegacyBlock());
+    }
+
+    /**
+     * A mob breaking a door down, posted as the block change and then as the door break, as on Bukkit. True when a
+     * handler of either cancelled it.
+     */
+    public static boolean breakingDoor(Mob mob, BlockPos pos) {
+        boolean cancelled = clearing(mob, pos);
+        if (!(mob.level() instanceof ServerLevel level) || !ModEvents.listening(EntityBreakDoorEvent.class)) {
+            return cancelled;
+        }
+        EntityBreakDoorEvent door = new EntityBreakDoorEvent(ModRefs.living(mob), ModRefs.block(level, pos));
+        door.setCancelled(cancelled);
+        return ModEvents.post(door).isCancelled();
     }
 
     /** A block starting to fall. When cancelled the falling entity is not added either. */

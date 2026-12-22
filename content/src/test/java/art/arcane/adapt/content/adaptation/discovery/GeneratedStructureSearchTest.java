@@ -112,7 +112,7 @@ class GeneratedStructureSearchTest extends AdaptTestBase {
 
       verifyNoInteractions(structures);
       GeneratedStructureSearch.Candidate stale = new GeneratedStructureSearch.Candidate(
-          request.id(), worldId, 0D, 0D, Id.minecraft("village_plains"), "Old", "", null);
+          request.id(), worldId, 0D, 0D, Id.minecraft("village_plains"), Id.minecraft("jigsaw"), "Old", "", null);
       assertThat(old.owns(stale)).isFalse();
       assertThat(replacement.owns(stale)).isFalse();
     }

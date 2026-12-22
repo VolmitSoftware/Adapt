@@ -130,7 +130,7 @@ class KineticsKernelsTest {
     assertThat(kernel.step(body, new KernelFakes.Input(), MotionState.IDLE, TUNING).acted()).isFalse();
     MotionResult dive = kernel.step(body, new KernelFakes.Input(), MotionState.IDLE.withCharges(1), TUNING);
     assertThat(dive.velocity().y()).isCloseTo(-2.4D, within(1.0E-9D));
-    assertThat(dive.cue().id()).isEqualTo(KineticsMotionIds.CUE_METEOR);
+    assertThat(dive.cue()).isNull();
     MotionResult next = kernel.step(body, new KernelFakes.Input(), dive.state(), TUNING);
     assertThat(next.cue()).isNull();
   }

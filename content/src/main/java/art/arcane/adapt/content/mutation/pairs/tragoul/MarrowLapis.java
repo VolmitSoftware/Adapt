@@ -96,7 +96,7 @@ public final class MarrowLapis extends PairAbility<MarrowLapis.Config> {
   @ConfigDescription("Collected globes bank marrow that pays back the lapis of your next enchants.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Lapis each collected globe banks at levels 1, 2 and 3.", impact = "Higher values pay for more enchants per globe.")
-    int[] lapisPerGlobeByLevel = {1, 2, 3};
+    int[] lapisPerGlobeByLevel = {2, 4, 6};
     @ConfigDoc(value = "Most lapis the marrow bank holds.", impact = "Higher values let you save up more marrow.")
     int bankCap = 64;
   }

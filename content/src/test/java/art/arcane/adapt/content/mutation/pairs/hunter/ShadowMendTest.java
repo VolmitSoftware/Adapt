@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.hunter.HunterInvis;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -59,6 +60,53 @@ class ShadowMendTest {
     hunter.relearn(AbilitySlot.THIRD, 3);
 
     assertThat(regeneration(false).amplifier()).isEqualTo(without.amplifier());
+  }
+
+  @Test
+  void aSneakingHitIsBoosted() {
+    hunter.relearn(AbilitySlot.THIRD, 1);
+    EffectInstance plain = regeneration(false);
+
+    hunter.bench.player.setSneaking(true);
+    EffectInstance crouched = regeneration(false);
+
+    assertThat(crouched.amplifier()).isEqualTo(plain.amplifier() + 1);
+  }
+
+  @Test
+  void aVisibleSneakingHitNeedsNoInvisibility() {
+    hunter.relearn(AbilitySlot.THIRD, 3);
+    EffectInstance plain = regeneration(false);
+    hunter.bench.player.setSneaking(true);
+
+    EffectInstance crouched = regeneration(false);
+
+    assertThat(hunter.bench.player.isInvisible()).isFalse();
+    assertThat(crouched.durationTicks()).isEqualTo(plain.durationTicks() * 2);
+  }
+
+  @Test
+  void aHitDuringBoostedRegenerationAddsNothing() {
+    hunter.relearn(AbilitySlot.THIRD, 1);
+    hunter.bench.player.setSneaking(true);
+    EffectInstance boosted = regeneration(false);
+
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+
+    assertThat(hunter.bench.player.effect(HunterKit.REGENERATION).amplifier()).isEqualTo(boosted.amplifier());
+  }
+
+  @Test
+  void aVeiledHitIsBoosted() {
+    hunter.relearn(AbilitySlot.THIRD, 1);
+    EffectInstance plain = regeneration(false);
+    hunter.bench.player.removeEffect(HunterKit.REGENERATION);
+    hunter.bench.player.removeEffect(Id.minecraft("hunger"));
+    hunter.bench.player.addEffect(EffectInstance.of(HunterInvis.cloak(), 200, 0));
+
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+
+    assertThat(hunter.bench.player.effect(HunterKit.REGENERATION).amplifier()).isEqualTo(plain.amplifier() + 1);
   }
 
   private EffectInstance regeneration(boolean hidden) {

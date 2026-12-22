@@ -187,7 +187,7 @@ public final class MinersCore extends PairAbility<MinersCore.Config> {
   @ConfigDescription("Breaker golems with a pickaxe at home vein-mine connected ore, smelt it from level 2 and keep their pickaxe at level 3.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most connected ore blocks mined after each break at levels 1, 2 and 3.", impact = "Higher values clear bigger veins.")
-    int[] veinByLevel = {4, 8, 16};
+    int[] veinByLevel = {8, 16, 24};
     @ConfigDoc(value = "Level from which iron, gold and copper come out smelted.", impact = "Lower values smelt sooner.")
     int smeltLevel = 2;
     @ConfigDoc(value = "Level from which the golem's pickaxe never drops below 1 durability.", impact = "Lower values protect pickaxes sooner.")

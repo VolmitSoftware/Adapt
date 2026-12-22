@@ -32,6 +32,14 @@ public interface DemoSet {
     record Pose(double x, double y, double z, float yaw, float pitch) {
     }
 
-    record Sparring(String entityType, double x, double y, double z) {
+    /** A mob "demo sparring" spawns. It keeps its AI; {@link #still} is for a set whose take needs a target standing on its mark. */
+    record Sparring(String entityType, double x, double y, double z, boolean still) {
+        public Sparring(String entityType, double x, double y, double z) {
+            this(entityType, x, y, z, false);
+        }
+
+        public static Sparring still(String entityType, double x, double y, double z) {
+            return new Sparring(entityType, x, y, z, true);
+        }
     }
 }

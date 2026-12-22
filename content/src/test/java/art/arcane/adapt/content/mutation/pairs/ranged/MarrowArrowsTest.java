@@ -58,8 +58,8 @@ class MarrowArrowsTest {
     assertThat(bench.count(Id.minecraft("bone"))).isEqualTo(2);
     FakeProjectile bone = bench.player.launched().get(0);
     assertThat(bone.damage()).isCloseTo(1.4D, within(1.0E-9D));
-    assertThat(archery.hit(bone, zombie, 3D).damage()).isCloseTo(3.5D, within(1.0E-9D));
-    assertThat(bench.player.health()).isCloseTo(10.5D, within(1.0E-9D));
+    assertThat(archery.hit(bone, zombie, 3D).damage()).isCloseTo(4D, within(1.0E-9D));
+    assertThat(bench.player.health()).isCloseTo(11D, within(1.0E-9D));
   }
 
   @Test

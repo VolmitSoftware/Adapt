@@ -11,20 +11,27 @@ import art.arcane.adapt.platform.event.block.BlockFertilizeEvent;
 import art.arcane.adapt.platform.event.block.BlockFormEvent;
 import art.arcane.adapt.platform.event.block.BlockFromToEvent;
 import art.arcane.adapt.platform.event.block.BlockGrowEvent;
+import art.arcane.adapt.platform.event.block.BlockIgniteEvent;
 import art.arcane.adapt.platform.event.block.BlockPistonEvent;
 import art.arcane.adapt.platform.event.block.BlockReceiveGameEvent;
+import art.arcane.adapt.platform.event.block.BlockSpreadEvent;
+import art.arcane.adapt.platform.event.block.BrewingStartEvent;
 import art.arcane.adapt.platform.event.block.FurnaceBurnEvent;
 import art.arcane.adapt.platform.event.block.FurnaceSmeltEvent;
+import art.arcane.adapt.platform.event.block.GenericGameEvent;
 import art.arcane.adapt.platform.event.block.StructureGrowEvent;
+import art.arcane.adapt.platform.event.entity.EntityBreakDoorEvent;
 import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
 import art.arcane.adapt.platform.event.player.PlayerHarvestBlockEvent;
+import art.arcane.adapt.platform.event.world.PortalCreateEvent;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
 import org.bukkit.block.BrewingStand;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.EntityBlockFormEvent;
@@ -37,6 +44,7 @@ import java.util.List;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.block;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.entity;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.face;
+import static art.arcane.adapt.bukkit.event.BukkitEventMaps.living;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.player;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.stack;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.state;
@@ -49,7 +57,7 @@ final class BlockGapTranslations {
 
   static List<Translation<?>> all() {
     return List.of(PISTON_EXTEND, PISTON_RETRACT, CHANGE_BLOCK, FADE, GROW, FORM, BURN, FROM_TO, FERTILIZE, STRUCTURE_GROW,
-        RECEIVE_GAME_EVENT, DISPENSE, COOK, FUEL, BREW, HARVEST);
+        RECEIVE_GAME_EVENT, DISPENSE, COOK, FUEL, BREW, HARVEST, IGNITE, SPREAD, BREWING_START, PORTAL_CREATE, GENERIC_GAME);
   }
 
   static final Translation<org.bukkit.event.block.BlockPistonExtendEvent> PISTON_EXTEND = BukkitTranslations.simple(
@@ -81,13 +89,20 @@ final class BlockGapTranslations {
 
   /**
    * Entity block changes. Paper has no brush event; it reports a finished brush as the brushing player changing the
-   * suspicious block into its plain block, which is posted as the brush instead.
+   * suspicious block into its plain block, which is posted as the brush instead. A mob breaking a door shares this
+   * handler list, so it is posted as the block change and then as the door break; a cancel from either cancels it.
    */
   static final Translation<org.bukkit.event.entity.EntityChangeBlockEvent> CHANGE_BLOCK = new Translation<>(
-      org.bukkit.event.entity.EntityChangeBlockEvent.class, List.of(EntityChangeBlockEvent.class, BlockBrushEvent.class)) {
+      org.bukkit.event.entity.EntityChangeBlockEvent.class,
+      List.of(EntityChangeBlockEvent.class, BlockBrushEvent.class, EntityBreakDoorEvent.class)) {
     @Override
     public Class<? extends AdaptEvent> target(org.bukkit.event.entity.EntityChangeBlockEvent event) {
       return brush(event) ? BlockBrushEvent.class : EntityChangeBlockEvent.class;
+    }
+
+    @Override
+    public Class<? extends AdaptEvent> alsoTarget(org.bukkit.event.entity.EntityChangeBlockEvent event) {
+      return event instanceof org.bukkit.event.entity.EntityBreakDoorEvent ? EntityBreakDoorEvent.class : null;
     }
 
     @Override
@@ -101,11 +116,22 @@ final class BlockGapTranslations {
         cancel(event, cancelled, brushed);
         return;
       }
-      EntityChangeBlockEvent core = new EntityChangeBlockEvent(entity(event.getEntity()), block(event.getBlock()),
-          BukkitRefs.blockState(event.getBlockData()));
-      core.setCancelled(cancelled);
-      poster.post(core);
-      cancel(event, cancelled, core);
+      if (poster.wants(EntityChangeBlockEvent.class, cancelled)) {
+        EntityChangeBlockEvent core = new EntityChangeBlockEvent(entity(event.getEntity()), block(event.getBlock()),
+            BukkitRefs.blockState(event.getBlockData()));
+        core.setCancelled(cancelled);
+        poster.post(core);
+        cancel(event, cancelled, core);
+      }
+      if (event instanceof org.bukkit.event.entity.EntityBreakDoorEvent breaking) {
+        boolean doorCancelled = event.isCancelled();
+        if (poster.wants(EntityBreakDoorEvent.class, doorCancelled)) {
+          EntityBreakDoorEvent door = new EntityBreakDoorEvent(living(breaking.getEntity()), block(event.getBlock()));
+          door.setCancelled(doorCancelled);
+          poster.post(door);
+          cancel(event, doorCancelled, door);
+        }
+      }
     }
   };
 
@@ -279,6 +305,87 @@ final class BlockGapTranslations {
         Hand hand = BukkitEventMaps.hand(event.getHand());
         PlayerHarvestBlockEvent core = new PlayerHarvestBlockEvent(player(event.getPlayer()), block(event.getHarvestedBlock()),
             hand == null ? Hand.MAIN_HAND : hand, GapEventMaps.items(event.getItemsHarvested()));
+        core.setCancelled(cancelled);
+        poster.post(core);
+        cancel(event, cancelled, core);
+      });
+
+  static final Translation<org.bukkit.event.block.BlockIgniteEvent> IGNITE = BukkitTranslations.simple(
+      org.bukkit.event.block.BlockIgniteEvent.class, BlockIgniteEvent.class, (event, poster) -> {
+        boolean cancelled = event.isCancelled();
+        BlockIgniteEvent core = new BlockIgniteEvent(block(event.getBlock()), igniteCause(event.getCause()),
+            player(event.getPlayer()), entity(event.getIgnitingEntity()));
+        core.setCancelled(cancelled);
+        poster.post(core);
+        cancel(event, cancelled, core);
+      });
+
+  static BlockIgniteEvent.Cause igniteCause(org.bukkit.event.block.BlockIgniteEvent.IgniteCause cause) {
+    if (cause == null) {
+      return BlockIgniteEvent.Cause.OTHER;
+    }
+    return switch (cause) {
+      case FLINT_AND_STEEL -> BlockIgniteEvent.Cause.FLINT;
+      case FIREBALL -> BlockIgniteEvent.Cause.FIREBALL;
+      case LAVA -> BlockIgniteEvent.Cause.LAVA;
+      case SPREAD -> BlockIgniteEvent.Cause.SPREAD;
+      case LIGHTNING -> BlockIgniteEvent.Cause.LIGHTNING;
+      case EXPLOSION -> BlockIgniteEvent.Cause.EXPLOSION;
+      case ARROW -> BlockIgniteEvent.Cause.ARROW;
+      default -> BlockIgniteEvent.Cause.OTHER;
+    };
+  }
+
+  static final Translation<org.bukkit.event.block.BlockSpreadEvent> SPREAD = BukkitTranslations.simple(
+      org.bukkit.event.block.BlockSpreadEvent.class, BlockSpreadEvent.class, (event, poster) -> {
+        boolean cancelled = event.isCancelled();
+        BlockSpreadEvent core = new BlockSpreadEvent(block(event.getBlock()), block(event.getSource()),
+            state(event.getNewState()));
+        core.setCancelled(cancelled);
+        poster.post(core);
+        cancel(event, cancelled, core);
+      });
+
+  static final Translation<org.bukkit.event.block.InventoryBlockStartEvent> BREWING_START = new Translation<>(
+      org.bukkit.event.block.InventoryBlockStartEvent.class, List.of(BrewingStartEvent.class)) {
+    @Override
+    public Class<? extends AdaptEvent> target(org.bukkit.event.block.InventoryBlockStartEvent event) {
+      return event instanceof org.bukkit.event.block.BrewingStartEvent ? BrewingStartEvent.class : null;
+    }
+
+    @Override
+    @SuppressWarnings("removal")
+    public void bridge(org.bukkit.event.block.InventoryBlockStartEvent event, Poster poster) {
+      if (!(event instanceof org.bukkit.event.block.BrewingStartEvent brewing)) {
+        return;
+      }
+      int ticks = brewing.getTotalBrewTime();
+      BrewingStartEvent core = new BrewingStartEvent(block(event.getBlock()), ticks);
+      poster.post(core);
+      if (core.brewTicks() != ticks) {
+        brewing.setTotalBrewTime(core.brewTicks());
+      }
+    }
+  };
+
+  static final Translation<org.bukkit.event.world.PortalCreateEvent> PORTAL_CREATE = BukkitTranslations.simple(
+      org.bukkit.event.world.PortalCreateEvent.class, PortalCreateEvent.class, (event, poster) -> {
+        boolean cancelled = event.isCancelled();
+        List<BlockRef> blocks = new ArrayList<>(event.getBlocks().size());
+        for (BlockState state : event.getBlocks()) {
+          blocks.add(block(state.getBlock()));
+        }
+        PortalCreateEvent core = new PortalCreateEvent(BukkitRefs.world(event.getWorld()), blocks, entity(event.getEntity()));
+        core.setCancelled(cancelled);
+        poster.post(core);
+        cancel(event, cancelled, core);
+      });
+
+  static final Translation<org.bukkit.event.world.GenericGameEvent> GENERIC_GAME = BukkitTranslations.simple(
+      org.bukkit.event.world.GenericGameEvent.class, GenericGameEvent.class, (event, poster) -> {
+        boolean cancelled = event.isCancelled();
+        GenericGameEvent core = new GenericGameEvent(GapEventMaps.key(event.getEvent()), BukkitRefs.loc(event.getLocation()),
+            entity(event.getEntity()), event.getRadius());
         core.setCancelled(cancelled);
         poster.post(core);
         cancel(event, cancelled, core);

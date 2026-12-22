@@ -1,0 +1,412 @@
+{
+  "heavy_hands": {
+    "site": "meadow-birch",
+    "view": "riverbank",
+    "shot": "both",
+    "set": "arena",
+    "level": 7,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill unarmed 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:unarmed/glass_cannon 7",
+      "adaptqa proof mastery {actor} unarmed/heavy_hands reset rs",
+      "adaptqa proof masterwork {actor} unarmed on mw",
+      "adaptqa proof mastery {actor} unarmed/heavy_hands grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
+      "item replace entity {actor} armor.head with minecraft:leather_helmet",
+      "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
+      "item replace entity {actor} armor.legs with minecraft:chainmail_leggings",
+      "item replace entity {actor} armor.feet with minecraft:leather_boots",
+      "adaptqa demo walkin hhZ 0.5 0 -5.7 minecraft:zombie {Health:9f,attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:hhZ"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "tripod",
+      "fit": 2,
+      "x": 7.25,
+      "y": 2.2,
+      "z": -0.5,
+      "yaw": 89.5756,
+      "pitch": 10.2448
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 9,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:hhZ",
+          "within": 3.5
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "spar",
+        "target": "tag:hhZ",
+        "swings": 2,
+        "range": [
+          2.12,
+          2.99
+        ],
+        "gap": [
+          12,
+          13
+        ],
+        "trigger": 2,
+        "timeout": 90
+      },
+      {
+        "verb": "idle",
+        "ticks": 17
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 175,
+        "pitch": -3,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} unless entity @e[tag=hhZ,distance=..16]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "in leather and chainmail, two punches still kill a zombie on 9 health at the full no-armor bonus; without the Mastery the armor cuts them to about 2.5 each",
+        "control": true
+      }
+    ],
+    "expect": {
+      "visual": "By the river an actor in leather and chainmail punches a zombie twice; glass shards crack off it as if they wore nothing, and the second punch drops it and shatters outward."
+    }
+  },
+  "rushdown": {
+    "site": "meadow-birch",
+    "view": "dell",
+    "shot": "both",
+    "set": "arena",
+    "level": 6,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill unarmed 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:unarmed/combo_chain 6",
+      "adaptqa proof mastery {actor} unarmed/rushdown reset rs",
+      "adaptqa proof masterwork {actor} unarmed on mw",
+      "adaptqa proof mastery {actor} unarmed/rushdown grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
+      "adaptqa demo walkin rdZ 0.5 0 -9.0 minecraft:zombie {Health:8f,attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:rdZ"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:rdZ",
+          "within": 10
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "approach",
+        "target": "tag:rdZ",
+        "stop": 3.0,
+        "sprint": true,
+        "carry": true
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "spar",
+        "target": "tag:rdZ",
+        "swings": 1,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "gap": [
+          12,
+          16
+        ],
+        "trigger": 0,
+        "timeout": 50
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.2,
+          -1.6
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} unless entity @e[tag=rdZ,distance=..16]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "a sprinting first punch opens the combo at 3 stacks, so the follow-up kills a zombie on 8 health; without the Mastery the two punches deal about 5",
+        "control": true
+      }
+    ],
+    "expect": {
+      "visual": "The actor sprints into a zombie and the first punch already lights the combo meter at three; the follow-up punch drops the zombie."
+    }
+  },
+  "wrestler": {
+    "site": "meadow-birch",
+    "view": "valley",
+    "shot": "both",
+    "set": "arena",
+    "level": 2,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill unarmed 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:unarmed/grapple 2",
+      "adaptqa proof mastery {actor} unarmed/wrestler reset rs",
+      "adaptqa proof masterwork {actor} unarmed on mw",
+      "adaptqa proof mastery {actor} unarmed/wrestler grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
+      "adaptqa demo walkin wrZ 0.5 0 -7.0 minecraft:zombie {equipment:{mainhand:{id:\"minecraft:iron_sword\",count:1,components:{\"minecraft:attribute_modifiers\":[]}}},drop_chances:{mainhand:2.0f},attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:wrZ"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 6,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:wrZ",
+          "within": 7
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "approach",
+        "target": "tag:wrZ",
+        "stop": 3.0
+      },
+      {
+        "verb": "track",
+        "target": "tag:wrZ",
+        "ticks": 10,
+        "lag": 3,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 60
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.1,
+          -1.0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=wrZ,limit=1] mainhand",
+        "op": "became",
+        "pattern": "\"mainhand\":null",
+        "at": "result",
+        "text": "grabbing the zombie knocks its sword loose; without the Mastery it hangs in the grab still holding it",
+        "control": true
+      }
+    ],
+    "expect": {
+      "visual": "A sword-carrying zombie comes up the valley; the actor grabs it with a crouched punch, lifts it to their hands and the sword drops out of its grip into the grass."
+    }
+  }
+}

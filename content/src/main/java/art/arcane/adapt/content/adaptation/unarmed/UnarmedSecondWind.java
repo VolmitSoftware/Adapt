@@ -24,15 +24,16 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -48,10 +49,16 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToIntBiFunction;
+
 public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config> {
   public static final Id ID = Id.adapt("unarmed/second_wind");
   public static final Id REGENERATION = Id.minecraft("regeneration");
   private static final DataKey<Byte> PAID = DataKey.of(Id.of("adapt", "unarmed_second_wind_paid"), DataCodecs.BYTE);
+  private static final Id BREATH = Id.minecraft("entity.player.breath");
+  private static final Set<ToIntBiFunction<PlayerRef, LivingRef>> AMPLIFIER_BONUSES = ConcurrentHashMap.newKeySet();
   private final Cooldowns secondWindCooldown = cooldowns();
 
   public UnarmedSecondWind() {
@@ -97,7 +104,7 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
       return;
     }
 
-    if (ItemKinds.isTool(p.inventory().mainHand()) || ItemKinds.isTool(p.inventory().offHand())) {
+    if (!UnarmedHands.bare(p)) {
       return;
     }
 
@@ -115,10 +122,37 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
     }
 
     secondWindCooldown.mark(p.uuid(), getConfig().cooldownMillis);
-    int foodRestore = getFoodRestore(level);
-    int regenTicks = getRegenDurationTicks(level);
-    restore(p, foodRestore, getConfig().saturationRestore, regenTicks, getConfig().regenAmplifier);
+    wind(p, level, bonusAmplifier(p, victim));
+  }
 
+  /** Runs the second wind for the player now, on its own cooldown; false without this adaptation or when it is not ready. */
+  public boolean secondWind(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level <= 0 || !secondWindCooldown.isReady(p.uuid(), getConfig().cooldownMillis)) {
+      return false;
+    }
+    secondWindCooldown.mark(p.uuid(), getConfig().cooldownMillis);
+    wind(p, level, 0);
+    return true;
+  }
+
+  /** Adds the amplifier levels {@code bonus} returns for a kill to the Regeneration that kill's second wind grants. */
+  public static Subscription bonusAmplifier(ToIntBiFunction<PlayerRef, LivingRef> bonus) {
+    AMPLIFIER_BONUSES.add(bonus);
+    return () -> AMPLIFIER_BONUSES.remove(bonus);
+  }
+
+  private static int bonusAmplifier(PlayerRef p, LivingRef victim) {
+    int extra = 0;
+    for (ToIntBiFunction<PlayerRef, LivingRef> bonus : AMPLIFIER_BONUSES) {
+      extra += Math.max(0, bonus.applyAsInt(p, victim));
+    }
+    return extra;
+  }
+
+  private void wind(PlayerRef p, int level, int extraAmplifier) {
+    restore(p, getFoodRestore(level), getConfig().saturationRestore, getRegenDurationTicks(level),
+        getConfig().regenAmplifier + extraAmplifier);
     playBloom(p);
     xp(p, getConfig().xpPerSecondWind, "second-wind");
     addStat(p, "unarmed.second-wind.second-winds", 1);
@@ -135,19 +169,10 @@ public class UnarmedSecondWind extends SimpleAdaptation<UnarmedSecondWind.Config
   }
 
   private void playBloom(PlayerRef p) {
-    cue(p.location(), FxCue.of(UnarmedDeclarations.cue("second_wind")), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter fx) -> fx.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 1.7F, Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.2F));
-    if (UnarmedFx.registered()) {
-      return;
-    }
-    timeline(p, FxKind.AESTHETIC, p)
-        .duration(5)
-        .priority(FxPriority.TRANSITION)
-        .frame((fx, tick, progress) -> {
-          fx.particle(Particles.HEART, 3, 0, 1.4D + (progress * 0.4D), 0, 0.3D, 0.0D);
-          fx.particle(Particles.WAX_ON, 2, 0, 1.2D + (progress * 0.4D), 0, 0.25D, 0.0D);
-        })
-        .start();
+    Fx.cue(this, p.location(), FxCue.of(UnarmedDeclarations.cue("second_wind")), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx.chord(BREATH, 0.6F, 0.85F, Sounds.ENTITY_GENERIC_EAT, 0.4F, 1.2F)
+            .particle(Particles.HEART, 2, 0D, 1.3D, 0D, 0.2D, 0D)
+            .ring(Particles.CLOUD, 0.6D, 8, 0.05D));
   }
 
   private int getFoodRestore(int level) {

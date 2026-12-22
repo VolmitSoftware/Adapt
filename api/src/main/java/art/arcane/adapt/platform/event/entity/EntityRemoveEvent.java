@@ -46,6 +46,10 @@ public class EntityRemoveEvent extends AdaptEvent {
     CHANGED_DIMENSION,
     /** Picked up, such as an item or arrow. Bukkit only; mod loaders report it as {@link #DISCARD}. */
     PICKUP,
+    /** An item or other non-living entity destroyed for good by lava, fire, an explosion or a cactus. */
+    DESTROYED,
+    /** Fell into the void below the world. */
+    OUT_OF_WORLD,
     /** The platform gave no cause. */
     UNKNOWN
   }

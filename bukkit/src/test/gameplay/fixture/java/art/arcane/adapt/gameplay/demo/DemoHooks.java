@@ -77,6 +77,13 @@ public final class DemoHooks implements Listener {
         return "ADAPT_QA DEMO OFFERS " + offers.getOrDefault(player.getUniqueId(), "none");
     }
 
+    /** Forgets the player's shown offers and ends both switches, so nothing an earlier take left can satisfy a later one. */
+    public void reset(Player player) {
+        offers.remove(player.getUniqueId());
+        barterOutcome = null;
+        biteTicks = 0;
+    }
+
     /** Sets every piglin barter outcome to {@code amount} of {@code item} for a while; "off" ends it. */
     public String barter(String item, int amount) {
         if (item.equals("off")) {

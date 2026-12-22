@@ -1,115 +1,154 @@
 {
   "adapt:chronos/temporal_echo": {
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "observer",
     "set": "arena",
     "level": 5,
-    "pre": [
-      "time set noon",
-      "execute at {actor} run tp @e[type=!minecraft:player,distance=..64] ~ -200 ~",
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={\"minecraft:knockback\":2}]",
-      "execute at {actor} run summon minecraft:husk ~ ~ ~-2.45 {Tags:[\"return_target\"],Silent:1b,Rotation:[0.0f,0.0f]}",
-      "attribute @e[tag=return_target,limit=1] minecraft:movement_speed base set 0",
-      "execute at {actor} run setblock ~ ~-1 ~-2 minecraft:smooth_quartz",
-      "item replace entity {actor} weapon.offhand with minecraft:clock",
-      "scoreboard objectives add away dummy",
-      "scoreboard players reset {actor} away"
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      6
     ],
+    "grants": [
+      "adapt set skill chronos 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:chronos/temporal_echo 5"
+    ],
+    "claim": false,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={\"minecraft:knockback\":2}]",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
+      "item replace entity {actor} weapon.offhand with minecraft:clock",
+      "adaptqa demo walkin echoT 0.5 0 -1.8 minecraft:husk",
+      "attribute @e[tag=echoT,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=echoT,limit=1] minecraft:follow_range base set 0"
+    ],
+    "subject": {
+      "target": "tag:echoT"
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          0.2,
+          -2.0
+        ]
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -75
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1,
-          -1.95
-        ]
-      },
-      {
-        "verb": "wait",
-        "ticks": 24
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 12
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 8,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:echoT",
+          "within": 3.2
+        },
+        "timeout": 50
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 14
+        "ticks": 50
       },
       {
-        "verb": "wait",
-        "ticks": 6
+        "verb": "track",
+        "target": "tag:echoT",
+        "ticks": 8,
+        "lag": 2
       },
       {
-        "verb": "command",
-        "text": "data get entity @e[tag=return_target,limit=1] Health"
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 20
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 14
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "command",
-        "text": "data get entity @e[tag=return_target,limit=1] Health"
+        "verb": "track",
+        "target": "tag:echoT",
+        "ticks": 38,
+        "lag": 2
       },
       {
-        "verb": "command",
-        "text": "data get entity @e[tag=return_target,limit=1] Pos"
+        "verb": "mark",
+        "name": "result"
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} if entity @e[tag=return_target,distance=3.25..] run scoreboard players set {actor} away 1"
+        "verb": "idle",
+        "ticks": 8
       },
       {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "watch",
+        "target": "tag:echoT",
+        "ticks": 8
       },
       {
-        "verb": "command",
-        "text": "data get entity @e[tag=return_target,limit=1] Pos"
+        "verb": "idle",
+        "ticks": 4
       },
       {
-        "verb": "wait",
-        "ticks": 18
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "The clock in the off hand changes the echo. The husk flies off the white tile and returns to it two seconds later."
-    },
-    "maxTicks": 260,
+    "maxTicks": 220,
+    "longWait": "the echo returns the husk two seconds after the blow, and the take watches it fly and come back",
     "assert": [
       {
         "probe": "command",
-        "command": "scoreboard players get {actor} away",
-        "op": "match",
-        "value": "has 1 \\[",
-        "text": "the hit moves the target beyond 3.25 blocks"
-      },
-      {
-        "probe": "command",
-        "command": "execute at {actor} positioned ~ ~ ~-2.45 if entity @e[tag=return_target,distance=..0.25]",
-        "op": "match",
-        "value": "Test passed",
-        "text": "two seconds later the husk is back at the impact spot"
+        "command": "adaptqa demo entity @e[tag=echoT,limit=1] pos",
+        "op": "became",
+        "pattern": "\"pos\":\\[[^,\\]]+,[^,\\]]+,-(1\\.[4-9]|2\\.[0-4])",
+        "at": "result",
+        "control": true,
+        "text": "two seconds after the knockback the husk is back on the spot where it was struck, not where it flew or walked"
       }
     ],
-    "camera": {
-      "x": 6.5,
-      "y": 2.1,
-      "z": -3.1,
-      "yaw": 90,
-      "pitch": 10
-    }
+    "expect": {
+      "visual": "From the side, the actor crouches with a clock in the off hand and knocks a husk flying across the flowers; two seconds later it snaps back to the exact spot where the blow landed."
+    },
+    "rig": "the husk does not hunt the actor once it has walked up, so where it stands two seconds after the blow is the echo's doing; set before the camera rolls"
   }
 }

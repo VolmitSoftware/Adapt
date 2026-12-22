@@ -43,6 +43,7 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.block.BlockIgniteEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityKnockbackEvent;
@@ -52,15 +53,21 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
   public static final Id ID = Id.adapt("nether/ghast_ward");
   private static final Id WITHER_SKELETON = Id.minecraft("wither_skeleton");
   private static final Rgb SOUL_LIGHT = new Rgb(70, 210, 220);
+  /** Fireproof: crust patches drawn for the snuffed fire of one blast. */
+  private static final int SNUFF_MARKS = 6;
 
 
   /** Fireproof: until when the blast of the fireball each player's ward last took still counts. */
   private final Map<UUID, Long> fireballs = playerState();
+  /** Fireproof: the warded fireballs, by fireball, whose blast fire is put out until their window ends. */
+  private final Map<UUID, Snuffing> snuffing = new ConcurrentHashMap<>();
 
   public NetherGhastWard() {
     super(ID);
@@ -96,7 +103,9 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
         double removed = NetherBlastWard.absorbFireball(this, p, e, getGhastProjectileReduction(level),
             Fireproof.fireTicks(this, p, getMaxFireTicks(level)));
         if (mastery(p, Fireproof.ID)) {
-          fireballs.put(p.uuid(), System.currentTimeMillis() + Math.max(0L, getConfig().fireproofKnockbackWindowMillis));
+          long until = System.currentTimeMillis() + Math.max(0L, getConfig().fireproofBlastWindowMillis);
+          fireballs.put(p.uuid(), until);
+          snuffing.put(damager.uuid(), new Snuffing(until, new AtomicInteger()));
         }
         xp(p, removed * getConfig().xpPerMitigatedDamage);
         int reduced = (int) Math.round(removed);
@@ -159,6 +168,41 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     if (until != null && until >= System.currentTimeMillis() && mastery(p, Fireproof.ID)) {
       e.setKnockback(e.knockback().multiply(fireproofKnockbackFactor()));
     }
+  }
+
+  /** Fireproof: the fire a warded fireball's blast lights is put out as it starts, with a cooling crust where it stood. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(BlockIgniteEvent e) {
+    EntityRef igniter = e.igniter();
+    if (snuffing.isEmpty() || igniter == null
+        || (e.cause() != BlockIgniteEvent.Cause.EXPLOSION && e.cause() != BlockIgniteEvent.Cause.FIREBALL)) {
+      return;
+    }
+    Snuffing blast = snuffing.get(igniter.uuid());
+    if (blast == null || blast.until() < System.currentTimeMillis()) {
+      return;
+    }
+    e.setCancelled(true);
+    int snuffed = blast.count().getAndIncrement();
+    if (snuffed < SNUFF_MARKS) {
+      boolean hiss = snuffed == 0;
+      Fx.cue(this, e.block().location().add(0.5D, 0.02D, 0.5D), new FxCue(NetherDeclarations.Cues.FIRE_SNUFFED, FxArgs.builder().flag("sound", hiss).build()),
+          FxPriority.COMBAT, FxKind.AESTHETIC, null, (FxEmitter fx) -> {
+            fx.particle(Particles.SMOKE, 2, 0D, 0.2D, 0D, 0.15D, 0.02D);
+            if (hiss) {
+              fx.sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.5F, 1.0F);
+            }
+          });
+    }
+  }
+
+  @Override
+  public void onTick() {
+    long now = System.currentTimeMillis();
+    snuffing.values().removeIf((Snuffing blast) -> blast.until() < now);
+  }
+
+  private record Snuffing(long until, AtomicInteger count) {
   }
 
   /** Fireproof: the share of a warded fireball's knockback that is left. */
@@ -225,8 +269,8 @@ public class NetherGhastWard extends SimpleAdaptation<NetherGhastWard.Config> {
     double maxExplosionReduction = 0.65;
     @ConfigDoc(value = "Fireproof Mastery: share of a warded fireball's knockback that is left; 0.5 is half.", impact = "Lower values throw you less far when a fireball lands.")
     double fireproofKnockbackFactor = 0.5;
-    @ConfigDoc(value = "Fireproof Mastery: milliseconds after a warded fireball hit during which its blast knockback is cut.", impact = "Higher values still catch a blast that arrives late.")
-    long fireproofKnockbackWindowMillis = 500;
+    @ConfigDoc(value = "Fireproof Mastery: milliseconds after a warded fireball hit during which its blast knockback is cut and the fire it lights is put out.", impact = "Higher values still catch a blast that arrives late.")
+    long fireproofBlastWindowMillis = 500;
     @ConfigDoc(value = "Controls Wither Skeleton Reduction Base for the Nether Ghast Ward adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     double witherSkeletonReductionBase = 0.1;
     @ConfigDoc(value = "Controls Wither Skeleton Reduction Factor for the Nether Ghast Ward adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")

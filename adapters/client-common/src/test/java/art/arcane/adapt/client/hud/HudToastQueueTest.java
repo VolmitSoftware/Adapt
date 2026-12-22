@@ -318,6 +318,18 @@ class HudToastQueueTest {
     }
 
     @Test
+    void aMasterworkToastWaitsOutTheScreenItWasEarnedInAndShowsWhenItCloses() {
+        model.toasts().configure(3000L, 1, Double.MAX_VALUE, false);
+        model.expire(clock.millis);
+        model.toast(toast(ToastKind.MASTERWORK, "minecraft:iron_axe", "Masterworked Axes", ""));
+        model.toast(toast(ToastKind.LEVEL_UP, "minecraft:feather", "Agility 3", ""));
+        clock.advance(HudToastQueue.STALE_MILLIS * 3);
+        model.expire(clock.millis);
+        assertEquals("Masterworked Axes", model.toasts().shown().get(0).title());
+        assertEquals(0, model.toasts().queuedCount(), "the stale level-up is still dropped");
+    }
+
+    @Test
     void toastsWaitingBehindALongBurstAreNotDroppedWhileTheHudKeepsDrawing() {
         model.toasts().configure(5000L, 1, Double.MAX_VALUE, false);
         model.expire(clock.millis);

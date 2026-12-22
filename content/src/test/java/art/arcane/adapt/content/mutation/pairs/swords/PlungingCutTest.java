@@ -2,18 +2,21 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Featherweight;
+import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
 import art.arcane.adapt.content.skill.SkillKinetics;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -71,6 +74,18 @@ class PlungingCutTest {
     swords.bench.player.setFallDistance(20F);
 
     assertThat(swords.crit(zombie).damage()).isCloseTo(4D + 8D + SLASH, within(1.0E-9D));
+  }
+
+  @Test
+  void ordinarySwordHitsUseOnlyTheSpeedDirectedAtTheFoe() {
+    swords.bench.ability("swords", "kinetics", AbilitySlot.FIRST, 2);
+    swords.bench.upgrade("swords", TempestFlow.class, 1);
+    swords.bench.player.setMovement(new Vec3(0D, 0D, -0.4D));
+    assertThat(swords.bench.kit.hit(swords.bench.player, zombie, 4D, false).damage()).isEqualTo(4D);
+    swords.bench.player.setMovement(new Vec3(0D, 0D, 8D));
+    assertThat(swords.bench.kit.hit(swords.bench.player, zombie, 4D, false).damage()).isEqualTo(4D);
+    swords.bench.player.setMovement(new Vec3(0D, 0D, 0.4D));
+    assertThat(swords.bench.kit.hit(swords.bench.player, zombie, 4D, false).damage()).isCloseTo(9D, within(1.0E-6D));
   }
 
   @Test

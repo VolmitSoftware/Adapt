@@ -85,7 +85,9 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.ToDoubleFunction;
 
 public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallConfig> {
   public static final Id ID = Id.adapt("chronos/instant_recall");
@@ -115,6 +117,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   private final RideTracker rides = new RideTracker(playerState(), (EntityRef vehicle) -> true,
       (PlayerRef rider, EntityRef vehicle, double distance) -> captureSnapshot(rider));
   private Subscription bound = Subscription.NONE;
+  private static final List<ToDoubleFunction<PlayerRef>> COOLDOWN_SCALES = new CopyOnWriteArrayList<>();
   private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
   /** Masterworked: the slow left on the chasers at the spot a recall leaves. */
   private final ChronosHourglass chaseSlow = new ChronosHourglass(this, playerState());
@@ -284,6 +287,23 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
 
   private long getCooldownMillis(int level) {
     return getRewindDurationMillis(level) + (getConfig().cooldownPaddingSeconds * 1000L);
+  }
+
+  /** Multiplies each Instant Recall cooldown as it starts by {@code scale} for that player; scales multiply. */
+  public static Subscription cooldownScale(ToDoubleFunction<PlayerRef> scale) {
+    COOLDOWN_SCALES.add(scale);
+    return () -> COOLDOWN_SCALES.remove(scale);
+  }
+
+  long scaledCooldownMillis(PlayerRef p, int level) {
+    double factor = 1D;
+    for (ToDoubleFunction<PlayerRef> scale : COOLDOWN_SCALES) {
+      double value = scale.applyAsDouble(p);
+      if (Double.isFinite(value)) {
+        factor *= Math.max(0D, value);
+      }
+    }
+    return Math.round(getCooldownMillis(level) * factor);
   }
 
   private long getMaximumHistoryMillis() {
@@ -866,7 +886,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
 
   boolean payRecall(PlayerRef p, long elapsedMillis) {
     int seconds = price(elapsedMillis);
-    if (seconds == 0 || !ChronosRestoration.spendCharge(p.inventory(), seconds)) {
+    if (seconds == 0 || !ChronosBottle.pay(p, ChronosBottle.CostKind.RECALL, seconds)) {
       return false;
     }
     addStat(p, "chronos.time-bottle.seconds-spent", seconds);
@@ -989,7 +1009,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
     }
 
     UUID operationId = UUID.randomUUID();
-    long recallCooldownMillis = getCooldownMillis(level);
+    long recallCooldownMillis = scaledCooldownMillis(p, level);
     cooldowns.put(id, castAt + recallCooldownMillis);
     HudStatus.cooldown(id, this, castAt, recallCooldownMillis);
     ItemCooldowns.pushMaterial(p, CLOCK, recallCooldownMillis);
@@ -1109,7 +1129,7 @@ public class ChronosInstantRecall extends SimpleAdaptation<ChronosInstantRecallC
   private void traceBack(PlayerRef p, int level, List<Snapshot> path, FinalRecall recall, long castAt) {
     UUID id = p.uuid();
     int ticks = getRewindAnimationTicks();
-    long recallCooldownMillis = getCooldownMillis(level);
+    long recallCooldownMillis = scaledCooldownMillis(p, level);
     cooldowns.put(id, castAt + recallCooldownMillis);
     HudStatus.cooldown(id, this, castAt, recallCooldownMillis);
     ItemCooldowns.pushMaterial(p, CLOCK, recallCooldownMillis);

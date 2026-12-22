@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
-import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -10,7 +9,8 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.fx.SkillMaterial;
+import art.arcane.adapt.api.world.FlyInRig;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
@@ -29,11 +29,14 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 
 
 public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Config> {
@@ -42,6 +45,7 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
   private static final byte ON_HIT = 1;
   private static final byte BLOCK_ONLY = 2;
   private static final Id INFINITY = Id.minecraft("infinity");
+  private static final Map<Id, Function<ProjectileRef, @Nullable ItemRef>> CONTRIBUTIONS = new ConcurrentHashMap<>();
 
   public RangedArrowRecovery() {
     super(ID);
@@ -92,10 +96,14 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
       return;
     }
     arrow.data().remove(RECOVERY_KEY);
+    ItemRef contributed = contributed(arrow);
+    if (contributed != null && contributed.isEmpty()) {
+      return;
+    }
     ArrowPickup pickupStatus = arrow.pickupRule();
     arrow.setPickupRule(ArrowPickup.DISALLOWED);
     Loc impact = arrow.location();
-    ItemRef carried = arrow.item();
+    ItemRef carried = contributed == null ? arrow.item() : contributed;
     ItemRef snapshot = carried == null || carried.isEmpty() ? null : carried.copyWithAmount(1);
     if (!AdaptApi.scheduler().runEntity(shooter, () -> recoverArrow(shooter, arrow, impact, snapshot, pickupStatus),
         () -> AdaptApi.scheduler().runEntity(arrow, () -> restorePickup(arrow, pickupStatus)))) {
@@ -124,7 +132,11 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
         || !withinReturnRange(shooter, arrow.location())) {
       return;
     }
-    ItemRef carried = arrow.item();
+    ItemRef contributed = contributed(arrow);
+    if (contributed != null && contributed.isEmpty()) {
+      return;
+    }
+    ItemRef carried = contributed == null ? arrow.item() : contributed;
     ItemRef recovered = carried == null || carried.isEmpty()
         ? AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1)
         : carried.copyWithAmount(1);
@@ -146,8 +158,21 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
   }
 
   private void returnStuckArrow(PlayerRef shooter, ItemRef recovered, Loc impact) {
-    RangedFidelity.flyTo(recovered, impact, shooter, RangedFidelity.RETURN_FLIGHT);
+    showReturn(shooter, recovered, impact);
     deliverRecoveredArrow(shooter, recovered);
+  }
+
+  /**
+   * The recovered arrow flying back tip first along a shallow arc into the shooter's hand: drawn by the client where it
+   * can, otherwise as a real arrow on a display that every viewer sees, with a puff where it came loose.
+   */
+  private void showReturn(PlayerRef shooter, ItemRef recovered, Loc impact) {
+    if (RangedFidelity.flyTo(recovered, impact, shooter, RangedFidelity.ARROW_RETURN_FLIGHT)) {
+      return;
+    }
+    FlyInRig.fly(this, recovered.copyWithAmount(1), impact, shooter, RangedFidelity.ARROW_RETURN_FLIGHT, shooter,
+        (PlayerRef viewer) -> true);
+    fx(impact, FxPriority.AMBIENT, FxKind.AESTHETIC, shooter).dustBurst(SkillMaterial.RANGED_LIGHT, 3, 0.2D, 0.9F);
   }
 
   private void recoverArrow(PlayerRef shooter, ProjectileRef arrow, Loc impact, ItemRef snapshot, ArrowPickup pickupStatus) {
@@ -157,17 +182,9 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     }
 
     ItemRef recovered = snapshot == null ? AdaptApi.platform().host().items().create(RangedProjectiles.ARROW, 1) : snapshot;
-    boolean flown = RangedFidelity.flyTo(recovered, impact, shooter, RangedFidelity.RETURN_FLIGHT);
+    showReturn(shooter, recovered, impact);
     deliverRecoveredArrow(shooter, recovered);
     addStat(shooter, "ranged.arrow-recovery.arrows-recovered", 1);
-    if (flown) {
-      return;
-    }
-    Loc eye = shooter.eyeLocation();
-    GearRigs.streak(this, impact, eye.position(), GearRigs.glass(new Rgb(120, 220, 90)), 0.06D, 8, FxKind.AESTHETIC, shooter, GearRigs.EVERYONE);
-    fx(impact, FxPriority.AMBIENT, FxKind.AESTHETIC, shooter)
-        .dustBurst(new Rgb(120, 220, 90), 3, 0.2D, 0.9F)
-        .chord(Sounds.ENTITY_ITEM_PICKUP, 0.5F, 1.4F, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.3F, 1.8F);
   }
 
   static void restorePickup(ProjectileRef arrow, ArrowPickup pickupStatus) {
@@ -181,6 +198,25 @@ public class RangedArrowRecovery extends SimpleAdaptation<RangedArrowRecovery.Co
     for (ItemRef leftover : leftovers) {
       shooter.world().dropItemNaturally(shooter.location().position(), leftover);
     }
+  }
+
+  /**
+   * Lets {@code source} decide what Arrow Recovery hands back for its own arrows: {@code recovered} returns the item to
+   * give, an empty stack to give nothing and leave the arrow alone, or null for an arrow that is not its own. Registering
+   * the same source again replaces it.
+   */
+  public static void contributeRecovery(Id source, Function<ProjectileRef, @Nullable ItemRef> recovered) {
+    CONTRIBUTIONS.put(source, recovered);
+  }
+
+  private static @Nullable ItemRef contributed(ProjectileRef arrow) {
+    for (Function<ProjectileRef, @Nullable ItemRef> contribution : CONTRIBUTIONS.values()) {
+      ItemRef recovered = contribution.apply(arrow);
+      if (recovered != null) {
+        return recovered;
+      }
+    }
+    return null;
   }
 
   /** Reserve a paid shot for one return, excluding both ordinary pickup and Arrow Recovery. */

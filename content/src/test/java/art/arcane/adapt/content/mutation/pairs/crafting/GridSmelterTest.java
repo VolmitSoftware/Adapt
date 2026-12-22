@@ -43,11 +43,11 @@ class GridSmelterTest {
   }
 
   @Test
-  void eightSmeltsBurnOneCoalAtTheFirstLevel() {
+  void twelveSmeltsBurnOneCoalAtTheFirstLevel() {
     craft.ability(AbilitySlot.FIRST, 1, GridSmelter.class);
     craft.bench.player.inventory().addItem(CraftingBench.item("coal", 2));
 
-    for (int smelt = 0; smelt < 8; smelt++) {
+    for (int smelt = 0; smelt < 12; smelt++) {
       smelt();
     }
 
@@ -95,7 +95,7 @@ class GridSmelterTest {
         CraftingBench.item("raw_iron", 64));
 
     assertThat(batch.isCancelled()).isFalse();
-    assertThat(craft.bench.count(Id.minecraft("coal"))).isEqualTo(1);
+    assertThat(craft.bench.count(Id.minecraft("coal"))).isEqualTo(3);
   }
 
   @Test
@@ -120,7 +120,7 @@ class GridSmelterTest {
     craft.complete(smelt());
 
     assertThat(craft.bench.count(Id.minecraft("coal"))).isZero();
-    for (int i = 1; i < 8; i++) {
+    for (int i = 1; i < 12; i++) {
       assertThat(craft.complete(smelt()).isCancelled()).isFalse();
     }
     assertThat(smelt().isCancelled()).isTrue();
@@ -148,7 +148,7 @@ class GridSmelterTest {
 
     PlayerStateRegistry.clearPlayer(craft.bench.player.uuid());
 
-    for (int smelt = 1; smelt < 8; smelt++) {
+    for (int smelt = 1; smelt < 12; smelt++) {
       assertThat(smelt().isCancelled()).isFalse();
     }
     assertThat(smelt().isCancelled()).isTrue();

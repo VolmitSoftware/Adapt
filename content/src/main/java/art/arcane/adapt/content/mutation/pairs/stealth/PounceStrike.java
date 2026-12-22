@@ -1,92 +1,144 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.agility.AgilityWallLatch;
-import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
-import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.stealth.StealthExecution;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.StealthDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
-import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Stealth leading Agility, third ability: a hit landed unseen within a moment of an air dash or of letting go of a wall
- * kills outright like Death Mark, on mobs up to a raised health cap.
+ * Stealth leading Agility, third ability: a hit within a moment of a Skyrunner air dash or wall release, or the landing
+ * of a Gargoyle dive, on a creature that could not see you when the approach began, is a Death Mark execution up to a
+ * raised health cap. It fires while Death Mark cools down and leaves that cooldown alone.
  */
 public final class PounceStrike extends PairAbility<PounceStrike.Config> {
-  private static final MotionGrant DASH = MotionGrant.of(AgilityMotionIds.KERNEL_AIR_DASH);
-  private static final MotionGrant WALL = MotionGrant.of(AgilityMotionIds.KERNEL_WALL_JUMP);
-  private static final double DILATION = 0.25D;
-  private static final int DILATION_TICKS = 6;
-  private final Map<UUID, Long> pounces = new ConcurrentHashMap<>();
-  private volatile boolean listening;
-  private final AgilityWallLatch latch = new AgilityWallLatch(this, new ConcurrentHashMap<UUID, BlockRef>());
+  private static final Id PHANTOM = Id.minecraft("phantom_membrane");
+  private final Map<UUID, Approach> approaches = playerState();
+  private Subscription dashHook = Subscription.NONE;
+  private Subscription releaseHook = Subscription.NONE;
 
   public PounceStrike(MutationSlot slot) {
-    super(slot, Config.class, Id.minecraft("phantom_membrane"));
-    requires(DeathMark.ID);
+    super(slot, Config.class, PHANTOM);
+    requires(DeathMark.ID, Skyrunner.ID);
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.f(byLevel(getConfig().capScaleByLevel, level), 2) + "x", 1);
+    statLore(v, Format.f(byLevel(getConfig().capMultByLevel, level), 2) + "x", 1);
+    statLore(v, Format.duration(cooldownMillis(level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerMoveEvent e) {
-    PlayerRef player = e.player();
-    listen();
-    if (DASH.granted(player.uuid())) {
-      return;
-    }
-    Loc to = e.to();
-    if (to == null || player.isOnGround() || player.vehicle() != null) {
-      return;
-    }
-    double dx = to.x() - e.from().x();
-    double dz = to.z() - e.from().z();
-    if ((dx * dx) + (dz * dz) >= getConfig().dashStep * getConfig().dashStep && getActiveLevel(player) > 0) {
-      pounces.put(player.uuid(), System.currentTimeMillis());
-    }
+  @Override
+  protected void onRuntimeActivated() {
+    dashHook = Skyrunner.onDash(this::approach);
+    releaseHook = Skyrunner.onLatchRelease(this::approach);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    if (!e.isSneaking() && !player.isOnGround() && !WALL.granted(player.uuid()) && getActiveLevel(player) > 0
-        && latch.findWall(player) != null) {
-      pounces.put(player.uuid(), System.currentTimeMillis());
+  @Override
+  public void unregister() {
+    dashHook.cancel();
+    releaseHook.cancel();
+    approaches.clear();
+    super.unregister();
+  }
+
+  /** A dash began or a wall was let go: records which creatures nearby could not see the player at this moment. */
+  void approach(PlayerRef player) {
+    if (getActiveLevel(player) <= 0) {
+      return;
     }
+    Set<UUID> eligible = new HashSet<>();
+    int checked = 0;
+    for (EntityRef entity : StealthCore.nearbyEntities(player.location(), getConfig().snapshotRadius,
+        (EntityRef candidate) -> candidate instanceof MobRef)) {
+      if (++checked > getConfig().snapshotLimit) {
+        break;
+      }
+      if (entity instanceof MobRef mob && eligible(player, mob)) {
+        eligible.add(mob.uuid());
+      }
+    }
+    approaches.put(player.uuid(), new Approach(AdaptApi.clock().millis() + getConfig().windowMillis, eligible,
+        player.location().position()));
+  }
+
+  /**
+   * A Gargoyle dive was launched at {@code target}: its eligibility is read now, and the landing hit counts for
+   * {@code millis} whatever the dash window.
+   */
+  public void dive(PlayerRef player, LivingRef target, long millis) {
+    Set<UUID> eligible = getActiveLevel(player) > 0 && eligible(player, target) ? Set.of(target.uuid()) : Set.of();
+    approaches.put(player.uuid(), new Approach(AdaptApi.clock().millis() + millis, eligible, player.location().position()));
+  }
+
+  /** The landing of a Gargoyle dive: the strike on {@code target}; false when it is not a pounce. */
+  public boolean strike(PlayerRef player, LivingRef target) {
+    Approach approach = approaches.get(player.uuid());
+    if (approach == null || !approach.covers(target)) {
+      return false;
+    }
+    return fire(player, target, target.location(), false);
+  }
+
+  /** Whether a pounce on {@code mob} would kill it now: eligible, within the raised cap and ready. */
+  public boolean wouldKill(PlayerRef player, LivingRef mob) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || !eligible(player, mob) || !readyToFire(player)) {
+      return false;
+    }
+    return StealthExecution.maxHealth(mob) <= raisedCap(player, mob, level);
+  }
+
+  /** The creature was not targeting the player and could not see them, and may be executed at all. */
+  private static boolean eligible(PlayerRef player, LivingRef target) {
+    if (TargetRules.claimed(target) || !StealthExecution.isExecutable(player, target)) {
+      return false;
+    }
+    if (target instanceof MobRef mob) {
+      LivingRef hunted = mob.target();
+      if (hunted != null && hunted.uuid().equals(player.uuid())) {
+        return false;
+      }
+    }
+    return StealthKit.unseenBy(player, target);
+  }
+
+  private double raisedCap(PlayerRef player, LivingRef target, int level) {
+    return StealthExecution.cap(player, target) * byLevel(getConfig().capMultByLevel, level);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -96,80 +148,57 @@ public final class PounceStrike extends PairAbility<PounceStrike.Config> {
       return;
     }
     PlayerRef player = combat.attacker();
-    Long at = pounces.get(player.uuid());
-    if (at == null || System.currentTimeMillis() - at > getConfig().windowMillis
-        || !StealthExecution.isExecutable(player, combat.target()) || !StealthKit.unseenBy(player, combat.target())) {
+    Approach approach = approaches.get(player.uuid());
+    if (approach == null || !approach.covers(combat.target())) {
       return;
     }
     fire(player, combat.target(), combat.target().location(), false, e);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerQuitEvent e) {
-    pounces.remove(e.player().uuid());
-  }
-
   @Override
   public Outcome run(BlockUse use) {
-    EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     LivingRef target = use.target();
     PlayerRef player = use.player();
-    DeathMark mark = StealthKit.enabled(DeathMark.ID, DeathMark.class);
-    int markLevel = mark == null ? 0 : mark.getActiveLevel(player);
-    if (e == null || target == null || markLevel <= 0) {
+    Approach approach = approaches.get(player.uuid());
+    if (target == null || approach == null || !approach.covers(target) || !TargetRules.harmable(this, player, target)) {
       return Outcome.MISSED;
     }
-    double cap = mark.getHealthCap(markLevel);
-    double health = StealthExecution.maxHealth(target);
-    if (health <= cap || health > cap * byLevel(getConfig().capScaleByLevel, use.level())) {
+    EntityDamageByEntityEvent hit = context(EntityDamageByEntityEvent.class);
+    if (!StealthExecution.execute(player, target, raisedCap(player, target, use.level()), true, false, hit)) {
       return Outcome.MISSED;
     }
-    pounces.remove(player.uuid());
-    StealthExecution.applyExecutionDamage(e, target.health());
-    UnarmedFx.timeScale(target, DILATION, DILATION_TICKS);
-    cue(target.location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("pounce")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.burst(Particles.CRIT, 2, 0.14D).sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.34F, 0.72F));
-    return Outcome.INSTANT;
+    StealthExecution.exclude(target, player.uuid(), AdaptApi.clock().millis() + getConfig().excludeMillis);
+    approaches.remove(player.uuid());
+    HudStatus.cooldown(player, this, cooldownMillis(use.level()));
+    cue(target.location(), new FxCue(StealthDeclarations.cue("pounce"), FxArgs.builder()
+            .vector("from", approach.from()).number("height", target.height()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+            .burst(Particles.CRIT, 3, 0.14D).sound(Sounds.ENTITY_PHANTOM_FLAP, 0.6F, 0.7F));
+    addStat(player, "stealth.pounce-strike.pounces", 1);
+    return Outcome.QUIET;
   }
 
-  /** Opens the pounce window from the Agility kernels' own dash and wall kick where they run on the client. */
-  private void listen() {
-    if (listening || !MotionGrant.live()) {
-      return;
-    }
-    listening = true;
-    DASH.onAct(getId(), this::pounced);
-    WALL.onAct(getId(), this::pounced);
-  }
-
-  private void pounced(PlayerRef player, MotionResult result) {
-    if (result.acted() && getActiveLevel(player) > 0) {
-      pounces.put(player.uuid(), System.currentTimeMillis());
+  private record Approach(long until, Set<UUID> eligible, Vec3 from) {
+    boolean covers(LivingRef target) {
+      return AdaptApi.clock().millis() <= until && eligible.contains(target.uuid());
     }
   }
 
-  @Override
-  public void unregister() {
-    if (listening) {
-      DASH.clear(getId());
-      WALL.clear(getId());
-      listening = false;
-    }
-    pounces.clear();
-    super.unregister();
-  }
-
-  @ConfigDescription("An unseen hit just after an air dash or a wall release kills mobs above Death Mark's health cap.")
+  @ConfigDescription("A hit just after a Skyrunner dash, wall release or Gargoyle dive, on a creature that could not see you, executes it like Death Mark up to a raised health cap.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "How far past Death Mark's health cap a pounce can kill, at levels 1, 2 and 3, as a multiple of the cap.", impact = "Higher values let pounces kill tougher mobs.")
-    double[] capScaleByLevel = {1.25D, 1.5D, 1.75D};
+    @ConfigDoc(value = "How far past Death Mark's health cap a pounce kills, at levels 1, 2 and 3, as a multiple of the cap.", impact = "Higher values let pounces kill tougher creatures.")
+    double[] capMultByLevel = {1.5D, 2D, 2.5D};
     @ConfigDoc(value = "How long after a dash or wall release the hit must land, in milliseconds.", impact = "Higher values give more time to strike.")
-    long windowMillis = 1_000L;
-    @ConfigDoc(value = "Horizontal blocks per move, while airborne, that count as an air dash.", impact = "Lower values let ordinary jumps count.")
-    double dashStep = 0.55D;
+    long windowMillis = 1_500L;
+    @ConfigDoc(value = "How far around you creatures are checked for having seen you when a dash or release begins, in blocks.", impact = "Higher values consider creatures farther away.")
+    double snapshotRadius = 24D;
+    @ConfigDoc(value = "Most creatures checked when a dash or release begins.", impact = "Higher values cost more in crowded places.")
+    int snapshotLimit = 32;
+    @ConfigDoc(value = "How long Death Mark ignores a creature this ability executed, in milliseconds.", impact = "Keeps Death Mark from striking the same hit twice.")
+    long excludeMillis = 1_000L;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{15_000L, 12_000L, 9_000L};
+      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};
     }
   }
 }

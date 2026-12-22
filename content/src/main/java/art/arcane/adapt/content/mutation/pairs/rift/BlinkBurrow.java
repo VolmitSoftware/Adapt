@@ -142,7 +142,7 @@ public final class BlinkBurrow extends PairAbility<BlinkBurrow.Config> {
     int safeFloorMargin = 16;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{15_000L, 10_000L, 6000L};
     }
   }
 }

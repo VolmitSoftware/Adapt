@@ -21,13 +21,15 @@ final class PathSweep {
   private final int maxContacts;
   private final BooleanSupplier moving;
   private final Predicate<LivingRef> contact;
+  private final boolean players;
   private final Set<UUID> touched = new HashSet<>();
   private int ticksLeft;
   private int contacts;
 
   private PathSweep(PlayerRef player, int ticks, double radius, int maxContacts, BooleanSupplier moving,
-                    Predicate<LivingRef> contact) {
+                    Predicate<LivingRef> contact, boolean players) {
     this.player = player;
+    this.players = players;
     this.ticksLeft = ticks;
     this.radius = radius;
     this.maxContacts = maxContacts;
@@ -41,7 +43,13 @@ final class PathSweep {
    */
   static void follow(PlayerRef player, int ticks, double radius, int maxContacts, BooleanSupplier moving,
                      Predicate<LivingRef> contact) {
-    new PathSweep(player, ticks, radius, maxContacts, moving, contact).step();
+    new PathSweep(player, ticks, radius, maxContacts, moving, contact, false).step();
+  }
+
+  /** {@link #follow} that also hands other players its body passes through to the callback. */
+  static void followAll(PlayerRef player, int ticks, double radius, int maxContacts, BooleanSupplier moving,
+                        Predicate<LivingRef> contact) {
+    new PathSweep(player, ticks, radius, maxContacts, moving, contact, true).step();
   }
 
   private void step() {
@@ -52,7 +60,7 @@ final class PathSweep {
       if (contacts >= maxContacts) {
         return;
       }
-      if (nearby instanceof LivingRef living && !(nearby instanceof PlayerRef) && !living.isDead()
+      if (nearby instanceof LivingRef living && (players ? !player.uuid().equals(living.uuid()) : !(nearby instanceof PlayerRef)) && !living.isDead()
           && !player.uuid().equals(living.tameOwner()) && touched.add(living.uuid()) && contact.test(living)) {
         contacts++;
       }

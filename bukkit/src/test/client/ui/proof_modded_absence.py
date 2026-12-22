@@ -248,7 +248,7 @@ class Reader:
         for _ in range(12):
             if scroll is None:
                 break
-            self.session.op('scroll', x=float(scroll['x']) + float(scroll['w']) / 2, y=float(scroll['y']) + float(scroll['h']) / 2, dx=0.0, dy=-5.0)
+            self.session.scroll(float(scroll['x']) + float(scroll['w']) / 2, float(scroll['y']) + float(scroll['h']) / 2, -5.0)
             time.sleep(0.6)
             now: dict = self.tree()
             scroll = find(now, 'adaptations.scroll')

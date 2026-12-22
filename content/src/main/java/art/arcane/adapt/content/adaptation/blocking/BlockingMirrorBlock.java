@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.blocking;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.fx.GearRigs;
@@ -46,6 +47,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -63,6 +65,10 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
   public static final Id ID = Id.adapt("blocking/mirror_block");
   private final BlockingMirror mirror = new BlockingMirror(this, "mirror-damage-factor", this::commitReflection);
   private final BlockingParry parry = new BlockingParry(this, playerState());
+  /** Returns other abilities ask for: same damage key, so this mirror's hit handler scales them, but no cooldown or XP. */
+  private final BlockingMirror returns = new BlockingMirror(this, "mirror-damage-factor",
+      (PlayerRef defender, BlockingMirror.Reflection reflection) -> {
+      });
 
   public BlockingMirrorBlock() {
     super(ID);
@@ -87,11 +93,13 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
   @Override
   protected void onRuntimeActivated() {
     mirror.activate();
+    returns.activate();
   }
 
   @Override
   public void unregister() {
     mirror.close();
+    returns.close();
     super.unregister();
   }
 
@@ -160,6 +168,31 @@ public class BlockingMirrorBlock extends SimpleAdaptation<BlockingMirrorBlock.Co
     if (mirror.reflect(defender, projectile, shot)) {
       e.setCancelled(true);
     }
+  }
+
+  /**
+   * Sends {@code projectile} back at its shooter with Mirror Block's speed and damage at level {@code tier}, the defender
+   * as its new shooter, marked so no mirror returns it again, and wears the defender's shield a point. It skips Mirror
+   * Block's roll, cooldown and XP. False when Mirror Block is not loaded, the shot was already reflected, {@code owner}
+   * may not harm the shooter, or the return could not start; the caller cancels the hit only on true.
+   */
+  public static boolean reflect(Adaptation<?> owner, PlayerRef defender, ProjectileRef projectile, int tier) {
+    BlockingMirrorBlock block = AdaptApi.content().adaptation(ID).filter(BlockingMirrorBlock.class::isInstance)
+        .map(BlockingMirrorBlock.class::cast).orElse(null);
+    EntityRef shooter = projectile.shooter();
+    if (block == null || !block.returns.accepting() || BlockingMirror.reflected(projectile)
+        || (shooter != null && !owner.canDamageTarget(defender, shooter))) {
+      return false;
+    }
+    int level = Math.max(1, tier);
+    BlockingMirror.Shot shot = new BlockingMirror.Shot(block.getReflectVelocityFactor(level),
+        block.getReflectedDamageFactor(level), 0L, block.getConfig().minReflectedVelocitySquared,
+        block.getConfig().fallbackReflectedSpeed);
+    if (!block.returns.reflect(defender, projectile, shot)) {
+      return false;
+    }
+    BlockingShields.wear(owner, defender, 1);
+    return true;
   }
 
   public static void mirrorFlash(Adaptation<?> owner, PlayerRef defender) {

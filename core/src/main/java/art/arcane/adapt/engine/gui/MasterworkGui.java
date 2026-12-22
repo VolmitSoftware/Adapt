@@ -252,8 +252,9 @@ public final class MasterworkGui {
   }
 
   /**
-   * Masterworks the skill for the player and reopens its page; a refusal is told on the action bar, a success by
-   * {@link art.arcane.adapt.engine.masterwork.MasterworkMoment}.
+   * Masterworks the skill for the player. A refusal is told on the action bar and reopens the skill's page; a success
+   * leaves the menu closed so the player sees {@link art.arcane.adapt.engine.masterwork.MasterworkMoment}'s title and
+   * ceremony instead of a menu over them.
    */
   static void complete(PlayerRef player, Skill<?> skill) {
     AdaptPlayer adaptPlayer = adaptPlayer(player);
@@ -261,9 +262,10 @@ public final class MasterworkGui {
       return;
     }
     MasterworkResult result = PlayerApi.profile(adaptPlayer).masterwork(skill.getId());
-    if (!result.succeeded()) {
-      AdaptHud.actionBar(player, TextFormat.RED + resultText(result.status(), skill.getLocalizedName(), player.name()));
+    if (result.succeeded()) {
+      return;
     }
+    AdaptHud.actionBar(player, TextFormat.RED + resultText(result.status(), skill.getLocalizedName(), player.name()));
     ComponentHost.of(skill).openGui(player);
   }
 

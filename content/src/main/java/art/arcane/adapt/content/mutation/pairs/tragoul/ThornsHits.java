@@ -76,13 +76,22 @@ final class ThornsHits {
       AbilityDamage.deal(target, damage, player);
       double drained = Math.max(0D, before - (target.isDead() ? 0D : target.health()));
       if (drained > 0D) {
-        AdaptApi.scheduler().runEntity(player, () -> heal(player, drained));
+        AdaptApi.scheduler().runEntity(player, () -> heal(player, drained, true));
       }
     });
   }
 
-  static void heal(PlayerRef player, double amount) {
+  /**
+   * Heals the player by up to {@code amount}. With {@code pastCap} the health is set directly; without it the heal goes
+   * through Crimson Tide's per-second siphon cap when the player holds it.
+   */
+  static void heal(PlayerRef player, double amount, boolean pastCap) {
     if (!player.isOnline() || player.isDead()) {
+      return;
+    }
+    CrimsonTide tide = pastCap ? null : tide();
+    if (tide != null && tide.getActiveLevel(player) > 0) {
+      tide.heal(player, amount);
       return;
     }
     double most = player.attributeValue(Attributes.MAX_HEALTH);

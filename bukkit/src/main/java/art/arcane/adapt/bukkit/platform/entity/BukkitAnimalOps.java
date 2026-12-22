@@ -3,6 +3,8 @@ package art.arcane.adapt.bukkit.platform.entity;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.InventorySlice;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -25,6 +27,11 @@ import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Hoglin;
+import org.bukkit.entity.Llama;
+import org.bukkit.entity.Panda;
+import org.bukkit.entity.Piglin;
+import org.bukkit.entity.PiglinAbstract;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.MushroomCow;
 import org.bukkit.entity.PigZombie;
@@ -42,6 +49,7 @@ import org.bukkit.event.entity.EntityTameEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.loot.LootContext;
 import org.bukkit.loot.LootTable;
+import org.bukkit.loot.LootTables;
 import org.bukkit.loot.Lootable;
 
 import java.util.ArrayList;
@@ -50,6 +58,8 @@ import java.util.Random;
 import java.util.UUID;
 
 public final class BukkitAnimalOps implements AnimalOps {
+  private static final int DONKEY_CHEST_SLOTS = 15;
+
   @Override
   public boolean isPeacefulAnimalType(Id entityType) {
     EntityType type = entityType == null ? null : BukkitRefs.entityType(entityType);
@@ -153,6 +163,12 @@ public final class BukkitAnimalOps implements AnimalOps {
   }
 
   @Override
+  public EntityRef leashHolder(EntityRef entity) {
+    return handle(entity) instanceof LivingEntity living && living.isLeashed()
+        ? BukkitRefs.entity(living.getLeashHolder()) : null;
+  }
+
+  @Override
   public boolean isTamed(EntityRef entity) {
     return handle(entity) instanceof Tameable tameable && tameable.isTamed();
   }
@@ -160,6 +176,17 @@ public final class BukkitAnimalOps implements AnimalOps {
   @Override
   public boolean carriesChest(EntityRef entity) {
     return handle(entity) instanceof ChestedHorse horse && horse.isCarryingChest();
+  }
+
+  @Override
+  public InventoryRef packInventory(EntityRef entity) {
+    if (!(handle(entity) instanceof ChestedHorse horse) || !horse.isCarryingChest()) {
+      return null;
+    }
+    InventoryRef whole = BukkitRefs.inventory(horse.getInventory());
+    // Saddle, armor and carpet slots come first on every version; the chest slots are always the last ones.
+    int chest = Math.min(horse instanceof Llama llama ? llama.getStrength() * 3 : DONKEY_CHEST_SLOTS, whole.size());
+    return new InventorySlice(whole, whole.size() - chest, chest);
   }
 
   @Override
@@ -318,6 +345,68 @@ public final class BukkitAnimalOps implements AnimalOps {
     PaperCompat.setAggressive(mob, false);
     mob.setMemory(MemoryKey.ANGRY_AT, null);
     mob.setMemory(MemoryKey.UNIVERSAL_ANGER, null);
+  }
+
+  @Override
+  public List<ItemRef> rollBarter(EntityRef piglin, ItemRef input, Random random) {
+    if (!(handle(piglin) instanceof Piglin handle) || input == null
+        || BukkitRefs.item(input).getType() != Material.GOLD_INGOT) {
+      return List.of();
+    }
+    LootTable table = LootTables.PIGLIN_BARTERING.getLootTable();
+    List<ItemRef> rolled = new ArrayList<>();
+    try {
+      for (ItemStack stack : table.populateLoot(random, new LootContext.Builder(handle.getLocation()).lootedEntity(handle).build())) {
+        rolled.add(BukkitRefs.item(stack));
+      }
+    } catch (IllegalArgumentException refused) {
+      return List.of();
+    }
+    return rolled;
+  }
+
+  @Override
+  public void setPandaGenes(EntityRef panda, Id main, Id hidden) {
+    if (!(handle(panda) instanceof Panda handle)) {
+      return;
+    }
+    Panda.Gene mainGene = gene(main);
+    Panda.Gene hiddenGene = gene(hidden);
+    if (mainGene != null) {
+      handle.setMainGene(mainGene);
+    }
+    if (hiddenGene != null) {
+      handle.setHiddenGene(hiddenGene);
+    }
+  }
+
+  private static Panda.Gene gene(Id name) {
+    if (name == null) {
+      return null;
+    }
+    for (Panda.Gene gene : Panda.Gene.values()) {
+      if (gene.name().equalsIgnoreCase(name.path())) {
+        return gene;
+      }
+    }
+    return null;
+  }
+
+  @Override
+  public void setImmuneToZombification(EntityRef entity, boolean immune) {
+    switch (handle(entity)) {
+      case PiglinAbstract piglin -> piglin.setImmuneToZombification(immune);
+      case Hoglin hoglin -> hoglin.setImmuneToZombification(immune);
+      case null, default -> {
+      }
+    }
+  }
+
+  @Override
+  public void setHasStung(EntityRef bee, boolean stung) {
+    if (handle(bee) instanceof Bee handle) {
+      handle.setHasStung(stung);
+    }
   }
 
   private static Entity handle(EntityRef entity) {

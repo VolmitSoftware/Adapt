@@ -46,7 +46,7 @@ class LeafCurtainTest {
 
     axes.chop(1, 62, 0, "oak_leaves");
 
-    assertThat(axes.bench.player.effect(INVISIBILITY).durationTicks()).isEqualTo(40);
+    assertThat(axes.bench.player.effect(INVISIBILITY).durationTicks()).isEqualTo(80);
     assertThat(target(zombie).isCancelled()).isTrue();
   }
 
@@ -57,7 +57,7 @@ class LeafCurtainTest {
 
     axes.chop(1, 62, 0, "oak_leaves");
 
-    assertThat(axes.bench.player.effect(INVISIBILITY).durationTicks()).isEqualTo(80);
+    assertThat(axes.bench.player.effect(INVISIBILITY).durationTicks()).isEqualTo(180);
   }
 
   @Test

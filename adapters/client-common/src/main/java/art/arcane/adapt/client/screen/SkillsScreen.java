@@ -116,7 +116,7 @@ public final class SkillsScreen extends AdaptScreen {
         CatalogIndex catalog = router().index();
         if (catalog != null) {
             for (PreferenceView preference : catalog.catalog().preferences()) {
-                if (!isDarkMode(preference)) {
+                if (!isDarkMode(preference) && !preference.id().equals(PlayerView.PACK_HUD.preferenceId())) {
                     options.add(playerToggle(preference));
                 }
             }

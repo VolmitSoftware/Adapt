@@ -4,11 +4,15 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -35,6 +39,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -48,6 +53,13 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class SilentSentry extends PairAbility<SilentSentry.Config> {
   private static final byte BOTH = HiddenGolems.INVISIBLE | HiddenGolems.SILENT;
+  private static final int MAX_HIDE_MOMENTS = 3;
+  private static final int HIDE_DELAY_TICKS = 8;
+  private static final int HIDE_TICKS = 14;
+  private static final Id WOOL_STEP = Id.minecraft("block.wool.step");
+  private static final Id WOOL_PLACE = Id.minecraft("block.wool.place");
+  private static final Id GOLEM_STEP = Id.minecraft("entity.iron_golem.step");
+  private static final Id GRAY_WOOL = Id.minecraft("gray_wool");
   private final Map<UUID, Hidden> hidden = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> ambushes = new ConcurrentHashMap<>();
   private final Golems.Cooldowns golems = new Golems.Cooldowns();
@@ -104,15 +116,37 @@ public final class SilentSentry extends PairAbility<SilentSentry.Config> {
   void hide(PlayerRef player) {
     boolean holds = getActiveLevel(player) > 0;
     long now = System.currentTimeMillis();
+    int shown = 0;
     for (GolemHandle golem : Golems.near(player, getConfig().hideRadius, (GolemHandle h) -> Golems.runs(h, GolemCoreType.GUARDIAN))) {
       MobRef body = golem.entity();
       if (!holds) {
         show(body);
       } else if (!hidden.containsKey(body.uuid()) && golems.ready(golem.id(), now)) {
-        hidden.put(body.uuid(), new Hidden(player.uuid(), body));
-        AdaptApi.scheduler().runEntity(body, () -> HiddenGolems.hide(body, BOTH));
+        Hidden entry = new Hidden(player.uuid(), body);
+        hidden.put(body.uuid(), entry);
+        if (shown < MAX_HIDE_MOMENTS) {
+          shown++;
+          hideFx(player, body);
+        }
+        AdaptApi.scheduler().runEntity(body, () -> {
+          if (hidden.get(body.uuid()) == entry) {
+            HiddenGolems.hide(body, BOTH);
+          }
+        }, HIDE_DELAY_TICKS);
       }
     }
+  }
+
+  /** Only the owner sees smoke close round the guardian's legs before it fades from view. */
+  private void hideFx(PlayerRef owner, MobRef body) {
+    FxAttach smoke = Fx.attachOwn(this, owner, new FxCue(GolemancyDeclarations.CUE_SENTRY_HIDE, FxArgs.builder()
+        .entity("golem", body.uuid()).number("height", body.height()).integer("ticks", HIDE_TICKS).build()), FxKind.AESTHETIC);
+    if (smoke.active()) {
+      AdaptApi.scheduler().runEntity(owner, smoke::end, HIDE_TICKS, smoke::end);
+      return;
+    }
+    Fx.now(this, body.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, owner).only(owner)
+        .particle(Particles.SMOKE, 4, 0D, 0.1D, 0D, 0.3D, 0D).sound(WOOL_STEP, 0.3F, 0.8F);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -191,8 +225,17 @@ public final class SilentSentry extends PairAbility<SilentSentry.Config> {
     GolemTeleport.blink(sentry, behind);
     long until = System.currentTimeMillis() + getConfig().commandMillis;
     AdaptApi.scheduler().runEntity(body, () -> GolemancyRuntime.brain(body).ifPresent((GolemBrain brain) -> brain.command(mob, until)));
-    cue(behind.add(0, 1, 0), FxCue.of(GolemancyDeclarations.CUE_SHADOW_STEP), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-        (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 1, 0.12D));
+    HudStatus.cooldown(owner, this, byLevel(getConfig().golemCooldownMillisByLevel, use.level()));
+    double height = body.height();
+    cue(behind, new FxCue(GolemancyDeclarations.CUE_SHADOW_STEP, FxArgs.builder().number("height", height).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, owner, (FxEmitter emitter) -> {
+          emitter.particle(Particles.SMOKE, 6, 0D, 0.1D, 0D, 0.4D, 0D);
+          BlockStateRef wool = AdaptApi.platform().host().items().blockState(GRAY_WOOL);
+          if (wool != null) {
+            emitter.particle(Particles.blockCrack(wool), 4, 0D, height * 0.8D, 0D, 0.3D, 0.02D);
+          }
+          emitter.chord(WOOL_PLACE, 0.5F, 0.8F, GOLEM_STEP, 0.6F, 0.9F);
+        });
     return Outcome.INSTANT;
   }
 

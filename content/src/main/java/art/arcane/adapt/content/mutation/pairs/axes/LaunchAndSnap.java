@@ -2,19 +2,27 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
@@ -34,6 +42,11 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class LaunchAndSnap extends PairAbility<LaunchAndSnap.Config> {
   private final Map<UUID, Integer> snapping = new ConcurrentHashMap<>();
+  private final Map<UUID, Pin> pins = new ConcurrentHashMap<>();
+
+  private record Pin(UUID owner, long ends, long ready) {
+  }
+
   private final SmashLanding landing = new SmashLanding(this, this::launched);
 
   public LaunchAndSnap(MutationSlot slot) {
@@ -47,6 +60,7 @@ public final class LaunchAndSnap extends PairAbility<LaunchAndSnap.Config> {
 
   @Override
   public void unregister() {
+    pins.clear();
     landing.close();
     super.unregister();
   }
@@ -55,6 +69,59 @@ public final class LaunchAndSnap extends PairAbility<LaunchAndSnap.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().petRangeByLevel, level), 0), 1);
     statLore(v, "x" + Format.f(byLevel(getConfig().biteByLevel, level), 2), 2);
+    statLore(v, Format.duration(byLevel(getConfig().pinTicks, level) * 50L, 1), 3);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void exploitPin(EntityDamageByEntityEvent hit) {
+    if (pins.isEmpty() || hit.isCancelled() || AbilityDamage.dealing() || hit.cause() != DamageCause.ENTITY_ATTACK
+        || !(hit.entity() instanceof LivingRef target) || target instanceof PlayerRef) {
+      return;
+    }
+    Pin pin = pins.get(target.uuid());
+    if (pin == null || pin.ends() <= AdaptApi.clock().tick()) {
+      return;
+    }
+    PlayerRef owner = hit.damager() instanceof PlayerRef player ? player : Pets.biteOwner(hit);
+    if (owner != null && pin.owner().equals(owner.uuid()) && eligible(owner, target)) {
+      hit.setDamage(hit.damage() * (1D + getConfig().damageShare));
+    }
+  }
+
+  private boolean eligible(PlayerRef owner, LivingRef target) {
+    return getActiveLevel(owner) > 0 && getActiveDamageLevel(owner, target) > 0
+        && (target instanceof PlayerRef || !TargetRules.claimed(target) && !TargetRules.isBoss(target, 100D))
+        && TargetRules.harmable(this, owner, target) && !Mutations.farmed(owner, target);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void pin(EntityDamageByEntityEvent hit) {
+    PlayerRef owner = Pets.biteOwner(hit);
+    if (owner == null || !(hit.entity() instanceof LivingRef target) || hit.finalDamage() <= 0D
+        || !eligible(owner, target)) {
+      return;
+    }
+    SunderingCleave cleave = AxesKit.sunderingCleave(owner);
+    long now = AdaptApi.clock().tick();
+    Pin held = pins.get(target.uuid());
+    if (cleave == null || cleave.stacks(owner, target) == 0 || held != null && held.ready() > now) {
+      return;
+    }
+    boolean player = target instanceof PlayerRef;
+    int ticks = player ? 20 : byLevel(getConfig().pinTicks, getActiveLevel(owner));
+    int delay = Math.max(ticks, getConfig().lockoutTicks);
+    Pin pin = new Pin(owner.uuid(), now + ticks, now + delay);
+    UUID id = target.uuid();
+    pins.put(id, pin);
+    if (!AdaptApi.scheduler().runEntity(target, () -> pins.remove(id, pin), delay, () -> pins.remove(id, pin))) {
+      pins.remove(id, pin);
+      return;
+    }
+    target.addEffect(EffectInstance.of(Id.minecraft("slowness"), ticks, player ? 1 : 6));
+    if (!player && target.hasAttribute(Attributes.JUMP_STRENGTH)) {
+      AdaptAttributeService.get().applyTimed(target, getId().toString(), "pin", Attributes.JUMP_STRENGTH, -1D,
+          AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
+    }
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -130,5 +197,11 @@ public final class LaunchAndSnap extends PairAbility<LaunchAndSnap.Config> {
     double leapLift = 0.45D;
     @ConfigDoc(value = "Ticks between the leap and the bite.", impact = "Raise it if bites land before the pet arrives.")
     long biteDelayTicks = 4L;
+    @ConfigDoc(value = "Ticks held down after a bite on a shredded mob at each level.", impact = "Higher values extend the opening.")
+    int[] pinTicks = {30, 40, 50};
+    @ConfigDoc(value = "Extra damage share for the owner and pack while the mob is pinned.", impact = "Higher values reward focus fire.")
+    double damageShare = 0.25D;
+    @ConfigDoc(value = "Ticks before the same target can be held again.", impact = "Higher values give the victim more time to escape.")
+    int lockoutTicks = 160;
   }
 }

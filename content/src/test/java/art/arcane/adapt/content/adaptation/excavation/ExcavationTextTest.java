@@ -39,13 +39,9 @@ class ExcavationTextTest {
   }
 
   @Test
-  void luckySieveTakesAnyPotion() throws IOException {
-    assertThat(value(PAIRS, sectionOf(PAIRS, "name = \"Lucky Sieve\""), "description")).doesNotContain("you brewed");
-  }
-
-  @Test
-  void buriedCurseNamesTheDigWindow() throws IOException {
-    assertThat(value(PAIRS, sectionOf(PAIRS, "name = \"Buried Curse\""), "usage")).contains("with a shovel in the last 2 minutes");
+  void buriedCurseNamesTheGraveSoilAndTheCursedItem() throws IOException {
+    assertThat(value(PAIRS, sectionOf(PAIRS, "name = \"Buried Curse\""), "usage")).contains("with a shovel")
+        .contains("cursed item");
   }
 
   @Test

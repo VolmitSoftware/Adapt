@@ -9522,10 +9522,6 @@ description = ["Włącza wyszukiwanie własnych modeli z konfiguracji models."]
 label = "Automatyczne gradienty"
 description = ["Steruje ustawieniem „Automatyczne gradienty” w sekcji core.automaticGradients."]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "Opóźnienie przycisku nauki/oduczenia (ticki)"
-description = ["Czas trwania lub opóźnienie używane przez sekcję core.learnUnlearnButtonDelayTicks."]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "Limit bezpieczeństwa listy receptur"
 description = ["Maksymalny limit stosowany w sekcji core.maxRecipeListPrecaution."]
@@ -34944,7 +34940,6 @@ lore2 = "Czas zachowania prędkości"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Sad chorusu"
-description = "Każda zebrana dojrzała uprawa przyspiesza o jeden krok wzrost pobliskich kwiatów refrenu. Owoc refrenu przenosi cię tam, gdzie patrzysz, a nie w losowe miejsce."
 lore1 = "Zasięg owocu chorusu w blokach"
 lore2 = "Kwiaty na zbiór"
 
@@ -36530,7 +36525,6 @@ lore3 = "Najwięcej wybuchów"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "Chwyt Powrotu"
-description = "Przewinięcie Drugiej Szansy, gdy trzymasz moba w chwycie Sejsmicznego Rzutu, zabiera go ze sobą. Przeciągnij creepera tam, gdzie byłeś kilka sekund temu, i rzuć nim."
 lore1 = "Największy mob, razy twój rozmiar"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "Skradanie + LPM lub skradanie + PPM w powietrze z zegarem."
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "Zatrzymanie Strzał"
-description = "Zamroź pobliskie wrogie strzały, trójzęby i kule ognia. Gdy ruszą, lecą z powrotem do strzelców jako twoje strzały, z przebiciem Strzału Burzy i sidłami Sieci Łowcy."
 lore1 = "Promień zamrożenia w blokach"
 lore2 = "Zamrożone przez"
 usage = "Skradanie + PPM w powietrze z zegarem."
@@ -36614,7 +36607,6 @@ lore2 = "Moby wysysane naraz"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "Zaparzona Bomba"
-description = "Nasyć swoje pole Zamrożonej Chwili miksturą: szkodliwe efekty utrzymują się na unieruchomionych mobach, a pomocne na tobie w środku."
 lore1 = "Siła mikstury"
 usage = "Rzuć Zamrożoną Chwilę z uwarzoną miksturą w drugiej ręce."
 
@@ -36658,8 +36650,6 @@ usage = "Skradanie + PPM siekierą na upuszczony przedmiot"
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "Rzucony Demontaż"
-description = "Rzut Siekierą lądujący wśród upuszczonych przedmiotów rozkłada je, a materiały zostają tam, gdzie spadły."
-lore1 = "Upuszczone stosy na rzut"
 lore2 = "Zwrócony główny materiał"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "Rozłożenie zaczarowanego przedmiotu Dekonstrukcją może oddać
 lore1 = "Szansa na księgę"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "Rozebrany Sprzęt"
-description = "Rozłożenie Dekonstrukcją ekwipunku upuszczonego przez moba liczy się do Notatek Terenowych tego gatunku jako zabójstwa."
-lore1 = "Zabójstwa na element"
 lore2 = "Dzienny limit na gatunek"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "Premia spalona na ratunek"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "Krwawe Wytwarzanie"
-description = "Zachowana kula w drugiej ręce zostaje zużyta przy następnym wytwarzaniu narzędzia lub pancerza. Kula krwi sprawia, że Arcydzieło losuje z górnej części zakresu, na pewno na poziomie 3; kościana kula oddaje po jednym z każdego składnika."
 lore1 = "Kula krwi: górna część przedziału"
 usage = "Skradaj się nad kulą krwi Żniw Kości, by ją zatrzymać"
 
@@ -36908,9 +36894,7 @@ condition = "Kosztuje poziomy XP; jedno wytwarzanie naraz"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Chodzący Warsztat"
-description = "Otwieraj stanowisko trzymane w skrzyni domowej jednego z twoich golemów, gdy golem jest w promieniu 96 bloków od niej, bez kosztu głodu Przenośnych Stołów. Najpierw stół rzemieślniczy, od poziomu 2 przecinarki, krosna i stoły kartograficzne, na poziomie 3 kowadła i szlifierki. Otwiera stację najwyższego stopnia w skrzyni."
 lore1 = "Rodzaje otwieranych stanowisk"
-usage = "Skradanie + PPM pustą ręką na swojego golema"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "Rzemieślnik Szczeliny"
@@ -36929,7 +36913,6 @@ lore1 = "Zwrócona prędkość"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "Biegnący Stół"
-description = "Każde wytworzenie odebrane z Przenośnego Stołu w sprincie odkłada kilka sekund pancerza Narastającego Pancerza."
 lore1 = "Pancerz utrzymany na wytworzenie"
 lore2 = "Najdłuższe utrzymanie pancerza"
 
@@ -36952,8 +36935,6 @@ lore1 = "Przeszukane Plecaki"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "Plecaki Balastowe"
-description = "Noszone pełne plecaki pożytecznie cię obciążają: gdy skradasz się z buzdyganem lub włócznią, każdy dodaje odporności na odrzut Ciężkiej Postury."
-lore1 = "Odporność na odrzut na plecak"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "Bandaże na Dłonie"
@@ -37056,8 +37037,6 @@ lore1 = "Dodatkowe ładunki przy następnym ciosie"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "Strefa Desperacji"
-description = "Zasięg Martwej Strefy rośnie, gdy twoje zdrowie spada, tak jak Adrenalina zwiększa twoje obrażenia."
-lore1 = "Dodatkowy zasięg przy niskim zdrowiu (bloki)"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "Zwinięta Postura"
@@ -37106,7 +37085,6 @@ lore2 = "Czas wyłączenia tarczy"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "Drzewne Trzęsienie"
-description = "Uderzenie buzdyganem obok drzewa rozbija je. Pnie pękają jak zrąbane i wpadają do ekwipunku, a luźne liście spadają razem z nimi."
 lore1 = "Najwięcej ściętych kłód"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "Znaleziska widoczne przez"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "Kieszonkowe Szczotkowanie"
-description = "W postaci Kieszonkowej ze Zmiany masy szybciej oczyszczasz podejrzany piasek i żwir, a Archeolog może losować dwa razy."
 lore1 = "Szansa na podwójne pociągnięcie"
 lore2 = "Szansa na drugie losowanie"
 
@@ -37152,13 +37129,8 @@ lore2 = "Część ciosu"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "Cios Siewny"
-description = "Uderzenie buzdyganem w trawę, ziemię lub pole uprawne rozkwita: pobliskie uprawy rosną, a noszone nasiona obsadzają puste pola uprawne w tym kręgu."
-lore1 = "Zasięg (bloki)"
-lore2 = "Etapy wzrostu"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "Siew z Powietrza"
-description = "Gdy unosisz się z Przełącznikiem Opadania nad polem uprawnym, nasiona z ekwipunku spadają i sadzą się pod tobą."
 lore1 = "Zasadzone nasiona na sekundę"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "Najwięcej strzał"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "Usztywnione Naciągnięcie"
-description = "Zaparcie się w Ciężkiej Posturze stabilizuje celowanie. Kara do prędkości Mocnego Naciągu maleje, gdy stoisz w miejscu."
 lore1 = "Zmniejszenie kary"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "Trzymaj skradanie i skacz z blokami w głównej ręce"
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "Pchnięcie na Ścianę"
-description = "Odepchnięcie Martwej Strefy, które wbija atakującego w zbudowany przez ciebie mur, sprawia, że mocno w niego uderza: otrzymuje obrażenia i zostaje spowolniony."
 lore1 = "Obrażenia uderzenia"
 lore2 = "Spowolnienie"
 
@@ -37335,7 +37305,6 @@ usage = "Przełącz na zegar i PPM nim, zanim okno się skończy"
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "Łamacz Zaklęć"
-description = "Udane uderzenie buzdyganem wyłącza na chwilę najwyższe zaklęcie na każdym elemencie pancerza moba. Na poziomie 3 zabójstwo w tym czasie może dać jedno z nich jako książkę."
 lore1 = "Zaklęcia zdjęte na"
 lore2 = "Szansa na księgę"
 
@@ -37378,7 +37347,6 @@ lore2 = "Dodatkowe obrażenia z Siarką"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "Schronienie przed Trzęsieniem"
-description = "Wzmocnienie Gardy Wstrząsu łagodzi też wybuchy i kule ognia, dopóki trwa."
 lore1 = "Mniejsze obrażenia od wybuchów"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "Czas trwania Odporności"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "Zeskok na siodło"
-description = "Spadnij na swojego konia, osła, muła, lamę, lawochoda lub świnię, a wskoczysz prosto w siodło bez obrażeń od upadku. Wierzchowiec dostaje krótki zryw Szybkości."
 lore1 = "Poziom Szybkości wierzchowca"
 lore2 = "Czas trwania Szybkości wierzchowca"
 
@@ -37618,8 +37585,6 @@ lore2 = "Ładunek zbierany raz na"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "Śmigacz po chmurze"
-description = "Ślizg przez rzuconą przez ciebie chmurę trwałej mikstury wchłania jej efekt w przelocie. Zachowujesz go kilka sekund po opuszczeniu chmury."
-lore1 = "Dodatkowy czas efektu"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "Unik przed flaszką"
@@ -37641,8 +37606,6 @@ lore1 = "Golem w promieniu, w blokach"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "Golem łapiący"
-description = "Lądowanie na jednym z twoich golemów z Golemancji kończy tam upadek. Nie otrzymujesz obrażeń od upadku, a golem przejmuje ich niewielką część."
-lore1 = "Najdłuższy upadek, w blokach"
 lore2 = "Część obrażeń od upadku przyjmowana przez golema"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "Moby na ślizg"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "Kościany przewrót"
-description = "Upadek zbyt długi dla przewrotu Nietykalnego i tak zostaje przewrócony na kości z ekwipunku, a kość przejmuje część upadku."
 lore1 = "Zdjęte obrażenia od upadku"
 usage = "Skradaj się przy lądowaniu"
 
@@ -37809,8 +37771,6 @@ lore2 = "Szansa na strzał"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "Strażnik bramy"
-description = "Przyjmij Postawę Bastionu, a twój Pilot Redstone wyśle impuls do związanego bloku, więc wbicie tarczy może zatrzasnąć bramę lub zapalić sygnał."
-lore1 = "Zasięg pilota"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "Cegła zwrotna"
@@ -37853,8 +37813,6 @@ lore1 = "Wypalone bloki na minutę"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "Poganiacz z cegłami"
-description = "Gdy Linii dostaw zabraknie czym uzupełnić ostatni blok, najbliższy osioł, muł lub lama podchodzi, byś mógł uzupełnić zapasy z jego juków. Najpierw odpowiadają te ze skrzyniami."
-lore1 = "Zasięg przywołania"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "Psiarnia przy łóżku"
@@ -37864,8 +37822,6 @@ lore2 = "Szybkość po wstaniu"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "Kredowa smycz"
-description = "Twoje stojące zwierzęta w narysowanym okręgu Kredowej Linii zostają w nim i atakują wrogów przekraczających linię."
-lore1 = "Najszerszy okrąg, bloków w poprzek"
 usage = "Trzymaj Kredową Różdżkę z okręgiem na pasku szybkiego wyboru lub w drugiej ręce"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "Uzupełnienia na minutę"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "Zamknięta pracownia"
-description = "Statyw alchemiczny w pomieszczeniu zbudowanym przez ciebie, ze ścianami, podłogą i dachem, warzy szybciej, a jego mikstury działają dłużej."
 lore1 = "Najszersze pomieszczenie"
 lore2 = "Szybsze warzenie"
 
@@ -37918,8 +37873,6 @@ lore1 = "Obrażenia"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "Strzała sygnałowa"
-description = "Strzała trafiająca w postawiony przez ciebie blok-cel uruchamia twoje Piloty Redstone, więc strzał może otworzyć odległą bramę lub uruchomić maszynę."
-lore1 = "Zasięg do przypisanego bloku"
 lore2 = "Piloty odpalone na trafienie"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "Zasięg widzenia"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "Wyuczony rzut cegłą"
-description = "Zabicie Rzutem cegłą gatunku nowego w twoich Notatkach Terenowych daje dodatkowe losowania jego łupów."
-lore1 = "Dodatkowe losowania łupu"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "Trampolina odbijająca"
@@ -38085,7 +38036,6 @@ lore2 = "Najwięcej dodatkowych obrażeń"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "Wzmocniony blok"
-description = "Przez kilka sekund po udanym uderzeniu buzdyganem stawiane bloki są wzmocnione: wybuchy i tłoki przez chwilę nie mogą ich ruszyć."
 lore1 = "Wzmocnione bloki"
 lore2 = "Wzmocnione przez"
 
@@ -38150,7 +38100,6 @@ lore1 = "Płonie przez"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "Bastion przeciw ghastom"
-description = "Gdy Osłona przed Ghastami złagodzi wymierzoną w ciebie kulę ognia, bloki postawione w ciągu 2 sekund są przez chwilę odporne na wybuchy."
 lore1 = "Ustawione bloki"
 lore2 = "Odporne na wybuchy przez"
 
@@ -38307,13 +38256,9 @@ lore1 = "Przenoszone zaklęcia"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "Niezapisany pancerz"
-description = "Każdy stos Rozłupania nałożony na cel osłabia też Ochronę jego pancerza o jeden poziom, dopóki stos trwa. Zaczarowany ekwipunek przestaje być murem dla twojej siekiery."
-lore1 = "Najwięcej zignorowanych poziomów Ochrony"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "Powiązany rzut"
-description = "Zwiąż zaczarowaną siekierę Więzią Duszy z Wykutym w Duszy, a rzucona siekiera, która chybi, po chwili wraca do twojej ręki zamiast leżeć tam, gdzie spadła."
-lore1 = "Czas powrotu"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "Ścinacz trzonów"
@@ -38324,8 +38269,6 @@ usage = "Skradaj się i zetnij szkarłatny lub spaczony trzon siekierą"
 
 [adapt.mutated.signature.axes.nether.third]
 name = "Zwęglona kora"
-description = "Gdy masz absorpcję Skóry z Kory, płonięcie już jej nie zjada, a Osłona przed Ghastami mocniej łagodzi kule ognia i wybuchy."
-lore1 = "Mnożnik redukcji wybuchów"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "Czerwony łuk"
@@ -38352,8 +38295,6 @@ lore2 = "Obrażenia uderzenia na ładunek"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "Kora na tarczy"
-description = "Gdy masz stosy Skóry z Kory, zablokowane ciosy zjadają korę zamiast wytrzymałości tarczy, a zużyta kora trochę naprawia tarczę."
-lore1 = "Zablokowane ciosy na ładunek"
 lore2 = "Naprawiona wytrzymałość na ładunek"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "Część pchnięcia Strzału z Wypadu"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "Cios ścinający"
-description = "Cios siekierą w unoszącego się moba kończy jego Lewitację i ciska go w dół, zadając obrażenia przy lądowaniu."
 lore1 = "Obrażenia rzutu o ziemię"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "Najwięcej odbić"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "Kościana kora"
-description = "Bez kości w ekwipunku Pancerz ze Szpiku może zamiast tego zużyć stos Skóry z Kory i przejąć nim część ciężkiego ciosu."
 lore1 = "Część przejętego ciosu"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "PPM siekierą w powietrze na odległy pień"
 
 [adapt.mutated.signature.axes.rift.third]
 name = "Rozłupujące mignięcie"
-description = "Cios Rozłupywacza Tarcz w blokującego wroga przenosi go mignięciem do tyłu przez pustkę, pozbawiając go oparcia."
 lore1 = "Bloki teleportowane do tyłu"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "Przez kilka sekund po rzucie siekierą twoje ciosy gołymi rękam
 lore1 = "Okno po rzucie"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "Kościste kostki"
-description = "Każdy noszony stos Skóry z Kory hartuje twoje pięści, dodając obrażenia gołych rąk."
 lore1 = "Obrażenia na ładunek"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "Odległość odrzutu w blokach"
 lore2 = "Oczekiwanie na golema"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "Wyszkolone szkielety"
-description = "Kościane golemy trzymające miecz walczą twoimi umiejętnościami miecza: Krwawe Ostrze wywołuje krwawienie, Zatrute Ostrze zatruwa, a Podcięcie Ścięgien spowalnia."
 lore1 = "Część twoich poziomów adaptacji mieczy"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "Czas między salwami"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "Trampolina golema"
-description = "Twój golem liczy się dla ciebie jako blok szlamu: wyląduj na nim, by odbić się w górę bez obrażeń od upadku. Uderzenie buzdyganem z tego odbicia liczy łuk jako upadek."
 lore1 = "Wysokość odbicia na spadnięty blok"
 lore2 = "Część odbicia liczona jako upadek"
 
@@ -38796,7 +38729,6 @@ lore1 = "Szybsze usuwanie skał w Netherze"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "Golem stanowiska wykopaliskowego"
-description = "Golem Burzyciel z pędzlem w skrzyni domowej opracowuje pobliski podejrzany piasek i żwir, losując twoją premię Archeologa raz na każdy blok. Blok zostaje dla ciebie do oczyszczenia."
 lore1 = "Część twojej szansy Archeologa"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "Najwięcej przechowywanych punktów doświadczenia"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "Uśpione godziny"
-description = "Każdy noszony Uśpiony golem odkłada czas swojego snu do noszonego Czasu w Butelce."
 lore1 = "Czas w butelce na golema na godzinę"
 lore2 = "Najwięcej zgromadzonego czasu"
 
@@ -38907,7 +38838,6 @@ lore1 = "Golemy w skrzyni Endu"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "Osełka golema"
-description = "Miedziane golemy w domu ze szlifierką w zasięgu ostrzą miecze ze swojej skrzyni domowej, jak Rytuał Osełki, więc zapasowe ostrza są gotowe, gdy je weźmiesz."
 lore1 = "Pozostaje ostry przez"
 lore2 = "Czas na miecz"
 lore3 = "Dodatkowe obrażenia na cios"
@@ -38934,7 +38864,6 @@ lore1 = "Maks. poziomów Spowolnienia i Osłabienia"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "Znak Osłony"
-description = "Gdy Osłona przyjmuje cios za sojusznika, oznaczasz atakującego. Twoje ciosy mieczem w niego zadają więcej przez kilka sekund."
 lore1 = "Dodatkowe obrażenia mieczem na znaku"
 lore2 = "Czas trwania znaku"
 
@@ -39007,8 +38936,6 @@ lore1 = "Ślepota"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "Runiczne Uderzenie"
-description = "Uderzenie Wału na krótko obniża o poziom zaklęcia na broni trafionego moba."
-lore1 = "Osłabiony na"
 lore2 = "Obniżone zaklęcia"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "Wytrzymałość naprawiona na tarczy Arcydzieło"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "Soczysta Naprawa"
-description = "Zablokowane ciosy mogą naprawiać tarczę z farmy: gdy naprawa się wylosuje, zjada mączkę kostną lub nasiona z ekwipunku i naprawia więcej."
 lore1 = "Wytrzymałość na mączkę kostną"
-lore2 = "Wytrzymałość na nasiono"
 lore3 = "Szansa, że zablokowany cios wylosuje naprawę"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "Zużyta część wytrzymałości tarczy"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Kolczugowy Dopasowywacz"
-description = "Każdy noszony element zbroi kolczej zmniejsza wytrzymałość, jaką tarcza traci przy blokowaniu."
 lore1 = "Mniejsze zużycie tarczy na część"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "Wspólny Haust"
-description = "Osłanianie sojusznika dzieli z nim też na chwilę twoje pomocne efekty mikstur."
 lore1 = "Dzielone przez"
 lore2 = "Przerwa na gracza między dzieleniem"
 usage = "Skradaj się i blokuj obok sojusznika poniżej 40% zdrowia"
@@ -39092,11 +39015,9 @@ usage = "Skradaj się i blokuj obok sojusznika poniżej 40% zdrowia"
 name = "Wspólna Spiżarnia"
 description = "Obrażenia przejmowane na tarczę przez Osłonę są częściowo opłacane z jedzenia, jak Głodna Tarcza płaci za twoje ciosy, oszczędzając tarczę."
 lore1 = "Przejęte obrażenia płacone jedzeniem"
-usage = "Skradaj się i blokuj obok sojusznika poniżej 40% zdrowia"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "Daleka Osłona"
-description = "Osłona sięga sojuszników przez szczelinę. Możesz przejąć część ciosu za rannego sojusznika, którego widzisz daleko poza zwykłym zasięgiem."
 lore1 = "Dodatkowy zasięg osłony, w blokach"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "Skradaj się podczas blokowania"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "Złap Upadek"
-description = "Osłona obejmuje też upadki: część upadku pobliskiego sojusznika, który twardo ląduje, gdy blokujesz, przejmuje twoja tarcza."
 lore1 = "Upadek przyjęty na tarczę"
 lore2 = "Zasięg osłony, w blokach"
 
@@ -39177,7 +39097,6 @@ lore1 = "Pancerz Świata zwiększony o"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "Pszczela Garda"
-description = "Zablokowane ciosy wręcz posyłają na atakującego pobliskie pszczoły. Żądlą raz i wracają do domu, nie ginąc."
 lore1 = "Wysłane pszczoły"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "Odnowienie na zwierzaka"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "Wsiąkający Rozbryzg"
-description = "Uwarzona przez ciebie mikstura rzucana, która rozbije się na postawionym przez ciebie bloku, przesiąka przez połączone postawione bloki. Każdy daje efekt temu, co na nim stoi, więc jedna butelka pokrywa zbudowaną ścianę lub podłogę."
 lore1 = "Połączone bloki"
 lore2 = "Czas efektu przy każdym bloku"
 
@@ -39382,7 +39300,6 @@ lore1 = "Siła leczenia"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "Napar Patyny"
-description = "Rzucony Rozkład w Butelce postarza miedzianego golema o etap patyny dla większego pancerza, a rzucony Pośpiech w Butelce zeskrobuje etap dla większej szybkości. Etap utrzymuje się przez chwilę."
 lore1 = "Stopień utrzymany przez"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "Dłuższe mikstury"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "Wywar Kopacza"
-description = "Wypij uwarzoną przez siebie miksturę Pośpiechu z łopatą w dłoni, a Tunelarz drąży przy każdym kopaniu bez skradania, dopóki działa."
 lore1 = "Najdłuższy czas kopania"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "Czas dodany przez twój czerwony kamień"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "Powlekany Brzeg"
-description = "Wypij uwarzoną przez siebie szkodliwą miksturę, trzymając tarczę, a nie zadziała na ciebie. Zamiast tego twoje kolejne zablokowane ciosy nakładają ten efekt na atakującego."
 lore1 = "Zablokowane ciosy na powłokę"
 lore2 = "Efekt na napastnika"
 
@@ -39448,8 +39363,6 @@ lore1 = "Czas wywaru"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "Nasączone Odzyskiwanie"
-description = "Strzały odzyskane Odzyskiwaniem Strzał ze stworzenia pod wpływem jednej z twoich mikstur mogą wrócić z grotem nasączonym tą miksturą."
-lore1 = "Szansa, że odzyskana strzała jest nasączona"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "Krwawa Destylacja"
@@ -39459,7 +39372,6 @@ lore2 = "Dodatkowe leczenie z kradzieży życia"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "Nalewka Życia"
-description = "Wypicie uwarzonego przez ciebie Życia w Butelce cofa Ostatnie Namaszczenie, skracając pozostały czas odnowienia."
 lore1 = "Skrócenie odnowienia"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "Czas wywaru"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "Goły Tonik"
-description = "Bez pancerza, jak walczy Szklane Działo, uwarzone przez ciebie mikstury działają na ciebie dłużej."
 lore1 = "Dłuższe warzenia"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "Trofea z zabójstw ze śladem"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "Przynęta na Sidła"
-description = "Uwarzona przez ciebie trwała mikstura rzucona na Sidła Łowcy zastawione w ciągu ostatnich 10 minut wsiąka w nie. Gdy potwór uruchomi sidła, chmura wybucha wokół niego."
 lore1 = "Szerokość wybuchu w blokach"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "Wywar Przypływu"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "Butelka Atramentu"
-description = "Uwarzona przez ciebie rzucana Ślepota lub Ciemność w Butelce, która spadnie do wody, rozchodzi się jak chmura Atramentowej Zasłony, szerzej niż rozprysk, oślepiając w niej każdego potwora."
 lore1 = "Dodatkowa szerokość w blokach"
 lore2 = "Oślepienie na"
 
@@ -39650,12 +39559,10 @@ lore2 = "Siła odrzucenia"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "Sprężysta Mgła"
-description = "Ty i twoi sojusznicy, lądując w rzuconej przez ciebie trwałej chmurze, odbijacie się jak z Gumową Duszą i nie otrzymujecie tam obrażeń od upadku."
 lore1 = "Siła odbicia"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "Ciężki Wywar"
-description = "Wypicie uwarzonej przez ciebie mikstury z buzdyganem lub włócznią w głównej ręce daje na chwilę odporność na odrzut Ciężkiej Postury, bez spowolnienia."
 lore1 = "Zaparcie trwa"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "Skradaj się podczas picia mikstury"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "Zacieniony Napar"
-description = "Twoje statywy alchemiczne w ciemności dostają większą premię Długotrwałego Naparu."
 lore1 = "Większa premia Mistrza Destylacji"
-lore2 = "Najjaśniejszy poziom światła, który się liczy"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "Zaklęte Fiolki"
@@ -39688,7 +39593,6 @@ lore1 = "Utracone doświadczenie"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "Oczyszczający Rozbryzg"
-description = "Uwarzona przez ciebie rzucana mikstura Leczenia lub Regeneracji, rzucona na przeklęty przedmiot na ziemi, może zmyć z niego Klątwę znikania lub wiązania."
 lore1 = "Szansa na klątwę"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "Pancerz trwa"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "Szczęśliwe Wykopalisko"
-description = "Gdy po ciosie działa na ciebie Szczęście Łowcy, rzadkie nagrody Archeologa pojawiają się częściej."
 lore1 = "Szansa na rzadkie znalezisko"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "Zasięg poszukiwań"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "Pierwszy Krok"
-description = "Lądowanie w biomie, którego nigdy nie odwiedziłeś, kosztuje mniej obrażeń od upadku i daje zryw prędkości."
 lore1 = "Odjęte obrażenia od upadku"
 lore2 = "Przypływ szybkości trwa"
 
@@ -39816,7 +39718,6 @@ unseen = "Nie wie o tobie"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "Notatki z Zasadzki"
-description = "Premia do obrażeń Notatek Terenowych dla gatunku liczy się bardziej przy ciosach, których stworzenie się nie spodziewało."
 lore1 = "Zgromadzone obrażenia z zabójstw przy niewidzialnych ciosach"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "Szansa na składnik"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "Znak Pierwszego Wejrzenia"
-description = "Pierwsza wizyta w biomie lub budowli oznacza miejsce. Przez pewien czas możesz do niego wrócić."
 lore1 = "Znak trwa"
 lore2 = "Zasięg powrotu w blokach"
 usage = "PPM zegarem"
@@ -40011,7 +39911,6 @@ lore3 = "Namierzenie trwa"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "Raca Pulsu"
-description = "Puls Kartografa z łukiem w drugiej ręce wystrzeliwuje też płonącą strzałę sygnałową w stronę budowli i zostawia wskazującą ją linię znacznika. Zużywa jedną strzałę."
 lore1 = "Raca trwa"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "Dodatkowe leczenie Szkarłatnego Przypływu"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "Sługa Pielgrzyma"
-description = "Każdy typ budowli znaleziony po raz pierwszy wskrzesza obok ciebie darmowego Szkieletowego Sługę, który wchodzi tam z tobą. Nie wymaga kości."
 lore1 = "Sługa trwa"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "Szansa na jajo węszyciela"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Rodzima Ziemia"
-description = "Puls Kartografa z sadzonką lub nasionami w drugiej ręce nastawia kompas na najbliższy teren, gdzie ta roślina rośnie dziko."
 lore1 = "Zasięg szukania w blokach"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "Zasięg wokół lądowania"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "Powrót do Atlasu"
-description = "Gdy Zrodzony z Pustki nie znajdzie bezpiecznego miejsca w pobliżu, przenosi cię mignięciem do najbliższej budowli z twojego Atlasu Odkrywcy zamiast na spawn świata."
 lore1 = "Zasięg struktur w blokach"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "Odjęte obrażenia od upadku"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "Sprężyna Szlifierki"
-description = "Zeszlifowanie zaklęć z butów odkłada je jako zrywy powietrzne, jeden na każdy usunięty poziom. Wykonaj zryw w powietrzu, zanim wygasną."
 lore1 = "Maks. zapisanych zrywów"
 lore2 = "Czas zaniku"
 usage = "Skradanie + zamach w powietrzu"
@@ -40200,7 +40095,6 @@ lore2 = "Maks. poziomów płaconych zdrowiem"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "Echo Bólu"
-description = "Zdrowie wysysane przez Wolę Bólu ładuje zaczarowaną książkę w głównej ręce."
 lore1 = "Zadane połówki serc na krok ładunku"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "Trzymaj książkę z 2+ zaklęciami w drugiej ręce i PPM siekierą na 
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "Stół Ruin"
-description = "Stół do zaklinania w pobliżu budowli może zaoferować jej skarbowe zaklęcie: Szybkie skradanie przy starożytnym mieście, Szybkość dusz przy bastionie, Mroźny chód przy igloo lub Naprawę przy twierdzy."
 lore1 = "Szansa na skarb na ofertę"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "Księgi na część"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "Tom Poszukiwacza"
-description = "Książka ze skarbowym zaklęciem, jak Naprawa, Mroźny chód lub Szybkość dusz, zmienia kompas we wskaźnik najbliższej budowli, w której to zaklęcie występuje."
 lore1 = "Użycia kompasu na księgę"
 usage = "Kliknij książką na kompas, potem użyj kompasu"
 one_compass = "Jeden kompas naraz"
-not_found = "Brak {structure} w pobliżu"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Zielony Stół"
@@ -40284,7 +40175,6 @@ lore1 = "Maks. liczonych poziomów Cierni"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "Cios Uroku"
-description = "Klątwa zdjęta na szlifierce zostaje na twojej pięści. Kolejne ciosy przenoszą ją na cel: Wiązanie go unieruchamia, Znikanie go ukrywa i sprawia, że zapomina o swoim celu."
 lore1 = "Zaklęte ciosy"
 lore2 = "Czas trwania"
 usage = "Skradaj się, odbierając wynik ze szlifierki"
@@ -40334,7 +40224,6 @@ lore3 = "Ostrość od poziomu"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "Trzymana Wiedza"
-description = "Ciosy zablokowane tarczą, gdy w głównej ręce masz zaczarowaną książkę, ładują ją, jakbyś zbierał doświadczenie."
 lore1 = "Liczone doświadczenie za zablokowany cios"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "Skradaj się podczas zaklinania spodni"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "Ukryte Studia"
-description = "Doświadczenie zbierane, gdy ukrywa cię Wtopienie w Cień, szybciej ładuje zaczarowaną książkę w drugiej ręce."
 lore1 = "Mnożnik ukrytego ładunku"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "Cierniowy Cień"
-description = "Mob, który cię znajdzie i uderzy, gdy jesteś ukryty, dostaje twoje Ciernie ze zwiększoną siłą i na chwilę ślepnie."
 lore1 = "Mnożnik Cierni"
 lore2 = "Czas trwania ślepoty"
 
@@ -40447,8 +40334,6 @@ lore2 = "Poziomy ponad maksimum z podstawowej gry"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "Ognioodporna Więź"
-description = "Przedmioty powiązane Więzią Duszy lub Wykute w Duszy, które wypadną w pobliżu, nigdy nie płoną w lawie ani ogniu."
-lore1 = "Przedmioty objęte na minutę"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Studium Ognia Piekielnego"
@@ -40553,7 +40438,6 @@ lore2 = "Zwierzaki, które odpowiadają"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "Błotna gruda"
-description = "Grudy błota lub gliny z Ciskacza grud przyklejają się do trafionego celu, spowalniając go i dając ci stosy Skupienia Drapieżnika, które zużyje twój następny cios wręcz."
 lore1 = "Spowolnienie"
 lore2 = "Ładunków skupienia na grudę"
 
@@ -40599,8 +40483,6 @@ lore1 = "Dodatkowe bloki kamienia na szyb"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "Schron z tarczą"
-description = "Wydrążenie szybu Kształtowacza Terenu z tarczą zmienia go w okop. Strzały z góry są blokowane, jakby tarcza była uniesiona."
-lore1 = "Czas osłony"
 usage = "Trzymaj tarczę w drugiej ręce, drążąc szyb Kształtowacza Terenu."
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -40615,7 +40497,6 @@ lore1 = "Nadrobiony brakujący naciąg"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "Nora na dnie rzeki"
-description = "Szyb Kształtowacza Terenu wydrążony pod wodą oznacza dla ciebie skrzynie i beczki zakopane wokół szybu, jak oznacza je Głębinowy Poszukiwacz."
 lore1 = "Promień poszukiwań"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -40667,10 +40548,7 @@ lore1 = "Najwyższy poziom zaklęcia"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "Pogrzebana klątwa"
-description = "Przeklęty przedmiot zakopany w wykopanym przez ciebie dole po chwili wraca na powierzchnię oczyszczony."
-lore1 = "Pogrzebane na"
 lore2 = "Przedmiotów na dziurę"
-usage = "Wrzuć przeklęty przedmiot do dołu wykopanego łopatą w ciągu ostatnich 2 minut i go zasyp."
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "Tytaniczny kopacz"
@@ -40779,7 +40657,6 @@ lore1 = "Część bazowej szansy na znalezisko"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "Ziemny balast"
-description = "Bez perły Endu przy sobie śmiertelny cios zużywa ziemię ze skrzyni Endu, by przenieść cię mignięciem z dala od niego, jak Skóra Pustki z perłą."
 lore1 = "Ziemi na ocalenie"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -40893,7 +40770,6 @@ lore2 = "Tempo ładowania księgi"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Przejście zarośli"
-description = "Rozkwit Zarodników postarza też pobliskie postawione przez ciebie bloki: bruk i kamienne cegły omszewają, a od spodu zwisają pnącza. Zmieniają się tylko twoje bloki."
 lore1 = "Zasięg wietrzenia"
 lore2 = "Szansa na pnącze"
 
@@ -40910,7 +40786,6 @@ lore1 = "Szansa na dodatkowy etap na impuls"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "Chmura zarodników"
-description = "Rozkwit Zarodników wykonany z trwałą miksturą w drugiej ręce zostawia jej chmurę nad rozkwitłym terenem. Butelka się zużywa."
 lore1 = "Czas chmury"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -40931,7 +40806,6 @@ usage = "Skradanie + użyj szkarłatnego lub spaczonego grzyba na netherracku."
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "Ostrze roju"
-description = "Z kwiatem w drugiej ręce pszczoły wokół ciebie podążają za celem twojego miecza i żądlą go, a żądła niosą truciznę Zatrutego Ostrza."
 lore1 = "Pszczoły w roju"
 lore2 = "Część czasu trucizny Zatrutego Ostrza"
 
@@ -40994,7 +40868,6 @@ lore1 = "Łuk gardy"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "Piekarz polowy"
-description = "Przejście Księżyca Żniw ze stołem rzemieślniczym w drugiej ręce od razu piecze zbiory: pszenicę w chleb, ziemniaki w pieczone ziemniaki, a buraki w zupę (po jednej misce). Od poziomu 2 Zaopatrzeniowiec dodaje porcję."
 lore1 = "Upieczone plony"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -41027,7 +40900,6 @@ lore2 = "Promień ścieżki"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "Osłona roju"
-description = "Gdy trzymasz kwiat, pszczoły wokół ciebie obsiadają moba, który cię namierza, oślepiając go, by cię zgubił."
 lore1 = "Wysłane pszczoły"
 lore2 = "Ślepota"
 
@@ -41095,7 +40967,6 @@ lore2 = "Czas Pośpiechu"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "Znak ula"
-description = "Gdy trzymasz kwiat, pszczoły wokół ciebie atakują moba, którego właśnie postrzeliłeś, a potem wracają do ciebie."
 lore1 = "Wysłane pszczoły"
 lore2 = "Czas pościgu"
 
@@ -41156,7 +41027,6 @@ lore1 = "Szansa na perłę na roślinę"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "Kompost z grobu"
-description = "Kaskada Kompostu zabiera zgniłe mięso, kości i kule Żniw Kości leżące wokół. Każda kula przyspiesza wzrost upraw w swoim zasięgu."
 lore1 = "Etapy na kulę"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -41225,12 +41095,10 @@ lore1 = "Regeneracja dodawana za warstwę"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "Rozłup grubej zwierzyny"
-description = "Ze Szczytowym Drapieżnikiem każda warstwa Rozłupującego Rozpłatania na niszczycielu, strażniku, żelaznym golemie lub innej grubej zwierzynie zwiększa twoje obrażenia przeciw niej."
 lore1 = "Obrażenia na ładunek niszczenia pancerza"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "Kompas grubej zwierzyny"
-description = "Wszechwiedza podaje najbliższego dzikiego niszczyciela, strażnika lub prastarego strażnika z odległością i kierunkiem."
 lore1 = "Zasięg w blokach"
 readout = "{name}: {distance} bloków {bearing}"
 
@@ -41265,7 +41133,6 @@ lore2 = "Waga utraconego zdrowia golema"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "Wezwanie roju"
-description = "Z Dzikim Wzrostem otrzymanie ciosu, gdy trzymasz kwiat, posyła pobliskie pszczoły na atakującego."
 lore1 = "Maksymalna liczba wysłanych pszczół"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -41308,7 +41175,6 @@ lore1 = "Promień chmury w blokach"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "Cienista regeneracja"
-description = "Regeneracja Krwawego Szału po ciosie jest o poziom silniejsza i trwa dłużej, gdy jesteś niewidzialny lub w chmurze Dymnego Lotu."
 lore1 = "Mnożnik czasu Regeneracji"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -41349,7 +41215,6 @@ lore1 = "Szansa na zatrzymanie ciosu z przodu"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "Garda przed kłami"
-description = "Ze Szczytowym Drapieżnikiem blokowanie niszczyciela, strażnika, żelaznego golema lub innej grubej zwierzyny nie daje odrzutu i mniej zużywa tarczę."
 lore1 = "Mniejsze zużycie tarczy"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -41364,7 +41229,6 @@ lore1 = "Zamieniony łup na zabójstwo"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "Szczęśliwe wytwarzanie"
-description = "Szczęście Łowcy po ciosie zwiększa też na chwilę twoje losowania Arcydzieła: ekwipunek wytworzony bez premii dostaje drugą szansę na Arcydzieło."
 lore1 = "Druga szansa na arcydzieło"
 lore2 = "Czas szczęścia po ciosie"
 
@@ -41459,7 +41323,6 @@ lore1 = "Szansa na księgę"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "Tom trofeum"
-description = "Czyste zabójstwo grubej zwierzyny może zostawić zaczarowaną książkę dla tego rodzaju zdobyczy: Pogromcę nieumarłych na withera i nieumarłych bossów, Nadziewanie na starszych strażników, Ostrość na resztę."
 lore1 = "Szansa na księgę"
 lore2 = "Poziom księgi"
 
@@ -41509,7 +41372,6 @@ lore1 = "Czas między resetami mignięcia"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "Sidło z perłą"
-description = "Mob złapany w twoje sidła zostaje oznaczony, więc twoja następna perła Endu przenosi go tam, gdzie wyląduje perła."
 lore1 = "Oznaczenie trwa"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -41583,8 +41445,6 @@ lore1 = "Obrobiony łup"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "Żarzące się drewno"
-description = "Pasywna: gdy płoniesz, kłody i drewno, które niszczysz siekierą w głównej ręce, mogą wypaść jako węgiel drzewny."
-lore1 = "Zwęglone kłody"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "Aptekarz piglinów"
@@ -41629,7 +41489,6 @@ lore1 = "Szansa na dodatkowy przedmiot"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "Ręce kowala"
-description = "Pasywna: gdy płoniesz, ruda żelaza, złota i miedzi, którą wykopiesz, może wypaść jako sztabki zamiast surowej rudy. Na najwyższym poziomie pradawne szczątki wypadają jako skrawki netherytu."
 lore1 = "Przetopiona ruda"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -41693,7 +41552,6 @@ lore2 = "Szansa podpalenia ugryzieniem"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "Popielne litery"
-description = "Pasywna: gdy zabijesz płonącego moba, gdy płoniesz lub trzymasz broń z Aspektem ognia, może upuścić zaklętą księgę z najwyższym zaklęciem ze sprzętu, który nosił. Liczą się tylko moby w zaklętym sprzęcie."
 lore1 = "Szansa na księgę"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -41770,7 +41628,6 @@ lore1 = "Obrażeń czaszki wypite"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "Flaszka z czaszką"
-description = "Trwała mikstura w drugiej ręce leci na czaszkach withera rzucanych Królem Withera: w miejscu trafienia chmura daje jej efekty wszystkiemu w środku przez kilka sekund. Szkodliwe efekty trafiają tylko innych, pomocne tylko ciebie."
 lore1 = "Promień chmury"
 lore2 = "Czasu trwania mikstury"
 
@@ -41810,7 +41667,6 @@ lore2 = "Twojej Osłony przed Ghastami"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "Schronienie przed ghastem"
-description = "Pasywna: gdy podnosisz tarczę, gracze stojący za tobą otrzymują mniej obrażeń od kul ognia ghastów i innych eksplozji."
 lore1 = "Twojej Osłony przed Ghastami"
 lore2 = "Zasięg osłony"
 
@@ -41833,7 +41689,6 @@ lore2 = "Siła wybuchu"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "Zlekceważone uschnięcie"
-description = "Pasywna: za każdym razem, gdy obrażenia od Uschnięcia na tobie zostaną anulowane, na przykład przez odporność na Wither od Króla Withera, kilka twoich następnych strzał jest naładowanych. Naładowana strzała daje trafionemu mobowi lub graczowi Uschnięcie na kilka sekund."
 lore1 = "Naładowane strzały"
 lore2 = "Uschnięcie po trafieniu"
 
@@ -41904,7 +41759,6 @@ lore2 = "Zasięg zwierzaków"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Pług z lawy"
-description = "Podnieś tarczę, gdy kroczysz po lawie z Piekielnym Wędrowcem (poruszanie się po lawie popycha cię przez nią), aby pchnąć przed siebie falę, która podpala moby przed tobą i odrzuca je. Każda fala, która trafi, kosztuje punkt głodu (pół udka)."
 lore1 = "Długość fali"
 lore2 = "Czas palenia"
 
@@ -41936,12 +41790,10 @@ lore1 = "Szerokość ścieżki"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "Szarża lawochodu"
-description = "Pasywna: gdy jedziesz na lawochodzie, twoje ciosy włócznią zadają tym więcej obrażeń, im szybciej lawochód się porusza, plus dodatkowe obrażenia od ognia, i podpalają cel."
 lore1 = "Obrażenia od ognia na cios"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "Brama lawochodu"
-description = "Pasywna: gdy teleportacja, taka jak skok Bramy Szczeliny (przedmiot bramy, który zwraca cię do powiązanego miejsca), przenosi cię, gdy jedziesz na lawochodzie, lawochód jest zabierany z tobą, a ty lądujesz z powrotem w jego siodle."
 lore1 = "Najdłuższy przenoszony skok"
 
 [adapt.mutated.signature.pickaxe.architect.second]
@@ -41963,12 +41815,10 @@ lore1 = "Czas za rudę"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "Hartowany Napój"
-description = "Wypij dowolną miksturę, także butelki z wodą, gdy druga ręka trzyma uszkodzony kilof, a kilof odzyska trochę wytrzymałości. Działa tylko, gdy masz Rytm Naprawy lub Wieczny Kilof (twój kilof nigdy się nie psuje, a kopanie go naprawia)."
 lore1 = "Przywrócona wytrzymałość"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "Płonące Topienie"
-description = "Pasywna: ruda żelaza, złota i miedzi, którą Główna Żyła przetapia (te rudy dają sztabki, gdy kopiesz je kilofem), może dać jeszcze jedną sztabkę, gdy nosisz proszek płomyka. Jeden proszek płomyka spala się na każde kilka rud wykopanych w ten sposób. Jedwabny dotyk to wyłącza."
 lore1 = "Szansa na dodatkową sztabkę"
 lore2 = "Rud na proszek"
 
@@ -41990,13 +41840,10 @@ lore2 = "Miejsce skanu pamiętane przez"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "Kilof z Księgi"
-description = "Pasywne: noś zaczarowaną książkę Szczęścia lub Jedwabnego dotyku, a ruda wydobyta kilofem bez obu tych zaklęć je pożycza. Książka nigdy się nie zużywa."
-lore1 = "Najwyższy pożyczony poziom Szczęścia"
 usage = "Skradaj się podczas kopania dla Jedwabnego dotyku albo kop zwykle dla Szczęścia"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "Pakt Naprawy"
-description = "Pasywna: gdy Wieczny Kilof ratuje kilof z Naprawą przed zniszczeniem (zatrzymuje się na ostatnim punkcie wytrzymałości), kule doświadczenia wokół ciebie są przyciągane do ciebie, aby Naprawa mogła zacząć go naprawiać."
 lore1 = "Promień przyciągania"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -42012,8 +41859,6 @@ usage = "Wydobądź blok pod stopami bez skradania"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Wstrząs Kamieniołomu"
-description = "Pasywna: co kilka wykopanych bloków Odporność z kopania Wiecznego Kilofa rośnie o poziom. Każde uderzenie buzdyganem (cios buzdyganem podczas spadania), które trafia, gdy ona na tobie działa, daje dodatkową twardość pancerza na kilka sekund, większą za każdy poziom tej Odporności. Sumuje się z podparciem Gardy Wstrząsu."
-lore1 = "Twardość za poziom Odporności"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "Wybuch Żyły"
@@ -42050,7 +41895,6 @@ lore1 = "Sługa trwa"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "Rabuś Grobów"
-description = "Pasywna: naturalna głowa lub czaszka wykopana kilofem może też upuścić kulę kości z Żniw Kości. Podnieś ją, zanim zniknie, by dostać krótkie losowe wzmocnienia."
 lore1 = "Szansa na kulę"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -42073,15 +41917,8 @@ name = "Kłykcie Kamieniołomu"
 description = "Pasywna: każdy blok kamienia lub głębłupku wykopany kilofem magazynuje trochę dodatkowych obrażeń od ciosu pięścią, do limitu, utrzymanych przez kilka sekund po ostatnim bloku. Przełącz się na pustą rękę, a twoje następne uderzenie doda wszystko."
 lore1 = "Maks. zmagazynowanych obrażeń pięści"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "Ręce Ostatniego Zamachu"
-description = "Pasywna: z Pięściami Tytana, gdy Wieczny Kilof ratuje twój kilof przed zniszczeniem (zatrzymuje się na ostatnim punkcie wytrzymałości), twoje gołe ręce kopią kamień i głębłupek z częścią szybkości tego kilofa przez jakiś czas."
-lore1 = "Szybkie ręce trwają"
-lore2 = "Część szybkości kilofa"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "Szarża Lawiny"
-description = "Pasywna: z Pięściami Tytana, cios pięścią w sprincie pustą ręką, gdy masz Odporność z kopania Wiecznego Kilofa (co kilka wykopanych bloków podnosi ją o poziom), zużywa tę Odporność, aby odrzucić cel od ciebie, dalej za każdy zużyty poziom."
 lore1 = "Dystans rzutu za poziom Odporności"
 lore2 = "Maks. zużytych poziomów Odporności"
 
@@ -42133,7 +41970,6 @@ lore1 = "Losowania trofeów na spawner"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "Pułapka Dołowa"
-description = "Zniszcz kilofem blok, na którym stoi wrogi mob, aby wpadł do dziury, spowolniony na kilka sekund. Z Tropem Tropiciela zaczyna też na nim swój ślad krwi (świecący ślad widoczny tylko dla ciebie) przy dowolnym zdrowiu."
 lore1 = "Spowolniony na"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -42148,7 +41984,6 @@ lore1 = "Maks. obrysowanych pojemników"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "Hartujące Uderzenie"
-description = "Pasywna: gdy stoisz w wodzie lub w deszczu, wykopanie kilofem bloku obok lawy zamienia lawę stykającą się z tym blokiem w obsydian, albo w bruk tam, gdzie lawa płynie, zanim do ciebie dotrze."
 lore1 = "Bloki lawy zahartowane na blok"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -42177,7 +42012,6 @@ lore1 = "Część promienia przeglądu"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "Wypolerowana Relikwia"
-description = "Pasywna: ze Szczęściem Odkrywcy każda naturalna głowa lub czaszka wykopana kilofem, taka jaką nagradza Polerowanie trofeów, upuszcza też garść dodatkowych kul doświadczenia."
 lore1 = "Mnożnik doświadczenia"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -42190,8 +42024,6 @@ usage = "PPM kilofem na rudę"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "Żarowy Piec"
-description = "Pasywna: gdy w pobliżu jest jeden z twoich golemów z runą Żaru (Runiczne ulepszenia), ruda żelaza, złota i miedzi wykopana kilofem jest przetapiana na sztabki z lepszą szansą na dodatkową, a sztabki trafiają prosto do twojego ekwipunku. Jedwabny dotyk to wyłącza."
-lore1 = "Zasięg golema żaru"
 lore2 = "Mnożnik szansy na dodatkową sztabkę"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -42203,7 +42035,6 @@ usage = "PPM kilofem na rudę żelaza lub miedzi"
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "Zapasowy Kilof"
-description = "Pasywna: gdy Wieczny Kilof ratuje twój kilof przed zniszczeniem (zatrzymuje się na ostatnim punkcie wytrzymałości), twój najbliższy miedziany golem lub golem z rdzeniem Zbieracza przynosi ci najlepszy zapasowy kilof ze swojej skrzyni domowej."
 lore1 = "Zasięg golema"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -42269,8 +42100,6 @@ lore1 = "Szansa na uratowanie miecza"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "Nacięcie Trofeum"
-description = "Pasywna: każda naturalna głowa lub czaszka wykopana kilofem, taka jaką nagradza Polerowanie trofeów, liczy się jako zabójstwa dla miecza Rodowe Ostrze na twoim pasku szybkiego dostępu (miecza nazwanego na kowadle, który rośnie w siłę co kilka zabójstw)."
-lore1 = "Zabójstwa dodane za głowę"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "Bastion Górnika"
@@ -42285,8 +42114,6 @@ lore1 = "Złapane spadające bloki na minutę"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "Kamienna Stałość"
-description = "Pasywna: gdy Odporność z kopania Wiecznego Kilofa jest zbudowana ponad pierwszy poziom (co kilka wykopanych bloków podnosi ją o poziom), cios siekierą wyłączający twoją podniesioną tarczę wyłącza ją na krócej."
-lore1 = "Tarcza wraca szybciej o"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "Z Żyły w Blok"
@@ -42309,11 +42136,6 @@ name = "Pies Rudy"
 description = "Pasywna: gdy wykopiesz rudę kilofem, twój najbliższy oswojony wilk biegnie do najbliższego innego bloku tej rudy w pobliżu i siada, a ta ruda świeci dla ciebie przez kilka sekund, nawet przez skałę."
 lore1 = "Promień poszukiwania rudy"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "Lama Juczna"
-description = "Pasywna: gdy w ekwipunku nie ma miejsca, łupy z bloków wykopanych kilofem są przenoszone obok twojej oswojonej lamy w pobliżu, gdzie czekają na ciebie bez znikania i tylko ty możesz je podnieść."
-lore1 = "Zasięg lamy"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "Naprawa w Rytmie"
 description = "Pasywna: za każdym razem, gdy Wieczny Kilof naprawia twój kilof podczas kopania, twój najbliższy ranny zwierzak jest trochę leczony."
@@ -42327,7 +42149,6 @@ usage = "Skradaj się w miejscu z tarczą w drugiej ręce"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "Strzał z Uderzenia"
-description = "Strzała wypuszczona wkrótce po Uderzeniu Wału leci jak w pełni naciągnięta, a Pływaki unoszą uderzonego moba, gdy trafi."
 lore1 = "Okno po uderzeniu"
 lore2 = "Siła uniesienia"
 
@@ -42383,8 +42204,6 @@ description = "Strzały wystrzelone, gdy twój koń galopuje, przejmują częś�
 lore1 = "Dodatkowe obrażenia przy pełnej prędkości"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "Papuga Obserwatorka"
-description = "Gdy twoja papuga jest poza twoim ramieniem i blisko, wrogowie, których nie widzisz, są obrysowani podczas naciągania łuku."
 lore1 = "Zasięg konturu"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -42395,7 +42214,6 @@ lore2 = "Obrażenia za odbicie"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "Przybity do Ściany"
-description = "Trafienie strzałą w stworzenie przyszpilone twoją Strzałą sidła, stojące przy postawionym przez ciebie bloku, przybija je do ściany. Przez chwilę nie może się w ogóle ruszyć."
 lore1 = "Przybity na"
 lore2 = "Ten sam cel ponownie po"
 
@@ -42414,7 +42232,6 @@ usage = "W pełni naciągnij łuk z miksturą w drugiej ręce"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "Roztrzaskujący Strzał"
-description = "Zestrzel w powietrzu miksturę rzucaną, swoją lub wiedźmy, a wybuchnie w tym miejscu szerszą chmurą."
 lore1 = "Mnożnik promienia rozprysku"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -42441,12 +42258,9 @@ lore2 = "Mnożnik szansy na księgę z dużej odległości"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "Łamacz Osłon"
-description = "Strzały z Przebiciem przechodzą przez Ochronę, jakby pancerz był goły. Każdy poziom Ochrony celu dodaje obrażenia zamiast je odejmować."
-lore1 = "Obrażenia za poziom Ochrony"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "Strzał Przelosowujący"
-description = "W pełni naciągnięta strzała trafiająca stół do zaklinania przetasowuje dla ciebie jego oferty, jak Ponowne Losowanie Ofert, za ten sam lazuryt i poziomy."
 lore1 = "Najdalszy stół od ciebie"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -42610,7 +42424,6 @@ usage = "Przesuń wzrok po stworzeniu z naciągniętym łukiem"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "Strzał Pędzla"
-description = "Strzała w podejrzany piasek lub żwir od razu go oczyszcza z losowaniami Archeologa, a Strzał Aportujący przynosi ci znalezisko."
 lore1 = "Szansa na rzadkie znalezisko"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -42633,18 +42446,14 @@ lore2 = "Dodatkowe obrażenia"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "Strzała z Jeżynami"
-description = "Strzała wbita w trawę, ziemię lub pole uprawne sadzi tam krzak słodkich jagód, zużywając jedną słodką jagodę z ekwipunku. Moby, które w niego wpadną, są spowalniane i ranione jak przez każdy krzak."
-lore1 = "Etap wzrostu krzaka"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "Strzała z Pyłkiem"
-description = "Strzała wybucha pyłkiem w miejscu lądowania, przyspieszając wzrost upraw wokół."
 lore1 = "Promień wzrostu"
 usage = "Strzelaj z kwiatem w drugiej ręce"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "Postawa Stracha na Wróble"
-description = "Strzały wystrzelone, gdy stoisz na polu uprawnym, lecą szybciej, więc możesz pilnować swojego pola."
 lore1 = "Dodatkowa szybkość strzały"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -42660,7 +42469,6 @@ lore1 = "Cel płonie przez"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "Złoty Strzał"
-description = "Piglin handluje z tobą, jakby dostał sztabkę. Strzał Aportujący przynosi ci wynik."
 lore1 = "Sztabki na strzał"
 usage = "Strzel w piglina, trzymając sztabkę złota w drugiej ręce"
 
@@ -42693,7 +42501,6 @@ lore1 = "Spowolniony na"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "Strzał Żonglerski"
-description = "Cel uniesiony twoją Strzałą sidła jest odsłonięty na twój zamach z góry: krytyczne ciosy mieczem w niego, uderzenie za Szkarłatnym Cyklonem, zadają dodatkowe obrażenia."
 lore1 = "Dodatkowe obrażenia"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -42708,7 +42515,6 @@ lore1 = "Tarcze przeniesione ze skrzyni Endu na zepsucie"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "Skarbiec Strzał"
-description = "Strzały i trójzęby zatrzymane tarczą są wciągane do skrzyni Endu zamiast spadać."
 lore1 = "Zasięg przyciągania w blokach"
 lore2 = "Poziom, od którego trójzęby też są przyciągane"
 
@@ -42884,8 +42690,6 @@ lore2 = "Zasięg golemów w blokach"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "Znacznik Rudy"
-description = "Oznacz rudę zwykłą perłą Endu, a potem ją rzuć, by wydobyć rudę z daleka i przyciągnąć łupy do siebie, przetopione, gdy działa dla ciebie Autotopienie."
-lore1 = "Najdalsza oznaczona ruda (bloki)"
 usage = "Uderz rudę podczas skradania z perłą Endu, potem rzuć."
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -42895,7 +42699,6 @@ lore1 = "Unieruchomienie po przybyciu"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "Kotwiczna Szczelina"
-description = "Gdy Zrodzony z Pustki wyrwie cię z lewitacji z buzdyganem w dłoni, upadek staje się nurkowaniem Rytmu Meteoru, a lądowanie uderza w ziemię wokół tym mocniej, im dalej spadłeś."
 lore1 = "Maks. bloków upadku liczonych"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -42945,9 +42748,6 @@ lore2 = "Pracujące wytwarzacze"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "Świstoklik Wraków"
-description = "Zwiąż zatopioną skrzynię lub beczkę Relikwiarzowym Świstoklikiem i otwieraj ją z powierzchni."
-lore1 = "Zasięg wiązania w blokach"
-usage = "Skradanie + LPM Świstoklikiem w wodę, patrząc na skrzynię."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Zdalny Ładunek"
@@ -43047,7 +42847,6 @@ lore1 = "Czas niewidzialności"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "Ucieczka Chorusem"
-description = "Zrodzony z Pustki może zużyć owoc refrenu zamiast perły Endu, gdy jej nie masz."
 lore1 = "Owoc chorusu na uratowanie"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -43169,7 +42968,6 @@ usage = "Trzymaj tarczę w drugiej ręce i użyj Strumienia Wodnego"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "Smuga Strumienia"
-description = "Strumień Wodny niesie twoje napary. Gracze, obok których przelatujesz, dostają na krótko kopię korzystnych efektów mikstur, które uwarzyłeś i wypiłeś."
 lore1 = "Kopie trwają"
 lore2 = "Udostępnione efekty"
 
@@ -43230,7 +43028,6 @@ lore1 = "Szansa na dodatkową rybę"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "Głęboka Żyłka"
-description = "Przy łowieniu poniżej Y 0 połowy mogą wyłowić surowe żelazo, złoto lub miedź, lazuryt, a rzadko diament, a z Główną Żyłą surowe rudy wychodzą jako sztabki."
 lore1 = "Część rud w bonusowych losowaniach"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -43312,7 +43109,6 @@ lore1 = "Zatrzymany na"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "Zryw Gromu"
-description = "W deszczu Zryw Powietrzny kończący się w promieniu 2 bloków od moba ściąga na niego piorun Uderzenia burzy."
 lore1 = "Obrażenia Uderzenia burzy"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -43367,7 +43163,6 @@ lore1 = "Szansa na relikt"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "Dzwon Nurkowy"
-description = "Stanie pod wodą w promieniu 3 bloków od związanego z tobą żelaznego golema uzupełnia powietrze, jakby Organiczny Zbiornik Tlenu czerpał je z golema."
 lore1 = "Bąbelki powietrza uzupełnione na sekundę"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -43600,7 +43395,6 @@ lore2 = "Pierścień stoi przez"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "Zatruty dym"
-description = "Kulka Dymna miesza trwałą miksturę z chmurą. Oślepione w środku moby dostają też jej efekt. Jedna mikstura na rzut."
 lore1 = "Część czasu mikstury"
 usage = "Trzymaj trwałą miksturę w drugiej ręce."
 
@@ -43612,12 +43406,9 @@ usage = "Trzymaj proch w drugiej ręce."
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "Dym zarazy"
-description = "Trucizna lub Uschnięcie rozchodzą się w chmurze Kulki Dymnej: jeden mob w środku, który je ma, przekazuje je każdemu innemu mobowi w chmurze, raz na kulkę."
-lore1 = "Czas trwania rozprzestrzenionego efektu"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "Skok z zasadzki"
-description = "Cios zadany, gdy jesteś niezauważony, w ciągu 1 s od zrywu powietrznego lub puszczenia ściany zabija od razu, jak Znak Śmierci, moby większe niż jego limit zdrowia."
 lore1 = "Limit zdrowia Znaku Śmierci podniesiony do"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "Część zdobytych materiałów"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "Skradziony wzór"
-description = "Niezauważony cios w rozbójnika, obrońcę lub piglina może zdjąć wzór jego broni. Następne wytworzenie tej broni zwraca część składników."
 lore1 = "Szansa na niezauważony cios"
 lore2 = "Część zwróconych materiałów"
 
@@ -43697,13 +43487,10 @@ lore2 = "Maks. łupów na przyciągnięcie"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Chwytanie z przepełnienia"
-description = "Gdy ekwipunek jest pełny, Chwytanie Przedmiotów wysyła złapane rzeczy do najbliższego golema Zbieracza, który niesie je do domu. Tylko podczas skradania: przedmioty lądują u stóp golema, a pracujący Zbieracz zanosi je do domu."
 lore1 = "Zasięg golema Zbieracza (bloki)"
-usage = "Skradaj się z pełnym ekwipunkiem"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Chwytanie z lawy"
-description = "Gdy się skradasz, Chwytanie Przedmiotów wyciąga łupy z lawy i ognia, zanim spłoną."
 lore1 = "Zasięg nad lawą i ogniem (bloki)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "Zasięg rud (bloki)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "Cichy drwal"
-description = "Gdy ukrywa cię Wtopienie w Cień, pnie rąbane siekierą nie zdzierają twojej zasłony, a spadające drewno nikogo nie alarmuje."
-lore1 = "Pnie na kucnięcie"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "Cienisty przegląd"
@@ -43809,12 +43594,10 @@ lore1 = "Bloki do odskradania się"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "Ślepy punkt"
-description = "Ostrze Kata dobija stworzenie, które cię nie widziało, przy wyższym progu zdrowia."
 lore1 = "Dodane do progu niskiego zdrowia"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "Złamane ostrze"
-description = "Gdy w walce twój miecz się zepsuje lub wypadnie z ręki, pięści są gotowe: Łańcuch Combo zaczyna z gotowymi stosami."
 lore1 = "Początkowe ładunki combo"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "Przywrócone zdrowie (pół serca)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "Parowanie cegłą"
-description = "Postawienie bloku między tobą a atakującym w chwili jego zamachu przyjmuje cios jako blok i przygotowuje Okno Riposty."
-lore1 = "Okno stawiania"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "Riposta strzałą"
@@ -43941,7 +43722,6 @@ lore2 = "Olej trwa na mieczu"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "Naostrzone kostki"
-description = "Rytuał Osełki szlifuje też twoje kłykcie: Żelazne Pięści biją mocniej, dopóki miecz pozostaje ostry."
 lore1 = "Obrażenia uderzeń"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "Ziemia płonie przez"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "Wypad przez lawę"
-description = "Uderzenie z Wypadu nad lawą przenosi cię na drugą stronę długim krokiem z Odpornością na ogień, a twoje buty lądują na przeciwnym brzegu."
 lore1 = "Najszersza przekroczona lawa"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "Część obrażeń uderzenia"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "Płynne pismo"
-description = "Gdy seria Przepływu ostrza skończy się bez otrzymania ciosu, jej stosy wlewają się do zaczarowanej książki w drugiej ręce jako ładunek Echa Wiedzy."
 lore1 = "Ładunek na ładunek"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "Szansa na trofeum"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "Artyleria lam"
-description = "Twoje lamy plują w to, w co strzelasz, lub w to, co cię rani. Plwocina niesie twój Przyszpilający Strzał, a na poziomie 3 także Pływaki."
 lore1 = "Czas między pluciami na lamę"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "Najdalsze zabójstwo z aportem, w blokach"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "Ogar reliktów"
-description = "Twój bezczynny wilk wywęszy pobliski podejrzany piasek i żwir, wykopie go i przyniesie ci to, co znalazłby Archeolog."
 lore1 = "Promień węszenia"
 lore2 = "Czas między wykopami"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "Aport z lawy"
-description = "Bezczynne wilki wchodzą w lawę po upuszczony przedmiot i przynoszą go, bezpieczne od żaru na ten czas. Przedmiot, po który idą, nie płonie."
 lore1 = "Zasięg aportu"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "Spowolnienie trwa"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "Przeklęta komunia"
-description = "Pasywna: każda Klątwa związania lub Klątwa znikania na pancerzu, który nosisz, sprawia, że Szkarłatny Przypływ karze napastników mocniej. Mob lub gracz, który cię trafia, traci dodatkowe zdrowie, które zyskujesz, i otrzymuje dodatkowe obrażenia od cierni, więcej za każdą klątwę."
-lore1 = "Więcej wyssania na klątwę"
-lore2 = "Obrażenia od cierni na klątwę"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "Zadziorny zwrot"
@@ -44725,8 +44497,6 @@ lore1 = "Zasięg do ugryzionych mobów"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "Rybie ości"
-description = "Pasywna: gdy cios cię trafia, gdy jesteś w wodzie lub na deszczu i nie masz już kości dla Nieśmiertelnego (który zużywa jedną kość, by pochłonąć część ciężkiego ciosu), zamiast tego zużywany jest jeden surowy dorsz lub łosoś i pochłania część ciosu."
-lore1 = "Część pochłonięcia kości na rybę"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "Pływowy ból"
@@ -44756,7 +44526,6 @@ lore2 = "Maks. odłożony upadek"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "Wyssana szczelina"
-description = "Pasywna: wysysanie Szkarłatnego Przypływu zabiera zdrowie temu, kto cię rani, i daje je tobie. Gdy mob lub gracz cię uderzy, wysysa też moba trzymanego w noszonej perle Znacznika Endu (skradanie + LPM perłą Endu na moba), jeśli jest w zasięgu."
 lore1 = "Bloki odległości, z których wysysa"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "Zdrowie tracone na sekundę"
 lore2 = "Ślad trwa"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "Syfon z piasku dusz"
-description = "Pasywna: gdy stoisz na piasku dusz lub ziemi dusz, obrażenia, które zadajesz, leczą cię o dodatkową część ponad leczenie Szkarłatnego Przypływu (które zwraca część wszystkich zadanych obrażeń jako zdrowie), z własnym limitem na sekundę."
 lore1 = "Więcej leczenia syfonu"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "Opóźnione obrażenia wyczyszczone na zabójstwo"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "Wzniesiona czaszka"
-description = "Szkieletowy sługa wskrzeszony z czaszką witherowego szkieletu w drugiej ręce nosi czaszkę, która się zużywa, i zadaje więcej obrażeń, a od poziomu 3 jego ciosy nakładają też Uschnięcie."
 lore1 = "Dodatkowe obrażenia"
-lore2 = "Uschnięcie za cios"
-usage = "Skradanie + PPM kośćmi, z czaszką witherowego szkieletu w drugiej ręce"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "Kościani kopacze"
@@ -44844,7 +44608,6 @@ usage = "Skradanie + PPM kośćmi, z zaczarowaną książką w drugiej ręce"
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "Spadający sługa"
-description = "Szkieletowy sługa wskrzeszony podczas twojego upadku ląduje kilka bloków przed tobą. Jeśli twój następny cios wręcz w ciągu kilku sekund też trafi w trakcie upadku, wrogie moby wokół tego sługi dostają część jego obrażeń."
 lore1 = "Część twojego uderzenia"
 usage = "Skradanie + PPM kośćmi podczas spadania"
 
@@ -44855,7 +44618,6 @@ lore1 = "Przenoszone efekty dystansowe"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "Grób z perły"
-description = "Szkieletowy sługa wskrzeszony, gdy twoja perła Endu jest jeszcze w powietrzu, przenosi się tam, gdzie wyląduje perła, zamiast zostać u twoich stóp."
 lore1 = "Słudzy na rzut"
 usage = "Rzuć perłę Endu, potem skradanie + PPM kośćmi, zanim wyląduje"
 
@@ -44872,9 +44634,7 @@ lore1 = "Zasięg sługi od ciebie"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "Wzniesiony przez żelazo"
-description = "Szkieletowy sługa wskrzeszony, gdy patrzysz na jednego ze swoich golemów z Laską rzemieślnika w drugiej ręce, pojawia się obok tego golema i zostaje tam na straży zamiast iść za tobą."
 lore1 = "Zasięg golema"
-usage = "Skradanie + PPM kośćmi, patrząc na golema, z Laską rzemieślnika w drugiej ręce"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "Robotnicy polowi"
@@ -44883,9 +44643,7 @@ lore1 = "Zasięg"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "Słudzy withera"
-description = "Szkieletowy sługa wskrzeszony z czaszką witherowego szkieletu w drugiej ręce nosi czaszkę, która się zużywa, a każdy jego cios nakłada Uschnięcie na kilka sekund."
 lore1 = "Uschnięcie za cios"
-usage = "Skradanie + PPM kośćmi, z czaszką witherowego szkieletu w drugiej ręce"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "Cisi słudzy"
@@ -44899,9 +44657,6 @@ lore1 = "Ładunki zdzierania pancerza na cel"
 lore2 = "Strąca tarcze"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "Klaśnięcie łamiące tarcze"
-description = "Klaśnięcie Uderzeniowe przepycha stworzenia przez ich uniesione tarcze i wyłącza tarcze z użycia, jak siekiera."
-lore1 = "Tarcze opuszczone przez"
 usage = "Skradaj się i uderz pięścią w powietrze"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "Odporność na ogień przez"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "Cios kieszonkowca"
-description = "Rozbrojenie wykończeniem po ciosie, którego mob się nie spodziewał, może włożyć wytrącony przedmiot prosto do twojego ekwipunku."
-lore1 = "Szansa na schowanie"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "Cios w nerw"
@@ -44981,7 +44734,6 @@ lore1 = "Serca zmagazynowane na sekundę"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "Klaśnięcie zarazy"
-description = "Klaśnięcie Uderzeniowe rozsiewa Truciznę i Uschnięcie ze stworzeń w swoim stożku na wszystko inne w nim."
 lore1 = "Część rozprzestrzenionego czasu"
 usage = "Skradaj się i uderz pięścią w powietrze"
 
@@ -45062,7 +44814,6 @@ lore2 = "Wymagane zamknięte strony, z dachem"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "Skradziony tonik"
-description = "Cios w sprincie zrywa z celu jeden korzystny efekt i nakłada go na ciebie z pozostałym czasem. Długotrwały Napar wydłuża wszystko, co zabierzesz."
 lore1 = "Maks. zabrany czas"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "Razy szybciej"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "Dawka podmuchu"
-description = "Klaśnięcie Uderzeniowe wydmuchuje chmurę trwałej mikstury do przodu wzdłuż stożka. Odrzucone moby niosą ze sobą efekt chmury."
 lore1 = "Efekt przenoszony przez"
 usage = "Skradaj się i uderz pięścią w powietrze"
 
@@ -45088,19 +44838,13 @@ lore1 = "Razy szybciej"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "Zdzierający cios"
-description = "Gdy wykończenie Nieprzerwanego Combo wytrąci mobowi zaczarowany przedmiot, jego najwyższe zaklęcie może zejść obok jako książka."
-lore1 = "Szansa"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "Wiedza nokautu"
-description = "Cios w sprincie zabijający moba w zaczarowanym ekwipunku ponownie upuszcza u twoich stóp doświadczenie Magicznego Syfonu za ten ekwipunek."
-lore1 = "Mnożnik doświadczenia"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "Niezapisany chwyt"
-description = "Osiągnij wysokie stosy Nieprzerwanego Combo, a twój następny cios pięścią zdejmie na chwilę najwyższe zaklęcie z trzymanej broni celu. Walczy z tobą zwykłym ostrzem."
 lore1 = "Potrzebne ładunki combo"
-lore2 = "Zdjęte na"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "Klaśnięcie z upadku"
@@ -45127,8 +44871,6 @@ lore2 = "Odbicia od ścian"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "Złapanie strzały"
-description = "Łap nadlatujące strzały gołymi rękami. Strzała trafia do ekwipunku."
-lore1 = "Zasięg łapania"
 usage = "Uderz pustymi rękami nadlatującą strzałę"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "Dodatkowy zasięg w blokach"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "Złap ostrze"
-description = "Gdy wykończenie Nieprzerwanego Combo wytrąci mobowi miecz, może on trafić do twojej pustej głównej ręki. Twój pierwszy cios nim to cios Ostrza Kata, bez względu na zdrowie celu."
-lore1 = "Szansa na złapanie"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "Z ręki do rękojeści"
@@ -45228,7 +44968,6 @@ usage = "Uderz pustą ręką w podstawę drzewa"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "Skradziony toporek"
-description = "Wykończenie Nieprzerwanego Combo, które wytrąci siekierę, ciska ją prosto z powrotem we właściciela jako trafienie Rzutem Siekierą."
 lore1 = "Obrażenia"
 
 [adapt.mutated.signature.unarmed.axes.third]

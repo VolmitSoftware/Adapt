@@ -2,17 +2,20 @@ package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -35,6 +38,17 @@ class DriftwoodHideTest {
   @AfterEach
   void stop() {
     axes.close();
+  }
+
+  @Test
+  void aHitMakesTheNextChopOnDryGroundFeedTheWard() {
+    axes.bench.ability("axes", "seaborne", AbilitySlot.THIRD, 3);
+    axes.bench.upgrade("seaborne", Leviathan.class, 1);
+    assertThat(SeaborneWet.isWet(axes.bench.player)).isFalse();
+    axes.bench.kit.hit(axes.bench.player, MutationKit.zombie(axes.bench.world, 0.5D, 61D, 2.5D), 5D, false);
+    assertThat(SeaborneWet.isWet(axes.bench.player)).isTrue();
+    axes.chop(2, 61, 0, "oak_log");
+    assertThat(ward.held(axes.bench.player)).isGreaterThanOrEqualTo(2D);
   }
 
   @Test

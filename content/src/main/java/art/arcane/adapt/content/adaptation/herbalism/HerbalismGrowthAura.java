@@ -73,12 +73,12 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
 
         @Override
         public Loc center(PlayerRef player) {
-          return TendedGround.center(HerbalismGrowthAura.this, player);
+          return HerbalismGrowthAura.this.center(player);
         }
 
         @Override
         public int foodFloor(PlayerRef player) {
-          return preferenceEnabled(player, FOOD_RESERVE) ? 16 : 10;
+          return HerbalismGrowthAura.this.foodFloor(player);
         }
       },
       (PlayerRef player, int grown) -> addStat(player, "herbalism.growth-aura.blocks-grown", grown));
@@ -126,6 +126,25 @@ public class HerbalismGrowthAura extends SimpleAdaptation<HerbalismGrowthAura.Co
         * (masterworked(player) ? getConfig().masterworkRadiusMultiplier : 1D);
     return new HerbalismGrowthPulses.Pulse(radius, HerbalismGrowthPulses.sampleCountForRadius(radius),
         getStrength(level), getFoodCost(factor), getConfig().surfaceOnly || preferenceEnabled(player, SURFACE));
+  }
+
+  /**
+   * A pulse of the player's aura at {@code level} for a run centred elsewhere, such as on a node: the player's radius,
+   * strength and surface rule, costing no hunger. The runner centres it and reads {@link #foodFloor}.
+   */
+  public HerbalismGrowthPulses.Pulse planAt(PlayerRef player, Loc center, int level) {
+    HerbalismGrowthPulses.Pulse own = plan(player, level);
+    return new HerbalismGrowthPulses.Pulse(own.radius(), own.samples(), own.strength(), 0D, own.surfaceOnly());
+  }
+
+  /** Where the player's aura pulses are centred. */
+  public Loc center(PlayerRef player) {
+    return TendedGround.center(this, player);
+  }
+
+  /** Food level the aura's hunger cost never takes the player under. */
+  public int foodFloor(PlayerRef player) {
+    return preferenceEnabled(player, FOOD_RESERVE) ? 16 : 10;
   }
 
   boolean grows(PlayerRef p, Id block) {

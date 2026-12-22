@@ -42,7 +42,7 @@ class NightSnackTest {
 
     HerbalismG1Fixtures.eat(bench, "golden_carrot");
 
-    assertThat(bench.player.effect(INVISIBILITY).durationTicks()).isEqualTo(60);
+    assertThat(bench.player.effect(INVISIBILITY).durationTicks()).isEqualTo(100);
     HerbalismG1Mob zombie = HerbalismG1Mob.monster(bench.platform, Id.minecraft("zombie"), 4.5D, 0.5D);
     assertThat(bench.adapt.post(new EntityTargetEvent(zombie, bench.player, EntityTargetEvent.Reason.CLOSEST_PLAYER))
         .isCancelled()).isTrue();
@@ -53,7 +53,7 @@ class NightSnackTest {
     bench.ability("herbalism", "stealth", AbilitySlot.THIRD, 3);
 
     HerbalismG1Fixtures.eat(bench, "glow_berries");
-    assertThat(bench.player.effect(INVISIBILITY).durationTicks()).isEqualTo(160);
+    assertThat(bench.player.effect(INVISIBILITY).durationTicks()).isEqualTo(240);
     bench.player.removeEffect(INVISIBILITY);
     HerbalismG1Fixtures.eat(bench, "glow_berries");
 

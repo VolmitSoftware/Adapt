@@ -145,7 +145,7 @@ public final class StoneSplinters extends PairAbility<StoneSplinters.Config> {
   @ConfigDescription("Tunnel Bore's stone can fly off as a shard at the nearest hostile.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "One shard per this many bored blocks at levels 1, 2 and 3.", impact = "Lower values fire shards more often.")
-    int[] oneInByLevel = {8, 6, 4};
+    int[] oneInByLevel = {5, 3, 2};
     @ConfigDoc(value = "Blocks a shard flies to find a hostile.", impact = "Higher values hit mobs farther down the tunnel.")
     double reach = 16D;
     @ConfigDoc(value = "Damage of one shard.", impact = "Higher values make shards hit harder.")

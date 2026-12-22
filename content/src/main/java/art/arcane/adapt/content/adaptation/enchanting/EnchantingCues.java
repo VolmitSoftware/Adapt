@@ -17,7 +17,6 @@ import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
@@ -41,6 +40,8 @@ public final class EnchantingCues {
   /** As many glyph streams as fit in one cue's arguments. */
   static final int MAX_STREAMS = (FxArgs.MAX_ENTRIES - STREAM_HEADER) / STREAM_ENTRIES;
   private static final int STREAM_POINTS = 6;
+  /** How far a feed's path bows up between its ends. */
+  public static final double FEED_LIFT = 0.25D;
 
   private EnchantingCues() {
   }
@@ -156,7 +157,6 @@ public final class EnchantingCues {
       case "ember" -> AdaptParticles.EMBER.type();
       case "bubble" -> AdaptParticles.BUBBLE_STREAM.type();
       case "pollen" -> AdaptParticles.POLLEN.type();
-      case "rift" -> AdaptParticles.POCKET_RIFT.type();
       case "lapis" -> AdaptParticles.LAPIS_MOTE.type();
       case "sand" -> AdaptParticles.SAND_GRAIN.type();
       default -> AdaptParticles.GLYPH.type();
@@ -170,26 +170,38 @@ public final class EnchantingCues {
    */
   public static void feed(ContentComponent owner, Loc anchor, Loc from, Loc to, Id spark, Id stream, @Nullable Rgb tint,
                           FxPriority priority, @Nullable PlayerRef cause, Consumer<FxEmitter> fallback) {
-    play(owner, anchor, EnchantingDeclarations.CUE_FEED, feedArgs(anchor, from, to, spark, stream, tint), priority,
-        cause, fallback);
+    play(owner, anchor, EnchantingDeclarations.CUE_FEED, feedArgs(anchor, from, to, spark, stream, tint, FEED_LIFT).build(),
+        priority, cause, fallback);
   }
 
-  static FxArgs feedArgs(Loc anchor, Loc from, Loc to, Id spark, Id stream, @Nullable Rgb tint) {
+  /**
+   * A feed's arguments: the Bezier {@code x0..z3} from {@code from} to {@code to} as offsets from {@code anchor}, its
+   * inner control points raised by {@code lift} and {@code lift - 0.05}, plus {@code spark}, {@code p} and
+   * {@code tint} where set.
+   */
+  public static FxArgs.Builder feedArgs(Loc anchor, Loc from, Loc to, @Nullable Id spark, @Nullable Id stream,
+                                        @Nullable Rgb tint, double lift) {
     double fx = from.x() - anchor.x();
     double fy = from.y() - anchor.y();
     double fz = from.z() - anchor.z();
     double dx = to.x() - from.x();
     double dy = to.y() - from.y();
     double dz = to.z() - from.z();
-    FxArgs.Builder args = FxArgs.builder().id("spark", spark).id("p", stream)
+    FxArgs.Builder args = FxArgs.builder()
         .number("x0", fx).number("y0", fy).number("z0", fz)
-        .number("x1", fx + dx / 3D).number("y1", fy + dy / 3D + 0.25D).number("z1", fz + dz / 3D)
-        .number("x2", fx + dx * 2D / 3D).number("y2", fy + dy * 2D / 3D + 0.2D).number("z2", fz + dz * 2D / 3D)
+        .number("x1", fx + dx / 3D).number("y1", fy + dy / 3D + lift).number("z1", fz + dz / 3D)
+        .number("x2", fx + dx * 2D / 3D).number("y2", fy + dy * 2D / 3D + lift - 0.05D).number("z2", fz + dz * 2D / 3D)
         .number("x3", fx + dx).number("y3", fy + dy).number("z3", fz + dz);
+    if (spark != null) {
+      args.id("spark", spark);
+    }
+    if (stream != null) {
+      args.id("p", stream);
+    }
     if (tint != null) {
       args.color("tint", tint);
     }
-    return args.build();
+    return args;
   }
 
   /** Arguments naming where the player looks, for a cue drawn at their eyes in front of the held item. */
@@ -201,16 +213,6 @@ public final class EnchantingCues {
   public static Loc menuTop(PlayerRef player) {
     Loc block = player.openMenuLocation();
     return block == null ? player.eyeLocation() : block.add(0.5D, 1.0D, 0.5D);
-  }
-
-  /** Where the item in {@code hand} sits for a cue: a little in front of the chest, on that hand's side. */
-  public static Loc handPoint(PlayerRef player, Hand hand) {
-    Loc at = player.location();
-    double yaw = Math.toRadians(at.yaw());
-    double side = hand == Hand.OFF_HAND ? 0.35D : -0.35D;
-    double forwardX = -Math.sin(yaw);
-    double forwardZ = Math.cos(yaw);
-    return at.add(forwardX * 0.4D + forwardZ * side, 1.1D, forwardZ * 0.4D - forwardX * side);
   }
 
   /**

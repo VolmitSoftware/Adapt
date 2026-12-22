@@ -7,9 +7,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
 
-final class GolemCargo {
+public final class GolemCargo {
+  private static final String SLOTS_OVERRIDE = "cargo_slots_override";
+  private static final int SLOT_ITEMS = 64;
+  private static final AtomicReference<GolemCapacity.Source> OVERRIDE = new AtomicReference<>();
+
   private final GolemHandle handle;
   private int revision = -1;
   private List<String> encoded = List.of();
@@ -18,6 +24,60 @@ final class GolemCargo {
 
   GolemCargo(GolemHandle handle) {
     this.handle = Objects.requireNonNull(handle);
+  }
+
+  /** Stores {@code items} in the golem's cargo up to its carry capacity; returns what did not fit. */
+  public static List<ItemRef> carry(GolemHandle golem, List<ItemRef> items) {
+    GolemCargo cargo = new GolemCargo(golem);
+    int capacity = GolemCapacity.carry(golem);
+    List<ItemRef> left = new ArrayList<>();
+    for (ItemRef item : items) {
+      if (item != null && !item.isEmpty()) {
+        cargo.add(item, capacity).ifPresent(left::add);
+      }
+    }
+    return left;
+  }
+
+  /** Stores one stack in the golem's cargo up to its carry capacity; returns the part that did not fit. */
+  public static Optional<ItemRef> deposit(GolemHandle golem, ItemRef stack) {
+    if (stack == null || stack.isEmpty()) {
+      return Optional.empty();
+    }
+    return new GolemCargo(golem).add(stack, GolemCapacity.carry(golem));
+  }
+
+  /** Stores {@code stack} past the carry capacity so it drops with the cargo when the golem dies. */
+  public static void dropWithCargo(GolemHandle golem, ItemRef stack) {
+    if (stack != null && !stack.isEmpty()) {
+      new GolemCargo(golem).add(stack, Integer.MAX_VALUE);
+    }
+  }
+
+  /** Gives each golem at least {@code slots} stacks of cargo room; a later call replaces the earlier one. */
+  public static void slotsOverride(ToIntFunction<GolemHandle> slots) {
+    Objects.requireNonNull(slots);
+    GolemCapacity.Source source = new GolemCapacity.Source() {
+      @Override
+      public String id() {
+        return SLOTS_OVERRIDE;
+      }
+
+      @Override
+      public GolemCapacity.Contribution carry(GolemHandle handle) {
+        int stacks = Math.max(0, slots.applyAsInt(handle));
+        return GolemCapacity.Contribution.atLeast((int) Math.min(Integer.MAX_VALUE, (long) stacks * SLOT_ITEMS));
+      }
+    };
+    OVERRIDE.set(source);
+    GolemCapacity.register(source);
+  }
+
+  public static void clearSlotsOverride() {
+    GolemCapacity.Source source = OVERRIDE.getAndSet(null);
+    if (source != null) {
+      GolemCapacity.unregister(source);
+    }
   }
 
   int count() {

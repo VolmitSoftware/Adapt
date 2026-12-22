@@ -10,6 +10,7 @@ import art.arcane.adapt.client.ui.UiKeyEvent;
 import art.arcane.adapt.client.ui.kit.Button;
 import art.arcane.adapt.client.ui.kit.Label;
 import art.arcane.adapt.client.ui.kit.LegacyText;
+import art.arcane.adapt.client.ui.kit.Snackbar;
 import art.arcane.adapt.client.ui.kit.Tag;
 import art.arcane.adapt.client.ui.kit.UiFrame;
 import art.arcane.adapt.client.ui.kit.UiGroup;
@@ -43,6 +44,8 @@ import java.util.Map;
 public final class MasterworkScreen extends AdaptScreen {
     /** The id of the Masterwork button. */
     static final String MASTERWORK = "action:masterwork";
+    /** How many times the slip's size a masterwork is heralded at, larger than a learned level since it is the item's reveal. */
+    static final int HERALD_SCALE = 3;
     /** The id of the debug-mode undo. */
     static final String UNMASTERWORK = "action:unmasterwork";
     static final String STATUS = "masterwork:status";
@@ -82,6 +85,11 @@ public final class MasterworkScreen extends AdaptScreen {
     @Override
     protected String themeSkill() {
         return skillId;
+    }
+
+    @Override
+    protected Snackbar.Herald herald(String action) {
+        return "masterwork".equals(action) ? new Snackbar.Herald(MasterworkMark.gold(), true, HERALD_SCALE) : null;
     }
 
     @Override

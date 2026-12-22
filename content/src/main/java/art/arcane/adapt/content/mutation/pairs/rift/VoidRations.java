@@ -139,6 +139,6 @@ public final class VoidRations extends PairAbility<VoidRations.Config> {
   @ConfigDescription("Sneak right-click your hurt pet with an empty hand to feed it from your ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health one bite heals at levels 1, 2 and 3.", impact = "Higher values heal pets faster per food.")
-    double[] healByLevel = {4D, 6D, 8D};
+    double[] healByLevel = {8D, 12D, 18D};
   }
 }

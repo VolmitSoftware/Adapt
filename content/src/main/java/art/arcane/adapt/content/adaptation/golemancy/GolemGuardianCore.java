@@ -27,7 +27,10 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -40,12 +43,14 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.golem.GolemBrain;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemMode;
 import art.arcane.adapt.content.golem.GolemMastery;
 import art.arcane.adapt.content.golem.GolemRegistry;
+import art.arcane.adapt.content.golem.GolemRigs;
 import art.arcane.adapt.content.golem.GolemVitals;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.NodeType;
@@ -61,14 +66,19 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -89,6 +99,15 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
   private static final int TICKS_PER_SECOND = 20;
   private static final long SWEEP_INTERVAL_MILLIS = 5_000L;
   private static final Id RESISTANCE = Id.minecraft("resistance");
+  private static final Id COPPER_PLACE = Id.minecraft("block.copper.place");
+  private static final Id COPPER_GRATE = Id.minecraft("copper_grate");
+  private static final Id IRON_BARS = Id.minecraft("iron_bars");
+  private static final int PLATE_TICKS = 10;
+  private static final double[] PLATE_TURNS = {0D, 40D, -40D};
+  private static final double PLATE_WIDTH = 0.4D;
+  private static final double PLATE_DEPTH = 0.05D;
+  private static final double GONE = 0.001D;
+  private static final Vec3 MIDDLE = new Vec3(0.5D, 0.5D, 0.5D);
   private static final List<PlayerPreference<?>> PREFERENCES =
       List.of(CommonPreferences.ENABLED, GolemancyPreferences.INTERCEPT, GolemancyPreferences.RETALIATE_PLAYERS);
 
@@ -194,7 +213,8 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.entity() instanceof PlayerRef owner)) {
+    PlayerRef owner = guarded(e.entity());
+    if (owner == null) {
       return;
     }
     LivingRef attacker = attacker(e.damager());
@@ -240,9 +260,10 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityTargetEvent e) {
     LivingRef target = e.target();
-    if (target instanceof PlayerRef owner) {
-      alertGuardians(owner.uuid());
-      stances(owner.uuid(), e.entity());
+    UUID warder = target instanceof PlayerRef owner ? owner.uuid() : Bodyguards.wardOwner(target);
+    if (warder != null) {
+      alertGuardians(warder);
+      stances(warder, e.entity());
       return;
     }
     if (target instanceof MobRef golem) {
@@ -291,11 +312,55 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
       return;
     }
     lastStands.put(handle.id(), now + Math.max(0L, config.lastStandCooldownMillis));
-    golem.addEffect(EffectInstance.of(RESISTANCE, Math.max(1, config.lastStandTicks), Math.min(MAX_LAST_STAND_AMPLIFIER, Math.max(0, config.lastStandAmplifier))));
+    int ticks = Math.max(1, config.lastStandTicks);
+    golem.addEffect(EffectInstance.of(RESISTANCE, ticks, Math.min(MAX_LAST_STAND_AMPLIFIER, Math.max(0, config.lastStandAmplifier))));
+    lastStandFx(handle, golem, ticks, Math.max(0L, config.lastStandCooldownMillis));
+  }
+
+  /** A copper band cinches round the guardian's chest over a turquoise core, held while Last Stand lasts. */
+  private void lastStandFx(GolemHandle handle, MobRef golem, int ticks, long cooldownMillis) {
+    PlayerRef owner = AdaptApi.platform().host().player(handle.owner());
+    double height = golem.height();
+    cue(golem, new FxCue(GolemancyDeclarations.CUE_LAST_STAND, FxArgs.builder().number("height", height).build()), FxPriority.GAMEPLAY,
+        FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+            .particle(Particles.GLOW, 4, 0D, height * 0.55D, 0D, 0.15D, 0D)
+            .ring(Particles.WAX_ON, 0.6D, 3, height * 0.55D)
+            .chord(Sounds.ENTITY_IRON_GOLEM_REPAIR, 0.8F, 0.8F, COPPER_PLACE, 0.5F, 0.7F));
+    FxAttach hold = Fx.attachForClients(this, golem, new FxCue(GolemancyDeclarations.CUE_LAST_STAND_HOLD,
+        FxArgs.builder().integer("ticks", ticks).number("height", height).build()), FxKind.AESTHETIC, owner);
+    AdaptApi.scheduler().runEntity(golem, hold::end, ticks, hold::end);
+    if (owner != null) {
+      HudStatus.cooldown(owner, this, cooldownMillis);
+    }
   }
 
   Config config() {
     return getConfig();
+  }
+
+  /** The player itself, or the online owner whose Bodyguards ward covers {@code entity}; null otherwise. */
+  private static @Nullable PlayerRef guarded(EntityRef entity) {
+    if (entity instanceof PlayerRef player) {
+      return player;
+    }
+    UUID warder = entity instanceof LivingRef living ? Bodyguards.wardOwner(living) : null;
+    return warder == null ? null : AdaptApi.platform().host().player(warder);
+  }
+
+  /** Bulwark Presence's damage fraction once the owner's Guardian Core level unlocks it, otherwise 0. */
+  public double bulwarkReduction(PlayerRef owner) {
+    Config config = getConfig();
+    return GolemancyRules.unlocked(getActiveLevel(owner), config.bulwarkLevel) ? config.bulwarkDamageReduction : 0D;
+  }
+
+  /** True when {@code remaining} health is at or under Last Stand's threshold of the entity's maximum health. */
+  public boolean lastStand(LivingRef entity, double remaining) {
+    return GuardianRules.lastStand(remaining, GolemVitals.maxHealth(entity), getConfig().lastStandHealthFraction);
+  }
+
+  /** True when the golem is an awake Guardian whose guard point is its owner, that is, it follows the owner. */
+  public static boolean defendsOwner(GolemHandle golem) {
+    return awakeGuardian(golem) && golem.mode() == GolemMode.FOLLOW;
   }
 
   /** The Bodyguards Mastery's values its perk text names. */
@@ -388,7 +453,7 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
   /** The guardian plants its feet with a faint shield arc toward the threat, on clients that play cues. */
   private void stance(GolemHandle handle, @Nullable EntityRef threat) {
     MobRef golem = handle.entity();
-    if (!LayerPort.current().available() || threat == null || golem == null || !golem.isValid() || threat.world() == null || golem.world() == null
+    if (threat == null || golem == null || !golem.isValid() || threat.world() == null || golem.world() == null
         || !Objects.equals(threat.world().uid(), golem.world().uid())) {
       return;
     }
@@ -399,8 +464,67 @@ public class GolemGuardianCore extends SimpleAdaptation<GolemGuardianCore.Config
     }
     stances.put(golem.uuid(), now);
     double yaw = Math.toDegrees(Math.atan2(threat.location().z() - golem.location().z(), threat.location().x() - golem.location().x()));
-    cue(golem, new FxCue(GolemancyDeclarations.CUE_GUARD_STANCE, FxArgs.builder().number("yaw", yaw).number("height", golem.height()).build()), FxPriority.COMBAT,
-        FxKind.AESTHETIC, null, (FxEmitter emitter) -> emitter.particle(Particles.CRIT, 3, 0, 0.05D, 0, (0.6D) * 0.24, 0.012).chord(Sounds.ENTITY_IRON_GOLEM_STEP, 0.6F, 0.7F, Sounds.ITEM_SHIELD_BLOCK, 0.4F, 0.8F));
+    double height = golem.height();
+    Loc feet = golem.location();
+    BlockRef below = feet.world().blockAt(feet.blockX(), (int) Math.floor(feet.y() - 0.1D), feet.blockZ());
+    boolean solid = below != null && below.type() != null && !below.type().path().endsWith("air");
+    ItemOps items = AdaptApi.platform().host().items();
+    Id grate = items != null && items.isBlock(COPPER_GRATE) ? COPPER_GRATE : IRON_BARS;
+    FxArgs.Builder args = FxArgs.builder().number("yaw", yaw).number("height", height).id("grate", grate);
+    if (solid) {
+      args.id("ground", below.type());
+    }
+    cue(golem, new FxCue(GolemancyDeclarations.CUE_GUARD_STANCE, args.build()), FxPriority.COMBAT, FxKind.AESTHETIC, null,
+        (FxEmitter emitter) -> {
+          if (solid) {
+            emitter.particle(Particles.blockCrack(below.state()), 4, 0D, 0.1D, 0D, 0.3D, 0.05D);
+          }
+          emitter.chord(Sounds.ENTITY_IRON_GOLEM_STEP, 0.6F, 0.7F, COPPER_PLACE, 0.6F, 0.8F);
+        });
+    plates(golem, Math.toRadians(yaw), grate, height);
+  }
+
+  /** For viewers that draw no cues: three see-through grate blocks rise toward the threat, hold and sink. */
+  private void plates(MobRef golem, double angle, Id grate, double height) {
+    DisplayRig rig = GolemRigs.open(this, golem.location(), PLATE_TICKS + 4, FxKind.AESTHETIC, null, DisplayRig::fallbackViewer);
+    if (rig == null) {
+      return;
+    }
+    double radius = 0.45D + 0.2D * height;
+    double tall = 0.28D * height;
+    List<BlockDisplayRef> plates = new ArrayList<>();
+    List<Vec3> risen = new ArrayList<>();
+    List<Quat> faces = new ArrayList<>();
+    for (double turn : PLATE_TURNS) {
+      double at = angle + Math.toRadians(turn);
+      Vec3 out = new Vec3(Math.cos(at), 0D, Math.sin(at));
+      Vec3 along = new Vec3(-out.z(), 0D, out.x());
+      Quat face = DisplayRig.basis(along, Vec3.UP, out);
+      Vec3 centre = out.multiply(radius);
+      BlockDisplayRef plate = rig.block(grate, DisplayRig.pinned(centre, face, new Vec3(PLATE_WIDTH, GONE, PLATE_DEPTH), MIDDLE), null);
+      if (plate != null) {
+        plates.add(plate);
+        risen.add(centre.add(0D, tall * 0.5D, 0D));
+        faces.add(face);
+      }
+    }
+    if (plates.isEmpty()) {
+      rig.close();
+      return;
+    }
+    rig.reveal();
+    rig.later(1, () -> {
+      for (int index = 0; index < plates.size(); index++) {
+        rig.pose(plates.get(index), DisplayRig.pinned(risen.get(index), faces.get(index), new Vec3(PLATE_WIDTH, tall, PLATE_DEPTH), MIDDLE), 3);
+      }
+    });
+    rig.later(6, () -> {
+      for (int index = 0; index < plates.size(); index++) {
+        Vec3 sunk = risen.get(index).add(0D, -tall * 0.5D, 0D);
+        rig.pose(plates.get(index), DisplayRig.pinned(sunk, faces.get(index), new Vec3(PLATE_WIDTH, GONE, PLATE_DEPTH), MIDDLE), 4);
+      }
+    });
+    rig.later(PLATE_TICKS + 1, rig::close);
   }
 
   private static void alert(GolemHandle handle) {

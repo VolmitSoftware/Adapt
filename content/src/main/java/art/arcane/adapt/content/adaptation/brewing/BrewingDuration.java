@@ -78,7 +78,7 @@ public final class BrewingDuration {
           effect.type(),
           (int) (flatTicks + (effect.durationTicks() * multiplier)),
           effect.amplifier()
-      ));
+      ).withParticles(effect.particles()));
     }
 
     is.setPotionContents(PotionContents.of(p.potion()).withColor(p.color()).withCustomEffects(customEffects).withName(p.name()));

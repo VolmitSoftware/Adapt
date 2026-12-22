@@ -101,6 +101,6 @@ public final class SalvagedEnchant extends PairAbility<SalvagedEnchant.Config> {
   @ConfigDescription("A pickaxe that breaks can leave one of its enchantments as a book at your feet.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a breaking pickaxe leaves a book, at levels 1, 2 and 3.", impact = "Higher values save enchantments more often.")
-    double[] chanceByLevel = {1D / 3D, 0.5D, 1D};
+    double[] chanceByLevel = {0.75D, 0.9D, 1D};
   }
 }

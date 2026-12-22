@@ -45,6 +45,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
@@ -58,6 +59,7 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
   public static final Id ID = Id.adapt("enchanting/upgrade/arcane_hand");
 
   private static final Id BOOK = Id.minecraft("book");
+  private static final List<ApplyListener> APPLY_LISTENERS = new CopyOnWriteArrayList<>();
   private final EnchantingGrindstones grindstones = new EnchantingGrindstones(this, playerState());
 
   private Subscription splitKey = Subscription.NONE;
@@ -66,6 +68,23 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
     super(ID);
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("enchanted_book"));
+  }
+
+  /** Told after Arcane Hand writes a book onto an item; changes to {@code item} are kept. */
+  @FunctionalInterface
+  public interface ApplyListener {
+    void applied(PlayerRef player, ItemRef item, Map<Id, Integer> added);
+  }
+
+  public static Subscription onApply(ApplyListener listener) {
+    APPLY_LISTENERS.add(listener);
+    return () -> APPLY_LISTENERS.remove(listener);
+  }
+
+  /** The total enchantment levels Arcane Hand lets the player's items hold; 0 without the upgrade. */
+  public int powerLimit(PlayerRef player) {
+    int level = getActiveLevel(player);
+    return level > 0 ? getPowerLimit(level) : 0;
   }
 
   @Override
@@ -205,7 +224,7 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
       return;
     }
 
-    EnchantingBooks.Merge merge = EnchantingBooks.merge(item, book.storedEnchantments());
+    EnchantingBooks.Merge merge = EnchantingBooks.merge(p, item, book.storedEnchantments());
     if (merge.power() > getPowerLimit(level)) {
       HudStatus.show(p, TextFormat.RED + Text.key("adapt.enchanting.quick_enchant.limit").withMarkup("power", String.valueOf(getPowerLimit(level))).resolve());
       FxPresets.failFizzle(this, p);
@@ -220,6 +239,10 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
     EnchantingBooks.writeEnchantments(item, merge.merged());
     EnchantingGrindstones.carryLibraryMarks(item, merge.added().keySet().stream()
         .filter(EnchantingGrindstones.libraryEnchants(book)::contains).collect(Collectors.toSet()));
+    Map<Id, Integer> added = Map.copyOf(merge.added());
+    for (ApplyListener listener : APPLY_LISTENERS) {
+      listener.applied(p, item, added);
+    }
     e.setCurrentItem(item);
     EnchantingBooks.settleCursor(e, book, merge.leftover());
     EnchantingBooks.showAdded(p, merge.added());
@@ -354,7 +377,7 @@ public class ArcaneHand extends SkillUpgrade<ArcaneHand.Config> {
         && !cursor.enchantments().isEmpty();
   }
 
-  int getPowerLimit(int level) {
+  public int getPowerLimit(int level) {
     return (int) Math.round(getConfig().powerLimitBase + (level * getConfig().powerLimitPerLevel));
   }
 

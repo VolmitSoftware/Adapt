@@ -68,7 +68,7 @@ class VeinToBlockTest {
 
     assertThat(bench.count(Id.minecraft("iron_block"))).isEqualTo(2);
     assertThat(bench.count(INGOT)).isEqualTo(20);
-    assertThat(bench.world.experience()).contains(4);
+    assertThat(bench.world.experience()).contains(6);
   }
 
   @Test
@@ -89,7 +89,7 @@ class VeinToBlockTest {
     BlockRef ore = bench.world.set(2, 60, 2, "iron_ore").blockAt(2, 60, 2);
     PlacedBlocks placed = PlacedBlocks.install();
     try {
-      XpProvenance.recordPlacement(ore);
+      XpProvenance.recordPlacement(ore, null);
 
       vein(ore, new FakeItem(INGOT, 20));
       bench.advance(4);

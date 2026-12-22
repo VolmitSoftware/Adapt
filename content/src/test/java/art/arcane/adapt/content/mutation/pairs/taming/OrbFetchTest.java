@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,6 +29,28 @@ class OrbFetchTest {
   @AfterEach
   void stop() {
     pets.close();
+  }
+
+  @Test
+  void theCarriedOrbShowsInTheMouthAndIsHandedOver() {
+    pets.learn(1);
+    pets.upgrade("taming", OneMind.class, 1);
+    PetMob wolf = pets.wolf(2.5D, 0.5D);
+    Loc spot = new Loc(pets.bench.world, 6.5D, 61D, 0.5D);
+    pets.bench.world.add(new PetOrb(spot, 7));
+    try (TamingCueSpy cues = new TamingCueSpy()) {
+      pets.handler(OrbFetch.class).onTick();
+      pets.bench.advance(1);
+      trip(wolf, spot);
+
+      List<TamingCueSpy.Sent> carried = cues.named("orb_carry");
+      assertThat(carried).hasSize(1);
+      assertThat(carried.getFirst().args().integer("points", 0)).isEqualTo(7);
+      assertThat(carried.getFirst().attach().ends()).isEqualTo(1);
+      List<TamingCueSpy.Sent> delivered = cues.named("orb_deliver");
+      assertThat(delivered).hasSize(1);
+      assertThat(delivered.getFirst().args().entity("to", null)).isEqualTo(pets.player.uuid());
+    }
   }
 
   @Test

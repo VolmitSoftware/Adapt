@@ -1,65 +1,59 @@
 package art.arcane.adapt.content.mutation.signature;
 
-import art.arcane.adapt.content.adaptation.architect.ArchitectFlyIns;
-import art.arcane.adapt.content.input.BindingRoute;
-import art.arcane.adapt.content.skill.ArchitectDeclarations;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
-
-import art.arcane.adapt.api.item.MaterialValues;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
-import art.arcane.adapt.content.adaptation.architect.ArchitectPattern;
-import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
-import art.arcane.adapt.content.item.ChalkWandItem;
-import art.arcane.adapt.content.item.MasonsTemplate;
-import art.arcane.adapt.api.world.BuildBatches;
-import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.item.MaterialValues;
 import art.arcane.adapt.api.mutation.BlockUse;
+import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.platform.TaskHandle;
-import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.world.BuildPayment;
+import art.arcane.adapt.api.world.OwnedPlacements;
+import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
+import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyLine;
+import art.arcane.adapt.content.adaptation.architect.ArchitectSupplyPayment;
+import art.arcane.adapt.content.adaptation.crafting.Workshop;
+import art.arcane.adapt.content.golem.node.NodeRules;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.InteractAction;
-import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
-import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Architect leading Crafting, first ability: a chalk fill or template build that runs short of a shape cuts more
- * from the base blocks you carry, by the server's stonecutter and crafting recipes at their exact yields. Cutting runs
- * only while that build runs, and stops when the inventory has no room for the pieces.
+ * Architect leading Crafting, first ability: any build that runs short of a stair, slab, wall or other shape cuts it
+ * from the base blocks you carry, by the server's stonecutter and crafting recipes at their exact yields. It pays hand
+ * placements that run out of a stack, Builder's Wand faces, chalk fills and template stamps. Level 2 also cuts from
+ * bundles, backpacks and shulker boxes, level 3 from containers you placed near you. Pieces a recipe makes beyond the
+ * one needed stay in your inventory for the next block.
  */
 public final class CuttingOnTheFly extends Signature<CuttingOnTheFly.Config> {
-  private final Map<UUID, Preview> previews = new ConcurrentHashMap<>();
-  private final Map<UUID, List<ItemRef>> pending = new ConcurrentHashMap<>();
-  private final Map<UUID, Cutting> cutting = new ConcurrentHashMap<>();
+  private static final Id KEY = Id.adapt("architect/cutting_on_the_fly");
   private final Map<Id, Cuts> cuts = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> cued = playerState();
+  private final Map<UUID, Scan> scans = playerState();
 
   public CuttingOnTheFly(MutationSlot slot) {
     super(slot);
@@ -69,106 +63,222 @@ public final class CuttingOnTheFly extends Signature<CuttingOnTheFly.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    ArchitectSupplyPayment.addSource(KEY, this::payment);
+    ArchitectSupplyLine.onShort(KEY, this::cutForHand);
+  }
+
+  @Override
+  public void unregister() {
+    ArchitectSupplyPayment.removeSource(KEY);
+    ArchitectSupplyLine.removeShort(KEY);
+    cuts.clear();
+    super.unregister();
+  }
+
+  @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, pieces(level), 1);
-    if (level >= getConfig().containerLevel) {
-      statLore(v, TextFormat.GREEN, "+ ", "", 2);
-    } else {
-      statLore(v, TextFormat.GRAY, "- ", "", 2);
-    }
+    statLore(v, onOff(level >= getConfig().carriedLevel), 1);
+    statLore(v, onOff(level >= getConfig().placedLevel), 2);
+    statLore(v, (int) getConfig().placedRange, 3);
   }
 
   @Override
   public long cooldownMillis(int level) {
-    return Math.max(0L, getConfig().cooldownMillis);
-  }
-
-  @Handle(priority = EventPriority.LOW)
-  public void on(PlayerInteractEvent e) {
-    if (e.protectionProbe() || e.hand() != Hand.MAIN_HAND
-        || (e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)) {
-      return;
-    }
-    PlayerRef player = e.player();
-    ItemRef held = player.inventory().mainHand();
-    ChalkWandItem.WandData wand = ChalkWandItem.read(held);
-    if (wand != null) {
-      ItemRef off = player.inventory().offHand();
-      if ((!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_CHALK_FILL) ? BindingRoute.down(player, ArchitectDeclarations.BIND_CHALK_FILL) : player.isSneaking()) && !wand.plan().isEmpty() && ArchitectBuilds.placedState(off) != null) {
-        start(player, List.of(off.copyWithAmount(1)), player.location());
-      }
-      return;
-    }
-    MasonsTemplate template = MasonsTemplate.find();
-    MasonsTemplate.Data data = template == null ? null : template.read(held).orElse(null);
-    BlockRef block = e.clickedBlock();
-    if (data == null || !data.hasPattern() || block == null || e.clickedFace() == null) {
-      return;
-    }
-    BlockRef anchor = block.relative(e.clickedFace());
-    if (!(!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_TEMPLATE_ALT) ? BindingRoute.down(player, ArchitectDeclarations.BIND_TEMPLATE_ALT) : player.isSneaking())) {
-      Preview shown = previews.get(player.uuid());
-      long now = System.currentTimeMillis();
-      if (shown == null || !shown.matches(anchor, data.pattern.fingerprint(), now)) {
-        previews.put(player.uuid(), new Preview(anchor.world().uid(), anchor.x(), anchor.y(), anchor.z(),
-            data.pattern.fingerprint(), now + (long) (getConfig().previewSeconds * 1000D)));
-        return;
-      }
-      previews.remove(player.uuid());
-    }
-    start(player, units(data.pattern, anchor), anchor.location());
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerQuitEvent e) {
-    UUID id = e.player().uuid();
-    previews.remove(id);
-    pending.remove(id);
-    Cutting running = cutting.remove(id);
-    if (running != null) {
-      running.stop();
-    }
-  }
-
-  private void start(PlayerRef player, List<ItemRef> units, Loc at) {
-    if (units.isEmpty()) {
-      return;
-    }
-    pending.put(player.uuid(), units);
-    try {
-      fire(player, null, at, false);
-    } finally {
-      pending.remove(player.uuid());
-    }
+    return 0L;
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    PlayerRef player = use.player();
-    List<ItemRef> units = pending.remove(player.uuid());
-    if (units == null) {
-      return Outcome.MISSED;
+    return Outcome.MISSED;
+  }
+
+  /** Pays one shape for a build by cutting it, or null when this player cannot cut it. */
+  private @Nullable BuildPayment payment(PlayerRef player, ItemRef unit) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || !usable() || !requirementsMet(player) || !plain(unit) || recipes(unit.type()).isEmpty()) {
+      return null;
     }
-    List<ItemRef> cuttable = new ArrayList<>(units.size());
-    for (ItemRef unit : units) {
-      if (cuttable.size() < Math.max(1, getConfig().maxShapes) && plain(unit) && !recipes(unit.type()).isEmpty()) {
-        cuttable.add(unit);
+    return new Cut(player, level);
+  }
+
+  /** The stack of {@code template} for an empty hand that ran out of its stack, cut from base blocks. */
+  private @Nullable ItemRef cutForHand(PlayerRef player, ItemRef template) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || !usable() || !requirementsMet(player) || !plain(template) || recipes(template.type()).isEmpty()) {
+      return null;
+    }
+    int made = 0;
+    while (made < Math.max(1, getConfig().handPieces)) {
+      int more = cut(player, level, template.type());
+      if (more <= 0) {
+        break;
+      }
+      made += more;
+    }
+    return made <= 0 ? null : items().create(template.type(), made);
+  }
+
+  /** A payment that cuts each block it is asked for; surplus pieces of a recipe go to the inventory. */
+  private final class Cut implements BuildPayment {
+    private final PlayerRef player;
+    private final int level;
+
+    private Cut(PlayerRef player, int level) {
+      this.player = player;
+      this.level = level;
+    }
+
+    @Override
+    public @Nullable ItemRef take(ItemRef unit) {
+      int made = cut(player, level, unit.type());
+      if (made <= 0) {
+        return null;
+      }
+      if (made > 1) {
+        BuildPayment.give(player, List.of(items().create(unit.type(), made - 1)));
+      }
+      return items().create(unit.type(), 1);
+    }
+
+    @Override
+    public void giveBack(ItemRef taken) {
+      BuildPayment.give(player, List.of(taken));
+    }
+  }
+
+  /** Runs the best recipe for {@code shape} the player can pay once; how many pieces it made, 0 when none could be paid. */
+  private int cut(PlayerRef player, int level, Id shape) {
+    for (MaterialValues.Recipe recipe : recipes(shape)) {
+      if (pay(player, level, recipe)) {
+        int made = recipe.output().amount();
+        addStat(player, "architect.cutting-on-the-fly.cut", made);
+        cued(player, shape);
+        return made;
       }
     }
-    if (cuttable.isEmpty()) {
-      return Outcome.MISSED;
+    return 0;
+  }
+
+  private void cued(PlayerRef player, Id shape) {
+    long now = System.currentTimeMillis();
+    Long last = cued.get(player.uuid());
+    if (last != null && now - last < getConfig().cueGapMillis) {
+      return;
     }
-    Cutting previous = cutting.remove(player.uuid());
-    if (previous != null) {
-      previous.stop();
+    cued.put(player.uuid(), now);
+    cue(player.location().add(0D, 1.2D, 0D), FxCue.of(ArchitectDeclarations.Cues.CUTTING_ON_THE_FLY), FxPriority.TRANSITION,
+        FxKind.AESTHETIC, player, (FxEmitter fallback) -> {
+        });
+  }
+
+  /** Takes the recipe's inputs: the inventory first, then each tier the level reaches. Nothing is taken unless all can be. */
+  private boolean pay(PlayerRef player, int level, MaterialValues.Recipe recipe) {
+    PlayerInventoryRef inventory = player.inventory();
+    for (MaterialValues.Count input : recipe.inputs()) {
+      if (!stock(player, level, input.material(), input.amount())) {
+        return false;
+      }
     }
-    Cutting job = new Cutting(player, cuttable, pieces(use.level()), use.level() >= getConfig().containerLevel);
-    job.task = AdaptApi.scheduler().repeatEntity(player, job::tick, 0, 1, job::stop);
-    if (job.task == null) {
-      return Outcome.MISSED;
+    List<ItemRef> taken = new ArrayList<>(recipe.inputs().size());
+    for (MaterialValues.Count input : recipe.inputs()) {
+      int removed = inventory.removeSimilar(items().create(input.material(), 1), input.amount());
+      if (removed > 0) {
+        taken.add(items().create(input.material(), removed));
+      }
+      if (removed < input.amount()) {
+        BuildPayment.give(player, taken);
+        return false;
+      }
     }
-    cutting.put(player.uuid(), job);
-    return Outcome.INSTANT;
+    return true;
+  }
+
+  /** Moves base blocks into the inventory from the tiers the level reaches until it holds {@code needed}. */
+  private boolean stock(PlayerRef player, int level, Id base, int needed) {
+    ItemRef template = items().create(base, 1);
+    int have = count(player.inventory(), template);
+    ArchitectSupplyLine supply = level >= getConfig().carriedLevel
+        ? ArchitectBuilds.find(ArchitectSupplyLine.ID, ArchitectSupplyLine.class) : null;
+    while (have < needed && supply != null) {
+      ItemRef pulled = supply.pullFromContainers(player, template);
+      if (pulled == null || pulled.isEmpty() || !plain(pulled)) {
+        break;
+      }
+      have += pulled.amount();
+      BuildPayment.give(player, List.of(pulled));
+    }
+    if (have < needed && level >= getConfig().placedLevel) {
+      for (BlockRef block : placed(player)) {
+        InventoryRef inventory = block.container();
+        while (have < needed && inventory != null && inventory.containsAtLeast(template, 1) && mayOpen(player, block)) {
+          ItemRef one = BuildPayment.container(inventory, player).take(template);
+          if (one == null) {
+            break;
+          }
+          have += one.amount();
+          BuildPayment.give(player, List.of(one));
+        }
+      }
+    }
+    return have >= needed;
+  }
+
+  private static int count(PlayerInventoryRef inventory, ItemRef template) {
+    int total = 0;
+    for (ItemRef item : inventory.contents()) {
+      if (item != null && !item.isEmpty() && item.isSimilar(template)) {
+        total += item.amount();
+      }
+    }
+    return total;
+  }
+
+  private boolean mayOpen(PlayerRef player, BlockRef block) {
+    List<BlockRef> halves = block.containerHalves();
+    return !halves.isEmpty() && Workshop.mayOpen(player, halves, this);
+  }
+
+  private record Scan(long until, List<BlockRef> containers) {
+  }
+
+  /** The containers the player placed within range, nearest first; chunks not loaded or owned elsewhere are skipped. */
+  private List<BlockRef> placed(PlayerRef player) {
+    long now = System.currentTimeMillis();
+    Scan cached = scans.get(player.uuid());
+    if (cached != null && cached.until() > now) {
+      return cached.containers();
+    }
+    Loc at = player.location();
+    WorldRef world = at.world();
+    double range = getConfig().placedRange;
+    int reach = (int) Math.ceil(range);
+    List<BlockRef> found = new ArrayList<>();
+    Set<String> seen = new HashSet<>();
+    for (int cx = (at.blockX() - reach) >> 4; cx <= (at.blockX() + reach) >> 4; cx++) {
+      for (int cz = (at.blockZ() - reach) >> 4; cz <= (at.blockZ() + reach) >> 4; cz++) {
+        if (!world.isChunkLoaded(cx, cz) || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(world, cx, cz))) {
+          continue;
+        }
+        for (BlockRef block : world.blockEntities(cx, cz)) {
+          OwnedPlacements.Mark mark = NodeRules.isContainer(block.type()) && block.center().distance(at) <= range
+              ? OwnedPlacements.at(block) : null;
+          if (mark != null && mark.owner().equals(player.uuid())) {
+            found.add(block);
+          }
+        }
+      }
+    }
+    found.sort(Comparator.comparingDouble((BlockRef block) -> block.center().distanceSquared(at)));
+    List<BlockRef> halves = new ArrayList<>();
+    for (BlockRef block : found) {
+      List<BlockRef> both = block.containerHalves();
+      if (!both.isEmpty() && seen.add(both.getFirst().pos().toString())) {
+        halves.add(block);
+      }
+    }
+    scans.put(player.uuid(), new Scan(now + getConfig().scanMillis, List.copyOf(halves)));
+    return halves;
   }
 
   /**
@@ -217,40 +327,12 @@ public final class CuttingOnTheFly extends Signature<CuttingOnTheFly.Config> {
     return recipe.output().amount() / (double) Math.max(1, spent);
   }
 
-  int pieces(int level) {
-    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().piecesAtFirstLevel,
-        getConfig().piecesAtTopLevel));
-  }
-
-  private static List<ItemRef> units(ArchitectPattern pattern, BlockRef anchor) {
-    Map<Id, ItemRef> units = new LinkedHashMap<>();
-    for (ArchitectPattern.Placement placement : pattern.placements(anchor, 0, false)) {
-      Id item = placement.state().placementItem();
-      if (item != null && !units.containsKey(item)) {
-        units.put(item, items().create(item, 1));
-      }
-    }
-    return List.copyOf(units.values());
+  private static String onOff(boolean on) {
+    return Text.key(on ? "adapt.preferences.on" : "adapt.preferences.off").resolve();
   }
 
   private static boolean plain(ItemRef unit) {
     return unit.isSimilar(items().create(unit.type(), 1));
-  }
-
-  /** How many of each plain item (no name or data) the inventory holds, read in one pass. */
-  static Map<Id, Integer> tally(PlayerInventoryRef inventory) {
-    Map<Id, Integer> counts = new HashMap<>();
-    Map<Id, ItemRef> plain = new HashMap<>();
-    for (ItemRef item : inventory.contents()) {
-      if (item == null || item.isEmpty()) {
-        continue;
-      }
-      Id type = item.type();
-      if (item.isSimilar(plain.computeIfAbsent(type, (Id id) -> items().create(id, 1)))) {
-        counts.merge(type, item.amount(), Integer::sum);
-      }
-    }
-    return counts;
   }
 
   private static ItemOps items() {
@@ -260,157 +342,19 @@ public final class CuttingOnTheFly extends Signature<CuttingOnTheFly.Config> {
   private record Cuts(List<MaterialValues.Recipe> source, List<MaterialValues.Recipe> usable) {
   }
 
-  private record Preview(UUID world, int x, int y, int z, int pattern, long until) {
-    boolean matches(BlockRef spot, int fingerprint, long now) {
-      return now <= until && world.equals(spot.world().uid()) && x == spot.x() && y == spot.y() && z == spot.z()
-          && pattern == fingerprint;
-    }
-  }
-
-  /** Keeps a few of each shape in stock while the player's build runs, cutting one recipe at a time. */
-  private final class Cutting {
-    private final PlayerRef player;
-    private final List<ItemRef> units;
-    private final boolean fromContainers;
-    private int left;
-    private int idle;
-    private @Nullable TaskHandle task;
-
-    private Cutting(PlayerRef player, List<ItemRef> units, int left, boolean fromContainers) {
-      this.player = player;
-      this.units = units;
-      this.left = left;
-      this.fromContainers = fromContainers;
-    }
-
-    private void tick() {
-      if (!player.isOnline() || left <= 0) {
-        stop();
-        return;
-      }
-      if (!BuildBatches.isRunning(player)) {
-        if (++idle > Math.max(1, getConfig().idleTicks)) {
-          stop();
-        }
-        return;
-      }
-      idle = 0;
-      stock();
-    }
-
-    /** Cuts each shape up to the stock a build may use in one tick, so the build never runs dry mid-tick. */
-    private void stock() {
-      Map<Id, Integer> carried = tally(player.inventory());
-      int wanted = Math.max(1, getConfig().stockPerShape);
-      for (ItemRef unit : units) {
-        while (carried.getOrDefault(unit.type(), 0) < wanted) {
-          if (!cut(unit, carried)) {
-            break;
-          }
-        }
-      }
-    }
-
-    /** Runs the best recipe for {@code unit} the player can pay once; false when none can be paid or there is no room. */
-    private boolean cut(ItemRef unit, Map<Id, Integer> carried) {
-      if (left <= 0) {
-        return false;
-      }
-      for (MaterialValues.Recipe recipe : recipes(unit.type())) {
-        if (pay(recipe, carried)) {
-          int made = recipe.output().amount();
-          left -= made;
-          carried.merge(unit.type(), made, Integer::sum);
-          if (!keep(items().create(unit.type(), made))) {
-            left = 0;
-            return false;
-          }
-          return true;
-        }
-      }
-      return false;
-    }
-
-    private boolean pay(MaterialValues.Recipe recipe, Map<Id, Integer> carried) {
-      for (MaterialValues.Count input : recipe.inputs()) {
-        if (carried.getOrDefault(input.material(), 0) < input.amount()
-            && !(fromContainers && pull(input.material(), input.amount(), carried))) {
-          return false;
-        }
-      }
-      PlayerInventoryRef inventory = player.inventory();
-      List<ItemRef> taken = new ArrayList<>(recipe.inputs().size());
-      for (MaterialValues.Count input : recipe.inputs()) {
-        int removed = inventory.removeSimilar(items().create(input.material(), 1), input.amount());
-        carried.merge(input.material(), -removed, Integer::sum);
-        if (removed > 0) {
-          taken.add(items().create(input.material(), removed));
-        }
-        if (removed < input.amount()) {
-          for (ItemRef back : taken) {
-            carried.merge(back.type(), back.amount(), Integer::sum);
-            keep(back);
-          }
-          return false;
-        }
-      }
-      return true;
-    }
-
-    /** Takes one stack of {@code base} out of a carried container; true when the player then holds {@code needed}. */
-    private boolean pull(Id base, int needed, Map<Id, Integer> carried) {
-      ArchitectSupplyLine supply = ArchitectBuilds.find(ArchitectSupplyLine.ID, ArchitectSupplyLine.class);
-      ItemRef pulled = supply == null ? null : supply.pullFromContainers(player, items().create(base, 1));
-      if (pulled == null || pulled.isEmpty()) {
-        return false;
-      }
-      carried.merge(base, pulled.amount(), Integer::sum);
-      if (!keep(pulled)) {
-        left = 0;
-        return false;
-      }
-      return carried.getOrDefault(base, 0) >= needed;
-    }
-
-    /** Puts {@code item} in the inventory; what does not fit drops at the player's feet, and false says so. */
-    private boolean keep(ItemRef item) {
-      Loc hand = player.location().add(0D, 1.2D, 0D);
-      cue(hand, FxCue.of(ArchitectDeclarations.Cues.CUTTING_ON_THE_FLY), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-          (FxEmitter fallback) -> {
-          });
-      ArchitectFlyIns.toPlayer(item, hand, player);
-      List<ItemRef> overflow = player.inventory().addItem(item);
-      for (ItemRef spilled : overflow) {
-        player.world().dropItemNaturally(player.location().position(), spilled);
-      }
-      return overflow.isEmpty();
-    }
-
-    private void stop() {
-      if (task != null) {
-        task.cancel();
-      }
-      cutting.remove(player.uuid(), this);
-    }
-  }
-
-  @ConfigDescription("Chalk fills and template builds cut the shapes they run short of from the base blocks you carry.")
+  @ConfigDescription("Builds and hand placements that run short of a shape cut it from the base blocks you carry.")
   public static class Config extends Signature.Config {
-    @ConfigDoc(value = "Pieces one build may cut at level 1.", impact = "Higher values let longer builds keep cutting.")
-    int piecesAtFirstLevel = 64;
-    @ConfigDoc(value = "Pieces one build may cut at the top level.", impact = "Higher values let longer builds keep cutting.")
-    int piecesAtTopLevel = 512;
     @ConfigDoc(value = "Level from which base blocks are also taken from carried bundles, backpacks and shulker boxes.", impact = "Lower values reach carried containers sooner.")
-    int containerLevel = 3;
-    @ConfigDoc(value = "Pieces of each shape kept in the inventory while a build runs; keep it at or above the fastest build pace.", impact = "Higher values leave more spare pieces when a build ends.")
-    int stockPerShape = 16;
-    @ConfigDoc(value = "Most different shapes one build cuts.", impact = "Higher values cover templates with more kinds of blocks.")
-    int maxShapes = 16;
-    @ConfigDoc(value = "Seconds a template preview counts as waiting for its second right-click.", impact = "Match it to the Mason's Template preview time.")
-    double previewSeconds = 30;
-    @ConfigDoc(value = "Ticks without a running build before cutting stops.", impact = "Higher values wait longer for a build to start.")
-    int idleTicks = 3;
-    @ConfigDoc(value = "Cooldown after a build starts cutting, in milliseconds.", impact = "Higher values space out builds that cut.")
-    long cooldownMillis = 0;
+    int carriedLevel = 2;
+    @ConfigDoc(value = "Level from which base blocks are also taken from containers you placed near you.", impact = "Lower values reach placed containers sooner.")
+    int placedLevel = 3;
+    @ConfigDoc(value = "Blocks around you within which containers you placed are read.", impact = "Higher values reach farther chests.")
+    double placedRange = 24D;
+    @ConfigDoc(value = "Pieces cut for an empty hand when a placement runs out of its stack.", impact = "Higher values refill the hand with more at once.")
+    int handPieces = 16;
+    @ConfigDoc(value = "Milliseconds a list of placed containers is reused before it is read again.", impact = "Higher values cost less per block but notice new chests later.")
+    long scanMillis = 1_000L;
+    @ConfigDoc(value = "Least milliseconds between two cutting cues for one player.", impact = "Higher values show fewer cues in a long build.")
+    long cueGapMillis = 250L;
   }
 }

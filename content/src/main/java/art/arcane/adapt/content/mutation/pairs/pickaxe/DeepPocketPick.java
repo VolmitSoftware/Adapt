@@ -4,12 +4,14 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -20,6 +22,7 @@ import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -31,6 +34,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
@@ -45,6 +49,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Veinminer chain pulls the loose drops around its blocks in as well.
  */
 public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
+  static final FlyInSpec STOW = FlyInSpec.SINGLE.endingAt(FlyInSpec.FlightEnd.POINT);
+  static final int STOW_TICKS = STOW.travelTicks() + 2;
+  private static final Rgb SLIT = Rgb.of(0x2A1A3A);
   private static final int MAX_VEIN_SPOTS = 64;
   private final Map<UUID, List<Loc>> veins = new ConcurrentHashMap<>();
 
@@ -101,7 +108,7 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
     PlayerRef player = use.player();
     BlockDropItemEvent drops = context(BlockDropItemEvent.class);
     if (drops != null) {
-      return overflow(player, drops) > 0 ? landed(player, drops.block().center()) : Outcome.MISSED;
+      return overflow(player, drops) > 0 ? landed(player) : Outcome.MISSED;
     }
     Vein vein = context(Vein.class);
     if (vein == null) {
@@ -116,7 +123,7 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
         }
       }
     }
-    return moved > 0 ? landed(player, vein.spots().getFirst()) : Outcome.MISSED;
+    return moved > 0 ? landed(player) : Outcome.MISSED;
   }
 
   private static int overflow(PlayerRef player, BlockDropItemEvent e) {
@@ -136,7 +143,7 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
       }
       moved++;
       if (FlyInPort.current().available()) {
-        FlyInPort.current().fly(stack.copyWithAmount(stored), entity.location(), tear(player), FlyInSpec.SINGLE);
+        FlyInPort.current().fly(stack.copyWithAmount(stored), entity.location(), tear(player), STOW);
       }
       if (stored >= stack.amount()) {
         items.remove();
@@ -148,10 +155,12 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
     return moved;
   }
 
-  private static Loc tear(PlayerRef player) {
+  /** Where the overflow tear opens: 1.0 up, 0.45 to the main-hand side and 0.5 forward of the feet, in view. */
+  static Loc tear(PlayerRef player) {
     Vec3 look = player.location().direction().withY(0D);
-    Vec3 side = look.lengthSquared() < 1.0E-6D ? new Vec3(0.6D, 0D, 0D) : new Vec3(-look.z(), 0D, look.x()).normalize().multiply(0.6D);
-    return player.location().add(side.x(), 1D, side.z());
+    Vec3 forward = look.lengthSquared() < 1.0E-6D ? new Vec3(0D, 0D, 1D) : look.normalize();
+    Vec3 side = FxAnchors.side(player, Hand.MAIN_HAND);
+    return player.location().add(side.multiply(0.45D).add(forward.multiply(0.5D)).add(0D, 1D, 0D));
   }
 
   private static boolean stash(PlayerRef player, ItemEntityRef item) {
@@ -163,7 +172,7 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
       return false;
     }
     if (FlyInPort.current().available()) {
-      FlyInPort.current().fly(stack.copyWithAmount(stack.amount() - left), item.location(), tear(player), FlyInSpec.SINGLE);
+      FlyInPort.current().fly(stack.copyWithAmount(stack.amount() - left), item.location(), tear(player), STOW);
     }
     if (left <= 0) {
       item.remove();
@@ -181,9 +190,13 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
     return total;
   }
 
-  private Outcome landed(PlayerRef player, Loc at) {
-    cue(at, new FxCue(PickaxesDeclarations.CUE_ENDER_STOW, FxArgs.EMPTY), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback.particle(Particles.PORTAL, 10, 0, 0.2D, 0, 0.3D, 0.1D));
+  private Outcome landed(PlayerRef player) {
+    Loc at = tear(player);
+    cue(at, new FxCue(PickaxesDeclarations.CUE_ENDER_STOW, FxArgs.builder().integer("ticks", STOW_TICKS)
+            .vector("facing", player.location().direction()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.particle(Particles.REVERSE_PORTAL, 4, 0, 0, 0, 0.1D, 0.02D)
+            .particle(Particles.dust(SLIT, 0.5F), 2, 0, 0, 0, 0.05D, 0D)
+            .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.3F, 1.5F));
     return Outcome.INSTANT;
   }
 
@@ -193,6 +206,6 @@ public final class DeepPocketPick extends PairAbility<DeepPocketPick.Config> {
   @ConfigDescription("Pickaxe drops that do not fit your inventory go to your ender chest, and vein drops are pulled in.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Radius around each vein block that loose drops are pulled from at levels 1, 2 and 3.", impact = "Higher values catch drops that scattered farther.")
-    double[] pullRadiusByLevel = {1D, 1.5D, 2D};
+    double[] pullRadiusByLevel = {2D, 3D, 4D};
   }
 }

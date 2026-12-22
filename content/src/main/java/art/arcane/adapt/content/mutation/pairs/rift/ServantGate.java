@@ -78,7 +78,7 @@ public final class ServantGate extends PairAbility<ServantGate.Config> {
   @ConfigDescription("Your Skeletal Servants follow a blink or a pearl and arrive around you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most servants brought along at levels 1, 2 and 3.", impact = "Higher values bring more of your servants.")
-    int[] servantsByLevel = {1, 2, 3};
+    int[] servantsByLevel = {2, 3, 4};
     @ConfigDoc(value = "Blocks from where you left within which a servant is brought, at levels 1, 2 and 3.", impact = "Higher values reach servants farther away.")
     double[] reachByLevel = {8D, 16D, 24D};
   }

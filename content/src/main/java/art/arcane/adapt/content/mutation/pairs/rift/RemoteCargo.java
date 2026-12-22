@@ -634,6 +634,6 @@ public final class RemoteCargo extends PairAbility<RemoteCargo.Config> {
   @ConfigDescription("A Reliquary Portkey binds your golems and opens their cargo from afar.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Golems you can keep bound at levels 1, 2 and 3; binding another forgets the oldest.", impact = "Higher values let more golems answer your Portkeys.")
-    int[] golemsByLevel = {1, 2, 3};
+    int[] golemsByLevel = {2, 3, 5};
   }
 }

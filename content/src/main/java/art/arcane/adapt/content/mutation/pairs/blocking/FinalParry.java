@@ -118,7 +118,7 @@ public final class FinalParry extends ShieldAbility<FinalParry.Config> {
     int novaMaxTargets = 8;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 25_000L, 20_000L};
+      cooldownMillisByLevel = new long[]{20_000L, 16_000L, 12_000L};
     }
   }
 }

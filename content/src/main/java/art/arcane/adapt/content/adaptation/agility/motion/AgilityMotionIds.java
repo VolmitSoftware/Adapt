@@ -19,6 +19,12 @@ public final class AgilityMotionIds {
   public static final Id KERNEL_GRAPPLE = Id.adapt("agility/grapple");
   public static final Id KERNEL_PUSH = Id.adapt("agility/push");
   public static final Id KERNEL_MOUNT_LEAP = Id.adapt("agility/mount_leap");
+  public static final Id KERNEL_HANG = Id.adapt("agility/hang");
+  public static final Id KERNEL_RUNE_GLIDE = Id.adapt("agility/rune_glide");
+  public static final Id KERNEL_WATER_RUN = Id.adapt("agility/water_run");
+  public static final Id KERNEL_DRIFT = Id.adapt("agility/drift");
+  public static final Id KERNEL_USE_SPEED = Id.adapt("agility/use_speed");
+  public static final Id KERNEL_BRIDGE = Id.adapt("agility/bridge");
 
   public static final Id BIND_WALL_JUMP = Id.adapt("agility/wall_jump");
   public static final Id BIND_SUPER_JUMP = Id.adapt("agility/super_jump");
@@ -48,16 +54,15 @@ public final class AgilityMotionIds {
   public static final Id CUE_FEARLESS_ROLL = Id.adapt("agility/fearless_roll");
   public static final Id CUE_WIND_IGNITE = Id.adapt("agility/wind_ignite");
   public static final Id CUE_WIND_DOWN = Id.adapt("agility/wind_down");
+  public static final Id CUE_WIND_STRAPS = Id.adapt("agility/wind_straps");
 
   public static final Id LAYER_WIND_PLATES = LayerLook.declare(Id.adapt("agility/wind_plates"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0));
-  public static final Id LAYER_BLUR = LayerLook.declare(Id.adapt("agility/blur"), LayerLook.aura(0xFFFFFF));
-  public static final Id LAYER_LIMP = LayerLook.declare(Id.adapt("agility/limp"), LayerLook.crack(LayerLook.Anchor.FEET));
-  public static final Id LAYER_SHRED = LayerLook.declare(Id.adapt("agility/shred"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id LAYER_LIMP = LayerLook.declare(Id.adapt("agility/limp"), LayerLook.NONE);
+  public static final Id LAYER_SHRED = LayerLook.declare(Id.adapt("agility/shred"), LayerLook.NONE);
   public static final Id LAYER_BACK_SHIELD = LayerLook.declare(Id.adapt("agility/back_shield"), LayerLook.item(LayerLook.Anchor.BACK));
 
   public static final Id SOUND_HOOK_FIRE = Id.adapt("agility.hook_fire");
   public static final Id SOUND_HOOK_REEL = Id.adapt("agility.hook_reel");
-  public static final Id SOUND_VAULT = Id.adapt("agility.vault");
   public static final Id SOUND_SLIDE = Id.adapt("agility.slide");
 
   private AgilityMotionIds() {

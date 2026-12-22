@@ -9522,10 +9522,6 @@ description = ["modelsの設定からカスタムモデルを参照する機能�
 label = "自動グラデーション"
 description = ["「core.automaticGradients」セクションの「自動グラデーション」を制御する。"]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "習得・習得解除ボタンの遅延（ティック）"
-description = ["「core.learnUnlearnButtonDelayTicks」セクションで使用する持続時間またはタイミング。"]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "レシピ一覧の上限（予防措置）"
 description = ["「core.maxRecipeListPrecaution」セクションに適用する上限値。"]
@@ -34944,7 +34940,6 @@ lore2 = "速度が保たれる時間"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "コーラスの果樹園"
-description = "成熟した作物を収穫するたびに、近くのコーラスフラワーが強制成長で1段階育つ。コーラスフルーツでランダムな場所ではなく見ている場所へ移動する。"
 lore1 = "コーラスフルーツの範囲(ブロック)"
 lore2 = "収穫ごとの花"
 
@@ -36530,7 +36525,6 @@ lore3 = "爆発の最大回数"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "呼び戻す握り"
-description = "地震投げでモブをつかんでいる間にセカンドチャンスで巻き戻すと、モブも一緒に連れて戻る。クリーパーを数秒前の場所へ引きずって投げ飛ばせる。"
 lore1 = "掴める最大のモブ（自分の大きさの倍数）"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "時計を持ってスニーク + 左クリック、またはスニー�
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "矢の停止"
-description = "近くの敵の矢、トライデント、火の玉を止める。動き出すと自分の射撃として射手へ戻り、嵐の矢の貫通と狩人の網の拘束も伴う。"
 lore1 = "停止の半径（ブロック）"
 lore2 = "停止時間"
 usage = "時計を持ってスニーク + 空中を右クリック。"
@@ -36614,7 +36607,6 @@ lore2 = "同時に吸い取るモブの数"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "染み込ませた爆弾"
-description = "凍てつく瞬間のフィールドにポーションを染み込ませる。有害な効果は縛ったモブに、有益な効果は中にいる自分に留まる。"
 lore1 = "ポーションの強さ"
 usage = "オフハンドに醸造したポーションを持って凍てつく瞬間を投げる。"
 
@@ -36658,8 +36650,6 @@ usage = "斧を持って落ちているアイテムをスニーク + 右クリ�
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "投擲の解体"
-description = "落ちているアイテムの中に着地した投げ斧はそれらを分解し、素材はその場に残る。"
-lore1 = "投擲ごとの分解されるドロップスタック"
 lore2 = "戻る主な材料"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "エンチャントされたアイテムを分解すると、エ�
 lore1 = "本が出る確率"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "解剖された装備"
-description = "モブが落とした装備を分解すると、その種類の野外記録に討伐として数えられる。"
-lore1 = "1個あたりの撃破数"
 lore2 = "種ごとの1日の上限"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "救出ごとに燃え尽きるボーナス"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "血の組み立て"
-description = "オフハンドに持った球は、次の道具か防具のクラフトで消費される。血の球なら傑作が範囲の最上位から抽選され、レベル3では確定する。骨の球なら材料を1つずつ返す。"
 lore1 = "血の珠: 範囲の上位の割合"
 usage = "骨の収穫の血の球の上でスニークして保持する"
 
@@ -36908,9 +36894,7 @@ condition = "経験値レベルを消費。一度に1つだけクラフト"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "歩く工房"
-description = "ゴーレムが拠点チェストから96ブロック以内にいる間、そのチェストに入れた作業台をポータブルテーブルの空腹なしで開ける。最初は作業台、レベル2から石切台、機織り機、製図台、レベル3で金床と砥石。チェスト内で最も高いティアの作業台を開く。"
 lore1 = "開ける作業ブロックの種類"
-usage = "素手で自分のゴーレムをスニーク + 右クリック"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "リフトの職人"
@@ -36929,7 +36913,6 @@ lore1 = "戻る速度"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "走る作業台"
-description = "ダッシュ中にポータブルテーブルから取ったクラフトごとに、アーマーアップの防具を数秒分蓄える。"
 lore1 = "クラフトごとの防御の保持"
 lore2 = "防御を保つ最長時間"
 
@@ -36952,8 +36935,6 @@ lore1 = "探すバックパック"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "バラストの荷"
-description = "満杯のバックパックが役立つ重しになる。メイスか槍を持ってスニーク中、1つごとに重量体格のノックバック耐性が増える。"
-lore1 = "荷ごとのノックバック耐性"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "手の包帯"
@@ -37056,8 +37037,6 @@ lore1 = "次の攻撃のボーナススタック"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "絶体絶命の領域"
-description = "アドレナリンがダメージを高めるように、体力が減るほど死角圏の範囲が広がる。"
-lore1 = "体力が低いときの追加リーチ（ブロック）"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "巻いたバネの体格"
@@ -37106,7 +37085,6 @@ lore2 = "盾の無効化時間"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "木こりの地震"
-description = "木のそばにメイスで叩きつけると木が揺さぶられて崩れる。原木は伐採と同じく壊れてインベントリに入り、ばらばらの葉も一緒に落ちる。"
 lore1 = "伐採できる最大の原木数"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "発見が表示される時間"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "ポケットのブラッシング"
-description = "質量変換のポケット形態では、怪しげな砂と砂利を速くブラシで掃け、考古学者の抽選が2回になることがある。"
 lore1 = "2回分の一掻きになる確率"
 lore2 = "2つ目の抽選の確率"
 
@@ -37152,13 +37129,8 @@ lore2 = "叩きつけのダメージの割合"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "種まきの叩きつけ"
-description = "草、土、耕地へのメイスの叩きつけで周囲が花開く。近くの作物が育ち、持っている種がその範囲の空いた耕地に植わる。"
-lore1 = "範囲（ブロック）"
-lore2 = "成長の段階"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "空中の種まき"
-description = "終端速度切替で耕地の上に浮いている間、インベントリの種が落ちて真下に植わる。"
 lore1 = "毎秒植えられる種"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "矢の最大数"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "構えた引き絞り"
-description = "重量体格で身構えると狙いが安定する。動かずにいる間、強弓の速度低下が小さくなる。"
 lore1 = "ペナルティの軽減"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "メインハンドにブロックを持ち、スニークを押した�
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "壁への押しのけ"
-description = "死角圏の押しで攻撃者を自分の建てた壁に押し込むと、壁に激突してダメージを受け、遅くなる。"
 lore1 = "叩きつけのダメージ"
 lore2 = "鈍足"
 
@@ -37335,7 +37305,6 @@ usage = "受付時間が終わる前に時計に持ち替えて右クリック"
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "エンチャント破り"
-description = "メイスの叩きつけが当たると、モブの防具それぞれの最も高いエンチャントをしばらく無効にする。レベル3では、その間に倒すとその1つが本として落ちることがある。"
 lore1 = "エンチャントが外れる時間"
 lore2 = "本が出る確率"
 
@@ -37378,7 +37347,6 @@ lore2 = "硫黄の業火での追加ダメージ"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "地震の避難所"
-description = "地震防御の身構え中は、爆発と火の玉も和らげる。"
 lore1 = "爆発ダメージの軽減"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "耐性の持続時間"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "鞍へ降下"
-description = "自分の馬、ロバ、ラバ、ラマ、ストライダー、ブタの上に落ちると、落下ダメージなしでそのまま鞍に乗る。乗り物は短時間の移動速度上昇を得る。"
 lore1 = "乗り物の移動速度上昇のレベル"
 lore2 = "乗り物の移動速度上昇の持続時間"
 
@@ -37618,8 +37585,6 @@ lore2 = "チャージを貯められる間隔"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "雲かすめ"
-description = "自分が投げた残留ポーションの雲をスライディングで抜けると、その効果を吸収する。雲を出た後も数秒間続く。"
-lore1 = "追加の効果時間"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "瓶避け"
@@ -37641,8 +37606,6 @@ lore1 = "ゴーレムの範囲(ブロック)"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "ゴーレムキャッチ"
-description = "自分のゴーレム術のゴーレムの上に着地すると落下がそこで止まる。落下ダメージは受けず、ゴーレムがその一部を受ける。"
-lore1 = "最大の落下の高さ(ブロック)"
 lore2 = "ゴーレムが受ける落下ダメージの割合"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "1回の滑走のモブ数"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "骨の受け身"
-description = "触れられぬ者の受け身には長すぎる落下でも、インベントリの骨を使って受け身を取り、骨が落下の一部を肩代わりする。"
 lore1 = "軽減される落下ダメージ"
 usage = "着地の瞬間にスニーク"
 
@@ -37809,8 +37771,6 @@ lore2 = "1発ごとの確率"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "門番"
-description = "要塞の構えを取るとレッドストーンリモコンがリンクしたブロックに信号を送り、盾を構えるだけで門を閉めたり合図を灯したりできる。"
-lore1 = "リモコンの届く距離"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "送り返しレンガ"
@@ -37853,8 +37813,6 @@ lore1 = "1分あたりに焼くブロック数"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "荷運び人"
-description = "補給線で最後のブロックを補充できないとき、最寄りのロバ、ラバ、ラマが歩いてきて荷物から補充できる。チェスト付きのものが先に応じる。"
-lore1 = "呼ぶ距離"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "犬舎の庭"
@@ -37864,8 +37822,6 @@ lore2 = "立ち上がったときの移動速度上昇"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "チョークの縄"
-description = "描いたチョーク線の円の中で立っているペットは円の中に留まり、線を越えた敵対モブを追う。"
-lore1 = "最大の円(直径のブロック数)"
 usage = "円を描いたチョークの杖をホットバーかオフハンドに持っておく"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "1分あたりの補充回数"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "密閉された蒸留室"
-description = "壁、床、屋根をすべて自分で建てた部屋の中の醸造台は醸造が速く、ポーションも長持ちする。"
 lore1 = "最大の部屋"
 lore2 = "醸造の速さ"
 
@@ -37918,8 +37873,6 @@ lore1 = "ダメージ"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "合図の矢"
-description = "自分で置いた的ブロックに矢が当たるとレッドストーンリモコンが作動し、射撃で遠くの門を開けたり機械を動かしたりできる。"
-lore1 = "紐づけたブロックへの距離"
 lore2 = "1回の命中で作動するリモコン数"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "視界の距離"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "研究済みのレンガ投げ"
-description = "野外記録に未登録の種類を投げブロックで倒すと、戦利品の抽選が追加で行われる。"
-lore1 = "追加のドロップ抽選"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "バウンスパッド"
@@ -38085,7 +38036,6 @@ lore2 = "最大の追加ダメージ"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "補強ブロック"
-description = "メイスの叩きつけを決めてから数秒間、置いたブロックは補強される。しばらく爆発やピストンで動かせない。"
 lore1 = "補強されるブロック数"
 lore2 = "補強が続く時間"
 
@@ -38150,7 +38100,6 @@ lore1 = "燃える時間"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "ガストの防壁"
-description = "ガスト防護で自分を狙った火の玉を和らげると、その後2秒以内に置いたブロックはしばらく爆発で壊れなくなる。"
 lore1 = "設定されるブロック数"
 lore2 = "爆発に耐える時間"
 
@@ -38307,13 +38256,9 @@ lore1 = "乗せるエンチャント数"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "書かれざる鎧"
-description = "対象に与えた破砕のスタックごとに、スタックが続く間その防具のダメージ軽減が1レベル下がる。エンチャントされた装備も斧の前では壁にならない。"
-lore1 = "無視する最大のダメージ軽減レベル"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "連結投擲"
-description = "魂鍛えでエンチャント付きの斧に魂の絆を結ぶと、外れた投げ斧は落ちた場所に残らず、少しして手元に戻ってくる。"
-lore1 = "戻る時間"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "菌柄伐採"
@@ -38324,8 +38269,6 @@ usage = "スニークして、斧で真紅の幹か歪んだ幹を壊す"
 
 [adapt.mutated.signature.axes.nether.third]
 name = "焦げた樹皮"
-description = "樹皮の皮膚の衝撃吸収がある間、燃えても減らなくなり、ガスト防護による火の玉と爆発の軽減が強まる。"
-lore1 = "爆発軽減の倍率"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "赤い弧"
@@ -38352,8 +38295,6 @@ lore2 = "スタックごとのスマッシュダメージ"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "樹皮の盾"
-description = "樹皮の皮膚のスタックがある間、防いだ攻撃は盾の耐久値の代わりに樹皮を削り、削った樹皮で盾が少し修理される。"
-lore1 = "スタックごとの防いだ攻撃数"
 lore2 = "スタックごとの修復される耐久値"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "ランジショットの押し出しに対する割合"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "打ち倒す一撃"
-description = "浮いているモブに斧を当てると浮遊が終わって地面に叩きつけられ、着地時にダメージを受ける。"
 lore1 = "叩きつけのダメージ"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "最大の跳ね返り回数"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "骨の樹皮"
-description = "インベントリに骨がないとき、骨髄の鎧が代わりに樹皮の皮膚のスタックを使い、重い一撃の一部を受け止める。"
 lore1 = "受け止める攻撃の割合"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "斧を持って、遠くの原木に向けて空中を右クリック"
 
 [adapt.mutated.signature.axes.rift.third]
 name = "割るブリンク"
-description = "防御中の敵への盾割りの一撃は、相手を虚空を通して後方へブリンクさせ、足場を崩す。"
 lore1 = "後ろへテレポートするブロック数"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "斧を投げてから数秒間、素手の攻撃が斧の攻撃�
 lore1 = "投擲後の受付時間"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "樹皮の拳"
-description = "持っている樹皮の皮膚のスタックごとに拳が硬くなり、素手のダメージが増える。"
 lore1 = "スタックごとのダメージ"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "飛ばす距離(ブロック)"
 lore2 = "ゴーレムごとの待ち時間"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "訓練された骸骨"
-description = "剣を持つ骨のゴーレムは自分の剣術で戦う。血塗れの刃で出血、毒の刃で毒、腱斬りで鈍化。"
 lore1 = "あなたの剣の適応能力のレベルに対する割合"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "斉射の間隔"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "ゴーレムの跳躍台"
-description = "自分のゴーレムはスライムブロックとして扱われ、上に着地すると落下ダメージなしで跳ね返る。その跳ね返りからのメイスの叩きつけは、弧の高さを落下として数える。"
 lore1 = "落ちたブロックあたりの跳ね返りの高さ"
 lore2 = "落下として数える跳ね返りの割合"
 
@@ -38796,7 +38729,6 @@ lore1 = "ネザーの岩を片付ける速さ"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "発掘現場ゴーレム"
-description = "拠点チェストにブラシがある破壊者ゴーレムは近くの怪しげな砂と砂利を調べ、1つごとに考古学者のボーナスを1回抽選する。ブロックは自分がブラシで掃くために残る。"
 lore1 = "あなたの考古学者の確率に対する割合"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "蓄える最大の経験値ポイント"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "休眠の時間"
-description = "持ち歩く休眠ゴーレムは眠っている時間を、持っている時のボトルに蓄える。"
 lore1 = "1時間あたりゴーレム1体ごとのボトルの時間"
 lore2 = "蓄えられる最大の時間"
 
@@ -38907,7 +38838,6 @@ lore1 = "エンダーチェストに入れるゴーレム"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "ゴーレムの砥石"
-description = "砥石が届く拠点にいる銅のゴーレムは、砥石の儀式と同じく拠点チェストの剣を研ぎ、予備の刃を手に取ればすぐ使える。"
 lore1 = "切れ味が続く時間"
 lore2 = "1本あたりの時間"
 lore3 = "1撃ごとの追加ダメージ"
@@ -38934,7 +38864,6 @@ lore1 = "鈍化と弱体化の最大レベル"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "身代わりの印"
-description = "身代わり防御で味方の代わりに攻撃を受けると、攻撃者をマークする。数秒間、その相手への剣の攻撃のダメージが増える。"
 lore1 = "マークへの剣の追加ダメージ"
 lore2 = "マークの持続時間"
 
@@ -39007,8 +38936,6 @@ lore1 = "盲目"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "ルーンの盾撃"
-description = "防壁の一撃が、当たったモブの武器のエンチャントを短時間1レベル下げる。"
-lore1 = "弱体化の持続時間"
 lore2 = "レベルが下がるエンチャントの数"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "傑作の盾で修繕される耐久値"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "樹液の修繕"
-description = "防いだ攻撃で畑の恵みから盾を修理できる。修理が発動するとインベントリの骨粉か種を食べ、より多く修理する。"
 lore1 = "骨粉1つあたりの耐久値"
-lore2 = "種1つあたりの耐久値"
 lore3 = "防いだ攻撃で修理が発動する確率"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "消費する盾の耐久値の割合"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "鎖の調整"
-description = "身につけたチェーン装備1つごとに、防いだ攻撃で盾が失う耐久値が減る。"
 lore1 = "1つごとの盾の損耗軽減"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "分かち合う薬"
-description = "味方をかばうと、自分の有益なポーション効果もしばらく味方と共有する。"
 lore1 = "共有する時間"
 lore2 = "同じプレイヤーへの共有間隔"
 usage = "体力が40%未満の味方の近くでスニークして防御"
@@ -39092,11 +39015,9 @@ usage = "体力が40%未満の味方の近くでスニークして防御"
 name = "分かち合う食糧庫"
 description = "身代わり防御で盾に引き受けたダメージは、ハングリーシールドが自分の被弾を支払うように一部を満腹度で支払い、盾を守る。"
 lore1 = "満腹度から支払われる肩代わりダメージ"
-usage = "体力が40%未満の味方の近くでスニークして防御"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "遠隔の身代わり"
-description = "身代わり防御が裂け目を通して味方に届く。見えている傷ついた味方なら、通常の範囲をはるかに超えても攻撃の一部を引き受けられる。"
 lore1 = "追加の防護範囲（ブロック数）"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "防御しながらスニーク"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "落下を受け止める"
-description = "身代わり防御が落下もかばう。防御中に近くの味方が激しく着地すると、落下の一部を盾で引き受ける。"
 lore1 = "盾が受ける落下ダメージ"
 lore2 = "防護範囲（ブロック数）"
 
@@ -39177,7 +39097,6 @@ lore1 = "ワールドアーマーの上昇量"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "蜂の守り"
-description = "近接攻撃を防ぐと近くのミツバチが攻撃者へ向かう。一度刺すと死なずに巣へ戻る。"
 lore1 = "差し向けるミツバチの数"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "ペットごとの待ち時間"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "染み込む飛沫"
-description = "自分で醸造したスプラッシュポーションが自分の置いたブロックで割れると、つながった自分のブロックに染み渡る。各ブロックの上にいるものに効果が付き、1本で自作の壁や床全体をまかなえる。"
 lore1 = "繋がるブロック数"
 lore2 = "各ブロックでの効果時間"
 
@@ -39382,7 +39300,6 @@ lore1 = "回復の強さ"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "緑青の醸造"
-description = "瓶詰めの衰退のスプラッシュで銅のゴーレムの錆を1段階進めて防具を増やし、瓶詰めの採掘速度上昇のスプラッシュで1段階削って速度を上げる。段階はしばらく保たれる。"
 lore1 = "段階を保つ時間"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "ポーションの長時間化"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "掘り手の一服"
-description = "シャベルを持って自作の採掘速度上昇のポーションを飲むと、効果中は坑道掘りがスニークなしで毎回掘り進む。"
 lore1 = "掘削できる最長時間"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "自分のレッドストーンで加わる時間"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "塗られた縁"
-description = "盾を持って自作の有害なポーションを飲むと自分には効かない。代わりに次に防いだ攻撃で、その効果を攻撃者に与える。"
 lore1 = "塗料1回あたりの防いだ攻撃数"
 lore2 = "攻撃者にかかる効果"
 
@@ -39448,8 +39363,6 @@ lore1 = "一服の持続時間"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "効果付きの回収"
-description = "自分のポーション効果がかかった生き物から矢の回収で取り戻した矢は、そのポーションの効果付きの矢になって戻ることがある。"
-lore1 = "回収した矢に効果が付く確率"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "血の蒸留"
@@ -39459,7 +39372,6 @@ lore2 = "追加の生命吸収による回復"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "生命のチンキ"
-description = "自分で醸造した瓶詰めの生命力を飲むと最後の儀式が巻き戻り、残りのクールタイムが短くなる。"
 lore1 = "短縮されるクールダウン"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "一服の持続時間"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "素肌のトニック"
-description = "ガラスの大砲の戦い方のように防具を着けていないと、自作のポーションの効果が長持ちする。"
 lore1 = "醸造品の延長"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "追跡した撃破での戦利品"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "罠の餌"
-description = "自分で醸造した残留ポーションを、直近10分以内に仕掛けたハンターの罠に投げると罠に染み込む。モンスターが罠にかかると、その周囲に雲が噴き出す。"
 lore1 = "炸裂の幅（ブロック数）"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "潮の一服"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "墨の小瓶"
-description = "自分で醸造した盲目か瓶詰めの暗闇のスプラッシュが水に落ちると、墨の帳の雲のように広がり、スプラッシュより広い範囲のモンスターをすべて盲目にする。"
 lore1 = "追加の幅（ブロック数）"
 lore2 = "盲目になる時間"
 
@@ -39650,12 +39559,10 @@ lore2 = "弾き飛ばす強さ"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "弾む霧"
-description = "自分が投げた残留する雲の中に着地した自分と味方は、ゴムの魂と同じく跳ね、そこでは落下ダメージを受けない。"
 lore1 = "跳ね返りの強さ"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "重みの一服"
-description = "メイスか槍を利き手に持って自作のポーションを飲むと、しばらくの間、重量体格のノックバック耐性を鈍化なしで得る。"
 lore1 = "踏ん張りの持続時間"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "ポーションを飲みながらスニーク"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "日陰の醸造"
-description = "暗闇にある自分の醸造台は、残留醸造のボーナスが大きくなる。"
 lore1 = "大きくなる醸造の達人ボーナス"
-lore2 = "有効となる最大の明るさ"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "魔法の小瓶"
@@ -39688,7 +39593,6 @@ lore1 = "失われる経験値"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "浄化の飛沫"
-description = "自分で醸造した治癒か再生のスプラッシュを地面の呪われたアイテムに投げると、消滅の呪いや束縛の呪いを洗い流せることがある。"
 lore1 = "呪い1つあたりの確率"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "防具の持続時間"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "幸運の発掘"
-description = "被弾後にハンターの幸運がかかっている間、考古学者の珍しい報酬が出やすくなる。"
 lore1 = "希少な発見の確率"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "探索範囲"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "最初の一歩"
-description = "訪れたことのないバイオームに着地すると落下ダメージが減り、一時的に加速する。"
 lore1 = "打ち消される落下ダメージ"
 lore2 = "速度上昇の持続時間"
 
@@ -39816,7 +39718,6 @@ unseen = "気づかれていない"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "死角からの覚え書き"
-description = "種類ごとの野外記録のダメージボーナスは、相手が予期していなかった攻撃でより大きく働く。"
 lore1 = "見られていない攻撃での蓄積撃破ダメージ"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "素材の確率"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "初見の印"
-description = "バイオームや構造物を初めて訪れるとその場所を記録する。しばらくの間、そこへ戻れる。"
 lore1 = "印の持続時間"
 lore2 = "戻れる範囲（ブロック数）"
 usage = "時計を右クリック"
@@ -40011,7 +39911,6 @@ lore3 = "ロックオンの持続時間"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "探知の照明弾"
-description = "オフハンドに弓を持って地図師の探知波を使うと、構造物の方へ燃える信号の矢も放ち、そちらを指す目印の線を残す。矢を1本使う。"
 lore1 = "照明弾の持続時間"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "追加の真紅の潮の回復"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "巡礼者の従者"
-description = "新しい構造物の種類を初めて見つけるたびに、隣に無償の骸骨の従者が現れて一緒に入っていく。骨は不要。"
 lore1 = "従者の持続時間"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "スニッファーの卵の確率"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "自生の地"
-description = "オフハンドに苗木か種を持って地図師の探知波を使うと、その植物が自生する最寄りの土地をコンパスが指す。"
 lore1 = "探索の範囲（ブロック数）"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "着地点周囲の範囲"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "地図帳の呼び戻し"
-description = "虚空生まれが近くに安全な場所を見つけられないとき、ワールドのスポーン地点ではなく、探検家の地図帳にある最寄りの構造物へブリンクさせる。"
 lore1 = "構造物の範囲（ブロック数）"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "打ち消される落下ダメージ"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "砥石のばね"
-description = "ブーツのエンチャントを砥石で外すと、外したレベルごとに1回の空中ダッシュとして蓄える。消える前に空中でダッシュする。"
 lore1 = "蓄えられるダッシュの最大数"
 lore2 = "消えるまでの時間"
 usage = "空中でスニーク + 振る"
@@ -40200,7 +40095,6 @@ lore2 = "体力で支払う最大レベル"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "痛みの残響"
-description = "苦痛の意志で吸い取った体力が、メインハンドのエンチャントの本を充填する。"
 lore1 = "チャージ1段階あたりに与えるハート半分"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "エンチャントが2つ以上の本をオフハンドに持ち、斧�
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "遺跡のテーブル"
-description = "構造物の近くのエンチャントテーブルは、その宝のエンチャントを候補に出すことがある。古代都市ではスニーク速度上昇、砦の遺跡ではソウルスピード、イグルーでは氷渡り、要塞では修繕。"
 lore1 = "候補ごとの宝物の確率"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "1点あたりの本の数"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "探索の魔導書"
-description = "修繕、氷渡り、ソウルスピードなどの宝のエンチャントの本で、コンパスがそのエンチャントがある最寄りの構造物を指すようになる。"
 lore1 = "本1冊あたりのコンパスの使用回数"
 usage = "本をコンパスにクリックしてから、コンパスを使う"
 one_compass = "コンパスは1つずつ"
-not_found = "近くに{structure}がない"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "緑の祭壇"
@@ -40284,7 +40175,6 @@ lore1 = "数えられるとげの鎧の最大レベル"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "呪いのパンチ"
-description = "砥石で外した呪いが拳に残る。次のパンチでそれを対象に向ける。束縛は相手を縛り、消滅は相手を隠して標的を忘れさせる。"
 lore1 = "呪いのパンチ数"
 lore2 = "持続時間"
 usage = "砥石の結果を取り出すときにスニーク"
@@ -40334,7 +40224,6 @@ lore3 = "ダメージ増加が付くレベル"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "蓄えた知識"
-description = "メインハンドにエンチャントの本を持って盾で防いだ攻撃は、経験値を拾ったかのようにその本を充填する。"
 lore1 = "防いだ攻撃ごとに数えられる経験値"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "レギンスにエンチャントする間スニーク"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "隠れた研究"
-description = "影との同化で隠れている間に集めた経験値は、オフハンドのエンチャントの本をより高い割合で充填する。"
 lore1 = "隠れている間のチャージ倍率"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "とげの影"
-description = "隠れている間にあなたを見つけて攻撃したモブは、強化された棘の鎧を受け、一瞬盲目になる。"
 lore1 = "とげの倍率"
 lore2 = "盲目の持続時間"
 
@@ -40447,8 +40334,6 @@ lore2 = "バニラの最大レベルを超える分"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "耐火の絆"
-description = "魂の絆か魂鍛えを付けたアイテムは、近くに落ちても溶岩や火で燃えない。"
-lore1 = "1分あたりに守れるアイテム数"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "地獄の火の研究"
@@ -40553,7 +40438,6 @@ lore2 = "応じるペット"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "泥の土くれ"
-description = "土くれ投げの泥や粘土の土くれは当たった相手にくっついて遅くし、次の近接攻撃で消費される捕食者の集中のスタックを与える。"
 lore1 = "移動速度低下"
 lore2 = "土くれごとの集中スタック"
 
@@ -40599,8 +40483,6 @@ lore1 = "縦穴ごとの追加の石ブロック"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "盾のタコツボ"
-description = "盾を持って地形造りの縦穴を掘ると塹壕になる。上からの射撃は盾を構えているかのように防がれる。"
-lore1 = "覆いの持続時間"
 usage = "地形造りの縦穴を掘るとき、オフハンドに盾を持つ。"
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -40615,7 +40497,6 @@ lore1 = "補われる引き不足"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "川底の穴掘り"
-description = "水中に地形造りの縦穴を掘ると、深海回収と同じく縦穴の周りに埋まったチェストと樽にマークを付ける。"
 lore1 = "探索半径"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -40667,10 +40548,7 @@ lore1 = "最高のエンチャントレベル"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "埋もれた呪い"
-description = "掘った穴に埋めた呪われたアイテムは、しばらくすると浄化されて浮かび上がってくる。"
-lore1 = "埋めておく時間"
 lore2 = "穴ごとのアイテム"
-usage = "直近2分以内にシャベルで掘った穴に呪われたアイテムを落とし、埋める。"
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "タイタンの掘削"
@@ -40779,7 +40657,6 @@ lore1 = "基本の発見確率の割合"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "土のバラスト"
-description = "エンダーパールを持っていないとき、致命打を受けるとエンダーチェストの土を使ってブリンクで逃れる。虚空の皮膚が真珠で行うのと同じ。"
 lore1 = "1回の救助に使う土"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -40893,7 +40770,6 @@ lore2 = "本の溜まる速さ"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "生い茂りの手入れ"
-description = "胞子開花が近くに置いたブロックも風化させる。丸石と石レンガは苔むし、下側からツタが垂れる。変わるのは自分の設置だけ。"
 lore1 = "風化の届く範囲"
 lore2 = "ツタの確率"
 
@@ -40910,7 +40786,6 @@ lore1 = "脈動ごとの追加成長の確率"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "胞子の雲"
-description = "オフハンドに残留ポーションを持って胞子開花を使うと、開花した地面の上にそのポーションの雲が漂う。瓶は消費される。"
 lore1 = "雲の時間"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -40931,7 +40806,6 @@ usage = "スニーク + 真紅か歪んだキノコをネザーラックに使�
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "群れの刃"
-description = "オフハンドに花を持つと、周囲のミツバチが剣の標的を追って刺し、その針は毒の刃の毒を帯びる。"
 lore1 = "群れのミツバチ"
 lore2 = "毒の刃の毒時間の割合"
 
@@ -40994,7 +40868,6 @@ lore1 = "守りの弧"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "野外パン職人"
-description = "オフハンドに作業台を持って収穫の月で刈り取ると、その場で収穫物を加工する。小麦をパンに、ジャガイモをベイクドポテトに、ビートルートをスープに（各1杯）。レベル2からは補給係で1人分増える。"
 lore1 = "焼かれる収穫"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -41027,7 +40900,6 @@ lore2 = "道の半径"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "群れの隠れ蓑"
-description = "花を持っている間、周囲のミツバチがあなたを狙うモブに群がり、視界を奪ってあなたを見失わせる。"
 lore1 = "送り出すミツバチ"
 lore2 = "盲目"
 
@@ -41095,7 +40967,6 @@ lore2 = "採掘速度上昇の時間"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "蜂の巣の印"
-description = "花を持っている間、周囲のミツバチが今射ったモブを攻撃し、その後あなたの元へ戻ってくる。"
 lore1 = "送り出すミツバチ"
 lore2 = "追いかける時間"
 
@@ -41156,7 +41027,6 @@ lore1 = "植物ごとのパールの確率"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "墓のコンポスト"
-description = "連鎖コンポストが周囲の地面にある腐った肉、骨、骨の収穫の球を取り込む。球1つごとに範囲内の作物が育つ。"
 lore1 = "玉ごとの段階"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -41225,12 +41095,10 @@ lore1 = "1層あたりに加わる再生"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "大物砕き"
-description = "頂点捕食者があると、ラヴェジャー、ウォーデン、アイアンゴーレムなどの大物に付けた破砕の薙ぎ払いの層ごとに、その相手へのダメージが増える。"
 lore1 = "防具削りのスタックごとのダメージ"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "大物のコンパス"
-description = "全知が最寄りの野生のラヴェジャー、ウォーデン、エルダーガーディアンを距離と方角付きで表示する。"
 lore1 = "届く範囲(ブロック)"
 readout = "{name}: {bearing} {distance}ブロック"
 
@@ -41265,7 +41133,6 @@ lore2 = "ゴーレムの失った体力の比重"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "群れの呼び声"
-description = "野生の繁茂があると、花を持って攻撃を受けたとき近くのミツバチが攻撃者へ向かう。"
 lore1 = "送り出すミツバチの最大数"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -41308,7 +41175,6 @@ lore1 = "雲の半径(ブロック)"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "影の癒やし"
-description = "透明か煙の逃走の雲の中にいる間、被弾後の血の狂乱の再生が1レベル強く長くなる。"
 lore1 = "再生の持続時間の倍率"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -41349,7 +41215,6 @@ lore1 = "正面からの攻撃を防ぐ確率"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "牙の守り"
-description = "頂点捕食者があると、ラヴェジャー、ウォーデン、アイアンゴーレムなどの大物の攻撃を防いでもノックバックせず、盾の消耗も減る。"
 lore1 = "盾の摩耗の軽減"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -41364,7 +41229,6 @@ lore1 = "1回の討伐で変換されるドロップ"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "幸運のクラフト"
-description = "被弾で得たハンターの幸運がしばらく傑作の抽選も高める。普通にクラフトした装備に傑作の2回目の抽選が付く。"
 lore1 = "2度目の傑作の確率"
 lore2 = "被弾後の幸運の時間"
 
@@ -41459,7 +41323,6 @@ lore1 = "本の確率"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "戦利品の書"
-description = "大物をきれいに倒すと、その種類の獲物向けのエンチャントの本が残ることがある。ウィザーとアンデッドのボスにはアンデッド特効、エルダーガーディアンには水生特効、その他にはダメージ増加。"
 lore1 = "本の確率"
 lore2 = "本のレベル"
 
@@ -41509,7 +41372,6 @@ lore1 = "瞬きがリセットされる間隔"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "パールの罠"
-description = "罠にかかったモブはマークされ、次のエンダーパールでその着地点へ移される。"
 lore1 = "印が残る時間"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -41583,8 +41445,6 @@ lore1 = "加工済みで落ちる確率"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "燠火の木材"
-description = "パッシブ: 燃えている間、メインハンドの斧で壊した原木や木材が、代わりに木炭として落ちることがある。"
-lore1 = "炭になる原木"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "ピグリンの薬剤師"
@@ -41629,7 +41489,6 @@ lore1 = "追加アイテムの確率"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "鍛冶の手"
-description = "パッシブ: 燃えている間、掘った鉄、金、銅の鉱石が、原石の代わりにインゴットとして落ちることがある。最高レベルでは古代の残骸がネザライトの欠片として落ちる。"
 lore1 = "精錬される鉱石"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -41693,7 +41552,6 @@ lore2 = "噛みつきで火をつける確率"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "灰の文字"
-description = "パッシブ: 燃えている間か火属性の武器を持っているときに燃えているモブを倒すと、そのモブが着ていた装備にある最高のエンチャントを込めたエンチャントの本が落ちることがある。エンチャントされた装備を着たモブだけが対象。"
 lore1 = "本の確率"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -41770,7 +41628,6 @@ lore1 = "頭蓋骨のダメージのうち吸う割合"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "頭蓋骨のフラスコ"
-description = "オフハンドの残留ポーションが、ウィザーの王で投げるウィザーの頭蓋骨に乗る。着弾点に雲が生じ、数秒間中のすべてに効果を与える。有害な効果は他者にだけ、有益な効果は自分にだけ届く。"
 lore1 = "雲の半径"
 lore2 = "ポーションの持続時間に対して"
 
@@ -41810,7 +41667,6 @@ lore2 = "ガスト防護に対して"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "ガストの避難所"
-description = "パッシブ: 盾を構えている間、自分の後ろに立つプレイヤーが、ガストの火の玉などの爆発から受けるダメージが減る。"
 lore1 = "ガスト防護に対して"
 lore2 = "覆う範囲"
 
@@ -41833,7 +41689,6 @@ lore2 = "爆発の強さ"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "受け流した衰弱"
-description = "パッシブ: 自分への衰弱のダメージが無効化されるたびに(ウィザーの王の衰弱耐性など)、次の数本の矢がチャージされる。チャージされた矢は、当たったモブやプレイヤーに数秒間衰弱を与える。"
 lore1 = "チャージされる矢"
 lore2 = "命中時の衰弱"
 
@@ -41904,7 +41759,6 @@ lore2 = "ペットの範囲"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "溶岩の除雪"
-description = "地獄歩き(溶岩の上を動くと押されて渡れる)を使って溶岩の上を進んでいる間に盾を構えると、前に波を押し出し、目の前のモブに火をつけて押し返す。当たった波ごとに満腹度ポイント1つ(肉アイコン半分)を消費する。"
 lore1 = "波の長さ"
 lore2 = "燃える時間"
 
@@ -41936,12 +41790,10 @@ lore1 = "道の幅"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "ストライダーの突撃"
-description = "パッシブ: ストライダーに乗っている間、槍の攻撃は、ストライダーが速く動くほど大きな追加ダメージと、火の追加ダメージを与え、対象に火をつける。"
 lore1 = "攻撃ごとの火のダメージ"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "ストライダーの門"
-description = "パッシブ: リフトゲート(縛った場所へ戻るゲートのアイテム)の移動などのテレポートで、ストライダーに乗っている間に移動すると、ストライダーも一緒に運ばれ、再びその鞍の上に着地する。"
 lore1 = "運ばれる最長のジャンプ"
 
 [adapt.mutated.signature.pickaxe.architect.second]
@@ -41963,12 +41815,10 @@ lore1 = "鉱石ごとの時間"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "鍛えの一杯"
-description = "もう片方の手に傷んだツルハシを持ったまま、水入り瓶を含む任意のポーションを飲むと、ツルハシの耐久値が少し戻る。修理の律動か永遠のツルハシ（ツルハシが壊れず、採掘で修理される）を持っている間だけ働く。"
 lore1 = "回復する耐久値"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "烈火の精錬"
-description = "パッシブ: 大鉱脈が精錬する鉄鉱石、金鉱石、銅鉱石(ツルハシで採掘するとインゴットをドロップする)は、ブレイズパウダーを持っているとインゴットがもう1つ出ることがある。ブレイズパウダー1個は、この方法で採掘した数個の鉱石ごとに燃える。シルクタッチがあると無効になる。"
 lore1 = "追加インゴットの確率"
 lore2 = "パウダー1個あたりの鉱石数"
 
@@ -41990,13 +41840,10 @@ lore2 = "探知した場所を覚えている時間"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "本に縛られたツルハシ"
-description = "パッシブ: 幸運かシルクタッチのエンチャントの本を持っていると、どちらも付いていないツルハシで掘った鉱石にそのエンチャントが借りられる。本は消費されない。"
-lore1 = "借りられる幸運の最大レベル"
 usage = "スニークしながら採掘でシルクタッチ、普通に採掘で幸運"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "修繕の契約"
-description = "パッシブ: 永遠のツルハシが、修繕の付いたツルハシの破損を防いだとき(耐久値が最後の1で止まる)、周囲の経験値オーブがあなたに引き寄せられ、修繕による修理が始まる。"
 lore1 = "引き寄せる半径"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -42012,8 +41859,6 @@ usage = "スニークせずに足元のブロックを採掘"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "採石の震動"
-description = "パッシブ: 数ブロック採掘するごとに、永遠のツルハシの採掘耐性が1レベル上がる。それがかかっている間にメイスの叩きつけ(落下中のメイス攻撃)が決まると、数秒間、防具強度が追加される。その耐性のレベルごとに増える。地震防御の構えにも重なる。"
-lore1 = "耐性レベルごとの強度"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "鉱脈の爆風"
@@ -42050,7 +41895,6 @@ lore1 = "従者の持続時間"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "墓荒らし"
-description = "パッシブ: ツルハシで採掘した自然の頭や頭蓋骨が、骨の収穫の骨の球もドロップすることがある。消える前に拾うと、短時間のランダムな強化を得られる。"
 lore1 = "球の確率"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -42073,15 +41917,8 @@ name = "採石のナックル"
 description = "パッシブ: ツルハシで石や深層岩のブロックを採掘するたびに、パンチの追加ダメージが少したまる。上限があり、最後のブロックから数秒間保たれる。空の手に持ち替えると、次の一撃にそのすべてが加わる。"
 lore1 = "ためられるパンチダメージの最大値"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "最後の素手"
-description = "パッシブ: 巨人の拳を持っていて永遠のツルハシがツルハシの破損を防いだとき(耐久値が最後の1で止まる)、素手でしばらくの間、そのツルハシの速度の一部で石と深層岩を採掘できる。"
-lore1 = "速い素手が続く時間"
-lore2 = "ツルハシの速度に対する割合"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "岩崩れの突撃"
-description = "パッシブ: 巨人の拳を持っていて、永遠のツルハシの採掘耐性がかかっている間(数ブロック採掘するごとに1レベル上がる)に、空の手でダッシュしながら殴ると、その耐性を消費して対象をあなたから投げ飛ばす。消費したレベルごとに遠くへ飛ぶ。"
 lore1 = "耐性レベルごとの投げ飛ばし距離"
 lore2 = "消費する耐性の最大レベル"
 
@@ -42133,7 +41970,6 @@ lore1 = "スポナーごとのトロフィー抽選回数"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "落とし穴"
-description = "敵対モブが立っているブロックをツルハシで壊すと、穴に落とし、数秒間鈍らせる。追跡者の足跡があると、体力に関係なく、そのモブに血の跡(あなたにだけ見える光る跡)も付き始める。"
 lore1 = "鈍る時間"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -42148,7 +41984,6 @@ lore1 = "輪郭表示する容器の最大数"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "消火の一撃"
-description = "パッシブ: 水中か雨の中に立っている間、ツルハシで溶岩の隣のブロックを採掘すると、そのブロックに接する溶岩が、あなたに届く前に黒曜石に変わる。流れている溶岩は丸石になる。"
 lore1 = "ブロックごとに冷やす溶岩ブロック数"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -42177,7 +42012,6 @@ lore1 = "探査半径の割合"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "磨かれた遺物"
-description = "パッシブ: 探検家の幸運を持っていると、ツルハシで採掘した自然の頭や頭蓋骨(トロフィー研磨が報いるもの)から、追加の経験値オーブも一気にドロップする。"
 lore1 = "経験値の倍率"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -42190,8 +42024,6 @@ usage = "ツルハシで鉱石を右クリック"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "残り火の精錬"
-description = "パッシブ: 残り火のルーン（ルーン強化）を持つ自分のゴーレムが近くにいる間、ツルハシで採掘した鉄鉱石、金鉱石、銅鉱石がインゴットに精錬され、追加のインゴットが出る確率も上がり、インゴットは直接インベントリに入る。シルクタッチがあると無効になる。"
-lore1 = "残り火のゴーレムの範囲"
 lore2 = "追加インゴット確率の倍率"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -42203,7 +42035,6 @@ usage = "ツルハシで鉄鉱石か銅鉱石を右クリック"
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "予備のツルハシ"
-description = "パッシブ: 永遠のツルハシがツルハシの破損を防いだとき(耐久値が最後の1で止まる)、最も近い銅のゴーレム、または採集者のコアを持つゴーレムが、拠点チェストから最良の予備のツルハシを持ってくる。"
 lore1 = "ゴーレムの範囲"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -42269,8 +42100,6 @@ lore1 = "剣を守る確率"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "トロフィーの刻み"
-description = "パッシブ: ツルハシで採掘した自然の頭や頭蓋骨(トロフィー研磨が報いるもの)1つにつき、ホットバーにある家宝の刃(金床で名前を付けると、数キルごとに強くなる剣)の討伐数に加算される。"
-lore1 = "頭1つで加算される討伐数"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "鉱夫の防壁"
@@ -42285,8 +42114,6 @@ lore1 = "1分あたりに受け止める落下ブロック数"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "石の安定"
-description = "パッシブ: 永遠のツルハシの採掘耐性が最初のレベルを超えてたまっている間(数ブロック採掘するごとに1レベル上がる)、構えた盾を無効にする斧の攻撃で、盾が使えなくなる時間が短くなる。"
-lore1 = "盾が戻るまでの短縮時間"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "鉱脈のブロック化"
@@ -42309,11 +42136,6 @@ name = "鉱石の猟犬"
 description = "パッシブ: ツルハシで鉱石を採掘すると、最も近い手なずけたオオカミが、近くにある同じ鉱石の最も近い別のブロックへ走っていってお座りし、その鉱石が数秒間、岩越しにもあなたにだけ光る。"
 lore1 = "鉱石の探索半径"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "荷運びラマ"
-description = "パッシブ: インベントリに空きがないとき、ツルハシで採掘したブロックのドロップは、近くの手なずけたラマの隣に移され、消えずに待っていて、あなただけが拾える。"
-lore1 = "ラマの範囲"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "律動の癒し"
 description = "パッシブ: 永遠のツルハシが採掘中にツルハシを修理するたびに、最も近い傷ついたペットが少し回復する。"
@@ -42327,7 +42149,6 @@ usage = "オフハンドに盾を持って動かずにスニーク"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "衝撃射撃"
-description = "防壁の一撃の直後に放った矢は最大まで引いた射撃として飛び、命中すると叩いたモブを浮遊弾で浮かせる。"
 lore1 = "殴打後の猶予時間"
 lore2 = "持ち上げる強さ"
 
@@ -42383,8 +42204,6 @@ description = "自分の馬が駆けている間に射った矢はその速さ�
 lore1 = "全速力での追加ダメージ"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "見張りのオウム"
-description = "オウムが肩から降りて近くにいると、弓を引いている間、見えない敵対モブが輪郭表示される。"
 lore1 = "輪郭の届く範囲"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -42395,7 +42214,6 @@ lore2 = "跳ね返りごとのダメージ"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "釘付け"
-description = "捕縛の矢で縫い止めた生き物が自分で置いたブロックを背にしているとき、矢が当たると壁に釘付けになり、一瞬まったく動けなくなる。"
 lore1 = "釘付けの時間"
 lore2 = "同じ対象に再び使えるまで"
 
@@ -42414,7 +42232,6 @@ usage = "オフハンドにポーションを持って弓を最大まで引く"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "砕きの一射"
-description = "自分やウィッチのスプラッシュポーションを空中で撃ち落とすと、その場所でより広い雲となって弾ける。"
 lore1 = "飛散半径の倍率"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -42441,12 +42258,9 @@ lore2 = "遠距離での本の確率の倍率"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "護りを砕く者"
-description = "貫通する矢はダメージ軽減を防具がないかのように通り抜ける。対象のダメージ軽減のレベルごとに、ダメージが減るどころか増える。"
-lore1 = "保護レベルごとのダメージ"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "振り直しの矢"
-description = "最大まで引いた矢がエンチャントテーブルに当たると、エンチャント再抽選と同じく、同じラピスとレベルで候補を入れ替える。"
 lore1 = "あなたから最も遠いテーブルまで"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -42610,7 +42424,6 @@ usage = "弓を引いたまま生き物を見渡す"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "ブラシ射撃"
-description = "怪しげな砂や砂利に当たった矢はすぐに掃き出して考古学者の抽選を行い、回収射撃が発見物を手元に運ぶ。"
 lore1 = "珍しい発見物の確率"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -42633,18 +42446,14 @@ lore2 = "追加ダメージ"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "いばらの矢"
-description = "草、土、耕地に刺さった矢は、インベントリのスイートベリーを1つ使ってそこにスイートベリーの低木を植える。引っかかったモブは普通の低木と同じく遅くなりダメージを受ける。"
-lore1 = "茂みの成長段階"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "花粉の矢"
-description = "矢が着地点で花粉となって弾け、周囲の作物を育てる。"
 lore1 = "成長半径"
 usage = "オフハンドに花を持って撃つ"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "かかしの構え"
-description = "耕地の上に立って射った矢はより速く飛び、自分の畑を守れる。"
 lore1 = "追加の矢の速度"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -42660,7 +42469,6 @@ lore1 = "対象が燃える時間"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "黄金の一射"
-description = "ピグリンはインゴットを手渡されたかのように物々交換に応じる。回収射撃が結果を手元に運ぶ。"
 lore1 = "1射あたりのインゴット数"
 usage = "オフハンドに金インゴットを持ってピグリンを撃つ"
 
@@ -42693,7 +42501,6 @@ lore1 = "鈍らせる時間"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "ジャグリング射撃"
-description = "捕縛の矢で浮かせた対象には落下しながらの斬撃が通る。その相手への剣の会心の一撃（真紅の旋風の元になる一撃）は追加ダメージを与える。"
 lore1 = "追加ダメージ"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -42708,7 +42515,6 @@ lore1 = "盾が壊れるたびにエンダーチェストから移す盾の数"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "矢の溜め込み"
-description = "盾で止めた矢とトライデントは落ちずにエンダーチェストへ引き込まれる。"
 lore1 = "引き寄せる範囲(ブロック)"
 lore2 = "トライデントも引き寄せるレベル"
 
@@ -42884,8 +42690,6 @@ lore2 = "ゴーレムの届く範囲(ブロック)"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "鉱石タグロック"
-description = "普通のエンダーパールで鉱石をマークし、投げると遠くから鉱石を掘ってドロップを引き寄せる。自動精錬が働いていれば精錬される。"
-lore1 = "タグ付けできる最も遠い鉱石(ブロック)"
 usage = "エンダーパールを持って鉱石をスニークで叩き、投げる。"
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -42895,7 +42699,6 @@ lore1 = "到着時の拘束時間"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "錨の裂け目"
-description = "メイスを持っているときに虚空生まれで浮遊から落とされると、落下が隕石の律動の急降下になり、着地で周囲の地面を叩きつける。落ちた距離が長いほど強い。"
 lore1 = "数えられる落下ブロック数の最大"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -42945,9 +42748,6 @@ lore2 = "働くクラフターの数"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "引き揚げポートキー"
-description = "沈んだチェストや樽を聖遺物ポートキーに紐付け、水面から開く。"
-lore1 = "紐付けの届く範囲(ブロック)"
-usage = "ポートキーを持ってチェストを見ながら、水をスニーク + 左クリック。"
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "遠隔貨物"
@@ -43047,7 +42847,6 @@ lore1 = "透明化の持続時間"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "コーラスの脱出"
-description = "エンダーパールがないとき、虚空生まれがコーラスフルーツを代わりに使える。"
 lore1 = "1回の救出あたりのコーラスフルーツ"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -43169,7 +42968,6 @@ usage = "オフハンドに盾を持って水流ジェットを使う"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "ジェットの航跡"
-description = "水流ジェットが醸造を運ぶ。ジェットで通り過ぎたプレイヤーは短時間、自分で醸造して飲んだポーションの有益な効果の写しを得る。"
 lore1 = "コピーが続く時間"
 lore2 = "共有するエフェクトの数"
 
@@ -43230,7 +43028,6 @@ lore1 = "追加の魚の確率"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "深い釣り糸"
-description = "Y 0より下で釣ると、鉄、金、銅の原石、ラピスラズリ、まれにダイヤモンドが釣れ、大鉱脈があれば原石はインゴットになる。"
 lore1 = "ボーナス抽選に占める鉱石の割合"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -43312,7 +43109,6 @@ lore1 = "止める時間"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "雷のダッシュ"
-description = "雨の中、モブから2ブロック以内で終わる空中ダッシュは、そのモブに嵐の一撃の雷を落とす。"
 lore1 = "嵐の一撃のダメージ"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -43367,7 +43163,6 @@ lore1 = "遺物の確率"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "潜水鐘"
-description = "水中で自分に結びつけたアイアンゴーレムから3ブロック以内に立つと、有機酸素タンクがゴーレムから引き出すように酸素が回復する。"
 lore1 = "毎秒回復する空気の泡"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -43600,7 +43395,6 @@ lore2 = "輪が立つ時間"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "薬を染ませた煙"
-description = "煙玉が雲に残留ポーションを混ぜる。中で盲目になったモブはその効果も受ける。1投につきポーション1つ。"
 lore1 = "ポーションの時間の割合"
 usage = "もう片方の手に残留ポーションを持つ。"
 
@@ -43612,12 +43406,9 @@ usage = "オフハンドに火薬を持つ。"
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "疫病の煙"
-description = "毒や衰弱が煙玉の雲の中で広がる。中で効果を持つモブ1体が、雲の中の他のすべてのモブに移す。煙玉1つにつき1回。"
-lore1 = "広がる効果の持続時間"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "飛びかかりの一撃"
-description = "空中ダッシュか壁から手を離して1秒以内に見られずに当てた攻撃は、体力の上限より大きなモブにも死の刻印のように即死させる。"
 lore1 = "死の刻印の体力上限が引き上がる値"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "得られる材料の割合"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "盗んだ型"
-description = "ピリジャー、ヴィンディケーター、ピグリンに見られずに攻撃すると、その武器の型を盗めることがある。次にその武器をクラフトすると材料の一部が戻る。"
 lore1 = "見えていない攻撃ごとの確率"
 lore2 = "戻る材料の割合"
 
@@ -43697,13 +43487,10 @@ lore2 = "1回の引き寄せで拾うドロップの最大数"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "あふれた回収"
-description = "インベントリがいっぱいのとき、アイテムスナッチがつかんだものを最寄りの採集者ゴーレムへ送り、ゴーレムが拠点へ運ぶ。スニーク中のみ：アイテムはゴーレムの足元に落ち、作業中の採集者が家に運ぶ。"
 lore1 = "採集者ゴーレムの範囲(ブロック)"
-usage = "インベントリが満杯の状態でスニーク"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "溶岩の回収"
-description = "スニーク中、アイテムスナッチが燃える前に溶岩や火の中からドロップを引き出す。"
 lore1 = "溶岩と火の上での範囲(ブロック)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "鉱石の範囲(ブロック)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "静かな木こり"
-description = "影との同化で隠れている間、斧で原木を切っても隠密は解けず、倒れる木も誰にも気づかれない。"
-lore1 = "屈みごとの原木"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "影の調査"
@@ -43809,12 +43594,10 @@ lore1 = "スニークで離れるブロック数"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "死角"
-description = "処刑人の刃は、あなたを見ていない生き物に対してより高い体力割合で発動する。"
 lore1 = "体力のしきい値への加算"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "折れた刃"
-description = "戦闘中に剣が壊れるか手から離れると、拳がすぐ構えられ、コンボ連鎖がスタックを持った状態で始まる。"
 lore1 = "開始時のコンボスタック"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "回復する体力(ハート半分)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "レンガの受け流し"
-description = "攻撃者が振りかぶった瞬間に間にブロックを置くと、そのブロックで攻撃を受け止め、反撃の間が構えられる。"
-lore1 = "設置の猶予"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "矢の反撃"
@@ -43941,7 +43722,6 @@ lore2 = "剣に油が残る時間"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "研いだ拳"
-description = "砥石の儀式で拳も鍛えられる。剣が研がれている間、鉄拳がより強く当たる。"
 lore1 = "パンチのダメージ"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "地面が燃える時間"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "溶岩の突進"
-description = "溶岩の上での突進斬りは大きな踏み込みと耐火で向こう岸まで運び、ブーツは対岸に着地する。"
 lore1 = "越えられる溶岩の最大幅"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "パンチのダメージの割合"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "流れる文字"
-description = "被弾せずに剣の流れの連続が終わると、そのスタックが知識の残響の充填としてオフハンドのエンチャントの本に注がれる。"
 lore1 = "スタックごとのチャージ"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "戦利品の抽選確率"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "ラマ砲兵"
-description = "ラマが、あなたが射た相手やあなたを傷つけた相手に唾を吐く。唾は拘束射撃を帯び、レベル3では浮遊弾も加わる。"
 lore1 = "ラマごとの唾の間隔"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "回収する最も遠い討伐(ブロック)"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "遺物犬"
-description = "待機中のオオカミが近くの怪しげな砂や砂利を嗅ぎつけて掘り出し、考古学者で見つかったはずのものを持ってくる。"
 lore1 = "嗅ぎ分ける半径"
 lore2 = "掘る間隔"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "溶岩の回収"
-description = "待機中のオオカミは落ちたアイテムを取りに溶岩に入って持ち帰り、その間は熱から守られる。取りに行くアイテムは燃えない。"
 lore1 = "回収の範囲"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "引きずる時間"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "呪われた聖餐"
-description = "パッシブ: 着ている防具の束縛の呪いや消滅の呪い一つにつき、真紅の潮は攻撃者をより強く罰する。自分を攻撃したモブやプレイヤーは追加の体力を失い、それが自分のものになり、呪い一つにつき追加の棘ダメージも受ける。"
-lore1 = "呪いごとの追加の吸収"
-lore2 = "呪いごとの棘ダメージ"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "棘の返礼"
@@ -44725,8 +44497,6 @@ lore1 = "噛まれたモブへの範囲"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "魚の骨"
-description = "パッシブ: 水中か雨の中にいて、不死者のための骨(骨を一つ使って強い攻撃の一部を吸収する)が尽きているときに攻撃を受けると、代わりに生のタラかサーモンが一つ使われ、攻撃の一部を吸収する。"
-lore1 = "魚一つあたりの骨一つ分の吸収の割合"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "潮の痛み"
@@ -44756,7 +44526,6 @@ lore2 = "ためられる落下の最大値"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "リフトの吸収"
-description = "パッシブ: 真紅の潮の吸収は自分を傷つけた相手から体力を奪って自分に与える。モブやプレイヤーに攻撃されると、持っているエンダー・タグロックのパール（エンダーパールを持ってモブをスニーク + 左クリック）に捕らえたモブからも、範囲内なら吸収する。"
 lore1 = "体力を奪う範囲(ブロック)"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "毎秒失う体力"
 lore2 = "跡が残る時間"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "魂の土の吸収"
-description = "パッシブ: ソウルサンドかソウルソイルの上に立っている間、与えたダメージが真紅の潮の回復(与えたすべてのダメージの一部を体力として返す)に加えて追加の割合で自分を回復し、毎秒の上限が別にある。"
 lore1 = "吸収による回復の増加"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "討伐ごとに消える遅延ダメージ"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "頭蓋骨の召喚"
-description = "オフハンドにウィザースケルトンの頭蓋骨を持って呼び出した骸骨の従者は頭蓋骨をかぶり(頭蓋骨は消費される)、与えるダメージが増え、レベル3からは攻撃で衰弱も与える。"
 lore1 = "追加ダメージ"
-lore2 = "攻撃での衰弱"
-usage = "オフハンドにウィザースケルトンの頭蓋骨を持ち、骨を持ってスニーク + 右クリック"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "骨の採掘者"
@@ -44844,7 +44608,6 @@ usage = "オフハンドにエンチャントの本を持ち、骨を持って�
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "落下する従者"
-description = "落下中に呼び出した骸骨の従者は、数ブロック前方の地面に降り立つ。数秒以内の次の近接攻撃も落下中に当たると、その従者の周りの敵対モブがそのダメージの一部を受ける。"
 lore1 = "自分の一撃の割合"
 usage = "落下中に骨を持ってスニーク + 右クリック"
 
@@ -44855,7 +44618,6 @@ lore1 = "付与される遠距離効果"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "パールの墓"
-description = "エンダーパールがまだ空中にある間に呼び出した骸骨の従者は、足元に留まらず真珠の着地点へ移動する。"
 lore1 = "一投ごとの従者"
 usage = "エンダーパールを投げ、着地する前に骨を持ってスニーク + 右クリック"
 
@@ -44872,9 +44634,7 @@ lore1 = "自分からの従者の範囲"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "鉄に育てられし者"
-description = "オフハンドにアーティフィサーの杖を持って自分のゴーレムを見ながら呼び出した骸骨の従者は、そのゴーレムの横に現れ、あなたについて来ずにそこで警備する。"
 lore1 = "ゴーレムの範囲"
-usage = "オフハンドにアーティフィサーの杖を持ち、自分のゴーレムを見ながら骨を持ってスニーク + 右クリック"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "野良仕事"
@@ -44883,9 +44643,7 @@ lore1 = "範囲"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "ウィザーの従者"
-description = "オフハンドにウィザースケルトンの頭蓋骨を持って呼び出した骸骨の従者は頭蓋骨をかぶり(頭蓋骨は消費される)、攻撃ごとに数秒間衰弱を与える。"
 lore1 = "攻撃ごとの衰弱"
-usage = "オフハンドにウィザースケルトンの頭蓋骨を持ち、骨を持ってスニーク + 右クリック"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "静かな従者"
@@ -44899,9 +44657,6 @@ lore1 = "対象ごとの防具を削るスタック"
 lore2 = "盾を倒す"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "盾砕きの拍手"
-description = "衝撃波の拍手が構えた盾ごと生き物を押し込み、斧と同じく盾を使えなくする。"
-lore1 = "盾が使えない時間"
 usage = "スニークして空中を殴る"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "耐火の時間"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "スリの突き"
-description = "モブが予期していなかった攻撃でのとどめの武装解除は、叩き落としたアイテムを直接インベントリに入れることがある。"
-lore1 = "ポケットに入れる確率"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "神経打ち"
@@ -44981,7 +44734,6 @@ lore1 = "毎秒たまるハート"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "疫病の拍手"
-description = "衝撃波の拍手が、扇状範囲内の生き物にかかった毒と衰弱を範囲内の他のすべてに広げる。"
 lore1 = "広がる時間の割合"
 usage = "スニークして空中を殴る"
 
@@ -45062,7 +44814,6 @@ lore2 = "必要な閉じた側(屋根を含む)"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "盗んだトニック"
-description = "ダッシュパンチが対象の有益な効果を1つ剥ぎ取り、残り時間ごと自分にかける。残留醸造で奪った効果が延長される。"
 lore1 = "奪う最大時間"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "速さの倍数"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "突風の投薬"
-description = "衝撃波の拍手が残留ポーションの雲を扇状範囲に沿って前へ吹き飛ばす。吹き飛ばされたモブは雲の効果をまとう。"
 lore1 = "効果を運ぶ時間"
 usage = "スニークして空中を殴る"
 
@@ -45088,19 +44838,13 @@ lore1 = "速さの倍数"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "剥ぎ取る一撃"
-description = "途切れぬコンボのとどめでモブの手からエンチャント付きのアイテムを叩き落とすと、最も高いエンチャントが本となってその横に落ちることがある。"
-lore1 = "確率"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "ノックアウトの知識"
-description = "エンチャント装備を着たモブをダッシュパンチで倒すと、その装備の秘術吸収の経験値が足元にもう一度落ちる。"
-lore1 = "経験値の倍数"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "書かれざる握り"
-description = "途切れぬコンボのスタックを高く積むと、次のパンチで対象が持つ武器の最も高いエンチャントをしばらく剥がす。相手はただの刃で戦うことになる。"
 lore1 = "必要なコンボスタック"
-lore2 = "外れている時間"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "落下の拍手"
@@ -45127,8 +44871,6 @@ lore2 = "壁での跳ね返り"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "矢のキャッチ"
-description = "飛んでくる矢を素手でつかむ。矢はインベントリに入る。"
-lore1 = "キャッチの範囲"
 usage = "両手を空にして飛んでくる矢を殴る"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "追加の範囲(ブロック)"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "刃の受け止め"
-description = "途切れぬコンボのとどめでモブから剣を叩き落とすと、空いたメインハンドに収まることがある。その剣での最初の攻撃は対象の体力に関係なく処刑人の刃の一撃になる。"
-lore1 = "受け止める確率"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "手から柄へ"
@@ -45228,7 +44968,6 @@ usage = "素手で木の根元を殴る"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "盗んだ手斧"
-description = "途切れぬコンボのとどめで斧を叩き落とすと、投げ斧の一撃として持ち主へまっすぐ投げ返す。"
 lore1 = "ダメージ"
 
 [adapt.mutated.signature.unarmed.axes.third]

@@ -29,13 +29,16 @@ class TamingStableHandTest {
   }
 
   @Test
-  void successfulShapingUsesThreeAscendingDings() {
-    assertThat(TamingStableHand.confirmationDings())
-        .extracting(TamingStableHand.ConfirmationDing::delayTicks)
-        .containsExactly(0, 3, 6);
-    assertThat(TamingStableHand.confirmationDings())
-        .extracting(TamingStableHand.ConfirmationDing::pitch)
-        .containsExactly(1.2F, 1.5F, 1.8F);
+  void successfulShapingConfirmsWithOneLeadTie() {
+    assertThat(TamingStableHand.CONFIRMATION).isEqualTo(Id.minecraft("item.lead.tied"));
+  }
+
+  @Test
+  void contentSoundFitsTheSpecies() {
+    assertThat(TamingStableHand.contentSound(Id.minecraft("horse"))).contains(Id.minecraft("entity.horse.breathe"));
+    assertThat(TamingStableHand.contentSound(Id.minecraft("cat"))).contains(Id.minecraft("entity.cat.purr"));
+    assertThat(TamingStableHand.contentSound(Id.minecraft("wolf"))).contains(Id.minecraft("entity.wolf.ambient"));
+    assertThat(TamingStableHand.contentSound(Id.minecraft("parrot"))).contains(Id.minecraft("entity.parrot.ambient"));
   }
 
   @Test

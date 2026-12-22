@@ -15,14 +15,14 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 /**
- * Swimming through lava: clear sight while in it, a push to water speed along the way the player moves, and dropped
+ * Swimming through lava: Fire Resistance while in it, a push to water speed along the way the player moves, and dropped
  * items that float instead of burning for a while.
  */
 public final class NetherLavaSwim {
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id FIRE_RESISTANCE = Id.minecraft("fire_resistance");
   private static final Id NIGHT_VISION = Id.minecraft("night_vision");
-  private static final int FIRE_RESISTANCE_TICKS = 60;
+  public static final int WARD_TICKS = 60;
   public static final int SIGHT_TICKS = 300;
   private static final int FLOAT_STEP_TICKS = 2;
   private static final double FLOAT_LIFT = 0.08D;
@@ -56,13 +56,9 @@ public final class NetherLavaSwim {
     return false;
   }
 
-  /**
-   * Fire Resistance and Night Vision without particles, so lava neither hurts nor blinds; a longer effect the player
-   * already has is left alone. Returns whether Night Vision was granted.
-   */
+  /** Fire Resistance without particles or icon, so lava does not hurt; returns whether it was granted. */
   public static boolean shield(PlayerRef p) {
-    grantShorter(p, FIRE_RESISTANCE, FIRE_RESISTANCE_TICKS);
-    return grantShorter(p, NIGHT_VISION, SIGHT_TICKS);
+    return grantShorter(p, FIRE_RESISTANCE, WARD_TICKS);
   }
 
   /** Whether lava sight is the registered effect with its fog override rather than hidden Night Vision. */
@@ -70,16 +66,7 @@ public final class NetherLavaSwim {
     return Declarations.registered();
   }
 
-  /** Fire Resistance and the registered lava sight; returns whether sight was granted. */
-  public static boolean shieldRegistered(PlayerRef p) {
-    grantShorter(p, FIRE_RESISTANCE, FIRE_RESISTANCE_TICKS);
-    return grantShorter(p, NetherDeclarations.LAVA_SIGHT.id(), SIGHT_TICKS);
-  }
-
-  /**
-   * Lava sight alone, the registered effect or hidden Night Vision, with no Fire Resistance; returns whether it was
-   * granted. {@link #clearRegisteredSight} or {@link #clearSight} removes it again.
-   */
+  /** Lava sight alone, the registered effect or hidden Night Vision; {@link #clearRegisteredSight} removes it. */
   public static boolean sight(PlayerRef p) {
     return grantShorter(p, registeredSight() ? NetherDeclarations.LAVA_SIGHT.id() : NIGHT_VISION, SIGHT_TICKS);
   }
@@ -105,19 +92,11 @@ public final class NetherLavaSwim {
     }
   }
 
-  /** Removes the lava sight {@link #shieldRegistered} granted. */
+  /** Removes the lava sight {@link #sight} granted. */
   public static void clearRegisteredSight(PlayerRef p) {
     EffectInstance sight = p.effect(NetherDeclarations.LAVA_SIGHT.id());
     if (sight != null && shielding(sight)) {
       p.removeEffect(NetherDeclarations.LAVA_SIGHT.id());
-    }
-  }
-
-  /** Removes the Night Vision {@link #shield} granted, never one the player got elsewhere. */
-  public static void clearSight(PlayerRef p) {
-    EffectInstance sight = p.effect(NIGHT_VISION);
-    if (sight != null && shielding(sight) && sight.durationTicks() >= 0 && sight.durationTicks() <= SIGHT_TICKS) {
-      p.removeEffect(NIGHT_VISION);
     }
   }
 

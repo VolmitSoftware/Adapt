@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -33,11 +34,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Ranged leading Enchanting, third ability: a fully drawn arrow that hits an enchanting table you can use reshuffles
- * its offers for you, as Offer Reroll does, paying the same lapis and levels.
+ * Ranged leading Enchanting, third ability: an arrow or bolt that hits an enchanting table you can use reshuffles its
+ * offers for you, as Offer Reroll does, for one lapis and one level.
  */
 public final class RerollShot extends PairAbility<RerollShot.Config> {
-  private static final ProjectileMemo<Boolean> FULL = ProjectileMemo.create();
+  private static final ProjectileMemo<Boolean> MARKED = ProjectileMemo.create();
 
   public RerollShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lapis_lazuli"));
@@ -51,19 +52,19 @@ public final class RerollShot extends PairAbility<RerollShot.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
-    if (player != null && ArrowShots.fullDraw(e) && getActiveLevel(player) > 0) {
-      FULL.set(ArrowShots.arrow(e), true);
+    if (player != null && getActiveLevel(player) > 0) {
+      MARKED.set(ArrowShots.arrow(e), true);
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
     PlayerRef player = ArrowShots.blockArcher(e, getConfig().projectiles);
-    if (player == null || !FULL.has(e.projectile()) || !EnchantingRerolls.ENCHANTING_TABLE.equals(e.hitBlock().type())
+    if (player == null || !MARKED.has(e.projectile()) || !EnchantingRerolls.ENCHANTING_TABLE.equals(e.hitBlock().type())
         || getActiveLevel(player) <= 0) {
       return;
     }
-    FULL.remove(e.projectile());
+    MARKED.remove(e.projectile());
     fire(player, null, e.hitBlock().center(), false, e);
   }
 
@@ -91,25 +92,25 @@ public final class RerollShot extends PairAbility<RerollShot.Config> {
       return Outcome.MISSED;
     }
     cue(table.location().add(0.5D, 1D, 0.5D), FxCue.of(RangedPairCues.REROLL_SHOT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 20, 0.6D));
+        (FxEmitter emitter) -> emitter.burst(Particles.ENCHANT, 12, 0.4D).sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.6F, 1.0F));
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A fully drawn arrow into an enchanting table reshuffles its offers for you, as Offer Reroll does.")
+  @ConfigDescription("An arrow or bolt into an enchanting table reshuffles its offers for you, as Offer Reroll does, at a lower cost.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
-    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    List<String> launchers = new ArrayList<>(ShotFilter.BOWS);
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
-    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS);
     @ConfigDoc(value = "Farthest the table may be from you, in blocks, at levels 1, 2 and 3.", impact = "Higher values reroll from farther away.")
-    double[] rangeByLevel = {8D, 12D, 16D};
+    double[] rangeByLevel = {12D, 20D, 32D};
     @ConfigDoc(value = "Lapis lazuli each reroll costs.", impact = "Higher values make rerolls dearer.")
     int lapisCost = 1;
     @ConfigDoc(value = "Experience levels each reroll costs.", impact = "Higher values make rerolls dearer.")
     int levelCost = 1;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 20_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{16_000L, 10_000L, 6000L};
     }
   }
 }

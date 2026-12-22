@@ -41,6 +41,6 @@ public final class StillBlood extends MeditationAbility<StillBlood.Config> {
   @ConfigDescription("Meditation's pulses also fill Crimson Tide's blood reservoir.")
   public static class Config extends MeditationAbility.Config {
     @ConfigDoc(value = "Hearts of blood each pulse stores at levels 1, 2 and 3.", impact = "Higher values fill the reservoir faster.")
-    double[] heartsByLevel = {0.5D, 1D, 1.5D};
+    double[] heartsByLevel = {1D, 1.5D, 2.5D};
   }
 }

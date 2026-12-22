@@ -1,15 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.ranged.RangedFloaters;
 import art.arcane.adapt.content.adaptation.ranged.upgraded.HuntersWeb;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
@@ -22,20 +27,26 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Ranged leading Swords, third ability: Juggling Shot rewards a falling sword crit on a lifted target. */
+/**
+ * Ranged leading Swords, third ability: Juggling Shot rewards a jumping sword crit on a creature you shot out of the
+ * air.
+ */
 class JugglingShotTest {
+  private static final Id SWORD = Id.minecraft("iron_sword");
+
   @TempDir
   Path data;
 
   private SignatureBench bench;
   private Archery archery;
-  private FakeLiving zombie;
+  private FakeLiving spider;
 
   @BeforeEach
   void start() {
     bench = new SignatureBench(data, List.of(SkillRanged.class, SkillSwords.class));
     archery = new Archery(bench);
-    zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
+    spider = bench.world.add(new FakeLiving(Id.minecraft("spider"), new Loc(bench.world, 0.5D, SignatureBench.Y + 1D, 8.5D)));
+    spider.trait(EntityTrait.MONSTER);
   }
 
   @AfterEach
@@ -43,72 +54,123 @@ class JugglingShotTest {
     bench.close();
   }
 
-  @Test
-  void aCritOnALiftedTargetDealsExtraDamage() {
-    bench.ability("ranged", "swords", AbilitySlot.THIRD, 1);
-    lift();
-    bench.player.holding(new FakeItem(Id.minecraft("iron_sword"), 1));
-
-    assertThat(bench.kit.hit(bench.player, zombie, 6D, true).damage()).isEqualTo(8D);
+  private double crit(FakeLiving target) {
+    bench.player.holding(new FakeItem(SWORD, 1));
+    return bench.kit.hit(bench.player, target, 6D, true).damage();
   }
 
   @Test
-  void aCritOnACreatureCagedByHuntersWebTearsItFreeAndLands() {
-    bench.ability("ranged", "swords", AbilitySlot.THIRD, 1);
-
-    snare();
-    bench.player.holding(new FakeItem(Id.minecraft("iron_sword"), 1));
-
-    assertThat(webbed()).isFalse();
-    assertThat(bench.kit.hit(bench.player, zombie, 6D, true).damage()).isEqualTo(8D);
-  }
-
-  @Test
-  void withoutHuntersWebNothingOfYoursLiftsSoItNamesFloatersAndGivesNothing() {
+  void aReadiedSwordLetsAnArrowLaunchAndASprintingCutFinish() {
     bench.ability("ranged", "swords", AbilitySlot.THIRD, 3);
+    FakeLiving zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 3.5D);
+    bench.player.inventory().setItem(6, FakeItem.tool("iron_sword", 250));
     archery.hit(archery.loose(), zombie, 2D);
-    zombie.addEffect(EffectInstance.of(Id.minecraft("levitation"), 40, 0));
     bench.advance(2);
-    bench.player.holding(new FakeItem(Id.minecraft("iron_sword"), 1));
+    assertThat(zombie.velocity().y()).isGreaterThan(0.8D);
+    bench.player.holding(FakeItem.tool("iron_sword", 250));
+    bench.player.setSprinting(true);
+    assertThat(bench.kit.hit(bench.player, zombie, 6D, false).damage()).isEqualTo(10D);
+    assertThat(bench.kit.hit(bench.player, zombie, 6D, false).damage()).isEqualTo(6D);
+  }
 
-    assertThat(bench.handler("ranged", "swords", AbilitySlot.THIRD, JugglingShot.class).getRequired())
-        .containsExactly(RangedFloaters.ID);
-    assertThat(bench.kit.hit(bench.player, zombie, 6D, true).damage()).isEqualTo(6D);
+  @Test
+  void aCritAfterShootingALeapingSpiderDealsExtraDamage() {
+    bench.ability("ranged", "swords", AbilitySlot.THIRD, 1);
+    spider.setOnGround(false);
+    archery.hit(archery.loose(), spider, 2D);
+    spider.setOnGround(true);
+
+    assertThat(crit(spider)).isEqualTo(8D);
+  }
+
+  @Test
+  void aCritAfterShootingALevitatingCreatureDealsExtraDamage() {
+    bench.ability("ranged", "swords", AbilitySlot.THIRD, 3);
+    FakeLiving zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
+    zombie.addEffect(EffectInstance.of(Id.minecraft("levitation"), 40, 0));
+    archery.hit(archery.loose(), zombie, 2D);
+
+    assertThat(crit(zombie)).isEqualTo(10D);
+  }
+
+  @Test
+  void anArrowOnAGroundedZombieMarksNothing() {
+    bench.ability("ranged", "swords", AbilitySlot.THIRD, 3);
+    FakeLiving zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
+    archery.hit(archery.loose(), zombie, 2D);
+    bench.advance(3);
+
+    assertThat(crit(zombie)).isEqualTo(6D);
+  }
+
+  @Test
+  void anArrowOnAPhantomMarksNothing() {
+    bench.ability("ranged", "swords", AbilitySlot.THIRD, 3);
+    FakeLiving phantom = bench.world.add(new FakeLiving(Id.minecraft("phantom"), new Loc(bench.world, 0.5D, SignatureBench.Y + 4D, 8.5D)));
+    phantom.trait(EntityTrait.MONSTER);
+    phantom.setOnGround(false);
+    archery.hit(archery.loose(), phantom, 2D);
+
+    assertThat(crit(phantom)).isEqualTo(6D);
+  }
+
+  @Test
+  void theMarkIsSpentByTheFirstCrit() {
+    bench.ability("ranged", "swords", AbilitySlot.THIRD, 1);
+    spider.setOnGround(false);
+    archery.hit(archery.loose(), spider, 2D);
+    crit(spider);
+
+    assertThat(crit(spider)).isEqualTo(6D);
   }
 
   @Test
   void aPlainSwingGetsNothing() {
     bench.ability("ranged", "swords", AbilitySlot.THIRD, 3);
-    lift();
-    bench.player.holding(new FakeItem(Id.minecraft("iron_sword"), 1));
+    spider.setOnGround(false);
+    archery.hit(archery.loose(), spider, 2D);
+    bench.player.holding(new FakeItem(SWORD, 1));
 
-    assertThat(bench.kit.hit(bench.player, zombie, 6D, false).damage()).isEqualTo(6D);
+    assertThat(bench.kit.hit(bench.player, spider, 6D, false).damage()).isEqualTo(6D);
   }
 
   @Test
-  void aTargetLiftedByNothingOfYoursGetsNothing() {
+  void aCritAfterTheWindowGetsNothing() {
     bench.ability("ranged", "swords", AbilitySlot.THIRD, 3);
-    zombie.addEffect(EffectInstance.of(Id.minecraft("levitation"), 40, 0));
-    bench.player.holding(new FakeItem(Id.minecraft("iron_sword"), 1));
+    spider.setOnGround(false);
+    archery.hit(archery.loose(), spider, 2D);
+    bench.advance(101);
 
-    assertThat(bench.kit.hit(bench.player, zombie, 6D, true).damage()).isEqualTo(6D);
+    assertThat(crit(spider)).isEqualTo(6D);
   }
 
-  private void lift() {
-    bench.upgrade("ranged", HuntersWeb.class, 1);
-    archery.hit(archery.loose(), zombie, 2D);
-    zombie.addEffect(EffectInstance.of(Id.minecraft("levitation"), 40, 0));
-    bench.advance(2);
+  @Test
+  void aCritOnACreatureSomeoneElseShotGetsNothing() {
+    bench.ability("ranged", "swords", AbilitySlot.THIRD, 3);
+    FakePlayer other = bench.world.add(new FakePlayer("Other", new Loc(bench.world, 4.5D, SignatureBench.Y, 0.5D)));
+    FakeProjectile arrow = bench.world.add(new FakeProjectile(Archery.ARROW, other.eyeLocation()));
+    arrow.setShooter(other);
+    spider.setOnGround(false);
+    bench.adapt.post(new EntityDamageByEntityEvent(spider, arrow, other, DamageCause.PROJECTILE, Archery.ARROW, 2D, false,
+        FinalDamage.IDENTITY));
+
+    assertThat(crit(spider)).isEqualTo(6D);
   }
 
-  private void snare() {
+  @Test
+  void aCritOnACreatureCagedByHuntersWebStillTearsItFree() {
+    bench.ability("ranged", "swords", AbilitySlot.THIRD, 1);
+    FakeLiving zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 8.5D);
     bench.upgrade("ranged", HuntersWeb.class, 3);
     FakeProjectile arrow = archery.loose();
     HuntersWeb.WEB_LEVEL.set(arrow, 3);
     archery.hit(arrow, zombie, 2D);
     bench.advance(1);
-    assertThat(bench.world.blockAt(0, SignatureBench.Y + 1, 8).type()).as("caged").isEqualTo(Id.minecraft("cobweb"));
+    assertThat(webbed()).as("caged").isTrue();
     bench.advance(2);
+
+    assertThat(crit(zombie)).isEqualTo(8D);
+    assertThat(webbed()).isFalse();
   }
 
   private boolean webbed() {

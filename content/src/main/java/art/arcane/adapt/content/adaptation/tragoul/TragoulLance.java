@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.tragoul;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -25,18 +26,22 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.FlyInRig;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -58,7 +63,8 @@ import java.util.Map;
 public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
   public static final Id ID = Id.adapt("tragoul/lance");
   private static final Rgb LANCE_MAROON = new Rgb(128, 0, 0);
-  private static final ParticleData.Dust LANCE_TIP = new ParticleData.Dust(new Rgb(235, 20, 35), 1.35F);
+  private static final ParticleData.Dust LANCE_DRIP = new ParticleData.Dust(SkillMaterial.TRAGOUL_BLOOD, 1.0F);
+  private static final Id BONE = Id.minecraft("bone");
   private final TragoulLances lances = new TragoulLances(this, new TragoulLances.Settings() {
     @Override
     public boolean ignorePassiveMobs() {
@@ -169,19 +175,25 @@ public class TragoulLance extends SimpleAdaptation<TragoulLance.Config> {
             .chord(Sounds.ITEM_TRIDENT_RIPTIDE_1, 0.6F, 1.3F, Sounds.ENTITY_WITHER_SHOOT, 0.3F, 1.8F));
   }
 
+  /** The plain lance: a bone flown nose first from the corpse to the target, shedding a blood drop every 4 ticks. */
   static void travelFx(Adaptation<?> owner, Loc origin, Loc target, int delayTicks, PlayerRef cause) {
     Loc start = origin.add(0, 1.0, 0);
-    double dx = target.x() - start.x();
-    double dy = (target.y() + 1.0) - start.y();
-    double dz = target.z() - start.z();
+    Loc end = target.add(0, 1.0, 0);
+    int ticks = Math.max(4, delayTicks);
+    FlyInRig.fly(owner, AdaptApi.platform().host().items().create(BONE, 1), start, end,
+        new FlyInSpec(1, ticks, 0D, null).endingAt(FlyInSpec.FlightEnd.POINT).turning(FlyInSpec.Orientation.NOSE_FIRST),
+        cause, DisplayRig::fallbackViewer);
+    double dx = end.x() - start.x();
+    double dy = end.y() - start.y();
+    double dz = end.z() - start.z();
     FxTimeline.at(owner, start, FxKind.AESTHETIC, cause)
-        .duration(Math.max(4, delayTicks))
+        .duration(ticks)
         .priority(FxPriority.TRAIL)
         .cullRadius(32)
         .frame((fx, tick, progress) -> {
-          fx.particle(Particles.DUST, 2, dx * progress, dy * progress, dz * progress, 0.025D, 0D, LANCE_TIP);
-          double tail = Math.max(0D, progress - 0.08D);
-          fx.particle(Particles.END_ROD, 2, dx * tail, dy * tail, dz * tail, 0.02D, 0D);
+          if (tick % 4 == 0) {
+            fx.particle(Particles.DUST, 1, dx * progress, dy * progress, dz * progress, 0D, 0D, LANCE_DRIP);
+          }
         })
         .start();
   }

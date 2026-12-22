@@ -57,6 +57,7 @@ class ScanCommandTest(unittest.TestCase):
         self.assertIn('fps=8', joined)
         self.assertIn('scale=192:108', joined)
         self.assertIn('-pix_fmt rgb24', joined)
+        self.assertIn('-hwaccel videotoolbox -i /clip.webm', joined)
         self.assertEqual(command[-1], '-')
 
 

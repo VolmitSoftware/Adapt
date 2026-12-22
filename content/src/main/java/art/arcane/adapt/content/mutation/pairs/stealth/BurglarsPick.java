@@ -15,15 +15,19 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.StealthDeclarations;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -90,6 +94,22 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.HIGH)
+  public void on(PlayerInteractEvent e) {
+    if (e.hand() != Hand.MAIN_HAND || e.action() != InteractAction.RIGHT_CLICK_BLOCK || e.isUseDenied()
+        || e.isCancelled() || e.clickedBlock() == null) {
+      return;
+    }
+    PlayerRef player = e.player();
+    int level = getActiveLevel(player);
+    BlockRef trap = e.clickedBlock();
+    if (level > 0 && player.isSneaking() && ItemKinds.isPickaxe(player.inventory().mainHand())
+        && liftable(player, trap, level) && canInteract(player, trap.location())
+        && fire(player, null, trap.center(), false, trap)) {
+      e.setCancelled(true);
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     BlockRef block = context(BlockRef.class);
@@ -121,7 +141,7 @@ public final class BurglarsPick extends PairAbility<BurglarsPick.Config> {
     return level >= getConfig().sculkFromLevel && TrapLift.sculk(type, player.inventory().mainHand());
   }
 
-  @ConfigDescription("Mining a sensed trap while sneaking with a pickaxe takes it without setting it off.")
+  @ConfigDescription("Lift wires and pressure plates without triggering them. Higher ranks also lift empty trapped chests and, with Silk Touch, sculk sensors and shriekers.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Level from which empty trapped chests are lifted too.", impact = "Lower values unlock it sooner.")
     int chestsFromLevel = 2;

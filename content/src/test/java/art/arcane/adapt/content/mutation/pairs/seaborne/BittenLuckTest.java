@@ -7,15 +7,18 @@ import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,6 +37,17 @@ class BittenLuckTest {
   @AfterEach
   void stop() {
     sea.close();
+  }
+
+  @Test
+  void theHunterCanEarnLuckWithNoStartingBonusAndNoInjury() {
+    BittenLuck ability = sea.ability(AbilitySlot.THIRD, 3, BittenLuck.class);
+    sea.bench.player.setAttributeBase(Attributes.LUCK, 0D);
+    sea.bench.adapt.post(new EntityDeathEvent(sea.zombie(2D), sea.bench.player, sea.bench.player, sea.bench.player,
+        DamageCause.ENTITY_ATTACK, List.of(), 0));
+    assertThat(luck(ability)).isNotNull();
+    assertThat(sea.bench.player.modifier(Attributes.LUCK,
+        AdaptAttributeService.get().modifierKey(ability.getId().toString(), "starting-luck"))).isNotNull();
   }
 
   @Test

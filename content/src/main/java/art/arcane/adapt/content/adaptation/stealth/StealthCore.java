@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -67,6 +68,7 @@ import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -79,6 +81,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.viewer.GlowColor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -94,10 +97,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiPredicate;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleBiFunction;
+import java.util.function.ToLongBiFunction;
 
 import java.util.function.Supplier;
 public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
@@ -137,6 +144,30 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   private static final int VIGNETTE_FADE_OUT_TICKS = 12;
   private static final int MAX_DETECTION_SOURCES = 8;
   private static final double AWARE_CEILING = 0.9D;
+  private static final int HARD_MAX_TRACKED = 4_096;
+  private static final int HARD_MAX_PER_PLAYER = 64;
+  private static final long UNSEEN_KILL_MILLIS = 1_000L;
+  private static final long UNSEEN_SHOT_MILLIS = 10_000L;
+  private static final long SEEN_MARK_MILLIS = 5_000L;
+  private static final long SIGHT_GAP_MILLIS = 1_000L;
+  private static final long LOSE_TARGET_SWEEP_MILLIS = 250L;
+  private static final Map<Id, ConcealRule> CONCEAL_RULES = new ConcurrentHashMap<>();
+  private static final Map<Id, ToDoubleBiFunction<PlayerRef, MobRef>> DETECTION_SCALES = new ConcurrentHashMap<>();
+  private static final List<BiPredicate<PlayerRef, LivingRef>> BLIND_RULES = new CopyOnWriteArrayList<>();
+  private static final Map<Id, BiPredicate<PlayerRef, LivingRef>> SEEN_RULES = new ConcurrentHashMap<>();
+  private static final Map<Id, ToLongBiFunction<PlayerRef, LivingRef>> DETECT_GRACES = new ConcurrentHashMap<>();
+  private static final Map<Id, SpottedHandler> SPOTTED_HANDLERS = new ConcurrentHashMap<>();
+  private static final Map<UUID, Map<UUID, Long>> QUIET_HITS = new ConcurrentHashMap<>();
+  private static final Map<UUID, Shot> UNSEEN_SHOTS = new ConcurrentHashMap<>();
+  private static final Map<UUID, Long> UNDETECTED = new ConcurrentHashMap<>();
+  private static final Map<UUID, UnseenHit> UNSEEN_HITS = new ConcurrentHashMap<>();
+  private static final Map<UUID, Long> REVEALED_AT = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> unseenNext = new ConcurrentHashMap<>();
+  private final Map<UUID, Map<UUID, Long>> seenMarks = new ConcurrentHashMap<>();
+  private final Set<UUID> sneakRule = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, Map<UUID, Sight>> sightings = new ConcurrentHashMap<>();
+  private final Map<UUID, Map<UUID, Spot>> spotted = new ConcurrentHashMap<>();
+  private final Map<UUID, LoseWatch> loseWatches = new ConcurrentHashMap<>();
   private final Map<UUID, DimState> dimmed = new ConcurrentHashMap<>();
   private final Map<UUID, List<Long>> recentBackstabs = new ConcurrentHashMap<>();
   /** Mob uuid to the last player who hurt it, so the mob may keep fighting back. */
@@ -231,31 +262,486 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     return player != null && observer != null && getActiveLevel(player) > 0 && unseenBy(player, observer);
   }
 
-  /** Whether {@code observer} cannot detect {@code player} right now, by this skill's detection rules. */
+  /**
+   * Whether {@code observer} cannot detect {@code player} right now, by this skill's detection rules and every rule
+   * pair abilities added: {@link #blindTo}, {@link StealthUnseen} marks, {@link #undetected} windows,
+   * {@link #markUnseen}, {@link #markSeen}, {@link #contributeSeen}, {@link #concealment}, {@link #sneakDetection},
+   * {@link #contributeDetection}, {@link #detectGrace} and {@link #onSpotted}.
+   */
   public boolean unseenBy(PlayerRef player, LivingRef observer) {
+    return judgeUnseen(player, observer, true);
+  }
+
+  /** {@link #unseenBy} without the {@link #blindTo} rules, for Death Mark's judgement. */
+  public boolean unseenByDetection(PlayerRef player, LivingRef observer) {
+    return judgeUnseen(player, observer, false);
+  }
+
+  private boolean judgeUnseen(PlayerRef player, LivingRef observer, boolean blindRules) {
     if (player == null || observer == null || player.uuid().equals(observer.uuid())) {
       return false;
     }
     if (observer instanceof PlayerRef viewer && viewer.gameMode() == GameMode.SPECTATOR) {
       return true;
     }
-    if (isForcedConcealed(player) && !isTargetBlacklistType(observer.type())) {
+    if (seenMarked(player.uuid(), observer.uuid())) {
+      return false;
+    }
+    if (blindRules && blind(player, observer)) {
       return true;
     }
-    if (!player.isSneaking()) {
+    boolean blacklisted = isTargetBlacklistType(observer.type());
+    if (observer instanceof MobRef mob && !blacklisted
+        && (StealthUnseen.marked(mob, player) || live(UNDETECTED, player.uuid()))) {
+      return true;
+    }
+    if (live(unseenNext, player.uuid())) {
+      return true;
+    }
+    if (contributedSeen(player, observer)) {
+      return false;
+    }
+    if (isForcedConcealed(player) && !blacklisted) {
+      return true;
+    }
+    if (!stanceHides(player, blacklisted ? null : concealFor(player, observer))) {
       return false;
     }
     if (observer instanceof MobRef
         && !getConfig().allMobsAffectStealthVisibility
-        && !isTargetBlacklistType(observer.type())) {
+        && !blacklisted) {
       return true;
     }
-    return getThreatLevel(
-        observer,
-        player.eyeLocation(),
-        getDetectionLookDotThreshold(),
-        getAlmostLookDotMargin()
-    ) != ThreatLevel.CAN_DETECT;
+    if (observer instanceof MobRef mob && !blacklisted && outsideScaledRange(player, mob)) {
+      return true;
+    }
+    ThreatLevel level = threat(player, observer);
+    return level != ThreatLevel.CAN_DETECT || (observer instanceof MobRef mob && keptUnseen(player, mob));
+  }
+
+  /** The scan's NONE, ALMOST_DETECT or CAN_DETECT for one observer now, after any {@link #detectGrace}. */
+  public ThreatLevel threat(PlayerRef player, LivingRef observer) {
+    if (player == null || observer == null) {
+      return ThreatLevel.NONE;
+    }
+    return graced(player, observer, getThreatLevel(observer, player.eyeLocation(), getDetectionLookDotThreshold(),
+        getAlmostLookDotMargin()));
+  }
+
+  /** Whether {@code observer} sees the player but its {@link #detectGrace} has not run out. */
+  public boolean almostDetecting(PlayerRef player, LivingRef observer) {
+    return threat(player, observer) == ThreatLevel.ALMOST_DETECT;
+  }
+
+  /** Silent Step's mob backstab multiplier at the player's level; 1 without Silent Step. */
+  public double backstabMultiplier(PlayerRef player) {
+    int level = player == null ? 0 : getActiveLevel(player);
+    return level <= 0 ? 1D : getMobBackstabMultiplier(level);
+  }
+
+  /** Hits by {@code player} on {@code target} within {@code ticks} provoke nothing, alert no group and break no meld. */
+  public static void quietHit(PlayerRef player, UUID target, int ticks) {
+    if (player == null || target == null || ticks <= 0) {
+      return;
+    }
+    long now = AdaptApi.clock().millis();
+    if (QUIET_HITS.size() >= HARD_MAX_TRACKED && !QUIET_HITS.containsKey(player.uuid())) {
+      return;
+    }
+    Map<UUID, Long> targets = QUIET_HITS.computeIfAbsent(player.uuid(), (UUID id) -> new ConcurrentHashMap<>());
+    if (targets.size() >= HARD_MAX_PER_PLAYER) {
+      targets.values().removeIf((Long until) -> until <= now);
+    }
+    if (targets.size() < HARD_MAX_PER_PLAYER || targets.containsKey(target)) {
+      targets.merge(target, now + (ticks * 50L), Math::max);
+    }
+  }
+
+  /** Whether a {@link #quietHit} window from {@code player} on {@code target} is open. */
+  public static boolean isQuietHit(UUID player, UUID target) {
+    Map<UUID, Long> targets = player == null ? null : QUIET_HITS.get(player);
+    Long until = targets == null || target == null ? null : targets.get(target);
+    return until != null && until > AdaptApi.clock().millis();
+  }
+
+  private static boolean anyQuietHit(UUID player) {
+    Map<UUID, Long> targets = QUIET_HITS.get(player);
+    if (targets == null) {
+      return false;
+    }
+    long now = AdaptApi.clock().millis();
+    for (Long until : targets.values()) {
+      if (until > now) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * While {@code rule} answers for a player, upright or sprinting stances count as sneaking, the Silent Step scan
+   * shrinks by its range scale, observers inside its notice range still see, and a mobs-only rule never hides from
+   * players. Blacklisted types ignore it.
+   */
+  public static Subscription concealment(Id source, ConcealRule rule) {
+    CONCEAL_RULES.put(source, rule);
+    return () -> CONCEAL_RULES.remove(source, rule);
+  }
+
+  private @Nullable Conceal concealFor(PlayerRef player, LivingRef observer) {
+    if (CONCEAL_RULES.isEmpty()) {
+      return null;
+    }
+    boolean upright = false;
+    boolean sprinting = false;
+    boolean found = false;
+    double distance = distance(player, observer);
+    for (ConcealRule rule : CONCEAL_RULES.values()) {
+      Conceal conceal = rule.of(player);
+      if (conceal == null || (conceal.mobsOnly() && observer instanceof PlayerRef) || distance <= conceal.noticeRange()) {
+        continue;
+      }
+      found = true;
+      upright |= conceal.upright();
+      sprinting |= conceal.sprinting();
+    }
+    return found ? new Conceal(upright, sprinting, 1D, 0D, false) : null;
+  }
+
+  private double concealScale(PlayerRef player, boolean players) {
+    double scale = 1D;
+    for (ConcealRule rule : CONCEAL_RULES.values()) {
+      Conceal conceal = rule.of(player);
+      if (conceal != null && !(players && conceal.mobsOnly()) && Double.isFinite(conceal.rangeScale())) {
+        scale = Math.min(scale, Math.max(0D, conceal.rangeScale()));
+      }
+    }
+    return scale;
+  }
+
+  private boolean stanceHides(PlayerRef player, @Nullable Conceal conceal) {
+    if (player.isSneaking() || sneakRule.contains(player.uuid())) {
+      return true;
+    }
+    return conceal != null && (conceal.sprinting() || (conceal.upright() && !player.isSprinting()));
+  }
+
+  /** Scales how far a mob notices the player, multiplied over every contributor; replaces {@code source}'s last one. */
+  public static Subscription contributeDetection(Id source, ToDoubleBiFunction<PlayerRef, MobRef> rangeScale) {
+    DETECTION_SCALES.put(source, rangeScale);
+    return () -> DETECTION_SCALES.remove(source, rangeScale);
+  }
+
+  private static double detectionScale(PlayerRef player, MobRef mob) {
+    double scale = 1D;
+    for (ToDoubleBiFunction<PlayerRef, MobRef> contributor : DETECTION_SCALES.values()) {
+      double value = contributor.applyAsDouble(player, mob);
+      if (Double.isFinite(value)) {
+        scale *= Math.max(0D, value);
+      }
+    }
+    return scale;
+  }
+
+  private boolean outsideScaledRange(PlayerRef player, MobRef mob) {
+    if (DETECTION_SCALES.isEmpty()) {
+      return false;
+    }
+    double scale = detectionScale(player, mob);
+    return scale < 1D && distance(player, mob) > getStealthRadius(getActiveLevel(player)) * scale;
+  }
+
+  /** For {@code ticks} no non-blacklisted mob sees the player, whatever their stance; mobs hunting them now let go. */
+  public static void undetected(PlayerRef player, int ticks) {
+    if (player == null || ticks <= 0) {
+      return;
+    }
+    prune(UNDETECTED);
+    UNDETECTED.merge(player.uuid(), AdaptApi.clock().millis() + (ticks * 50L), Math::max);
+    StealthSmoke.shakeOff(player, HARD_MAX_STEALTH_RADIUS);
+  }
+
+  /** A true answer means {@code observer} cannot detect the player, for every check but Death Mark's. */
+  public static Subscription blindTo(BiPredicate<PlayerRef, LivingRef> blind) {
+    BLIND_RULES.add(blind);
+    return () -> BLIND_RULES.remove(blind);
+  }
+
+  private static boolean blind(PlayerRef player, LivingRef observer) {
+    for (BiPredicate<PlayerRef, LivingRef> rule : BLIND_RULES) {
+      if (rule.test(player, observer)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** An extra seen test: while it answers true the observer sees the player; replaces {@code source}'s last one. */
+  public static Subscription contributeSeen(Id source, BiPredicate<PlayerRef, LivingRef> sees) {
+    SEEN_RULES.put(source, sees);
+    return () -> SEEN_RULES.remove(source, sees);
+  }
+
+  private static boolean contributedSeen(PlayerRef player, LivingRef observer) {
+    for (BiPredicate<PlayerRef, LivingRef> rule : SEEN_RULES.values()) {
+      if (rule.test(player, observer)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** An observer must see the player for the longest grace of unbroken sight before it detects; it almost detects meanwhile. */
+  public static Subscription detectGrace(Id source, ToLongBiFunction<PlayerRef, LivingRef> graceMillis) {
+    DETECT_GRACES.put(source, graceMillis);
+    return () -> DETECT_GRACES.remove(source, graceMillis);
+  }
+
+  private ThreatLevel graced(PlayerRef player, LivingRef observer, ThreatLevel raw) {
+    if (DETECT_GRACES.isEmpty()) {
+      return raw;
+    }
+    long grace = 0L;
+    for (ToLongBiFunction<PlayerRef, LivingRef> rule : DETECT_GRACES.values()) {
+      grace = Math.max(grace, rule.applyAsLong(player, observer));
+    }
+    Map<UUID, Sight> sights = sightings.get(player.uuid());
+    if (raw != ThreatLevel.CAN_DETECT || grace <= 0L) {
+      if (sights != null) {
+        sights.remove(observer.uuid());
+      }
+      return raw;
+    }
+    long now = AdaptApi.clock().millis();
+    if (sights == null) {
+      sights = sightings.computeIfAbsent(player.uuid(), (UUID id) -> new ConcurrentHashMap<>());
+    }
+    Sight sight = sights.get(observer.uuid());
+    if (sight == null || now - sight.last() > SIGHT_GAP_MILLIS) {
+      if (sights.size() >= HARD_MAX_PER_PLAYER && sight == null) {
+        return raw;
+      }
+      sight = new Sight(now, now);
+    }
+    sights.put(observer.uuid(), new Sight(sight.first(), now));
+    return now - sight.first() >= grace ? ThreatLevel.CAN_DETECT : ThreatLevel.ALMOST_DETECT;
+  }
+
+  /** Called when a mob first sees an unseen player; a true answer keeps the player unseen by it. */
+  public static Subscription onSpotted(Id source, SpottedHandler handler) {
+    SPOTTED_HANDLERS.put(source, handler);
+    return () -> SPOTTED_HANDLERS.remove(source, handler);
+  }
+
+  private boolean keptUnseen(PlayerRef player, MobRef mob) {
+    if (SPOTTED_HANDLERS.isEmpty()) {
+      return false;
+    }
+    long now = AdaptApi.clock().millis();
+    Map<UUID, Spot> spots = spotted.computeIfAbsent(player.uuid(), (UUID id) -> new ConcurrentHashMap<>());
+    Spot spot = spots.get(mob.uuid());
+    if (spot != null && now - spot.at() <= SIGHT_GAP_MILLIS) {
+      spots.put(mob.uuid(), new Spot(spot.kept(), now));
+      return spot.kept();
+    }
+    boolean kept = false;
+    for (SpottedHandler handler : SPOTTED_HANDLERS.values()) {
+      if (handler.spotted(player, mob)) {
+        kept = true;
+        break;
+      }
+    }
+    if (spots.size() >= HARD_MAX_PER_PLAYER) {
+      spots.values().removeIf((Spot old) -> now - old.at() > SIGHT_GAP_MILLIS);
+    }
+    if (spots.size() < HARD_MAX_PER_PLAYER) {
+      spots.put(mob.uuid(), new Spot(kept, now));
+    }
+    return kept;
+  }
+
+  /** Stamps {@code arrow} as shot unseen by {@code shooter}, for Silent Step's backstab and {@code DeathMark.strike}. */
+  public static void markUnseenShot(ProjectileRef arrow, PlayerRef shooter) {
+    if (arrow == null || shooter == null) {
+      return;
+    }
+    if (UNSEEN_SHOTS.size() >= HARD_MAX_TRACKED) {
+      long now = AdaptApi.clock().millis();
+      UNSEEN_SHOTS.values().removeIf((Shot shot) -> shot.until() <= now);
+      if (UNSEEN_SHOTS.size() >= HARD_MAX_TRACKED) {
+        return;
+      }
+    }
+    UNSEEN_SHOTS.put(arrow.uuid(), new Shot(shooter.uuid(), AdaptApi.clock().millis() + UNSEEN_SHOT_MILLIS));
+  }
+
+  public static boolean unseenShot(ProjectileRef arrow) {
+    Shot shot = arrow == null ? null : UNSEEN_SHOTS.get(arrow.uuid());
+    if (shot == null || shot.until() <= AdaptApi.clock().millis()) {
+      return false;
+    }
+    EntityRef shooter = arrow.shooter();
+    return shooter != null && shooter.uuid().equals(shot.shooter());
+  }
+
+  /** The player whose last hit on {@code victim} within a second was unseen; never a pet's or golem's kill. */
+  public static @Nullable PlayerRef unseenKiller(LivingRef victim) {
+    UnseenHit hit = victim == null ? null : UNSEEN_HITS.get(victim.uuid());
+    if (hit != null && AdaptApi.clock().millis() - hit.at() <= UNSEEN_KILL_MILLIS && hit.player().isOnline()) {
+      return hit.player();
+    }
+    UUID executor = StealthExecution.executedBy(victim);
+    PlayerRef player = executor == null ? null : AdaptApi.platform().host().player(executor);
+    return player != null && player.isOnline() ? player : null;
+  }
+
+  /**
+   * Counts {@code player}'s hit on {@code victim}, dispatched as {@code dispatchId}, as unseen for {@link #unseenKiller},
+   * as an opening does.
+   */
+  public static void creditUnseenHit(PlayerRef player, LivingRef victim, long dispatchId) {
+    if (player == null || victim == null) {
+      return;
+    }
+    if (UNSEEN_HITS.size() >= HARD_MAX_TRACKED) {
+      long now = AdaptApi.clock().millis();
+      UNSEEN_HITS.values().removeIf((UnseenHit old) -> now - old.at() > UNSEEN_KILL_MILLIS);
+      if (UNSEEN_HITS.size() >= HARD_MAX_TRACKED) {
+        return;
+      }
+    }
+    UNSEEN_HITS.put(victim.uuid(), new UnseenHit(player, AdaptApi.clock().millis(), dispatchId));
+  }
+
+  /** Millis when the player last went from undetected to detected; 0 if never. */
+  public static long revealedAt(UUID player) {
+    Long at = player == null ? null : REVEALED_AT.get(player);
+    return at == null ? 0L : at;
+  }
+
+  /**
+   * Mobs hunting the player drop them once they have been out of its sight for {@code outOfSightMillis}. The watch
+   * lasts a while past the last call, at least two sweeps beyond the window, so callers refresh it while it applies.
+   */
+  public void loseTarget(PlayerRef player, long outOfSightMillis) {
+    if (player == null || outOfSightMillis <= 0L) {
+      return;
+    }
+    long now = AdaptApi.clock().millis();
+    LoseWatch watch = loseWatches.get(player.uuid());
+    if (watch == null || watch.millis != outOfSightMillis) {
+      watch = new LoseWatch(player, outOfSightMillis, now);
+      loseWatches.put(player.uuid(), watch);
+    }
+    watch.until = now + outOfSightMillis + Math.max(outOfSightMillis, LOSE_TARGET_SWEEP_MILLIS * 2L);
+  }
+
+  private void sweepLoseTargets(long now) {
+    for (LoseWatch watch : loseWatches.values()) {
+      if (watch.until <= now || !watch.player.isOnline()) {
+        loseWatches.remove(watch.player.uuid(), watch);
+        continue;
+      }
+      if (now < watch.nextSweepAt) {
+        continue;
+      }
+      watch.nextSweepAt = now + LOSE_TARGET_SWEEP_MILLIS;
+      AdaptApi.scheduler().runEntity(watch.player, () -> sweepLoseTargetsOwned(watch, AdaptApi.clock().millis()));
+    }
+  }
+
+  private void sweepLoseTargetsOwned(LoseWatch watch, long now) {
+    PlayerRef player = watch.player;
+    Loc eye = player.eyeLocation();
+    Set<UUID> hunting = new HashSet<>();
+    for (EntityRef entity : nearbyEntities(player.location(), HARD_MAX_DETECTION_RADIUS, (EntityRef candidate) ->
+        candidate instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(player.uuid()))) {
+      MobRef mob = (MobRef) entity;
+      if (isTargetBlacklistType(mob.type())) {
+        continue;
+      }
+      hunting.add(mob.uuid());
+      if (hasLineOfSight(mob, eye)) {
+        watch.lastSeen.put(mob.uuid(), now);
+        continue;
+      }
+      long seen = watch.lastSeen.getOrDefault(mob.uuid(), watch.startedAt);
+      if (now - seen >= watch.millis) {
+        watch.lastSeen.remove(mob.uuid());
+        LoseTarget.drop(mob);
+      }
+    }
+    watch.lastSeen.keySet().retainAll(hunting);
+  }
+
+  /** The player's first hit within {@code millis} counts as an ambush: unseen for every Stealth check. */
+  public void markAmbush(PlayerRef player, long millis) {
+    markUnseen(player, millis);
+  }
+
+  /** Until the player's next hit, within {@code millis}, every observer counts as not seeing them. */
+  public void markUnseen(PlayerRef player, long millis) {
+    if (player != null && millis > 0L) {
+      unseenNext.merge(player.uuid(), AdaptApi.clock().millis() + millis, Math::max);
+    }
+  }
+
+  /** {@code observer} counts as seeing the player for a few seconds, whatever conceals them. */
+  public void markSeen(PlayerRef player, LivingRef observer) {
+    if (player == null || observer == null) {
+      return;
+    }
+    long now = AdaptApi.clock().millis();
+    Map<UUID, Long> observers = seenMarks.computeIfAbsent(player.uuid(), (UUID id) -> new ConcurrentHashMap<>());
+    if (observers.size() >= HARD_MAX_PER_PLAYER) {
+      observers.values().removeIf((Long until) -> until <= now);
+    }
+    if (observers.size() < HARD_MAX_PER_PLAYER || observers.containsKey(observer.uuid())) {
+      observers.put(observer.uuid(), now + SEEN_MARK_MILLIS);
+    }
+  }
+
+  private boolean seenMarked(UUID player, UUID observer) {
+    Map<UUID, Long> observers = seenMarks.get(player);
+    Long until = observers == null ? null : observers.get(observer);
+    return until != null && until > AdaptApi.clock().millis();
+  }
+
+  /** While on, mobs judge the player by the sneak rule whatever their stance. */
+  public void sneakDetection(UUID player, boolean on) {
+    if (player == null) {
+      return;
+    }
+    if (on) {
+      sneakRule.add(player);
+    } else {
+      sneakRule.remove(player);
+    }
+  }
+
+  private static double distance(EntityRef a, EntityRef b) {
+    Loc from = a.location();
+    Loc to = b.location();
+    return from.sameWorld(to) ? from.position().subtract(to.position()).length() : Double.MAX_VALUE;
+  }
+
+  private static boolean live(Map<UUID, Long> windows, UUID player) {
+    Long until = windows.get(player);
+    if (until == null) {
+      return false;
+    }
+    if (until > AdaptApi.clock().millis()) {
+      return true;
+    }
+    windows.remove(player, until);
+    return false;
+  }
+
+  private static void prune(Map<UUID, Long> windows) {
+    if (windows.size() >= HARD_MAX_TRACKED) {
+      long now = AdaptApi.clock().millis();
+      windows.values().removeIf((Long until) -> until <= now);
+    }
   }
 
   /**
@@ -263,6 +749,9 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
    * their own; anyone else only while a consumer has asked for it through {@link #trackFor}.
    */
   public boolean isCurrentlyUndetected(PlayerRef player) {
+    if (player != null && live(UNDETECTED, player.uuid())) {
+      return true;
+    }
     if (player == null || !player.isSneaking()) {
       return false;
     }
@@ -305,6 +794,20 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     stopSession(player, true);
     recentBackstabs.remove(id);
     redThreatCooldown.clear(id);
+    forgetPlayer(id);
+  }
+
+  private void forgetPlayer(UUID id) {
+    unseenNext.remove(id);
+    seenMarks.remove(id);
+    sneakRule.remove(id);
+    sightings.remove(id);
+    spotted.remove(id);
+    loseWatches.remove(id);
+    QUIET_HITS.remove(id);
+    UNDETECTED.remove(id);
+    REVEALED_AT.remove(id);
+    StealthUnseen.forget(id);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -321,6 +824,14 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityTargetEvent e) {
     if (!(e.target() instanceof PlayerRef p)) {
+      return;
+    }
+
+    if (e.entity() instanceof MobRef marked && StealthUnseen.marked(marked, p)) {
+      e.setCancelled(true);
+      if (marked.target() != null && marked.target().uuid().equals(p.uuid())) {
+        LoseTarget.dropOwned(marked);
+      }
       return;
     }
 
@@ -347,10 +858,10 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void provoke(EntityDamageByEntityEvent e) {
     if (!(e.causingEntity() instanceof PlayerRef attacker) || !(e.entity() instanceof MobRef mob)
-        || getActiveLevel(attacker) <= 0) {
+        || getActiveLevel(attacker) <= 0 || isQuietHit(attacker.uuid(), mob.uuid())) {
       return;
     }
-    long now = System.currentTimeMillis();
+    long now = AdaptApi.clock().millis();
     if (provoked.size() >= HARD_MAX_PROVOKED_MOBS) {
       provoked.values().removeIf((Provocation provocation) -> provocation.until() <= now);
     }
@@ -360,11 +871,49 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   }
 
   /**
+   * Remembers unseen hits for {@link #unseenKiller} and spends a {@link #markUnseen} window on the first hit. Any other
+   * hit, a pet's or golem's included, becomes the last hit and drops the credit, unless an earlier handler credited
+   * this same hit.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void remember(EntityDamageByEntityEvent e) {
+    if (!(e.entity() instanceof LivingRef victim)) {
+      return;
+    }
+    PlayerRef attacker = striker(e);
+    boolean unseen = attacker != null && (unseenBy(attacker, victim)
+        || (e.damager() instanceof ProjectileRef arrow && unseenShot(arrow)));
+    if (unseen) {
+      creditUnseenHit(attacker, victim, e.dispatchId());
+    } else {
+      UnseenHit last = UNSEEN_HITS.get(victim.uuid());
+      if (last != null && last.dispatch() != e.dispatchId()) {
+        UNSEEN_HITS.remove(victim.uuid(), last);
+      }
+    }
+    if (attacker != null) {
+      unseenNext.remove(attacker.uuid());
+    }
+  }
+
+  /** The player who struck in person or by their own projectile; pets and golems never count. */
+  private static @Nullable PlayerRef striker(EntityDamageByEntityEvent e) {
+    if (e.damager() instanceof PlayerRef player) {
+      return player;
+    }
+    return e.damager() instanceof ProjectileRef arrow && arrow.shooter() instanceof PlayerRef shooter ? shooter : null;
+  }
+
+  /**
    * A mob turning on the player because it, or one beside it, was hurt; Silent Step never calls that off. Masterworked,
    * only the victim itself turns.
    */
   private boolean retaliates(EntityTargetEvent e, PlayerRef player) {
     EntityTargetEvent.Reason reason = e.reason();
+    if (isQuietHit(player.uuid(), e.entity().uuid())
+        || (reason == EntityTargetEvent.Reason.TARGET_ATTACKED_NEARBY_ENTITY && anyQuietHit(player.uuid()))) {
+      return false;
+    }
     return reason == EntityTargetEvent.Reason.TARGET_ATTACKED_ENTITY
         || (reason == EntityTargetEvent.Reason.TARGET_ATTACKED_NEARBY_ENTITY && !masterworked(player))
         || provokedBy(e.entity().uuid(), player.uuid());
@@ -373,7 +922,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   private boolean provokedBy(UUID mob, UUID player) {
     Provocation provocation = provoked.get(mob);
     return provocation != null && provocation.player().equals(player)
-        && provocation.until() > System.currentTimeMillis();
+        && provocation.until() > AdaptApi.clock().millis();
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -405,17 +954,26 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e);
-    if (combat == null) {
+    PlayerRef attacker;
+    LivingRef target;
+    int level;
+    if (combat != null) {
+      attacker = combat.attacker();
+      target = combat.target();
+      level = combat.level();
+      if (target.uuid().equals(attacker.uuid()) || !isUndetected(attacker, target)) {
+        return;
+      }
+    } else if (e.damager() instanceof ProjectileRef arrow && unseenShot(arrow)
+        && arrow.shooter() instanceof PlayerRef shooter && e.entity() instanceof LivingRef struck
+        && !struck.uuid().equals(shooter.uuid()) && getActiveLevel(shooter) > 0) {
+      attacker = shooter;
+      target = struck;
+      level = getActiveLevel(shooter);
+    } else {
       return;
     }
 
-    PlayerRef attacker = combat.attacker();
-    LivingRef target = combat.target();
-    if (target.uuid().equals(attacker.uuid()) || !isUndetected(attacker, target)) {
-      return;
-    }
-
-    int level = combat.level();
     double multiplier = (target instanceof PlayerRef) ? getPlayerBackstabMultiplier(level) : getMobBackstabMultiplier(level);
     e.setDamage(e.damage() * multiplier);
     if (paysBackstab(attacker, target)) {
@@ -432,7 +990,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         (FxEmitter impact) -> impact.burst(Particles.CRIT, 2, 0.07D)
             .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.34F, 0.88F));
 
-    long now = System.currentTimeMillis();
+    long now = AdaptApi.clock().millis();
     UUID uid = attacker.uuid();
     List<Long> backstabs = recentBackstabs.computeIfAbsent(uid, k -> new ArrayList<>());
     backstabs.add(now);
@@ -446,12 +1004,13 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
 
   @Override
   public void onTick() {
-    long now = System.currentTimeMillis();
+    long now = AdaptApi.clock().millis();
     auditScans(now);
     dispatchGlowOperations();
     dispatchScanCompletions();
     dispatchOwnerRefreshes(now);
     dispatchScans(now);
+    sweepLoseTargets(now);
   }
 
   @Override
@@ -477,6 +1036,19 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     threatGlows.clear();
     recentBackstabs.clear();
     provoked.clear();
+    unseenNext.clear();
+    seenMarks.clear();
+    sneakRule.clear();
+    sightings.clear();
+    spotted.clear();
+    loseWatches.clear();
+    QUIET_HITS.clear();
+    UNSEEN_SHOTS.clear();
+    UNDETECTED.clear();
+    UNSEEN_HITS.clear();
+    REVEALED_AT.clear();
+    StealthUnseen.clear();
+    StealthExecution.clear();
     glow().clearLayer(GlowLayers.STEALTH_THREAT);
     super.unregister();
   }
@@ -553,7 +1125,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         stopSession(session, false);
         return;
       }
-      long now = Math.max(requestedAt, System.currentTimeMillis());
+      long now = Math.max(requestedAt, AdaptApi.clock().millis());
       boolean targetDrop = session.activationCleanupPending.get();
       boolean threatScan = now >= session.nextThreatScanAt;
       if (!targetDrop && !threatScan) {
@@ -575,8 +1147,8 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       }
       PlayerRef player = session.owner;
       int level = getActiveLevel(player);
-      double mobRadius = getStealthRadius(level);
-      double playerRadius = getPlayerDetectionRadius(level);
+      double mobRadius = getStealthRadius(level) * concealScale(player, false);
+      double playerRadius = getPlayerDetectionRadius(level) * concealScale(player, true);
       double scanRadius = threatScan ? Math.max(mobRadius, playerRadius) : mobRadius;
       int targetLimit = clampCandidateLimit(getConfig().maxTargetDropEntitiesPerScan);
       int threatLimit = clampCandidateLimit(getConfig().maxThreatEntitiesPerScan);
@@ -647,7 +1219,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       }
     }
     scan.finishCollecting();
-    enqueueCompletedScan(scan, System.currentTimeMillis());
+    enqueueCompletedScan(scan, AdaptApi.clock().millis());
   }
 
   private boolean isCandidateReference(EntityRef entity, ThreatScan scan) {
@@ -680,7 +1252,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       observation = observeOwned(observer, scan, scan.playerRadius, false);
     }
     scan.completeCandidate(entity, observation, droppedTarget);
-    enqueueCompletedScan(scan, System.currentTimeMillis());
+    enqueueCompletedScan(scan, AdaptApi.clock().millis());
   }
 
   private Observation observeOwned(LivingRef observer, ThreatScan scan, double radius, boolean hunting) {
@@ -692,8 +1264,16 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
       return Observation.NONE;
     }
     double lookDot = getLookDot(observer, scan.targetEye);
-    ThreatLevel level = getThreatLevel(observer, scan.targetEye, scan.detectThreshold, scan.almostLookDotMargin);
     double distance = at.sameWorld(scan.center) ? at.position().subtract(scan.center.position()).length() : radius;
+    PlayerRef player = scan.session.owner;
+    if (observer instanceof MobRef mob && !DETECTION_SCALES.isEmpty() && distance > radius * detectionScale(player, mob)) {
+      return Observation.NONE;
+    }
+    ThreatLevel level = graced(player, observer,
+        getThreatLevel(observer, scan.targetEye, scan.detectThreshold, scan.almostLookDotMargin));
+    if (level == ThreatLevel.CAN_DETECT && observer instanceof MobRef mob && keptUnseen(player, mob)) {
+      level = ThreatLevel.NONE;
+    }
     double aware = hunting ? 1D : awareness(level, lookDot, scan.detectThreshold, scan.almostLookDotMargin,
         distance, radius, scan.light);
     return new Observation(level, aware, observer.eyeLocation().position());
@@ -826,8 +1406,14 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     if (scan.threatScan) {
       boolean completeSnapshot = scan.hasCompleteSnapshot();
       boolean forcedConcealment = isForcedConcealed(player);
+      boolean wasHidden = session.threatStateKnown && !session.detected;
       session.threatStateKnown = completeSnapshot || forcedConcealment;
       session.detected = detectedAfterScan(forcedConcealment, completeSnapshot, scan.snapshot.canDetect());
+      if (wasHidden && session.detected) {
+        prune(REVEALED_AT);
+        REVEALED_AT.put(session.playerId, AdaptApi.clock().millis());
+      }
+      pruneSightings(session.playerId);
     }
     if (scan.threatScan && session.silentStep) {
       boolean forcedConcealment = isForcedConcealed(player);
@@ -850,8 +1436,20 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
         updateThreatGlows(session, scan.snapshot);
       }
     }
-    if (session.activationCleanupPending.get() || System.currentTimeMillis() >= session.nextThreatScanAt) {
+    if (session.activationCleanupPending.get() || AdaptApi.clock().millis() >= session.nextThreatScanAt) {
       coordinator.enqueueScan(session.playerId, session);
+    }
+  }
+
+  private void pruneSightings(UUID player) {
+    long now = AdaptApi.clock().millis();
+    Map<UUID, Sight> sights = sightings.get(player);
+    if (sights != null) {
+      sights.values().removeIf((Sight sight) -> now - sight.last() > SIGHT_GAP_MILLIS);
+    }
+    Map<UUID, Spot> spots = spotted.get(player);
+    if (spots != null) {
+      spots.values().removeIf((Spot spot) -> now - spot.at() > SIGHT_GAP_MILLIS);
     }
   }
 
@@ -1447,7 +2045,45 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     return getConfig().playerBackstabBase + (getTierPercent(level) * getConfig().playerBackstabFactor);
   }
 
-  enum ThreatLevel {
+  public interface ConcealRule {
+    @Nullable Conceal of(PlayerRef player);
+  }
+
+  public record Conceal(boolean upright, boolean sprinting, double rangeScale, double noticeRange, boolean mobsOnly) {
+  }
+
+  public interface SpottedHandler {
+    boolean spotted(PlayerRef player, MobRef observer);
+  }
+
+  private record Shot(UUID shooter, long until) {
+  }
+
+  private record UnseenHit(PlayerRef player, long at, long dispatch) {
+  }
+
+  private record Sight(long first, long last) {
+  }
+
+  private record Spot(boolean kept, long at) {
+  }
+
+  private static final class LoseWatch {
+    private final PlayerRef player;
+    private final long millis;
+    private final long startedAt;
+    private final Map<UUID, Long> lastSeen = new ConcurrentHashMap<>();
+    private volatile long until;
+    private volatile long nextSweepAt;
+
+    private LoseWatch(PlayerRef player, long millis, long startedAt) {
+      this.player = player;
+      this.millis = millis;
+      this.startedAt = startedAt;
+    }
+  }
+
+  public enum ThreatLevel {
     NONE,
     ALMOST_DETECT,
     CAN_DETECT
@@ -1564,7 +2200,7 @@ public class StealthCore extends SimpleAdaptation<StealthCore.Config> {
     private final PlayerRef owner;
     private final UUID playerId;
     private final AtomicBoolean active = new AtomicBoolean(true);
-    private final long startedAtMillis = System.currentTimeMillis();
+    private final long startedAtMillis = AdaptApi.clock().millis();
     private final AtomicBoolean refreshPending = new AtomicBoolean();
     private final AtomicBoolean scanPending = new AtomicBoolean();
     private final AtomicBoolean activationCleanupPending;

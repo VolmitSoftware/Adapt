@@ -76,7 +76,6 @@ class UnarmedStealthBlockingTamingBindingsTest {
     assertTrue(UnarmedDeclarations.CLAP.ownedBy(BindingOwners.pair("unarmed", "kinetics", AbilitySlot.FIRST)));
     assertTrue(StealthDeclarations.SHADOW_DECOY.ownedBy(Id.adapt("stealth/upgrade/phantom_decoy")));
     assertTrue(StealthDeclarations.SMOKE_PELLET.ownedBy(BindingOwners.pair("stealth", "excavation", AbilitySlot.FIRST)));
-    assertTrue(StealthDeclarations.DECOY_SWAP.ownedBy(BindingOwners.pair("stealth", "golemancy", AbilitySlot.FIRST)));
     for (Binding binding : declared()) {
       assertEquals(binding.category().path(), binding.id().path().substring(0, binding.id().path().indexOf('/')));
     }

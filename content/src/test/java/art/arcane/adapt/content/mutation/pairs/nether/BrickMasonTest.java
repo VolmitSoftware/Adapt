@@ -30,6 +30,13 @@ class BrickMasonTest {
   }
 
   @Test
+  void sneakingLetsTheBuilderKeepRawStone() {
+    nether.learn(AbilitySlot.FIRST, 3, BrickMason.class);
+    nether.bench.player.setSneaking(true);
+    assertThat(NetherBench.dropped(nether.drop("blackstone", "blackstone"))).containsExactly(Id.minecraft("blackstone"));
+  }
+
+  @Test
   void netherrackDropsAsNetherBricksAtTheFirstLevel() {
     nether.learn(AbilitySlot.FIRST, 1, BrickMason.class);
 

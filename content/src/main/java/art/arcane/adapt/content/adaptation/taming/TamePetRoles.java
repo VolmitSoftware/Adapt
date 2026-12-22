@@ -1,20 +1,26 @@
 package art.arcane.adapt.content.adaptation.taming;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.ToDoubleFunction;
 
 /** The role a named pet holds, stored on the pet: guard its owner, guard a spot, or fetch. */
 public final class TamePetRoles {
   private static final DataKey<Role> ROLE = DataKey.adapt("taming_pet_role", DataCodecs.enumByName(Role.class));
   private static final DataKey<String> SPOT = DataKey.adapt("taming_pet_spot", DataCodecs.STRING);
   private static final String SEPARATOR = ";";
+  private static final List<ToDoubleFunction<LivingRef>> WATCH_RADII = new CopyOnWriteArrayList<>();
 
   private TamePetRoles() {
   }
@@ -30,6 +36,24 @@ public final class TamePetRoles {
       Role[] all = values();
       return all[(ordinal() + 1) % all.length];
     }
+  }
+
+  /** Lets an ability widen the radius a spot guard watches for threats; the widest answer wins. */
+  public static Subscription guardRadius(ToDoubleFunction<LivingRef> radius) {
+    WATCH_RADII.add(radius);
+    return () -> WATCH_RADII.remove(radius);
+  }
+
+  /** The radius a spot guard watches: {@code base}, or the widest a registered ability gives this pet. */
+  public static double watchRadius(LivingRef pet, double base) {
+    double radius = base;
+    for (ToDoubleFunction<LivingRef> widen : WATCH_RADII) {
+      double wider = widen.applyAsDouble(pet);
+      if (Double.isFinite(wider)) {
+        radius = Math.max(radius, wider);
+      }
+    }
+    return radius;
   }
 
   /** Whether the pet can hold a role: only pets their owner named. */

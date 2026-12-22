@@ -19,6 +19,7 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -88,10 +89,13 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.ToIntBiFunction;
 
 
 public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Config> implements GolemLabelPolicy {
@@ -99,6 +103,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
   public static final Id ID = Id.adapt("golem/animus_binding");
   static final String CROOK_RECIPE = "golemancy-crook";
   static final String BLANK_CORE_RECIPE = "golemancy-blank-core";
+  private static final List<ToIntBiFunction<PlayerRef, GolemHandle>> CAP_EXEMPTIONS = new CopyOnWriteArrayList<>();
   private static final Id COPPER_FRAME = Id.adapt("golem/copper_frame");
   private static final Id IRON_FRAME = Id.adapt("golem/iron_frame");
   private static final Id BONE_FRAME = Id.adapt("golem/bone_frame");
@@ -176,7 +181,7 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
   }
 
   private boolean bind(PlayerRef player, MobRef golem) {
-    if (!AdaptApi.scheduler().owns(golem)) {
+    if (!AdaptApi.scheduler().owns(golem) || GolemancyRuntime.excluded(golem)) {
       return false;
     }
     Optional<GolemCoreType> core = GolemItems.coreOf(player.inventory().mainHand());
@@ -550,7 +555,8 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     PlayerRef owner = target.owner();
     MobRef golem = target.golem();
     GolemCoreType core = target.core();
-    int cap = golemCap(config, level, GolemancyRuntime.settings().hardCapPerPlayer());
+    int hardCap = GolemancyRuntime.settings().hardCapPerPlayer();
+    int cap = golemCap(config, level, hardCap);
     int tithe = owner.gameMode() == GameMode.CREATIVE ? 0 : tithe(config, target.body(), level);
     int have = owner.level();
     boolean exclusive = builderExclusive(golem, owner.uuid(), System.currentTimeMillis());
@@ -558,8 +564,34 @@ public class GolemAnimusBinding extends SimpleAdaptation<GolemAnimusBinding.Conf
     Loc at = golem.location();
     BindingCheck check = new BindingCheck(registry.bindBlock(owner, golem, target.body(), core).orElse(null),
         servantOwned(owner, golem, target.body()), playerCreated(golem), config.allowBindingVillageGolems, exclusive,
-        bodyUnlocked(owner, target.body()), coreUnlocked, canInteract(owner, at) && canBlockPlace(owner, at), ownedGolems(owner), cap, have, tithe);
+        bodyUnlocked(owner, target.body()), coreUnlocked, canInteract(owner, at) && canBlockPlace(owner, at), countedGolems(owner, registry, cap, hardCap), cap, have, tithe);
     return new Assessment(AnimusBindingRules.verdict(check), cap, tithe, have);
+  }
+
+  /** Exempts the golems {@code extra} names from the level cap; hardCapPerPlayer still counts them. */
+  public static Subscription extraCap(ToIntBiFunction<PlayerRef, GolemHandle> extra) {
+    ToIntBiFunction<PlayerRef, GolemHandle> registered = Objects.requireNonNull(extra);
+    CAP_EXEMPTIONS.add(registered);
+    return () -> CAP_EXEMPTIONS.remove(registered);
+  }
+
+  static int countedGolems(int owned, int exempt, int cap, int hardCap) {
+    int counted = Math.max(0, owned - Math.max(0, exempt));
+    return owned >= hardCap ? Math.max(cap, counted) : counted;
+  }
+
+  private int countedGolems(PlayerRef owner, GolemRegistry registry, int cap, int hardCap) {
+    int owned = ownedGolems(owner);
+    if (CAP_EXEMPTIONS.isEmpty()) {
+      return owned;
+    }
+    int exempt = 0;
+    for (GolemHandle handle : registry.loadedOf(owner.uuid())) {
+      for (ToIntBiFunction<PlayerRef, GolemHandle> exemption : CAP_EXEMPTIONS) {
+        exempt += Math.max(0, exemption.applyAsInt(owner, handle));
+      }
+    }
+    return countedGolems(owned, exempt, cap, hardCap);
   }
 
   private int ownedGolems(PlayerRef owner) {

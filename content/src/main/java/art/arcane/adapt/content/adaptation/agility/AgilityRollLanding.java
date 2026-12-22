@@ -47,8 +47,8 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -63,7 +63,8 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.List;
 import java.util.UUID;
@@ -76,6 +77,9 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
           new PlayerPreference.Choice<>(FoodReserve.EIGHT, Text.key("adapt.agilityrolllanding.preferences.preference_food_reserve_eight"), Id.minecraft("cooked_beef"), 1))).labelled(Text.key("adapt.agilityrolllanding.preferences.preference_food_reserve"));
 
   private static final Id HAY_BLOCK = Id.minecraft("hay_block");
+  private static final Id BIG_FALL = Id.minecraft("entity.player.big_fall");
+  private static final double PLAIN_SCUFF = 2.2D;
+  private static final double MIN_ROLL_MOVEMENT = 0.05D;
 
   private final Cooldowns rollInputs = cooldowns();
   private final AgilityRoll roll = new AgilityRoll(this, playerState());
@@ -188,7 +192,7 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
         e.setCancelled(true);
       }
 
-      int cooldownTicks = getCooldownTicks(level);
+      int cooldownTicks = (int) Math.max(1L, AgilityRecharge.scale(this, p, getCooldownTicks(level) * 50L) / 50L);
       p.setCooldown(HAY_BLOCK, cooldownTicks);
       HudStatus.cooldown(p, this, cooldownTicks * 50L);
       if (masterworked) {
@@ -202,20 +206,34 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
       SkillAgility.flow(this, p, "roll-landing");
       if (p.fallDistance() >= 30) {
         Loc landed = p.location();
-        cue(landed, new FxCue(AgilityMotionIds.CUE_FEARLESS_ROLL, FxArgs.builder()
-                .id("floor", landed.world().blockAt(landed).relative(BlockFace.DOWN).state().type())
-                .vector("direction", p.movement()).number("fall", p.fallDistance()).build()),
-            FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-              MotionRigs.crack(this, landed, 1.5D, 24, FxKind.AESTHETIC, p);
-              MotionRigs.gust(this, landed, 0.5D, 2.4D, 9, Rgb.of(0xFFFFFF), FxKind.AESTHETIC, p);
-              fx.sound(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.5F);
-            });
+        BlockStateRef floor = landed.world().blockAt(landed).relative(BlockFace.DOWN).state();
+        Vec3 direction = rollDirection(p.movement(), landed.direction());
+        Vec3 side = new Vec3(-direction.z(), 0D, direction.x());
+        cue(landed, new FxCue(AgilityMotionIds.CUE_FEARLESS_ROLL, FxArgs.builder().id("floor", floor.type())
+                .vector("direction", direction).number("fall", p.fallDistance()).build()),
+            FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+                .line(Particles.blockCrack(floor), direction.x() * PLAIN_SCUFF, 0.05D, direction.z() * PLAIN_SCUFF, 14)
+                .particle(Particles.CLOUD, 2, side.x() * 0.6D, 0.1D, side.z() * 0.6D, 0.1D, 0.02D)
+                .particle(Particles.CLOUD, 2, -side.x() * 0.6D, 0.1D, -side.z() * 0.6D, 0.1D, 0.02D)
+                .sound(BIG_FALL, 0.7F, 1.1F));
         if (AdaptApi.settings().advancements() && !getPlayer(p).isGranted(getId(), "challenge_agility_fearless")) {
           getPlayer(p).grant(getId(), "challenge_agility_fearless");
         }
       }
       xp(p, absorbed * getConfig().xpPerDamagePrevented);
     });
+  }
+
+  void finishCooldown(PlayerRef p) {
+    p.setCooldown(HAY_BLOCK, 0);
+    HudStatus.clear(p.uuid(), this, HudGlyph.COOLDOWN);
+  }
+
+  /** Whether Roll Landing holds the player's roll input inside its window for the coming landing. */
+  public boolean rollQueued(PlayerRef player) {
+    int level = getActiveLevel(player);
+    return level > 0 && !player.hasCooldown(HAY_BLOCK)
+        && rollInputs.remaining(player.uuid(), getInputWindowMillis(level, masterworked(player))) > 0;
   }
 
   /** Whether the player holds the roll: sneak, or the Roll Landing binding once it has a key of its own. */
@@ -238,7 +256,7 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
 
     UUID id = p.uuid();
     if (rollInputs.remaining(id, 800L) <= 0) {
-      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.15F, 1.8F);
+      fx(p.location(), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).only(p).sound(Sounds.BLOCK_WOOL_STEP, 0.15F, 1.6F);
     }
     rollInputs.mark(id);
   }
@@ -254,6 +272,19 @@ public class AgilityRollLanding extends SimpleAdaptation<AgilityRollLanding.Conf
 
   static long inputWindowMillis(double base, double factor, double levelPercent, double multiplier) {
     return Math.max(60L, Math.round((base + (levelPercent * factor)) * Math.max(1D, multiplier)));
+  }
+
+  /**
+   * The level way a big roll travels: the landing movement when it has any, else where the player looks, since a long
+   * drop lands almost straight down.
+   */
+  static Vec3 rollDirection(Vec3 movement, Vec3 look) {
+    Vec3 flat = movement.withY(0D);
+    if (flat.length() > MIN_ROLL_MOVEMENT) {
+      return flat.normalize();
+    }
+    Vec3 facing = look.withY(0D);
+    return facing.lengthSquared() > 1.0E-6D ? facing.normalize() : new Vec3(0D, 0D, 1D);
   }
 
   static boolean shouldRecordRollInput(boolean sneaking, boolean onGround, boolean flying, boolean gliding, boolean descending) {

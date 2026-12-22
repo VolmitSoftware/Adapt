@@ -48,6 +48,8 @@ import java.util.function.Consumer;
 public final class ChronosRestoration {
   private static final long DROP_WINDOW_MILLIS = 1_000L;
   private static final double GROUND_REACH = 4D;
+  /** The off hand's slot in the vanilla player inventory layout. */
+  private static final int OFF_HAND_SLOT = 40;
   private static final Id ENDERMAN = Id.minecraft("enderman");
   private static final Set<String> NEVER = Set.of("tnt", "respawn_anchor", "piston_head", "moving_piston", "fire",
       "soul_fire");
@@ -92,7 +94,8 @@ public final class ChronosRestoration {
 
   private final Adaptation<?> owner;
   private final Tuning tuning;
-  private static final FlyInSpec REASSEMBLE = new FlyInSpec(1, 10, 0.8D, null);
+  /** A returning block's flight; its layer is set the tick the items arrive, so the flight plays no sound of its own. */
+  public static final FlyInSpec REASSEMBLE = new FlyInSpec(1, 8, 0.8D, null);
 
   private final Map<Key, Entry> log = new ConcurrentHashMap<>();
   private final Set<UUID> restoring = ConcurrentHashMap.newKeySet();
@@ -310,18 +313,24 @@ public final class ChronosRestoration {
           byUnit.put(place.unit(), planned.get(step));
         }
       }
-      if (!BuildBatches.start(batch)) {
-        finish(BuildResult.Stop.CANCELLED);
+      if (!FlyInPort.current().available()) {
+        begin(batch);
         return;
       }
       reassemble(world, planned);
+      if (!AdaptApi.scheduler().runAt(center.location(), () -> begin(batch), REASSEMBLE.travelTicks())) {
+        finish(BuildResult.Stop.CANCELLED);
+      }
     }
 
-    /** Each piece of the layer flies back from the debris toward its spot as the server sets it. */
-    private void reassemble(WorldRef world, List<Entry> planned) {
-      if (!FlyInPort.current().available()) {
-        return;
+    private void begin(BuildBatch batch) {
+      if (!BuildBatches.start(batch)) {
+        finish(BuildResult.Stop.CANCELLED);
       }
+    }
+
+    /** Each piece of the layer flies back from the debris toward its spot, landing as its layer is set. */
+    private void reassemble(WorldRef world, List<Entry> planned) {
       Loc debris = center.location().add(0.5D, 0.2D, 0.5D);
       for (Entry entry : planned) {
         Id item = entry.state().placementItem();
@@ -332,6 +341,9 @@ public final class ChronosRestoration {
 
     private void landed(List<Entry> planned, int index, BuildResult result) {
       restored += result.placed();
+      if (result.placed() > 0) {
+        ChronosSoundFX.playLayerLanded(owner, player, center.location().add(0.5D, 1.0D, 0.5D), index);
+      }
       BuildResult.Stop stop = result.stop();
       if (stop == BuildResult.Stop.DONE) {
         next(index + 1, null);
@@ -548,6 +560,25 @@ public final class ChronosRestoration {
   }
 
   /** Seconds stored in all chrono bottles the player carries. */
+  private static int[] handsFirst(PlayerInventoryRef inventory) {
+    int size = inventory.size();
+    int held = inventory.heldSlot();
+    int[] order = new int[size];
+    int next = 0;
+    if (held >= 0 && held < size) {
+      order[next++] = held;
+    }
+    if (OFF_HAND_SLOT < size && OFF_HAND_SLOT != held) {
+      order[next++] = OFF_HAND_SLOT;
+    }
+    for (int slot = 0; slot < size; slot++) {
+      if (slot != held && slot != OFF_HAND_SLOT) {
+        order[next++] = slot;
+      }
+    }
+    return order;
+  }
+
   public static double storedSeconds(PlayerInventoryRef inventory) {
     double total = 0D;
     for (int slot = 0; slot < inventory.size(); slot++) {
@@ -562,13 +593,19 @@ public final class ChronosRestoration {
     return total;
   }
 
-  /** Takes {@code seconds} from the carried bottles, across several when needed, or nothing when they hold less. */
+  /**
+   * Takes {@code seconds} from the carried bottles, the held hand and off hand first and then the rest, across
+   * several when needed, or nothing when they hold less.
+   */
   public static boolean spendCharge(PlayerInventoryRef inventory, double seconds) {
     if (!Double.isFinite(seconds) || seconds < 0 || storedSeconds(inventory) < seconds) {
       return false;
     }
     double left = seconds;
-    for (int slot = 0; slot < inventory.size() && left > 0D; slot++) {
+    for (int slot : handsFirst(inventory)) {
+      if (left <= 0D) {
+        break;
+      }
       ItemRef item = inventory.item(slot);
       if (!ChronoTimeBottle.isBindableItem(item) || item.amount() != 1) {
         continue;

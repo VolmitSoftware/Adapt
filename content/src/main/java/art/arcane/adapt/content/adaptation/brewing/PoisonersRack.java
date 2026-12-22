@@ -46,10 +46,10 @@ public final class PoisonersRack {
 
   /**
    * Leaves a cloud of {@code effects} at {@code center} for {@code ticks}: every creature within {@code radius} blocks
-   * gets them once, the thrower and those the thrower may not hurt excepted. {@code pulse} runs on each look.
+   * gets them once, the thrower and those the thrower may not hurt excepted.
    */
   public static void leave(Adaptation<?> gate, PlayerRef thrower, Loc center, List<EffectInstance> effects, double radius,
-                           int ticks, Runnable pulse) {
+                           int ticks) {
     Set<UUID> dosed = new HashSet<>();
     AtomicInteger age = new AtomicInteger();
     AtomicReference<TaskHandle> task = new AtomicReference<>();
@@ -62,7 +62,6 @@ public final class PoisonersRack {
         }
         return;
       }
-      pulse.run();
       for (EntityRef near : center.world().nearbyEntities(center.position(), radius, radius, radius)) {
         if (near instanceof LivingRef living && living.location().distanceSquared(center) <= reach && dosed.add(living.uuid())) {
           AdaptApi.scheduler().runEntity(living, () -> Brews.dose(gate, thrower, living, effects));

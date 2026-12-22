@@ -1,795 +1,1791 @@
 {
   "adapt:excavation/burrow": {
+    "site": "cave",
+    "view": "home",
+    "shot": "both",
     "set": "excavation-shaft",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
-      "execute at {actor} as @e[type=minecraft:chicken,distance=..48] run tp @s ~ -200 ~"
+    "start": [
+      5.5,
+      0,
+      6.5,
+      180,
+      52
     ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:ladder 12"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -50
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "length": "one sneaking use and a six block drop is the whole ability; padding it would only add dead time",
+    "downward": "Burrow digs straight down under the player, so the actor looks at the turf at their feet to aim it and then up the shaft they sank into.",
+    "hurt": "the actor drops down the shaft Burrow opens and lands at the bottom like any player would; the small fall is part of using it",
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 90},
-      {"verb": "wait", "ticks": 100}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 52,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "press", "hold": ["sneak"], "ticks": 30},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 70}
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 70
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 90
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 42
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "y"
+        ],
+        "op": "delta<=",
+        "value": -4,
+        "at": "result",
+        "control": true,
+        "text": "one sneaking shovel use sinks the actor four or more blocks down a shaft, where a plain shovel only flattens the turf to a path"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.rooted_dirt.break",
-      "particle": "cloud"
+      "visual": "In the cave the actor steps onto a patch of turf, looks down and sneak-uses the shovel; the ground drops out block by block and they sink six blocks down a fresh shaft, then lift their eyes to the shaft wall."
     },
-    "maxTicks": 200,
-    "camera": {
-      "x": 10.0,
-      "y": 5.3,
-      "z": 0.5,
-      "yaw": 90,
-      "pitch": 0
-    },
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.burrow.blocks-burrowed"], "op": "delta>=", "value": 4, "text": "the sneak shovel use digs out four or more soil blocks of the shaft"},
-               {"probe": "snapshot", "path": ["location", "y"], "op": "delta<", "value": -3, "text": "the player sinks more than three blocks down the shaft"}]
+    "povSubject": {
+      "point": [
+        5.5,
+        -3.7,
+        6.08
+      ]
+    }
   },
   "adapt:excavation/drop_to_inventory": {
+    "site": "riverbank",
+    "view": "cutbank",
     "set": "excavation-bank",
     "level": 1,
+    "start": [
+      0.5,
+      0,
+      3.08,
+      194,
+      3
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
-      "enchant {actor} minecraft:efficiency 5"
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 18"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        1.44,
+        0.025
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "look", "yaw": 180.0, "pitch": 6.8}
+      {
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 6,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 5},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": 180.0, "pitch": 48.2, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": 135.0, "pitch": 4.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": 135.0, "pitch": 38.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": -135.0, "pitch": 4.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": -135.0, "pitch": 38.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": 180.0, "pitch": 3.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": 180.0, "pitch": 29.2, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.48,
+          1.5,
+          -0.05
+        ],
+        "aimError": 0.45,
+        "ticks": 4,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 20
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.46,
+          1.5,
+          -0.05
+        ],
+        "aimError": 0.35,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 12,
+        "ticks": 9,
+        "style": "pursuit",
+        "scan": true
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:clay_ball 0",
+        "op": "became",
+        "pattern": "Found [5-9] |Found [1-9][0-9] ",
+        "at": "result",
+        "control": true,
+        "text": "the clay balls of two dug clay blocks are already in the hotbar, where a plain shovel leaves them lying in the cut two blocks away"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.calcite.hit",
-      "particle": "enchant"
-    },
-    "maxTicks": 292,
-    "povCapture": true,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.drop-to-inv.items-caught"], "op": "delta>=", "value": 4, "text": "clay drops are pulled straight into the inventory"}]
+      "visual": "At the river cutbank the actor digs two clay blocks out of the bank from arm's length; nothing drops into the cut, and a stack of eight clay balls appears in the hotbar."
+    }
   },
   "adapt:excavation/earth_mover": {
-    "set": "excavation-horde",
+    "site": "riverbank",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:movement_speed base set 0"
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:dirt 33",
+      "adaptqa demo walkin moverA -1.4 0 -2.8 minecraft:zombie",
+      "adaptqa demo walkin moverB 2.4 0 -2.4 minecraft:zombie",
+      "attribute @e[tag=moverA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=moverB,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {
+      "target": "tag:moverA"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:moverB"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 5,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 8}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 20},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 70}
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:moverA",
+          "within": 4.5
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "glance",
+        "target": "tag:moverB",
+        "hold": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 70
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.6,
+          1.0,
+          -3.6
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "track",
+        "target": "tag:moverB",
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=moverA,limit=1] effects",
+        "op": "became",
+        "pattern": "slowness",
+        "at": "result",
+        "control": true,
+        "text": "the wave leaves the zombie slowed, which nothing in a plain shovel use can do"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=moverB,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "text": "the second zombie, never touched by the shovel, is hurt by the same wave"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.rooted_dirt.break",
-      "particle": "cloud"
-    },
-    "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.earth-mover.waves-unleashed"], "op": "delta>=", "value": 1, "text": "the sneak shovel use unleashes one earth wave"},
-               {"probe": "snapshot", "path": ["stats", "excavation.earth-mover.mobs-launched"], "op": "delta>=", "value": 1, "text": "the wave launches at least one nearby zombie"}]
+      "visual": "Two zombies shamble up the riverbank; the actor crouches and swings the shovel through the air, a ring of earth rolls out from their feet and both zombies are thrown back and stagger, slowed."
+    }
   },
   "adapt:excavation/grave_digger": {
+    "site": "riverbank",
+    "view": "cutbank",
     "set": "excavation-mound",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
-      "enchant {actor} minecraft:efficiency 5"
+    "start": [
+      0.5,
+      0,
+      3.5,
+      180,
+      8
     ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 18",
+      "adaptqa demo config {actor} adapt:excavation/grave_digger lootChanceBase 1",
+      "adaptqa demo config {actor} adapt:excavation/grave_digger maxLootChance 1",
+      "adaptqa demo config {actor} adapt:excavation/grave_digger maxGraveChance 0"
+    ],
+    "rig": "Bone loot turns up on at most one dig in twenty-two at full level, so its chance is set to always for the take; the separate grave rise is set to never so a hostile does not climb out mid-clip. Neither setting shows on camera.",
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "look", "yaw": 135.0, "pitch": -17.3}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 5},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 123.7, "pitch": -13.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 153.4, "pitch": -21.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": -23.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -153.4, "pitch": -21.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": -17.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -123.7, "pitch": -13.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": 2.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -123.7, "pitch": 1.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -153.4, "pitch": 3.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 3.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 153.4, "pitch": 3.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 135.0, "pitch": 2.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 123.7, "pitch": 1.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 135.0, "pitch": 21.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 123.7, "pitch": 17.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 153.4, "pitch": 26.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 29.2, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -153.4, "pitch": 26.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": 21.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -123.7, "pitch": 17.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": -11.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -146.3, "pitch": -13.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -161.6, "pitch": -15.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": -16.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 161.6, "pitch": -15.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 146.3, "pitch": -13.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 135.0, "pitch": -11.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 135.0, "pitch": 1.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 146.3, "pitch": 1.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 161.6, "pitch": 2.2, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 2.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -161.6, "pitch": 2.2, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -146.3, "pitch": 1.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": 1.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": 14.8, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -146.3, "pitch": 17.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -161.6, "pitch": 19.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 20.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 161.6, "pitch": 19.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 146.3, "pitch": 17.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 135.0, "pitch": 14.8, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 143.1, "pitch": -10.0, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 153.4, "pitch": -11.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 166.0, "pitch": -12.0, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": -12.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -166.0, "pitch": -12.0, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -153.4, "pitch": -11.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -143.1, "pitch": -10.0, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -143.1, "pitch": 1.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -153.4, "pitch": 1.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -166.0, "pitch": 1.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 1.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 166.0, "pitch": 1.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 153.4, "pitch": 1.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 143.1, "pitch": 1.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 143.1, "pitch": 12.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 153.4, "pitch": 14.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 166.0, "pitch": 15.2, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 15.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -1.5
+        ],
+        "stop": 2.0
+      },
+      {
+        "verb": "glance",
+        "at": [
+          2.5,
+          2.4,
+          -2.5
+        ],
+        "hold": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -1.1
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.0,
+          -1.4
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..6,nbt=!{Item:{id:\"minecraft:dirt\"}},nbt=!{Item:{id:\"minecraft:coarse_dirt\"}},nbt=!{Item:{id:\"minecraft:rooted_dirt\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the dug soil turns up bone loot beside the dirt, where a plain shovel drops only the soil"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.bone_block.break",
-      "particle": "ash"
-    },
-    "maxTicks": 834,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.grave-digger.bones-unearthed"], "op": "delta>=", "value": 1, "text": "digging the grave soil unearths bones"}]
+      "visual": "At an old podzol mound on the riverbank the actor digs one block out of the side; a puff of ash comes out of the hole and bones tumble out with the dirt."
+    }
   },
   "adapt:excavation/haste": {
+    "site": "riverbank",
+    "view": "cutbank",
     "set": "excavation-bank",
     "level": 3,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
-      "enchant {actor} minecraft:efficiency 5"
+    "start": [
+      0.5,
+      0,
+      3.65,
+      180,
+      8
     ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:wooden_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 18"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.44,
+        0.025
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "look", "yaw": 135.0, "pitch": -31.9}
+      {
+        "verb": "look",
+        "yaw": 200,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 5},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "look", "yaw": 116.6, "pitch": -21.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "look", "yaw": 180.0, "pitch": -41.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "look", "yaw": -135.0, "pitch": -31.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "look", "yaw": -116.6, "pitch": -21.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "look", "yaw": -135.0, "pitch": 4.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "look", "yaw": -116.6, "pitch": 3.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "look", "yaw": 180.0, "pitch": 6.8, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.48,
+          -0.05
+        ],
+        "aimError": 0.5,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 13
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 19
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.55,
+          -0.05
+        ],
+        "aimError": 0.5,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 13
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 19
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 7,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "attributes",
+          "minecraft:block_break_speed"
+        ],
+        "op": "became",
+        "pattern": "^1\\.[2-9]",
+        "at": "result",
+        "control": true,
+        "text": "starting to dig raises the actor's block break speed by 60 percent, which no plain shovel does"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} 0 0 -1 0 1 -1 minecraft:clay",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "text": "two clay blocks come out of the bank one right after the other"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "enchant"
-    },
-    "maxTicks": 292,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.haste.blocks-while-hasted"], "op": "delta>=", "value": 3, "text": "breaking clay with the shovel keeps excavation haste applied"}]
+      "visual": "At the clay cutbank the actor works a wooden shovel into the bank; a gold shimmer gathers at the first strike and the block under it breaks noticeably faster than the first."
+    }
   },
   "adapt:excavation/mudlark": {
+    "site": "riverbank",
+    "view": "cutbank",
     "set": "excavation-mudflat",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
-      "enchant {actor} minecraft:efficiency 5"
+    "start": [
+      0.5,
+      -1,
+      0.5,
+      180,
+      4
     ],
+    "prerequisites": [
+      {
+        "name": "adapt:excavation/drop_to_inventory",
+        "level": 1
+      }
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 18",
+      "adaptqa demo luck {actor} adapt:excavation/mudlark"
+    ],
+    "rig": "Mudlark's bonus drop comes on one dig in four at full level, so its chance is set to always for the take; nothing of the setting shows on camera. Drop to Inventory is learned as well so the dug mud goes to the hotbar and only the bonus lump is left on the ground for the viewer to see.",
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "look", "yaw": 135.0, "pitch": 2.4}
+      {
+        "verb": "look",
+        "yaw": 163,
+        "pitch": -3,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 5},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": 153.4, "pitch": 3.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": 180.0, "pitch": 3.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": -153.4, "pitch": 3.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": -135.0, "pitch": 2.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": -135.0, "pitch": -17.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": -153.4, "pitch": -21.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": 180.0, "pitch": -23.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": 153.4, "pitch": -21.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "look", "yaw": 135.0, "pitch": -17.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 3,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.5,
+          -1.1
+        ],
+        "aimError": 1,
+        "style": "pursuit",
+        "ticks": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 23
+      },
+      {
+        "verb": "idle",
+        "ticks": 19
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 17
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 11,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..6,nbt={Item:{id:\"minecraft:mud\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "a second lump of mud is left on the ground after the dug mud went to the hotbar; one block of mud yields one item without Mudlark"
+      }
     ],
     "expect": {
-      "sound": "minecraft:entity.player.splash",
-      "particle": "splash"
-    },
-    "maxTicks": 304,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.mudlark.bonus-drops"], "op": "delta>=", "value": 1, "text": "digging mud yields a bonus drop"}]
+      "visual": "Standing in the seep at the river's edge, the actor digs a block of mud out of the bank; the mud flies to the hotbar and an extra lump of mud splashes out onto the ground."
+    }
   },
   "adapt:excavation/omnitool": {
-    "povCapture": true,
+    "site": "workshop",
+    "view": "rise",
     "set": "excavation-workbench",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe",
-      "item replace entity {actor} hotbar.1 with minecraft:diamond_axe",
-      "item replace entity {actor} hotbar.2 with minecraft:diamond_shovel",
-      "item replace entity {actor} hotbar.3 with minecraft:diamond_sword",
-      "item replace entity {actor} hotbar.4 with minecraft:diamond_hoe"
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      10
     ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 21"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "length": "the merge happens in the inventory screen before the merged tool is used on dirt and then on a log, and the clip has to show both halves",
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 18},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "window", "action": "list"},
-      {"verb": "wait", "ticks": 18},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 38},
-      {"verb": "wait", "ticks": 16},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 39},
-      {"verb": "wait", "ticks": 16},
-      {"verb": "window", "action": "click", "slot": 39},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 40},
-      {"verb": "wait", "ticks": 16},
-      {"verb": "window", "action": "click", "slot": 40},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 41},
-      {"verb": "wait", "ticks": 16},
-      {"verb": "window", "action": "hover", "slot": 41},
-      {"verb": "wait", "ticks": 50},
-      {"verb": "window", "action": "close"},
-      {"verb": "slot", "index": 4},
-      {"verb": "wait", "ticks": 12},
-      {"verb": "lookAt", "offset": [-1.5, 1.5, -1.01], "ticks": 16},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "keys", "hold": ["attack"], "ticks": 10},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "lookAt", "offset": [-2.5, 1.5, -2.01], "ticks": 8},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "keys", "hold": ["attack"], "ticks": 20},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "lookAt", "offset": [-0.5, 1.5, -1.01], "ticks": 16},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "keys", "hold": ["attack"], "ticks": 10},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "lookAt", "offset": [-0.5, 1.5, -2.01], "ticks": 8},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "keys", "hold": ["attack"], "ticks": 24},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "lookAt", "offset": [0.5, 1.5, -1.01], "ticks": 16},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "keys", "hold": ["attack"], "ticks": 4},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "lookAt", "offset": [0.5, 1.5, -2.01], "ticks": 8},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "lookAt", "offset": [1.5, 1.5, -1.01], "ticks": 16},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "lookAt", "offset": [2.5, 0.98, -1.5], "ticks": 18},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 22},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 45}
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 8,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "click",
+        "key": "inventory"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 38
+      },
+      {
+        "verb": "window",
+        "action": "close"
+      },
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -1.1
+        ],
+        "aimError": 2,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 20
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          1.5,
+          -1.1
+        ],
+        "aimError": 2,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.wood.break",
+        "timeout": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 24
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:item.armor.equip_elytra", "particle": "wax_on"},
-    "maxTicks": 1100,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.omni-tool.auto-swaps"], "op": "delta>=", "value": 2, "text": "the merged tool swaps itself to the right head on different blocks"}]
+    "maxTicks": 300,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:iron_shovel 0",
+        "op": "became",
+        "pattern": "No items were found",
+        "at": "result",
+        "control": true,
+        "text": "the axe and shovel are one tool now and it has turned into the axe for the log, so no shovel is left in the inventory"
+      }
+    ],
+    "expect": {
+      "visual": "At the workbench the actor opens the inventory and drops the axe onto the shovel, leaving one tool; back at the bench it digs the dirt as a shovel, then turns into an axe in hand and chops the log beside it."
+    }
   },
   "adapt:excavation/seismic_ping": {
+    "site": "riverbank",
+    "view": "cutbank",
     "set": "excavation-seismic",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
-      "enchant {actor} minecraft:efficiency 5"
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
+      "adaptqa demo luck {actor} adapt:excavation/seismic_ping"
+    ],
+    "rig": "A ping comes on six digs in ten at full level, so its chance is set to always for the take; the setting never shows on camera.",
+    "subject": {
+      "point": [
+        0.5,
+        1.4,
+        -0.97
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          1.5,
+          -1.5
+        ]
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "look", "yaw": 135.0, "pitch": 2.4}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 5},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "look", "yaw": 153.4, "pitch": 3.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "look", "yaw": 180.0, "pitch": 3.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "look", "yaw": -153.4, "pitch": 3.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "look", "yaw": -135.0, "pitch": 2.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "look", "yaw": -135.0, "pitch": -17.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "look", "yaw": -153.4, "pitch": -21.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "look", "yaw": 180.0, "pitch": -23.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "look", "yaw": 153.4, "pitch": -21.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "look", "yaw": 135.0, "pitch": -17.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "wait", "ticks": 50}
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 10,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -1.1
+        ],
+        "aimError": 0.7,
+        "ticks": 11,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.6,
+          -3.5
+        ],
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 192,
+        "pitch": 22,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "client",
+        "path": [
+          "marks"
+        ],
+        "op": "became",
+        "moddedOutlines": {
+          "channel": "adapt:excavation/seismic_ping",
+          "count": 1
+        },
+        "at": "result",
+        "control": true,
+        "text": "the dig lights the outline of the gold ore buried three blocks deeper in the bank",
+        "value": 1
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.amethyst_block.chime"
-    },
-    "maxTicks": 354,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.seismic-ping.pings-triggered"], "op": "delta>=", "value": 1, "text": "digging soil sends a seismic ping toward the buried ore"}]
+      "visual": "At a grassy bank the actor digs out one block of dirt; hairline cracks step back through the soil toward a buried gold ore, knocks sound through the ground, and the ore's outline lights up through the dirt."
+    }
   },
   "adapt:excavation/soft_fall": {
+    "site": "cliff",
+    "view": "home",
+    "shot": "both",
     "set": "ledge",
     "level": 5,
-    "camera": {
-      "x": 6.0,
-      "y": 1.5,
-      "z": -1.0,
-      "yaw": -99.5,
-      "pitch": 13.9,
-      "follow": true
-    },
-    "pre": [
-      "execute at {actor} run gamerule fall_damage true"
+    "start": [
+      0.5,
+      8,
+      1.5,
+      180,
+      30
     ],
+    "pre": [
+      "gamerule fall_damage true",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:dirt 33",
+      "execute as {actor} at @s run fill ~-1 ~-9 ~-8 ~1 ~-9 ~-3 minecraft:coarse_dirt replace #minecraft:base_stone_overworld"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "tripod",
+      "x": 5.4,
+      "y": 5.75,
+      "z": -9.18,
+      "yaw": 42,
+      "pitch": 28,
+      "fit": 4
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "Look down the landing slope and keep the dirt ring in view while it disperses.",
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 35}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 30,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "keys", "hold": ["forward"], "ticks": 8},
-      {"verb": "wait", "ticks": 45}
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 42
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 18
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 38
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 25
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "style": "pursuit",
+        "scan": true,
+        "yaw": 173,
+        "pitch": 28,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": 0,
+        "at": "result",
+        "control": true,
+        "text": "an eight block drop onto soil costs no health, where it costs five without Soft Fall"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "y"
+        ],
+        "op": "delta<=",
+        "value": -7,
+        "at": "result",
+        "text": "the actor really fell the full eight blocks"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.sand.break",
-      "particle": "cloud"
+      "visual": "The actor walks off the cliff edge and drops eight blocks onto the soil below; a ring of earth heaves out round their feet with chips settling, and they are unhurt."
     },
-    "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.soft-fall.damage-prevented"], "op": "delta>", "value": 0, "text": "the landing on soft ground absorbs fall damage"}]
+    "povSubject": {
+      "point": [
+        0.5,
+        0.1,
+        -6.25
+      ]
+    }
   },
   "adapt:excavation/spelunker": {
+    "site": "riverbank",
+    "view": "cutbank",
     "set": "excavation-outcrop",
     "level": 5,
+    "start": [
+      0.5,
+      0,
+      3.5,
+      180,
+      6
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:glow_berries 16",
-      "item replace entity {actor} weapon.offhand with minecraft:diamond_ore"
+      "item replace entity {actor} weapon.offhand with minecraft:diamond_ore",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -5.0
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 5}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 15},
-      {"verb": "wait", "ticks": 25},
-      {"verb": "wait", "ticks": 90}
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -2.0
+        ],
+        "stop": 1.8
+      },
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 9
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -2.5,
+          1.5,
+          -4.5
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:glow_berries 0",
+        "op": "became",
+        "pattern": "Found 15 ",
+        "at": "result",
+        "control": true,
+        "text": "the scan eats one glow berry, which sneaking never does"
+      },
+      {
+        "probe": "client",
+        "path": [
+          "marks"
+        ],
+        "op": "became",
+        "moddedOutlines": {
+          "channel": "adapt:excavation/spelunker",
+          "count": 3
+        },
+        "at": "result",
+        "text": "diamond ore buried in the outcrop lights up through the rock",
+        "value": 3
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.beacon.activate",
-      "particle": "end_rod"
-    },
-    "maxTicks": 250,
-    "povCapture": true,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.spelunker.ores-revealed"], "op": "delta>=", "value": 1, "text": "sneaking with a glow berry and ore in hand reveals nearby ore"}]
+      "visual": "Facing a mossy rock outcrop with a diamond ore in the off hand and glow berries in the other, the actor crouches; a glow berry is used up and five diamond ores light up inside the rock, one after another outward."
+    }
   },
   "adapt:excavation/treasure_hunter": {
+    "site": "riverbank",
+    "view": "far-bank",
     "set": "excavation-dig-site",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
-      "enchant {actor} minecraft:efficiency 5"
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      20
     ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:brush",
+      "adaptqa demo luck {actor} adapt:excavation/treasure_hunter"
+    ],
+    "rig": "Treasure turns up on six digs in a hundred at full level, so its chance is set to always for the take; nothing of the setting shows on camera.",
+    "downward": "the dig is into the sand at the actor's feet, so they look down at it, then up across the patch",
+    "subject": {
+      "point": [
+        0.5,
+        0.09,
+        -2.38
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "look", "yaw": 116.6, "pitch": 43.5}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 5},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 108.4, "pitch": 33.8, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 135.0, "pitch": 56.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 64.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": 56.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -116.6, "pitch": 43.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -108.4, "pitch": 33.8, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": 36.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -123.7, "pitch": 30.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -153.4, "pitch": 43.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 46.7, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 153.4, "pitch": 43.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 135.0, "pitch": 36.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 123.7, "pitch": 30.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 135.0, "pitch": 26.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 146.3, "pitch": 30.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 161.6, "pitch": 33.8, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 35.2, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -161.6, "pitch": 33.8, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -146.3, "pitch": 30.5, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": 26.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -153.4, "pitch": 25.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -166.0, "pitch": 27.2, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 27.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 166.0, "pitch": 27.2, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 153.4, "pitch": 25.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -108.4, "pitch": 44.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -116.6, "pitch": 54.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": 65.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 72.2, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 135.0, "pitch": 65.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 116.6, "pitch": 54.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 108.4, "pitch": 44.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 123.7, "pitch": 40.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 135.0, "pitch": 47.8, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 153.4, "pitch": 54.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 57.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -153.4, "pitch": 54.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": 47.8, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -123.7, "pitch": 40.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -135.0, "pitch": 36.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -146.3, "pitch": 40.9, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": -161.6, "pitch": 44.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 180.0, "pitch": 46.1, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "look", "yaw": 161.6, "pitch": 44.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 1},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 22,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          -0.04,
+          -2.38
+        ],
+        "aimError": 0.7,
+        "ticks": 11,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.sand.break",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 192,
+        "pitch": 42,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..6,nbt=!{Item:{id:\"minecraft:sand\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "a find comes up out of the sand beside the sand itself, where a plain shovel turns up only sand"
+      }
     ],
     "expect": {
-      "sound": "minecraft:item.brush.brushing.sand.complete",
-      "particle": "wax_on"
-    },
-    "maxTicks": 664,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.treasure-hunter.treasures-found"], "op": "delta>=", "value": 1, "text": "digging sand turns up a treasure"}]
+      "visual": "On a sandy patch by the river the actor digs one block of sand; it glitters, a brushing chime plays and a bone, sherd or emerald pops out of the hole next to the sand."
+    }
   },
   "adapt:excavation/tunneler": {
+    "site": "riverbank",
+    "view": "cutbank",
     "set": "excavation-bank",
     "level": 5,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel",
-      "enchant {actor} minecraft:efficiency 5"
+    "start": [
+      0.5,
+      0,
+      3.65,
+      180,
+      8
     ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 18"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.44,
+        0.025
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "look", "yaw": 180.0, "pitch": -13.0}
+      {
+        "verb": "look",
+        "yaw": 200,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "press", "hold": ["sneak"], "ticks": 120},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 12},
-      {"verb": "look", "yaw": 180.0, "pitch": -6.6, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 12},
-      {"verb": "look", "yaw": 180.0, "pitch": -4.4, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 12},
-      {"verb": "look", "yaw": 180.0, "pitch": -3.3, "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 12},
-      {"verb": "wait", "ticks": 20}
+      {
+        "verb": "look",
+        "yaw": 189,
+        "pitch": 12,
+        "style": "pursuit",
+        "ticks": 11
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.64,
+          -0.05
+        ],
+        "aimError": 0.5,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 44
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 9
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 11,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -1 0 -1 1 2 -1 minecraft:clay",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "control": true,
+        "text": "one dig clears the whole three by three face of clay, not just the block struck"
+      }
     ],
     "expect": {
-      "sound": "minecraft:item.shovel.flatten",
-      "particle": "block"
-    },
-    "maxTicks": 268,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.tunneler.blocks-tunneled"], "op": "delta>=", "value": 2, "text": "one shovel break carves the surrounding plane of clay as well"}]
+      "visual": "At the clay cutbank the actor crouches and digs once at the middle of the face; the whole three by three square of clay around it crumbles away in one sweep."
+    }
   },
   "adapt:excavation/clod_hurler": {
-    "set": "excavation-horde", "level": 5,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_shovel", "enchant {actor} minecraft:efficiency 5", "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run attribute @s minecraft:movement_speed base set 0", "execute at {actor} run setblock ~ ~ ~-2 minecraft:dirt"],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 8}, {"verb": "lookAt", "offset": [0.5, 0.5, -1.5]}],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 90}
+    "site": "riverbank",
+    "view": "cutbank",
+    "set": "excavation-bank",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:entity.snowball.throw", "particle": "block"}, "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "excavation.clod-hurler.thrown"], "op": "delta>=", "value": 1, "text": "digging the dirt flings the block at a zombie"},
-               {"probe": "snapshot", "path": ["stats", "excavation.clod-hurler.hits"], "op": "delta>=", "value": 1, "text": "the flung block hits the zombie"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 18",
+      "adaptqa demo walkin clodZ 5.5 0 -2.5 minecraft:zombie",
+      "attribute @e[tag=clodZ,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {
+      "target": "tag:clodZ"
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          1.5,
+          -0.5
+        ]
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -0.1
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:clodZ",
+          "within": 7
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "glance",
+        "target": "tag:clodZ",
+        "hold": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -0.1
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:clodZ",
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -0.5
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=clodZ,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the zombie five blocks away is hurt by the clod, though the shovel never reached it"
+      }
+    ],
+    "expect": {
+      "visual": "The actor is digging clay out of the cutbank when a zombie wanders up along the bank; they glance at it, dig the next block and the clay clod flies off in an arc and smacks into the zombie."
+    }
   }
 }

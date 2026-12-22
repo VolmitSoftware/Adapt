@@ -5,13 +5,16 @@ import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -63,6 +66,21 @@ class BarkCoatTest {
     chop(8);
 
     assertThat(stray.absorption()).isZero();
+  }
+
+  @Test
+  void aDirectAttackProtectsOnlyTheNearestPetsUpToTheCombatLimit() {
+    axes.bench.ability("axes", "taming", AbilitySlot.THIRD, 2);
+    AxesMob near = AxesMob.pet(axes.bench.platform, axes.bench.player, 1.5D, 0.5D);
+    AxesMob next = AxesMob.pet(axes.bench.platform, axes.bench.player, 2.5D, 0.5D);
+    AxesMob far = AxesMob.pet(axes.bench.platform, axes.bench.player, 4.5D, 0.5D);
+    FakeLiving zombie = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 2.5D);
+    for (int n = 0; n < 5; n++) {
+      axes.bench.kit.hit(axes.bench.player, zombie, 1D, false);
+    }
+    assertThat(near.absorption()).isEqualTo(12D);
+    assertThat(next.absorption()).isEqualTo(12D);
+    assertThat(far.absorption()).isZero();
   }
 
   private void chop(int logs) {

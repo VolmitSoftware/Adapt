@@ -1,0 +1,638 @@
+{
+  "armorer": {
+    "site": "paddock",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.0,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:blocking/horsearmorer 1",
+      "adaptqa proof mastery {actor} blocking/armorer reset rs",
+      "adaptqa proof masterwork {actor} blocking on mw",
+      "adaptqa proof mastery {actor} blocking/armorer grant ms"
+    ],
+    "pre": [
+      "gamerule mob_griefing false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat 12",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:lead 2",
+      "item replace entity {actor} weapon.offhand with minecraft:shield",
+      "adaptqa demo walkin armorerCreeper -4.5 0 -3.5 minecraft:creeper",
+      "execute at {actor} run summon minecraft:horse ~ ~ ~ {Tags:[\"armorerHorse\"],Tame:1b,Variant:1,PersistenceRequired:1b,equipment:{saddle:{id:\"minecraft:saddle\",count:1}},attributes:[{id:\"minecraft:max_health\",base:40d}],Health:40f}",
+      "ride {actor} mount @e[tag=armorerHorse,limit=1,distance=..3]"
+    ],
+    "subject": {
+      "target": "tag:armorerHorse"
+    },
+    "interest": [
+      "subject",
+      "hud",
+      {
+        "target": "tag:armorerCreeper"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "hurt": "the creeper goes off against the rider's raised shield, which takes the blast",
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 10
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:armorerCreeper",
+          "within": 6
+        },
+        "timeout": 100
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 100
+      },
+      {
+        "verb": "track",
+        "target": "tag:armorerCreeper",
+        "ticks": 40,
+        "lag": 3,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.generic.explode",
+        "timeout": 70
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 15
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=armorerHorse,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(2[4-9]|3[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the horse under a raised shield keeps 24 or more of its 40 health through the blast, where without the Mastery it drops to about 15"
+      }
+    ],
+    "expect": {
+      "visual": "On a horse by the paddock the actor sees a creeper close in and raises the shield; it goes off under the horse, which staggers but keeps most of its hearts in the mount bar."
+    }
+  },
+  "shield_line": {
+    "site": "meadow-birch",
+    "view": "riverbank",
+    "shot": "both",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:blocking/bastion_stance 5",
+      "adaptqa proof mastery {actor} blocking/shield_line reset rs",
+      "adaptqa proof masterwork {actor} blocking on mw",
+      "adaptqa proof mastery {actor} blocking/shield_line grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
+      "item replace entity {actor} weapon.offhand with minecraft:shield",
+      "adaptqa demo walkin lineZ -4.5 0 -3.5 minecraft:zombie"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:lineZ"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2.5,
+      "angle": -75
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "hurt": "the point of the take: the shield stays down and the zombie's blow lands on the crouched actor",
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 9
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 120
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:lineZ",
+          "within": 4
+        },
+        "timeout": 100
+      },
+      {
+        "verb": "track",
+        "target": "tag:lineZ",
+        "ticks": 60,
+        "lag": 3,
+        "offset": [
+          0,
+          -0.2,
+          0
+        ],
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 10
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 50
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "z"
+        ],
+        "op": "delta<=",
+        "value": 0.4,
+        "at": "settled",
+        "control": true,
+        "text": "crouched with the shield down, the actor is barely pushed by the blow; without the Mastery the same hit shoves the actor most of a block back"
+      }
+    ],
+    "expect": {
+      "visual": "On the riverbank the actor stays crouched with the shield lowered and trades blows with a zombie; its hit lands but the actor does not budge from the spot."
+    },
+    "povSubject": {
+      "target": "tag:lineZ"
+    }
+  },
+  "shieldsmith": {
+    "site": "meadow-birch",
+    "view": "dell",
+    "shot": "both",
+    "set": "arena",
+    "opponent": true,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:blocking/bulwark_bash 5",
+      "adaptqa proof mastery {actor} blocking/shieldsmith reset rs",
+      "adaptqa proof masterwork {actor} blocking on mw",
+      "adaptqa proof mastery {actor} blocking/shieldsmith grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
+      "item replace entity {actor} weapon.offhand with minecraft:shield",
+      "item replace entity {opponent} weapon.mainhand with minecraft:iron_axe",
+      "execute as {actor} at @s run tp {opponent} ~0.2 ~ ~-4.4 0 6"
+    ],
+    "subject": {
+      "target": "opponent"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -75
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 6,
+        "style": "instant",
+        "actor": "opponent"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 9
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.7400000000000002
+        ],
+        "stop": 0.39,
+        "actor": "opponent",
+        "face": [
+          0.5,
+          1.14,
+          1.5
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "click",
+        "key": "attack",
+        "actor": "opponent"
+      },
+      {
+        "verb": "track",
+        "target": "opponent",
+        "ticks": 40,
+        "lag": 2,
+        "offset": [
+          0,
+          0.2,
+          0
+        ],
+        "wait": false
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 5
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 11
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "guard",
+          "blocking"
+        ],
+        "op": "became",
+        "value": true,
+        "at": "result",
+        "control": true,
+        "text": "right after the bash the shield the axe knocked down is up again; without the Mastery it stays down for five seconds"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "minecraft:resistance",
+        "at": "result",
+        "control": true,
+        "text": "the bash steels the actor with Resistance"
+      }
+    ],
+    "expect": {
+      "visual": "In the dell a sparring partner chops the actor's shield down with an axe; the actor answers with a running, jumping shield bash that throws them back, and the shield comes straight up again."
+    }
+  },
+  "turnabout": {
+    "site": "meadow-birch",
+    "view": "valley",
+    "shot": "both",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      7
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:blocking/perfect_guard 5",
+      "adaptqa proof mastery {actor} blocking/turnabout reset rs",
+      "adaptqa proof masterwork {actor} blocking on mw",
+      "adaptqa proof mastery {actor} blocking/turnabout grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
+      "item replace entity {actor} weapon.offhand with minecraft:shield",
+      "adaptqa demo walkin turnSkel -0.5 0 -9.5 minecraft:skeleton",
+      "item replace entity @e[tag=turnSkel,limit=1] weapon.mainhand with minecraft:bow"
+    ],
+    "subject": {
+      "target": "tag:turnSkel"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "tripod",
+      "x": 8.9,
+      "y": 2.68,
+      "z": -3.1500000000000004,
+      "yaw": 90,
+      "pitch": 10,
+      "fit": 3
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "hurt": "a parry timed a little late lets the arrow through",
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 7,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 3,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 70
+      },
+      {
+        "verb": "track",
+        "target": "tag:turnSkel",
+        "ticks": 12,
+        "lag": 2
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:item.shield.block",
+        "timeout": 54
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:turnSkel",
+        "ticks": 21,
+        "lag": 2,
+        "offset": [
+          0.24,
+          -0.32,
+          0
+        ]
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "track",
+        "target": "tag:turnSkel",
+        "ticks": 12,
+        "lag": 2,
+        "offset": [
+          -0.28,
+          0.09,
+          0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=turnSkel,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the parried arrow flies back into the skeleton; a plain Perfect Guard only stops it"
+      }
+    ],
+    "expect": {
+      "visual": "In the valley a skeleton draws and shoots; the actor snaps the shield up as the arrow arrives, the parry flashes and the arrow turns round into the skeleton."
+    }
+  }
+}

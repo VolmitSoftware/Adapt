@@ -10,13 +10,14 @@ import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -38,6 +39,14 @@ class QuenchingDraughtTest {
   void stop() {
     bench.close();
     BrewTestKit.Owners.uninstall();
+  }
+
+  @Test
+  void aDrinkBeforeTheFightProtectsAgainstFireWithoutGrantingFreeRegeneration() {
+    bench.ability("brewing", "nether", AbilitySlot.THIRD, 3);
+    drink(BrewTestKit.brewed(bench.player, Potions.Type.REGULAR, "swiftness"));
+    assertThat(bench.player.effect(Id.minecraft("fire_resistance")).durationTicks()).isEqualTo(600);
+    assertThat(bench.player.hasEffect(BrewTestKit.REGENERATION)).isFalse();
   }
 
   @Test

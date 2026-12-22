@@ -1,16 +1,22 @@
 package art.arcane.adapt.client.fx;
 
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.client.ui.MinecraftUiWorld;
+import art.arcane.adapt.client.ui.UiCamera;
 import art.arcane.adapt.mod.fidelity.field.FieldState;
+import art.arcane.adapt.mod.fidelity.state.HeldItemLift;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.registry.entity.AdaptEffectAnchor;
 import art.arcane.adapt.mod.registry.entity.AdaptField;
+import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.packs.resources.Resource;
@@ -18,13 +24,22 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 
@@ -36,9 +51,11 @@ final class ClientFx {
     static final double DECAL_CLEARANCE_SQUARED = 4.0D;
     /** Largest sprite half-width, as a share of its distance from the first-person eye. */
     static final double EYE_SHARE = 0.12D;
-    /** Squared level distance from this client's player inside which a cue without an entity counts as theirs. */
-    private static final double ACTOR_REACH_SQUARED = 0.36D;
     private static final String VEIL_DESCRIPTION = "effect.adapt.veil";
+    private static final String FLOWING = "flowing_";
+    private static final int ITEM_PARTICLE_LIMIT = 256;
+    private static final Map<Id, ParticleSpec> ITEM_PARTICLES = new ConcurrentHashMap<>();
+    private static final MinecraftUiWorld CAMERA = new MinecraftUiWorld();
 
     private ClientFx() {
     }
@@ -92,16 +109,139 @@ final class ClientFx {
         if (entityId >= 0) {
             return entityId == player.getId();
         }
-        double dx = anchor.x() - player.getX();
-        double dy = anchor.y() - player.getY();
-        double dz = anchor.z() - player.getZ();
-        return (dx * dx) + (dz * dz) < ACTOR_REACH_SQUARED && dy > -0.5D && dy < player.getBbHeight() + 0.5D;
+        return ActorReach.near(anchor, new Vec3(player.getX(), player.getY(), player.getZ()), player.getBbHeight());
     }
 
     /** Whether {@code entityId} is this client's own player. */
     static boolean self(int entityId) {
         LocalPlayer player = Minecraft.getInstance().player;
         return player != null && entityId >= 0 && entityId == player.getId();
+    }
+
+    /** Lifts this client's held item back into place when {@code entityId} is its own player. */
+    static void raiseHeldItem(int entityId) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && entityId >= 0 && entityId == player.getId()) {
+            HeldItemLift.raise(player);
+        }
+    }
+
+    /** Whether the entity with {@code uuid} is this client's own player. */
+    static boolean self(UUID uuid) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && uuid != null && uuid.equals(player.getUUID());
+    }
+
+    /** This client's camera now, or null outside a world. */
+    static CueKit.Camera camera() {
+        Minecraft minecraft = Minecraft.getInstance();
+        UiCamera view = CAMERA.camera(1.0F);
+        if (view == null) {
+            return null;
+        }
+        return new CueKit.Camera(view, minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(),
+                minecraft.options.getCameraType().isFirstPerson());
+    }
+
+    /** Whether entity {@code entityId}'s main arm is its right; true for anything that is not a living entity here. */
+    static boolean rightHanded(int entityId) {
+        return !(entity(entityId) instanceof LivingEntity living) || living.getMainArm() == HumanoidArm.RIGHT;
+    }
+
+    /** Body yaw of entity {@code entityId} in degrees, its yaw when it has no body, or NaN without the entity. */
+    static double bodyYaw(int entityId) {
+        Entity entity = entity(entityId);
+        if (entity == null) {
+            return Double.NaN;
+        }
+        return entity instanceof LivingEntity living ? living.yBodyRot : entity.getYRot();
+    }
+
+    /** Type of what entity {@code entityId} rides, or null. */
+    static Id vehicleType(int entityId) {
+        Entity entity = entity(entityId);
+        Entity vehicle = entity == null ? null : entity.getVehicle();
+        return vehicle == null ? null : ModRefs.id(BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()));
+    }
+
+    /** Top of the collision box of the block at a cell above its floor, or NaN when it has none or there is no level. */
+    static double collisionTop(int x, int y, int z) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return Double.NaN;
+        }
+        BlockPos pos = new BlockPos(x, y, z);
+        VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
+        return shape.isEmpty() ? Double.NaN : shape.max(Direction.Axis.Y);
+    }
+
+    /** The fluid in a cell by its source id, or null. */
+    static CueKit.Fluid fluid(int x, int y, int z) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) {
+            return null;
+        }
+        BlockPos pos = new BlockPos(x, y, z);
+        FluidState state = level.getFluidState(pos);
+        if (state.isEmpty()) {
+            return null;
+        }
+        Id id = ModRefs.id(BuiltInRegistries.FLUID.getKey(state.getType()));
+        if (id.path().startsWith(FLOWING)) {
+            id = new Id(id.namespace(), id.path().substring(FLOWING.length()));
+        }
+        return new CueKit.Fluid(id, state.getHeight(level, pos));
+    }
+
+    /** An item crack particle of item {@code type}, one spec per item, or null when this client has no such item. */
+    static ParticleSpec itemParticle(Id type) {
+        ParticleSpec cached = ITEM_PARTICLES.get(type);
+        if (cached != null) {
+            return cached;
+        }
+        Item item = ClientFxCalls.item(type);
+        if (item == null || item == Items.AIR) {
+            return null;
+        }
+        ParticleSpec spec = new ParticleSpec(Id.minecraft("item"), new ParticleData.Item(ModRefs.item(new ItemStack(item))));
+        if (ITEM_PARTICLES.size() >= ITEM_PARTICLE_LIMIT) {
+            ITEM_PARTICLES.clear();
+        }
+        ITEM_PARTICLES.put(type, spec);
+        return spec;
+    }
+
+    /** Where entity {@code entityId}'s main-hand blade is now, or null when it is not a living entity here. */
+    static CueKit.Blade blade(int entityId) {
+        return blade(entity(entityId));
+    }
+
+    /** Where the main-hand blade of the entity with {@code uuid} is now, or null when this client does not see it. */
+    static CueKit.Blade blade(UUID uuid) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || uuid == null) {
+            return null;
+        }
+        for (Entity entity : level.entitiesForRendering()) {
+            if (!entity.isRemoved() && uuid.equals(entity.getUUID())) {
+                return blade(entity);
+            }
+        }
+        return null;
+    }
+
+    private static CueKit.Blade blade(Entity entity) {
+        if (!(entity instanceof LivingEntity living)) {
+            return null;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean firstPerson = living == minecraft.player && minecraft.options.getCameraType().isFirstPerson();
+        UiCamera view = CAMERA.camera(1.0F);
+        double fov = view == null ? minecraft.options.fov().get() : view.fov();
+        net.minecraft.world.phys.Vec3 eye = living.getEyePosition();
+        Vec3 feet = new Vec3(living.getX(), living.getY(), living.getZ());
+        return new BladePose(new Vec3(eye.x, eye.y, eye.z), feet, living.getYRot(), living.getXRot(), living.yBodyRot,
+                ClientFxCalls.swing(living), living.getMainArm() == HumanoidArm.RIGHT, firstPerson, fov).blade();
     }
 
     /** Whether a point sits so close to the first-person camera that a particle there would fill the screen. */

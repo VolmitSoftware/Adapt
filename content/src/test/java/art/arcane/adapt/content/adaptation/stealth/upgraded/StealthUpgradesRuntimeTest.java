@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.stealth.upgraded;
 
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
@@ -676,5 +678,62 @@ class StealthUpgradesRuntimeTest {
     public MobGoalsRef goals() {
       return null;
     }
+  }
+
+  private List<AdaptEffectEvent> cues(String name) {
+    Id cue = Id.adapt("stealth/" + name);
+    List<AdaptEffectEvent> seen = new ArrayList<>();
+    adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (cue.equals(event.cue())) {
+        seen.add(event);
+      }
+    });
+    return seen;
+  }
+
+  @Test
+  void anOpenedMarkHangsASigilForTheAttackerAloneAndTheKillShattersIt() {
+    mutate();
+    DeathMark mark = learn(DeathMark.class, 1);
+    FakeLiving target = mob();
+    List<AdaptEffectEvent> sigils = cues("death_mark_sigil");
+    List<AdaptEffectEvent> shatters = cues("death_mark_shatter");
+    List<AdaptEffectEvent> executions = cues("death_mark_execute");
+
+    mark.open(player, target, 5_000L);
+    player.setSneaking(false);
+    strike(target, 1D);
+
+    assertThat(sigils).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.type()).isEqualTo(AdaptEffectEvent.Type.ATTACH);
+      assertThat(event.entity()).isSameAs(player);
+      assertThat(event.args().entity("target", null)).isEqualTo(target.uuid());
+      assertThat(event.args().number("height", 0D)).isEqualTo(target.height());
+    });
+    assertThat(shatters).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.type()).isEqualTo(AdaptEffectEvent.Type.ATTACH);
+      assertThat(event.entity()).isSameAs(player);
+      assertThat(event.args().vector("head", Vec3.ZERO).y()).isCloseTo(61D + target.height(), within(1.0E-9D));
+    });
+    assertThat(executions).hasSize(1);
+  }
+
+  @Test
+  void anUnseenExecutionGustsSmokeWithoutAShatterOrAHiss() {
+    mutate();
+    learn(DeathMark.class, 1);
+    FakeLiving target = mob();
+    player.setSneaking(true);
+    List<AdaptEffectEvent> shatters = cues("death_mark_shatter");
+    List<AdaptEffectEvent> executions = cues("death_mark_execute");
+
+    strike(target, 1D);
+
+    assertThat(executions).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.location().y()).isCloseTo(61D + target.height() * 0.6D, within(1.0E-9D));
+      assertThat(event.args().vector("direction", Vec3.ZERO).y()).isZero();
+    });
+    assertThat(shatters).isEmpty();
+    assertThat(player.heardSounds()).doesNotContain(Id.minecraft("block.fire.extinguish"));
   }
 }

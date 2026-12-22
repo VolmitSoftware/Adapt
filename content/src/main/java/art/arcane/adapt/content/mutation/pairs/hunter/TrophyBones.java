@@ -68,6 +68,6 @@ public final class TrophyBones extends PairAbility<TrophyBones.Config> {
   @ConfigDescription("Clean trophy kills can also drop a Bone Harvest globe.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance of the globe at levels 1, 2 and 3.", impact = "Higher values drop more globes.")
-    double[] chanceByLevel = {0.25D, 0.4D, 0.6D};
+    double[] chanceByLevel = {0.45D, 0.65D, 0.9D};
   }
 }

@@ -5,11 +5,13 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -17,6 +19,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.stealth.StealthAssassinate;
@@ -30,6 +33,8 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 /**
  * Chronos leading Stealth, third ability: a mob pinned in your field has not seen you. Your hits on it carry part of
@@ -37,6 +42,7 @@ import art.arcane.adapt.platform.value.Id;
  */
 public final class FrozenPrey extends PairAbility<FrozenPrey.Config> {
   private static final Id CUE = Id.adapt("chronos/frozen_prey");
+  private static final Id WOOL_HIT = Id.minecraft("block.wool.hit");
 
   private static final long OPENING_MILLIS = 250L;
 
@@ -101,10 +107,32 @@ public final class FrozenPrey extends PairAbility<FrozenPrey.Config> {
     if (bonus > 0D) {
       e.setDamage(e.damage() * (1D + bonus));
     }
-    cue(target.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter cueFx) -> cueFx
-        .burst(Particles.SNOWFLAKE, 2, 0.12D));
+    Vec3 toward = towardAttacker(target, player);
+    double height = target.height();
+    Loc struck = struckPoint(target, player);
+    cue(struck, new FxCue(CUE, FxArgs.builder().vector("direction", toward.multiply(-1D)).number("height", height).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
+        .particle(Particles.SMOKE, 3, 0D, 0D, 0D, 0.1D, 0D)
+        .particle(ChronosCues.fallingSand(), 3, 0D, -0.1D * height, 0D, 0.1D, 0D)
+        .sound(WOOL_HIT, 0.5F, 0.8F)
+        .sound(Sounds.BLOCK_SAND_STEP, 0.3F, 1.2F));
     return Outcome.INSTANT;
+  }
+
+  /** The level unit vector from {@code target} toward {@code attacker}; the target's own facing when they overlap. */
+  static Vec3 towardAttacker(LivingRef target, PlayerRef attacker) {
+    Vec3 flat = attacker.location().position().subtract(target.location().position()).withY(0D);
+    if (flat.lengthSquared() > 1.0E-6D) {
+      return flat.normalize();
+    }
+    Vec3 facing = target.location().direction().withY(0D);
+    return facing.lengthSquared() > 1.0E-6D ? facing.normalize() : new Vec3(0D, 0D, 1D);
+  }
+
+  /** Where the hit lands: 0.6 of the target's height, on the side of its body facing the attacker. */
+  static Loc struckPoint(LivingRef target, PlayerRef attacker) {
+    Vec3 toward = towardAttacker(target, attacker);
+    return target.location().add(toward.multiply(target.width() * 0.5D)).add(0D, target.height() * 0.6D, 0D);
   }
 
   /** Assassinate's multiplier at the level it works at for the player, lent by Death Mark; level 1 otherwise. */

@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from clip_coverage import gameplay_id, write_coverage
+from clip_coverage import gameplay_id, verified_gameplay, write_coverage
 
 
 class CoverageTest(unittest.TestCase):
@@ -26,7 +26,7 @@ class CoverageTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'coverage.tsv'
             key = gameplay_id('base-chronos-time_bottle')
-            clip = dict(gameplay_id=key, ability_name='Time in a Bottle', passed=True, truncated=False, assertions=['PASS stored time'])
+            clip = dict(gameplay_id=key, ability_name='Time in a Bottle', passed=True, assertions=['PASS stored time'])
             views = [dict(clip, file=view + '.mp4') for view in ('spectator', 'actor')]
             write_coverage(path, {key: {'adaptations': ['adapt:chronos/time_bottle']}}, views, set())
             with path.open() as stream:
@@ -34,13 +34,19 @@ class CoverageTest(unittest.TestCase):
             self.assertEqual(row['name'], 'Time in a Bottle')
             self.assertEqual(row['videos'], 'actor.mp4 | spectator.mp4')
 
-    def test_excludes_incomplete_and_failed_clips(self):
+    def test_recorder_receipt_counts_without_a_truncated_flag(self):
+        receipt = dict(gameplay_id='ability:agility-architect:1', passed=True, assertions=['PASS glass placed: matched'],
+                       control=['FAIL glass placed: none'], clip=dict(fps=60, frames=360))
+        self.assertTrue(verified_gameplay(receipt))
+        self.assertFalse(verified_gameplay(dict(receipt, passed=False)))
+        self.assertFalse(verified_gameplay(dict(receipt, gameplay_id='')))
+
+    def test_excludes_failed_clips(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'coverage.tsv'
             catalog = {key: {'name': key} for key in ('done', 'retry', 'later')}
-            clip = dict(gameplay_id='done', passed=True, truncated=False, assertions=['PASS take'], file='demo.mp4')
-            clips = [clip, dict(clip, gameplay_id='retry', truncated=True),
-                     dict(clip, gameplay_id='retry', passed=False), dict(clip, gameplay_id='retry', assertions=[]),
+            clip = dict(gameplay_id='done', passed=True, assertions=['PASS take'], file='demo.mp4')
+            clips = [clip, dict(clip, gameplay_id='retry', passed=False), dict(clip, gameplay_id='retry', assertions=[]),
                      dict(clip, gameplay_id='retry', assertions=['PASS trigger', 'FAIL result']),
                      dict(clip, gameplay_id='retry', assertions='PASS take')]
             write_coverage(path, catalog, clips, {'done', 'retry'})

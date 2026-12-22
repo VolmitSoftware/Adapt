@@ -21,6 +21,7 @@ import art.arcane.adapt.content.adaptation.pickaxe.PickaxeBore;
 import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
 import art.arcane.adapt.content.adaptation.rift.RiftPearlBounce;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.SafeTeleport;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -32,10 +33,11 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Rift leading Pickaxe, first ability: a pearl landing on stone bores a plug into it, the stone goes to your
@@ -65,7 +67,7 @@ public final class BurrowingPearl extends PairAbility<BurrowingPearl.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(ProjectileHitEvent e) {
     PlayerRef player = RiftPearlRicochets.pearlThrower(e);
-    if (player == null || getActiveLevel(player) <= 0 || !PickaxeBore.STONE.contains(e.hitBlock().type())) {
+    if (e.isCancelled() || player == null || getActiveLevel(player) <= 0 || !PickaxeBore.STONE.contains(e.hitBlock().type())) {
       return;
     }
     fire(player, null, e.hitBlock().location(), Mutations.farmed(e.hitBlock()), e);
@@ -84,20 +86,29 @@ public final class BurrowingPearl extends PairAbility<BurrowingPearl.Config> {
     if (!roomy(player, plug)) {
       return Outcome.MISSED;
     }
-    e.setCancelled(true);
-    e.projectile().remove();
     Loc origin = player.location();
     Loc arrival = plug.feet().location().add(0.5D, 0D, 0.5D).withRotation(origin.yaw(), origin.pitch());
+    if (!SafeTeleport.allowsFixed(this, player, arrival)) {
+      return Outcome.MISSED;
+    }
+    e.setCancelled(true);
+    e.projectile().remove();
     if (BreakWavePort.current().available() && wave(player, plug, width(use.level()),
-        () -> AdaptApi.scheduler().runEntity(player, () -> player.teleport(arrival, TeleportCause.ENDER_PEARL)))) {
+        () -> AdaptApi.scheduler().runEntity(player, () -> arrive(player, arrival)))) {
       return Outcome.INSTANT;
     }
     ItemRef tool = tool(player);
     for (BlockRef cell : plug.cells()) {
       bore(player, cell, tool);
     }
-    player.teleport(arrival, TeleportCause.ENDER_PEARL);
+    arrive(player, arrival);
     return Outcome.INSTANT;
+  }
+
+  private void arrive(PlayerRef player, Loc arrival) {
+    if (SafeTeleport.ready(this, player, arrival)) {
+      player.teleport(arrival, TeleportCause.ENDER_PEARL);
+    }
   }
 
   /**
@@ -112,19 +123,21 @@ public final class BurrowingPearl extends PairAbility<BurrowingPearl.Config> {
       return null;
     }
     Plug plug = plug(block, face(hit.velocity()), level);
-    if (!roomy(player, plug)) {
+    Loc arrival = plug.feet().location().add(0.5D, 0D, 0.5D);
+    if (!roomy(player, plug) || !SafeTeleport.allowsFixed(this, player, arrival)) {
       return null;
     }
     ItemRef tool = tool(player);
     for (BlockRef cell : plug.cells()) {
       bore(player, cell, tool);
     }
-    return plug.feet().location().add(0.5D, 0D, 0.5D);
+    return SafeTeleport.ready(this, player, arrival) ? arrival : null;
   }
 
   private boolean roomy(PlayerRef player, Plug plug) {
     for (BlockRef room : plug.room()) {
-      if (!room.isPassable() && !boreable(player, room)) {
+      if (!readable(room) || room.isLiquid() || (!room.isPassable() && !boreable(player, room))
+          || room.type().equals(Id.minecraft("fire")) || room.type().equals(Id.minecraft("soul_fire"))) {
         return false;
       }
     }
@@ -181,9 +194,14 @@ public final class BurrowingPearl extends PairAbility<BurrowingPearl.Config> {
     return size(level, 0) * size(level, 2);
   }
 
+  private static boolean readable(BlockRef block) {
+    return block.y() >= block.world().minHeight() && block.y() < block.world().maxHeight()
+        && AdaptApi.scheduler().owns(block.location()) && block.world().isChunkLoaded(block.x() >> 4, block.z() >> 4)
+        && block.world().isInsideBorder(block.center().position());
+  }
+
   private boolean boreable(PlayerRef player, BlockRef block) {
-    return PickaxeBore.STONE.contains(block.type()) && AdaptApi.scheduler().owns(block.location())
-        && canBlockBreak(player, block.location());
+    return readable(block) && PickaxeBore.STONE.contains(block.type()) && canBlockBreak(player, block.location());
   }
 
   private static ItemRef tool(PlayerRef player) {
@@ -238,7 +256,7 @@ public final class BurrowingPearl extends PairAbility<BurrowingPearl.Config> {
   private record Plug(List<BlockRef> cells, BlockRef feet, List<BlockRef> room) {
   }
 
-  @ConfigDescription("An ender pearl landing on stone bores a plug into it; the stone goes to your inventory and you arrive inside.")
+  @ConfigDescription("Pearl into stone to cut a room and collect its drops. The bore checks claims before digging and rechecks the opening before you arrive.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Plug width across the struck face, in blocks, at levels 1, 2 and 3.", impact = "Higher values bore wider plugs.")
     int[] widthByLevel = {1, 2, 3};
@@ -248,7 +266,7 @@ public final class BurrowingPearl extends PairAbility<BurrowingPearl.Config> {
     int[] heightByLevel = {2, 2, 3};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{12_000L, 8000L, 5000L};
     }
   }
 }

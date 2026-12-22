@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.golem;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Objects;
@@ -50,6 +52,21 @@ public final class GolemMend {
     }
   }
 
+  /** Golem Mending's owner-side regen for a non-golem {@code entity} near {@code owner}; 0 when Mending is off or out of reach. */
+  public static double regenFor(LivingRef entity, PlayerRef owner) {
+    Mender current = MENDER.get();
+    if (current == null || entity == null || owner == null) {
+      return 0D;
+    }
+    try {
+      double amount = current.regenFor(entity, owner);
+      return Double.isFinite(amount) ? Math.max(0D, amount) : 0D;
+    } catch (RuntimeException failure) {
+      logRegenFailure(failure);
+      return 0D;
+    }
+  }
+
   static boolean shatters(GolemHandle handle) {
     Mender current = MENDER.get();
     if (current == null) {
@@ -60,6 +77,21 @@ public final class GolemMend {
     } catch (RuntimeException failure) {
       AdaptApi.log().error("Golem Mending could not decide whether golem " + handle.id() + " shatters; it dies as usual.", failure);
       return false;
+    }
+  }
+
+  /** Where the Shattered Core of {@code handle}, fallen at {@code at}, drops. */
+  static Loc coreDrop(GolemHandle handle, Loc at) {
+    Mender current = MENDER.get();
+    if (current == null) {
+      return at;
+    }
+    try {
+      Loc chosen = current.coreDrop(handle, at);
+      return chosen == null || !chosen.sameWorld(at) ? at : chosen;
+    } catch (RuntimeException failure) {
+      AdaptApi.log().error("Golem Mending could not place the Shattered Core of golem " + handle.id() + "; it drops where the golem fell.", failure);
+      return at;
     }
   }
 
@@ -86,9 +118,17 @@ public final class GolemMend {
 
     double regen(GolemHandle handle, RegenSenses senses);
 
+    default double regenFor(LivingRef entity, PlayerRef owner) {
+      return 0D;
+    }
+
     boolean shatters(GolemHandle handle);
 
     void shattered(GolemHandle handle, Loc at);
+
+    default Loc coreDrop(GolemHandle handle, Loc at) {
+      return at;
+    }
   }
 
   public record RegenSenses(double ownerDistance, double homeDistance, boolean idle) {

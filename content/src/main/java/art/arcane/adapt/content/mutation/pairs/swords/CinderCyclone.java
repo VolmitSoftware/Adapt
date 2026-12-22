@@ -174,7 +174,7 @@ public final class CinderCyclone extends PairAbility<CinderCyclone.Config> {
   @ConfigDescription("The crimson slash leaves the ground around its target burning for a moment.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the ground burns at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep the flames up longer.")
-    long[] burnMillisByLevel = {1_000L, 2_000L, 3_000L};
+    long[] burnMillisByLevel = {2000L, 3500L, 5000L};
     @ConfigDoc(value = "Most fire blocks one slash lights.", impact = "Higher values set more of the ground alight.")
     int maxCinders = 12;
   }

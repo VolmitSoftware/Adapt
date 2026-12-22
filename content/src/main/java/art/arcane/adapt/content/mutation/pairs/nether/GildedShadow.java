@@ -14,6 +14,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.nether.BarterMarks;
 import art.arcane.adapt.content.adaptation.nether.NetherPiglinBroker;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
@@ -21,6 +22,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.entity.ItemSpawnEvent;
 import art.arcane.adapt.platform.event.entity.PiglinBarterEvent;
 import art.arcane.adapt.platform.value.Id;
 
@@ -95,9 +97,14 @@ public final class GildedShadow extends PairAbility<GildedShadow.Config> {
       return Outcome.MISSED;
     }
     int brokerLevel = broker.getActiveLevel(player);
-    boolean improved = NetherPiglinBroker.improve(this, barter.piglin().location(), player, barter.outcome(),
+    boolean improved = NetherPiglinBroker.improve(this, barter.piglin(), player, barter.outcome(),
         broker.getExtraRollChance(brokerLevel), broker.getRareBonusChance(brokerLevel), broker.getAmountMultiplier(brokerLevel));
     return improved ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ItemSpawnEvent e) {
+    BarterMarks.spawned(this, e);
   }
 
   @ConfigDescription("Piglins ignore you while you sneak, or always at the top level, and Piglin Broker reaches further.")
@@ -105,6 +112,6 @@ public final class GildedShadow extends PairAbility<GildedShadow.Config> {
     @ConfigDoc(value = "First level at which piglins ignore you even when you are not sneaking.", impact = "Lower values give the always-on veil sooner; 4 or more keeps it sneak-only.")
     int alwaysFromLevel = 3;
     @ConfigDoc(value = "Blocks added to Piglin Broker's range for crediting your barters, at levels 1, 2 and 3.", impact = "Higher values let you broker barters from further away.")
-    double[] extraBrokerRangeByLevel = {4D, 6D, 8D};
+    double[] extraBrokerRangeByLevel = {8D, 12D, 16D};
   }
 }

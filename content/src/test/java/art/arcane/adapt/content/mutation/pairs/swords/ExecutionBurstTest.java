@@ -1,20 +1,29 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.PlagueNova;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 
 /** Swords leading Tragoul, second ability: Execution Burst bursts again on Executioner's Edge kills. */
 class ExecutionBurstTest {
@@ -56,6 +65,24 @@ class ExecutionBurstTest {
     learn(3);
 
     assertThat(burst(1D)).isZero();
+  }
+
+  @Test
+  void theBurstOpensAtTheBodyWithItsRadiusAndNoHeartsOrShock() {
+    warmUp(true);
+    learn(1);
+    try (SwordsCueSpy spy = new SwordsCueSpy();
+         MockedStatic<FidelityKit> fidelity = mockStatic(FidelityKit.class, CALLS_REAL_METHODS)) {
+      burst(1D);
+
+      List<SwordsCueSpy.Sent> sent = spy.named("execution_burst");
+      assertThat(sent).hasSize(1);
+      assertThat(sent.get(0).at().x()).isEqualTo(2.5D);
+      assertThat(sent.get(0).args().number("radius", 0D)).isEqualTo(4D);
+      assertThat(sent.get(0).fallbackParticles()).doesNotContain(Id.minecraft("damage_indicator"))
+          .contains(Id.minecraft("dust"), Id.minecraft("block"));
+      fidelity.verify(() -> FidelityKit.shock(any(), anyDouble(), anyDouble(), anyInt(), any()), never());
+    }
   }
 
   /**

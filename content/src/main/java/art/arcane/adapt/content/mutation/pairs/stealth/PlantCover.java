@@ -8,7 +8,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Set;
 
-/** Tall grass, crops and flowers a crouched player can hide in. */
+/** Grass, ferns, crops, flowers, bushes, saplings and leaves a player can hide in. */
 final class PlantCover {
   private static final Id FLOWERS = Id.minecraft("flowers");
   private static final Id CROPS = Id.minecraft("crops");
@@ -17,7 +17,8 @@ final class PlantCover {
       "pitcher_plant", "pitcher_crop", "torchflower_crop", "melon_stem", "pumpkin_stem", "nether_wart",
       "dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip", "white_tulip",
       "pink_tulip", "oxeye_daisy", "cornflower", "lily_of_the_valley", "torchflower", "sunflower", "lilac",
-      "rose_bush", "peony", "wither_rose", "pink_petals", "bush", "firefly_bush", "short_dry_grass", "tall_dry_grass");
+      "rose_bush", "peony", "wither_rose", "pink_petals", "bush", "firefly_bush", "short_dry_grass", "tall_dry_grass",
+      "azalea", "flowering_azalea", "mangrove_propagule");
 
   private PlantCover() {
   }
@@ -32,10 +33,15 @@ final class PlantCover {
     if (type == null || type.path() == null) {
       return false;
     }
-    if (type.isMinecraft() && PLANTS.contains(type.path())) {
+    if (type.isMinecraft() && (PLANTS.contains(type.path()) || leaves(type) || type.path().endsWith("_sapling"))) {
       return true;
     }
     return AdaptApi.platform().host().registries().isTagged(RegistryKind.BLOCK, FLOWERS, type)
         || AdaptApi.platform().host().registries().isTagged(RegistryKind.BLOCK, CROPS, type);
+  }
+
+  /** Whether the block is a leaf block: solid to walk into, but still cover. */
+  static boolean leaves(Id type) {
+    return type != null && type.isMinecraft() && type.path() != null && type.path().endsWith("_leaves");
   }
 }

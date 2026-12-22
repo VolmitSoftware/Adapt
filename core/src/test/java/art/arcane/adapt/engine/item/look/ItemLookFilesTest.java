@@ -43,7 +43,7 @@ class ItemLookFilesTest {
         {"version": "26.1.2", "format": 84, "items": {"stick": "item", "hay_block": "block"}},
         {"version": "26.2", "format": 88, "items": {"stick": {"model": {"type": "minecraft:model", "model": "minecraft:item/stick_two"}}}},
         {"version": "26.3", "format": 97, "items": {"compass": "item"}},
-        {"version": "26.4", "format": 104, "items": {"stick": {"model": {"type": "minecraft:model", "model": "minecraft:item/stick_four"}},
+        {"version": "26.4.1", "format": 104, "items": {"stick": {"model": {"type": "minecraft:model", "model": "minecraft:item/stick_four"}},
           "hay_block": null}}]}
       """;
   private static final String STICK = "assets/minecraft/items/stick.json";
@@ -136,7 +136,7 @@ class ItemLookFilesTest {
     ItemLook live = new ItemLook(Id.adapt("home"), Id.minecraft("oak_door"), LookModel.HANDHELD, 2);
     ItemLook retired = new ItemLook(Id.adapt("home"), Id.minecraft("red_bed"), LookModel.GENERATED, 1);
     VanillaItems vanilla = VanillaItems.builtin();
-    Map<String, byte[]> files = ItemLookFiles.files(vanilla.release("26.4"), List.of(live, retired), vanilla);
+    Map<String, byte[]> files = ItemLookFiles.files(vanilla.release("26.4.1"), List.of(live, retired), vanilla);
 
     assertThat(new String(files.get("assets/minecraft/items/red_bed.json"), StandardCharsets.UTF_8))
         .contains("\"threshold\": 1,").contains("adapt:item/home");

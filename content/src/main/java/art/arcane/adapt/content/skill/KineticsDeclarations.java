@@ -12,6 +12,8 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsKernels;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.motion.MotionKernels;
+import art.arcane.adapt.content.mutation.pairs.kinetics.WallRun;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -27,22 +29,24 @@ public final class KineticsDeclarations {
       KineticsMotionIds.CUE_METEOR, KineticsMotionIds.CUE_WINDBURST, KineticsMotionIds.CUE_BRACE,
       KineticsMotionIds.CUE_SPRING, KineticsMotionIds.CUE_REACH_ARC, KineticsMotionIds.CUE_CHARGE,
       KineticsMotionIds.CUE_LUNGE, KineticsMotionIds.CUE_HOOF_IMPACT, KineticsMotionIds.CUE_DEAD_ZONE,
-      KineticsMotionIds.CUE_COMET, KineticsMotionIds.CUE_MOMENTUM_BANK, KineticsMotionIds.CUE_IMPACT,
-      KineticsMotionIds.CUE_GLINT, KineticsMotionIds.CUE_RIPOSTE, KineticsMotionIds.CUE_CONDUCTOR_SURGE);
+      KineticsMotionIds.CUE_COMET, KineticsMotionIds.CUE_IMPACT,
+      KineticsMotionIds.CUE_GLINT, KineticsMotionIds.CUE_RIPOSTE, KineticsMotionIds.CUE_CONDUCTOR_SURGE,
+      KineticsMotionIds.CUE_FRAME_SHOVE, KineticsMotionIds.CUE_PIKEMAN_SHOVE, KineticsMotionIds.CUE_SHRED);
 
   /** The pair abilities' own cues, each a coded cue under {@code kinetics/}. */
   private static final List<String> PAIR_CUES = List.of(
-      "air_catch", "anvil_sparks", "bone_blast", "braced_recoil", "bramble_grow", "bramble_wither", "brewed_burst",
-      "burning_lance", "carried_fall", "charge_echo", "charge_rewind", "coil_unwind", "crater_smash", "debt_tick",
-      "depth_charge", "depth_dive", "desperate_zone", "driven_in", "driven_shafts", "fire_transfer", "golem_anchor",
-      "golem_charge", "golem_land", "golem_launch", "guard_stack", "hot_ripple", "hunting_mark", "kicked_dust",
-      "lance_drain", "lance_rally", "long_arm", "lunge_bore", "lunge_shade", "makers_mark", "mapped_skate",
-      "mount_surge", "pack_brace", "pack_land", "pack_launch", "phase_lunge", "pinned_stride", "quake_shell",
-      "quiver_quake", "rune_shatter", "running_edge", "running_wound", "sandbag_brace", "scrap_smash", "seed_land",
-      "seeding_smash", "seeding_sprout", "seismic_echo", "shadow_drop", "shield_comet",
-      "shield_glance", "shrapnel", "small_fists", "spear_chisel", "splitting_smash", "stepping_hop", "stone_frame",
-      "sunder_notch", "sweep_lunge", "thunder_smash", "timber_quake", "time_pin", "time_shatter", "tipped_spear",
-      "titan_hurl", "wall_plant_smash", "wall_scuff", "wall_shove", "water_skim");
+      "aftershock", "air_catch", "blast_rider", "soulfire_brand", "withering_crater", "anvil_drop", "anvil_sparks", "battle_brew", "borrowed_weight", "bone_blast", "bramble_crater", "breakfall_quake", "brought_to_bay",
+      "blink_smash", "brewed_burst", "charge_echo", "charge_rewind", "cleaving_lance",
+      "depth_charge", "depth_dive", "tether_shot",
+      "bulwark_call", "golem_charge", "golem_land", "golem_launch", "hearty_blow",
+      "hew_and_hammer", "hurled_maul",
+      "lance_drain", "lance_rally", "landing_guard", "long_haul", "drill_lance", "lunge_shade",
+      "mount_surge", "overbuilt_charge", "pack_brace", "pack_land", "pack_launch", "palisade", "phalanx_jab", "phase_lunge", "pillar_launch", "pinned_stride", "pounce",
+      "running_wound_cut", "sky_juggle", "smash_volley", "scrap_smash",
+      "shadow_drop", "shattered_flask", "fault_line", "mole_strike", "earthen_mantle",
+      "shielded_charge", "shrapnel", "skewer_slide", "small_fists", "sounding_slam", "shed_stone", "staked_snare", "struck_rock", "stopped_impact", "stopped_impact_thaw", "studied_strike",
+      "spell_splash", "threshing_wind", "thunder_smash", "torn_folio",
+      "titan_hurl", "void_shove", "wall_run", "water_skim");
 
   /** Mass Shift's form change, and Comet's in its place. */
   public static final Binding MASS_SHIFT = bind(Id.adapt("kinetics/mass_shift"), VanillaAction.SWAP_HANDS,
@@ -57,10 +61,8 @@ public final class KineticsDeclarations {
   public static final Binding TERMINAL_TOGGLE = bind(Id.adapt("kinetics/terminal_toggle"), VanillaAction.SNEAK,
       Gesture.PRESS,
       Id.adapt("kinetics/terminal_toggle"));
-  public static final Binding STEPPING_HOP = bind(Id.adapt("kinetics/stepping_hop"), VanillaAction.SNEAK, Gesture.HOLD,
-      BindingOwners.pair("kinetics", "architect", AbilitySlot.SECOND));
 
-  private static final List<Binding> BINDINGS = List.of(MASS_SHIFT, METEOR_DIVE, TERMINAL_TOGGLE, STEPPING_HOP);
+  private static final List<Binding> BINDINGS = List.of(MASS_SHIFT, METEOR_DIVE, TERMINAL_TOGGLE);
 
   private KineticsDeclarations() {
   }
@@ -75,6 +77,7 @@ public final class KineticsDeclarations {
     declarations.motion(KineticsMotionIds.KERNEL_LUNGE, KineticsKernels.lunge());
     declarations.motion(KineticsMotionIds.KERNEL_CHARGE_REPORT, KineticsKernels.chargeReport());
     declarations.motion(KineticsMotionIds.KERNEL_MOUNT_LUNGE, KineticsKernels.mountLunge());
+    declarations.motion(WallRun.KERNEL, MotionKernels.WALL_RUN);
     for (Id cue : CUES) {
       declarations.cue(cue, CueSource.renderer());
     }
@@ -87,7 +90,6 @@ public final class KineticsDeclarations {
     declarations.sound(new SoundDefinition(KineticsMotionIds.SOUND_RUBBER_THUD,
       Id.minecraft("block.slime_block.fall")));
     declarations.sound(new SoundDefinition(KineticsMotionIds.SOUND_CHAIN_TENSION, Id.minecraft("block.chain.place")));
-    declarations.sound(new SoundDefinition(KineticsMotionIds.SOUND_ANVIL_THUD, Id.minecraft("block.anvil.land")));
     declarations.palette(palette());
   }
 

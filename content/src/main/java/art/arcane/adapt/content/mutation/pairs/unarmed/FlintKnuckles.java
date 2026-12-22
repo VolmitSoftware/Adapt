@@ -32,7 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * restore food as Blaze Leech does.
  */
 public final class FlintKnuckles extends PairAbility<FlintKnuckles.Config> {
-  private static final Id EMBERS = LayerLook.declare(Id.adapt("unarmed/flint_embers"), LayerLook.aura(0xFF7A2A));
+  private static final Id EMBERS = LayerLook.declare(Id.adapt("unarmed/flint_embers"), LayerLook.NONE);
   private static final int FULL = 20;
   private final Map<UUID, Integer> punches = new ConcurrentHashMap<>();
 
@@ -89,7 +89,7 @@ public final class FlintKnuckles extends PairAbility<FlintKnuckles.Config> {
   @ConfigDescription("A Combo Chain run sets the target on fire, and punches on it while it burns restore food.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Combo stacks that set the target on fire at levels 1, 2 and 3.", impact = "Lower values ignite sooner.")
-    int[] stacksToIgniteByLevel = {4, 4, 3};
+    int[] stacksToIgniteByLevel = {4, 3, 2};
     @ConfigDoc(value = "Punches on a burning target per food refill at levels 1, 2 and 3.", impact = "Lower values feed you more often.")
     int[] punchesPerFeedByLevel = {3, 2, 1};
     @ConfigDoc(value = "Ticks the target burns.", impact = "Higher values keep the target burning longer.")

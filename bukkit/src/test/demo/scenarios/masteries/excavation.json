@@ -1,0 +1,618 @@
+{
+  "dowser": {
+    "site": "riverbank",
+    "view": "cutbank",
+    "set": "excavation-seismic",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      3.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill excavation 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:excavation/seismic_ping 5",
+      "adaptqa demo learn {actor} adapt:excavation/spelunker 5",
+      "adaptqa proof mastery {actor} excavation/dowser reset rs",
+      "adaptqa proof masterwork {actor} excavation on mw",
+      "adaptqa proof mastery {actor} excavation/dowser grant ms"
+    ],
+    "pre": [
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
+      "execute as {actor} at @s run setblock ~1 ~ ~-8 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~1 ~1 ~-8 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~ ~ ~-9 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~-1 ~ ~-9 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~1 ~ ~-9 minecraft:gold_ore",
+      "adaptqa demo luck {actor} adapt:excavation/seismic_ping"
+    ],
+    "rig": "A ping comes on six digs in ten at full level, so its chance is set to always for the take. The gold seam is grown from the set's one buried gold ore to a vein of six so there is a vein to outline; the ore cells sit inside the bank, out of sight until the outline shows them. Neither shows on camera.",
+    "flourish": "the Mastery is granted before the take; earning it means a skill at level 30 and a Masterwork, which no 10 s take can show, so its unlock gesture is replayed as the opening",
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -4.5
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          1.5,
+          -1.5
+        ]
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "command",
+        "text": "adaptqa demo flourish {actor} excavation mastery excavation/dowser"
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -1.5
+        ],
+        "stop": 2.0
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -1.1
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.gravel.break",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.6,
+          0.8,
+          -4.0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.2,
+          0.8,
+          -4.6
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "client",
+        "path": [
+          "marks"
+        ],
+        "op": "became",
+        "value": 4,
+        "moddedOutlines": {
+          "channel": "adapt:excavation/seismic_ping",
+          "count": 4,
+          "minTicks": 200
+        },
+        "at": "result",
+        "control": true,
+        "text": "the ping outlines the whole gold vein and the outlines are set to stay twenty seconds; the masterworked ping alone lights three ores for two seconds"
+      }
+    ],
+    "expect": {
+      "visual": "The Dowser gesture plays, then the actor digs one block of dirt from a grassy bank; cracks run back to a buried gold seam and the whole vein, six ores, lights up through the soil and stays lit."
+    }
+  },
+  "earthshaper": {
+    "site": "riverbank",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill excavation 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:excavation/earth_mover 5",
+      "adaptqa demo learn {actor} adapt:excavation/clod_hurler 5",
+      "adaptqa proof mastery {actor} excavation/earthshaper reset rs",
+      "adaptqa proof masterwork {actor} excavation on mw",
+      "adaptqa proof mastery {actor} excavation/earthshaper grant ms"
+    ],
+    "pre": [
+      "kill @e[tag=ceremonyFoe]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:dirt 33",
+      "adaptqa demo walkin shaperA -1.4 0 -2.8 minecraft:zombie",
+      "adaptqa demo walkin shaperB 2.4 0 -2.4 minecraft:zombie",
+      "attribute @e[tag=shaperA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=shaperB,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "flourish": "the Mastery is granted before the take; earning it means a skill at level 30 and a Masterwork, which no 10 s take can show, so its unlock gesture is replayed as the opening",
+    "subject": {
+      "target": "tag:shaperA"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:shaperB"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 5,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "command",
+        "text": "adaptqa demo flourish {actor} excavation mastery excavation/earthshaper"
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:shaperA",
+          "within": 4.5
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "glance",
+        "target": "tag:shaperB",
+        "hold": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 70
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.6,
+          1.0,
+          -3.6
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "track",
+        "target": "tag:shaperB",
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=shaperA,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":([0-9]|1[01])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the wave and the clod that follows it leave the zombie at 11 health or less; the iron shovel wave alone leaves it at 13.25"
+      }
+    ],
+    "expect": {
+      "visual": "The Earthshaper gesture plays, two zombies come up the riverbank and the actor sends an earth wave; both are thrown back and a clod of dirt arcs from the actor onto each of them."
+    }
+  },
+  "gravediggers_lot": {
+    "site": "riverbank",
+    "view": "cutbank",
+    "shot": "both",
+    "set": "excavation-mound",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.0,
+      180,
+      10
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill excavation 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:excavation/grave_digger 5",
+      "adaptqa demo learn {actor} adapt:excavation/treasure_hunter 5",
+      "adaptqa demo learn {actor} adapt:excavation/mudlark 5",
+      "adaptqa proof mastery {actor} excavation/gravediggers_lot reset rs",
+      "adaptqa proof masterwork {actor} excavation on mw",
+      "adaptqa proof mastery {actor} excavation/gravediggers_lot grant ms"
+    ],
+    "pre": [
+      "kill @e[tag=ceremonyFoe]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_sword",
+      "adaptqa demo config {actor} adapt:excavation/grave_digger graveChanceBase 1",
+      "adaptqa demo config {actor} adapt:excavation/grave_digger maxGraveChance 1"
+    ],
+    "rig": "A grave is disturbed on one dig in two hundred at full level, so the grave chance is set to always for the take, and the take is in rain so the risen mob does not catch fire in daylight; the setting never shows on camera.",
+    "hurt": "the mob that claws out of the grave turns on the digger; the Resistance it grants is what the clip shows",
+    "downward": "the actor looks into the hole they dug as the grave mob claws out of it",
+    "flourish": "the Mastery is granted before the take; earning it means a skill at level 30 and a Masterwork, which no 10 s take can show, so its unlock gesture is replayed as the opening",
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          1.0,
+          -1.5
+        ]
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "command",
+        "text": "adaptqa demo flourish {actor} excavation mastery excavation/gravediggers_lot"
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -1.5
+        ],
+        "stop": 2.2
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -1.1
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 20
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 169,
+        "pitch": 11,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects"
+        ],
+        "op": "became",
+        "pattern": "resistance",
+        "at": "result",
+        "control": true,
+        "text": "disturbing the grave gives the digger Resistance, which digging the same grave without the Mastery never does"
+      }
+    ],
+    "expect": {
+      "visual": "The Gravedigger's Lot gesture plays, then on the rainy riverbank the actor digs a block out of an old podzol mound; a grave mob claws up out of the hole and the Resistance swirl settles on the actor as it rises."
+    },
+    "weather": "rain",
+    "povSubject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.1
+      ]
+    }
+  },
+  "groundbreaker": {
+    "site": "riverbank",
+    "view": "far-bank",
+    "set": "excavation-dig-site",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      1.37,
+      180,
+      20
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill excavation 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:excavation/tunneler 5",
+      "adaptqa demo learn {actor} adapt:excavation/haste 3",
+      "adaptqa proof mastery {actor} excavation/groundbreaker reset rs",
+      "adaptqa proof masterwork {actor} excavation on mw",
+      "adaptqa proof mastery {actor} excavation/groundbreaker grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:sandstone 24"
+    ],
+    "downward": "the actor digs the top of the sand at their feet, then looks across the cleared floor",
+    "flourish": "the Mastery is granted before the take; earning it means a skill at level 30 and a Masterwork, which no 10 s take can show, so its unlock gesture is replayed as the opening",
+    "subject": {
+      "point": [
+        0.5,
+        -0.5,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 164,
+        "pitch": 11,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "command",
+        "text": "adaptqa demo flourish {actor} excavation mastery excavation/groundbreaker"
+      },
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 17,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 50
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          -0.03,
+          -1.5
+        ],
+        "aimError": 0,
+        "style": "pursuit",
+        "ticks": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak",
+          "attack"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.sand.break",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 30,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -1 -1 -3 1 -1 -1 minecraft:sand",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "control": true,
+        "text": "the carved plane lies flat on the face that was struck, so the whole top layer around the block is gone; without the Mastery the plane stands upright and cuts a trench instead"
+      }
+    ],
+    "expect": {
+      "visual": "The Groundbreaker gesture plays, then the actor crouches and digs once into the sand floor at their feet; a flat square of the top layer drops away around the block instead of an upright slot."
+    }
+  }
+}

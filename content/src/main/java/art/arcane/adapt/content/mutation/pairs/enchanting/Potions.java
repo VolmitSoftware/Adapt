@@ -1,18 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
-import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.platform.entity.EffectInstance;
-import art.arcane.adapt.platform.item.ItemRef;
-import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
-/** The effects a potion item gives: its base potion's and its custom ones, and the colour each one draws in. */
+/** The colour each potion effect draws in. */
 final class Potions {
   private static final Rgb WITCH = Rgb.of(0x8E3CB4);
   private static final Map<String, Rgb> COLORS = Map.ofEntries(
@@ -36,29 +29,5 @@ final class Potions {
   /** The colour a vanilla effect's particles draw in; witch purple for any other. */
   static Rgb color(Id effect) {
     return COLORS.getOrDefault(effect.path(), WITCH);
-  }
-
-  /** The colour of the longest effect among {@code effects}; witch purple when there is none. */
-  static Rgb color(List<EffectInstance> effects) {
-    EffectInstance longest = null;
-    for (EffectInstance effect : effects) {
-      if (longest == null || effect.durationTicks() > longest.durationTicks()) {
-        longest = effect;
-      }
-    }
-    return longest == null ? WITCH : color(longest.type());
-  }
-
-  static List<EffectInstance> effects(@Nullable ItemRef item) {
-    List<EffectInstance> effects = new ArrayList<>();
-    PotionContents contents = item == null || item.isEmpty() ? null : item.potionContents().orElse(null);
-    if (contents == null) {
-      return effects;
-    }
-    if (contents.potion() != null) {
-      effects.addAll(AdaptApi.platform().host().registries().potionEffects(contents.potion()));
-    }
-    effects.addAll(contents.customEffects());
-    return effects;
   }
 }

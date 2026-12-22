@@ -1,13 +1,12 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Unarmed's secondary cues: hit accents, charge telegraphs, fizzles and small impacts. */
 final class UnarmedHitCues {
-    private static final Rgb COPPER = new Rgb(196, 112, 72);
 
     private UnarmedHitCues() {
     }
@@ -115,15 +114,7 @@ final class UnarmedHitCues {
                 k.sound("minecraft:entity.player.attack.strong", 0.35D, k.number("pitch", 1.0D));
             }
         });
-        cues.cue("power_kill", 8, (CueKit k) -> {
-            Looks.swirl(k, 0, k.at(0.0D, 0.3D, 0.0D), 0.35D, 1.0D, k.age() * 0.08D, MotionArt.strength(k, 0, 8, 0.6D), 0x7FE0E8);
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.attack.sweep", 0.4D, 1.3D);
-            }
-            if (k.at(7)) {
-                k.sound("minecraft:particle.soul_escape", 0.5D, 1.1D);
-            }
-        });
+        cues.cue("power_kill", 10, UnarmedHitCues::powerKill);
         cues.cue("pressure_strike", 6, (CueKit k) -> {
             Vec3 point = k.anchor();
             Vec3 in = k.heading();
@@ -178,34 +169,6 @@ final class UnarmedHitCues {
                 k.sound("minecraft:entity.player.attack.crit", 0.8D, 0.7D);
             }
         });
-        cues.cue("golem_impact", 8, (CueKit k) -> {
-            boolean copper = "COPPER".equals(k.args().text("body", ""));
-            MotionArt.impact(k, 0, k.anchor(), 1.0D, 0, 6, copper ? COPPER.packed() : 0xCFEFFF);
-            if (!copper) {
-                MotionArt.gust(k, 1, k.at(0.0D, -0.9D, 0.0D), Vec3.UP, 0.3D, 1.1D, 0, 8, 0xCFEFFF);
-            }
-            if (!k.at(0)) {
-                return;
-            }
-            if (copper) {
-                k.scatter(k.brush("rock_chip").tint(COPPER), k.anchor(), k.count(5), 0.2D, 0.14D);
-                k.sound("minecraft:block.copper.hit", 0.9D, 0.8D);
-                k.sound("minecraft:block.anvil.land", 0.2D, 1.6D);
-            } else {
-                k.scatter(k.brush("adapt:frost_splinter", "minecraft:snowflake"), k.anchor(), k.count(5), 0.2D, 0.16D);
-                k.sound("minecraft:block.glass.break", 0.4D, 1.6D);
-                k.sound("minecraft:block.powder_snow.break", 0.8D, 1.0D);
-                k.sound("minecraft:entity.player.hurt_freeze", 0.4D, 1.2D);
-            }
-        });
-        cues.cue("vault_push", 1, (CueKit k) -> {
-            Vec3 away = k.heading();
-            if (k.at(0)) {
-                k.cone(k.brush("gust"), k.at(0.0D, 0.2D, 0.0D), away.multiply(-1.0D).add(0.0D, -0.3D, 0.0D), 30.0D, k.count(4),
-                        0.15D, 0.3D);
-                k.sound("minecraft:entity.goat.long_jump", 0.6D, 1.2D);
-            }
-        });
         cues.cue("wall_crack", 6, (CueKit k) -> {
             Vec3 toward = k.heading().multiply(-1.0D);
             Id block = k.id("block", null);
@@ -219,5 +182,25 @@ final class UnarmedHitCues {
                 k.sound("minecraft:block.gravel.fall", 0.5D, 0.7D);
             }
         });
+    }
+
+    /** Power's kill: a linen dent ring where the last blow landed, a scuff along the ground and a little dust. */
+    static void powerKill(CueKit k) {
+        Vec3 along = CueKit.flat(k.vector("direction", k.heading()));
+        along = along.lengthSquared() > 1.0E-6D ? along.normalize() : k.heading();
+        UnarmedArt.dent(k, 0, k.anchor(), along.multiply(-1.0D), 0.12D, 0.28D, 3, 0.03D, UnarmedArt.LINEN, 0.75D, 5);
+        Vec3 floor = k.groundAt(k.anchor());
+        Vec3 scuff = (floor == null ? k.ground() : floor).add(0.0D, 0.02D, 0.0D);
+        double stretch = 0.2D + 0.4D * Shells.ease(Math.min(1.0D, (k.age() + 1) / 4.0D));
+        double fade = k.age() < 6 ? 0.5D : 0.5D * Math.max(0.0D, (10 - k.age()) / 4.0D);
+        k.mesh(1, UnarmedArt.card(scuff.add(along.multiply(stretch * 0.5D)), along, CueKit.side(along), stretch, 0.14D)
+                .tint(UnarmedArt.WARM_WHITE).alpha(fade));
+        if (k.at(0)) {
+            CueKit.Brush dust = k.dust(SkillMaterial.UNARMED_LINEN, 0.8F);
+            for (int mote = 0; mote < 3; mote++) {
+                k.point(dust, scuff.add(CueKit.side(along).multiply((mote - 1) * 0.1D)), along.multiply(0.05D).add(0.0D, 0.02D, 0.0D));
+            }
+            k.sound("minecraft:entity.player.attack.strong", 0.6D, 0.7D);
+        }
     }
 }

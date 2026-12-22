@@ -119,7 +119,7 @@ public final class TrophyEdge extends PairAbility<TrophyEdge.Config> {
       dropped = true;
     }
     if (outcome.head()) {
-      ItemRef head = HunterTrophies.headDrop(victim.type());
+      ItemRef head = HunterTrophies.headDrop(victim.type(), !Mutations.farmed(player, victim));
       if (head != null) {
         e.drops().add(head);
         dropped = true;
@@ -144,7 +144,7 @@ public final class TrophyEdge extends PairAbility<TrophyEdge.Config> {
   @ConfigDescription("A sword kill after enough Predator Focus stacks counts as clean for Trophy Skinner.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Predator Focus stacks on the creature needed for the kill to count as clean, at levels 1, 2 and 3.", impact = "Lower values make clean kills easier.")
-    int[] stacksNeededByLevel = {5, 4, 3};
+    int[] stacksNeededByLevel = {4, 3, 2};
     @ConfigDoc(value = "Milliseconds after a hit before the focus on that creature lapses; match Apex Predator's decay.", impact = "Higher values give more time between hits.")
     long decayMillis = 3_500L;
     @ConfigDoc(value = "Focus stacks a hit on a large or boss creature adds; match Apex Predator.", impact = "Higher values reach the needed stacks sooner on big game.")

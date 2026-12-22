@@ -1,9 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.adaptation.excavation.ShovelInHand;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
@@ -67,7 +67,7 @@ public final class Burrows {
   static @Nullable BlockRef sunk(BlockBreakEvent e) {
     PlayerRef player = e.player();
     if (e.protectionProbe() || BonusBreaks.isActive(player) || !player.isSneaking()
-        || !ItemKinds.isShovel(player.inventory().mainHand()) || !ExcavationBlocks.isShovelable(e.block().type())
+        || ShovelInHand.resolve(player) == null || !ExcavationBlocks.isShovelable(e.block().type())
         || Digging.level(Landshaper.ID, Landshaper.class, player) <= 0) {
       return null;
     }

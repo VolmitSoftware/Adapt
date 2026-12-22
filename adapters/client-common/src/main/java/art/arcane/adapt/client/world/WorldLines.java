@@ -7,8 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The line segments the world pass draws for LINE marks and shockwave rings, as {x1, y1, z1, x2, y2, z2, argb}, all
- * depth-tested. Boxes, ghosts and entities are glow outlines drawn elsewhere, never wire boxes.
+ * The line segments the world pass draws for LINE marks and shockwave rings, as {x1, y1, z1, x2, y2, z2, argb} with a
+ * LINE mark's pixel width as an eighth value, all depth-tested. Boxes, ghosts and entities are glow outlines drawn elsewhere, never wire boxes.
  */
 public final class WorldLines {
     /** Segments one shockwave ring is drawn with. */
@@ -28,7 +28,8 @@ public final class WorldLines {
                 if ("crossing".equals(mark.frame().key()) && lavaChannel(mark.frame().channel(), "/third")) {
                     crossing(lines, mark, bounds, now);
                 } else {
-                    lines.add(new double[]{bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5], mark.argb()});
+                    lines.add(new double[]{bounds[0], bounds[1], bounds[2], bounds[3], bounds[4], bounds[5], mark.argb(),
+                            width(mark)});
                 }
             } else if (kind == FxFrame.Mark.Kind.BOX && lavaChannel(mark.frame().channel(), "/first")) {
                 ember(lines, mark, bounds, now);
@@ -42,6 +43,12 @@ public final class WorldLines {
         return lines;
     }
 
+
+    /** The pixel width the mark asked for, never thinner than the ribbon default. */
+    static double width(ClientMark mark) {
+        float width = mark.frame().width();
+        return Float.isFinite(width) ? Math.max(LineRibbons.DEFAULT_WIDTH, width) : LineRibbons.DEFAULT_WIDTH;
+    }
 
     private static boolean lavaChannel(String channel, String slot) {
         return channel.startsWith("adapt:mutated/discovery/adapt/nether/")

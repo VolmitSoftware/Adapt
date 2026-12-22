@@ -95,6 +95,10 @@ public final class PhaseLunge extends PairAbility<PhaseLunge.Config> {
     if (!clear(destination)) {
       return Outcome.MISSED;
     }
+    destination = RiftBlink.admitPredicted(this, p, from, destination);
+    if (destination == null) {
+      return Outcome.MISSED;
+    }
     double crossed = from.distance(destination);
     Vec3 offset = destination.position().subtract(from.position());
     if (MotionPush.blink(p, offset)) {

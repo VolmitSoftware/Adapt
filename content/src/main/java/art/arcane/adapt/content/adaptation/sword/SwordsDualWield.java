@@ -90,13 +90,13 @@ public class SwordsDualWield extends SimpleAdaptation<SwordsDualWield.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
+    MeleeContext combat = SwordsHits.melee(this, e);
     if (combat == null) {
       return;
     }
 
     PlayerRef p = combat.attacker();
-    ItemRef main = combat.mainHand();
+    ItemRef main = combat.weapon();
     ItemRef off = p.inventory().offHand();
     if (!ItemKinds.isSword(off)) {
       return;

@@ -1,6 +1,10 @@
 package art.arcane.adapt.content.adaptation.chronos.upgraded;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.content.adaptation.chronos.ChronosRestoration;
 import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.protection.ProtectionProbePort;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -38,6 +42,7 @@ import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeWorld;
+import art.arcane.adapt.testkit.RecordingFx;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
@@ -105,7 +110,7 @@ class TimeLordRestorationTest {
       restoreAt(world.blockAt(4, 59, 0));
       platform.scheduler().advance(3);
       for (BlockRef block : crater) {
-        provenance.verify(() -> XpProvenance.recordPlacement(block));
+        provenance.verify(() -> XpProvenance.recordPlacement(block, player));
       }
     }
 
@@ -483,6 +488,93 @@ class TimeLordRestorationTest {
     for (BlockRef block : crater) {
       assertThat(block.isAir()).isTrue();
     }
+  }
+
+  @Test
+  void withFlightsEachLayerIsSetWhenItsItemsArrive() {
+    List<Loc> spots = new ArrayList<>();
+    AdaptPorts.install(FlyInPort.class, new FlyInPort() {
+      @Override
+      public boolean available() {
+        return true;
+      }
+
+      @Override
+      public boolean fly(ItemRef item, Loc from, Loc to, FlyInSpec spec) {
+        spots.add(to);
+        return true;
+      }
+    });
+    try {
+      mutateAndLearn(1);
+      List<BlockRef> crater = crater(STONE, 3);
+      explode(crater);
+      bottle(100D);
+      restoreAt(world.blockAt(4, 59, 0));
+
+      assertThat(spots).hasSize(3);
+      platform.scheduler().advance(ChronosRestoration.REASSEMBLE.travelTicks() - 1);
+      assertThat(crater).allMatch(BlockRef::isAir);
+      platform.scheduler().advance(4);
+      assertThat(crater).allMatch((BlockRef block) -> block.type().equals(STONE));
+    } finally {
+      AdaptPorts.uninstall(FlyInPort.class);
+    }
+  }
+
+  @Test
+  void withoutFlightsTheLayerIsSetAtOnce() {
+    mutateAndLearn(1);
+    List<BlockRef> crater = crater(STONE, 3);
+    explode(crater);
+    bottle(100D);
+    restoreAt(world.blockAt(4, 59, 0));
+    platform.scheduler().advance(2);
+
+    assertThat(crater).allMatch((BlockRef block) -> block.type().equals(STONE));
+    assertThat(ChronosRestoration.REASSEMBLE.arriveSound()).isNull();
+  }
+
+  @Test
+  void eachLandedLayerTicksOnceWithSand() {
+    mutateAndLearn(1);
+    List<BlockRef> crater = crater(STONE, 3);
+    for (int i = 0; i < 3; i++) {
+      world.set(5 + i, 61, 0, "stone");
+      crater.add(world.blockAt(5 + i, 61, 0));
+    }
+    explode(crater);
+    bottle(200D);
+    restoreAt(world.blockAt(4, 59, 0));
+    platform.scheduler().advance(10);
+
+    assertThat(player.heardSounds()).filteredOn(Id.minecraft("block.sand.place")::equals).hasSize(2);
+    assertThat(crater).allMatch((BlockRef block) -> block.type().equals(STONE));
+  }
+
+  @Test
+  void theFinishDialLiesOnTheClickedBlocksTopFace() {
+    List<AdaptEffectEvent> dials = new ArrayList<>();
+    adapt.bus().register(this, AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (event.type() == AdaptEffectEvent.Type.CUE && TimeLord.RESTORED.equals(event.cue())) {
+        dials.add(event);
+      }
+    });
+    mutateAndLearn(1);
+    List<BlockRef> crater = crater(STONE, 3);
+    explode(crater);
+    bottle(100D);
+    platform.fx().clear();
+    restoreAt(world.blockAt(4, 59, 0));
+    platform.scheduler().advance(3);
+
+    assertThat(dials).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.location().y()).isEqualTo(60.0D);
+      assertThat(event.location().x()).isEqualTo(4.5D);
+      assertThat(event.args().number("count", 0D)).isEqualTo(3D);
+    });
+    assertThat(platform.fx().particles()).noneMatch((RecordingFx.Particle p) -> p.spec().type().equals(Id.minecraft("happy_villager"))
+        || p.spec().type().equals(Id.minecraft("composter")));
   }
 
   private List<BlockRef> crater(Id type, int size) {

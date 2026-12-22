@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Box;
@@ -11,6 +12,9 @@ import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
 import java.util.function.DoublePredicate;
 
 /**
@@ -18,6 +22,7 @@ import java.util.function.DoublePredicate;
  * the farthest or the highest spot.
  */
 public final class RiftBlinkPath {
+  private static final Set<BiPredicate<PlayerRef, BlockRef>> STANDABLE = ConcurrentHashMap.newKeySet();
 
   private RiftBlinkPath() {
   }
@@ -28,6 +33,15 @@ public final class RiftBlinkPath {
    */
   public record Shape(double distance, double minDistance, DoublePredicate phase, RiftBlink.Targeting targeting,
                       RiftBlink.Landing landing, int groundSnapDepth, int verticalSearchHeight) {
+  }
+
+  /**
+   * Lets a feet block count as standable for a player when the usual floor test refuses it, such as one over lava;
+   * the feet and head blocks must still be passable. Used by the server landing search.
+   */
+  public static Subscription standable(BiPredicate<PlayerRef, BlockRef> extra) {
+    STANDABLE.add(extra);
+    return () -> STANDABLE.remove(extra);
   }
 
   /** The feet location to land on, or null when no safe spot exists. */
@@ -51,7 +65,7 @@ public final class RiftBlinkPath {
     if (hit != null) {
       BlockRef mantleFeet = hit.block().relative(BlockFace.UP);
       Loc mantle = mantleFeet.location().add(0.5D, 0D, 0.5D);
-      if (isStandableBlock(mantleFeet) && validCandidate(player, origin, mantle, maxDistance, shape.minDistance())) {
+      if (isStandableBlock(player, mantleFeet) && validCandidate(player, origin, mantle, maxDistance, shape.minDistance())) {
         if (targeting == RiftBlink.Targeting.DISTANCE) {
           return mantle;
         }
@@ -63,7 +77,7 @@ public final class RiftBlinkPath {
     int verticalSearch = targeting == RiftBlink.Targeting.VERTICALITY ? Math.max(0, Math.min(16, shape.verticalSearchHeight())) : 0;
     for (double distance = reach; distance >= 1D; distance -= 1D) {
       Loc feet = eye.add(direction.multiply(distance)).add(0D, -eyeHeight, 0D);
-      Loc resolved = resolveStand(feet, shape.landing(), shape.groundSnapDepth());
+      Loc resolved = resolveStand(player, feet, shape.landing(), shape.groundSnapDepth());
       if (validCandidate(player, origin, resolved, maxDistance, shape.minDistance())) {
         if (targeting == RiftBlink.Targeting.DISTANCE) {
           return resolved;
@@ -72,7 +86,7 @@ public final class RiftBlinkPath {
       }
       for (int rise = 1; rise <= verticalSearch; rise++) {
         Loc raised = new Loc(feet.world(), feet.x(), feet.blockY() + rise, feet.z());
-        if (!canRead(raised, 0.35D) || !isStandableBlock(raised.world().blockAt(raised))
+        if (!canRead(raised, 0.35D) || !isStandableBlock(player, raised.world().blockAt(raised))
             || !validCandidate(player, origin, raised, maxDistance, shape.minDistance())
             || (!phase && !hasClearSight(eye, raised.add(0D, eyeHeight, 0D)))) {
           continue;
@@ -116,7 +130,7 @@ public final class RiftBlinkPath {
         && from.world().rayTraceBlockHit(from.position(), direction, distance, false) == null;
   }
 
-  private static Loc resolveStand(Loc feet, RiftBlink.Landing landing, int groundSnapDepth) {
+  private static Loc resolveStand(PlayerRef player, Loc feet, RiftBlink.Landing landing, int groundSnapDepth) {
     if (!canRead(feet, 0.35D)) {
       return null;
     }
@@ -130,7 +144,7 @@ public final class RiftBlinkPath {
         break;
       }
       BlockRef candidate = candidateLocation.world().blockAt(candidateLocation);
-      if (isStandableBlock(candidate)) {
+      if (isStandableBlock(player, candidate)) {
         return new Loc(feet.world(), feet.x(), candidate.y(), feet.z());
       }
       if (!candidate.isPassable()) {
@@ -140,12 +154,20 @@ public final class RiftBlinkPath {
     return isSafeDestination(feet, 1.8D) ? feet : null;
   }
 
-  private static boolean isStandableBlock(BlockRef feet) {
+  private static boolean isStandableBlock(PlayerRef player, BlockRef feet) {
     if (!canRead(feet.location(), 0.35D) || !feet.isPassable() || !feet.relative(BlockFace.UP).isPassable()) {
       return false;
     }
     BlockRef floor = feet.relative(BlockFace.DOWN);
-    return !floor.isPassable() && floor.boundingBox().maxY() >= feet.y() - 0.001D;
+    if (!floor.isPassable() && floor.boundingBox().maxY() >= feet.y() - 0.001D) {
+      return true;
+    }
+    for (BiPredicate<PlayerRef, BlockRef> extra : STANDABLE) {
+      if (extra.test(player, feet)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static boolean canRead(Loc location, double radius) {

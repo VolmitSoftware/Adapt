@@ -98,6 +98,6 @@ public final class ArmedServant extends ServantRaiseAbility<ArmedServant.Config>
   @ConfigDescription("A servant raised with a sword in your off hand fights with a copy of it at part of its damage.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the sword's hit the servant deals at levels 1, 2 and 3.", impact = "Higher values make armed servants hit harder.")
-    double[] damageShareByLevel = {0.5D, 0.75D, 1D};
+    double[] damageShareByLevel = {0.7D, 0.85D, 1D};
   }
 }

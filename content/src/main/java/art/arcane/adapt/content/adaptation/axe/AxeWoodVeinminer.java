@@ -87,6 +87,12 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
   }
 
   @Override
+  public void unregister() {
+    AxeTopple.landAll();
+    super.unregister();
+  }
+
+  @Override
   public List<PlayerPreference<?>> getPlayerPreferences() {
     return List.of(CommonPreferences.ENABLED, AxePreferences.TRIGGER, AxePreferences.WORK);
   }
@@ -184,49 +190,15 @@ public class AxeWoodVeinminer extends SimpleAdaptation<AxeWoodVeinminer.Config> 
           })
           .start();
     }
-    List<BlockRef> brokenBlocks = AxeFelling.breakAll(this, player, origin, blockType, targets);
-    if (crownRadius > 0) {
-      Woodsman.canopy(this, player, origin, targets, crownRadius);
-    }
-    emitWoodFeedback(player, origin, logData, brokenBlocks);
+    Map<Id, Set<BlockRef>> crown = crownRadius > 0 ? Woodsman.canopy(this, player, origin, targets, crownRadius) : Map.of();
+    List<BlockRef> brokenBlocks = AxeFelling.fell(this, player, origin, blockType, targets, crown).logs();
+    emitWoodFeedback(player, logData, brokenBlocks);
   }
 
-  private void emitWoodFeedback(PlayerRef player, BlockRef origin, BlockStateRef logData,
-                                List<BlockRef> brokenBlocks) {
+  private void emitWoodFeedback(PlayerRef player, BlockStateRef logData, List<BlockRef> brokenBlocks) {
     int logsVeinmined = brokenBlocks.size();
     if (logsVeinmined > 0) {
       addStat(player, "axe.wood-veinminer.logs-veinmined", logsVeinmined);
-      int minY = Integer.MAX_VALUE;
-      int maxY = Integer.MIN_VALUE;
-      double sumX = 0.0D;
-      double sumZ = 0.0D;
-      for (BlockRef b : brokenBlocks) {
-        minY = Math.min(minY, b.y());
-        maxY = Math.max(maxY, b.y());
-        sumX += b.x();
-        sumZ += b.z();
-      }
-      double climb = maxY - minY;
-      int steps = Math.min(10, Math.max(3, logsVeinmined));
-      int lastTick = steps - 1;
-      Loc cascade = new Loc(origin.world(), (sumX / logsVeinmined) + 0.5D, minY + 0.5D, (sumZ / logsVeinmined) + 0.5D);
-      AxeFidelity.cue(this, cascade, AxesDeclarations.CUE_FELL, FxArgs.builder().id("block", logData.type())
-          .integer("count", logsVeinmined).number("climb", climb).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player, () -> {
-          timeline(cascade, FxKind.AESTHETIC, player)
-              .duration(steps)
-              .priority(FxPriority.TRANSITION)
-              .cullRadius(28)
-              .frame((fx, tick, progress) -> {
-                fx.particle(Particles.blockCrack(logData), 4, 0.0D, climb * progress, 0.0D, 0.2D, 0.02D);
-                if ((tick & 1) == 0) {
-                  fx.sound(Sounds.BLOCK_WOOD_BREAK, 0.6F, (float) (0.8D + (0.5D * progress)));
-                }
-                if (tick == lastTick) {
-                  fx.sound(Sounds.ENTITY_RAVAGER_STUNNED, 0.3F, 0.5F);
-                }
-              })
-              .start();
-      });
       if (logsVeinmined >= 15 && grantOnce(player, "challenge_axe_wood_vein_cascade")) {
         cue(player.location().add(0.0D, 1.0D, 0.0D), new FxCue(AxesDeclarations.CUE_TROPHY,
                 FxArgs.builder().id("block", logData.type()).number("volume", 0.6D).build()),

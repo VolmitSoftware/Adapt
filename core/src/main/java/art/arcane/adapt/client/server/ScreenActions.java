@@ -20,6 +20,8 @@ import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.DarkMode;
+import art.arcane.adapt.engine.preference.HudLines;
+import art.arcane.adapt.engine.preference.PlayerSetting;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.skill.SkillHost;
@@ -88,9 +90,12 @@ public final class ScreenActions {
         yield adaptation != null && PlayerPreferences.reset(adaptation, player);
       }
       case PLAYER -> {
-        boolean effects = AestheticEffects.reset(player);
-        boolean paper = DarkMode.SETTING.reset(player);
-        yield effects && paper;
+        boolean reset = AestheticEffects.reset(player);
+        for (PlayerSetting<CommonPreferences.Toggle> line : HudLines.settings()) {
+          reset &= line.reset(player);
+        }
+        reset &= DarkMode.SETTING.reset(player);
+        yield reset;
       }
     };
   }
@@ -100,11 +105,16 @@ public final class ScreenActions {
       PageTone tone = DarkMode.PREFERENCE.parse(value).orElse(null);
       return tone != null && DarkMode.SETTING.set(player, tone);
     }
-    if (!AestheticEffects.PREFERENCE.id().equals(preferenceId)) {
-      return false;
+    List<PlayerSetting<CommonPreferences.Toggle>> toggles = new ArrayList<>();
+    toggles.add(AestheticEffects.SETTING);
+    toggles.addAll(HudLines.settings());
+    for (PlayerSetting<CommonPreferences.Toggle> setting : toggles) {
+      if (setting.preference().id().equals(preferenceId)) {
+        CommonPreferences.Toggle toggle = setting.preference().parse(value).orElse(null);
+        return toggle != null && setting.set(player, toggle);
+      }
     }
-    CommonPreferences.Toggle toggle = AestheticEffects.PREFERENCE.parse(value).orElse(null);
-    return toggle != null && AestheticEffects.set(player, toggle);
+    return false;
   }
 
   /** Skills whose page offers Mutate to the player, in registry order. */

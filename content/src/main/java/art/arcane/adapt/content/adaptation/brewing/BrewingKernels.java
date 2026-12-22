@@ -55,7 +55,7 @@ public final class BrewingKernels {
 
   /**
    * Carries the body {@code distance} blocks along its look over {@code ticks} ticks without gravity, once per
-   * charge the server grants. Stops early at a wall. Tuning {@code distance} overrides the reach.
+   * charge the server grants. Stops early at a wall. Tuning can pin the reach and heading to the landing the server checked.
    */
   public static MotionAbility blink(double distance, int ticks) {
     int span = Math.max(1, ticks);
@@ -66,7 +66,9 @@ public final class BrewingKernels {
         if (aged.charges() <= 0 || aged.cooldownTicks() > 0) {
           return MotionResult.pass(aged);
         }
-        Vec3 look = input.look().normalize();
+        Vec3 aim = input.look();
+        Vec3 look = new Vec3(tuning.scalar("aimX", aim.x()), tuning.scalar("aimY", aim.y()),
+            tuning.scalar("aimZ", aim.z())).normalize();
         Vec3 step = look.multiply(speed);
         return MotionResult.act(aged.enter(BLINKING, look), step)
             .withGravity(0.0D).spending(1);

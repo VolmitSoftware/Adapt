@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -34,11 +35,15 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 import java.util.function.LongSupplier;
 
 final class GuardianTargetPolicy implements GolemTargetPolicy {
   private static final double BLOCK_HALF = 0.5D;
   private static final Id CREEPER = Id.minecraft("creeper");
+  private static final Set<Id> RANGED = Set.of(Id.minecraft("pillager"), Id.minecraft("witch"), Id.minecraft("blaze"), Id.minecraft("ghast"),
+      Id.minecraft("breeze"), Id.minecraft("drowned"));
+  private static final Map<Id, BiFunction<GolemHandle, PlayerRef, @Nullable LivingRef>> FOCUS = new ConcurrentHashMap<>();
 
   private final GolemGuardianCore core;
   private final GuardNodeBehavior guard;
@@ -51,11 +56,100 @@ final class GuardianTargetPolicy implements GolemTargetPolicy {
     this.clock = Objects.requireNonNull(clock);
   }
 
+  /**
+   * Offers a priority target for a Guardian; it is taken only where the guard area, sentry range and ally filter already
+   * allow an attack. A second call under {@code source} replaces the first.
+   */
+  public static void focus(Id source, BiFunction<GolemHandle, PlayerRef, @Nullable LivingRef> target) {
+    FOCUS.put(Objects.requireNonNull(source), Objects.requireNonNull(target));
+  }
+
+  public static void clearFocus(Id source) {
+    FOCUS.remove(source);
+  }
+
+  /**
+   * The Guardian's pick for a ranged throw within {@code range}: a creeper hunting the owner first, then ranged mobs, then
+   * other hostiles, each nearest first, in sight of the golem and allowed by the owner's mob protections; null when none.
+   */
+  public static @Nullable LivingRef target(GolemHandle golem, PlayerRef owner, double range) {
+    GolemTargetPolicy policy = GolemancyRuntime.targetPolicy(List.of(GolemCoreType.GUARDIAN));
+    return policy instanceof GuardianTargetPolicy guardian ? guardian.throwTarget(golem, owner, range) : null;
+  }
+
+  @Nullable LivingRef throwTarget(GolemHandle golem, PlayerRef owner, double range) {
+    MobRef body = golem.entity();
+    if (owner == null || body == null || !body.isValid() || range <= 0D) {
+      return null;
+    }
+    Loc here = body.location();
+    LivingRef best = null;
+    int bestRank = Integer.MAX_VALUE;
+    double bestDistance = Double.MAX_VALUE;
+    double reach = range * range;
+    for (MobRef candidate : mobsNear(here, range, range, range)) {
+      if (candidate.uuid().equals(body.uuid()) || !candidate.isValid() || candidate.isDead() || !candidate.has(EntityTrait.ENEMY)) {
+        continue;
+      }
+      double distance = candidate.location().distanceSquared(here);
+      int rank = CREEPER.equals(candidate.type()) && targetOf(candidate, owner.uuid()) ? 0
+          : candidate.has(EntityTrait.SKELETON) || RANGED.contains(candidate.type()) ? 1 : 2;
+      if (distance > reach || rank > bestRank || (rank == bestRank && distance >= bestDistance) || !body.hasLineOfSight(candidate)) {
+        continue;
+      }
+      MinionTargeting.Candidate captured = MinionTargeting.captureOwned(owner.uuid(), candidate);
+      if (captured == null || captured.protectedFriendly() || !core.canEngage(owner, captured)) {
+        continue;
+      }
+      best = candidate;
+      bestRank = rank;
+      bestDistance = distance;
+    }
+    return best;
+  }
+
+  private @Nullable LivingRef focused(Watch watch, GolemHandle golem, PlayerRef owner) {
+    for (BiFunction<GolemHandle, PlayerRef, @Nullable LivingRef> offer : FOCUS.values()) {
+      LivingRef target = offer.apply(golem, owner);
+      if (target != null && allowsFocus(watch, target)) {
+        return target;
+      }
+    }
+    return null;
+  }
+
+  private boolean isFocus(Watch watch, GolemHandle golem, PlayerRef owner, LivingRef target) {
+    for (BiFunction<GolemHandle, PlayerRef, @Nullable LivingRef> offer : FOCUS.values()) {
+      LivingRef offered = offer.apply(golem, owner);
+      if (offered != null && offered.uuid().equals(target.uuid())) {
+        return allowsFocus(watch, target);
+      }
+    }
+    return false;
+  }
+
+  private boolean allowsFocus(Watch watch, LivingRef target) {
+    if (target.uuid().equals(watch.body().uuid()) || !AdaptApi.scheduler().owns(target) || !target.isValid() || target.isDead()) {
+      return false;
+    }
+    Loc at = target.location();
+    if (!covers(watch, at) || !inRange(watch, at)) {
+      return false;
+    }
+    MinionTargeting.Candidate captured = MinionTargeting.captureOwned(watch.ownerId(), target);
+    return captured != null && !captured.protectedFriendly() && engageable(watch, captured);
+  }
+
   @Override
   public LivingRef select(GolemHandle golem, PlayerRef owner) {
     Watch watch = watch(golem, owner);
     if (watch == null) {
       return null;
+    }
+    LivingRef focus = FOCUS.isEmpty() ? null : focused(watch, golem, owner);
+    if (focus != null) {
+      markEngaged(watch, focus.location());
+      return focus;
     }
     LivingRef attacker = avenge(watch);
     LivingRef target = attacker == null ? nearest(watch) : attacker;
@@ -75,6 +169,10 @@ final class GuardianTargetPolicy implements GolemTargetPolicy {
       return false;
     }
     Loc at = target.location();
+    if (!FOCUS.isEmpty() && isFocus(watch, golem, owner, target)) {
+      markEngaged(watch, at);
+      return true;
+    }
     if (!covers(watch, at) || !inRange(watch, at)) {
       return false;
     }
@@ -112,7 +210,7 @@ final class GuardianTargetPolicy implements GolemTargetPolicy {
     UUID ownerId = owner.uuid();
     UUID golemId = watch.body().uuid();
     for (MobRef candidate : candidates(watch)) {
-      if (candidate.uuid().equals(golemId) || !targetOf(candidate, ownerId) || !covers(watch, candidate.location())) {
+      if (candidate.uuid().equals(golemId) || !(targetOf(candidate, ownerId) || targetsWard(candidate, ownerId)) || !covers(watch, candidate.location())) {
         continue;
       }
       MinionTargeting.Candidate captured = MinionTargeting.captureOwned(ownerId, candidate);
@@ -315,6 +413,10 @@ final class GuardianTargetPolicy implements GolemTargetPolicy {
     int[] center = NodeArea.center(node.key());
     return new Box(center[0] + area.minX(), center[1] + area.minY(), center[2] + area.minZ(),
         center[0] + area.maxX() + 1D, center[1] + area.maxY() + 1D, center[2] + area.maxZ() + 1D);
+  }
+
+  private static boolean targetsWard(LivingRef candidate, UUID owner) {
+    return candidate instanceof MobRef mob && mob.target() != null && owner.equals(Bodyguards.wardOwner(mob.target()));
   }
 
   private static boolean targetOf(LivingRef candidate, UUID target) {

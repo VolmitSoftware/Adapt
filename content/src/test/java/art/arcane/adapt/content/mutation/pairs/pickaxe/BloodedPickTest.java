@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.testkit.FakeItem;
@@ -36,6 +38,15 @@ class BloodedPickTest {
   }
 
   @Test
+  void aNaturalOreStrikePaysOutWithoutARepairRoll() {
+    bench.kit.learn("pickaxe", "tragoul", AbilitySlot.FIRST, 3);
+    bench.player.setHealth(8D);
+    PickaxeKit.mine(bench, bench.world.set(2, 58, 2, "diamond_ore").blockAt(2, 58, 2));
+    assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(92);
+    assertThat(bench.player.health()).isEqualTo(9.5D);
+  }
+
+  @Test
   void sixteenBlocksDrinkOneHealthForFourDurability() {
     bench.kit.learn("pickaxe", "tragoul", AbilitySlot.FIRST, 1);
 
@@ -43,6 +54,16 @@ class BloodedPickTest {
 
     assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(96);
     assertThat(bench.player.health()).isEqualTo(19D);
+  }
+
+  @Test
+  void theDrinkIsDrawnOnThePlayersPick() {
+    bench.kit.learn("pickaxe", "tragoul", AbilitySlot.FIRST, 1);
+    List<AdaptEffectEvent> threads = PickaxeKit.sent(bench, PickaxesDeclarations.CUE_BLOOD_THREAD);
+
+    mine(16);
+
+    assertThat(threads).singleElement().satisfies((AdaptEffectEvent thread) -> assertThat(thread.entity()).isSameAs(bench.player));
   }
 
   @Test

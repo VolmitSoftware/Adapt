@@ -487,6 +487,64 @@ class GuardianTargetPolicyTest {
   }
 
   @Test
+  void interceptAlsoCoversWardedEntities() {
+    level(2);
+    GolemHandle golem = golem(GolemBody.IRON, GolemMode.WORK, at(0, 64, 0));
+    MobRef pet = living(MobRef.class, at(2, 64, 0));
+    MobRef chaser = mob("zombie", true, at(4, 64, 0));
+    when(chaser.target()).thenReturn(pet);
+    Bodyguards.ward(OWNER, (LivingRef warded) -> warded == pet);
+    try {
+      policy.tick(golem, owner);
+    } finally {
+      Bodyguards.unward(OWNER);
+    }
+
+    verify(chaser).setTarget(golem.entity());
+  }
+
+  @Test
+  void aFocusTargetWinsOnlyWhereTheGuardRulesAllowIt() {
+    GolemHandle golem = golem(GolemBody.IRON, GolemMode.WORK, at(0, 64, 0));
+    MobRef closest = mob("zombie", true, at(2, 64, 0));
+    MobRef offered = mob("cow", false, at(5, 64, 0));
+    MobRef far = mob("zombie", true, at(40, 64, 0));
+    AtomicReference<LivingRef> offer = new AtomicReference<>(offered);
+    Id source = Id.of("adapt", "test_focus");
+    GuardianTargetPolicy.focus(source, (GolemHandle handle, PlayerRef player) -> offer.get());
+    try {
+      assertThat(policy.select(golem, owner)).isSameAs(offered);
+      assertThat(policy.holds(golem, owner, offered)).isTrue();
+
+      offer.set(far);
+      assertThat(policy.select(golem, owner)).isSameAs(closest);
+    } finally {
+      GuardianTargetPolicy.clearFocus(source);
+    }
+    assertThat(policy.holds(golem, owner, offered)).isFalse();
+  }
+
+  @Test
+  void theThrowTargetPrefersCreepersHuntingTheOwnerThenRangedMobsInSight() {
+    GolemHandle golem = golem(GolemBody.IRON, GolemMode.FOLLOW, at(0, 64, 0));
+    MobRef zombie = mob("zombie", true, at(2, 64, 0));
+    MobRef skeleton = mob("skeleton", true, at(6, 64, 0));
+    when(skeleton.has(EntityTrait.SKELETON)).thenReturn(true);
+    MobRef creeper = mob("creeper", true, at(9, 64, 0));
+    when(golem.entity().hasLineOfSight(any(EntityRef.class))).thenReturn(true);
+
+    assertThat(policy.throwTarget(golem, owner, 16D)).isSameAs(skeleton);
+
+    when(creeper.target()).thenReturn(owner);
+    assertThat(policy.throwTarget(golem, owner, 16D)).isSameAs(creeper);
+
+    when(golem.entity().hasLineOfSight(creeper)).thenReturn(false);
+    when(golem.entity().hasLineOfSight(skeleton)).thenReturn(false);
+    assertThat(policy.throwTarget(golem, owner, 16D)).isSameAs(zombie);
+    assertThat(policy.throwTarget(golem, owner, 1D)).isNull();
+  }
+
+  @Test
   void interceptNeedsItsLevelAndAnOnlineOwner() {
     GolemHandle golem = golem(GolemBody.IRON, GolemMode.WORK, at(0, 64, 0));
     MobRef chaser = mob("zombie", true, at(4, 64, 0));

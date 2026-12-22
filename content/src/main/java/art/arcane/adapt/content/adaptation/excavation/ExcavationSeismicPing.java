@@ -27,9 +27,9 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -50,6 +50,7 @@ import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
@@ -71,6 +72,9 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
   private static final int MAX_SCAN_RANGE = 32;
   private static final int MAX_BLOCK_CHECKS_PER_ACTIVATION = 2048;
   private static final int MAX_MASTERWORK_ORES = 8;
+  /** Ticks a ping's last crack decal takes to fade after the front reaches the ore, with a margin. */
+  static final int PING_TAIL_TICKS = 10;
+  static final Id GRAVEL_HIT = Id.minecraft("block.gravel.hit");
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, UUID> activeScans = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> activeRevealWindows = new ConcurrentHashMap<>();
@@ -144,10 +148,10 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
 
     Loc blockLocation = e.block().location();
     int scanRange = getScanRange(level);
-    startScan(p, blockLocation, scanRange);
+    startScan(p, blockLocation, e.block().state(), scanRange);
   }
 
-  private void startScan(PlayerRef p, Loc origin, int scanRange) {
+  private void startScan(PlayerRef p, Loc origin, BlockStateRef dug, int scanRange) {
     WorldRef world = origin.world();
     if (world == null) {
       return;
@@ -157,7 +161,7 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
     int checks = Math.min(MAX_BLOCK_CHECKS_PER_ACTIVATION, Math.max(1, getConfig().maxBlockChecks));
     BlockScan request = ExcavationOreScan.request(origin,
         new ExcavationOreScan.Limits(scanRange, getConfig().denseScanRadius, checks, oresPerPing(p)), ores::allows,
-        (BlockScan.Result result) -> completeScan(p, origin, scanRange, result));
+        (BlockScan.Result result) -> completeScan(p, origin, dug, scanRange, result));
     synchronized (revealLifecycleLock) {
       UUID playerId = p.uuid();
       if (!acceptingReveals.get()
@@ -169,14 +173,14 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
     }
   }
 
-  private void completeScan(PlayerRef p, Loc blockLocation, int scanRange,
+  private void completeScan(PlayerRef p, Loc blockLocation, BlockStateRef dug, int scanRange,
                             BlockScan.Result result) {
     UUID playerId = p.uuid();
     if (!result.scan().equals(activeScans.get(playerId))) {
       return;
     }
 
-    boolean scheduled = AdaptApi.scheduler().runEntity(p, () -> completeScanOnPlayerThread(p, blockLocation, scanRange, result));
+    boolean scheduled = AdaptApi.scheduler().runEntity(p, () -> completeScanOnPlayerThread(p, blockLocation, dug, scanRange, result));
     if (!scheduled) {
       synchronized (revealLifecycleLock) {
         if (acceptingReveals.get() && activeScans.remove(playerId, result.scan())) {
@@ -186,7 +190,7 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
     }
   }
 
-  private void completeScanOnPlayerThread(PlayerRef p, Loc blockLocation, int scanRange,
+  private void completeScanOnPlayerThread(PlayerRef p, Loc blockLocation, BlockStateRef dug, int scanRange,
                                           BlockScan.Result result) {
     synchronized (revealLifecycleLock) {
       UUID playerId = p.uuid();
@@ -196,8 +200,8 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
 
       List<BlockScan.Match> matches = result.matches();
       if (matches.isEmpty()) {
-        fx(blockLocation.add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p)
-            .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.3f, 0.5f);
+        fx(blockLocation.add(0.5, 0.5, 0.5), FxPriority.TRANSITION, FxKind.FUNCTIONAL, p).only(p)
+            .sound(GRAVEL_HIT, 0.35f, 0.5f);
         cooldowns.mark(playerId, pingCooldownMillis(p, getActiveLevel(p)));
         return;
       }
@@ -210,16 +214,23 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
       List<BlockScan.Match> shown = matches.subList(0, Math.min(matches.size(), oresPerPing(p)));
       AtomicInteger markersLeft = new AtomicInteger(shown.size());
       int glowTicks = Dowser.glowTicks(this, p);
+      Vec3 dugCenter = blockLocation.position().add(0.5D, 0.5D, 0.5D);
+      Vec3 face = dugFace(dugCenter, playerOrigin.position());
+      boolean crackShown = false;
       for (BlockScan.Match match : shown) {
         Loc matchCenter = match.center(result.world());
         double reach = blockLocation.position().distance(matchCenter.position());
         int delay = ExcavationFidelity.marks(p)
             ? ExcavationMotion.shellDelay(reach, ExcavationFidelity.SONAR_BLOCKS_PER_TICK) : 0;
-        ExcavationFidelity.cue(this, blockLocation.add(0.5, 0.5, 0.5), "seismic_ping", FxArgs.builder()
-                .vector("target", matchCenter.position()).number("speed", ExcavationFidelity.SONAR_BLOCKS_PER_TICK)
-                .color("color", preference(p, COLOR).color(oreTint(match.block()))).build(),
-            FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter ignored) -> {
-            });
+        FxArgs args = FxArgs.builder().vector("origin", dugCenter).vector("target", matchCenter.position())
+            .number("speed", ExcavationFidelity.SONAR_BLOCKS_PER_TICK).vector("face", face)
+            .color("color", preference(p, COLOR).color(oreTint(match.block()))).build();
+        if (!ExcavationFidelity.playOwn(this, p, "seismic_ping", args,
+            pingTicks(dugCenter.distance(matchCenter.position()), ExcavationFidelity.SONAR_BLOCKS_PER_TICK)) && !crackShown) {
+          crackShown = true;
+          fx(Loc.of(blockLocation.world(), dugCenter.add(face.multiply(0.5D))), FxPriority.GAMEPLAY,
+              FxKind.AESTHETIC, p).only(p).particle(Particles.blockCrack(dug), 4, 0, 0, 0, 0.2D, 0.02D);
+        }
         boolean nearest = match == target;
         if (delay <= 0 || !AdaptApi.scheduler().runEntity(p,
             () -> showOreMarker(p, result.world(), match, nearest, glowTicks, revealId, markersLeft), delay)) {
@@ -230,6 +241,23 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
       addStat(p, "excavation.seismic-ping.pings-triggered", 1);
       xp(p, getConfig().xpPerPing + (getValue(target.block()) * getConfig().targetValueXpMultiplier));
     }
+  }
+
+  /** Ticks a ping cue runs: its front's travel to an ore {@code distance} away, then the fade of the last crack. */
+  static int pingTicks(double distance, double speed) {
+    return (int) Math.ceil(distance / Math.max(0.05D, speed)) + PING_TAIL_TICKS;
+  }
+
+  /** The face of the dug block the digger broke it from: the axis it is mostly seen along, pointing out at them. */
+  static Vec3 dugFace(Vec3 center, Vec3 eye) {
+    Vec3 out = eye.subtract(center);
+    double ax = Math.abs(out.x());
+    double ay = Math.abs(out.y());
+    double az = Math.abs(out.z());
+    if (ay >= ax && ay >= az) {
+      return new Vec3(0D, Math.signum(out.y()) == 0D ? 1D : Math.signum(out.y()), 0D);
+    }
+    return ax >= az ? new Vec3(Math.signum(out.x()), 0D, 0D) : new Vec3(0D, 0D, Math.signum(out.z()));
   }
 
   public static Rgb oreTint(Id type) {
@@ -349,8 +377,8 @@ public class ExcavationSeismicPing extends SimpleAdaptation<ExcavationSeismicPin
   private void playPingSound(PlayerRef p, double distance, int range) {
     double normalized = Math.min(1.0, distance / Math.max(1.0, range));
     float pitch = (float) Math.max(0.45, Math.min(1.95, 1.9 - (normalized * 1.1)));
-    fx(p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p)
-        .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, pitch, Sounds.BLOCK_NOTE_BLOCK_BIT, 0.65f, (float) Math.min(2.0, pitch + 0.2));
+    fx(p.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p).only(p)
+        .chord(Sounds.BLOCK_DEEPSLATE_PLACE, 0.8f, pitch, GRAVEL_HIT, 0.5f, (float) Math.min(2.0, pitch + 0.2));
   }
 
   @Handle

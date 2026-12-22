@@ -142,7 +142,7 @@ public final class MonsoonFields extends PairAbility<MonsoonFields.Config> imple
     @ConfigDoc(value = "Growth Aura reach while wet at levels 1, 2 and 3, as a multiple of its own radius.", impact = "Higher values grow crops farther out.")
     double[] reachByLevel = {1.25D, 1.5D, 2D};
     @ConfigDoc(value = "Stages a crop replanted while wet comes back with at levels 1, 2 and 3.", impact = "Higher values ripen replanted fields sooner; 0 turns it off.")
-    int[] replantStagesByLevel = {0, 1, 1};
+    int[] replantStagesByLevel = {1, 1, 2};
     @ConfigDoc(value = "Level from which the wet pulse also grows crops inside the aura's own radius.", impact = "Lower values give the extra stage sooner.")
     int innerStageLevel = 3;
     @ConfigDoc(value = "Spots one wet pulse samples, once a second.", impact = "Higher values grow more per second.")

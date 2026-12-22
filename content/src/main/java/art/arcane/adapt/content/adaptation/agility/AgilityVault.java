@@ -34,6 +34,10 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -64,9 +68,14 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.api.world.BlockTagSet;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
@@ -84,11 +93,24 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
   private static final double FENCE_PROBE_START = 0.35D;
   private static final double FENCE_PROBE_STEP = 0.20D;
   private static final double FENCE_PROBE_LIMIT = 1.60D;
+  private static final double LEG_PROBE = 0.5D;
+  /** Collision top of a fence, wall or gate above its block. */
+  private static final double RAIL_COLLISION = 1.5D;
+  /** Drawn top of a fence, wall or gate above its block, where the hand lands. */
+  private static final double RAIL_TOP = 1.0D;
+  private static final double RAIL_INSET = 0.3D;
+  private static final double CLEAR_MARGIN = 0.05D;
+  static final int MAX_PLANT_DELAY = 12;
   private static final BlockTagSet FENCES = new BlockTagSet(Id.minecraft("fences"));
   private static final BlockTagSet WALLS = new BlockTagSet(Id.minecraft("walls"));
   private static final BlockTagSet FENCE_GATES = new BlockTagSet(Id.minecraft("fence_gates"));
 
   private final Map<UUID, Double> armedBonuses = playerState();
+  private static final List<Consumer<PlayerRef>> VAULT_WATCHERS = new CopyOnWriteArrayList<>();
+  private static final double LEDGE_REACH = 1.7D;
+  private static final double LEDGE_HEIGHT = 1.6D;
+  private static final double MANTLE_MARGIN = 0.3D;
+  private static final double MAX_MANTLE_SPEED = 0.6D;
 
   private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_VAULT);
 
@@ -128,7 +150,69 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
     if (getActiveLevel(p) > 0) {
       addStat(p, "agility.vault.vaults", 1);
       SkillAgility.flow(this, p, "vault");
+      announceVault(p);
     }
+  }
+
+  /** Ends any cooldown the player's predicted Vault carries; Vault itself holds none on the server. */
+  public void clearCooldown(UUID player) {
+    PlayerRef p = AdaptApi.platform().host().player(player);
+    if (p != null && kernel.granted(player)) {
+      kernel.charge(p, kernel.state(p).charges(), 0);
+    }
+  }
+
+  /** Called as a vault launches, on the kernel and the server path. */
+  public static Subscription onVault(Consumer<PlayerRef> watcher) {
+    VAULT_WATCHERS.add(watcher);
+    return () -> VAULT_WATCHERS.remove(watcher);
+  }
+
+  private static void announceVault(PlayerRef p) {
+    for (Consumer<PlayerRef> watcher : VAULT_WATCHERS) {
+      watcher.accept(p);
+    }
+  }
+
+  /** The up-and-forward launch that lands the player on {@code ledgeTop}, as Vault's corrected jump aims it. */
+  public static Vec3 mantleVelocity(PlayerRef player, Loc ledgeTop) {
+    Loc feet = player.location();
+    double rise = Math.max(0D, ledgeTop.y() - feet.y()) + MANTLE_MARGIN;
+    double up = AgilityJumpPhysics.strengthForHeight(rise);
+    Vec3 flat = new Vec3(ledgeTop.x() - feet.x(), 0D, ledgeTop.z() - feet.z());
+    double distance = flat.length();
+    if (distance <= 1.0E-4D) {
+      return new Vec3(0D, up, 0D);
+    }
+    double ticks = Math.max(1D, up / 0.08D);
+    double forward = Math.min(MAX_MANTLE_SPEED, distance * 0.09D / (1D - Math.pow(0.91D, ticks)));
+    Vec3 along = flat.multiply(forward / distance);
+    return new Vec3(along.x(), up, along.z());
+  }
+
+  /**
+   * Vaults the player onto {@code ledge} with Vault's reach and headroom checks, client-applied where kernels run;
+   * false when the player has no Vault, is not eligible or the ledge is out of reach or roofed.
+   */
+  public boolean vaultOnto(PlayerRef player, BlockRef ledge) {
+    if (getActiveLevel(player) <= 0 || !isVaultEligible(player) || ledge.isPassable()) {
+      return false;
+    }
+    Loc feet = player.location();
+    double rise = (ledge.y() + 1D) - feet.y();
+    double dx = (ledge.x() + 0.5D) - feet.x();
+    double dz = (ledge.z() + 0.5D) - feet.z();
+    if (rise < 0D || rise > LEDGE_HEIGHT || (dx * dx) + (dz * dz) > LEDGE_REACH * LEDGE_REACH
+        || !ledge.relative(0, 1, 0).isPassable() || !ledge.relative(0, 2, 0).isPassable()) {
+      return false;
+    }
+    Loc top = new Loc(feet.world(), ledge.x() + 0.5D, ledge.y() + 1D, ledge.z() + 0.5D);
+    MotionPush.velocity(player, mantleVelocity(player, top));
+    player.setFallDistance(0F);
+    addStat(player, "agility.vault.vaults", 1);
+    SkillAgility.flow(this, player, "vault");
+    announceVault(player);
+    return true;
   }
 
   @Override
@@ -180,8 +264,10 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
     }
 
     Loc origin = e.from();
-    Vec3 direction = horizontalDirection(e.to().position().subtract(origin.position()), origin.direction());
-    withPlayerThread(p, e, () -> attemptVault(p, origin, direction));
+    Vec3 moved = e.to().position().subtract(origin.position());
+    Vec3 direction = horizontalDirection(moved, origin.direction());
+    double pace = moved.isFinite() ? moved.withY(0D).length() : 0D;
+    withPlayerThread(p, e, () -> attemptVault(p, origin, direction, pace));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -245,8 +331,44 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
     return corrected.withY(correctedVerticalVelocity(corrected.y(), risenHeight, targetHeight));
   }
 
-  static void synchronizeCorrectedVelocity(PlayerRef player, Vec3 existingVelocity, double risenHeight, double targetHeight) {
-    player.setVelocity(correctedVelocity(existingVelocity, risenHeight, targetHeight));
+  static Vec3 synchronizeCorrectedVelocity(PlayerRef player, Vec3 existingVelocity, double risenHeight, double targetHeight) {
+    Vec3 corrected = correctedVelocity(existingVelocity, risenHeight, targetHeight);
+    player.setVelocity(corrected);
+    return corrected;
+  }
+
+  /**
+   * The level part of whichever is faster: the server velocity, which holds pushes other abilities gave, or the
+   * movement the client last reported, which alone holds the player's own running.
+   */
+  static Vec3 carriedHorizontal(Vec3 serverVelocity, Vec3 clientMovement) {
+    Vec3 server = serverVelocity == null || !serverVelocity.isFinite() ? Vec3.ZERO : serverVelocity.withY(0D);
+    Vec3 client = clientMovement == null || !clientMovement.isFinite() ? Vec3.ZERO : clientMovement.withY(0D);
+    return client.lengthSquared() > server.lengthSquared() ? client : server;
+  }
+
+  /**
+   * Ticks after the lift at which the feet, {@code risenHeight} up and rising at {@code verticalVelocity}, first clear
+   * {@code clearance}; the apex tick when they never do.
+   */
+  static int plantDelay(double risenHeight, double verticalVelocity, double clearance) {
+    double rise = risenHeight;
+    double velocity = verticalVelocity;
+    for (int tick = 1; tick <= MAX_PLANT_DELAY; tick++) {
+      rise += velocity;
+      velocity = AgilityJumpPhysics.nextVerticalVelocity(velocity);
+      if (rise >= clearance || velocity <= 0D) {
+        return tick;
+      }
+    }
+    return MAX_PLANT_DELAY;
+  }
+
+  /** Where the hand lands on {@code rail}: its drawn top, under the player's line and inside the post. */
+  static Vec3 railContact(BlockRef rail, Loc player) {
+    double x = Math.max(rail.x() + RAIL_INSET, Math.min(rail.x() + 1D - RAIL_INSET, player.x()));
+    double z = Math.max(rail.z() + RAIL_INSET, Math.min(rail.z() + 1D - RAIL_INSET, player.z()));
+    return new Vec3(x, rail.y() + RAIL_TOP, z);
   }
 
   private void refreshPreArm(PlayerRef p, Loc origin, Vec3 direction) {
@@ -267,7 +389,7 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
     return getActiveLevel(p);
   }
 
-  private void attemptVault(PlayerRef p, Loc origin, Vec3 direction) {
+  private void attemptVault(PlayerRef p, Loc origin, Vec3 direction, double pace) {
     if (getActiveLevel(p) <= 0 || !isVaultEligible(p)) {
       disarm(p);
       return;
@@ -282,16 +404,13 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
     arm(p);
     double originY = origin.y();
     WorldRef originWorld = origin.world();
-    if (!AdaptApi.scheduler().runEntity(p, () -> finishVaultJump(p, originWorld, originY), 1)) {
+    if (!AdaptApi.scheduler().runEntity(p, () -> finishVaultJump(p, originWorld, originY, fence, direction, pace), 1)) {
       disarm(p);
     }
 
-    fx(origin.add(0D, 0.2D, 0D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
-        .particle(Particles.blockCrack(fence.state()), 5, 0D, 0.1D, 0D, 0.25D, 0.05D)
-        .chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.7F, 1.2F, Sounds.ENTITY_PHANTOM_FLAP, 0.4F, 1.5F);
-
     addStat(p, "agility.vault.vaults", 1);
     SkillAgility.flow(this, p, "vault");
+    announceVault(p);
   }
 
   private void arm(PlayerRef p) {
@@ -318,14 +437,53 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
     AdaptAttributeService.get().remove(p, getId().toString(), SLOT_VAULT, Attributes.JUMP_STRENGTH);
   }
 
-  private void finishVaultJump(PlayerRef p, WorldRef originWorld, double originY) {
+  private void finishVaultJump(PlayerRef p, WorldRef originWorld, double originY, BlockRef fence, Vec3 direction,
+                               double pace) {
     disarm(p);
-    if (!isRuntimeRegistered() || !p.isOnline() || !p.isValid() || p.isDead() || p.isOnGround()
-        || !p.world().uid().equals(originWorld.uid()) || getActiveLevel(p) <= 0 || !isVaultEligible(p)) {
+    if (!stillVaulting(p, originWorld)) {
       return;
     }
 
-    synchronizeCorrectedVelocity(p, p.velocity(), p.location().y() - originY, getConfig().jumpHeight);
+    double rise = p.location().y() - originY;
+    Vec3 server = p.velocity();
+    Vec3 lift = synchronizeCorrectedVelocity(p, carriedHorizontal(server, p.movement()).withY(server.y()), rise,
+        getConfig().jumpHeight);
+    double clearance = fence.y() + RAIL_COLLISION + CLEAR_MARGIN - originY;
+    int delay = plantDelay(rise, lift.y(), clearance);
+    double planted = lift.y();
+    for (int tick = 0; tick < delay; tick++) {
+      planted = AgilityJumpPhysics.nextVerticalVelocity(planted);
+    }
+    double fall = planted;
+    AdaptApi.scheduler().runEntity(p, () -> plant(p, originWorld, fence, direction, pace, fall), delay);
+  }
+
+  /** The hand lands on the rail and throws the player over it at no less than their running pace. */
+  private void plant(PlayerRef p, WorldRef originWorld, BlockRef fence, Vec3 direction, double pace, double fall) {
+    if (!stillVaulting(p, originWorld)) {
+      return;
+    }
+    double speed = Math.max(Math.max(pace, carriedHorizontal(p.velocity(), p.movement()).length()),
+        getConfig().plantSpeed);
+    p.setVelocity(direction.multiply(speed).withY(fall));
+    p.setFallDistance(0F);
+    plantFx(p, fence, direction);
+  }
+
+  private boolean stillVaulting(PlayerRef p, WorldRef originWorld) {
+    return isRuntimeRegistered() && p.isOnline() && p.isValid() && !p.isDead() && !p.isOnGround()
+        && p.world().uid().equals(originWorld.uid()) && getActiveLevel(p) > 0 && isVaultEligible(p);
+  }
+
+  private void plantFx(PlayerRef p, BlockRef fence, Vec3 direction) {
+    Loc feet = p.location();
+    Vec3 rail = railContact(fence, feet);
+    FxCue cue = new FxCue(AgilityMotionIds.CUE_VAULT, FxArgs.builder().vector("direction", direction)
+        .vector("rail", rail).id("block", fence.type()).build());
+    Fx.cue(this, p, cue, FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+        .particle(Particles.blockCrack(fence.state()), 4, rail.x() - feet.x(), rail.y() - feet.y(),
+            rail.z() - feet.z(), 0.12D, 0.04D)
+        .sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.6F, 1.25F));
   }
 
   private boolean requiresOwnerMaintenance(UUID playerId) {
@@ -356,10 +514,12 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
 
   static BlockRef findFence(Loc origin, Vec3 direction, Predicate<Id> fencePredicate) {
     WorldRef world = origin.world();
+    // The legs' row, not floor(feet): feet on a path, farmland or slab sit inside the floor block's own row.
+    int legs = (int) Math.floor(origin.y() + LEG_PROBE);
     for (double distance = FENCE_PROBE_START; distance <= FENCE_PROBE_LIMIT; distance += FENCE_PROBE_STEP) {
       BlockRef block = world.blockAt(
           (int) Math.floor(origin.x() + (direction.x() * distance)),
-          (int) Math.floor(origin.y()),
+          legs,
           (int) Math.floor(origin.z() + (direction.z() * distance)));
       if (fencePredicate.test(block.type())) {
         return block;
@@ -394,6 +554,8 @@ public class AgilityVault extends SimpleAdaptation<AgilityVault.Config> {
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Jump apex in blocks when clearing a fence.", impact = "Higher values clear fences with more vertical margin.")
     double jumpHeight = 1.75D;
+    @ConfigDoc(value = "Least level speed in blocks per tick the hand plant throws you over the rail; a faster runner keeps their own speed.", impact = "Higher values carry a walking vault further past the fence.")
+    double plantSpeed = 0.32D;
 
     public Config() {
       baseCost = 1;

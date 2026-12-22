@@ -6,26 +6,21 @@ import art.arcane.adapt.content.adaptation.crafting.upgraded.GrandArtisan;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
-import art.arcane.adapt.platform.event.entity.DamageCause;
-import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
 import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
-import art.arcane.adapt.testkit.FakeProjectile;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -39,6 +34,7 @@ class ArmoredInterceptionTest {
   @BeforeEach
   void start() {
     pets = new PetBench(data, SkillCrafting.class, "crafting", AbilitySlot.THIRD);
+    pets.bench.platform.items().durability("wolf_armor", 64);
   }
 
   @AfterEach
@@ -51,14 +47,15 @@ class ArmoredInterceptionTest {
     pets.learn(1);
     pets.upgrade("taming", BloodBond.class, 1);
     PetMob wolf = pets.wolf(1.5D, 0.5D);
-    wolf.setHealth(10D);
+
     FakeItem armor = FakeItem.tool("wolf_armor", 64);
     armor.data().set(CraftingMasterwork.MASTERWORK_KEY, (byte) 1);
     wolf.setEquipment(EquipmentSlot.BODY, armor);
 
-    shot(pets.enemy("skeleton", 8.5D, 0.5D), true);
+    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
 
-    assertThat(wolf.health()).isEqualTo(12D);
+    assertThat(wolf.health()).isEqualTo(20D);
+    assertThat(wolf.equipment(EquipmentSlot.BODY).damage()).isEqualTo(10);
   }
 
   @Test
@@ -66,7 +63,6 @@ class ArmoredInterceptionTest {
     pets.learn(1);
     pets.upgrade("taming", BloodBond.class, 1);
     pets.upgrade("crafting", GrandArtisan.class, 1);
-    pets.bench.platform.items().durability("wolf_armor", 64);
     ItemRef armor = null;
     for (int i = 0; i < 60 && armor == null; i++) {
       ItemRef crafted = craft(FakeItem.tool("wolf_armor", 64));
@@ -77,9 +73,10 @@ class ArmoredInterceptionTest {
     wolf.setHealth(10D);
     wolf.setEquipment(EquipmentSlot.BODY, armor);
 
-    shot(pets.enemy("skeleton", 8.5D, 0.5D), true);
+    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
 
-    assertThat(wolf.health()).isEqualTo(12D);
+    assertThat(wolf.health()).isEqualTo(10D);
+    assertThat(wolf.equipment(EquipmentSlot.BODY).damage()).isEqualTo(10);
   }
 
   @Test
@@ -90,9 +87,38 @@ class ArmoredInterceptionTest {
     wolf.setHealth(10D);
     wolf.setEquipment(EquipmentSlot.BODY, FakeItem.tool("wolf_armor", 64));
 
-    shot(pets.enemy("skeleton", 8.5D, 0.5D), true);
+    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
 
-    assertThat(wolf.health()).isEqualTo(10D);
+    assertThat(wolf.health()).isEqualTo(8D);
+  }
+
+  @Test
+  void strippedMasterworkCannotPayForAnIntercept() {
+    pets.learn(3);
+    pets.upgrade("taming", BloodBond.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    FakeItem armor = FakeItem.tool("wolf_armor", 64);
+    armor.data().set(CraftingMasterwork.MASTERWORK_KEY, (byte) 8);
+    wolf.setEquipment(EquipmentSlot.BODY, armor);
+
+    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
+
+    assertThat(wolf.health()).isEqualTo(18D);
+    assertThat(armor.damage()).isZero();
+  }
+
+  @Test
+  void boltKeepsTheCatchButCannotInjureTheArmoredPetLater() {
+    pets.learn(3);
+    pets.upgrade("taming", BloodBond.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    FakeItem armor = FakeItem.tool("wolf_armor", 64);
+    armor.data().set(CraftingMasterwork.MASTERWORK_KEY, (byte) 1);
+    wolf.setEquipment(EquipmentSlot.BODY, armor);
+
+    assertThat(pets.incomingBolt(pets.enemy("skeleton", 8.5D, 0.5D))).isZero();
+    assertThat(wolf.health()).isEqualTo(20D);
+    assertThat(armor.damage()).isEqualTo(6);
   }
 
   private ItemRef craft(ItemRef result) {
@@ -100,15 +126,5 @@ class ArmoredInterceptionTest {
         InventoryAction.PICKUP_ALL, -1, result, FakeItem.empty(), Id.minecraft("wolf_armor"), CraftItemEvent.RecipeKind.SHAPED,
         List.of());
     return pets.bench.adapt.post(event).currentItem();
-  }
-
-  private EntityDamageByEntityEvent shot(PetMob shooter, boolean taken) {
-    FakeProjectile arrow = pets.bench.world.add(new FakeProjectile(Id.minecraft("arrow"), new Loc(pets.bench.world, 6D, 62D, 0.5D)));
-    arrow.setShooter(shooter);
-    arrow.setVelocity(new Vec3(-1D, 0D, 0D));
-    EntityDamageByEntityEvent e = new EntityDamageByEntityEvent(pets.player, arrow, shooter, DamageCause.PROJECTILE,
-        Id.minecraft("arrow"), 5D, false, FinalDamage.IDENTITY);
-    e.setCancelled(taken);
-    return pets.bench.adapt.post(e);
   }
 }

@@ -52,7 +52,7 @@ class HiddenDebtTest {
     tick();
 
     assertThat(bench.platform.fx().particles()).isEmpty();
-    assertThat(GuardKit.owed(bench.player)).isCloseTo(owed * 0.95D, within(1.0E-6D));
+    assertThat(GuardKit.owed(bench.player)).isCloseTo(owed * 0.9D, within(1.0E-6D));
   }
 
   @Test

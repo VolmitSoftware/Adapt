@@ -39,7 +39,7 @@ class TrenchMacheteTest {
 
     swords.swing();
 
-    assertThat(swords.bench.count(Id.minecraft("dirt")) + swords.bench.count(Id.minecraft("sand"))).isEqualTo(4);
+    assertThat(swords.bench.count(Id.minecraft("dirt")) + swords.bench.count(Id.minecraft("sand"))).isEqualTo(6);
   }
 
   @Test

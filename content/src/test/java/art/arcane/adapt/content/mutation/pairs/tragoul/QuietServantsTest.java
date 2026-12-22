@@ -56,7 +56,7 @@ class QuietServantsTest {
 
     strike(servant, victim, 10D);
     assertThat(servant.isSilent()).isTrue();
-    assertThat(hit.damage()).isCloseTo(10D * (1D + ((multiplier - 1D) * 0.3D)), within(1.0E-9D));
+    assertThat(hit.damage()).isCloseTo(10D * (1D + ((multiplier - 1D) * 0.5D)), within(1.0E-9D));
     strike(servant, victim, 10D);
     assertThat(hit.damage()).isCloseTo(10D, within(1.0E-9D));
   }

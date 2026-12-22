@@ -1,20 +1,24 @@
 package art.arcane.adapt.client.wave;
 
+import art.arcane.adapt.api.world.FlyInPath;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.client.fx.ItemFlight;
+import art.arcane.adapt.client.world.ItemDraw;
+import art.arcane.adapt.client.world.WorldLayers;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** {@link WaveWorld} on the client's current level. */
@@ -23,6 +27,7 @@ final class MinecraftWaveWorld implements WaveWorld {
     private static final int SEARCH_UP = 2;
     private static final int SEARCH_DOWN = 4;
     private static MinecraftWaveWorld current;
+    private static boolean drawing;
 
     private final ClientLevel level;
 
@@ -39,6 +44,11 @@ final class MinecraftWaveWorld implements WaveWorld {
         }
         MinecraftWaveWorld world = current;
         if (world == null || world.level != level) {
+            if (!drawing) {
+                drawing = true;
+                WorldLayers.add((WorldLayers.Frame frame) -> ItemDraw.items(frame, ItemFlight.frame(frame.partialTick())));
+            }
+            ItemFlight.clear();
             world = new MinecraftWaveWorld(level);
             current = world;
         }
@@ -74,15 +84,6 @@ final class MinecraftWaveWorld implements WaveWorld {
     }
 
     @Override
-    public void itemSprite(Id item, double x, double y, double z) {
-        Item value = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(item.namespace(), item.path()));
-        if (value == null || value == Items.AIR) {
-            return;
-        }
-        level.addParticle(new ItemParticleOption(ParticleTypes.ITEM, value), x, y, z, 0.0D, 0.0D, 0.0D);
-    }
-
-    @Override
     public void experienceSprite(double x, double y, double z) {
         level.addParticle(new DustParticleOptions(ORB_COLOR, 0.6F), x, y, z, 0.0D, 0.0D, 0.0D);
     }
@@ -95,8 +96,28 @@ final class MinecraftWaveWorld implements WaveWorld {
     }
 
     @Override
-    public double[] entityPosition(int entityId) {
+    public void item(Object key, ItemFlight.Model model) {
+        ItemFlight.show(key, model);
+    }
+
+    @Override
+    public void endTick() {
+        ItemFlight.tick();
+    }
+
+    @Override
+    public Vec3 landing(int entityId, FlyInSpec.FlightEnd end) {
         Entity entity = level.getEntity(entityId);
-        return entity == null ? null : new double[]{entity.getX(), entity.getEyeY() - 0.4D, entity.getZ()};
+        if (entity == null) {
+            return null;
+        }
+        Minecraft minecraft = Minecraft.getInstance();
+        boolean seenFromItsEyes = entity == minecraft.getCameraEntity() && minecraft.options.getCameraType().isFirstPerson();
+        FlyInSpec.FlightEnd landing = end == FlyInSpec.FlightEnd.MOUTH && seenFromItsEyes ? FlyInSpec.FlightEnd.HAND : end;
+        LivingEntity living = entity instanceof LivingEntity alive ? alive : null;
+        double bodyYaw = living == null ? entity.getYRot() : living.yBodyRot;
+        boolean leftHanded = living != null && living.getMainArm() == HumanoidArm.LEFT;
+        return FlyInPath.end(landing, new Vec3(entity.getX(), entity.getY(), entity.getZ()), bodyYaw, entity.getYHeadRot(),
+                entity.getEyeHeight(), entity.getBbWidth(), leftHanded);
     }
 }

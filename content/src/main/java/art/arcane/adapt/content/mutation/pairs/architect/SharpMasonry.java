@@ -43,7 +43,7 @@ public final class SharpMasonry extends PairAbility<SharpMasonry.Config> {
   }
 
   private void seen(@Nullable BrickbatHits.Throw hit) {
-    if (hit != null && getActiveLevel(hit.thrower()) > 0 && (hit.target() != null || MirroredMasonry.isGlass(hit.block()))) {
+    if (hit != null && getActiveLevel(hit.thrower()) > 0 && (hit.target() != null || isGlass(hit.block()))) {
       fire(hit.thrower(), hit.target(), hit.impact(), false, hit);
     }
   }
@@ -61,7 +61,7 @@ public final class SharpMasonry extends PairAbility<SharpMasonry.Config> {
       Bleeds.start(this, player, hit.target(), bleed, getConfig().damagePerProc);
       bled++;
     }
-    if (MirroredMasonry.isGlass(hit.block())) {
+    if (isGlass(hit.block())) {
       double radius = byLevel(getConfig().shatterRadiusByLevel, use.level());
       for (EntityRef entity : hit.impact().world().entitiesIn(Box.around(hit.impact().position(), radius, radius, radius),
           (EntityRef candidate) -> candidate instanceof LivingRef && candidate.has(EntityTrait.ENEMY))) {
@@ -81,12 +81,16 @@ public final class SharpMasonry extends PairAbility<SharpMasonry.Config> {
     return bled > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
+  private static boolean isGlass(Id type) {
+    return type.path().contains("glass");
+  }
+
   @ConfigDescription("Thrown blocks bleed what they hit, and thrown glass bleeds everything near where it shatters.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the bleed lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values bleed longer.")
-    long[] bleedMillisByLevel = {1_000L, 2_000L, 3_000L};
+    long[] bleedMillisByLevel = {2000L, 3500L, 5000L};
     @ConfigDoc(value = "How far glass shatters at levels 1, 2 and 3, in blocks.", impact = "Higher values bleed more of a crowd.")
-    double[] shatterRadiusByLevel = {1D, 1.5D, 2D};
+    double[] shatterRadiusByLevel = {1.5D, 2D, 2.5D};
     @ConfigDoc(value = "Damage each half second of bleeding.", impact = "Higher values make bleeds hurt more.")
     double damagePerProc = 0.5D;
   }

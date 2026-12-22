@@ -32,7 +32,6 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
@@ -102,8 +101,8 @@ public class ExcavationTunneler extends SimpleAdaptation<ExcavationTunneler.Conf
       return;
     }
 
-    ItemRef hand = p.inventory().mainHand();
-    if (!ItemKinds.isShovel(hand)) {
+    ItemRef hand = ShovelInHand.resolve(p);
+    if (hand == null) {
       return;
     }
 
@@ -126,6 +125,15 @@ public class ExcavationTunneler extends SimpleAdaptation<ExcavationTunneler.Conf
 
   private boolean isShovelable(Id type) {
     return ExcavationBlocks.isShovelable(type);
+  }
+
+  /** Blocks one dig carves at the player's Tunneler level, masterwork face included; 0 without Tunneler. */
+  public int spread(PlayerRef player) {
+    int level = getActiveLevel(player);
+    if (level <= 0) {
+      return 0;
+    }
+    return masterworked(player) ? getMasterworkBonusBlocks(level) : getBonusBlocks(level);
   }
 
   public int getBonusBlocks(int level) {

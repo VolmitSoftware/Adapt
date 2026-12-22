@@ -96,6 +96,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 
@@ -136,7 +137,7 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
   public SkillChronos() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x55FFFF));
+    setColor(SkillMaterial.CHRONOS.primary());
     setInterval(getConfig().setInterval);
     setIcon(CLOCK);
     registerAdaptation(ChronosTimeInABottle.ID, ChronosTimeInABottle::new);
@@ -167,8 +168,8 @@ public class SkillChronos extends SimpleSkill<SkillChronos.Config> {
             List.of(ChronosTimeInABottle.ID, ChronosAccelerate.ID, ChronosOvertime.ID), Set.of())
         .upgrade(FrozenMoment.ID, FrozenMoment::new,
             List.of(ChronosStasisField.ID, ChronosTimeBomb.ID, ChronosAberrantTouch.ID), Set.of(ChronosTimeBomb.ID))
-        .sounds(SoundPalette.of(Id.minecraft("block.note_block.hat"), Id.minecraft("block.note_block.cow_bell"),
-            Id.minecraft("block.note_block.bell"), Id.minecraft("block.lever.click")))
+        .sounds(SoundPalette.of(Id.minecraft("block.iron_trapdoor.close"), Id.minecraft("block.sand.fall"),
+            Id.minecraft("block.comparator.click"), Id.minecraft("block.lever.click")))
         .tint(Rgb.of(0x7ae0d0))
         // Rewind, Second Chance and the Chronos Trigger; Instant Recall's clock click.
         .build());

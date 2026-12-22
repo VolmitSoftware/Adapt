@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.Adaptation.MeleeContext;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -26,7 +27,6 @@ import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.Map;
 import java.util.UUID;
@@ -95,9 +95,10 @@ public final class LanceDrain extends PairAbility<LanceDrain.Config> {
     }
     charge.hit().setDamage(charge.hit().damage() + drain);
     p.regainHealth(drain, EntityRegainHealthEvent.Reason.MAGIC);
-    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(CUE_THREAD, KineticsKit.args(this).number("dx", p.location().x() - target.location().x())
-        .number("dz", p.location().z() - target.location().z()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> Looks.tetherRig(this, target.location().add(0D, target.height() * 0.5D, 0D),
-        p.location().add(0D, 1D, 0D), 10, Rgb.of(0x96121A), FxKind.AESTHETIC, p));
+    cue(p, new FxCue(CUE_THREAD, KineticsKit.args(this).entity("target", target.uuid()).number("height", target.height()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> Looks.tetherRig(this,
+            target.location().add(0D, target.height() * 0.5D, 0D), p.location().add(0D, 1D, 0D), 10,
+            SkillMaterial.TRAGOUL_BLOOD, FxKind.AESTHETIC, p));
     return Outcome.INSTANT;
   }
 
@@ -107,7 +108,7 @@ public final class LanceDrain extends PairAbility<LanceDrain.Config> {
   @ConfigDescription("A running Charge Lance hit drains health back to you; the faster you ran, the more it takes.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health drained at full speed at levels 1, 2 and 3.", impact = "Higher values heal you more per charge.")
-    double[] drainByLevel = {1D, 1.5D, 2D};
+    double[] drainByLevel = {1.5D, 2D, 3D};
     @ConfigDoc(value = "Least run speed for any drain, in blocks per tick.", impact = "Higher values need a faster run.")
     double minSpeed = 0.18D;
     @ConfigDoc(value = "Run speed that drains the full amount, in blocks per tick.", impact = "Higher values need a faster run for the full drain.")

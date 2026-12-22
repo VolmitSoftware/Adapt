@@ -1,0 +1,461 @@
+{
+  "deepdiver": {
+    "site": "shore",
+    "view": "home",
+    "shot": "both",
+    "set": "seaborne-pool",
+    "start": [
+      0.5,
+      1.5,
+      -1.5,
+      0,
+      4
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:seaborne/oxygen 5",
+      "adaptqa demo learn {actor} adapt:seaborne/speed 7",
+      "adaptqa demo learn {actor} adapt:seaborne/storm_strike 5",
+      "adaptqa proof mastery {actor} seaborne/deepdiver reset rs",
+      "adaptqa proof masterwork {actor} seaborne on mw",
+      "adaptqa proof mastery {actor} seaborne/deepdiver grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:trident",
+      "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "adaptqa demo walkin ddZombie 1.5 3 12.5 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:ddZombie"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 4,
+        "style": "instant"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "jump"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 20
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 6,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:ddZombie",
+          "within": 5
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "spar",
+        "target": "tag:ddZombie",
+        "swings": 1,
+        "range": [
+          2.2,
+          3.0
+        ],
+        "gap": [
+          12,
+          16
+        ],
+        "trigger": 1,
+        "timeout": 60
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 352,
+        "pitch": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=ddZombie,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":[0-9](\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "seconds after climbing out of the lake the dry actor still calls lightning with the stab, taking the zombie from 20 to under 10; without Deepdiver a dry stab deals 9 and leaves it on 11"
+      }
+    ],
+    "expect": {
+      "visual": "Just climbed out of the lake onto the jetty, still dripping, the actor meets a zombie coming down the path with a trident stab and a lightning bolt cracks down on it under a clear sky."
+    }
+  },
+  "tideguard": {
+    "site": "shore",
+    "view": "home",
+    "set": "seaborne-pool",
+    "start": [
+      0.5,
+      1.5,
+      -1.5,
+      0,
+      4
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:seaborne/brine_skin 5",
+      "adaptqa demo learn {actor} adapt:seaborne/pressure_diver 1",
+      "adaptqa demo learn {actor} adapt:seaborne/rain_fed 1",
+      "adaptqa proof mastery {actor} seaborne/tideguard reset rs",
+      "adaptqa proof masterwork {actor} seaborne on mw",
+      "adaptqa proof mastery {actor} seaborne/tideguard grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:trident",
+      "item replace entity {actor} hotbar.1 with minecraft:fishing_rod",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "adaptqa proof durability {actor} food 17 0 fd"
+    ],
+    "subject": {
+      "point": [
+        2.0,
+        3.0,
+        12.8
+      ]
+    },
+    "interest": [
+      "hud",
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 4,
+        "style": "instant"
+      },
+      {
+        "verb": "idle",
+        "ticks": 24
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "jump"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 20
+      },
+      {
+        "verb": "approach",
+        "to": [
+          2.0,
+          3,
+          8.0
+        ],
+        "stop": 0.5
+      },
+      {
+        "verb": "approach",
+        "to": [
+          -1.0,
+          3,
+          14.0
+        ],
+        "stop": 0.5
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8
+      },
+      {
+        "verb": "approach",
+        "to": [
+          2.0,
+          3,
+          8.0
+        ],
+        "stop": 0.5
+      },
+      {
+        "verb": "approach",
+        "to": [
+          1.0,
+          3,
+          2.5
+        ],
+        "stop": 0.5
+      },
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 8
+      },
+      {
+        "verb": "hit",
+        "amount": 14
+      }
+    ],
+    "hitReason": "the wound lands after the walk out of the lake, so the Brine Skin regeneration in the water cannot heal it before the take",
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 4,
+        "pitch": 9
+      },
+      {
+        "verb": "approach",
+        "to": [
+          1.5,
+          3,
+          5.5
+        ],
+        "stop": 0.5
+      },
+      {
+        "verb": "look",
+        "yaw": 350,
+        "pitch": 7
+      },
+      {
+        "verb": "approach",
+        "to": [
+          2.0,
+          3,
+          9.0
+        ],
+        "stop": 0.5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 14,
+        "pitch": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": 3,
+        "at": "result",
+        "control": true,
+        "text": "six seconds and more out of the water the actor still regenerates on the dry path; without Tideguard the Brine Skin regeneration has run out"
+      }
+    ],
+    "expect": {
+      "visual": "Wounded, the actor climbs out of the lake and walks up the dry path toward the hut; long after leaving the water the hearts keep filling one after another."
+    }
+  },
+  "stormlord": {
+    "site": "shore",
+    "view": "home",
+    "shot": "both",
+    "set": "seaborne-pool",
+    "start": [
+      0.5,
+      1.5,
+      -2.5,
+      0,
+      6
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill seaborne 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:seaborne/tidecaller 1",
+      "adaptqa demo learn {actor} adapt:seaborne/storm_strike 5",
+      "adaptqa demo learn {actor} adapt:seaborne/trident_mastery 1",
+      "adaptqa proof mastery {actor} seaborne/stormlord reset rs",
+      "adaptqa proof masterwork {actor} seaborne on mw",
+      "adaptqa proof mastery {actor} seaborne/stormlord grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:trident",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_cod 6",
+      "item replace entity {actor} hotbar.3 with minecraft:fishing_rod",
+      "adaptqa demo walkin slZombieA 0.5 3 8.5 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}",
+      "adaptqa demo walkin slZombieB 2.5 3 9.5 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:slZombieA"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:slZombieB"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 4,
+        "pitch": 8
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:slZombieA",
+          "within": 4.5
+        },
+        "timeout": 70
+      },
+      {
+        "verb": "look",
+        "yaw": 2,
+        "pitch": -12
+      },
+      {
+        "verb": "tap",
+        "key": "sneak",
+        "ticks": 3
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 20
+      },
+      {
+        "verb": "spar",
+        "target": "tag:slZombieA",
+        "swings": 1,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "gap": [
+          8,
+          12
+        ],
+        "trigger": 1,
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 20,
+        "pitch": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=slZombieA,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":[0-9](\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the dashed-out, dry actor calls lightning on the soaked zombie, taking it from 20 to under 10; without Stormlord a dry sword hit deals 6 and leaves it on 14"
+      }
+    ],
+    "expect": {
+      "visual": "Two zombies come down to the jetty; the actor bursts out of the lake in a tide dash, splashing them so they drip water, lands on the dry planks and cuts the nearer one, and a lightning bolt cracks down on it."
+    }
+  }
+}

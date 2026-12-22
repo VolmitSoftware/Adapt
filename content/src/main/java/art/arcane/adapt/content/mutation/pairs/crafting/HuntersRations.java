@@ -95,7 +95,7 @@ public final class HuntersRations extends PairAbility<HuntersRations.Config> {
   @ConfigDescription("Food cooked or crafted from meat your kills dropped gives a burst of Hunter's Speed when eaten.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the speed lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep you fast for longer.")
-    long[] speedMillisByLevel = {3_000L, 5_000L, 8_000L};
+    long[] speedMillisByLevel = {12_000L, 20_000L, 30_000L};
     @ConfigDoc(value = "Speed amplifier, 0 for Speed I.", impact = "Higher values run faster.")
     int speedAmplifier = 1;
   }

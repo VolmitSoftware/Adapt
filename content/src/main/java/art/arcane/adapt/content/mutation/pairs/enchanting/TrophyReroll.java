@@ -28,10 +28,11 @@ public final class TrophyReroll extends PaidReroll<TrophyReroll.Config> {
     return TROPHIES.contains(item.type());
   }
 
-  @ConfigDescription("Sneak right-click an enchanting table to reroll its offers for Trophy Skinner materials.")
+  @ConfigDescription("Sneak and use an enchanting table to reroll for ordinary trophy materials. The table is ready again in two seconds. Named and special items are spared.")
   public static class Config extends PaidReroll.Config {
     public Config() {
       costByLevel = new int[]{3, 2, 1};
+      tableCooldownTicks = 40;
     }
   }
 }

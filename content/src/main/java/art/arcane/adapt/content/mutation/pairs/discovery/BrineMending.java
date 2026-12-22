@@ -86,6 +86,6 @@ public final class BrineMending extends PairAbility<BrineMending.Config> {
   @ConfigDescription("Better Mending repairs more per experience point while you are wet.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Repair per experience point multiplier at levels 1, 2 and 3.", impact = "Higher values repair more for the same experience.")
-    double[] multiplierByLevel = {1.25D, 1.5D, 2D};
+    double[] multiplierByLevel = {1.5D, 2D, 3D};
   }
 }

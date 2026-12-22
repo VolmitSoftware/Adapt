@@ -109,18 +109,21 @@ class StasisKennelTest extends GolemAbilityTest {
   }
 
   @Test
-  void theFirstLevelHoldsOnePet() {
+  void theFirstLevelHoldsTwoPets() {
     learn(1);
     rig.learn("golemancy", GrandOverseer.class, 1);
     bench.player.holding(GolemItems.crook());
     FakeLiving first = pet(2.5D);
     FakeLiving second = pet(3.5D);
 
+    FakeLiving third = pet(4.5D);
     click(first);
     click(second);
+    click(third);
 
     assertThat(first.hasAi()).isFalse();
-    assertThat(second.hasAi()).isTrue();
+    assertThat(second.hasAi()).isFalse();
+    assertThat(third.hasAi()).isTrue();
   }
 
   @Test

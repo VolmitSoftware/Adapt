@@ -116,7 +116,7 @@ public final class SoundingSteps extends PairAbility<SoundingSteps.Config> {
   @ConfigDescription("While you sneak, the ore around you is outlined alongside your traps.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Reach in blocks of the ore outlines at levels 1, 2 and 3.", impact = "Higher values show ore farther away but scan more blocks.")
-    double[] reachByLevel = {4D, 6D, 8D};
+    double[] reachByLevel = {6D, 10D, 14D};
     @ConfigDoc(value = "Most ore blocks outlined per scan.", impact = "Bounds the outline work.")
     int maxMarkers = 24;
     @ConfigDoc(value = "How long an ore outline lasts, in ticks.", impact = "Keep it a little above the scan time so outlines do not flicker.")

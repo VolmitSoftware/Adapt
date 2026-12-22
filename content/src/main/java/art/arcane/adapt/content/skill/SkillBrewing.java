@@ -26,6 +26,12 @@ import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxTimeline;
+import art.arcane.adapt.content.fx.FieldVolumeRig;
+import art.arcane.adapt.content.mutation.pairs.brewing.BrewFx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
@@ -81,6 +87,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -110,7 +117,7 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
   public SkillBrewing() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFF55FF));
+    setColor(SkillMaterial.BREWING.primary());
     setInterval(5851);
     setIcon(Id.minecraft("lingering_potion"));
     registerAdaptation(BrewingLingering.ID, BrewingLingering::new); // Features
@@ -332,10 +339,17 @@ public class SkillBrewing extends SimpleSkill<SkillBrewing.Config> {
     }
     Loc center = e.potion().location();
     double radius = getConfig().poisonersRackCloudRadius;
-    Rgb tint = e.item().potionContents().map(PotionContents::color).orElse(Rgb.of(0x4a2a5a));
-    PoisonersRack.leave(getAdaptations().getFirst(), p, center, cloud, radius,
-        Math.max(1, (int) (getConfig().poisonersRackCloudMillis / 50L)),
-        () -> fx(center.add(0D, 0.2D, 0D), FxPriority.AMBIENT, FxKind.FUNCTIONAL, p).dustRing(tint, radius, 12, 1.0F));
+    Rgb tint = BrewFx.color(e.item());
+    int ticks = Math.max(1, (int) (getConfig().poisonersRackCloudMillis / 50L));
+    PoisonersRack.leave(getAdaptations().getFirst(), p, center, cloud, radius, ticks);
+    cue(center, new FxCue(BrewingDeclarations.Cues.POISONERS_CLOUD, FxArgs.builder().color("color", tint)
+            .number("radius", radius).integer("ticks", ticks).build()), FxPriority.AMBIENT, FxKind.FUNCTIONAL, p,
+        (FxEmitter fallback) -> FxTimeline.at(this, center, FxKind.FUNCTIONAL, p).duration(ticks)
+            .frame((FxEmitter fx, int tick, double progress) -> {
+              if (tick % 10 == 0) {
+                FieldVolumeRig.fill(fx, BrewFx.swirl(tint), radius, 0.2D, 6);
+              }
+            }).start());
   }
 
   /** The masterwork perk: a splash of the thrower's own brew marks each creature it lands on, or sets off the brew already there. */

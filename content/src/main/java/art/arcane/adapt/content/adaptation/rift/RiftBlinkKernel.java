@@ -40,6 +40,9 @@ public final class RiftBlinkKernel implements MotionAbility {
   public static final String TARGET_YAW = "targetYaw";
   /** When the blink may pass through blocks: 0 never, 1 always, 2 while sneaking, 3 when not aimed upward. */
   public static final String PHASE = "phase";
+  /** Above 0 when lava under the landing counts as ground, so the blink may stop on a lava surface. */
+  public static final String LAVA_GROUND = "lavaGround";
+  private static final Id LAVA = Id.minecraft("lava");
   private static final double STEP = 0.5D;
   private static final double TARGET_RANGE = 64D;
   private static final double FINE = 0.0625D;
@@ -69,13 +72,14 @@ public final class RiftBlinkKernel implements MotionAbility {
     boolean phase = phases((int) Math.round(tuning.scalar(PHASE, 0D)), input.down(VanillaAction.SNEAK), direction);
     double minDistance = tuning.scalar(MIN_DISTANCE, 1.5D);
     int snap = (int) Math.round(tuning.scalar(SNAP, 5D));
+    boolean lavaGround = tuning.scalar(LAVA_GROUND, 0D) > 0D;
     Vec3 landing = targeted(body, tuning, snap);
     boolean aimed = landing != null;
     if (landing != null) {
       direction = landing.lengthSquared() < 1.0E-6D ? direction : landing.normalize();
     } else {
-      landing = phase ? phased(body, direction, reach, minDistance, snap)
-          : landing(body, direction, reach, minDistance, snap);
+      landing = phase ? phased(body, direction, reach, minDistance, snap, lavaGround)
+          : landing(body, direction, reach, minDistance, snap, lavaGround);
     }
     if (landing == null) {
       return MotionResult.pass(aged);
@@ -107,7 +111,7 @@ public final class RiftBlinkKernel implements MotionAbility {
     if (offset.lengthSquared() > TARGET_RANGE * TARGET_RANGE) {
       return null;
     }
-    return settle(body, offset, Math.max(0, Math.min(32, snap)));
+    return settle(body, offset, Math.max(0, Math.min(32, snap)), tuning.scalar(LAVA_GROUND, 0D) > 0D);
   }
 
   static boolean phases(int mode, boolean sneaking, Vec3 direction) {
@@ -120,14 +124,14 @@ public final class RiftBlinkKernel implements MotionAbility {
   }
 
   /** The farthest clear standing spot along {@code direction} within reach, walls in between ignored. */
-  static Vec3 phased(MotionBody body, Vec3 direction, double reach, double minDistance, int snap) {
+  static Vec3 phased(MotionBody body, Vec3 direction, double reach, double minDistance, int snap, boolean lavaGround) {
     double minimum = Math.max(0.5D, minDistance);
     for (double distance = reach; distance >= minimum; distance -= STEP) {
       Vec3 offset = direction.multiply(distance);
       if (body.collides(offset.x(), offset.y(), offset.z())) {
         continue;
       }
-      Vec3 settled = settle(body, offset, Math.max(0, Math.min(32, snap)));
+      Vec3 settled = settle(body, offset, Math.max(0, Math.min(32, snap)), lavaGround);
       if (settled != null) {
         return settled;
       }
@@ -150,7 +154,7 @@ public final class RiftBlinkKernel implements MotionAbility {
   }
 
   /** The feet offset of the farthest clear spot along {@code direction}, or null when none lies past the minimum. */
-  static Vec3 landing(MotionBody body, Vec3 direction, double reach, double minDistance, int snap) {
+  static Vec3 landing(MotionBody body, Vec3 direction, double reach, double minDistance, int snap, boolean lavaGround) {
     double clear = 0D;
     for (double distance = STEP; distance <= reach; distance += STEP) {
       Vec3 offset = direction.multiply(distance);
@@ -162,7 +166,7 @@ public final class RiftBlinkKernel implements MotionAbility {
     double minimum = Math.max(0.5D, minDistance);
     for (double distance = clear; distance >= minimum; distance -= STEP) {
       Vec3 offset = direction.multiply(distance);
-      Vec3 settled = settle(body, offset, Math.max(0, Math.min(32, snap)));
+      Vec3 settled = settle(body, offset, Math.max(0, Math.min(32, snap)), lavaGround);
       if (settled != null) {
         return settled;
       }
@@ -171,13 +175,15 @@ public final class RiftBlinkKernel implements MotionAbility {
   }
 
   /** The standing spot at or below {@code offset}, found in whole-block drops and then raised onto the floor top. */
-  private static Vec3 settle(MotionBody body, Vec3 offset, int snap) {
+  private static Vec3 settle(MotionBody body, Vec3 offset, int snap, boolean lavaGround) {
     for (int drop = 0; drop <= snap; drop++) {
       double y = offset.y() - drop;
       if (body.collides(offset.x(), y, offset.z())) {
         return drop == 0 ? null : floorTop(body, offset, y);
       }
-      if (body.collides(offset.x(), y - 0.1D, offset.z())) {
+      if (body.collides(offset.x(), y - 0.1D, offset.z())
+          || (lavaGround && LAVA.equals(body.blockAt(offset.x(), y - 0.1D, offset.z()))
+          && !LAVA.equals(body.blockAt(offset.x(), y, offset.z())))) {
         return new Vec3(offset.x(), y, offset.z());
       }
     }

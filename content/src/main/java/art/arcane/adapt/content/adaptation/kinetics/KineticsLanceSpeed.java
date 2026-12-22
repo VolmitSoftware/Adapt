@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.value.Id;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToDoubleFunction;
 
 /**
  * The speed a spear hit is scored at on a platform that runs kernels: the speed the client reported with the attack,
@@ -24,6 +25,7 @@ public final class KineticsLanceSpeed {
   private static final double ENVELOPE_SCALE = 1.5D;
   private static final double ENVELOPE_SLACK = 0.15D;
   private static final Map<UUID, Report> REPORTS = new ConcurrentHashMap<>();
+  private static final Map<Id, ToDoubleFunction<PlayerRef>> SOURCES = new ConcurrentHashMap<>();
   private static final MotionGrant KERNEL = MotionGrant.of(KineticsMotionIds.KERNEL_CHARGE_REPORT);
 
   static {
@@ -56,15 +58,39 @@ public final class KineticsLanceSpeed {
     return KERNEL.hasGrants();
   }
 
-  /** The speed to score; {@code tracked} when no fresh report exists or kernels do not run. */
+  /**
+   * The speed to score: the kernel report held to its envelope, else {@code tracked}, raised to the highest
+   * {@link #speedSource}. Takes the report, so call it once per hit.
+   */
   public static double speed(PlayerRef player, double tracked) {
-    if (!MotionGrant.live()) {
-      return tracked;
+    double scored = tracked;
+    if (MotionGrant.live()) {
+      Report report = REPORTS.remove(player.uuid());
+      if (report != null && AdaptApi.clock().tick() - report.tick() <= FRESH_TICKS) {
+        scored = Math.min(report.speed(), (tracked * ENVELOPE_SCALE) + ENVELOPE_SLACK);
+      }
     }
-    Report report = REPORTS.remove(player.uuid());
-    if (report == null || AdaptApi.clock().tick() - report.tick() > FRESH_TICKS) {
-      return tracked;
+    return Math.max(scored, sourced(player));
+  }
+
+  /** As {@link #speed} without taking the kernel report: {@code tracked} raised to the highest source. */
+  public static double peek(PlayerRef player, double tracked) {
+    return Math.max(tracked, sourced(player));
+  }
+
+  /** Another speed sample in blocks per tick for spear hits; the highest value wins. */
+  public static void speedSource(Id key, ToDoubleFunction<PlayerRef> speed) {
+    SOURCES.put(key, speed);
+  }
+
+  private static double sourced(PlayerRef player) {
+    double best = 0D;
+    for (ToDoubleFunction<PlayerRef> source : SOURCES.values()) {
+      double value = source.applyAsDouble(player);
+      if (Double.isFinite(value) && value > best) {
+        best = value;
+      }
     }
-    return Math.min(report.speed(), (tracked * ENVELOPE_SCALE) + ENVELOPE_SLACK);
+    return best;
   }
 }

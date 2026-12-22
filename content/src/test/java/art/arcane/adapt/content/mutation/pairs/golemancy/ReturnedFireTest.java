@@ -37,7 +37,7 @@ class ReturnedFireTest extends GolemAbilityTest {
 
     rig.shot(guardian.mob(), skeleton, "arrow", 10D);
 
-    assertThat(skeleton.damageTaken()).isCloseTo(3D, within(1.0E-9D));
+    assertThat(skeleton.damageTaken()).isCloseTo(4.5D, within(1.0E-9D));
   }
 
   @Test
@@ -48,7 +48,7 @@ class ReturnedFireTest extends GolemAbilityTest {
 
     rig.shot(guardian.mob(), skeleton, "arrow", 10D);
 
-    assertThat(skeleton.damageTaken()).isCloseTo(6D, within(1.0E-9D));
+    assertThat(skeleton.damageTaken()).isCloseTo(8.5D, within(1.0E-9D));
   }
 
   @Test

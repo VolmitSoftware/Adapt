@@ -11,6 +11,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeFeed;
@@ -59,7 +60,7 @@ public final class BurningQuiver extends PairAbility<BurningQuiver.Config> {
   public void on(ProjectileLaunchEvent e) {
     ProjectileRef arrow = e.projectile();
     if (e.isCancelled() || !arrow.has(EntityTrait.ARROW) || !(arrow.shooter() instanceof PlayerRef shooter)
-        || !NetherKit.burning(shooter) || getActiveLevel(shooter) <= 0) {
+        || !NetherKit.kindled(shooter) || getActiveLevel(shooter) <= 0) {
       return;
     }
     burning.add(arrow.uuid());
@@ -70,10 +71,10 @@ public final class BurningQuiver extends PairAbility<BurningQuiver.Config> {
   public void on(EntityDamageByEntityEvent e) {
     if (burning.isEmpty() || !burning.remove(e.damager().uuid()) || !(e.damager() instanceof ProjectileRef arrow)
         || !(arrow.shooter() instanceof PlayerRef shooter) || !(e.entity() instanceof LivingRef target)
-        || !canDamageTarget(shooter, target)) {
+        || e.isCancelled() || e.finalDamage() <= 0D || !canDamageTarget(shooter, target)) {
       return;
     }
-    fire(shooter, target, target.location(), false);
+    fire(shooter, target, target.location(), Mutations.farmed(shooter, target));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -95,7 +96,7 @@ public final class BurningQuiver extends PairAbility<BurningQuiver.Config> {
     Long last = lastFeed.get(player.uuid());
     if (use.level() >= getConfig().leechFromLevel && (last == null || now - last >= getConfig().feedGapMillis)) {
       lastFeed.put(player.uuid(), now);
-      NetherBlazeFeed.feed(this, player, getConfig().foodRestore, getConfig().saturationRestore, getConfig().regenTicks, 0, false);
+      NetherBlazeFeed.feed(this, player, getConfig().foodRestore, getConfig().saturationRestore, getConfig().regenTicks, 0, false, target);
     }
     cue(target.location().add(0D, 0.8D, 0D),
         new FxCue(NetherDeclarations.Cues.EMBER_RETURN, FxArgs.builder().entity("target", player.uuid()).build()),
@@ -103,7 +104,7 @@ public final class BurningQuiver extends PairAbility<BurningQuiver.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("While burning your arrows fly aflame and ignite targets; later levels feed you on a hit.")
+  @ConfigDescription("In the Nether, while burning or with Fire Resistance, loose flaming arrows. From rank II, hitting wild prey also feeds you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long a hit target burns, in ticks, at levels 1, 2 and 3.", impact = "Higher values burn targets longer.")
     int[] burnTicksByLevel = {40, 60, 80};

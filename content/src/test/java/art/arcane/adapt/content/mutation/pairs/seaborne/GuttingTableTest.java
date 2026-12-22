@@ -5,6 +5,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.event.player.PlayerFishEvent;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -44,13 +45,19 @@ class GuttingTableTest {
   }
 
   @Test
-  void aSurePortionDoublesTheFish() {
+  void aSurePortionDoublesTheFishAndTheExtraFliesToYourInventory() {
     GuttingTable ability = sea.ability(AbilitySlot.FIRST, 3, GuttingTable.class);
     ability.getConfig().portionChanceByLevel = new double[]{1D, 1D, 1D};
+    sea.bench.player.inventory().setMainHand(FakeItem.tool("fishing_rod", 64));
 
-    sea.catchFish("salmon", 3D, SignatureBench.Y, 0.5D);
+    try (SeaborneCueSpy spy = new SeaborneCueSpy()) {
+      sea.catchFish("salmon", 3D, SignatureBench.Y, 0.5D);
 
-    assertThat(sea.dropped("salmon")).isEqualTo(2);
+      assertThat(spy.named("gutting_cut")).hasSize(1);
+      assertThat(spy.named("gutting_cut").getFirst().entity()).isInstanceOf(ItemEntityRef.class);
+    }
+    assertThat(sea.dropped("salmon")).isEqualTo(1);
+    assertThat(sea.bench.player.inventory().contains(Id.minecraft("salmon"), 1)).isTrue();
   }
 
   @Test

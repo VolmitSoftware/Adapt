@@ -20,6 +20,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
+import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedHeartseeker;
 import art.arcane.adapt.content.adaptation.ranged.RangedPreferences;
@@ -46,12 +47,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
 
 /**
  * Heartseeker, Ricochet Bolt and Trajectory Sight fused: drawing a bow at a creature locks it and shows the curve the
@@ -64,6 +67,8 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
 
   private static final Rgb LOCK_RED = new Rgb(255, 30, 60);
   private static final double BOW_FULL_DRAW_SPEED = 3.0D;
+  private static final ProjectileMemo<Boolean> RICOCHET_ARMED = ProjectileMemo.create();
+  private static final Map<Id, BiPredicate<PlayerRef, LivingRef>> SEEN_THROUGH_WALLS = new ConcurrentHashMap<>();
 
   public final Map<UUID, Lock> locks = playerState();
   private final Map<UUID, Flight> flights = new ConcurrentHashMap<>();
@@ -167,11 +172,106 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
    * bounce replaces the projectile.
    */
   private void track(EntityShootBowEvent e, PlayerRef player, ProjectileRef arrow, LivingRef target, int level, long now) {
-    boolean ricochet = !RangedProjectiles.TRIDENT.equals(arrow.type()) && ricochetArrow.spentBy(e) > 0;
+    boolean ricochet = !RangedProjectiles.TRIDENT.equals(arrow.type())
+        && (ricochetArrow.spentBy(e) > 0 || RICOCHET_ARMED.has(arrow));
     Vec3 launch = arrow.velocity();
     flights.put(arrow.uuid(), new Flight(arrow, player, target, level, HeartseekerGuidance.seekSpeed(arrow),
         arrow.location().position(), launch.lengthSquared() <= 0.000001D ? player.eyeLocation().direction() : launch,
         false, ricochet, now));
+  }
+
+  /**
+   * Locks {@code target} for {@code player} for {@code millis} under Trueflight's own rules: never the player, an
+   * invisible, protected or friendly creature, or a passive or neutral mob while those are left out. False when refused.
+   */
+  public boolean lock(PlayerRef player, LivingRef target, long millis) {
+    if (millis <= 0L || getActiveLevel(player) <= 0 || !target.isValid() || target.isDead() || !canStrike(player, target)) {
+      return false;
+    }
+    locks.put(player.uuid(), new Lock(player, target, System.currentTimeMillis() + millis));
+    pip(player, target, 0);
+    return true;
+  }
+
+  /** The player's live lock, or null. */
+  public @Nullable Lock lock(PlayerRef player) {
+    Lock lock = locks.get(player.uuid());
+    return lock != null && lock.live(System.currentTimeMillis()) ? lock : null;
+  }
+
+  /**
+   * Steers an arrow the plugin spawned onto {@code target} as a locked shot of {@code shooter}'s: Trueflight's opening
+   * arc and turn rate, its flight limit, and a bounce when the arrow was armed as a Ricochet Arrow. Blocks still stop it.
+   * False when the shooter lacks Trueflight, the target is refused, or the arrow is already steered.
+   */
+  public boolean home(PlayerRef shooter, ProjectileRef arrow, LivingRef target) {
+    int level = getActiveLevel(shooter);
+    if (level <= 0 || !arrow.isValid() || flights.containsKey(arrow.uuid()) || RangedHeartseeker.isSeekingProjectile(arrow)
+        || !target.isValid() || target.isDead() || !canStrike(shooter, target)) {
+      return false;
+    }
+    Vec3 launch = arrow.velocity();
+    boolean ricochet = !RangedProjectiles.TRIDENT.equals(arrow.type()) && RICOCHET_ARMED.has(arrow);
+    flights.put(arrow.uuid(), new Flight(arrow, shooter, target, level, HeartseekerGuidance.seekSpeed(arrow),
+        arrow.location().position(), launch.lengthSquared() <= 0.000001D ? shooter.eyeLocation().direction() : launch,
+        false, ricochet, System.currentTimeMillis()));
+    return true;
+  }
+
+  /**
+   * Marks an arrow the plugin spawned as a spent Ricochet Arrow of {@code shooter}'s, so a locked flight of it bounces on
+   * to a second target. False for a trident or a shooter who cannot use Ricochet Arrows.
+   */
+  public boolean armRicochet(PlayerRef shooter, ProjectileRef arrow) {
+    if (RangedProjectiles.TRIDENT.equals(arrow.type()) || !arrow.isValid() || ricochetArrow.level(shooter) <= 0) {
+      return false;
+    }
+    RICOCHET_ARMED.set(arrow, Boolean.TRUE);
+    Flight flight = flights.get(arrow.uuid());
+    if (flight != null && !flight.bounced()) {
+      flight.armRicochet();
+    }
+    return true;
+  }
+
+  /**
+   * One homing step for any projectile: turns it toward the middle of {@code target} by up to {@code turnRate} degrees
+   * and keeps its speed. Nothing happens to a stopped projectile or across worlds.
+   */
+  public static void steer(ProjectileRef projectile, LivingRef target, double turnRate) {
+    Vec3 velocity = projectile.velocity();
+    double speed = velocity.length();
+    if (speed <= 0.001D || turnRate <= 0D || !target.isValid() || !target.world().uid().equals(projectile.world().uid())) {
+      return;
+    }
+    Vec3 position = projectile.location().position();
+    Vec3 direction = velocity.multiply(1D / speed);
+    HeartseekerGuidance.Arc turn = new HeartseekerGuidance.Arc(0D, 0D, 0D, turnRate, turnRate);
+    HeartseekerGuidance.fly(projectile, HeartseekerGuidance.steer(turn, direction, position, aimPoint(target).position(),
+        position, direction, 0D, false).direction(), speed);
+  }
+
+  /**
+   * Lets {@code source} mark targets a player can lock through walls while {@code visible} says so, such as while its
+   * outline lasts. Registering the same source again replaces its rule.
+   */
+  public static void treatVisible(Id source, BiPredicate<PlayerRef, LivingRef> visible) {
+    SEEN_THROUGH_WALLS.put(source, visible);
+  }
+
+  /** Whether any {@link #treatVisible} rule lets {@code player} lock {@code target} through walls right now. */
+  public static boolean seenThroughWalls(PlayerRef player, LivingRef target) {
+    for (BiPredicate<PlayerRef, LivingRef> visible : SEEN_THROUGH_WALLS.values()) {
+      if (visible.test(player, target)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Whether any {@link #treatVisible} rule is registered, so a lock ray that found nothing should look through walls. */
+  public static boolean anyTreatedVisible() {
+    return !SEEN_THROUGH_WALLS.isEmpty();
   }
 
   /** Whether Trueflight steers {@code arrow}; one steered arrow has no other steerer. */
@@ -435,7 +535,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
         getConfig().lungeRadius, getConfig().turnDegreesPerTick, getConfig().lungeTurnDegreesPerTick);
   }
 
-  double getLockRange(int level) {
+  public double getLockRange(int level) {
     return getConfig().lockRangeBase + (level * getConfig().lockRangePerLevel);
   }
 
@@ -515,7 +615,7 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
     private final Vec3 arcOrigin;
     private final Vec3 arcDirection;
     private final boolean bounced;
-    private final boolean ricochet;
+    private volatile boolean ricochet;
     private final long launchedAt;
     private volatile boolean arcActive;
 
@@ -568,6 +668,10 @@ public class Trueflight extends SkillUpgrade<Trueflight.Config> {
 
     boolean ricochet() {
       return ricochet;
+    }
+
+    void armRicochet() {
+      ricochet = true;
     }
 
     long launchedAt() {

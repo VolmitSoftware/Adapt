@@ -60,7 +60,7 @@ class TripShotTest {
   @Test
   void aTrapBeyondReachIsLeftAlone() {
     bench.ability("ranged", "stealth", AbilitySlot.SECOND, 1);
-    BlockPos far = new BlockPos(0, SignatureBench.Y, 20);
+    BlockPos far = new BlockPos(0, SignatureBench.Y, 30);
     bench.world.set(far, FakeBlockState.of("tripwire"));
 
     archery.hitBlock(archery.loose(), far, BlockFace.UP);

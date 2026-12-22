@@ -1,54 +1,56 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
-import art.arcane.adapt.api.viewer.LayerLook;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.viewer.LayerPort;
-import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterRamp;
 import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
-import java.util.Map;
-import java.util.UUID;
-
 /**
- * Agility leading Hunter, second ability: a slide into a mob's legs sweeps it, holding it in place as a snare would,
- * and your first hit on it lands with Predator Focus already built.
+ * Agility leading Hunter, second ability: a slide into a creature pins it. A mob is rooted and takes Apex Predator
+ * stacks from you at once; a player is only slowed and takes one.
  */
 public final class SlidingTackle extends PairAbility<SlidingTackle.Config> {
   private static final Id CUE_TRIP = Id.adapt("agility/sliding_tackle");
-  private static final Id LAYER_TRIPPED = LayerLook.declare(Id.adapt("agility/tripped"), LayerLook.crack(LayerLook.Anchor.FEET));
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(
       this, this::watchesSlide, this::onSlide);
-  private final Map<UUID, UUID> swept = playerState();
 
   public SlidingTackle(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
   }
 
   @Override
+  public boolean quietVoice() {
+    return true;
+  }
+
+  @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.duration(byLevel(getConfig().holdTicksByLevel, level) * 50L, 1), 1);
+    statLore(v, Format.duration(byLevel(getConfig().rootTicksByLevel, level) * 50L, 1), 1);
+    statLore(v, Format.f(byLevel(getConfig().stacksByLevel, level), 0), 2);
+    statLore(v, Format.duration(cooldownMillis(level), 0), 3);
   }
 
   @Handle(priority = EventPriority.LOWEST)
@@ -66,18 +68,13 @@ public final class SlidingTackle extends PairAbility<SlidingTackle.Config> {
   }
 
   private void onSlide(PlayerRef player) {
-    PathSweep.follow(player, getConfig().sweepTicks, getConfig().reach, 1, () -> AgilityMoves.sliding(player),
-        (LivingRef target) -> getActiveDamageLevel(player, target) > 0
-            && fire(player, target, target.location(), false));
+    PathSweep.followAll(player, getConfig().sweepTicks, getConfig().reach, 1, () -> AgilityMoves.sliding(player),
+        (LivingRef target) -> pinnable(player, target) && fire(player, target, target.location(), false));
   }
 
-  @Handle(priority = EventPriority.HIGH)
-  public void on(EntityDamageByEntityEvent e) {
-    if (!swept.isEmpty() && e.damager() instanceof PlayerRef player
-        && e.entity().uuid().equals(swept.get(player.uuid()))) {
-      swept.remove(player.uuid());
-      e.setDamage(e.damage() + (getConfig().focusStacks * getConfig().damagePerStack));
-    }
+  private boolean pinnable(PlayerRef player, LivingRef target) {
+    return getActiveDamageLevel(player, target) > 0 && !TargetRules.isAlly(player, target)
+        && (target instanceof PlayerRef || !TargetRules.claimed(target));
   }
 
   @Override
@@ -85,34 +82,49 @@ public final class SlidingTackle extends PairAbility<SlidingTackle.Config> {
     if (!(use.target() instanceof LivingRef target)) {
       return Outcome.MISSED;
     }
-    int ticks = (int) byLevel(getConfig().holdTicksByLevel, use.level());
-    target.setVelocity(Vec3.ZERO);
-    target.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().holdAmplifier));
-    swept.put(use.player().uuid(), target.uuid());
-    if (LayerPort.current().available()) {
-      LayerPort.current().show(target, LayerSpec.of(LAYER_TRIPPED).forTicks(ticks));
+    PlayerRef player = use.player();
+    int level = use.level();
+    boolean human = target instanceof PlayerRef;
+    if (human) {
+      target.addEffect(EffectInstance.of(SLOWNESS, getConfig().playerSlowTicks, getConfig().playerSlowAmplifier));
+      HunterRamp.raise(player, target, getConfig().playerStacks);
+    } else {
+      int ticks = (int) byLevel(getConfig().rootTicksByLevel, level);
+      if (!TargetRules.isBoss(target)) {
+        target.setVelocity(Vec3.ZERO);
+        target.addEffect(EffectInstance.of(SLOWNESS, ticks, getConfig().rootAmplifier));
+      }
+      HunterRamp.raise(player, target, byLevel(getConfig().stacksByLevel, level));
     }
-    cue(target.location(), AgilityMoves.cue(CUE_TRIP, this), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> {
-      MotionRigs.gust(this, target.location(), 0.3D, 1.5D, 9, Rgb.of(0xE0D4BC), FxKind.AESTHETIC, use.player());
-      MotionRigs.impact(this, target.location().add(0D, 0.6D, 0D), 1.0D, Rgb.of(0xFFFFFF), 6, FxKind.AESTHETIC, use.player());
-      fx.sound(Sounds.BLOCK_TRIPWIRE_ATTACH, 0.8F, 1F);
-    });
-    return Outcome.lasting(target, ticks);
+    int stacks = human ? getConfig().playerStacks : byLevel(getConfig().stacksByLevel, level);
+    cue(target.location(), new FxCue(CUE_TRIP, AgilityMoves.args(this).integer("stacks", stacks).flag("player", human).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
+          MotionRigs.gust(this, target.location(), 0.3D, 1.5D, 9, SkillMaterial.AGILITY_AIR, FxKind.AESTHETIC, player);
+          MotionRigs.impact(this, target.location().add(0D, 0.6D, 0D), 1.0D, SkillMaterial.HUNTER_BONE, 6, FxKind.AESTHETIC, player);
+          fx.sound(Sounds.BLOCK_TRIPWIRE_ATTACH, 0.8F, 0.9F);
+        });
+    HudStatus.cooldown(player, this, cooldownMillis(level));
+    addStat(player, "agility.sliding_tackle.pins", 1);
+    return Outcome.QUIET;
   }
 
-  @ConfigDescription("A slide into a mob holds it in place and primes your first hit on it.")
+  @ConfigDescription("A slide into a creature roots it and starts your damage ramp on it several stacks up; players are only slowed.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Ticks the mob is held at levels 1, 2 and 3.", impact = "Higher values hold it longer.")
-    long[] holdTicksByLevel = {20L, 30L, 40L};
-    @ConfigDoc(value = "Slowness amplifier that holds the mob.", impact = "Higher values hold it tighter.")
-    int holdAmplifier = 6;
-    @ConfigDoc(value = "Predator Focus stacks the first hit starts with.", impact = "Higher values hit harder.")
-    int focusStacks = 2;
-    @ConfigDoc(value = "Bonus damage per stack on that hit.", impact = "Higher values hit harder.")
-    double damagePerStack = 1D;
-    @ConfigDoc(value = "Ticks of the slide that can sweep.", impact = "Higher values sweep further along the slide.")
+    @ConfigDoc(value = "Ticks a mob is rooted at levels 1, 2 and 3.", impact = "Higher values hold it longer.")
+    long[] rootTicksByLevel = {30L, 40L, 50L};
+    @ConfigDoc(value = "Slowness amplifier that roots a mob; 6 is Slowness VII.", impact = "Higher values cannot hold it tighter than 6.")
+    int rootAmplifier = 6;
+    @ConfigDoc(value = "Apex Predator stacks a mob starts with at levels 1, 2 and 3, up to the ramp's cap.", impact = "Higher values open the ramp further.")
+    int[] stacksByLevel = {2, 3, 4};
+    @ConfigDoc(value = "Ticks a player is slowed.", impact = "Higher values slow players longer.")
+    int playerSlowTicks = 20;
+    @ConfigDoc(value = "Slowness amplifier on a player; 1 is Slowness II.", impact = "Higher values slow players harder.")
+    int playerSlowAmplifier = 1;
+    @ConfigDoc(value = "Apex Predator stacks a player starts with.", impact = "Higher values open the ramp further on players.")
+    int playerStacks = 1;
+    @ConfigDoc(value = "Ticks of the slide that can pin.", impact = "Higher values pin further along the slide.")
     int sweepTicks = 30;
-    @ConfigDoc(value = "How close a mob must come to be swept, in blocks.", impact = "Higher values sweep wider.")
+    @ConfigDoc(value = "How close a creature must come to be pinned, in blocks.", impact = "Higher values pin wider.")
     double reach = 1.4D;
 
     public Config() {

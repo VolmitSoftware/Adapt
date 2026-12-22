@@ -1,35 +1,44 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.UUID;
-import java.util.Map;
-import art.arcane.adapt.api.motion.MotionTuning;
-import art.arcane.adapt.api.motion.MotionPort;
-import art.arcane.adapt.content.motion.MotionLedger;
-import art.arcane.adapt.content.skill.ArchitectDeclarations;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.motion.MotionPort;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.mutation.pairs.Momentum;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.Roots;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -63,8 +72,35 @@ public final class BouncePad extends PairAbility<BouncePad.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.HIGH, ignoreCancelled = true)
+  public void rebound(EntityDamageByEntityEvent e) {
+    if (!(e.damager() instanceof PlayerRef player) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    MeleeContext combat = resolveMeleeContext(e, (ItemRef item) -> ItemKinds.isMace(item) || ItemKinds.isSpear(item));
+    if (combat == null || !TargetRules.movable(player, combat.target()) || !TargetRules.harmable(this, player, combat.target())) {
+      return;
+    }
+    fire(player, combat.target(), combat.target().location(), false, e);
+  }
+
   @Override
   public Outcome run(BlockUse use) {
+    EntityDamageByEntityEvent strike = context(EntityDamageByEntityEvent.class);
+    if (strike != null && use.target() != null) {
+      LivingRef target = use.target();
+      Vec3 direction = target.location().position().subtract(use.player().location().position());
+      if (Momentum.backed(target, direction)) {
+        strike.setDamage(strike.damage() + byLevel(getConfig().wallDamageByLevel, use.level()));
+        Roots.daze(this, target, getConfig().dazeTicks, use.player());
+        fx(target, FxPriority.COMBAT, FxKind.AESTHETIC, use.player())
+            .burst(Particles.CRIT, 8, 0.4D).sound(Sounds.BLOCK_STONE_BREAK, 0.65F, 0.8F);
+      } else {
+        Momentum.drive(this, use.player(), target, direction, getConfig().knockback,
+            byLevel(getConfig().bounceByLevel, use.level()) * getConfig().lift);
+      }
+      return Outcome.INSTANT;
+    }
     EntityDamageEvent e = context(EntityDamageEvent.class);
     EntityRef landing = e == null ? null : e.entity();
     if (landing == null) {
@@ -124,8 +160,16 @@ public final class BouncePad extends PairAbility<BouncePad.Config> {
     return best;
   }
 
-  @ConfigDescription("Magic Foundation glass bounces what lands on it and takes the fall.")
+  @ConfigDescription("Mace and spear hits bounce creatures into the air. Strike one against a wall to crush and daze it. Tinted foundation glass also catches your fall.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Horizontal force of a mace or spear launch.", impact = "Higher values knock mobs farther away.")
+    double knockback = 0.9D;
+    @ConfigDoc(value = "Upward speed of a full strength rebound.", impact = "Higher values launch mobs higher.")
+    double lift = 0.8D;
+    @ConfigDoc(value = "Damage added by crushing a creature against a wall.", impact = "Higher values reward fighting in confined spaces.")
+    double[] wallDamageByLevel = {5D, 8D, 12D};
+    @ConfigDoc(value = "Ticks a crushed monster is dazed.", impact = "Higher values delay its next attack.")
+    int dazeTicks = 30;
     @ConfigDoc(value = "Share of the fall height bounced back at levels 1, 2 and 3.", impact = "Higher values bounce higher.")
     double[] bounceByLevel = {0.6D, 0.8D, 1D};
     @ConfigDoc(value = "How near you a mob must land on glass to bounce, in blocks.", impact = "Higher values bounce mobs farther from you.")

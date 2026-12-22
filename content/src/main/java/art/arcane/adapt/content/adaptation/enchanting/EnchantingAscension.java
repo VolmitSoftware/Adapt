@@ -57,11 +57,12 @@ public final class EnchantingAscension {
   public static @Nullable Id candidate(ItemRef item, Collection<String> ascendable) {
     Set<Id> grown = read(item, GROWN_KEY);
     Set<Id> done = ascended(item);
+    Set<Id> scripted = EnchantingScripts.scripted(item);
     for (Map.Entry<Id, Integer> entry : item.enchantments().entrySet()) {
       Id enchant = entry.getKey();
       int max = maxLevel(enchant);
       if (max > 1 && entry.getValue() == max && grown.contains(enchant) && !done.contains(enchant)
-          && ascendable.contains(enchant.toString())) {
+          && !scripted.contains(enchant) && ascendable.contains(enchant.toString())) {
         return enchant;
       }
     }
@@ -91,6 +92,15 @@ public final class EnchantingAscension {
     if (subscription != null) {
       subscription.cancel();
     }
+  }
+
+  /** The level {@code enchantment} reads on {@code item}: the written level plus an awake ascension the hook adds. */
+  public static int effectiveLevel(ItemRef item, Id enchantment) {
+    int level = item.enchantmentLevel(enchantment);
+    if (!EnchantingCues.registered() || !EnchantLevelPort.current().available()) {
+      return level;
+    }
+    return hookedLevel(item, enchantment, level);
   }
 
   static int hookedLevel(ItemRef item, Id enchantment, int level) {

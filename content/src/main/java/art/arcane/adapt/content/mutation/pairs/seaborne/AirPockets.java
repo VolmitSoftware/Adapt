@@ -3,28 +3,32 @@ package art.arcane.adapt.content.mutation.pairs.seaborne;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.Set;
 
-/** Seaborne leading Herbalism, third ability: cutting sea plants underwater gives back air. */
+/** Seaborne leading Herbalism, third ability: cut sea plants to catch your breath and keep diving. */
 public final class AirPockets extends PairAbility<AirPockets.Config> {
+  private static final ParticleSpec BUBBLE_COLUMN_UP = ParticleSpec.of(Id.minecraft("bubble_column_up"));
   private static final int TICKS_PER_BUBBLE = 30;
   private static final Set<Id> SEA_PLANTS = Set.of(Id.minecraft("seagrass"), Id.minecraft("tall_seagrass"),
       Id.minecraft("kelp"), Id.minecraft("kelp_plant"));
@@ -50,7 +54,7 @@ public final class AirPockets extends PairAbility<AirPockets.Config> {
         || player.remainingAir() >= player.maximumAir()) {
       return;
     }
-    fire(player, null, e.block().location(), Mutations.farmed(e.block()));
+    fire(player, null, e.block().center(), Mutations.farmed(e.block()));
   }
 
   @Override
@@ -62,17 +66,20 @@ public final class AirPockets extends PairAbility<AirPockets.Config> {
       return Outcome.MISSED;
     }
     player.setRemainingAir(next);
-    AxeFidelity.cue(this, player.location(), SeaborneDeclarations.Cues.AIR_RISE,
-        FxArgs.builder().entity("target", player.uuid()).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        () -> fx(player.eyeLocation(), FxPriority.TRANSITION, FxKind.AESTHETIC, player)
-        .column(Particles.BUBBLE, 4, 0.6D)
-        .sound(Sounds.ENTITY_PLAYER_SPLASH, 0.3F, 1.6F));
+    player.addEffect(EffectInstance.of(Id.minecraft("water_breathing"), byLevel(getConfig().breathTicksByLevel, use.level()), 0));
+    Fx.cue(this, use.center(), new FxCue(SeaborneDeclarations.Cues.AIR_RISE, FxArgs.builder()
+            .entity("target", player.uuid()).integer("count", byLevel(getConfig().bubblesByLevel, use.level())).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .column(BUBBLE_COLUMN_UP, 4, 0.8D)
+            .sound(Sounds.ENTITY_PLAYER_SPLASH, 0.3F, 1.6F));
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Breaking seagrass or kelp underwater gives back air.")
+  @ConfigDescription("Cut wild kelp or seagrass underwater to recover air and gain Water Breathing. Rank III refills ten bubbles and gives you fifteen seconds to explore.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Ticks of Water Breathing after recovering air from a plant.", impact = "Longer durations give divers more time to swim between plants.")
+    int[] breathTicksByLevel = {100, 200, 300};
     @ConfigDoc(value = "Air bubbles given back per sea plant at levels 1, 2 and 3; a full bar holds 10.", impact = "Higher values let you stay under longer while you cut.")
-    int[] bubblesByLevel = {1, 2, 3};
+    int[] bubblesByLevel = {3, 6, 10};
   }
 }

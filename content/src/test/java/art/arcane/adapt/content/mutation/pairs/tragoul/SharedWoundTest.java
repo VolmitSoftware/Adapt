@@ -42,7 +42,7 @@ class SharedWoundTest {
   }
 
   @Test
-  void oneSharingMobBleedsAtTheFirstLevel() {
+  void twoSharingMobsBleedAtTheFirstLevel() {
     learn(1);
     FakeLiving first = hits.zombie(-9.5D);
     FakeLiving second = hits.zombie(-10.5D);
@@ -50,8 +50,8 @@ class SharedWoundTest {
     sharedHit(first, second);
     hits.bench.advance(200);
 
-    assertThat(first.damageTaken() + second.damageTaken()).isGreaterThan(0D);
-    assertThat(first.damageTaken() == 0D || second.damageTaken() == 0D).isTrue();
+    assertThat(first.damageTaken()).isPositive();
+    assertThat(second.damageTaken()).isPositive();
     assertThat(hits.cued()).isTrue();
   }
 

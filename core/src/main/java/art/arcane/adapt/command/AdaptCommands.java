@@ -96,6 +96,7 @@ public final class AdaptCommands implements DirectorInvocationHook {
     permissions.register("adapt.configurator", "Allows using the config editor, reloading configs and resetting them to defaults", PermissionDefault.OP);
     permissions.register("adapt.effects", "Allows toggling Adapt effect visibility for yourself", PermissionDefault.TRUE);
     permissions.register("adapt.theme", "Allows choosing light or dark paper for the Adapt book", PermissionDefault.TRUE);
+    permissions.register("adapt.hud", "Allows showing or hiding your own Adapt HUD lines", PermissionDefault.TRUE);
     permissions.register(MutationGui.PERMISSION, "Allows merging two of your own skills into a mutated skill", PermissionDefault.TRUE);
     permissions.register("adapt.mutate.reset", "Allows removing a player's skill mutations", PermissionDefault.OP);
     permissions.register(MasterworkGui.PERMISSION, "Allows masterworking your own skills", PermissionDefault.TRUE);

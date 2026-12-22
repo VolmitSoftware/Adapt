@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulThorns;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.value.Id;
@@ -87,5 +88,22 @@ class StoneThornsTest {
     hits.struck(attacker, 6D);
 
     assertThat(attacker.damageTaken()).isCloseTo(4D, within(1.0E-9D));
+  }
+
+  @Test
+  void theStoneCapsShareTheThornsGeometry() {
+    hits.learn(AbilitySlot.SECOND, 1);
+    hits.tide(1);
+    hits.bench.upgrade("pickaxe", EternalPick.class, 1);
+    hits.bench.player.addEffect(EffectInstance.of(RESISTANCE, 100, 2).withParticles(false));
+    FakeLiving attacker = hits.zombie(2.5D);
+    try (TragoulCueSpy spy = new TragoulCueSpy()) {
+      hits.struck(attacker, 6D);
+
+      assertThat(spy.named("stone_thorns")).hasSize(1);
+      TragoulCueSpy.Sent sent = spy.named("stone_thorns").get(0);
+      assertThat(sent.entity()).isSameAs(attacker);
+      assertThat(sent.args()).isEqualTo(TragoulThorns.thornArgs(hits.bench.player, attacker, false));
+    }
   }
 }

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.golem;
 
 import art.arcane.adapt.platform.item.ItemRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +12,8 @@ public record GolemRuneEffects(double radiusBonus, int extraChannels, double rec
   public static final GolemRuneEffects NONE = new GolemRuneEffects(0D, 0, 1D, 0D);
   public static final Set<GolemCoreType> YIELD_CORES = Set.of(GolemCoreType.HARVESTER, GolemCoreType.LUMBER, GolemCoreType.BREAKER,
       GolemCoreType.ANGLER);
+  public static final double TIER_FOUR_MULTIPLIER = 1.5D;
+  public static final double ENTROPY_TIER_FOUR_MULTIPLIER = 1.25D;
   private static final int MAX_EXTRA_CHANNELS = Integer.bitCount(ChannelMask.ALL) - 1;
 
   public GolemRuneEffects {
@@ -21,13 +24,24 @@ public record GolemRuneEffects(double radiusBonus, int extraChannels, double rec
   }
 
   public static Tier effectiveTier(int slottedTier, boolean tierUp, double tierThreeBoost) {
+    return effectiveTier(null, slottedTier, tierUp, tierThreeBoost);
+  }
+
+  /**
+   * Tier IV reads the tier III values times {@link #TIER_FOUR_MULTIPLIER} ({@link #ENTROPY_TIER_FOUR_MULTIPLIER} for Entropy).
+   * The Runeforged lift stops at tier III and its boost does not stack on tier IV.
+   */
+  public static Tier effectiveTier(@Nullable GolemRuneType aspect, int slottedTier, boolean tierUp, double tierThreeBoost) {
+    if (slottedTier == GolemRuneType.MAX_TIER) {
+      return new Tier(slottedTier, aspect == GolemRuneType.ENTROPY ? ENTROPY_TIER_FOUR_MULTIPLIER : TIER_FOUR_MULTIPLIER);
+    }
     if (!tierUp || !GolemRuneType.isTier(slottedTier)) {
       return new Tier(slottedTier, 1D);
     }
-    if (slottedTier < GolemRuneType.MAX_TIER) {
+    if (slottedTier < GolemRuneType.MAX_TIER - 1) {
       return new Tier(slottedTier + 1, 1D);
     }
-    return new Tier(GolemRuneType.MAX_TIER, 1D + (Double.isFinite(tierThreeBoost) ? Math.max(0D, tierThreeBoost) : 0D));
+    return new Tier(slottedTier, 1D + (Double.isFinite(tierThreeBoost) ? Math.max(0D, tierThreeBoost) : 0D));
   }
 
   public int channelSlots() {

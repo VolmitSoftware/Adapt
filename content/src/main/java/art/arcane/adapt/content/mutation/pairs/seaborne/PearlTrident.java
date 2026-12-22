@@ -157,7 +157,7 @@ public final class PearlTrident extends PairAbility<PearlTrident.Config> {
     int maxRideTicks = 100;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{12_000L, 8000L, 5000L};
     }
   }
 }

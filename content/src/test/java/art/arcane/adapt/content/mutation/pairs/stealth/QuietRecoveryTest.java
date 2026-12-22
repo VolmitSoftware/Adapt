@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -37,21 +38,21 @@ class QuietRecoveryTest {
   private static final Id REGENERATION = Id.minecraft("regeneration");
 
   @Test
-  void aCrouchedBareHandKillRegeneratesAndStretchesInvisibilityTwoSecondsMore() {
+  void aCrouchedBareHandKillRegeneratesAndStretchesInvisibilityAnotherSeventyTicks() {
     int umbral = umbralStretch();
     bench.kit.learn("stealth", "unarmed", AbilitySlot.THIRD, 1);
     assertThat(bench.handler("stealth", "unarmed", AbilitySlot.THIRD, QuietRecovery.class)).isNotNull();
 
-    assertThat(stretch()).isEqualTo(umbral + 40);
+    assertThat(stretch()).isEqualTo(umbral + 70);
     assertThat(bench.player.hasEffect(REGENERATION)).isTrue();
   }
 
   @Test
-  void theTopLevelStretchesInvisibilityFourSecondsMore() {
+  void theTopLevelStretchesInvisibilityEightSecondsMore() {
     int umbral = umbralStretch();
     bench.kit.learn("stealth", "unarmed", AbilitySlot.THIRD, 3);
 
-    assertThat(stretch()).isEqualTo(umbral + 80);
+    assertThat(stretch()).isEqualTo(umbral + 160);
   }
 
   @Test
@@ -79,5 +80,20 @@ class QuietRecoveryTest {
     PairTests.kill(bench);
     bench.advance(1);
     return bench.player.effect(INVISIBILITY).durationTicks() - 100;
+  }
+
+  @Test
+  void aPaidRecoveryFlicksClothForTheKillerAloneAndRegenerationShowsNoParticles() {
+    umbralStretch();
+    bench.kit.learn("stealth", "unarmed", AbilitySlot.THIRD, 1);
+    List<AdaptEffectEvent> flicks = StealthCueLog.cues(bench, "quiet_recovery");
+
+    stretch();
+
+    assertThat(flicks).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.type()).isEqualTo(AdaptEffectEvent.Type.ATTACH);
+      assertThat(event.entity()).isSameAs(bench.player);
+    });
+    assertThat(bench.player.effect(REGENERATION).particles()).isFalse();
   }
 }

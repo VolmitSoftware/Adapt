@@ -61,15 +61,20 @@ public final class BehindYou extends PairAbility<BehindYou.Config> {
       return Outcome.MISSED;
     }
     Loc from = player.location();
-    AdaptApi.scheduler().runEntity(player, () -> {
-      if (player.isOnline() && !player.isDead()) {
-        LungeHelpers.blink(LungeHelpers.BLINK, player, spot);
+    if (!canInteract(player, spot) || !checkRegion(player, spot)) {
+      return Outcome.MISSED;
+    }
+    boolean scheduled = AdaptApi.scheduler().runEntity(player, () -> {
+      if (player.isOnline() && !player.isDead() && player.location().sameWorld(from)
+          && player.location().distanceSquared(from) <= 4D && getActiveLevel(player) > 0
+          && LungeHelpers.blink(this, LungeHelpers.BLINK, player, spot)) {
+        cue(from.add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_RIFT_STREAK, FxArgs.builder()
+            .vector("direction", spot.position().subtract(from.position())).number("distance", spot.distance(from)).build()),
+            FxPriority.COMBAT, FxKind.AESTHETIC, player,
+            (FxEmitter fx) -> fx.particle(Particles.PORTAL, 16, 0.3D, 0.5D, 0.3D, 0.2D, 0D));
       }
     });
-    cue(from.add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_RIFT_STREAK, FxArgs.builder()
-        .vector("direction", spot.position().subtract(from.position())).number("distance", spot.distance(from)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.particle(Particles.PORTAL, 16, 0.3D, 0.5D, 0.3D, 0.2D, 0D));
-    return Outcome.INSTANT;
+    return scheduled ? Outcome.INSTANT : Outcome.MISSED;
   }
 
   /** The spot {@code blocks} past the target on the far side from the player, facing it, or null without room. */
@@ -96,7 +101,7 @@ public final class BehindYou extends PairAbility<BehindYou.Config> {
     double[] blocksBehindByLevel = {2D, 3D, 4D};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{8_000L, 8_000L, 8_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6500L, 5000L};
     }
   }
 }

@@ -9522,10 +9522,6 @@ description = ["מפעיל חיפוש מודלים מותאמים מתצורת �
 label = "מעברי צבע אוטומטיים"
 description = ["קובע את מעברי הצבע האוטומטיים במקטע core.automaticGradients."]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "השהיית כפתור למידה/ביטול למידה בטיקים"
-description = ["משך או תזמון המשמשים את המקטע core.learnUnlearnButtonDelayTicks."]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "אמצעי זהירות לרשימת מתכונים מרבית"
 description = ["תקרה מרבית המוחלת על המקטע core.maxRecipeListPrecaution."]
@@ -34944,7 +34940,6 @@ lore2 = "משך המהירות השמורה"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "מטע כוראל"
-description = "כל יבול בשל שאתה קוצר מגדל את פרחי הכורוס שלידו צעד אחד, כצמיחה מאולצת. פרי כורוס שולח אותך למקום שאתה מביט בו במקום למקום אקראי."
 lore1 = "טווח פרי קורוס בבלוקים"
 lore2 = "פרחים לכל קציר"
 
@@ -36530,7 +36525,6 @@ lore3 = "מספר התפוצצויות מרבי"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "אחיזת זימון"
-description = "החזרה לאחור של הזדמנות שנייה בזמן שאתה מחזיק יצור באחיזה של הטלה סייסמית לוקחת את היצור איתך. גרור קריפר למקום שבו היית לפני כמה שניות, ואז זרוק אותו."
 lore1 = "היצור הגדול ביותר, כפולות מהגודל שלך"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "התגנב + לחיצה שמאלית, או התגנב + לחיצה ימ
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "עצירת חיצים"
-description = "הקפא חצי אויב, קלשונים וכדורי אש לידך. כשהם ממשיכים הם עפים חזרה אל היורים כיריות שלך, עם החדירה של ירי סערה והמלכודת של רשת הצייד."
 lore1 = "רדיוס הקפאה בבלוקים"
 lore2 = "קפוא למשך"
 usage = "התגנב + לחיצה ימנית באוויר עם שעון."
@@ -36614,7 +36607,6 @@ lore2 = "יצורים שנשאבים בו זמנית"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "פצצה חלוטה"
-description = "השרה את שדה הרגע הקפוא שלך בשיקוי: השפעות מזיקות נאחזות ביצורים שהוא כולא, ומועילות בך בפנים."
 lore1 = "עוצמת השיקוי"
 usage = "זרוק רגע קפוא עם שיקוי מבושל ביד המשנית."
 
@@ -36658,8 +36650,6 @@ usage = "התגנב + לחיצה ימנית על פריט שנפל עם גרזן
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "פירוק בזריקה"
-description = "גרזן מושלך שנוחת בין פריטים מושלכים מפרק אותם, והחומרים נשארים במקום שנפלו."
-lore1 = "ערימות מושלכות בכל זריקה"
 lore2 = "החומר העיקרי בחזרה"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "פירוק פריט מכושף עם פירוק יכול להחז�
 lore1 = "סיכוי לספר"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "ציוד מנותח"
-description = "פירוק ציוד שיצור הפיל עם פירוק נספר כהריגות ברשימות השטח של המין הזה."
-lore1 = "הריגות לכל חלק"
 lore2 = "תקרה יומית לכל מין"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "בונוס שנשרף בכל הצלה"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "יצירת סט דם"
-description = "כדור שמור ביד המשנית מנוצל ביצירת הכלי או השריון הבאה. כדור דם גורם לה להגריל יצירת מופת מראש הטווח שלה, בוודאות ברמה 3; כדור עצם מחזיר אחד מכל רכיב."
 lore1 = "כדור דם: החלק העליון של הטווח"
 usage = "התגנב מעל כדור דם של קציר עצמות כדי לשמור אותו"
 
@@ -36908,9 +36894,7 @@ condition = "עולה רמות ניסיון; יצירה אחת בכל פעם"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "סדנה מהלכת"
-description = "פתח עמדת עבודה שנשמרת בתיבת הבית של אחד הגולמים שלך כל עוד הגולם בטווח 96 בלוקים ממנה, בלי הרעב של שולחנות ניידים. בהתחלה שולחן יצירה, מרמה 2 מסורי אבן, נולים ושולחנות קרטוגרפיה, וברמה 3 סדנים ואבני משחזת. הוא פותח את תחנת העבודה בדרגה הגבוהה ביותר בתיבה."
 lore1 = "סוגי עמדות שנפתחות"
-usage = "התגנב + לחיצה ימנית על הגולם שלך ביד ריקה"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "אומן הקרע"
@@ -36929,7 +36913,6 @@ lore1 = "מהירות שמוחזרת"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "שולחן רץ"
-description = "כל יצירה שאתה לוקח משולחן נייד באמצע ריצה צוברת כמה שניות של השריון של שריון מתגבר."
 lore1 = "שריון שנשמר לכל יצירה"
 lore2 = "משך שמירת שריון ארוך ביותר"
 
@@ -36952,8 +36935,6 @@ lore1 = "תרמילים שנסרקים"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "חבילות נטל"
-description = "תרמילים מלאים שאתה נושא מכבידים עליך לטובה: בזמן התגנבות עם אלה או חנית, כל אחד מוסיף לעמידות ההדיפה של מסגרת כבדה."
-lore1 = "עמידות בפני הדיפה לכל תרמיל"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "חבישות ידיים"
@@ -37056,8 +37037,6 @@ lore1 = "מטעני בונוס במכה הבאה"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "אזור נואש"
-description = "טווח אזור מת גדל ככל שהבריאות שלך יורדת, כמו שאדרנלין מגדיל את הנזק שלך."
-lore1 = "טווח נוסף בחיים נמוכים (בלוקים)"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "מסגרת מכורבלת"
@@ -37106,7 +37085,6 @@ lore2 = "זמן השבתת המגן"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "רעידת עצים"
-description = "מכת אלה לצד עץ מפרקת אותו. בולי העץ נשברים כאילו נחטבו ונופלים למלאי שלך, ועלים רופפים נופלים איתם."
 lore1 = "מספר גזעים מרבי שנכרתים"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "הממצאים מוצגים למשך"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "צחצוח כיס"
-description = "בצורת הכיס של שינוי מסה, אתה מברש חול וחצץ חשודים מהר יותר, וארכיאולוג יכול להגריל פעמיים."
 lore1 = "סיכוי למשיכה כפולה"
 lore2 = "סיכוי להטלה שנייה"
 
@@ -37152,13 +37129,8 @@ lore2 = "חלק מנזק המחץ"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "מחץ זריעה"
-description = "מכת אלה על דשא, אדמה או אדמה חרושה פורחת החוצה: גידולים קרובים צומחים, וזרעים שאתה נושא נשתלים באדמה החרושה הריקה בטבעת הזו."
-lore1 = "טווח (בלוקים)"
-lore2 = "שלבי גדילה"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "זריעה מהאוויר"
-description = "כשאתה מרחף עם מתג נפילה מעל אדמה חרושה, זרעים מהמלאי שלך נופלים ונשתלים מתחתיך."
 lore1 = "זרעים שנזרעים בשנייה"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "מספר חיצים מרבי"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "מתיחה מרוסנת"
-description = "התבססות במסגרת כבדה מייצבת את הכוונה שלך. עונש המהירות של מתיחה כבדה קטן כשאתה עומד במקום."
 lore1 = "קיצור העונש"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "החזק התגנבות וקפוץ עם בלוקים ביד הראשי�
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "דחיפה לקיר"
-description = "דחיפה של אזור מת שמטיחה תוקף בקיר שבנית גורמת לו להתנגש בקיר בחוזקה: הוא סופג נזק ומואט."
 lore1 = "נזק התנגשות"
 lore2 = "האטה"
 
@@ -37335,7 +37305,6 @@ usage = "עבור לשעון ולחץ עליו לחיצה ימנית לפני ש
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "שובר קסמים"
-description = "מכת אלה שפוגעת מכבה לזמן מה את הכישוף החזק ביותר על כל חלק משריון היצור. ברמה 3, הריגה בזמן הזה יכולה להפיל אחד מהם כספר."
 lore1 = "הקסמים מוסרים למשך"
 lore2 = "סיכוי לספר"
 
@@ -37378,7 +37347,6 @@ lore2 = "נזק נוסף עם גופרית"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "מחסה רעידה"
-description = "ההתבססות של משמר רעידה מרככת גם פיצוצים וכדורי אש כל עוד היא נמשכת."
 lore1 = "פחות נזק פיצוץ"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "משך עמידות"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "צניחה לאוכף"
-description = "נפול על הסוס, החמור, הפרד, הלאמה, הסטרידר או החזיר שלך ואתה נוחת ישר באוכף בלי נזק נפילה. חיית הרכיבה מקבלת פרץ קצר של מהירות."
 lore1 = "רמת מהירות הרכב"
 lore2 = "משך מהירות הרכב"
 
@@ -37618,8 +37585,6 @@ lore2 = "מטען נצבר פעם בכל"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "מחליק בענן"
-description = "החלקה דרך ענן מתמשך שזרקת סופגת את האפקט שלו כשאתה עובר. הוא נשאר עליך כמה שניות אחרי שאתה יוצא מהענן."
-lore1 = "זמן השפעה נוסף"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "התחמקות מבקבוק"
@@ -37641,8 +37606,6 @@ lore1 = "גולם בטווח, בבלוקים"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "תפיסת גולם"
-description = "נחיתה על אחד הגולמים שלך מכישוף גולמים מסיימת שם את הנפילה. אתה לא סופג נזק נפילה והגולם סופג חלק קטן ממנו."
-lore1 = "הנפילה הארוכה ביותר, בבלוקים"
 lore2 = "חלק מנזק הנפילה שהגולם סופג"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "יצורים להחלקה"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "גלגול עצם"
-description = "נפילה ארוכה מדי לגלגול של בלתי ניתן לפגיעה עדיין מתגלגלת על עצם מהמלאי שלך, והעצם סופגת חלק מהנפילה."
 lore1 = "נזק נפילה שיורד"
 usage = "התגנב כשאתה נוחת"
 
@@ -37809,8 +37771,6 @@ lore2 = "סיכוי לכל ירייה"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "שומר השער"
-description = "היכנס לעמדת מבצר ושלט הרדסטון שלך שולח פולס לבלוק הקשור שלו, כך שנטיעת המגן יכולה לטרוק שער או להדליק אות."
-lore1 = "טווח השלט"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "לבנה חוזרת"
@@ -37853,8 +37813,6 @@ lore1 = "בלוקים שנשרפים לדקה"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "נושא הטיט"
-description = "כשלקו אספקה לא נשאר במה למלא את הבלוק האחרון שלך, החמור, הפרד או הלאמה הקרובים ביותר שלך ניגשים כדי שתוכל להצטייד מהמטען שלהם. אלה עם תיבה עונים ראשונים."
-lore1 = "טווח הקריאה"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "חצר הכלבייה"
@@ -37864,8 +37822,6 @@ lore2 = "מהירות בעמידה"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "רצועת גיר"
-description = "חיות המחמד העומדות שלך בתוך מעגל קו גיר שציירת נשארות בתוכו ותוקפות יצורים עוינים שחוצים את הקו."
-lore1 = "המעגל הרחב ביותר, בבלוקים לרוחב"
 usage = "השאר את שרביט הגיר עם המעגל שלך בסרגל המהיר או ביד המשנית"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "מילויים לדקה"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "חדר חליטה אטום"
-description = "דוכן בישול בתוך חדר שבנית בעצמך, קירות, רצפה וגג, מבשל מהר יותר והשיקויים שלו נמשכים זמן רב יותר."
 lore1 = "החדר הרחב ביותר"
 lore2 = "חליטה מהירה יותר"
 
@@ -37918,8 +37873,6 @@ lore1 = "נזק"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "חץ אות"
-description = "חץ שפוגע בבלוק מטרה שהצבת מפעיל את שלטי הרדסטון שלך, כך שירייה יכולה לפתוח שער רחוק או להפעיל מכונה."
-lore1 = "טווח לבלוק הקשור"
 lore2 = "שלטים שמופעלים לפגיעה"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "טווח ראייה"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "לבנה נלמדת"
-description = "הריגה בזריקת לבנה של סוג חדש ברשימות השטח שלך מפילה הגרלות נוספות מהשלל שלו."
-lore1 = "הגרלות שלל נוספות"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "משטח קפיצה"
@@ -38085,7 +38036,6 @@ lore2 = "הכי הרבה נזק נוסף"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "בלוק מחוזק"
-description = "במשך כמה שניות אחרי מחץ אלה שנחת, הבלוקים שאתה מציב מחוזקים: פיצוצים ובוכנות לא יכולים להזיז אותם לזמן מה."
 lore1 = "בלוקים מחוזקים"
 lore2 = "מחוזקים למשך"
 
@@ -38150,7 +38100,6 @@ lore1 = "נשרף למשך"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "מעוז נגד גסט"
-description = "כשמגן גאסט מרכך כדור אש שמכוון אליך, בלוקים שאתה מציב ב־2 השניות הבאות עמידים לפיצוצים לזמן מה."
 lore1 = "בלוקים שמוגדרים"
 lore2 = "חסין פיצוץ למשך"
 
@@ -38307,13 +38256,9 @@ lore1 = "קסמים שנישאים"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "שריון לא כתוב"
-description = "כל ערימת ביקוע שאתה שם על מטרה גם מחלישה את ההגנה בשריון שלה ברמה אחת כל עוד הערימה נמשכת. ציוד מכושף מפסיק להיות חומה מול הגרזן שלך."
-lore1 = "הכי הרבה רמות הגנה שמתעלמים מהן"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "זריקה מקושרת"
-description = "קשר גרזן מכושף בקישור נשמה עם מחושל בנשמה, וגרזן מושלך שמחטיא עף חזרה לידך אחרי רגע במקום להישאר במקום שבו נפל."
-lore1 = "זמן חזרה"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "כורת גזעים"
@@ -38324,8 +38269,6 @@ usage = "התגנב ושבור גבעול ארגמן או מעוות עם גרז
 
 [adapt.mutated.signature.axes.nether.third]
 name = "קליפה חרוכה"
-description = "בזמן שיש לך ספיגה של עור קליפה, בעירה כבר לא אוכלת אותה, וההפחתה של מגן גאסט על כדורי אש ופיצוצים חזקה יותר."
-lore1 = "מכפיל חיתוך פיצוץ"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "קשת אדומה"
@@ -38352,8 +38295,6 @@ lore2 = "נזק מחץ למטען"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "לוח קליפה"
-description = "כל עוד יש לך מטעני עור קליפה, מכות חסומות אוכלות קליפה במקום את עמידות המגן שלך, והקליפה שנוצלה מתקנת מעט את המגן."
-lore1 = "מכות חסומות למטען"
 lore2 = "עמידות שמתוקנת למטען"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "חלק מהדחיפה של יריית זינוק"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "מכת כריתה"
-description = "מכת גרזן ביצור מרחף מסיימת את הריחוף שלו ומטיחה אותו למטה, וגורמת נזק כשהוא נוחת."
 lore1 = "נזק מחץ"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "הכי הרבה קפיצות"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "קליפת עצם"
-description = "כשאין עצמות במלאי שלך, שריון מח עצם יכול לנצל ערימה של עור קליפה במקום ולספוג איתה חלק ממכה כבדה."
 lore1 = "חלק מהמכה שנספג"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "לחץ לחיצה ימנית באוויר לעבר בול עץ רחוק
 
 [adapt.mutated.signature.axes.rift.third]
 name = "הבזק מפצל"
-description = "מכת מפצל מגנים על אויב חוסם מבזיקה אותו אחורה דרך הריק ושוברת את יציבותו."
 lore1 = "בלוקים שמושגרים אחורה"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "במשך כמה שניות אחרי שאתה זורק את הגר
 lore1 = "חלון אחרי זריקה"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "פרקי אצבעות קליפה"
-description = "כל מטען עור קליפה שאתה נושא מקשיח את האגרופים שלך ומוסיף נזק ליד חשופה."
 lore1 = "נזק למטען"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "מרחק זריקה בבלוקים"
 lore2 = "המתנה לגולם"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "שלדים מאומנים"
-description = "גולמי עצם שמחזיקים חרב נלחמים עם כישורי החרב שלך: להב מדמם גורם לדימום, להב מורעל מרעיל וחיתוך גיד מאט."
 lore1 = "חלק מרמות ההתאמה של החרב שלך"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "זמן בין מטחים"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "קרש קפיצה של גולם"
-description = "הגולם שלך נחשב עבורך לבלוק רפש: נחת עליו כדי לקפוץ בחזרה למעלה בלי נזק נפילה. מכת אלה מהקפיצה הזו מחשיבה את הקשת כנפילה."
 lore1 = "גובה קפיצה לכל בלוק נפילה"
 lore2 = "חלק מהקפיצה שנספר כנפילה"
 
@@ -38796,7 +38729,6 @@ lore1 = "פינוי מהיר יותר של סלע נדר"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "גולם אתר חפירה"
-description = "גולם שובר עם מברשת בתיבת הבית שלו עובד על החול והחצץ החשודים לידו, ומגריל את בונוס הארכיאולוג שלך פעם אחת לכל אחד. הבלוק נשאר לך להבריש."
 lore1 = "חלק מסיכוי הארכיאולוג שלך"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "הכי הרבה נקודות ניסיון שמוחזקות"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "שעות רדומות"
-description = "כל גולם רדום שאתה נושא צובר את הזמן שבו הוא ישן לתוך הזמן בבקבוק שאתה נושא."
 lore1 = "זמן בקבוק לגולם לשעה"
 lore2 = "הכי הרבה זמן שנצבר"
 
@@ -38907,7 +38838,6 @@ lore1 = "גולמים בתיבת האנדר"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "אבן משחזת של גולם"
-description = "גולמי נחושת בבית עם אבן משחזת בהישג יד משחיזים חרבות בתיבת הבית שלהם, כמו טקס המשחזת, כך שהלהבים הרזרביים שלך מוכנים כשאתה לוקח אותם."
 lore1 = "נשארת חדה למשך"
 lore2 = "זמן לחרב"
 lore3 = "נזק נוסף לכל פגיעה"
@@ -38934,7 +38864,6 @@ lore1 = "מרב דרגות האטה וחולשה"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "סימן ההתערבות"
-description = "כשהתערבות סופגת מכה במקום בעל ברית, אתה מסמן את התוקף. מכות החרב שלך בו גורמות יותר נזק לכמה שניות."
 lore1 = "נזק חרב נוסף על המסומן"
 lore2 = "הסימן נמשך"
 
@@ -39007,8 +38936,6 @@ lore1 = "עיוורון"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "הכאת רונה"
-description = "הדיפת סוללה מורידה את הכישופים על הנשק של היצור שנפגע ברמה אחת לזמן קצר."
-lore1 = "מוחלש למשך"
 lore2 = "קסמים שהורדו"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "עמידות שתוקנה על מגן יצירת מופת"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "תיקון מוהל"
-description = "מכות חסומות יכולות לתקן את המגן שלך מהחווה: כשהתיקון מוגרל, הוא אוכל אבקת עצמות או זרעים מהמלאי שלך ומתקן יותר."
 lore1 = "עמידות לכל אבקת עצמות"
-lore2 = "עמידות לכל זרע"
 lore3 = "סיכוי שמכה חסומה תגריל את התיקון"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "מעמידות המגן שמוצא"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "מתאים השרשראות"
-description = "כל חלק שריון שרשראות שאתה לובש מקטין את העמידות שהמגן שלך מאבד ממכות חסומות."
 lore1 = "פחות שחיקת מגן לכל חלק"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "משקה משותף"
-description = "התערבות בשביל בעל ברית גם חולקת איתו את השפעות השיקוי המועילות שלך לזמן מה."
 lore1 = "משותף למשך"
 lore2 = "המתנה לכל שחקן בין שיתופים"
 usage = "התגנב וחסום ליד בעל ברית עם פחות מ־40% חיים"
@@ -39092,11 +39015,9 @@ usage = "התגנב וחסום ליד בעל ברית עם פחות מ־40% חי
 name = "מזווה משותף"
 description = "נזק שאתה מושך אל המגן שלך עם התערבות משולם בחלקו מהמזון שלך, כמו שמגן רעב משלם על המכות שלך, וחוסך את המגן."
 lore1 = "נזק שנמשך ומשולם מאוכל"
-usage = "התגנב וחסום ליד בעל ברית עם פחות מ־40% חיים"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "התערבות מרחוק"
-description = "התערבות מגיעה לבעלי ברית דרך הקרע. אתה יכול לספוג חלק ממכה בשביל בעל ברית פצוע שאתה רואה הרבה מעבר לטווח הרגיל."
 lore1 = "טווח כיסוי נוסף, בבלוקים"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "התגנב בזמן חסימה"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "לתפוס את הנפילה"
-description = "התערבות מכסה גם נפילות: בעל ברית קרוב שנוחת חזק בזמן שאתה חוסם מעביר חלק מהנפילה אל המגן שלך."
 lore1 = "נפילה שנספגת במגן"
 lore2 = "טווח כיסוי, בבלוקים"
 
@@ -39177,7 +39097,6 @@ lore1 = "שריון עולמי מוגבר ב"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "הגנת הכוורת"
-description = "מכות קרב שאתה חוסם שולחות דבורים מהסביבה אל התוקף. הן עוקצות פעם אחת ועפות הביתה בלי למות."
 lore1 = "דבורים שנשלחו"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "המתנה לכל חיית מחמד"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "התזה מחלחלת"
-description = "שיקוי התזה שבישלת שמתנפץ על בלוק שהנחת מחלחל דרך הבלוקים המחוברים שהנחת. כל אחד מהם נותן את ההשפעה למי שעומד עליו, כך שבקבוק אחד מכסה קיר או רצפה שבנית."
 lore1 = "בלוקים מחוברים"
 lore2 = "משך אפקט בכל בלוק"
 
@@ -39382,7 +39300,6 @@ lore1 = "עוצמת ריפוי"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "שיקוי פטינה"
-description = "התזה של ריקבון בבקבוק מזקינה את גולם הנחושת שלך בשלב פטינה אחד לשריון נוסף, והתזה של חיפזון בבקבוק מגרדת אותו שלב אחד אחורה למהירות נוספת. השלב נשמר לזמן מה."
 lore1 = "השלב נשמר"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "שיקויים ארוכים יותר"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "משקה החופר"
-description = "שתה שיקוי חיפזון שבישלת עם את ביד, וחופר מנהרות חוצב בכל חפירה בלי להתגנב כל עוד הוא פועל."
 lore1 = "זמן הגילוף הארוך ביותר"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "משך שנוסף מהרדסטון שלך"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "שפה מצופה"
-description = "שתה שיקוי מזיק שבישלת כשאתה מחזיק מגן והוא לא נוגע בך. במקום זאת, המכות החסומות הבאות שלך מטילות את ההשפעה על התוקף."
 lore1 = "מכות חסומות לכל ציפוי"
 lore2 = "אפקט על התוקף"
 
@@ -39448,8 +39363,6 @@ lore1 = "משך המשקה"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "החזר מצופה"
-description = "חצים שאתה מקבל בחזרה עם שחזור חצים מיצור שתחת אחד מהשיקויים שלך יכולים לחזור טבולים בשיקוי הזה."
-lore1 = "סיכוי שחץ שהוחזר מצופה"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "זיקוק דמים"
@@ -39459,7 +39372,6 @@ lore2 = "ריפוי נוסף מגניבת חיים"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "תמצית חיים"
-description = "שתיית חיים בבקבוק שבישלת מחזירה לאחור את טקסים אחרונים ומקצרת את מה שנותר מזמן ההמתנה שלו."
 lore1 = "קיצוץ זמן המתנה"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "משך המשקה"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "טוניק חשוף"
-description = "בלי שריון, כמו שתותח זכוכית נלחם, שיקויים שבישלת נמשכים עליך זמן רב יותר."
 lore1 = "שיקויים ארוכים יותר"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "גביעים מהריגות עם שובל"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "פיתיון למלכודת"
-description = "שיקוי שוהה שבישלת, שנזרק על מלכודת צייד שהצבת ב-10 הדקות האחרונות, נספג בה. כשמפלצת מפעילה את המלכודת, הענן מתפרץ סביבה."
 lore1 = "רוחב ההתפרצות בבלוקים"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "משקה גאות"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "בקבוק דיו"
-description = "התזה של עיוורון או חושך בבקבוק שבישלת שנוחתת במים מתפשטת כמו הענן של מעטה דיו, רחבה מההתזה ומעוורת כל מפלצת שבתוכה."
 lore1 = "רוחב נוסף בבלוקים"
 lore2 = "עיוורון למשך"
 
@@ -39650,12 +39559,10 @@ lore2 = "עוצמת זריקה"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "ערפל קפיצי"
-description = "אתה ובני הברית שלך שנוחתים בתוך ענן שוהה שזרקת קופצים כמו עם סוליית גומי ולא סופגים שם נזק נפילה."
 lore1 = "עוצמת קפיצה חוזרת"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "משקה כבד"
-description = "שתיית שיקוי שבישלת כשאלה או חנית ביד הראשית שלך נותנת לך את עמידות ההדיפה של מסגרת כבדה לזמן מה, בלי ההאטה."
 lore1 = "ההיערכות נמשכת"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "התגנב בזמן שתיית השיקוי"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "בישול מוצל"
-description = "מעמדי שיקויים שלך שנמצאים בחושך מקבלים בונוס גדול יותר של שיקוי מתמשך."
 lore1 = "בונוס אמן הזיקוק גדול יותר"
-lore2 = "רמת האור הבהירה ביותר שנחשבת"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "צלוחיות מכושפות"
@@ -39688,7 +39593,6 @@ lore1 = "ניסיון שאבד"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "התזה מטהרת"
-description = "שיקוי התזה של ריפוי או התחדשות שבישלת, שנזרק על פריט מקולל שעל הקרקע, יכול לשטוף ממנו את קללת ההיעלמות או קללת הכבילה."
 lore1 = "סיכוי לכל קללה"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "השריון נמשך"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "חפירה בת מזל"
-description = "כל עוד מזל הצייד פעיל עליך אחרי מכה, הפרסים הנדירים של ארכיאולוג מופיעים לעתים קרובות יותר."
 lore1 = "סיכוי למציאה נדירה"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "טווח חיפוש"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "צעד ראשון"
-description = "נחיתה בביום שמעולם לא ביקרת בו עולה לך פחות נזק נפילה ונותנת לך פרץ מהירות."
 lore1 = "נזק נפילה שהוסר"
 lore2 = "פרץ המהירות נמשך"
 
@@ -39816,7 +39718,6 @@ unseen = "לא מודע אליך"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "הערות מהצד"
-description = "בונוס הנזק של רשימות שטח נגד מין נחשב יותר במכות שהיצור לא ראה מגיעות."
 lore1 = "נזק הריגות שנצבר במכות בלתי נראות"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "סיכוי למרכיב"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "סימן המבט הראשון"
-description = "הביקור הראשון בביום או במבנה מסמן את המקום. לזמן מה תוכל לחזור אליו."
 lore1 = "הסימן נמשך"
 lore2 = "טווח חזרה בבלוקים"
 usage = "לחיצה ימנית על שעון"
@@ -40011,7 +39911,6 @@ lore3 = "הנעילה נמשכת"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "אבוקת דופק"
-description = "דופק הקרטוגרף עם קשת ביד המשנית יורה גם חץ אבוקה בוער לעבר המבנה ומשאיר קו סימון שמצביע אליו. הוא צורך חץ אחד."
 lore1 = "האבוקה נמשכת"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "ריפוי נוסף של גאות ארגמן"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "משרת הצליין"
-description = "כל סוג מבנה שאתה מוצא בפעם הראשונה מקים לצידך משרת שלד חינם שנכנס איתך. הוא לא צריך עצמות."
 lore1 = "המשרת נמשך"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "סיכוי לביצת מרחרח"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "אדמת מולדת"
-description = "דופק הקרטוגרף עם שתיל או זרעים ביד המשנית מכוון את המצפן שלך אל השטח הקרוב ביותר סביבך שבו הצמח הזה גדל בטבע."
 lore1 = "טווח חיפוש בבלוקים"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "טווח סביב הנחיתה"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "זיכרון האטלס"
-description = "כשבן הריק לא מוצא מקום בטוח בקרבת מקום, הוא מבהב אותך אל המבנה הקרוב ביותר באטלס החוקר שלך במקום לנקודת ההופעה של העולם."
 lore1 = "טווח מבנה בבלוקים"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "נזק נפילה שהוסר"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "קפיץ האבן"
-description = "טחינת הקסמים ממגפיים צוברת אותם כזינוקי אוויר, אחד לכל רמה שהוסרה. זנק באוויר לפני שהם דועכים."
 lore1 = "מרב זינוקים מאוחסנים"
 lore2 = "זמן דעיכה"
 usage = "התגנב + הנפה באמצע האוויר"
@@ -40200,7 +40095,6 @@ lore2 = "מרב רמות שמשולמות בחיים"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "הד כאוב"
-description = "החיים שרצון הכאב שואב טוענים את הספר המכושף ביד הראשית שלך."
 lore1 = "חצאי לבבות נזק לכל שלב מטען"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "החזק ספר עם 2+ כישופים ביד המשנית ולחץ ל�
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "שולחן חורבות"
-description = "שולחן קסמים ליד מבנה יכול להציע את קסם האוצר שלו: התגנבות מהירה ליד עיר עתיקה, מהירות נשמה ליד שרידי מבצר, הולך כפור ליד איגלו או תיקון ליד מצודה."
 lore1 = "סיכוי לאוצר בכל הצעה"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "ספרים לכל חלק"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "ספר מחפש"
-description = "ספר אוצר כמו תיקון, הולך כפור או מהירות נשמה הופך מצפן למחוון אל המבנה הקרוב ביותר שמחזיק את הקסם הזה."
 lore1 = "שימושי מצפן לכל ספר"
 usage = "לחץ עם הספר על מצפן, ואז השתמש במצפן"
 one_compass = "מצפן אחד בכל פעם"
-not_found = "אין {structure} בקרבת מקום"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "שולחן שופע ירק"
@@ -40284,7 +40175,6 @@ lore1 = "מרב רמות קוצים שנספרות"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "אגרוף כישוף"
-description = "קללה שאתה מסיר באבן המשחזת נשארת על האגרוף שלך. האגרופים הבאים מפנים אותה אל המטרה: קשירה משתקת אותה במקום, היעלמות מסתירה אותה וגורמת לה לשכוח את מטרתה."
 lore1 = "אגרופים מקוללים"
 lore2 = "משך"
 usage = "התגנב בזמן לקיחת התוצאה מהאבן המשחזת"
@@ -40334,7 +40224,6 @@ lore3 = "חדות מרמה"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "ידע מוחזק"
-description = "מכות שאתה חוסם במגן כשספר מכושף ביד הראשית טוענות את הספר, כאילו אספת ניסיון."
 lore1 = "ניסיון שנספר לכל מכה חסומה"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "התגנב בזמן כישוף מכנסיים"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "לימוד נסתר"
-description = "ניסיון שאתה אוסף כשהתמזגות בצל מסתירה אותך טוען את הספר המכושף ביד המשנית בקצב גבוה יותר."
 lore1 = "מכפיל מטען נסתר"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "צל קוצני"
-description = "יצור שמוצא אותך ומכה בך כשאתה מוסתר סופג את הקוצים שלך בעוצמה נוספת ומתעוור לרגע."
 lore1 = "מכפיל קוצים"
 lore2 = "משך עיוורון"
 
@@ -40447,8 +40334,6 @@ lore2 = "רמות מעבר למקסימום של וניל"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "קשר עמיד באש"
-description = "פריטים שקשרת בקישור נשמה או במחושל בנשמה ונופלים לידך לעולם אינם נשרפים בלבה או באש."
-lore1 = "פריטים מכוסים בדקה"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "לימוד אש הגיהינום"
@@ -40553,7 +40438,6 @@ lore2 = "חיות מחמד שנענות"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "גוש בוץ"
-description = "גושי בוץ או חימר ממשליך הגושים נדבקים למה שהם פוגעים בו, מאטים אותו ונותנים לך ערימות מיקוד הטורף שמכת קרב המגע הבאה שלך עליו מוציאה."
 lore1 = "האטה"
 lore2 = "מטעני מיקוד לגוש"
 
@@ -40599,8 +40483,6 @@ lore1 = "בלוקי אבן נוספים לפיר"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "שוחת מגן"
-description = "פיר של מעצב הקרקע שנחפר עם מגן הופך לשוחה. יריות מלמעלה נחסמות כאילו המגן שלך מורם."
-lore1 = "משך המחסה"
 usage = "החזק מגן ביד המשנית כשאתה חופר פיר של מעצב הקרקע."
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -40615,7 +40497,6 @@ lore1 = "מתיחה חסרה שהושלמה"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "מחילת קרקעית נהר"
-description = "פיר של מעצב הקרקע מתחת למים מסמן עבורך את התיבות והחביות הקבורות סביבו, כמו שמשלה המעמקים מסמן אותן."
 lore1 = "רדיוס חיפוש"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -40667,10 +40548,7 @@ lore1 = "רמת הקסם הגבוהה ביותר"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "קללה קבורה"
-description = "פריט מקולל שנקבר בבור שחפרת עולה בחזרה מטוהר אחרי זמן מה."
-lore1 = "קבורים למשך"
 lore2 = "פריטים לבור"
-usage = "זרוק פריט מקולל לבור שחפרת באת ב-2 הדקות האחרונות ומלא אותו."
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "חופר טיטאן"
@@ -40779,7 +40657,6 @@ lore1 = "חלק מסיכוי הממצא הבסיסי"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "נטל עפר"
-description = "כשאין עליך פנינת אנדר, מכה הורגת מוציאה אדמה מתיבת האנדר שלך כדי להקפיץ אותך ממנה, כמו שעור הריק עושה עם פנינה."
 lore1 = "עפר להצלה"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -40893,7 +40770,6 @@ lore2 = "קצב טעינת הספר"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "מעבר הצמחייה"
-description = "פריחת נבגים גם מבלה את הבלוקים שהנחת בקרבת מקום: אבן מרוצפת ולבני אבן הופכות מאוזבות, וגפנים משתלשלות מתחתיתן. רק בלוקים שהנחת בעצמך משתנים."
 lore1 = "טווח הבלאי"
 lore2 = "סיכוי לגפן"
 
@@ -40910,7 +40786,6 @@ lore1 = "סיכוי לשלב נוסף לפעימה"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "ענן נבגים"
-description = "פריחת נבגים שנעשית עם שיקוי נוכח ביד המשנית משאירה את ענן השיקוי מעל הקרקע הפורחת. הבקבוק נצרך."
 lore1 = "זמן ענן"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -40931,7 +40806,6 @@ usage = "התגנב + שימוש בפטריית ארגמן או פטרייה מ�
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "להב הנחיל"
-description = "עם פרח ביד המשנית, הדבורים סביבך עוקבות אחר מטרת החרב שלך ועוקצות אותה, והעקיצות נושאות את הרעל של להב מורעל."
 lore1 = "דבורים בנחיל"
 lore2 = "חלק מזמן ההרעלה של להב מורעל"
 
@@ -40994,7 +40868,6 @@ lore1 = "קשת ההגנה"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "אופה שדה"
-description = "סריקת ירח הקציר עם שולחן יצירה ביד המשנית אופה את הקציר במקום: חיטה ללחם, תפוחי אדמה לתפוחי אדמה אפויים וסלק למרק (קערה אחת לכל אחד). מרמה 2, ספק המזון מוסיף מנה."
 lore1 = "קציר אפוי"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -41027,7 +40900,6 @@ lore2 = "רדיוס הדרך"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "מחסה הנחיל"
-description = "כשאתה מחזיק פרח, הדבורים סביבך מסתערות על יצור שמכוון אליך ומעוורות אותו כך שהוא מאבד אותך."
 lore1 = "דבורים שנשלחו"
 lore2 = "עיוורון"
 
@@ -41095,7 +40967,6 @@ lore2 = "זמן חיפזון"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "סימן הכוורת"
-description = "כשאתה מחזיק פרח, הדבורים סביבך תוקפות את היצור שזה עתה ירית בו, וחוזרות אליך אחר כך."
 lore1 = "דבורים שנשלחו"
 lore2 = "זמן רדיפה"
 
@@ -41156,7 +41027,6 @@ lore1 = "סיכוי לפנינה לצמח"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "קומפוסט קברים"
-description = "מפל קומפוסט לוקח את הבשר הרקוב, העצמות וכדורי קציר עצמות שעל הקרקע סביבו. כל כדור מגדל את היבולים בטווח שלו."
 lore1 = "שלבים לכדור"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -41225,12 +41095,10 @@ lore1 = "התחדשות שנוספה לשכבה"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "ביקוע ציד גדול"
-description = "עם טורף עליון, כל שכבת ביקוע מנפץ על משחית, שומר, גולם ברזל או ציד גדול אחר מוסיפה לנזק שלך נגדו."
 lore1 = "נזק למטען קריעה"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "מצפן ציד גדול"
-description = "ידיעת כל מציינת את המשחית, השומר או השומר הקדמון הבר הקרוב ביותר עם המרחק והכיוון שלו."
 lore1 = "טווח בבלוקים"
 readout = "{name}: {distance} בלוקים {bearing}"
 
@@ -41265,7 +41133,6 @@ lore2 = "משקל החיים האבודים של הגולם"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "קריאת נחיל"
-description = "עם צמיחה פראית, ספיגת מכה כשאתה מחזיק פרח שולחת דבורים סמוכות אל התוקף."
 lore1 = "מקסימום דבורים שנשלחו"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -41308,7 +41175,6 @@ lore1 = "רדיוס הענן בבלוקים"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "ריפוי צל"
-description = "ההתחדשות של טירוף דם אחרי מכה חזקה ברמה אחת ונמשכת יותר כשאתה בלתי נראה או בתוך ענן בריחת עשן."
 lore1 = "מכפיל זמן ההתחדשות"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -41349,7 +41215,6 @@ lore1 = "סיכוי לעצור מכה קדמית"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "שומר החטים"
-description = "עם טורף עליון, חסימת משחית, שומר, גולם ברזל או ציד גדול אחר לא גורמת להדיפה ושוחקת את המגן שלך פחות."
 lore1 = "פחות בלאי מגן"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -41364,7 +41229,6 @@ lore1 = "שלל שהומר להריגה"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "יצירה בת מזל"
-description = "מזל הצייד ממכה מעלה גם את הגרלות יצירת המופת שלך לזמן מה: ציוד שיוצא רגיל מקבל סיכוי שני ליצירת מופת."
 lore1 = "סיכוי שני ליצירת מופת"
 lore2 = "זמן המזל אחרי מכה"
 
@@ -41459,7 +41323,6 @@ lore1 = "סיכוי לספר"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "ספר גביע"
-description = "הריגה נקייה של ציד גדול עשויה להשאיר ספר מכושף שמותאם לסוג הטרף: הכאה לוויתר ולבוסים אל־מתים, שיפוד לשומרים זקנים, חדות לכל השאר."
 lore1 = "סיכוי לספר"
 lore2 = "רמת הספר"
 
@@ -41509,7 +41372,6 @@ lore1 = "זמן בין איפוסי הבזק"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "מלכודת פנינה"
-description = "יצור שנלכד במלכודת שלך מתויג, כך שפנינת האנדר הבאה שלך מעבירה אותו למקום שבו הפנינה נוחתת."
 lore1 = "התג נמשך"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -41583,8 +41445,6 @@ lore1 = "שלל מעובד"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "עצים בוערים"
-description = "פסיבי: כשאתה בוער, בולים ועץ ששברת בגרזן ביד הראשית עשויים ליפול במקום זאת כפחם."
-lore1 = "בולים שהתפחמו"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "רוקח הפיגלינים"
@@ -41629,7 +41489,6 @@ lore1 = "סיכוי לפריט נוסף"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "ידי כור"
-description = "פסיבי: כשאתה בוער, עפרות ברזל, זהב ונחושת שאתה כורה עשויות ליפול כמטילים במקום עפרה גולמית. ברמה הגבוהה ביותר שברי עתיק נופלים כגרוטאות נתריט."
 lore1 = "עפרה שנתמזגה"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -41693,7 +41552,6 @@ lore2 = "סיכוי הצתה בנשיכה"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "כתב אפר"
-description = "פסיבי: כשאתה הורג יצור בוער בזמן שאתה בוער או מחזיק נשק עם היבט אש, הוא עשוי להפיל ספר מכושף עם הקסם הגבוה ביותר על הציוד שלבש. רק יצורים שלובשים ציוד מכושף נחשבים."
 lore1 = "סיכוי לספר"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -41770,7 +41628,6 @@ lore1 = "מנזק הגולגולת שנשתה"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "בקבוקון גולגולת"
-description = "שיקוי שוהה ביד המשנית שלך רוכב על גולגולות הוויתר שאתה זורק עם מלך הכמישה: במקום הפגיעה, ענן נותן את השפעותיו לכל מה שבתוכו לכמה שניות. השפעות מזיקות מגיעות רק לאחרים, ומועילות רק אליך."
 lore1 = "רדיוס הענן"
 lore2 = "ממשך השיקוי"
 
@@ -41810,7 +41667,6 @@ lore2 = "ממגן גאסט שלך"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "מחסה גאסטים"
-description = "פסיבי: כשאתה מרים מגן, שחקנים שעומדים מאחוריך סופגים פחות נזק מכדורי אש של גאסטים ומפיצוצים אחרים."
 lore1 = "ממגן גאסט שלך"
 lore2 = "טווח המחסה"
 
@@ -41833,7 +41689,6 @@ lore2 = "עוצמת הפיצוץ"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "כמישה שנוערה"
-description = "פסיבי: בכל פעם שנזק כמישה עליך מתבטל, כמו בעמידות לכמישה של מלך הכמישה, כמה החיצים הבאים שלך טעונים. חץ טעון נותן ליצור או לשחקן שהוא פוגע בו כמישה לכמה שניות."
 lore1 = "חיצים טעונים"
 lore2 = "כמישה בפגיעה"
 
@@ -41904,7 +41759,6 @@ lore2 = "טווח חיות מחמד"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "מחרשת לבה"
-description = "הרם את המגן בזמן שאתה צועד על לבה עם הולך השאול (תנועה על לבה דוחפת אותך מעליה) כדי לדחוף גל לפניך שמצית יצורים שלפניך וזורק אותם אחורה. כל גל שפוגע עולה נקודת רעב אחת (חצי שוק עוף)."
 lore1 = "אורך הגל"
 lore2 = "זמן בעירה"
 
@@ -41936,12 +41790,10 @@ lore1 = "רוחב השביל"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "הסתערות סטרידר"
-description = "פסיבי: כשאתה רוכב על סטרידר, מכות הרומח שלך גורמות נזק נוסף ככל שהסטרידר נע מהר יותר, בתוספת נזק אש בונוס, ומציתות את המטרה."
 lore1 = "נזק אש למכה"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "שער הסטרידר"
-description = "פסיבי: כשטלפורט, כמו קפיצת שער קרע (פריט שער שמחזיר אותך למקום קשור), מעביר אותך בזמן שאתה רוכב על סטרידר, הסטרידר נלקח איתך ואתה נוחת בחזרה באוכף שלו."
 lore1 = "הקפיצה הארוכה ביותר שנישאת"
 
 [adapt.mutated.signature.pickaxe.architect.second]
@@ -41963,12 +41815,10 @@ lore1 = "זמן לכל עפרה"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "תרכיז מחושל"
-description = "שתה כל שיקוי, כולל בקבוקי מים, בזמן שהיד השנייה שלך מחזיקה מכוש פגום, והמכוש מקבל בחזרה מעט עמידות. זה עובד רק כשיש לך קצב תיקון או מכוש נצחי (המכוש שלך אף פעם לא נשבר וכרייה מתקנת אותו)."
 lore1 = "עמידות שהוחזרה"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "התכה בוערת"
-description = "פסיבי: עפרות ברזל, זהב ונחושת שעורק האם ממיס (העפרות שמניבות מטילים כשכורים אותן במכוש) עשויות להפיל מטיל נוסף בזמן שאתה נושא אבקת להבות. אבקת להבות אחת נשרפת על כל כמה עפרות שנכרות כך. מגע משי מכבה את זה."
 lore1 = "סיכוי למטיל נוסף"
 lore2 = "עפרות לכל אבקה"
 
@@ -41990,13 +41840,10 @@ lore2 = "מקום הסריקה נזכר למשך"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "מכוש קשור לספר"
-description = "פסיבי: שא ספר מכושף של מזל או מגע משי, ועפרה שאתה כורה במכוש שאין בו אף אחד מהקסמים האלה שואלת אותו. הספר לעולם לא נצרך."
-lore1 = "רמת המזל הגבוהה ביותר שמושאלת"
 usage = "התגנב בזמן כרייה למגע משי, או כרה רגיל למזל"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "ברית תיקון"
-description = "פסיבי: כשמכוש נצחי מציל מכוש מכושף בתיקון משבירה (הוא נעצר בנקודת העמידות האחרונה שלו), כדורי ניסיון סביבך נמשכים אליך, כך שתיקון יכול להתחיל לתקן אותו."
 lore1 = "רדיוס משיכה"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -42012,8 +41859,6 @@ usage = "כרה את הבלוק שמתחת לרגליך בלי להתגנב"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "רעידת מחצבה"
-description = "פסיבי: כל כמה בלוקים שאתה כורה מעלים את ההתנגדות מהכרייה של מכוש נצחי ברמה. כל מחץ אלה שנוחת בזמן שהיא עליך נותן לך קשיחות שריון נוספת לכמה שניות, יותר לכל רמה של אותה התנגדות. מחץ אלה הוא מכה באלה בזמן נפילה. היא מצטברת על התמיכה של משמר רעידה."
-lore1 = "קשיחות לכל רמת התנגדות"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "התפרצות וריד"
@@ -42050,7 +41895,6 @@ lore1 = "המשרת נמשך"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "שודד קברים"
-description = "פסיבי: ראש או גולגולת טבעיים שאתה כורה במכוש עשויים להפיל גם כדור עצם מקציר עצמות. אסוף אותו לפני שייעלם כדי לקבל חיזוקים קצרים אקראיים."
 lore1 = "סיכוי כדור"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -42073,15 +41917,8 @@ name = "פרקי אצבעות המחצבה"
 description = "פסיבי: כל בלוק אבן או אבן צפחה שאתה כורה במכוש אוגר מעט נזק אגרוף נוסף, עד תקרה, ושומר אותו כמה שניות אחרי הבלוק האחרון שלך. עבור ליד ריקה והמכה הבאה שלך מוסיפה את כולו."
 lore1 = "מרב נזק האגרוף שנאגר"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "ידיים של נפנוף אחרון"
-description = "פסיבי: עם אגרופי טיטאן, כשמכוש נצחי מציל את המכוש שלך משבירה (הוא נעצר בנקודת העמידות האחרונה שלו), הידיים החשופות שלך כורות אבן ואבן צפחה בחלק ממהירות אותו מכוש לזמן מה."
-lore1 = "הידיים המהירות נמשכות"
-lore2 = "חלק ממהירות המכוש"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "מטען מפולת סלעים"
-description = "פסיבי: עם אגרופי טיטאן, אגרוף בריצה ביד ריקה בזמן שההתנגדות מהכרייה של מכוש נצחי עליך (כל כמה בלוקים שאתה כורה מעלים אותה ברמה) מוציא את ההתנגדות הזו כדי לזרוק את המטרה הרחק ממך, רחוק יותר על כל רמה שהוצאה."
 lore1 = "מרחק זריקה לכל רמת התנגדות"
 lore2 = "מרב רמות ההתנגדות שהוצאו"
 
@@ -42133,7 +41970,6 @@ lore1 = "הטלות גביע לכל מזמן"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "מלכודת בור"
-description = "שבור במכוש את הבלוק שיצור עוין עומד עליו כדי להפיל אותו לתוך החור, מואט לכמה שניות. עם שביל העוקב זה גם מתחיל את שובל הדם שלו על היצור (שובל זוהר שרק אתה רואה) בכל רמת חיים."
 lore1 = "מואט למשך"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -42148,7 +41984,6 @@ lore1 = "מרב המכלים המסומנים"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "מכת כיבוי"
-description = "פסיבי: בזמן שאתה עומד במים או בגשם, כרייה של בלוק ליד לבה במכוש הופכת את הלבה שנוגעת בבלוק לאובסידיאן, או לאבן מרוצפת במקום שבו הלבה זורמת, לפני שהיא מגיעה אליך."
 lore1 = "בלוקי לבה שכובו לכל בלוק"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -42177,7 +42012,6 @@ lore1 = "חלק מרדיוס הסקר"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "שריד מלוטש"
-description = "פסיבי: עם מזל החוקר, כל ראש או גולגולת טבעיים שאתה כורה במכוש, מהסוג שליטוש גביעים מתגמל, מפילים גם התפרצות של כדורי ניסיון נוספים."
 lore1 = "מכפיל ניסיון"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -42190,8 +42024,6 @@ usage = "לחיצה ימנית על עפרה עם מכוש"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "מתך גחלים"
-description = "פסיבי: בזמן שאחד מהגולמים שלך שנושא רונת גחלת (שיפורים רוניים) נמצא בקרבת מקום, עפרות ברזל, זהב ונחושת שאתה כורה במכוש מותכות למטילים עם סיכוי טוב יותר למטיל נוסף, והמטילים הולכים ישר למלאי שלך. מגע משי מכבה את זה."
-lore1 = "טווח גולם הגחלת"
 lore2 = "מכפיל סיכוי המטיל הנוסף"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -42203,7 +42035,6 @@ usage = "לחיצה ימנית על עפרת ברזל או נחושת עם מכ�
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "מכוש רזרבי"
-description = "פסיבי: כשמכוש נצחי מציל את המכוש שלך משבירה (הוא נעצר בנקודת העמידות האחרונה שלו), גולם הנחושת הקרוב ביותר שלך או גולם עם ליבת אוסף מביא לך את המכוש הרזרבי הטוב ביותר מתיבת הבית שלו."
 lore1 = "טווח גולם"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -42269,8 +42100,6 @@ lore1 = "סיכוי להציל את החרב"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "חריץ גביע"
-description = "פסיבי: כל ראש או גולגולת טבעיים שאתה כורה במכוש, מהסוג שליטוש גביעים מתגמל, נחשבים כהריגות עבור חרב להב ירושה בסרגל הפעולה המהירה שלך (חרב ששמה ניתן בסדן והיא מתחזקת כל כמה הריגות)."
-lore1 = "הריגות שמתווספות לכל ראש"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "מגן הכורה"
@@ -42285,8 +42114,6 @@ lore1 = "בלוקים נופלים שנתפסו בדקה"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "יציבות אבן"
-description = "פסיבי: בזמן שההתנגדות מהכרייה של מכוש נצחי נבנתה מעבר לרמה הראשונה שלה (כל כמה בלוקים שאתה כורה מעלים אותה ברמה), מכת גרזן שמנטרלת את המגן המורם שלך משביתה אותו לזמן קצר יותר."
-lore1 = "המגן חוזר מוקדם יותר ב"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "מוריד לבלוק"
@@ -42309,11 +42136,6 @@ name = "כלב עפרות"
 description = "פסיבי: כשאתה כורה עפרה במכוש, הזאב המאולף הקרוב ביותר שלך רץ לבלוק הקרוב ביותר האחר של אותה עפרה בקרבת מקום ואז יושב, ואותה עפרה זוהרת עבורך לכמה שניות, אפילו דרך סלע."
 lore1 = "רדיוס חיפוש עפרה"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "לאמת משא"
-description = "פסיבי: כשאין מקום במלאי שלך, נופלים מבלוקים שאתה כורה במכוש מועברים ליד הלאמה המאולפת שלך בקרבת מקום, שם הם ממתינים לך בלי להיעלם ורק אתה יכול לאסוף אותם."
-lore1 = "טווח לאמה"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "תיקון בקצב"
 description = "פסיבי: בכל פעם שמכוש נצחי מתקן את המכוש שלך בזמן הכרייה, חיית המחמד הפצועה הקרובה ביותר שלך מתרפאת מעט."
@@ -42327,7 +42149,6 @@ usage = "התגנב בלי לזוז עם מגן ביד המשנית"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "ירי הדיפה"
-description = "חץ שנורה זמן קצר אחרי הדיפת סוללה עף כירייה במתיחה מלאה, ומרחפים מרים את היצור שהדפת כשהוא פוגע."
 lore1 = "חלון אחרי הדיפה"
 lore2 = "עוצמת הרמה"
 
@@ -42383,8 +42204,6 @@ description = "חצים שנורים כשהסוס שלך דוהר לוקחים �
 lore1 = "נזק נוסף במהירות מלאה"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "תוכי תצפית"
-description = "כשהתוכי שלך לא על הכתף וקרוב אליך, עוינים שאתה לא רואה מקבלים מתאר בזמן שאתה מותח את הקשת."
 lore1 = "טווח המתאר"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -42395,7 +42214,6 @@ lore2 = "נזק לכל ניתוז"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "מסומר למקום"
-description = "פגיעת חץ ביצור שחץ מלכודת הצמיד, כשהוא עומד צמוד לבלוק שהנחת, מסמרת אותו לקיר. הוא לא יכול לזוז כלל לרגע."
 lore1 = "מסומר למשך"
 lore2 = "אותה מטרה שוב אחרי"
 
@@ -42414,7 +42232,6 @@ usage = "מתח קשת עד הסוף עם השיקוי ביד המשנית"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "ירי מנפץ"
-description = "ירה בשיקוי התזה באוויר, שלך או של מכשפה, והוא מתפוצץ באותה נקודה עם ענן רחב יותר."
 lore1 = "מכפיל רדיוס ההתזה"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -42441,12 +42258,9 @@ lore2 = "מכפיל סיכוי הספר בטווח רחוק"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "שובר מגן"
-description = "חצים חודרים עוברים דרך הגנה כאילו השריון חשוף. כל רמת הגנה שהמטרה לובשת מוסיפה נזק במקום להפחית אותו."
-lore1 = "נזק לכל רמת הגנה"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "ירי הטלה מחדש"
-description = "חץ במתיחה מלאה שפוגע בשולחן קסמים מערבב מחדש את ההצעות שלו עבורך, כמו הגרלת הצעות מחדש, תמורת אותו לאפיס ואותן רמות."
 lore1 = "השולחן הרחוק ביותר ממך"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -42610,7 +42424,6 @@ usage = "הבט על יצור עם קשת מתוחה"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "ירי מברשת"
-description = "חץ לתוך חול או חצץ חשודים מברש אותם מיד עם ההגרלות של ארכיאולוג, ויריית איסוף מביאה אליך את הממצא."
 lore1 = "סיכוי לממצא נדיר"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -42633,18 +42446,14 @@ lore2 = "נזק נוסף"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "חץ קוצים"
-description = "חץ שננעץ בדשא, באדמה או באדמה חרושה שותל שם שיח פירות יער מתוקים, וצורך פרי יער מתוק אחד מהמלאי שלך. יצורים שנלכדים בו מואטים ונפגעים כמו מכל שיח."
-lore1 = "שלב צמיחת השיח"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "חץ אבקה"
-description = "החץ מתפוצץ באבקה במקום הנחיתה ומגדל את הגידולים סביבו."
 lore1 = "רדיוס צמיחה"
 usage = "ירה עם פרח ביד המשנית"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "עמידת דחליל"
-description = "חצים שאתה יורה כשאתה עומד על אדמה חרושה עפים מהר יותר, כך שאתה יכול לשמור על השדה שלך."
 lore1 = "מהירות חץ נוספת"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -42660,7 +42469,6 @@ lore1 = "המטרה בוערת למשך"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "ירי זהב"
-description = "הפיגלין סוחר איתך כאילו הוגש לו המטיל. יריית איסוף מביאה אליך את התוצאה."
 lore1 = "מטילים לכל ירייה"
 usage = "ירה בפיגלין בזמן שמטיל זהב ביד המשנית"
 
@@ -42693,7 +42501,6 @@ lore1 = "מואט למשך"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "ירי להטוטן"
-description = "מטרה שחץ מלכודת מרים חשופה להנפה הנופלת שלך: מכות חרב קריטיות בה, המכה שמאחורי ציקלון ארגמן, גורמות נזק נוסף."
 lore1 = "נזק נוסף"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -42708,7 +42515,6 @@ lore1 = "מגן שעבר מתיבת האנדר שלך לכל שבירה"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "אוצר חיצים"
-description = "חצים וקלשונים שהמגן שלך עוצר נמשכים לתיבת האנדר שלך במקום ליפול."
 lore1 = "טווח משיכה בבלוקים"
 lore2 = "רמה שממנה גם קלשונים נמשכים"
 
@@ -42884,8 +42690,6 @@ lore2 = "טווח גולמים בבלוקים"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "תיוג עפרה"
-description = "תייג עפרה עם פנינת אנדר רגילה, ואז זרוק אותה כדי לכרות את העפרה מרחוק ולמשוך אליך את השלל שלה, מותך כשהתכה אוטומטית פועלת אצלך."
-lore1 = "העפרה המתויגת הרחוקה ביותר (בלוקים)"
 usage = "הכה עפרה בהתגנבות עם פנינת אנדר, ואז זרוק."
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -42895,7 +42699,6 @@ lore1 = "אחיזה בהגעה"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "קרע עוגן"
-description = "כשבן הריק מפיל אותך מריחוף עם אלה ביד, הנפילה הופכת לצלילה של מקצב מטאור, והנחיתה מטיחה את הקרקע סביבך חזק יותר ככל שנפלת מגובה רב יותר."
 lore1 = "מרב בלוקי הנפילה שנספרים"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -42945,9 +42748,6 @@ lore2 = "יוצרים שעובדים"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "מפתח הצלה"
-description = "קשור תיבה או חבית שקועה עם מפתח שער רליקוויה ופתח אותה מפני המים."
-lore1 = "טווח קשירה בבלוקים"
-usage = "התגנב + לחיצה שמאלית על המים עם מפתח שער, כשאתה מביט בתיבה."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "מטען מרחוק"
@@ -43047,7 +42847,6 @@ lore1 = "משך אי-נראות"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "מילוט קורוס"
-description = "בן הריק יכול להוציא פרי כוראל במקום פנינת אנדר כשאין לך כזו."
 lore1 = "פרי קורוס לכל הצלה"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -43169,7 +42968,6 @@ usage = "החזק מגן ביד המשנית והשתמש בסילון מים"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "שובל סילון"
-description = "סילון מים נושא איתו את השיקויים שלך. שחקנים שאתה חולף לידם בסילון מקבלים לזמן קצר עותק של ההשפעות המועילות משיקויים שבישלת ושתית."
 lore1 = "העותקים נמשכים"
 lore2 = "אפקטים משותפים"
 
@@ -43230,7 +43028,6 @@ lore1 = "סיכוי לדג נוסף"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "חוט עמוק"
-description = "בדיג מתחת ל-Y 0, השלל יכול להעלות ברזל, זהב או נחושת גולמיים, לאפיס, או לעתים רחוקות יהלום, ועם עורק האם העפרות הגולמיות עולות כמטילים."
 lore1 = "חלק העפרה בהטלות בונוס"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -43312,7 +43109,6 @@ lore1 = "מוחזק למשך"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "זינוק רעם"
-description = "בגשם, זינוק אוויר שמסתיים בתוך 2 בלוקים מיצור מוריד עליו את הברק של מכת סערה."
 lore1 = "נזק מכת סערה"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -43367,7 +43163,6 @@ lore1 = "סיכוי לשריד"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "פעמון צלילה"
-description = "עמידה בטווח 3 בלוקים מגולם ברזל שקשור אליך מתחת למים ממלאת את האוויר שלך, כאילו מיכל חמצן אורגני שאב אותו מהגולם."
 lore1 = "בועות אוויר שמתמלאות בשנייה"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -43600,7 +43395,6 @@ lore2 = "הטבעת עומדת"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "עשן ממוסם"
-description = "רימון עשן מערבב שיקוי שוהה לתוך הענן. יצורים שמתעוורים בתוכו מקבלים גם את השפעתו. שיקוי אחד לכל זריקה."
 lore1 = "חלק מזמן השיקוי"
 usage = "החזק שיקוי מתמשך ביד השנייה."
 
@@ -43612,12 +43406,9 @@ usage = "החזק אבק שריפה ביד המשנית."
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "עשן מגפה"
-description = "הרעלה או כמישה מתפשטות דרך ענן של רימון עשן: יצור אחד בתוכו שנושא אותן מעביר אותן לכל יצור אחר בענן, פעם אחת לכל רימון."
-lore1 = "משך האפקט המתפשט"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "מכת זינוק"
-description = "מכה שנוחתת כשאתה בלתי נראה, בתוך שנייה אחת מזינוק אוויר או משחרור קיר, הורגת מיד כמו אות המוות ביצורים גדולים מתקרת הבריאות שלו."
 lore1 = "תקרת הבריאות של אות המוות מוגברת ל"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "חלק מהחומרים שאתה מקבל"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "תבנית גנובה"
-description = "מכה בלתי נראית בבוזז, נוקם או פיגלין יכולה להעתיק את תבנית הנשק שלו. היצירה הבאה שלך של הנשק הזה מחזירה חלק מהמרכיבים שלו."
 lore1 = "סיכוי לכל מכה בלתי נראית"
 lore2 = "חלק מהחומרים שמוחזר"
 
@@ -43697,13 +43487,10 @@ lore2 = "מקסימום פריטים למשיכה"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "חטיפת גלישה"
-description = "כשהמלאי שלך מלא, חטיפת פריטים שולחת את מה שהיא חוטפת לגולם האוסף הקרוב ביותר שלך, שלוקח את זה הביתה. רק בזמן התגנבות: הפריטים נוחתים לרגלי הגולם, ואוסף שעובד מביא אותם הביתה."
 lore1 = "טווח גולם האוסף (בלוקים)"
-usage = "התגנב עם מלאי מלא"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "חטיפת לבה"
-description = "בזמן שאתה מתגנב, חטיפת פריטים מושכת שלל מתוך לבה ואש לפני שהוא נשרף."
 lore1 = "טווח מעל לבה ואש (בלוקים)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "טווח עפרה (בלוקים)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "חוטב עצים שקט"
-description = "כשהתמזגות בצל מסתירה אותך, בולי עץ שאתה חוטב בגרזן לא שוברים את הצעיף שלך, והעץ הנופל לא מזעיק אף אחד."
-lore1 = "בולים לכפיפה"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "סקר צל"
@@ -43809,12 +43594,10 @@ lore1 = "בלוקים להתגנבות הרחק"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "צד עיוור"
-description = "להב התליין לוקח יצור שלא ראה אותך בשיעור גבוה יותר מהבריאות שלו."
 lore1 = "תוספת לסף הבריאות הנמוכה"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "להב שבור"
-description = "כשהחרב שלך נשברת או עוזבת את ידך בקרב, האגרופים שלך עולים מוכנים: שרשרת קומבו מתחילה עם ערימות."
 lore1 = "ערימות קומבו בהתחלה"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "בריאות שמוחזרת (חצאי לבבות)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "הדיפת לבנה"
-description = "הנחת בלוק בינך לבין תוקף בדיוק כשהוא מניף סופגת את המכה כחסימה ודורכת את חלון תגובת הנגד שלך."
-lore1 = "חלון הנחה"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "תגובת נגד בחץ"
@@ -43941,7 +43722,6 @@ lore2 = "השמן נשאר על החרב"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "פרקי אצבעות מושחזים"
-description = "טקס המשחזת משחיז גם את פרקי האצבעות שלך: אגרופי ברזל מכים חזק יותר כל עוד החרב נשארת חדה."
 lore1 = "נזק אגרוף"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "האדמה בוערת למשך"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "זינוק לבה"
-description = "מכת זינוק מעל לבה נושאת אותך אל מעבר בצעד ארוך ועם עמידות לאש, והמגפיים שלך נוחתים בצד השני."
 lore1 = "הלבה הרחבה ביותר שנחצית"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "חלק מנזק האגרוף"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "כתב זורם"
-description = "כשרצף של זרימת הלהב מסתיים בלי שנפגעת, הערימות שלו נשפכות לתוך הספר המכושף ביד המשנית שלך כמטען של הד הידע."
 lore1 = "טעינה לערימה"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "סיכוי להטלת גביע"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "ארטילריית למות"
-description = "הלאמות שלך יורקות על כל מה שאתה יורה בו או שפוגע בך. היריקה נושאת את יריית ההצמדה שלך, ובנוסף מרחפים ברמה 3."
 lore1 = "זמן בין יריקות ללמה"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "ההריגה הרחוקה ביותר שמובאת, בבלוקים"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "כלב שרידים"
-description = "זאב בטל שלך מרחרח חול וחצץ חשודים בקרבת מקום, חופר אותם ומביא לך את מה שארכיאולוג היה מוצא."
 lore1 = "רדיוס הרחה"
 lore2 = "זמן בין חפירות"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "הבאת לבה"
-description = "הזאבים הבטלים שלך משכשכים בלבה אל פריט שנפל ומחזירים אותו, מוגנים מהחום בזמן הזה. פריט שהם הולכים אליו לא נשרף."
 lore1 = "טווח הבאה"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "הגרירה נמשכת"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "קהילה מקוללת"
-description = "פסיבי: כל קללת כבילה או קללת היעלמות על השריון שאתה לובש גורמת לגאות ארגמן להעניש תוקפים חזק יותר. יצור או שחקן שמכה בך מאבד בריאות נוספת, שאתה מקבל, וסופג נזק קוצים נוסף, יותר על כל קללה."
-lore1 = "יותר שאיבה לקללה"
-lore2 = "נזק קוצים לקללה"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "החזרה קוצנית"
@@ -44725,8 +44497,6 @@ lore1 = "טווח ליצורים שננשכו"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "עצמות דג"
-description = "פסיבי: כשמכה פוגעת בך בזמן שאתה במים או בגשם ואין לך עצמות לנצחי (הוא צורך עצם אחת כדי לספוג חלק ממכה כבדה), נצרך במקום זאת בקלה או סלמון נא אחד וסופג חלק מהמכה."
-lore1 = "חלק מספיגת עצם לדג"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "כאב גאות"
@@ -44756,7 +44526,6 @@ lore2 = "מקסימום נפילה מאוחסנת"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "קרע שאוב"
-description = "פסיבי: השאיבה של גאות ארגמן לוקחת בריאות ממי שפוגע בך ונותנת אותה לך. כשיצור או שחקן מכה אותך, היא שואבת גם מהיצור שמוחזק בפנינת תיוג אנדר שאתה נושא (התגנב + לחיצה שמאלית על יצור עם פנינת אנדר), אם הוא בטווח."
 lore1 = "מרחק בבלוקים שממנו נשאב"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "בריאות שאובדת בשנייה"
 lore2 = "השובל נמשך"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "שואב אדמת נשמות"
-description = "פסיבי: בזמן שאתה עומד על חול נשמות או אדמת נשמות, נזק שאתה גורם מרפא אותך בחלק נוסף על הריפוי של גאות ארגמן (שמחזיר חלק מכל הנזק שאתה גורם כבריאות), עם מגבלה משלו בכל שנייה."
 lore1 = "יותר ריפוי שאיבה"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "נזק מעוכב שמתנקה להריגה"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "גולגולת מוקמת"
-description = "משרת שלד שמוקם עם גולגולת שלד ויתר ביד המשנית שלך חובש את הגולגולת, שנצרכת, וגורם יותר נזק, ומרמה 3 המכות שלו נותנות גם כמישה."
 lore1 = "נזק נוסף"
-lore2 = "כמישה במכה"
-usage = "התגנב + לחיצה ימנית עם עצמות, גולגולת שלד ויתר ביד המשנית"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "חופרי עצם"
@@ -44844,7 +44608,6 @@ usage = "התגנב + לחיצה ימנית עם עצמות, ספר מכושף �
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "משרת נופל"
-description = "משרת שלד שמוקם בזמן שאתה נופל נוחת על הקרקע כמה בלוקים לפניך. אם מכת קרב המגע הבאה שלך בתוך כמה שניות נוחתת גם היא בזמן נפילה, יצורים עוינים סביב המשרת סופגים חלק מהנזק שלה."
 lore1 = "חלק מהמכה שלך"
 usage = "התגנב + לחיצה ימנית עם עצמות בזמן נפילה"
 
@@ -44855,7 +44618,6 @@ lore1 = "אפקטי טווח שנישאים"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "קבר פנינה"
-description = "משרת שלד שמוקם כשפנינת האנדר שלך עדיין באוויר עובר למקום שבו הפנינה נוחתת במקום להישאר לרגליך."
 lore1 = "משרתים לזריקה"
 usage = "זרוק פנינת אנדר, ואז התגנב + לחיצה ימנית עם עצמות לפני שהיא נוחתת"
 
@@ -44872,9 +44634,7 @@ lore1 = "טווח המשרתים ממך"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "מוקם בברזל"
-description = "משרת שלד שמוקם בזמן שאתה מביט באחד הגולמים שלך עם מטה האומן ביד המשנית מופיע לצד הגולם ונשאר שם על המשמר במקום לעקוב אחריך."
 lore1 = "טווח גולם"
-usage = "התגנב + לחיצה ימנית עם עצמות כשאתה מביט בגולם שלך, מטה האומן ביד המשנית"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "פועלי שדה"
@@ -44883,9 +44643,7 @@ lore1 = "טווח"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "משרתי וית'ר"
-description = "משרת שלד שמוקם עם גולגולת שלד ויתר ביד המשנית שלך חובש את הגולגולת, שנצרכת, וכל מכה שלו נותנת כמישה לכמה שניות."
 lore1 = "כמישה למכה"
-usage = "התגנב + לחיצה ימנית עם עצמות, גולגולת שלד ויתר ביד המשנית"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "משרתים שקטים"
@@ -44899,9 +44657,6 @@ lore1 = "ערימות הסרת שריון למטרה"
 lore2 = "מפיל מגנים"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "מחיאת שוברת מגנים"
-description = "מחיאת גל הלם דוחפת יצורים דרך המגינים המורמים שלהם ומוציאה את המגינים משימוש, כמו גרזן."
-lore1 = "מגנים מושבתים למשך"
 usage = "התגנב והכה באוויר"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "התנגדות לאש למשך"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "דקירת כייס"
-description = "פירוק מנשק במכת סיום ממכה שהיצור לא ראה מגיעה יכול להכניס את הפריט המשוחרר ישר למלאי שלך."
-lore1 = "סיכוי להכניס לכיס"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "מכת עצב"
@@ -44981,7 +44734,6 @@ lore1 = "לבבות שנשמרים בשנייה"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "מחיאת מגפה"
-description = "מחיאת גל הלם מפיצה את ההרעלה והכמישה שעל היצורים בחרוט שלה לכל השאר בתוכו."
 lore1 = "חלק מהזמן שמופץ"
 usage = "התגנב והכה באגרוף באוויר"
 
@@ -45062,7 +44814,6 @@ lore2 = "צדדים סגורים נדרשים, כולל גג"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "טוניק גנוב"
-description = "אגרוף בריצה תולש השפעה מועילה אחת מהמטרה ומעביר אותה אליך עם הזמן שנותר לה. שיקוי מתמשך מאריך את כל מה שאתה לוקח."
 lore1 = "מקסימום זמן שנלקח"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "פי כמה מהר"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "מנת משב"
-description = "מחיאת גל הלם נושפת ענן של שיקוי שוהה קדימה לאורך החרוט שלה. יצורים שהיא משליכה נושאים איתם את השפעת הענן."
 lore1 = "אפקט נישא למשך"
 usage = "התגנב והכה באוויר"
 
@@ -45088,19 +44838,13 @@ lore1 = "פי כמה מהר"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "מכת הפשטה"
-description = "כשמכת הסיום של קומבו בלתי שבור מפילה פריט מכושף מיד של יצור, הכישוף החזק ביותר שלו יכול לרדת ממנו כספר לצידו."
-lore1 = "סיכוי"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "ידע נוקאאוט"
-description = "אגרוף בריצה שהורג יצור שלובש ציוד מכושף מפיל לרגליך שוב את הניסיון של שאיבה קסומה עבור הציוד הזה."
-lore1 = "מכפיל ניסיון"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "אחיזה לא כתובה"
-description = "הגע לערימות גבוהות של קומבו בלתי שבור והאגרוף הבא שלך מסיר לזמן מה את הכישוף החזק ביותר מהנשק שהמטרה מחזיקה. היא נלחמת בך עם להב פשוט."
 lore1 = "ערימות קומבו נדרשות"
-lore2 = "מורם למשך"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "מחיאת נפילה"
@@ -45127,8 +44871,6 @@ lore2 = "קפיצות מקירות"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "תפיסת חץ"
-description = "תפוס חצים נכנסים בידיים חשופות. החץ נכנס למלאי שלך."
-lore1 = "טווח תפיסה"
 usage = "הכה חץ מתקרב בידיים ריקות"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "טווח נוסף בבלוקים"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "תפיסת להב"
-description = "כשמכת הסיום של קומבו בלתי שבור מפילה חרב מיצור, היא יכולה לנחות ביד הראשית הריקה שלך. המכה הראשונה שלך בה היא מכה של להב התליין, בלי קשר לבריאות המטרה."
-lore1 = "סיכוי לתפוס"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "מהיד לידית"
@@ -45228,7 +44968,6 @@ usage = "הכה באגרוף בבסיס של עץ ביד ריקה"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "גרזן גנוב"
-description = "מכת סיום של קומבו בלתי שבור שמשחררת גרזן משליכה אותו ישר בחזרה אל מחזיקו כמכה של גרזן מושלך."
 lore1 = "נזק"
 
 [adapt.mutated.signature.unarmed.axes.third]

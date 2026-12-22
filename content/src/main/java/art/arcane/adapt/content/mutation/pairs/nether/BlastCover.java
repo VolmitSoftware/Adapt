@@ -82,7 +82,7 @@ public final class BlastCover extends PairAbility<BlastCover.Config> {
   @ConfigDescription("Ghast Ward also softens explosions for your nearby pets.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How near your pets must be, in blocks, at levels 1, 2 and 3.", impact = "Higher values cover pets further away.")
-    double[] rangeByLevel = {8D, 12D, 16D};
+    double[] rangeByLevel = {12D, 16D, 20D};
     @ConfigDoc(value = "Share of your Ghast Ward cut your pets get, at levels 1, 2 and 3.", impact = "Higher values protect pets more.")
     double[] wardShareByLevel = {0.5D, 0.75D, 1D};
   }

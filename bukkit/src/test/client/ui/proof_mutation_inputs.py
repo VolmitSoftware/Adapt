@@ -19,7 +19,7 @@ import re
 from dataclasses import dataclass
 
 import proof_bridge as pb
-from proof_cases import CaseContext, TakeStudio, blocked, control, outcome, plain, safe_tree, scenario_body, studio_gui, tree_summary, without_iris
+from proof_cases import CaseContext, blocked, control, outcome, plain, prepare, safe_tree, scenario_body, scenario_entry, studio_gui, tree_summary, without_iris
 
 INTERACTION: str = 'entity.minecraft.interaction'
 
@@ -97,10 +97,9 @@ def take(ctx: CaseContext, identifier: str, body: dict, spec: Input, where: tupl
     marked click. Returns the asserts read before and after, the verdict and the gesture."""
     import assertions
     import beats
-    import footage
     import record_phase
-    built = footage.scenario_entry(identifier, dict(without_iris(body), claim=False))
-    record_phase.prepare_take(TakeStudio(ctx), built, '')
+    built = scenario_entry(identifier, dict(without_iris(body), claim=False))
+    prepare(ctx, built)
     restore: int = studio_gui(ctx)
     seen: dict | None = None
     try:

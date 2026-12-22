@@ -6,6 +6,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -85,5 +86,47 @@ class SmokeClapTest {
     bench.advance(2);
 
     assertThat(zombie.hasEffect(Id.minecraft("blindness"))).isFalse();
+  }
+
+  @Test
+  void theSmokeRunsFromTheFrontOfTheHidingCloudToTheNewOne() {
+    learn(1);
+    PhantomDecoy decoy = bench.upgrade("stealth", PhantomDecoy.class, 1);
+    Vec3 feet = bench.player.location().position();
+    Vec3 centre = feet.add(1.5D, 1D, -1D);
+    decoy.smoke.release(bench.player, bench.player.location().add(1.5D, 1D, -1D), 3.5D, 2);
+    bench.advance(1);
+    try (UnarmedCueSpy spy = new UnarmedCueSpy()) {
+      moves.clap();
+
+      assertThat(spy.named("smoke_clap")).singleElement().satisfies((UnarmedCueSpy.Sent clap) -> {
+        Vec3 front = new Vec3(centre.x(), feet.y() + 0.4D, centre.z()).add(flatLook().multiply(3.5D));
+        assertThat(clap.at().position().distanceSquared(front)).isLessThan(1.0E-6D);
+        assertThat(clap.args().integer("ticks", 0)).isEqualTo(SmokeClap.TONGUE_TICKS);
+        assertThat(clap.args().has("to")).isTrue();
+      });
+    }
+    assertThat(bench.player.heardSounds()).contains(Id.minecraft("entity.bat.takeoff"))
+        .doesNotContain(Id.minecraft("entity.breeze.wind_burst"));
+  }
+
+  @Test
+  void smokeStillClingingAfterItsCloudIsGoneLeavesFromTheFeet() {
+    learn(1);
+    PhantomDecoy decoy = bench.upgrade("stealth", PhantomDecoy.class, 1);
+    decoy.smoke.release(bench.player, bench.player.location(), 1D, 1);
+    bench.advance(20);
+    try (UnarmedCueSpy spy = new UnarmedCueSpy()) {
+      moves.clap();
+
+      assertThat(spy.named("smoke_clap")).singleElement().satisfies((UnarmedCueSpy.Sent clap) ->
+          assertThat(clap.at().position().distanceSquared(bench.player.location().position().add(0D, 0.4D, 0D)))
+              .isLessThan(1.0E-6D));
+    }
+  }
+
+  private Vec3 flatLook() {
+    Vec3 look = bench.player.location().direction();
+    return new Vec3(look.x(), 0D, look.z()).normalize();
   }
 }

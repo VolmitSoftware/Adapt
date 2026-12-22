@@ -143,7 +143,7 @@ public final class BundledVolley extends PairAbility<BundledVolley.Config> {
     double spreadDegrees = 5D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{6_000L, 5_000L, 4_000L};
+      cooldownMillisByLevel = new long[]{4500L, 3500L, 2500L};
     }
   }
 }

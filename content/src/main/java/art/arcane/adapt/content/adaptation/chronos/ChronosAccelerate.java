@@ -43,6 +43,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.List;
@@ -57,7 +58,7 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
   public static final PlayerPreference<CommonPreferences.Toggle> BREWING = CommonPreferences.toggle("brewing", Text.key("adapt.chronos.preferences.chronosaccelerate.brewing"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Scale> RADIUS = CommonPreferences.scale("radius", Text.key("adapt.chronos.preferences.chronosaccelerate.radius"));
 
-  private final ChronosAura aura = new ChronosAura(this, new ChronosAura.Tuning() {
+  private final ChronosAura.Tuning tuning = new ChronosAura.Tuning() {
     @Override
     public long pulseIntervalMillis() {
       return getConfig().pulseIntervalMillis;
@@ -128,7 +129,8 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
       addStat(player, "chronos.accelerate.blocks-accelerated", count);
       xpSilent(player, count * getConfig().xpPerAcceleratedBlock, "chronos:accelerate");
     }
-  }, playerState());
+  };
+  private final ChronosAura aura = new ChronosAura(this, tuning, playerState());
 
   public ChronosAccelerate() {
     super(ID);
@@ -160,6 +162,22 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
   @Handle
   public void on(PlayerQuitEvent e) {
     aura.forget(e.player().uuid());
+  }
+
+  /**
+   * The tick rate {@code owner}'s aura gives {@code block}: the sped-up factor inside the aura's reach, 1 outside it or
+   * without Accelerate.
+   */
+  public double speedAt(PlayerRef owner, BlockRef block) {
+    int level = getActiveLevel(owner);
+    Loc center = owner.location();
+    if (level <= 0 || !block.location().sameWorld(center)) {
+      return 1D;
+    }
+    int radius = Math.max(1, (int) Math.round(tuning.radius(level) * tuning.radiusScale(owner)));
+    boolean inside = Math.abs(block.x() - center.blockX()) <= radius && Math.abs(block.z() - center.blockZ()) <= radius
+        && Math.abs(block.y() - center.blockY()) <= 2;
+    return inside ? Math.max(1D, tuning.realFactor(level)) : 1D;
   }
 
   private double getRadius(int level) {
@@ -195,14 +213,26 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
 
   /** As {@link #cropFx(Adaptation, WorldRef, int, int, int, PlayerRef)}, drawn for cue clients as {@code cue}. */
   public static void cropFx(Adaptation<?> owner, WorldRef world, int x, int y, int z, PlayerRef cause, Id cue) {
-    ChronosCues.play(owner, new Loc(world, x + 0.5, y + 0.9, z + 0.5), cue, FxPriority.AMBIENT, FxKind.AESTHETIC, cause,
-        (FxEmitter cueFx) -> cueFx
-        .particle(Particles.VILLAGER_HAPPY, 3, 0, 0.1D, 0, 0.2D, 0.01D)
-        .particle(Particles.COMPOSTER, 1, 0, 0.2D, 0, 0.15D, 0));
+    Loc at = new Loc(world, x + 0.5, y + 0.9, z + 0.5);
+    ChronosCues.play(owner, at, cue, FxPriority.AMBIENT, FxKind.AESTHETIC, cause, (FxEmitter cueFx) -> {
+      cueFx.particle(ChronosCues.fallingSand(), 2, 0, 0.3D, 0, 0.12D, 0)
+          .sound(Sounds.BLOCK_LEVER_CLICK, 0.2F, 1.8F);
+      ChronosCues.handRig(owner, at, cause, 0.32D, 8);
+    });
+  }
+
+  /** How high the top face of a sped-up station sits above its block's floor. */
+  static double stationTop(Id type) {
+    String path = type == null ? "" : type.path();
+    if (path.equals("brewing_stand")) {
+      return 0.875D;
+    }
+    return path.endsWith("campfire") ? 0.4375D : 1.0D;
   }
 
   public static void stationFx(Adaptation<?> owner, WorldRef world, int x, int y, int z, boolean furnace, PlayerRef cause) {
-    ChronosCues.play(owner, new Loc(world, x + 0.5, y + 0.6, z + 0.5), ChronosCues.AURA, FxPriority.AMBIENT, FxKind.AESTHETIC, cause,
+    double top = stationTop(world.blockAt(x, y, z).type());
+    ChronosCues.play(owner, new Loc(world, x + 0.5, y + top, z + 0.5), ChronosCues.AURA, FxPriority.AMBIENT, FxKind.AESTHETIC, cause,
         (FxEmitter cueFx) -> cueFx
         .particle(Particles.ENCHANT, 2, 0, 0.3D, 0, 0.25D, 0.02D)
         .particle(furnace ? Particles.SMOKE : Particles.SPLASH, 1, 0, 0.3D, 0, 0.1D, 0.01D)
@@ -215,26 +245,26 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
     setInterval(Math.max(1L, newConfig.pulseIntervalMillis));
   }
 
-  @ConfigDescription("Passively accelerate time around you, occasionally growing nearby crops and speeding furnaces and brewing stands.")
+  @ConfigDescription("Passively accelerate time around you, steadily growing nearby crops and speeding furnaces and brewing stands.")
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Milliseconds between acceleration pulses.", impact = "Lower values pulse more often at more server cost.")
-    long pulseIntervalMillis = 3000;
+    long pulseIntervalMillis = 1000;
     @ConfigDoc(value = "Base aura radius in blocks.", impact = "Higher values sample blocks from a wider area.")
     double baseRadius = 4;
     @ConfigDoc(value = "Extra aura radius per adaptation level.", impact = "Higher values make leveling widen the aura faster.")
     double radiusPerLevel = 0.8;
-    @ConfigDoc(value = "Base number of random blocks sampled per pulse.", impact = "Higher values accelerate more blocks at more server cost.")
-    int baseSamplesPerPulse = 3;
-    @ConfigDoc(value = "Hard cap on blocks sampled per pulse.", impact = "Higher values raise the per pulse work ceiling.")
-    int maxSamplesPerPulse = 8;
+    @ConfigDoc(value = "Base number of random block columns sampled per pulse; each column is the five blocks from two above the feet to two below.", impact = "Higher values accelerate more blocks at more server cost.")
+    int baseSamplesPerPulse = 6;
+    @ConfigDoc(value = "Hard cap on block columns sampled per pulse.", impact = "Higher values raise the per pulse work ceiling.")
+    int maxSamplesPerPulse = 16;
     @ConfigDoc(value = "Maximum learned players prepared in one acceleration pass.", impact = "Higher values refresh more players immediately; lower values spread owner-thread scheduling across passes.")
     int maxPlayersPerPass = 512;
     @ConfigDoc(value = "Maximum block-region jobs admitted by one acceleration pass.", impact = "Higher values preserve more simultaneous aura pulses; lower values shed work sooner under extreme populations.")
     int maxSamplesPerPass = 8192;
     @ConfigDoc(value = "Base chance for a sampled crop to advance one growth stage.", impact = "Higher values grow crops faster.")
-    double baseGrowChance = 0.3;
+    double baseGrowChance = 0.45;
     @ConfigDoc(value = "Extra crop growth chance per adaptation level.", impact = "Higher values make leveling grow crops faster.")
-    double growChancePerLevel = 0.06;
+    double growChancePerLevel = 0.07;
     @ConfigDoc(value = "Base fraction of total cook or brew time fast-forwarded per pulse hit.", impact = "Higher values complete cooks and brews in fewer pulses.")
     double baseCookBoostFraction = 0.25;
     @ConfigDoc(value = "Extra cook fast-forward fraction per adaptation level.", impact = "Higher values make leveling speed cooking faster.")
@@ -242,9 +272,9 @@ public class ChronosAccelerate extends SimpleAdaptation<ChronosAccelerate.Config
     @ConfigDoc(value = "Hard cap on the cook fast-forward fraction per pulse hit.", impact = "Higher values allow nearly instant cooks at high levels.")
     double maxCookBoostFraction = 0.6;
     @ConfigDoc(value = "XP granted per accelerated block.", impact = "Higher values grant more skill XP from the aura.")
-    double xpPerAcceleratedBlock = 1.2;
+    double xpPerAcceleratedBlock = 0.05;
     @ConfigDoc(value = "Masterworked: ticks each pulse ages the baby animals inside the aura toward adulthood.", impact = "Higher values grow babies up faster.")
-    int masterworkBabyAgeTicks = 600;
+    int masterworkBabyAgeTicks = 200;
     @ConfigDoc(value = "Masterworked: most baby animals one pulse ages.", impact = "Higher values age more of a herd at more server cost.")
     int masterworkMaxBabiesPerPulse = 8;
 

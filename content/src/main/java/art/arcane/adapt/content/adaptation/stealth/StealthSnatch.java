@@ -111,9 +111,14 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
   public void onPlayerPreferencesChanged(PlayerProfile player) {
     PlayerRef p = player.player();
     removePlayerSession(p.uuid());
-    if (hasActiveAdaptation(p) && (p.isSneaking() || preference(p, CONTROL) == Control.AUTOMATIC)) {
+    if (hasActiveAdaptation(p) && armed(p)) {
       startCollection(p);
     }
+  }
+
+  /** True when the player's control rule has Item Snatch collecting now: crouched, or always when set to automatic. */
+  public boolean armed(PlayerRef player) {
+    return player.isSneaking() || preference(player, CONTROL) == Control.AUTOMATIC;
   }
 
   @Override
@@ -293,7 +298,7 @@ public class StealthSnatch extends SimpleAdaptation<StealthSnatch.Config> {
     try {
       PlayerRef player = session.player;
       if (activeSessions.get(session.playerId) != session
-          || !player.isOnline() || player.isDead() || (!player.isSneaking() && preference(player, CONTROL) == Control.SNEAK)
+          || !player.isOnline() || player.isDead() || !armed(player)
           || !hasActiveAdaptation(player)) {
         removeSession(session);
         return;

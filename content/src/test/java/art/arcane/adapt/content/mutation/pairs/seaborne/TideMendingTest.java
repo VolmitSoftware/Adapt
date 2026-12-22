@@ -32,6 +32,31 @@ class TideMendingTest {
   }
 
   @Test
+  void aBlockedThrowNeverSpendsAShard() {
+    sea.ability(AbilitySlot.SECOND, 3, TideMending.class);
+    sea.bench.player.inventory().addItem(FakeItem.of("prismarine_shard"));
+    FakeProjectile trident = worn();
+    sea.tridentHit(trident, sea.zombie(3D), 0D);
+    assertThat(sea.bench.count(Id.minecraft("prismarine_shard"))).isOne();
+    assertThat(trident.item().damage()).isEqualTo(20);
+  }
+
+  @Test
+  void slightWearKeepsTheShardUntilYouCrouch() {
+    sea.ability(AbilitySlot.SECOND, 3, TideMending.class);
+    sea.bench.player.inventory().addItem(FakeItem.of("prismarine_shard"));
+    FakeProjectile trident = worn();
+    trident.setItem(FakeItem.tool("trident", 250).withDamage(2));
+    sea.tridentHit(trident, sea.zombie(3D), 4D);
+    assertThat(sea.bench.count(Id.minecraft("prismarine_shard"))).isOne();
+    assertThat(trident.item().damage()).isEqualTo(2);
+    sea.bench.player.setSneaking(true);
+    sea.tridentHit(trident, sea.zombie(3D), 4D);
+    assertThat(sea.bench.count(Id.minecraft("prismarine_shard"))).isZero();
+    assertThat(trident.item().damage()).isZero();
+  }
+
+  @Test
   void aHitSpendsAShardToMendTheTrident() {
     sea.ability(AbilitySlot.SECOND, 1, TideMending.class);
     sea.bench.player.inventory().addItem(FakeItem.of("prismarine_shard"));
@@ -39,19 +64,19 @@ class TideMendingTest {
 
     sea.tridentHit(trident, sea.zombie(3D), 4D);
 
-    assertThat(trident.item().damage()).isEqualTo(17);
+    assertThat(trident.item().damage()).isEqualTo(12);
     assertThat(sea.bench.count(Id.minecraft("prismarine_shard"))).isZero();
   }
 
   @Test
-  void theTopLevelMendsTenPoints() {
+  void theTopLevelMendsTwentyPoints() {
     sea.ability(AbilitySlot.SECOND, 3, TideMending.class);
     sea.bench.player.inventory().addItem(FakeItem.of("prismarine_shard"));
     FakeProjectile trident = worn();
 
     sea.tridentHit(trident, sea.zombie(3D), 4D);
 
-    assertThat(trident.item().damage()).isEqualTo(10);
+    assertThat(trident.item().damage()).isZero();
   }
 
   @Test

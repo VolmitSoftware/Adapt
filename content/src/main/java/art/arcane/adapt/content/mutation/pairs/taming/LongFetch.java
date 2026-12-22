@@ -101,7 +101,7 @@ public final class LongFetch extends PairAbility<LongFetch.Config> {
   @ConfigDescription("Fetch wolves run out for the drops of mobs you kill far away.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest kill whose drops are fetched at levels 1, 2 and 3, in blocks.", impact = "Higher values fetch from farther.")
-    double[] reachByLevel = {16D, 24D, 32D};
+    double[] reachByLevel = {24D, 36D, 48D};
     @ConfigDoc(value = "Distance within which Fetch already brings drops, so these are left to it, in blocks.", impact = "Lower values send wolves for closer kills too.")
     double fetchRange = 9D;
     @ConfigDoc(value = "Most wolves sent for one kill.", impact = "Higher values fetch more drops at once.")

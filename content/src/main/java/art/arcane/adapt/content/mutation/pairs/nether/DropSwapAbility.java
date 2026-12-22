@@ -1,18 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -20,6 +18,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -30,8 +30,8 @@ abstract class DropSwapAbility<C extends PairAbility.Config> extends PairAbility
     super(slot, config, icon);
   }
 
-  /** Whether breaking {@code broken} can swap its drops for {@code player} right now. */
-  protected abstract boolean applies(PlayerRef player, Id broken, int level);
+  /** Whether breaking {@code block}, which was {@code broken}, can swap its drops for {@code player} right now. */
+  protected abstract boolean applies(PlayerRef player, BlockRef block, Id broken, int level);
 
   /** What {@code drop} of {@code broken} becomes at {@code level}, or null to keep it. */
   protected abstract @Nullable Id swap(Id broken, Id drop, int level);
@@ -39,8 +39,15 @@ abstract class DropSwapAbility<C extends PairAbility.Config> extends PairAbility
   /** Chance each matching drop is swapped at {@code level}. */
   protected abstract double chance(int level);
 
-  /** How the swapped drop looks leaving the block: 0 fired glow, 1 cooling brick, 2 charred puff, 3 forge glow. */
-  protected abstract int look();
+  /** The cue played at the block once the swapped drop is out. */
+  protected abstract Id cue();
+
+  /** Adds this ability's own args to the cue; none by default. */
+  protected void args(BlockDropItemEvent e, FxArgs.Builder args) {
+  }
+
+  /** The plain look at the block centre: {@code broken} was mined, {@code result} is what the drop became. */
+  protected abstract void fallback(FxEmitter fx, Id broken, Id result);
 
   @Override
   public boolean paysOut() {
@@ -54,7 +61,7 @@ abstract class DropSwapAbility<C extends PairAbility.Config> extends PairAbility
       return;
     }
     int level = getActiveLevel(player);
-    if (level <= 0 || !applies(player, e.brokenState().type(), level)) {
+    if (level <= 0 || !applies(player, e.block(), e.brokenState().type(), level)) {
       return;
     }
     fire(player, null, e.block().location(), Mutations.farmed(e.block()), e);
@@ -68,7 +75,8 @@ abstract class DropSwapAbility<C extends PairAbility.Config> extends PairAbility
     }
     Id broken = e.brokenState().type();
     ThreadLocalRandom random = ThreadLocalRandom.current();
-    int swapped = 0;
+    ItemEntityRef first = null;
+    Id result = null;
     for (ItemEntityRef entity : e.items()) {
       ItemRef item = entity.item();
       Id into = item == null || item.isEmpty() ? null : swap(broken, item.type(), use.level());
@@ -76,16 +84,22 @@ abstract class DropSwapAbility<C extends PairAbility.Config> extends PairAbility
         continue;
       }
       entity.setItem(item.copyAs(into));
-      swapped++;
+      if (first == null) {
+        first = entity;
+        result = into;
+      }
     }
-    if (swapped <= 0) {
+    if (first == null) {
       return Outcome.MISSED;
     }
-    cue(e.block().center(),
-        new FxCue(NetherDeclarations.Cues.DROP_FIRED, FxArgs.builder().integer("kind", look()).build()),
-        FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
-            .particle(Particles.FLAME, 4, 0D, 0.1D, 0D, 0.15D, 0.02D)
-            .sound(Sounds.BLOCK_FURNACE_FIRE_CRACKLE, 0.5F, 1.2F));
+    FxArgs.Builder args = FxArgs.builder().entity("drop", first.uuid());
+    args(e, args);
+    FxCue sent = new FxCue(cue(), args.build());
+    Loc center = e.block().center();
+    PlayerRef player = use.player();
+    Id made = result;
+    AdaptApi.scheduler().runAt(center, () -> cue(center, sent, FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback(fallback, broken, made)), 1L);
     return Outcome.INSTANT;
   }
 }

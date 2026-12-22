@@ -181,6 +181,20 @@ public interface EntityRef {
    */
   CompletableFuture<Boolean> teleport(Loc destination, TeleportCause cause, boolean retainPassengers);
 
+  /**
+   * Teleports like {@link #teleport(Loc, TeleportCause)} but keeps the entity's own yaw and pitch; the yaw and pitch of
+   * {@code destination} are ignored. A player's camera does not snap.
+   */
+  default CompletableFuture<Boolean> teleportKeepingRotation(Loc destination, TeleportCause cause) {
+    Loc here = location();
+    return teleport(destination.withRotation(here.yaw(), here.pitch()), cause);
+  }
+
+  /** True when the entity's type takes no fire or lava damage (blazes, striders, the wither, fireballs). */
+  default boolean fireImmune() {
+    return false;
+  }
+
   /** Removes a non-player entity from the world. */
   void remove();
 

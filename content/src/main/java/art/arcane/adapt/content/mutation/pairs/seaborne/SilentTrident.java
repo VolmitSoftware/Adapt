@@ -100,7 +100,7 @@ public final class SilentTrident extends PairAbility<SilentTrident.Config> {
     double watchRadius = 16D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{15_000L, 12_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{12_000L, 8500L, 6000L};
     }
   }
 }

@@ -14,6 +14,7 @@ import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.brewing.BrewingDoses;
 import art.arcane.adapt.content.item.ToolItems;
+import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -30,6 +31,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 
 /**
@@ -114,6 +116,44 @@ public final class AlchemistsBandolier extends MutationTool<AlchemistsBandolier.
       }
     }
     return null;
+  }
+
+  /**
+   * Every loaded potion {@code accept} takes, in inventory then slot order across the Bandoliers the player carries
+   * and can use, at most {@code max}.
+   */
+  public static List<Loaded> slots(PlayerRef player, Predicate<ItemRef> accept, int max) {
+    List<Loaded> found = new ArrayList<>();
+    PlayerInventoryRef inventory = player.inventory();
+    for (int slot = 0; slot < INVENTORY_SLOTS && found.size() < max; slot++) {
+      ItemRef item = inventory.item(slot);
+      if (!(Mutations.tool(item).orElse(null) instanceof AlchemistsBandolier bandolier) || bandolier.level(player) <= 0
+          || item.amount() > 1) {
+        continue;
+      }
+      Data data = bandolier.read(item).orElse(null);
+      List<ItemRef> potions = data == null ? null : potions(data);
+      if (potions == null) {
+        continue;
+      }
+      for (int index = 0; index < potions.size() && found.size() < max; index++) {
+        if (accept.test(potions.get(index))) {
+          found.add(new Loaded(bandolier, slot, index, potions.get(index)));
+        }
+      }
+    }
+    return found;
+  }
+
+  /** Loaded potions that carry a beneficial effect, in slot order. */
+  public static List<Loaded> beneficialSlots(PlayerRef player) {
+    return slots(player, (ItemRef potion) -> BrewingDoses.effects(potion).stream()
+        .anyMatch((EffectInstance effect) -> Brews.beneficial(effect.type())), Integer.MAX_VALUE);
+  }
+
+  /** Loaded potions that carry a harmful effect, in slot order, at most {@code max}. */
+  public static List<Loaded> harmfulSlots(PlayerRef player, int max) {
+    return slots(player, (ItemRef potion) -> Brews.anyHarmful(BrewingDoses.effects(potion)), max);
   }
 
   /**

@@ -65,7 +65,7 @@ public final class BrimstoneSkin extends MasonAbility<BrimstoneSkin.Config> {
   @ConfigDescription("Breaking Nether stone builds stacking resistance.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Nether stone breaks per stack, at levels 1, 2 and 3.", impact = "Lower values harden you faster.")
-    int[] blocksPerStackByLevel = {6, 4, 3};
+    int[] blocksPerStackByLevel = {4, 3, 2};
     @ConfigDoc(value = "Most Resistance tiers, at levels 1, 2 and 3; Stone Skin reaches 4 at its top level.", impact = "Higher values harden you further on a long dig.")
     int[] tierCapByLevel = {2, 3, 4};
     @ConfigDoc(value = "How long stacks last after the last break, in milliseconds.", impact = "Higher values keep stacks through pauses.")

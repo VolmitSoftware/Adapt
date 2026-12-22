@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -32,6 +33,7 @@ import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -39,6 +41,7 @@ import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ChestMenu;
 import art.arcane.adapt.platform.menu.ClickKind;
 import art.arcane.adapt.platform.menu.MenuClick;
@@ -50,6 +53,8 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.RayHit;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -57,6 +62,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiPredicate;
 
 
 /**
@@ -80,9 +88,19 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
   private static final Rgb SPOT_MARK = Rgb.of(0xE8C468);
   private static final int LEFT_EDGE = -4;
   private static final Id THEME = Id.adapt("taming");
-  private final TamePackCommand pack = new TamePackCommand(this, cooldowns(), (PlayerRef p) -> {
-    addStat(p, "taming.one-mind.commands", 1);
-  });
+  private static final int[] TOOLBAR_SLOTS = {-3, 3, -2, 2, -4, 4, 0};
+  private static final Map<Id, MenuContributor> MENU_CONTRIBUTORS = new ConcurrentHashMap<>();
+  private static final List<BiPredicate<PlayerRef, BlockRef>> BLOCK_SENDS = new CopyOnWriteArrayList<>();
+  private static final List<SendListener> SEND_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<BiPredicate<PlayerRef, LivingRef>> PET_AIMS = new CopyOnWriteArrayList<>();
+  private static final List<WhistleListener> WHISTLES = new CopyOnWriteArrayList<>();
+  private final TamePackCommand pack = new TamePackCommand(this, cooldowns(),
+      (PlayerRef p, LivingRef target, List<MobRef> pets, boolean sneaking) -> {
+        addStat(p, "taming.one-mind.commands", 1);
+        for (SendListener listener : SEND_LISTENERS) {
+          listener.sent(p, target, pets);
+        }
+      });
   private final TameRecall recall = new TameRecall(this, playerState(), (PlayerRef p) -> {
     addStat(p, "taming.one-mind.recalls", 1);
   });
@@ -96,6 +114,61 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
     setIcon(Id.minecraft("goat_horn"));
     setInterval(1000);
     registerTool(new BeastmastersWhistle(this));
+  }
+
+  /** Buttons a pair adds to the whistle's menu: one on a named pet's own page, one on the toolbar. */
+  public interface MenuContributor {
+    @Nullable MenuEntry petButton(PlayerRef p, LivingRef pet);
+
+    @Nullable MenuEntry toolbarButton(PlayerRef p);
+  }
+
+  /** A send of the pack by the whistle, after One Mind's own target rules. */
+  @FunctionalInterface
+  public interface SendListener {
+    void sent(PlayerRef owner, LivingRef target, List<MobRef> pets);
+  }
+
+  /**
+   * A sneak-use of the whistle, offered before One Mind recalls: {@code aimed} is the clicked or looked-at creature in
+   * command range, an own pet included, or null. True claims the use.
+   */
+  @FunctionalInterface
+  public interface WhistleListener {
+    boolean whistled(PlayerRef owner, @Nullable LivingRef aimed);
+  }
+
+  /**
+   * Adds a contributor to the whistle's menu: its toolbar button joins the top row and its pet buttons open from a
+   * right click on a named pet. A second call with the same key replaces the first.
+   */
+  public static Subscription menuEntry(Id key, MenuContributor contributor) {
+    MENU_CONTRIBUTORS.put(key, contributor);
+    return () -> MENU_CONTRIBUTORS.remove(key, contributor);
+  }
+
+  /** Offers a whistle send that finds no creature the targeted block; a handler returning true consumes it. */
+  public static Subscription onBlockSend(BiPredicate<PlayerRef, BlockRef> handler) {
+    BLOCK_SENDS.add(handler);
+    return () -> BLOCK_SENDS.remove(handler);
+  }
+
+  /** Hears every pack send the whistle makes. */
+  public static Subscription onSend(SendListener listener) {
+    SEND_LISTENERS.add(listener);
+    return () -> SEND_LISTENERS.remove(listener);
+  }
+
+  /** Offers a sneak-use aimed at an own pet in command range before the recall; true consumes it. */
+  public static Subscription onPetAim(BiPredicate<PlayerRef, LivingRef> handler) {
+    PET_AIMS.add(handler);
+    return () -> PET_AIMS.remove(handler);
+  }
+
+  /** Offers every sneak-use of the whistle before anything else acts on it. */
+  public static Subscription onWhistle(WhistleListener listener) {
+    WHISTLES.add(listener);
+    return () -> WHISTLES.remove(listener);
   }
 
   @Override
@@ -159,11 +232,14 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
       return;
     }
     if (use.sneaking()) {
-      recall(p, level);
+      if (!claimedSneak(use)) {
+        recall(p, level);
+      }
       return;
     }
     LivingRef target = use.entity() instanceof LivingRef clicked ? clicked : pack.aim(p, getCommandRange(level));
     if (target == null) {
+      offerBlock(use);
       return;
     }
     TameBonds.Bonds bonds = TameBonds.find(this);
@@ -173,6 +249,53 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
       return;
     }
     command(p, target);
+  }
+
+  private boolean claimedSneak(ToolUse use) {
+    if (WHISTLES.isEmpty() && PET_AIMS.isEmpty()) {
+      return false;
+    }
+    PlayerRef p = use.player();
+    LivingRef aimed = use.entity() instanceof LivingRef clicked ? clicked : aimAny(p, getCommandRange(use.level()));
+    for (WhistleListener listener : WHISTLES) {
+      if (listener.whistled(p, aimed)) {
+        return true;
+      }
+    }
+    if (aimed == null || !TamePets.isOwnedPet(aimed, p.uuid())) {
+      return false;
+    }
+    for (BiPredicate<PlayerRef, LivingRef> handler : PET_AIMS) {
+      if (handler.test(p, aimed)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private void offerBlock(ToolUse use) {
+    if (BLOCK_SENDS.isEmpty()) {
+      return;
+    }
+    PlayerRef p = use.player();
+    BlockRef block = use.block() != null ? use.block() : p.targetBlock(getCommandRange(use.level()));
+    if (block == null) {
+      return;
+    }
+    for (BiPredicate<PlayerRef, BlockRef> handler : BLOCK_SENDS) {
+      if (handler.test(p, block)) {
+        return;
+      }
+    }
+  }
+
+  /** The living entity the player looks at within {@code range}, their own pets included. */
+  private static @Nullable LivingRef aimAny(PlayerRef p, double range) {
+    Loc eye = p.eyeLocation();
+    RayHit hit = p.world().rayTrace(eye.position(), eye.direction(), range, false, 0.6D,
+        (EntityRef entity) -> entity instanceof LivingRef living && !living.uuid().equals(p.uuid())
+            && !living.has(EntityTrait.ARMOR_STAND) && living.isValid() && !living.isDead());
+    return hit != null && hit.entity() instanceof LivingRef aimed ? aimed : null;
   }
 
   private void tend(PlayerRef owner) {
@@ -223,7 +346,8 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
     if (post == null || !post.sameWorld(pet.location())) {
       return;
     }
-    LivingRef threat = nearestThreat(owner, pet, post);
+    double watch = role == TamePetRoles.Role.GUARD_SPOT ? TamePetRoles.watchRadius(pet, getConfig().guardRadius) : getConfig().guardRadius;
+    LivingRef threat = nearestThreat(owner, post, watch);
     if (threat != null) {
       AdaptApi.platform().host().animals().setSitting(pet, false);
       pet.setTarget(threat);
@@ -249,8 +373,7 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
     return target != null && target.isValid() && !target.isDead();
   }
 
-  private @Nullable LivingRef nearestThreat(PlayerRef owner, MobRef pet, Loc post) {
-    double radius = getConfig().guardRadius;
+  private @Nullable LivingRef nearestThreat(PlayerRef owner, Loc post, double radius) {
     LivingRef nearest = null;
     double nearestSquared = radius * radius;
     for (EntityRef entity : post.world().entitiesIn(Box.around(post.position(), radius, radius, radius),
@@ -359,6 +482,14 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
             clicked.session().update(menu(p, level, paging.page(), given));
           }));
     }
+    List<MenuContributor> contributors = contributors();
+    int slot = 0;
+    for (MenuContributor contributor : contributors) {
+      MenuEntry button = slot < TOOLBAR_SLOTS.length ? contributor.toolbarButton(p) : null;
+      if (button != null) {
+        sheet.set(TOOLBAR_SLOTS[slot++], 0, button);
+      }
+    }
     for (int index = start; index < end; index++) {
       LivingRef pet = named.get(index);
       int shown = index - start;
@@ -372,7 +503,7 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
     String label = Text.key("adapt.tool.taming.whistle.role").withMarkup("role", roleName(role).resolve(p)).resolve(p);
     double max = pet.maxHealth();
     Id egg = pet.type().withPath(pet.type().path() + "_spawn_egg");
-    return MenuEntry.modelled(AdaptApi.platform().host().items().isItem(egg) ? egg : Id.minecraft("name_tag"), "gui", "taming", "whistle", "pet", pet.type().toString())
+    MenuEntry entry = MenuEntry.modelled(AdaptApi.platform().host().items().isItem(egg) ? egg : Id.minecraft("name_tag"), "gui", "taming", "whistle", "pet", pet.type().toString())
         .name(TextFormat.WHITE + pet.customName())
         .lore(TextFormat.GRAY + label)
         .value(roleName(role).resolve(p))
@@ -384,6 +515,37 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
           TamePetRoles.Role ordered = assign(p, pet, role.next());
           clicked.session().update(menu(p, level, page, Map.of(pet.uuid(), ordered)));
         });
+    List<MenuEntry> extras = new ArrayList<>();
+    for (MenuContributor contributor : contributors()) {
+      MenuEntry button = contributor.petButton(p, pet);
+      if (button != null) {
+        extras.add(button);
+      }
+    }
+    if (!extras.isEmpty()) {
+      entry.on(ClickKind.RIGHT, (MenuClick clicked) -> clicked.session().update(petMenu(p, pet, extras)));
+    }
+    return entry;
+  }
+
+  /** One named pet's page of pair buttons, in a single row over the closer. */
+  private static ChestMenu petMenu(PlayerRef p, LivingRef pet, List<MenuEntry> buttons) {
+    int shown = Math.min(buttons.size(), MenuSheet.WIDTH);
+    MenuSheet sheet = MenuSheet.themed(2).layout(MenuLayout.LIST).theme(THEME).title(TextFormat.WHITE + pet.customName()).closer(1, p);
+    for (int index = 0; index < shown; index++) {
+      sheet.set(MenuSheet.centeredPosition(index, shown), 0, buttons.get(index));
+    }
+    return sheet.build();
+  }
+
+  private static List<MenuContributor> contributors() {
+    List<Map.Entry<Id, MenuContributor>> entries = new ArrayList<>(MENU_CONTRIBUTORS.entrySet());
+    entries.sort(Comparator.comparing((Map.Entry<Id, MenuContributor> entry) -> entry.getKey().toString()));
+    List<MenuContributor> sorted = new ArrayList<>(entries.size());
+    for (Map.Entry<Id, MenuContributor> entry : entries) {
+      sorted.add(entry.getValue());
+    }
+    return sorted;
   }
 
   /** Orders {@code role}, or the one after it when a spot guard cannot be posted here; returns the role ordered. */
@@ -410,6 +572,22 @@ public class OneMind extends SkillUpgrade<OneMind.Config> {
       case GUARD_SPOT -> Text.key("adapt.tool.taming.whistle.role_guard_spot");
       case FETCH -> Text.key("adapt.tool.taming.whistle.role_fetch");
     };
+  }
+
+  /**
+   * Drops {@code items} at the pet's feet for the owner. With fetch on, a wolf pet that fetch accepts starts carrying
+   * them back to the owner at once; otherwise they lie where they fell for the idle fetch loop or the owner.
+   */
+  public void fetchItems(PlayerRef owner, LivingRef pet, List<ItemRef> items) {
+    if (items.isEmpty() || !pet.isValid() || pet.isDead()) {
+      return;
+    }
+    for (ItemRef item : items) {
+      pet.world().dropItem(pet.location().position(), item, (ItemEntityRef dropped) -> dropped.setOwner(owner.uuid()));
+    }
+    if (pet instanceof MobRef wolf && fetches(owner) && getActiveLevel(owner) > 0) {
+      fetcher.fetch(owner, this::fetchTuning, (MobRef candidate) -> candidate.uuid().equals(wolf.uuid()));
+    }
   }
 
   boolean fetches(PlayerRef p) {

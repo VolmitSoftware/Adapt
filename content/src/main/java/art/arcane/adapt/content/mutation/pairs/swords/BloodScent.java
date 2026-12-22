@@ -148,9 +148,9 @@ public final class BloodScent extends PairAbility<BloodScent.Config> {
   @ConfigDescription("A sword hit on a bleeding target sends your nearby pets at it; their bites can refresh the bleed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most pets sent at the bleeding target at levels 1, 2 and 3.", impact = "Higher values turn more of your pets on one target.")
-    int[] petsByLevel = {1, 2, 16};
+    int[] petsByLevel = {2, 4, 16};
     @ConfigDoc(value = "Blocks around the bleeding target in which your pets answer, at levels 1, 2 and 3.", impact = "Higher values reach pets farther away.")
-    double[] radiusByLevel = {8D, 10D, 12D};
+    double[] radiusByLevel = {12D, 16D, 20D};
     @ConfigDoc(value = "Lowest level at which a sent pet's bite refreshes the bleed.", impact = "Lower values give bite refreshes sooner; above 3 turns them off.")
     int refreshFromLevel = 2;
     @ConfigDoc(value = "How long a sent pet's bites count toward the refresh, in milliseconds.", impact = "Higher values let a chase run longer before a new sword hit is needed.")

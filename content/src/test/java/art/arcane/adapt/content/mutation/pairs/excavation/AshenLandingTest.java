@@ -5,20 +5,21 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
-import art.arcane.adapt.testkit.MutationKit;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -66,11 +67,23 @@ class AshenLandingTest {
   }
 
   @Test
+  void theNetherFloorAndMagmaBecomeSafeAtTopRank() {
+    learn(3);
+    bench.world.set(0, 60, 0, "netherrack");
+    assertThat(fall().isCancelled()).isTrue();
+    bench.world.set(0, 60, 0, "magma_block");
+    assertThat(bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.HOT_FLOOR,
+        Id.minecraft("hot_floor"), 1D, FinalDamage.IDENTITY)).isCancelled()).isTrue();
+    assertThat(bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.LAVA,
+        Id.minecraft("lava"), 4D, FinalDamage.IDENTITY)).isCancelled()).isFalse();
+  }
+
+  @Test
   void aMagmaLandingIsCut() {
     learn(1);
     bench.world.set(0, 60, 0, "magma_block");
 
-    assertThat(fall().damage()).isCloseTo(9D, within(1.0E-9D));
+    assertThat(fall().damage()).isCloseTo(5D, within(1.0E-9D));
   }
 
   @Test

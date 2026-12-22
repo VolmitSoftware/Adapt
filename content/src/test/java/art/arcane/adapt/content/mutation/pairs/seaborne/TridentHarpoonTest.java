@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -42,15 +43,43 @@ class TridentHarpoonTest {
   }
 
   @Test
-  void aMobHookedInWaterIsMarked() {
+  void aMobHookedInWaterLeavesATrailOnlyTheThrowerSeesUntilTheTrailTicks() {
     sea.ability(AbilitySlot.FIRST, 1, TridentHarpoon.class);
     FakeLiving zombie = sea.zombie(8D);
     zombie.setInWater(true);
 
-    sea.tridentHit(sea.throwTrident(), zombie, 4D);
-    sea.bench.advance(1);
+    try (SeaborneCueSpy spy = new SeaborneCueSpy()) {
+      sea.tridentHit(sea.throwTrident(), zombie, 4D);
+      sea.bench.advance(1);
 
-    assertThat(zombie.hasEffect(Id.minecraft("glowing"))).isTrue();
+      assertThat(zombie.hasEffect(Id.minecraft("glowing"))).isFalse();
+      List<SeaborneCueSpy.Sent> trails = spy.named("harpoon_trail");
+      assertThat(trails).hasSize(1);
+      assertThat(trails.getFirst().entity()).isSameAs(sea.bench.player);
+      assertThat(trails.getFirst().args().entity("target", null)).isEqualTo(zombie.uuid());
+      assertThat(trails.getFirst().attach().ended()).isFalse();
+
+      sea.bench.advance(200);
+
+      assertThat(trails.getFirst().attach().ended()).isTrue();
+    }
+  }
+
+  @Test
+  void theHarpoonRopeLastsTheRecallAndTheReelFollowsTheCreature() {
+    sea.ability(AbilitySlot.FIRST, 1, TridentHarpoon.class);
+    FakeLiving zombie = sea.zombie(8D);
+
+    try (SeaborneCueSpy spy = new SeaborneCueSpy()) {
+      sea.tridentHit(sea.throwTrident(), zombie, 4D);
+      sea.bench.advance(8);
+
+      assertThat(spy.named("harpoon").getFirst().args().integer("ticks", 0)).isEqualTo(8);
+      assertThat(spy.named("harpoon_trail")).isEmpty();
+      SeaborneCueSpy.Sent reel = spy.named("harpoon_reel").getFirst();
+      assertThat(reel.entity()).isSameAs(zombie);
+      assertThat(reel.args().entity("source", null)).isEqualTo(sea.bench.player.uuid());
+    }
   }
 
   @Test

@@ -1,0 +1,37 @@
+{
+  "<group key>": {
+    "set": "<an open set: arena, runway or the skill's own>",
+    "grants": [
+      "adapt set skill <skill> 30 player={actor}",
+      "adaptqa demo learn {actor} <adaptation id> <level>",
+      "adaptqa proof mastery {actor} <group id> reset rs",
+      "adaptqa proof masterwork {actor} <skill> on mw",
+      "adaptqa proof mastery {actor} <group id> grant ms"
+    ],
+    "pre": [
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "kill @e[tag=ceremonyFoe]",
+      "<props and the target, plate-relative from the actor's start; any tp of the actor goes last>"
+    ],
+    "prelude": [
+      {"verb": "look", "yaw": 180, "pitch": 4, "style": "instant"}
+    ],
+    "beats": [
+      {"verb": "command", "text": "adaptqa demo flourish {actor} <skill> mastery <group id>"},
+      {"verb": "approach", "to": ["<x>", "<y>", "<z>"], "stop": 1.5, "face": ["<x>", "<y>", "<z>"]},
+      {"verb": "<the action the Mastery changes>"},
+      {"verb": "mark", "name": "trigger"},
+      {"verb": "<the use that only works, or only works this well, with the Mastery>"},
+      {"verb": "watch", "at": ["<x>", "<y>", "<z>"], "ticks": 20}
+    ],
+    "maxTicks": "<estimated beat ticks plus 80>",
+    "subject": {"target": "actor"},
+    "camera": {"mode": "pan", "x": "<from recorder.ceremony.pan_camera>", "y": "<ground + 1.62>", "z": "<>", "yaw": "<>", "pitch": "<>"},
+    "control": {"expect": "absent"},
+    "assert": [
+      {"probe": "<snapshot or command>", "op": "<became, changed or delta>", "control": true, "text": "<what the Mastery visibly did>"}
+    ],
+    "expect": {"visual": "The <Mastery> gesture plays, then the actor <uses it on a real target and what the viewer sees>."},
+    "draft": "template: the rewrite phase fills one entry per group in recorder.ceremony.pending_masteries()"
+  }
+}

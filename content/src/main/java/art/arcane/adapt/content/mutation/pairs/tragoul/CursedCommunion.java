@@ -6,6 +6,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -28,8 +29,8 @@ import art.arcane.adapt.platform.value.Loc;
 import java.util.List;
 
 /**
- * TragOul leading Enchanting, first ability: each curse on the armor you wear makes Will of Pain drain more and Thorns
- * hit harder.
+ * TragOul leading Enchanting, first ability: each enchanted armor piece you wear, and twice for a cursed one, makes Will
+ * of Pain drain more and Thorns hit harder.
  */
 public final class CursedCommunion extends PairAbility<CursedCommunion.Config> {
   private static final List<Id> CURSES = List.of(Id.minecraft("binding_curse"), Id.minecraft("vanishing_curse"));
@@ -48,13 +49,13 @@ public final class CursedCommunion extends PairAbility<CursedCommunion.Config> {
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.pc(byLevel(getConfig().drainPerCurseByLevel, level), 0), 1);
-    statLore(v, Format.f(byLevel(getConfig().thornsPerCurseByLevel, level), 2), 2);
+    statLore(v, Format.pc(byLevel(getConfig().drainPerPieceByLevel, level), 1), 1);
+    statLore(v, Format.f(byLevel(getConfig().thornsPerPieceByLevel, level), 2), 2);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || curses(player) <= 0) {
+    if (!(e.entity() instanceof PlayerRef player) || getActiveLevel(player) <= 0 || weight(player) <= 0) {
       return;
     }
     LivingRef attacker = ThornsHits.attacker(e);
@@ -67,25 +68,51 @@ public final class CursedCommunion extends PairAbility<CursedCommunion.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     LivingRef attacker = use.target();
-    int curses = curses(player);
-    if (attacker == null || curses <= 0 || !attacker.isValid() || attacker.isDead()
+    int weight = weight(player);
+    if (attacker == null || weight <= 0 || !attacker.isValid() || attacker.isDead()
         || !canDamageTarget(player, attacker)) {
       return Outcome.MISSED;
     }
-    double drain = ThornsHits.drain(player) * byLevel(getConfig().drainPerCurseByLevel, use.level()) * curses;
-    double thorns = byLevel(getConfig().thornsPerCurseByLevel, use.level()) * curses;
+    double drain = ThornsHits.drain(player) * byLevel(getConfig().drainPerPieceByLevel, use.level()) * weight;
+    double thorns = byLevel(getConfig().thornsPerPieceByLevel, use.level()) * weight;
     ThornsHits.drain(this, player, attacker, drain);
     ThornsHits.strike(this, player, attacker, thorns);
     Loc hit = attacker.location().add(0, attacker.height() * 0.6D, 0);
+    Loc feet = player.location().add(0, 0.1D, 0);
+    double fx0 = feet.x() - hit.x();
+    double fy0 = feet.y() - hit.y();
+    double fz0 = feet.z() - hit.z();
     TragoulCues.play(this, hit, TragOulDeclarations.CUE_CURSE_GLYPHS,
-        TragoulCues.toward(hit, player.location().add(0, 0.1D, 0)).integer("curses", curses)
-            .build(), FxPriority.COMBAT, player,
-        (FxEmitter fx) -> fx.burst(Particles.SOUL, 4 + (curses * 2), 0.3D));
+        TragoulCues.toward(hit, feet).integer("curses", weight).integer("cursed", cursed(player)).build(),
+        FxPriority.COMBAT, player, (FxEmitter fx) -> fx
+            .particle(Particles.ENCHANT, 2 * weight, 0D, 0D, 0D, 0.3D, 0.6D)
+            .particle(Particles.dust(SkillMaterial.TRAGOUL_BLOOD, 1F), 3, fx0, fy0, fz0, 0.2D, 0D)
+            .particle(Particles.HAPPY_VILLAGER, 2, fx0, fy0, fz0, 0.2D, 0D));
     return Outcome.INSTANT;
   }
 
-  static int curses(PlayerRef player) {
-    int count = 0;
+  /** One per enchanted armor piece worn, two for a piece that carries a curse. */
+  static int weight(PlayerRef player) {
+    int weight = 0;
+    for (EquipmentSlot slot : WORN) {
+      ItemRef worn = player.inventory().armor(slot);
+      if (worn == null || worn.isEmpty() || worn.enchantments().isEmpty()) {
+        continue;
+      }
+      weight++;
+      for (Id curse : CURSES) {
+        if (worn.enchantmentLevel(curse) > 0) {
+          weight++;
+          break;
+        }
+      }
+    }
+    return weight;
+  }
+
+  /** The armor pieces worn that carry a curse. */
+  static int cursed(PlayerRef player) {
+    int cursed = 0;
     for (EquipmentSlot slot : WORN) {
       ItemRef worn = player.inventory().armor(slot);
       if (worn == null || worn.isEmpty()) {
@@ -93,19 +120,20 @@ public final class CursedCommunion extends PairAbility<CursedCommunion.Config> {
       }
       for (Id curse : CURSES) {
         if (worn.enchantmentLevel(curse) > 0) {
-          count++;
+          cursed++;
+          break;
         }
       }
     }
-    return count;
+    return cursed;
   }
 
-  @ConfigDescription("Each curse on the armor you wear adds to Will of Pain's drain and to Thorns damage.")
+  @ConfigDescription("Each enchanted armor piece you wear, and twice for a cursed one, adds to Crimson Tide's drain and thorns.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Will of Pain drain added per worn curse, as a share of Crimson Tide's drain, at levels 1, 2 and 3.", impact = "Higher values make cursed armor drain attackers harder.")
-    double[] drainPerCurseByLevel = {0.2D, 0.35D, 0.5D};
-    @ConfigDoc(value = "Thorns damage added per worn curse, at levels 1, 2 and 3.", impact = "Higher values make cursed armor hurt attackers more.")
-    double[] thornsPerCurseByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Will of Pain drain added per enchanted piece worn, as a share of Crimson Tide's drain, at levels 1, 2 and 3. A cursed piece counts twice.", impact = "Higher values make enchanted armor drain attackers harder.")
+    double[] drainPerPieceByLevel = {0.1D, 0.175D, 0.25D};
+    @ConfigDoc(value = "Thorns damage added per enchanted piece worn, at levels 1, 2 and 3. A cursed piece counts twice.", impact = "Higher values make enchanted armor hurt attackers more.")
+    double[] thornsPerPieceByLevel = {0.25D, 0.4D, 0.5D};
 
     public Config() {
       cooldownMillisByLevel = new long[]{1_000L, 1_000L, 1_000L};

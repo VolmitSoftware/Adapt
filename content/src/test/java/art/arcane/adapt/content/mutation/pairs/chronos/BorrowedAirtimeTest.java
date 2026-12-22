@@ -1,20 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.agility.AgilityAirDash;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
-import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillChronos;
-import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.Hand;
-import art.arcane.adapt.platform.event.entity.EntityPotionEffectEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
-import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
-import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
@@ -25,17 +21,19 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** Chronos leading Agility, first ability: Borrowed Airtime rearms Air Dash on a drift pulse. */
+/** Chronos leading Agility, first ability: Borrowed Airtime winds spent mid-air charges back a second later. */
 class BorrowedAirtimeTest {
+  private static final int DELAY = 20;
+
   @TempDir
   Path data;
 
   private SignatureBench bench;
+  private Skyrunner skyrunner;
 
   @BeforeEach
   void start() {
@@ -48,61 +46,139 @@ class BorrowedAirtimeTest {
   }
 
   @Test
-  void aDriftPulseRearmsOneSpentChargePerAirtime() {
-    bench.ability("chronos", "agility", AbilitySlot.FIRST, 1);
-    WatchBench.drift(bench);
-    AgilityAirDash dash = Objects.requireNonNull(PairAbility.owned(AgilityAirDash.ID, AgilityAirDash.class));
-    dash.chargesUsed.put(bench.player.uuid(), 2);
+  void aSpentDashReturnsASecondLaterWhileAirborne() {
+    learn(1, 2);
+    takeOff();
 
-    pulse();
-    pulse();
+    leftClickAir();
+    assertThat(charges()).isEqualTo(1);
+    bench.advance(DELAY - 1);
+    assertThat(charges()).isEqualTo(1);
+    bench.advance(1);
 
-    assertThat(dash.chargesUsed.get(bench.player.uuid())).isEqualTo(1);
+    assertThat(charges()).isEqualTo(2);
   }
 
   @Test
-  void theTopLevelRearmsTwo() {
-    bench.ability("chronos", "agility", AbilitySlot.FIRST, 3);
-    WatchBench.drift(bench);
-    AgilityAirDash dash = Objects.requireNonNull(PairAbility.owned(AgilityAirDash.ID, AgilityAirDash.class));
-    dash.chargesUsed.put(bench.player.uuid(), 2);
+  void returnsStopAtTheLevelCap() {
+    learn(2, 2);
+    takeOff();
 
-    pulse();
-    pulse();
-    pulse();
+    leftClickAir();
+    leftClickAir();
+    bench.advance(DELAY);
+    assertThat(charges()).isEqualTo(2);
+    leftClickAir();
+    bench.advance(DELAY);
 
-    assertThat(dash.chargesUsed.get(bench.player.uuid())).isZero();
+    assertThat(charges()).isEqualTo(1);
   }
 
   @Test
-  void slowFallingFromAPotionRearmsNothing() {
-    bench.ability("chronos", "agility", AbilitySlot.FIRST, 3);
-    WatchBench.drift(bench);
-    AgilityAirDash dash = Objects.requireNonNull(PairAbility.owned(AgilityAirDash.ID, AgilityAirDash.class));
-    dash.chargesUsed.put(bench.player.uuid(), 2);
-    EffectInstance potion = EffectInstance.of(Id.minecraft("slow_falling"), 1800, 0);
+  void aReturnedChargeSpentAgainCountsTowardTheCap() {
+    learn(1, 2);
+    takeOff();
 
-    bench.adapt.post(new EntityPotionEffectEvent(bench.player, potion.type(), null, potion,
-        EntityPotionEffectEvent.Action.CHANGED, EntityPotionEffectEvent.Cause.POTION_DRINK));
+    leftClickAir();
+    bench.advance(DELAY);
+    assertThat(charges()).isEqualTo(2);
+    leftClickAir();
+    bench.advance(DELAY);
 
-    assertThat(dash.chargesUsed.get(bench.player.uuid())).isEqualTo(2);
+    assertThat(charges()).isEqualTo(1);
   }
 
   @Test
-  void aSkyrunnerDashDuringTheSlowGoesFarther() {
-    bench.ability("chronos", "agility", AbilitySlot.FIRST, 1);
-    bench.upgrade("agility", Skyrunner.class, 1);
+  void landingClearsTheCount() {
+    learn(1, 2);
+    takeOff();
+    leftClickAir();
+    bench.advance(DELAY);
+    land();
+    takeOff();
+
+    leftClickAir();
+    bench.advance(DELAY);
+
+    assertThat(charges()).isEqualTo(2);
+  }
+
+  @Test
+  void aChargeSpentOnTheGroundIsNotReturned() {
+    learn(1, 2);
+    takeOff();
+    leftClickAir();
+    land();
+    takeOff();
+
+    leftClickAir();
+    leftClickAir();
+    bench.advance(DELAY);
+
+    assertThat(charges()).isEqualTo(1);
+  }
+
+  @Test
+  void glidingAndCreativeFlightGetNothing() {
+    learn(3, 2);
+    takeOff();
+    leftClickAir();
+    bench.player.setGliding(true);
+    bench.advance(DELAY);
+    assertThat(charges()).isEqualTo(1);
+    bench.player.setGliding(false);
+    leftClickAir();
+    bench.player.setGameMode(GameMode.CREATIVE);
+    bench.player.setFlying(true);
+
+    bench.advance(DELAY);
+
+    assertThat(charges()).isZero();
+  }
+
+  @Test
+  void worksWithoutPocketWatch() {
+    learn(1, 1);
+    assertThat(bench.player.isSneaking()).isFalse();
+    takeOff();
+
+    leftClickAir();
+    assertThat(charges()).isZero();
+    bench.advance(DELAY);
+
+    assertThat(charges()).isEqualTo(1);
+  }
+
+  @Test
+  void aSkyrunnerDashGoesFartherAtHigherLevels() {
+    bench.kit.mutate("chronos", "agility");
+    skyrunner = bench.upgrade("agility", Skyrunner.class, 2);
     takeOff();
     leftClickAir();
     double plain = bench.player.velocity().z();
     land();
+    bench.kit.learn("chronos", "agility", AbilitySlot.FIRST, 1);
     takeOff();
-    WatchBench.drift(bench);
+    leftClickAir();
+    double first = bench.player.velocity().z();
+    land();
+    bench.kit.learn("chronos", "agility", AbilitySlot.FIRST, 3);
+    takeOff();
 
     leftClickAir();
 
     assertThat(plain).isPositive();
-    assertThat(bench.player.velocity().z()).isCloseTo(plain * 1.25D, within(1.0E-6D));
+    assertThat(first).isCloseTo(plain * 1.25D, within(1.0E-6D));
+    assertThat(bench.player.velocity().z()).isCloseTo(plain * 1.6D, within(1.0E-6D));
+  }
+
+  private void learn(int level, int skyLevel) {
+    bench.ability("chronos", "agility", AbilitySlot.FIRST, level);
+    skyrunner = bench.upgrade("agility", Skyrunner.class, skyLevel);
+  }
+
+  private int charges() {
+    return skyrunner.charges.getOrDefault(bench.player.uuid(), 0);
   }
 
   private void takeOff() {
@@ -124,15 +200,8 @@ class BorrowedAirtimeTest {
   }
 
   private void leftClickAir() {
+    bench.player.setVelocity(Vec3.ZERO);
     bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND,
         FakeItem.empty(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
-  }
-
-  /** A Pocket Watch pulse: hidden, ambient slow falling. */
-  private void pulse() {
-    EffectInstance slow = EffectInstance.of(Id.minecraft("slow_falling"), 15, 0).withAmbient(true).withParticles(false)
-        .withIcon(false);
-    bench.adapt.post(new EntityPotionEffectEvent(bench.player, slow.type(), null, slow,
-        EntityPotionEffectEvent.Action.CHANGED, EntityPotionEffectEvent.Cause.PLUGIN));
   }
 }

@@ -1,0 +1,298 @@
+{
+  "level_up": {
+    "site": "workshop",
+    "view": "square",
+    "shot": "observer",
+    "set": "brewing-stand",
+    "start": [
+      0.5,
+      0,
+      1.8,
+      172,
+      10
+    ],
+    "grants": [],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}]",
+      "item replace entity {actor} hotbar.1 with minecraft:glass_bottle 4",
+      "item replace entity {actor} hotbar.2 with minecraft:nether_wart 9",
+      "item replace entity {actor} hotbar.3 with minecraft:blaze_powder 6",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 4"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 70
+    },
+    "levelUp": {
+      "skill": "adapt:brewing",
+      "level": 15,
+      "short": 1.0
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 10,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 166,
+        "pitch": 14,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 34
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 158,
+        "pitch": 4,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 150,
+        "pitch": -8,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "brewing"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "text": "the XP for the drink carries Brewing from under the rank 15 line to over it"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects"
+        ],
+        "op": "changed",
+        "value": 0,
+        "text": "the drink gives the actor Speed"
+      }
+    ],
+    "expect": {
+      "visual": "At the workshop stand the actor drinks the Swiftness they just brewed; the XP crosses into Brewing rank 15 and the level-up plays round them while they look up after it."
+    }
+  },
+  "masterwork": {
+    "site": "workshop",
+    "view": "square",
+    "shot": "pov",
+    "set": "brewing-stand",
+    "start": [
+      0.5,
+      0,
+      3.0,
+      172,
+      10
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill brewing 20 player={actor}",
+      "adaptqa proof masterwork {actor} brewing off mw"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} hotbar.0 with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}]",
+      "item replace entity {actor} hotbar.1 with minecraft:glass_bottle 4",
+      "item replace entity {actor} hotbar.2 with minecraft:nether_wart 9",
+      "item replace entity {actor} hotbar.3 with minecraft:blaze_powder 6",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 4"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.2,
+        -0.5
+      ]
+    },
+    "interest": [
+      "hud"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 12
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.9,
+          -0.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:brewing",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "settle": 110,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "❦ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Brewing"
+      }
+    ],
+    "length": "the Masterwork sits three pages deep in the menu (skills, Brewing, Masterwork) and is armed then confirmed",
+    "expect": {
+      "visual": "Standing at the workshop stand, the actor opens the skills menu, picks Brewing, arms Masterwork and confirms it; the page turns to Masterworked under the Masterworked Brewing toast and the pointer goes up to the perk."
+    }
+  }
+}

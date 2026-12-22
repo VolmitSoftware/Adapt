@@ -172,7 +172,7 @@ public final class SnareBolt extends PairAbility<SnareBolt.Config> {
     double triggerRadius = 1D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{14_000L, 10_000L, 7000L};
     }
   }
 }

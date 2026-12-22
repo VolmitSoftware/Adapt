@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.rift;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -25,7 +26,7 @@ import art.arcane.adapt.platform.value.Loc;
 /** Rift leading Chronos, first ability: each blink or pearl landing leaves a Stasis bubble where you left. */
 public final class BlinkWake extends PairAbility<BlinkWake.Config> {
   private final ChronosStasis stasis = new ChronosStasis(this, () -> new ChronosStasis.Tuning(false,
-      getConfig().slownessAmplifier, getConfig().jumpLockAmplifier, 20, 250L, 10, 400L, 0D, 0D, 0));
+      getConfig().slownessAmplifier, getConfig().jumpLockAmplifier, 20, 250L, 10, 400L, 0D, 0D, 0, -1));
 
   public BlinkWake(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("amethyst_shard"));
@@ -89,6 +90,7 @@ public final class BlinkWake extends PairAbility<BlinkWake.Config> {
       return Outcome.MISSED;
     }
     stasis.castFx(bubble);
+    HudStatus.cooldown(use.player(), this, cooldownMillis(use.level()));
     RiftFidelity.tear(this, center, use.player());
     return Outcome.INSTANT;
   }

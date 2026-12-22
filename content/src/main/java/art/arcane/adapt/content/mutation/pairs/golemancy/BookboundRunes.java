@@ -119,6 +119,6 @@ public final class BookboundRunes extends PairAbility<BookboundRunes.Config> {
     @ConfigDoc(value = "Tiers a rune rises at levels 1, 2 and 3.", impact = "Higher values raise runes further.")
     int[] tiersByLevel = {1, 1, 2};
     @ConfigDoc(value = "Lowest enchantment level the book must hold at levels 1, 2 and 3.", impact = "Lower values accept weaker books.")
-    int[] bookLevelByLevel = {3, 2, 1};
+    int[] bookLevelByLevel = {2, 1, 1};
   }
 }

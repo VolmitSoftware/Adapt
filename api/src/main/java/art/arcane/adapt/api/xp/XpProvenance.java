@@ -6,6 +6,7 @@ import art.arcane.adapt.api.internal.WorldRuntime;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Where a block came from, so XP is not paid for blocks a player placed or forced to grow. Multipliers are 1 for a
@@ -20,9 +21,12 @@ public final class XpProvenance {
     return Engine.bridge().world();
   }
 
-  /** Marks the block as placed by a player. */
-  public static void recordPlacement(BlockRef block) {
-    world().recordPlacement(block);
+  /**
+   * Marks the block as placed; with a {@code placer} it also gets an {@link art.arcane.adapt.api.world.OwnedPlacements}
+   * mark, without one any earlier mark is dropped.
+   */
+  public static void recordPlacement(BlockRef block, @Nullable PlayerRef placer) {
+    world().recordPlacement(block, placer);
   }
 
   /** Whether a player placed the block. */
@@ -51,6 +55,11 @@ public final class XpProvenance {
   /** Marks the block as grown with bone meal. */
   public static void recordBonemeal(BlockRef block) {
     world().recordBonemeal(block);
+  }
+
+  /** Whether the block was grown with bone meal within the configured window, as {@link #recordBonemeal} wrote it. */
+  public static boolean isBonemealed(BlockRef block) {
+    return world().isBonemealed(block);
   }
 
   /**

@@ -36,7 +36,7 @@ import static org.mockito.Mockito.doAnswer;
 
 class AdaptCommandTreeTest extends AdaptTestBase {
   private static final List<String> COMMANDS = List.of(
-      "boost", "effects", "give", "gui", "mutate", "theme", "unmutate", "masterwork", "masterworkpreview", "unmasterwork", "language", "version", "pack", "reset",
+      "boost", "effects", "give", "gui", "hud", "mutate", "theme", "unmutate", "masterwork", "masterworkpreview", "unmasterwork", "language", "version", "pack", "reset",
       "set skill", "set adaptation", "add xp", "add knowledge", "orb xp", "orb knowledge",
       "config edit", "config reload", "config reset",
       "clear adaptations", "clear all", "clear discoveries", "clear knowledge", "clear stats", "clear xp",
@@ -190,7 +190,7 @@ class AdaptCommandTreeTest extends AdaptTestBase {
     List<String> golem = new AdaptCommands().complete(player, "adapt", new String[]{"golem", ""});
     List<String> debug = new AdaptCommands().complete(player, "adapt", new String[]{"debug", ""});
 
-    assertThat(root).containsExactlyInAnyOrder("effects", "golem", "language", "masterwork", "mutate", "pack", "theme");
+    assertThat(root).containsExactlyInAnyOrder("effects", "golem", "hud", "language", "masterwork", "mutate", "pack", "theme");
     assertThat(golem).containsExactly("roster");
     assertThat(debug).isEmpty();
   }
@@ -222,6 +222,15 @@ class AdaptCommandTreeTest extends AdaptTestBase {
   }
 
   @Test
+  void theHudCommandCompletesItsLines() {
+    List<String> lines = new AdaptCommands().complete(defaultPlayer(), "adapt", new String[]{"hud", ""});
+
+    assertThat(lines).anySatisfy((String option) -> assertThat(option).endsWith("xp"))
+        .anySatisfy((String option) -> assertThat(option).endsWith("level"))
+        .anySatisfy((String option) -> assertThat(option).endsWith("widgets"));
+  }
+
+  @Test
   void helpListsOnlyTheCommandsAPlayerMayRun() {
     List<String> listed = new ArrayList<>();
     AdaptPorts.install(CommandHelpPort.class, new ListingHelpPort(listed));
@@ -231,7 +240,7 @@ class AdaptCommandTreeTest extends AdaptTestBase {
       AdaptPorts.uninstall(CommandHelpPort.class);
     }
 
-    assertThat(listed).containsExactlyInAnyOrder("effects", "golem", "language", "masterwork", "mutate", "pack", "theme");
+    assertThat(listed).containsExactlyInAnyOrder("effects", "golem", "hud", "language", "masterwork", "mutate", "pack", "theme");
   }
 
   @Test

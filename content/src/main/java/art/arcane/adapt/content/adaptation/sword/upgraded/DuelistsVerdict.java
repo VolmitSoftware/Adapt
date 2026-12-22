@@ -13,6 +13,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -23,6 +24,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.sword.KernelGrants;
 import art.arcane.adapt.content.adaptation.sword.SwordBladeLore;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
+import art.arcane.adapt.content.adaptation.sword.SwordStrikes;
 import art.arcane.adapt.content.adaptation.sword.SwordsHeirloomEdge;
 import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
@@ -34,6 +36,7 @@ import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -48,9 +51,14 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.RayHit;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiPredicate;
+import java.util.function.Function;
 
 
 /**
@@ -72,6 +80,10 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
   private static final KernelGrants GAP_CLOSER = new KernelGrants(SwordsDeclarations.KERNEL_VERDICT);
 
   private final Map<UUID, Long> riposteUntil = playerState();
+  private final Map<UUID, Duel> duels = playerState();
+  private static final List<EngagementRule> ENGAGEMENT_RULES = new CopyOnWriteArrayList<>();
+  private static final List<BiPredicate<PlayerRef, LivingRef>> DUEL_OVERRIDES = new CopyOnWriteArrayList<>();
+  private static final List<Function<PlayerRef, @Nullable UUID>> FORCED_FOES = new CopyOnWriteArrayList<>();
   private final Cooldowns lungeCooldowns = cooldowns();
 
   public DuelistsVerdict() {
@@ -123,8 +135,8 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
-    if (combat != null) {
+    MeleeContext combat = resolveMeleeContext(e);
+    if (combat != null && SwordStrikes.countsAsSword(combat.attacker(), combat.weapon())) {
       strike(e, combat);
     }
 
@@ -182,8 +194,8 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
     LivingRef target = combat.target();
     int level = combat.level();
     double multiplier = 1D;
-    if (SwordDuels.countEngaged(attacker, getConfig().engageRadius) == 1) {
-      multiplier += getBonusDamage(level);
+    if (dueling(attacker, target)) {
+      multiplier += getBonusDamage(level) + ruleBonus(attacker);
       if (finishing(target)) {
         multiplier += getFinishingBonus(level);
       }
@@ -191,7 +203,7 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
       addStat(attacker, "swords.duelists-verdict.focused-hits", 1);
     }
 
-    ItemRef hand = combat.mainHand();
+    ItemRef hand = combat.weapon();
     int tier = tier(attacker, hand);
     double flat = 0D;
     if (tier >= 0) {
@@ -226,7 +238,7 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
   private void defend(EntityDamageByEntityEvent e, PlayerRef victim) {
     int level = getActiveLevel(victim);
     ItemRef hand = victim.inventory().mainHand();
-    if (level <= 0 || !ItemKinds.isSword(hand)) {
+    if (level <= 0 || !SwordStrikes.countsAsSword(victim, hand)) {
       return;
     }
 
@@ -234,9 +246,147 @@ public class DuelistsVerdict extends SkillUpgrade<DuelistsVerdict.Config> {
       riposteUntil.put(victim.uuid(), System.currentTimeMillis() + (long) getConfig().riposteWindowMillis);
       fx(victim.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, victim).sound(Sounds.ITEM_SHIELD_BLOCK, 0.6F, 1.5F);
     }
-    if (SwordDuels.countEngaged(victim, getConfig().engageRadius) == 1) {
+    LivingRef foe = e.causingEntity() instanceof LivingRef causing ? causing
+        : e.damager() instanceof LivingRef damager ? damager : null;
+    if (dueling(victim, foe)) {
       e.setDamage(Math.max(0D, e.damage() * (1D - getDamageReduction(level))));
     }
+  }
+
+  /**
+   * The one foe the player duels now: a duel started by {@link #startDuel} while it lasts and the foe lives, else the
+   * single monster or player engaged within the duel radius; null when there is none or more than one.
+   */
+  public @Nullable LivingRef duelTarget(PlayerRef p) {
+    UUID forced = forcedFoe(p);
+    if (forced != null && AdaptApi.platform().host().entity(forced) instanceof LivingRef foe && foe.isValid() && !foe.isDead()) {
+      return foe;
+    }
+    Duel duel = duels.get(p.uuid());
+    if (duel != null && duel.until() > System.currentTimeMillis()
+        && AdaptApi.platform().host().entity(duel.foe()) instanceof LivingRef foe && foe.isValid() && !foe.isDead()) {
+      return foe;
+    }
+    LivingRef sole = null;
+    double radius = getConfig().engageRadius;
+    for (EntityRef entity : p.nearbyEntities(radius, radius, radius)) {
+      boolean engaged = entity.has(EntityTrait.MONSTER)
+          || (entity instanceof PlayerRef other && other.gameMode() != GameMode.SPECTATOR);
+      if (entity.uuid().equals(p.uuid()) || !engaged) {
+        continue;
+      }
+      if (sole != null || !(entity instanceof LivingRef living)) {
+        return null;
+      }
+      sole = living;
+    }
+    return sole;
+  }
+
+  /**
+   * Decides a duel before Duelist's Verdict counts engaged foes: the first rule that answers non-null wins, and every
+   * rule's bonus share is added to the duel bonus while the player duels.
+   */
+  public static Subscription engagementRule(EngagementRule rule) {
+    ENGAGEMENT_RULES.add(rule);
+    return () -> ENGAGEMENT_RULES.remove(rule);
+  }
+
+  public interface EngagementRule {
+    @Nullable Boolean applies(PlayerRef player, LivingRef target);
+
+    double bonusShare(PlayerRef player);
+  }
+
+  /**
+   * Treats the fight with a target as a duel whatever else is near while {@code duel} holds for the pair: damage and
+   * finishing bonus on that target, the reduction only against hits from it.
+   */
+  public static Subscription duelOverride(BiPredicate<PlayerRef, LivingRef> duel) {
+    DUEL_OVERRIDES.add(duel);
+    return () -> DUEL_OVERRIDES.remove(duel);
+  }
+
+  /**
+   * Makes Duelist's Verdict treat a player as dueling the entity {@code foe} answers for them (null for none), whatever
+   * else is near: the duel bonus, the finishing bonus and the damage reduction all apply against that entity.
+   */
+  public static Subscription forcedFoe(Function<PlayerRef, @Nullable UUID> foe) {
+    FORCED_FOES.add(foe);
+    return () -> FORCED_FOES.remove(foe);
+  }
+
+  private static @Nullable UUID forcedFoe(PlayerRef p) {
+    for (Function<PlayerRef, @Nullable UUID> forcer : FORCED_FOES) {
+      UUID foe = forcer.apply(p);
+      if (foe != null) {
+        return foe;
+      }
+    }
+    return null;
+  }
+
+  /** Counts the player and {@code target} as dueling until {@code untilMillis}; replaces a duel already started. */
+  public static void startDuel(PlayerRef player, LivingRef target, long untilMillis) {
+    DuelistsVerdict verdict = registered();
+    if (verdict != null) {
+      verdict.duels.put(player.uuid(), new Duel(target.uuid(), untilMillis));
+    }
+  }
+
+  /** The player's awake blade from their inventory, or null. */
+  public static @Nullable ItemRef awakened(PlayerRef player) {
+    DuelistsVerdict verdict = registered();
+    if (verdict == null) {
+      return null;
+    }
+    for (int slot = 0; slot < player.inventory().size(); slot++) {
+      ItemRef item = player.inventory().item(slot);
+      if (item != null && !item.isEmpty() && verdict.tier(player, item) >= 0) {
+        return item;
+      }
+    }
+    return null;
+  }
+
+  private boolean dueling(PlayerRef p, @Nullable LivingRef foe) {
+    if (foe != null) {
+      for (EngagementRule rule : ENGAGEMENT_RULES) {
+        Boolean applies = rule.applies(p, foe);
+        if (applies != null) {
+          return applies;
+        }
+      }
+      if (foe.uuid().equals(forcedFoe(p))) {
+        return true;
+      }
+      for (BiPredicate<PlayerRef, LivingRef> duel : DUEL_OVERRIDES) {
+        if (duel.test(p, foe)) {
+          return true;
+        }
+      }
+      Duel duel = duels.get(p.uuid());
+      if (duel != null && duel.until() > System.currentTimeMillis() && duel.foe().equals(foe.uuid())) {
+        return true;
+      }
+    }
+    return SwordDuels.countEngaged(p, getConfig().engageRadius) == 1;
+  }
+
+  private static double ruleBonus(PlayerRef p) {
+    double bonus = 0D;
+    for (EngagementRule rule : ENGAGEMENT_RULES) {
+      bonus += Math.max(0D, rule.bonusShare(p));
+    }
+    return bonus;
+  }
+
+  private static @Nullable DuelistsVerdict registered() {
+    return AdaptApi.content().adaptation(ID).filter(DuelistsVerdict.class::isInstance).map(DuelistsVerdict.class::cast)
+        .orElse(null);
+  }
+
+  private record Duel(UUID foe, long until) {
   }
 
   private boolean keptRiposteArms(PlayerRef victim) {

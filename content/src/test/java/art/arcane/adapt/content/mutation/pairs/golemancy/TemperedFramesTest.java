@@ -44,7 +44,7 @@ class TemperedFramesTest extends GolemAbilityTest {
       done(golem, "break");
     }
 
-    assertThat(golem.mob().effect(RESISTANCE).amplifier()).isZero();
+    assertThat(golem.mob().effect(RESISTANCE).amplifier()).isOne();
   }
 
   @Test

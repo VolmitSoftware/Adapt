@@ -64,6 +64,6 @@ public final class GiantKillers extends PairAbility<GiantKillers.Config> {
   @ConfigDescription("Your golems deal part of your Big Game Hunter bonus against ravagers, wardens, iron golems and other big game.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of your Big Game Hunter damage bonus your golems deal, at levels 1, 2 and 3. 1 is all of it.", impact = "Higher values make golems hit big game harder.")
-    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    double[] shareByLevel = {0.75D, 1D, 1.25D};
   }
 }

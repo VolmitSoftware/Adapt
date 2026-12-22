@@ -67,7 +67,7 @@ public final class HushedMagnet extends PairAbility<HushedMagnet.Config> {
   @ConfigDescription("A silent, wider Void Magnet pulse that spills into your ender chest from level 2.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks added to your Void Magnet's radius at levels 1, 2 and 3.", impact = "Higher values reach farther at higher levels; 16 is the most a pulse reaches.")
-    double[] bonusRadiusByLevel = {0D, 2D, 4D};
+    double[] bonusRadiusByLevel = {2D, 4D, 6D};
     @ConfigDoc(value = "Level from which drops you cannot carry go into your ender chest.", impact = "Lower values unlock the overflow sooner.")
     int enderOverflowLevel = 2;
     @ConfigDoc(value = "Most drops one pulse pulls.", impact = "Higher values clear piles faster.")

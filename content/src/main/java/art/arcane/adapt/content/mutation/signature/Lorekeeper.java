@@ -10,12 +10,15 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.content.adaptation.discovery.FirstVisits;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
+import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -25,44 +28,47 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.GeneratedStructure;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Discovery leading Enchanting, first ability: the first time you open a structure chest and its
- * loot rolls, one enchanted book the roll put there rises, one level per enchantment, never past the vanilla maximum.
+ * Discovery leading Enchanting, first ability: the first time you open a structure chest and its loot rolls, every
+ * enchantment on the books of the roll rises to its vanilla maximum, from level 2 on its gear too, and from level 3 the
+ * chest adds one book of the structure's signature enchantment at its maximum.
  */
-public final class Lorekeeper extends Signature<Lorekeeper.Config> {
+public final class Lorekeeper extends PairAbility<Lorekeeper.Config> {
   private static final Id ENCHANTED_BOOK = Id.minecraft("enchanted_book");
+  private static final Id IN_ENCHANTING_TABLE = Id.minecraft("in_enchanting_table");
   private static final Map<Id, Integer> VANILLA_MAX = vanillaMaxima();
 
   private final Set<String> opened = ConcurrentHashMap.newKeySet();
   private final Map<UUID, Roll> rolling = new ConcurrentHashMap<>();
 
   public Lorekeeper(MutationSlot slot) {
-    super(slot);
-    setLocalizationKey(PairMessages.signatureKey(slot));
-    registerConfiguration(Config.class);
-    setIcon(Id.minecraft("lectern"));
+    super(slot, Config.class, Id.minecraft("lectern"));
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, raises(level), 1);
-  }
-
-  @Override
-  public long cooldownMillis(int level) {
-    return Math.max(0L, getConfig().cooldownMillis);
+    statLore(v, level >= getConfig().gearLevel ? text("books_and_gear").resolve() : text("books").resolve(), 1);
+    statLore(v, onOff(level >= getConfig().signatureLevel), 2);
   }
 
   @Override
   public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  public boolean quietVoice() {
     return true;
   }
 
@@ -79,7 +85,7 @@ public final class Lorekeeper extends Signature<Lorekeeper.Config> {
       return;
     }
     int[] half = half(loot.size(), chest.containerHalves().indexOf(chest), chest.containerHalves().size());
-    Map<Integer, ItemRef> before = books(loot, half);
+    Map<Integer, ItemRef> before = stacks(loot, half);
     AdaptApi.scheduler().runAt(at, () -> {
       BlockRef rolled = at.world().blockAt(at);
       if (!player.isOnline() || rolled.container() == null) {
@@ -102,37 +108,104 @@ public final class Lorekeeper extends Signature<Lorekeeper.Config> {
     if (loot == null) {
       return Outcome.MISSED;
     }
-    Map<Integer, ItemRef> after = books(loot, roll.half());
-    for (Map.Entry<Integer, ItemRef> slot : after.entrySet()) {
+    int level = use.level();
+    boolean gear = level >= getConfig().gearLevel;
+    int firstSlot = -1;
+    for (Map.Entry<Integer, ItemRef> slot : stacks(loot, roll.half()).entrySet()) {
       ItemRef old = roll.before().get(slot.getKey());
-      if (old != null && old.storedEnchantments().equals(slot.getValue().storedEnchantments())) {
+      ItemRef item = slot.getValue();
+      boolean book = ENCHANTED_BOOK.equals(item.type());
+      if (old != null && sameEnchantments(old, item) || !book && !gear) {
         continue;
       }
-      ItemRef book = slot.getValue();
-      if (raise(book, raises(use.level())) > 0) {
-        loot.setItem(slot.getKey(), book);
-        cue(at, new FxCue(DiscoveryDeclarations.CUE_LOREKEEPER, FxArgs.builder().integer("slot", slot.getKey()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> emitter
-            .burst(Particles.ENCHANT, 16, 0.5D)
-            .burst(Particles.CRIT, 6, 0.3D));
-        return Outcome.INSTANT;
+      if (book ? raiseBook(item) : raiseGear(item)) {
+        loot.setItem(slot.getKey(), item);
+        firstSlot = firstSlot < 0 ? slot.getKey() : firstSlot;
       }
     }
-    return Outcome.MISSED;
+    int added = level >= getConfig().signatureLevel ? addSignature(loot, roll.half(), at) : -1;
+    int slot = firstSlot >= 0 ? firstSlot : added;
+    if (slot < 0) {
+      return Outcome.MISSED;
+    }
+    boolean signature = added >= 0;
+    cue(at, new FxCue(DiscoveryDeclarations.CUE_LOREKEEPER, FxArgs.builder().integer("slot", slot).flag("added", signature).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(), (FxEmitter emitter) -> emitter.only(use.player())
+            .burst(Particles.ENCHANT, 12, 0.5D)
+            .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.6F, 1.3F));
+    return Outcome.QUIET;
   }
 
-  /** Raises up to {@code left} of the book's enchantments one level each; how many rose. */
-  private static int raise(ItemRef book, int left) {
-    int raised = 0;
+  /** Raises every stored enchantment of the book to its maximum; whether any rose. */
+  private static boolean raiseBook(ItemRef book) {
+    boolean raised = false;
     for (Map.Entry<Id, Integer> enchantment : new HashMap<>(book.storedEnchantments()).entrySet()) {
-      if (raised >= left) {
-        break;
-      }
-      if (enchantment.getValue() < maximum(enchantment.getKey())) {
-        book.setStoredEnchantment(enchantment.getKey(), enchantment.getValue() + 1);
-        raised++;
+      int max = maximum(enchantment.getKey());
+      if (enchantment.getValue() < max) {
+        book.setStoredEnchantment(enchantment.getKey(), max);
+        raised = true;
       }
     }
     return raised;
+  }
+
+  /** Raises every enchantment of the gear to its maximum; whether any rose. */
+  private static boolean raiseGear(ItemRef gear) {
+    boolean raised = false;
+    for (Map.Entry<Id, Integer> enchantment : new HashMap<>(gear.enchantments()).entrySet()) {
+      int max = maximum(enchantment.getKey());
+      if (enchantment.getValue() < max) {
+        gear.setEnchantment(enchantment.getKey(), max);
+        raised = true;
+      }
+    }
+    return raised;
+  }
+
+  /** Puts the structure's signature book in the first free slot of the half that rolled; the slot, or -1 when it is full. */
+  private int addSignature(InventoryRef loot, int[] half, Loc at) {
+    Id enchantment = signature(at);
+    if (enchantment == null) {
+      return -1;
+    }
+    for (int slot = half[0]; slot < Math.min(half[1], loot.size()); slot++) {
+      ItemRef current = loot.item(slot);
+      if (current == null || current.isEmpty()) {
+        ItemRef book = AdaptApi.platform().host().items().create(ENCHANTED_BOOK);
+        book.setStoredEnchantment(enchantment, maximum(enchantment));
+        loot.setItem(slot, book);
+        return slot;
+      }
+    }
+    return -1;
+  }
+
+  /** The enchantment of the structure around {@code at} from the config table, else a random table-pool one. */
+  private Id signature(Loc at) {
+    Map<String, String> table = new HashMap<>();
+    for (String row : getConfig().signatureMap) {
+      int split = row.indexOf('=');
+      if (split > 0) {
+        table.put(row.substring(0, split).trim(), row.substring(split + 1).trim());
+      }
+    }
+    for (GeneratedStructure structure : FirstVisits.structuresAround(at)) {
+      String mapped = table.get(structure.structure().toString());
+      if (mapped != null) {
+        return Id.parse(mapped);
+      }
+    }
+    List<Id> pool = new ArrayList<>(AdaptApi.platform().host().registries().tagValues(RegistryKind.ENCHANTMENT, IN_ENCHANTING_TABLE));
+    if (pool.isEmpty()) {
+      for (String id : getConfig().tablePool) {
+        pool.add(Id.parse(id));
+      }
+    }
+    if (pool.isEmpty()) {
+      return null;
+    }
+    pool.sort((Id a, Id b) -> a.toString().compareTo(b.toString()));
+    return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
   }
 
   /** The vanilla maximum for a vanilla enchantment, which modpacks may raise in the registry; the registry's otherwise. */
@@ -151,19 +224,20 @@ public final class Lorekeeper extends Signature<Lorekeeper.Config> {
     return index == 0 ? new int[]{0, split} : new int[]{split, size};
   }
 
-  private static Map<Integer, ItemRef> books(InventoryRef loot, int[] half) {
-    Map<Integer, ItemRef> books = new HashMap<>();
-    for (int slot = half[0]; slot < Math.min(half[1], loot.size()); slot++) {
-      ItemRef item = loot.item(slot);
-      if (item != null && ENCHANTED_BOOK.equals(item.type())) {
-        books.put(slot, item.copy());
-      }
-    }
-    return books;
+  private static boolean sameEnchantments(ItemRef a, ItemRef b) {
+    return a.type().equals(b.type()) && a.storedEnchantments().equals(b.storedEnchantments())
+        && a.enchantments().equals(b.enchantments());
   }
 
-  int raises(int level) {
-    return Math.max(1, getConfig().raisesBase << Math.max(0, level - 1));
+  private static Map<Integer, ItemRef> stacks(InventoryRef loot, int[] half) {
+    Map<Integer, ItemRef> stacks = new HashMap<>();
+    for (int slot = half[0]; slot < Math.min(half[1], loot.size()); slot++) {
+      ItemRef item = loot.item(slot);
+      if (item != null && !item.isEmpty() && (ENCHANTED_BOOK.equals(item.type()) || !item.enchantments().isEmpty())) {
+        stacks.put(slot, item.copy());
+      }
+    }
+    return stacks;
   }
 
   private static Map<Id, Integer> vanillaMaxima() {
@@ -194,11 +268,24 @@ public final class Lorekeeper extends Signature<Lorekeeper.Config> {
   private record Roll(Map<Integer, ItemRef> before, int[] half) {
   }
 
-  @ConfigDescription("One enchanted book in a structure chest you open first rolls one level higher.")
-  public static class Config extends Signature.Config {
-    @ConfigDoc(value = "Enchantments on the book raised at level 1; each level doubles it.", impact = "Higher values raise more of the book's enchantments.")
-    int raisesBase = 1;
-    @ConfigDoc(value = "Cooldown after a book rises, in milliseconds.", impact = "Higher values skip chests opened soon after.")
-    long cooldownMillis = 0L;
+  @ConfigDescription("Books in structure loot you open first roll at full strength, gear too at level 2, and each chest adds its structure's signature book at level 3.")
+  public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Level from which enchanted gear in the roll is raised to maximum too.", impact = "Higher values keep gear untouched for longer.")
+    int gearLevel = 2;
+    @ConfigDoc(value = "Level from which each chest adds one book of its structure's signature enchantment.", impact = "Higher values delay the signature book.")
+    int signatureLevel = 3;
+    @ConfigDoc(value = "Structure and the enchantment its chests add, as structure=enchantment.", impact = "Each row changes the book that structure adds.")
+    List<String> signatureMap = List.of("minecraft:ancient_city=minecraft:swift_sneak",
+        "minecraft:bastion_remnant=minecraft:soul_speed", "minecraft:end_city=minecraft:mending",
+        "minecraft:stronghold=minecraft:mending", "minecraft:mansion=minecraft:mending");
+    @ConfigDoc(value = "Enchantments the random signature book draws from where the game gives no enchanting table tag.", impact = "Fewer entries make the random book more predictable.")
+    List<String> tablePool = List.of("minecraft:protection", "minecraft:fire_protection", "minecraft:feather_falling",
+        "minecraft:blast_protection", "minecraft:projectile_protection", "minecraft:respiration", "minecraft:aqua_affinity",
+        "minecraft:thorns", "minecraft:depth_strider", "minecraft:sharpness", "minecraft:smite", "minecraft:bane_of_arthropods",
+        "minecraft:knockback", "minecraft:fire_aspect", "minecraft:looting", "minecraft:sweeping_edge", "minecraft:efficiency",
+        "minecraft:silk_touch", "minecraft:unbreaking", "minecraft:fortune", "minecraft:power", "minecraft:punch",
+        "minecraft:flame", "minecraft:infinity", "minecraft:luck_of_the_sea", "minecraft:lure", "minecraft:loyalty",
+        "minecraft:impaling", "minecraft:riptide", "minecraft:channeling", "minecraft:multishot", "minecraft:quick_charge",
+        "minecraft:piercing", "minecraft:mending");
   }
 }

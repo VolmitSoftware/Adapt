@@ -5,17 +5,19 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeProjectile;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,6 +39,28 @@ class BurrowingPearlTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void aLavaPocketInTheHeadspaceStopsTheBore() {
+    bench.ability("rift", "pickaxe", AbilitySlot.FIRST, 3);
+    wall("stone");
+    bench.world.set(2, Y + 1, 0, "lava");
+    assertThat(hitWall(pearl()).isCancelled()).isFalse();
+    assertThat(bench.world.blockAt(2, Y, 0).type()).isEqualTo(STONE);
+  }
+
+  @Test
+  void aClosedLandingLeavesTheWallAndPearlAlone() {
+    bench.ability("rift", "pickaxe", AbilitySlot.FIRST, 3);
+    wall("stone");
+    FakeProjectile pearl = pearl();
+    try (ClaimPast ignored = ClaimPast.open(1D, ProtectionCheck.INTERACT)) {
+      assertThat(hitWall(pearl).isCancelled()).isFalse();
+    }
+    assertThat(pearl.isValid()).isTrue();
+    assertThat(bench.world.blockAt(2, Y, 0).type()).isEqualTo(STONE);
+    assertThat(bench.count(STONE)).isZero();
   }
 
   @Test

@@ -121,7 +121,7 @@ public final class GroundedGhost extends PairAbility<GroundedGhost.Config> {
   @ConfigDescription("A full Ghost's Armor layer also braces you against knockback.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Knockback resistance while the layer is full at levels 1, 2 and 3; 1 stops all knockback.", impact = "Higher values hold you in place.")
-    double[] resistanceByLevel = {0.3D, 0.5D, 0.7D};
+    double[] resistanceByLevel = {0.4D, 0.65D, 0.85D};
     @ConfigDoc(value = "Time between two checks of the layer, in milliseconds.", impact = "Lower values react faster.")
     long checkMillis = 250L;
   }

@@ -68,11 +68,11 @@ class SmotheringBlowTest {
   }
 
   @Test
-  void aKillWhileNotBurningGivesNothing() {
+  void aWildKillProtectsYouBeforeYouBurn() {
     learn(3);
 
     moves.kill(zombie);
 
-    assertThat(bench.player.hasEffect(Id.minecraft("fire_resistance"))).isFalse();
+    assertThat(bench.player.effect(Id.minecraft("fire_resistance")).durationTicks()).isEqualTo(160);
   }
 }

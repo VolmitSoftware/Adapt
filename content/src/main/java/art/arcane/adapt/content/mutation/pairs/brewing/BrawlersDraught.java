@@ -138,6 +138,6 @@ public final class BrawlersDraught extends PairAbility<BrawlersDraught.Config> {
     @ConfigDoc(value = "Strength level the draught gives bare hands at levels 1, 2 and 3.", impact = "Higher values hit harder.")
     int[] strengthLevelByLevel = {2, 2, 3};
     @ConfigDoc(value = "How long a draught lasts when brewed at levels 1, 2 and 3, in ticks.", impact = "Higher values keep the fists strong longer.")
-    int[] baseTicksByLevel = {1200, 1800, 2400};
+    int[] baseTicksByLevel = {1800, 2700, 3600};
   }
 }

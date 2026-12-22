@@ -1,21 +1,36 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.projectile.Thrown;
+import art.arcane.adapt.api.projectile.ThrownHit;
+import art.arcane.adapt.api.projectile.ThrownPort;
+import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Path;
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.Mockito.mock;
 
 /** Rift leading Excavation, first ability: Crater Landing blows out soft ground and hurls clods at mobs. */
 class CraterLandingTest {
@@ -45,7 +60,51 @@ class CraterLandingTest {
   }
 
   @Test
-  void aPearlOnDirtBlowsOutTheBlockUnderYouAndHurlsTwoClods() {
+  void aClodKeepsItsSoilButRespectsAClaimThatStartsDuringFlight() {
+    bench.ability("rift", "excavation", AbilitySlot.FIRST, 3);
+    AtomicReference<ThrownSpec> spec = new AtomicReference<>();
+    AtomicReference<Id> soil = new AtomicReference<>();
+    Thrown clod = mock(Thrown.class);
+    AdaptPorts.install(ThrownPort.class, new ThrownPort() {
+      @Override
+      public boolean available() {
+        return true;
+      }
+
+      @Override
+      public Optional<Thrown> throwBlock(EntityRef thrower, BlockStateRef state, Loc from, Vec3 velocity, ThrownSpec thrown) {
+        spec.set(thrown);
+        soil.set(state.type());
+        return Optional.of(clod);
+      }
+    });
+    try {
+      RiftArrivalMoves.pearl(bench, RiftArrivalMoves.far(bench));
+      assertThat(bench.world.blockAt(40, GROUND_Y, 0).type().isAir()).isTrue();
+      assertThat(soil.get()).isEqualTo(DIRT);
+      try (ClaimPast ignored = ClaimPast.open(41D, ProtectionCheck.PVE)) {
+        spec.get().onHit().accept(new ThrownHit(clod, zombie, null, zombie.location(), new Vec3(0D, 0D, 1D)));
+        bench.advance(4);
+      }
+      assertThat(zombie.damageTaken()).isZero();
+    } finally {
+      AdaptPorts.uninstall(ThrownPort.class);
+    }
+  }
+
+  @Test
+  void theWholeCraterCannotOneShotAPlayer() {
+    bench.ability("rift", "excavation", AbilitySlot.FIRST, 3);
+    zombie.remove();
+    FakePlayer foe = bench.platform.player("Foe", RiftArrivalMoves.FAR_X + 3D, SignatureBench.Y, 0.5D);
+
+    RiftArrivalMoves.pearl(bench, RiftArrivalMoves.far(bench));
+
+    assertThat(foe.damageTaken()).isCloseTo(12D, within(1.0E-9D));
+  }
+
+  @Test
+  void aPearlOnDirtBlowsOutTheBlockUnderYouAndHurlsFourClods() {
     bench.ability("rift", "excavation", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("rift", "excavation", AbilitySlot.FIRST, CraterLanding.class)).isNotNull();
 
@@ -53,11 +112,11 @@ class CraterLandingTest {
 
     assertThat(bench.world.blockAt(40, GROUND_Y, 0).type().isAir()).isTrue();
     assertThat(bench.world.blockAt(41, GROUND_Y, 0).type()).isEqualTo(DIRT);
-    assertThat(zombie.damageTaken()).isCloseTo(6D, within(1.0E-9D));
+    assertThat(zombie.damageTaken()).isCloseTo(12D, within(1.0E-9D));
   }
 
   @Test
-  void theTopLevelBlowsOutAThreeWideHollowAndThrowsSixClods() {
+  void theTopLevelBlowsOutAThreeWideHollowAndThrowsNineClods() {
     bench.ability("rift", "excavation", AbilitySlot.FIRST, 3);
 
     RiftArrivalMoves.pearl(bench, RiftArrivalMoves.far(bench));
@@ -68,7 +127,7 @@ class CraterLandingTest {
       }
     }
     assertThat(bench.world.blockAt(42, GROUND_Y, 0).type()).isEqualTo(DIRT);
-    assertThat(zombie.damageTaken()).isCloseTo(18D, within(1.0E-9D));
+    assertThat(zombie.damageTaken()).isCloseTo(27D, within(1.0E-9D));
   }
 
   @Test

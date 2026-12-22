@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -61,7 +62,7 @@ public final class MasterworkOffers extends PairAbility<MasterworkOffers.Config>
       return Outcome.MISSED;
     }
     EnchantingCues.commit(use.player(), e.offers());
-    EnchantingCues.glyphStreams(this, e.table(), List.of(EnchantingCues.handPoint(use.player(), Hand.MAIN_HAND).position()),
+    EnchantingCues.glyphStreams(this, e.table(), List.of(FxAnchors.hand(use.player(), Hand.MAIN_HAND).position()),
         "glyph", MASTERWORK_GOLD, use.player(), (FxEmitter ignored) -> fx(use.center(), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player())
             .particle(Particles.ENCHANT, 8, 0, 0.4D, 0, 0.5D, 0.05D));
     return Outcome.INSTANT;
@@ -70,6 +71,6 @@ public final class MasterworkOffers extends PairAbility<MasterworkOffers.Config>
   @ConfigDescription("Enchanting table offers on Masterwork gear gain extra bookshelf power.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Bookshelf power added at levels 1, 2 and 3.", impact = "Higher values give better offers.")
-    int[] powerByLevel = {2, 4, 6};
+    int[] powerByLevel = {4, 8, 12};
   }
 }

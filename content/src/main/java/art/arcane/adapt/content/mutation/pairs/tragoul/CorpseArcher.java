@@ -88,7 +88,7 @@ public final class CorpseArcher extends LanceAbility<CorpseArcher.Config> {
   @ConfigDescription("A kill fires one of your arrows out of the corpse at the nearest mob, carrying your Ranged adaptations.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Arrow damage as a share of the Corpse Lances damage at levels 1, 2 and 3.", impact = "Higher values make the corpse arrow hit harder.")
-    double[] shareByLevel = {0.6D, 0.8D, 1D};
+    double[] shareByLevel = {0.75D, 0.9D, 1D};
     @ConfigDoc(value = "Speed of the corpse arrow in blocks per tick; arrow damage grows with speed, so the base damage is divided by it.", impact = "Higher values make the arrow fly flatter and faster.")
     double speed = 2D;
 

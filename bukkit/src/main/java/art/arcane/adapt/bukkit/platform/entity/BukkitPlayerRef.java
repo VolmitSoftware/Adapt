@@ -17,6 +17,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.Pose;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.fx.SoundCategory;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -28,6 +29,7 @@ import art.arcane.volmlib.util.plugin.ComponentMessenger;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Statistic;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -38,6 +40,8 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.InventoryView;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MainHand;
 import org.bukkit.inventory.MenuType;
 import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.scoreboard.Team;
@@ -54,6 +58,8 @@ import java.util.function.Consumer;
 public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef {
   private static final long NO_MOVE = Long.MIN_VALUE;
   private static volatile Optional<PlayerClientAccess> clientAccess;
+  private static volatile boolean attackSupported = true;
+  private static volatile boolean riptideSupported = true;
   private final String name;
   private long moveTick = NO_MOVE;
   private double moveX;
@@ -147,6 +153,11 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
   @Override
   public boolean isSneaking() {
     return player().isSneaking();
+  }
+
+  @Override
+  public boolean leftHanded() {
+    return player().getMainHand() == MainHand.LEFT;
   }
 
   @Override
@@ -597,5 +608,60 @@ public final class BukkitPlayerRef extends BukkitLivingRef implements PlayerRef 
 
   private static InventoryRef topInventory(InventoryView view) {
     return view == null ? null : new BukkitInventoryRef(view.getTopInventory());
+  }
+
+  @Override
+  public float attackStrength() {
+    return player().getAttackCooldown();
+  }
+
+  /** Bukkit can only empty the server charge, never set it, so this always refuses. */
+  @Override
+  public boolean setAttackStrength(float charge) {
+    return false;
+  }
+
+  @Override
+  public boolean attack(EntityRef target) {
+    Entity entity = target == null ? null : BukkitRefs.entity(target);
+    if (entity == null || !entity.isValid() || !attackSupported) {
+      return false;
+    }
+    try {
+      player().attack(entity);
+      return true;
+    } catch (NoSuchMethodError absent) {
+      attackSupported = false;
+      return false;
+    }
+  }
+
+  @Override
+  public boolean startRiptide(int ticks, float damage, ItemRef trident) {
+    if (!riptideSupported || ticks <= 0) {
+      return false;
+    }
+    ItemStack weapon = trident == null ? player().getInventory().getItemInMainHand() : BukkitRefs.item(trident);
+    try {
+      player().startRiptideAttack(ticks, damage, weapon);
+      return true;
+    } catch (NoSuchMethodError absent) {
+      riptideSupported = false;
+      return false;
+    }
+  }
+
+  @Override
+  public int pingMillis() {
+    return Math.max(0, player().getPing());
+  }
+
+  @Override
+  public int minedCount(Id block) {
+    Material material = block == null ? null : BukkitRefs.material(block);
+    if (material == null || !material.isBlock()) {
+      return 0;
+    }
+    return player().getStatistic(Statistic.MINE_BLOCK, material);
   }
 }

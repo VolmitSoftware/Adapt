@@ -72,9 +72,6 @@ public final class CraftingDeclarations {
   public static final Id CUE_PREFAB_CRATE = cue("prefab_crate");
   public static final Id CUE_STATION = cue("station");
   public static final Id CUE_GUST_BURST = cue("gust_burst");
-  public static final Id CUE_SHIELD_CLANG = cue("shield_clang");
-  public static final Id CUE_RIFT_RIPPLE = cue("rift_ripple");
-  public static final Id CUE_CLOCK_RING = cue("clock_ring");
   public static final Id CUE_SKULL_TRAIL = cue("skull_trail");
   public static final Id CUE_CHISEL = cue("chisel");
   public static final Id CUE_BACKPACK_OPEN = cue("backpack_open");
@@ -89,13 +86,16 @@ public final class CraftingDeclarations {
 
   /** Static layers. */
   public static final Id LAYER_BACKPACK = LayerLook.declare(layer("backpack"), LayerLook.item(LayerLook.Anchor.BACK));
-  public static final Id LAYER_HELD_STATION = LayerLook.declare(layer("held_station"), LayerLook.item(LayerLook.Anchor.CHEST));
-  public static final Id LAYER_HAND_WRAPS = LayerLook.declare(layer("hand_wraps"), LayerLook.item(LayerLook.Anchor.HAND));
-  public static final Id LAYER_COLLAR = LayerLook.declare(layer("collar"), LayerLook.aura(0x3F5FE0));
+  public static final Id LAYER_ARMORY_PLATE = LayerLook.declare(layer("armory_plate"), LayerLook.item(LayerLook.Anchor.CHEST));
+  public static final Id LAYER_HAND_WRAPS = LayerLook.declare(layer("hand_wraps"),
+      LayerLook.skin(Id.adapt("fx/crafting/hand_wrap")));
+  public static final Id LAYER_HAND_WRAPS_FRAYED = LayerLook.declare(layer("hand_wraps_frayed"),
+      LayerLook.skin(Id.adapt("fx/crafting/hand_wrap_frayed")));
 
-  /** Compactor, Unmaker and Charnel Compactor; Swap Hands with Sneak held without the client mod. */
+  /** Compactor, Unmaker, Charnel Compactor and Earthwork; Swap Hands with Sneak held without the client mod. */
   public static final Binding BIND_COMPACT = bind("compact", VanillaAction.SWAP_HANDS, Id.adapt("crafting/compactor"),
-      Id.adapt("crafting/upgrade/unmaker"), BindingOwners.pair("crafting", "tragoul", AbilitySlot.THIRD));
+      Id.adapt("crafting/upgrade/unmaker"), BindingOwners.pair("crafting", "tragoul", AbilitySlot.THIRD),
+      BindingOwners.pair("crafting", "excavation", AbilitySlot.SECOND));
   /** Server-decided pushes of the acting player: the Hurdle Rails vault and the Rolling Workshop handback. */
   public static final Id KERNEL_PUSH = Id.adapt("crafting/push");
 
@@ -129,7 +129,7 @@ public final class CraftingDeclarations {
         swap("wax_off", "thread"),
         swap("enchant", "glyph"))));
     for (Id cue : List.of(CUE_DECONSTRUCT, CUE_COMPACT, CUE_REFORGE, CUE_PREFAB_CRATE, CUE_STATION, CUE_GUST_BURST,
-        CUE_SHIELD_CLANG, CUE_RIFT_RIPPLE, CUE_CLOCK_RING, CUE_CHISEL)) {
+        CUE_CHISEL)) {
       declarations.cue(cue, CueSource.renderer());
     }
     for (Id cue : List.of(CUE_SKULL_TRAIL, CUE_BACKPACK_OPEN, CUE_BACKPACK_CLOSE, CUE_BACKPACK_INSERT)) {

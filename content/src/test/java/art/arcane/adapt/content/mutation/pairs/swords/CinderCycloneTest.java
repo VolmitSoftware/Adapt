@@ -43,14 +43,14 @@ class CinderCycloneTest {
   }
 
   @Test
-  void theSlashLightsTheGroundAndItGoesOutAfterASecond() {
+  void theSlashLightsTheGroundAndItGoesOutAfterTwoSeconds() {
     swords.bench.ability("swords", "nether", AbilitySlot.FIRST, 1);
     assertThat(swords.bench.handler("swords", "nether", AbilitySlot.FIRST, CinderCyclone.class)).isNotNull();
     swords.fillFlow(zombie);
 
     swords.crit(zombie);
     assertThat(fires()).isPositive();
-    swords.bench.advance(20);
+    swords.bench.advance(40);
 
     assertThat(fires()).isZero();
   }

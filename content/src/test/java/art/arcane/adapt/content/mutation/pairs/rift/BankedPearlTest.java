@@ -69,6 +69,7 @@ class BankedPearlTest {
 
     assertThat(hit(pearl).isCancelled()).isTrue();
     assertThat(hit(flying()).isCancelled()).isTrue();
+    assertThat(hit(flying()).isCancelled()).isTrue();
     assertThat(hit(flying()).isCancelled()).isFalse();
   }
 

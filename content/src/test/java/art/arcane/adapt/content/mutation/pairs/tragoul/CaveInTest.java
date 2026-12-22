@@ -1,30 +1,32 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
-import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.protection.Protector;
-import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.block.BlockBreakEvent;
-import art.arcane.adapt.platform.protection.ProtectionCheck;
-import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.Deathless;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.world.ChunkEvent;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeBlockState;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -49,6 +51,18 @@ class CaveInTest {
   }
 
   @Test
+  void theWardLastsBeyondTheStoneAndDoesNotReplaceAStrongerWard() {
+    bench.ability("tragoul", "pickaxe", AbilitySlot.THIRD, 3);
+    bench.upgrade("tragoul", Deathless.class, 1);
+    bench.world.set(new BlockPos(0, Y + 6, 0), FakeBlockState.of("stone"));
+    Id absorption = Id.minecraft("absorption");
+    bench.player.addEffect(EffectInstance.of(absorption, 900, 4));
+    RitesTestKit.lethal(bench);
+    assertThat(bench.player.effect(absorption).amplifier()).isEqualTo(4);
+    assertThat(bench.player.effect(absorption).durationTicks()).isEqualTo(900);
+  }
+
+  @Test
   void aSaveUndergroundClosesStoneAroundYouAndOpensItAfterTwoSeconds() {
     bench.ability("tragoul", "pickaxe", AbilitySlot.THIRD, 1);
     assertThat(bench.handler("tragoul", "pickaxe", AbilitySlot.THIRD, CaveIn.class)).isNotNull();
@@ -59,6 +73,7 @@ class CaveInTest {
 
     assertThat(bench.world.blockAt(1, Y, 0).type()).isEqualTo(STONE);
     assertThat(bench.world.blockAt(0, Y + 2, 0).type()).isEqualTo(STONE);
+    assertThat(bench.player.effect(Id.minecraft("absorption")).durationTicks()).isEqualTo(340);
     assertThat(bench.world.blockAt(0, Y, 0).isAir()).isTrue();
     assertThat(TemporaryBlocks.isHeld(bench.world.blockAt(1, Y, 0))).as("no skill may mine the shell").isTrue();
     bench.advance(41);

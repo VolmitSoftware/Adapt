@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.brewing;
 
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -24,7 +25,9 @@ import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.TestPlatform;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -81,6 +84,17 @@ final class BrewTestKit {
   }
 
   /** A potion of the vanilla base {@code potion} in {@code type} bottles, brewed by {@code brewer}. */
+  /** Every cue named {@code cue} sent from now on, as it is sent. */
+  static List<AdaptEffectEvent> cues(SignatureBench bench, Id cue) {
+    List<AdaptEffectEvent> seen = new ArrayList<>();
+    bench.adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (event.type() == AdaptEffectEvent.Type.CUE && cue.equals(event.cue())) {
+        seen.add(event);
+      }
+    });
+    return seen;
+  }
+
   static ItemRef brewed(PlayerRef brewer, Potions.Type type, String potion) {
     ItemRef item = Potions.vanilla(type, Id.minecraft(potion));
     Brews.stamp(item, brewer.uuid());

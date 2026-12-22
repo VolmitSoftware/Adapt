@@ -32,6 +32,22 @@ class BrineMendTest {
   }
 
   @Test
+  void onlyMissingHeartsCountAndBothHandsMendTogether() {
+    sea.ability(AbilitySlot.THIRD, 3, BrineMend.class);
+    sea.bench.upgrade("seaborne", Leviathan.class, 1);
+    sea.inWater(false);
+    sea.bench.player.inventory().setMainHand(FakeItem.tool("iron_sword", 250).enchant("mending", 1).withDamage(20));
+    sea.bench.player.inventory().setOffHand(FakeItem.tool("shield", 336).enchant("mending", 1).withDamage(20));
+    sea.bench.player.setHealth(sea.bench.player.maxHealth());
+    sea.bench.adapt.post(new EntityRegainHealthEvent(sea.bench.player, 8D, EntityRegainHealthEvent.Reason.MAGIC_REGEN));
+    assertThat(sea.bench.player.inventory().mainHand().damage()).isEqualTo(20);
+    sea.bench.player.setHealth(sea.bench.player.maxHealth() - 4D);
+    sea.bench.adapt.post(new EntityRegainHealthEvent(sea.bench.player, 8D, EntityRegainHealthEvent.Reason.MAGIC_REGEN));
+    assertThat(sea.bench.player.inventory().mainHand().damage()).isEqualTo(10);
+    assertThat(sea.bench.player.inventory().offHand().damage()).isEqualTo(10);
+  }
+
+  @Test
   void aHeartHealedInWaterMendsTheSword() {
     sea.ability(AbilitySlot.THIRD, 1, BrineMend.class);
     sea.bench.upgrade("seaborne", Leviathan.class, 1);
@@ -54,7 +70,24 @@ class BrineMendTest {
     assertThat(sea.bench.player.inventory().mainHand().damage()).isEqualTo(10);
   }
 
+  @Test
+  void theBrineDropsGatherOnTheMendedSlot() {
+    sea.ability(AbilitySlot.THIRD, 1, BrineMend.class);
+    sea.bench.upgrade("seaborne", Leviathan.class, 1);
+    sea.inWater(false);
+    sea.bench.player.inventory().setMainHand(FakeItem.tool("iron_sword", 250).enchant("mending", 1).withDamage(10));
+
+    try (SeaborneCueSpy spy = new SeaborneCueSpy()) {
+      heal();
+
+      SeaborneCueSpy.Sent drops = spy.named("brine_drops").getFirst();
+      assertThat(drops.entity()).isSameAs(sea.bench.player);
+      assertThat(drops.args().text("slot", null)).isEqualTo("MAIN_HAND");
+    }
+  }
+
   private void heal() {
+    sea.bench.player.setHealth(16D);
     sea.bench.adapt.post(new EntityRegainHealthEvent(sea.bench.player, 2D, EntityRegainHealthEvent.Reason.MAGIC_REGEN));
   }
 }

@@ -1,42 +1,171 @@
 {
+  "site": "meadow-birch",
+  "view": "home",
   "set": "arena",
   "level": 0,
-  "grants": ["adapt unmutate all player={actor}", "adapt set skill axes 30 player={actor}", "adapt set skill swords 30 player={actor}"],
-  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
-  "expect": {"visual": "The native mutate screen merges Axes and Swords into Bladed Reaver."},
-  "maxTicks": 600,
-  "beats": [
-    {"verb": "wait", "ticks": 15},
-    {"verb": "keybind", "name": "key.adapt.open_skills"},
-    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
-    {"verb": "wait", "ticks": 8},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 60},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "action:mutate", "ticks": 10},
-    {"verb": "wait", "ticks": 8},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "screen": "adapt-mutate", "timeout": 60},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "gains:lead:adapt:axes/upgrade/timberfall", "ticks": 10},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "candidates:adapt:swords", "ticks": 12},
-    {"verb": "wait", "ticks": 15},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "widget": "banner:adapt:mutated/axes/adapt/swords/first", "timeout": 60},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "banner:adapt:mutated/axes/adapt/swords/first", "ticks": 10},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "point", "widget": "hold", "ticks": 12},
-    {"verb": "wait", "ticks": 6},
-    {"verb": "hold", "ticks": 45},
-    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 80},
-    {"verb": "wait", "ticks": 50}
+  "start": [
+    0.5,
+    0,
+    0.5,
+    180,
+    8
   ],
+  "grants": [
+    "adapt unmutate all player={actor}",
+    "adapt clear knowledge player={actor}",
+    "adapt set skill axes 0 player={actor}",
+    "adapt set skill axes 30 player={actor}",
+    "adapt set skill swords 0 player={actor}",
+    "adapt set skill swords 30 player={actor}"
+  ],
+  "pre": [
+    "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
+    "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+    "item replace entity {actor} hotbar.2 with minecraft:birch_log 16",
+    "item replace entity {actor} hotbar.3 with minecraft:baked_potato 6"
+  ],
+  "prelude": [
+    {
+      "verb": "slot",
+      "index": 0
+    },
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 8,
+      "style": "instant"
+    }
+  ],
+  "beats": [
+    {
+      "verb": "look",
+      "yaw": 170,
+      "pitch": 10
+    },
+    {
+      "verb": "keybind",
+      "name": "key.adapt.open_skills"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-skills",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "skill:adapt:axes",
+      "ticks": 12
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-skill",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "action:mutate",
+      "ticks": 10
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-mutate",
+      "widget": "candidates:adapt:swords",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "candidates:adapt:swords",
+      "ticks": 12
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "widget": "hold",
+      "timeout": 40
+    },
+    {
+      "verb": "point",
+      "widget": "hold",
+      "ticks": 10
+    },
+    {
+      "verb": "hold",
+      "ticks": 34
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "point",
+      "x": 320,
+      "y": 188,
+      "ticks": 19
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-skill",
+      "timeout": 100
+    },
+    {
+      "verb": "mark",
+      "name": "result"
+    },
+    {
+      "verb": "idle",
+      "ticks": 5
+    },
+    {
+      "verb": "point",
+      "widget": "identity",
+      "ticks": 10
+    },
+    {
+      "verb": "idle",
+      "ticks": 6
+    },
+    {
+      "verb": "mark",
+      "name": "settled"
+    }
+  ],
+  "maxTicks": 400,
+  "length": "the seal only takes after a 1.5 s hold, and the merge plays before the new page opens",
   "assert": [
-    {"probe": "ui", "path": ["state", "skill"], "op": "after==", "value": "adapt:axes+adapt:swords", "text": "the hold merges Axes and Swords and opens the mutated skill"},
-    {"probe": "ui", "path": ["title"], "op": "after==", "value": "Bladed Reaver", "text": "the mutated skill page shows its generated name"}
-  ]
+    {
+      "probe": "ui",
+      "path": [
+        "state",
+        "skill"
+      ],
+      "op": "became",
+      "pattern": "^adapt:axes\\+adapt:swords$",
+      "at": "result",
+      "text": "holding the seal merges Axes and Swords and opens the mutated skill"
+    },
+    {
+      "probe": "ui",
+      "path": [
+        "title"
+      ],
+      "op": "after==",
+      "value": "Bladed Reaver",
+      "text": "the mutated skill page carries its generated name"
+    }
+  ],
+  "expect": {
+    "visual": "Among the birches the actor opens Axes, clicks Mutate, picks Swords as the partner and holds the seal until it fills: the book turns to the new Bladed Reaver page."
+  },
+  "longWait": "After the seal fills, the server confirms the two skills and the book plays the merge animation. Follow the seal up the page before reading the new skill name."
 }

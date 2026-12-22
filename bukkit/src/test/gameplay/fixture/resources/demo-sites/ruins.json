@@ -1,0 +1,167 @@
+{
+  "id": "ruins",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1837,
+    68,
+    2649
+  ],
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow",
+    "minecraft:forest"
+  ],
+  "box": [
+    -24,
+    -10,
+    -30,
+    30,
+    24,
+    12
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -3,
+        -4,
+        3,
+        3
+      ],
+      "y": 0,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        9,
+        -26,
+        19,
+        -8
+      ],
+      "y": -4,
+      "clear": 8,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            6,
+            -12,
+            16,
+            6
+          ],
+          "y": [
+            -3,
+            7
+          ]
+        },
+        {
+          "rect": [
+            3,
+            6,
+            8,
+            11
+          ],
+          "y": [
+            -3,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lakeside",
+      "at": [
+        14,
+        -4,
+        -10
+      ],
+      "hashed": false,
+      "cameraBands": [
+        {
+          "rect": [
+            22,
+            -16,
+            28,
+            -6
+          ],
+          "y": [
+            -4,
+            4
+          ]
+        },
+        {
+          "rect": [
+            12,
+            -34,
+            16,
+            -30
+          ],
+          "y": [
+            -4,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "discovery-structure-approach": "home",
+    "discovery-market": "home",
+    "discovery-frontier": "lakeside",
+    "discovery-vault": "lakeside"
+  },
+  "walls": [],
+  "views": {
+    "north": {
+      "min": 60,
+      "max": 190
+    },
+    "west": {
+      "min": 12,
+      "max": 60
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": false
+  },
+  "pens": [],
+  "backdrop": [],
+  "features": [
+    {
+      "kind": "structure",
+      "id": "minecraft:village_plains",
+      "at": [
+        -36,
+        0,
+        -124
+      ]
+    }
+  ],
+  "sets": [
+    "discovery-structure-approach",
+    "discovery-frontier",
+    "discovery-vault",
+    "discovery-market"
+  ],
+  "skills": []
+}

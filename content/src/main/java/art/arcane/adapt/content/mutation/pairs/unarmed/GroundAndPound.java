@@ -95,7 +95,7 @@ public final class GroundAndPound extends HurlAbility<GroundAndPound.Config> {
   @ConfigDescription("A mob hurled with Grapple lands carrying Predator Focus stacks for your next punch.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Predator Focus stacks the landing gives at levels 1, 2 and 3.", impact = "Higher values make the next punch hit harder.")
-    int[] stacksByLevel = {1, 2, 3};
+    int[] stacksByLevel = {2, 3, 4};
     @ConfigDoc(value = "Damage each stack adds, as Predator Focus ramps.", impact = "Match it to Predator Focus's bonus per stack.")
     double perStackBonus = 0.07D;
     @ConfigDoc(value = "Time the stacks wait for your punch, in milliseconds.", impact = "Higher values give longer to follow up.")

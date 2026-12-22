@@ -45,6 +45,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -106,7 +107,7 @@ public class PickaxeRepairRhythm extends SimpleAdaptation<PickaxeRepairRhythm.Co
     int min = Math.max(1, getConfig().restoreMin);
     int max = Math.max(min, getConfig().restoreMax);
     int restore = min == max ? min : min + ThreadLocalRandom.current().nextInt((max - min) + 1);
-    repair.queue(p, hand, restore);
+    repair.queue(p, hand, restore, e.block());
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -114,7 +115,7 @@ public class PickaxeRepairRhythm extends SimpleAdaptation<PickaxeRepairRhythm.Co
     repair.onItemDamage(e);
   }
 
-  private void completeRepair(PlayerRef p, int restore) {
+  private void completeRepair(PlayerRef p, int restore, BlockRef block) {
     addStat(p, "pickaxe.repair-rhythm.durability-restored", restore);
     AxeFidelity.cue(this, p, PickaxesDeclarations.CUE_MEND_SPARK, FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC, p,
         () -> fx(p.location().add(0, 1.2, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, p)

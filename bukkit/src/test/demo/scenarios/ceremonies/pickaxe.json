@@ -1,0 +1,280 @@
+{
+  "level_up": {
+    "site": "quarry",
+    "view": "home",
+    "shot": "observer",
+    "set": "pickaxe-orewall",
+    "start": [
+      -0.5,
+      0,
+      2.5,
+      180,
+      6
+    ],
+    "grants": [],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "gamerule locator_bar false"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          -0.5,
+          0,
+          -0.2
+        ],
+        "stop": 2.22
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          1.5,
+          -1.5
+        ],
+        "aimError": 2,
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": -10
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 170,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 1.5,
+      "angle": 75
+    },
+    "levelUp": {
+      "skill": "adapt:pickaxe",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -1 1 -2 -1 1 -2 minecraft:iron_ore",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "text": "the pickaxe takes the iron ore out of the face"
+      }
+    ],
+    "expect": {
+      "visual": "In the quarry the actor walks up to the face and mines an iron ore; that block carries Pickaxe over rank 15 and the level-up burst plays round the actor, who glances up at it."
+    }
+  },
+  "masterwork": {
+    "site": "quarry",
+    "view": "home",
+    "set": "pickaxe-orewall",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      6
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill pickaxe 20 player={actor}",
+      "adaptqa proof masterwork {actor} pickaxe off mw"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "gamerule locator_bar false"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          1.5,
+          -1.5
+        ]
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 10
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:pickaxe",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "⛏ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks pickaxe"
+      }
+    ],
+    "length": "the Masterwork sits three pages deep in the menu (skills, Pickaxe, Masterwork) and is armed then confirmed",
+    "expect": {
+      "visual": "Standing at the quarry face the actor opens the skills menu, picks Pickaxe, arms Masterwork and confirms it; the page turns to Masterworked under the toast and the pointer goes up to the Deep Reach perk."
+    }
+  }
+}

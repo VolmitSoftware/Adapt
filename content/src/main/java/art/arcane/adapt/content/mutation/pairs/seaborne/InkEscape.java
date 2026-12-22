@@ -96,7 +96,7 @@ public final class InkEscape extends PairAbility<InkEscape.Config> {
   @ConfigDescription("Monsters your Ink Veil blinds lose track of you completely for a while.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the blinded monsters cannot target you at levels 1, 2 and 3.", impact = "Higher values give you longer to escape.")
-    int[] ticksByLevel = {40, 60, 80};
+    int[] ticksByLevel = {60, 100, 140};
     @ConfigDoc(value = "Most monsters kept off you at once.", impact = "Higher values cover bigger crowds.")
     int maxTracked = 256;
   }

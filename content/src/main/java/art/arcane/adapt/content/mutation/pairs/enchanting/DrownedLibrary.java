@@ -123,9 +123,9 @@ public final class DrownedLibrary extends PairAbility<DrownedLibrary.Config> {
   @ConfigDescription("An enchanting table under water draws power from sea blocks and leans toward water enchantments.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Bookshelves each sea block counts as at levels 1, 2 and 3.", impact = "Higher values need fewer sea blocks.")
-    double[] shelvesPerBlockByLevel = {0.5D, 0.75D, 1D};
+    double[] shelvesPerBlockByLevel = {1D, 1.5D, 2D};
     @ConfigDoc(value = "How strongly offers lean to water enchantments at levels 1, 2 and 3; 2 means half the offers turn.", impact = "Higher values offer water enchantments more often.")
-    double[] weightByLevel = {1.5D, 2D, 3D};
+    double[] weightByLevel = {2D, 3D, 5D};
     @ConfigDoc(value = "Most bookshelves sea blocks count as.", impact = "Higher values allow better offers.")
     int maximumShelves = 15;
     @ConfigDoc(value = "Blocks around the table searched for sea blocks.", impact = "Higher values count a wider room.")

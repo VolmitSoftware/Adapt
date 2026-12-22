@@ -157,8 +157,8 @@ public final class RetinueRift extends PairAbility<RetinueRift.Config> {
   @ConfigDescription("Golems following you arrive beside you after a pearl, a blink or a Rift Gate trip.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most golems brought along at levels 1, 2 and 3.", impact = "Higher values bring more of your golems.")
-    int[] golemsByLevel = {1, 2, 3};
+    int[] golemsByLevel = {2, 4, 6};
     @ConfigDoc(value = "Blocks from where you left within which a following golem is brought, at levels 1, 2 and 3.", impact = "Higher values reach golems farther away.")
-    double[] reachByLevel = {8D, 12D, 16D};
+    double[] reachByLevel = {12D, 18D, 24D};
   }
 }

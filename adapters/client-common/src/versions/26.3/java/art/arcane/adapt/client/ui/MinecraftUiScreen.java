@@ -67,7 +67,8 @@ public final class MinecraftUiScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
-        content.render(draw.bind(graphics), mouseX, mouseY, delta);
+        // delta is the time since the last frame, not the partial tick; the UI clock needs the partial tick.
+        content.render(draw.bind(graphics), mouseX, mouseY, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
 
     @Override

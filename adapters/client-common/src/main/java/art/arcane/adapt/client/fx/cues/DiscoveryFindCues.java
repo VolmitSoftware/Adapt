@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
@@ -12,7 +13,6 @@ final class DiscoveryFindCues {
     private static final Id HEART_INK = Shells.texture("heart_ink");
     private static final Id STAR = Shells.texture("star");
     private static final Rgb GOLD = Rgb.of(0xE8C44A);
-    private static final Rgb CLOVER = Rgb.of(0x7BC96A);
     private static final Rgb STONE = Rgb.of(0x96AABE);
     private static final Rgb STEEL = Rgb.of(0xDCE6F2);
     private static final Rgb BRINE = Rgb.of(0x7CC3E3);
@@ -25,16 +25,15 @@ final class DiscoveryFindCues {
         cues.cue("armor_motes", 8, DiscoveryFindCues::armorMotes);
         cues.cue("brush_miss", 1, DiscoveryFindCues::brushMiss);
         cues.cue("brush_start", 10, DiscoveryFindCues::brushStart);
-        cues.cue("clover_glint", 5, DiscoveryFindCues::cloverGlint);
+        cues.cue("ground_truth", 6, DiscoveryFindCues::groundTruth);
         cues.cue("ink_slash", 3, DiscoveryFindCues::inkSlash);
         cues.cue("inked_heart", 10, DiscoveryFindCues::inkedHeart);
-        cues.cue("jar_glint", 12, DiscoveryFindCues::jarGlint);
         cues.cue("luck_tally", 12, DiscoveryFindCues::luckTally);
         cues.cue("mend_droplets", 3, DiscoveryFindCues::mendDroplets);
         cues.cue("paw_print", 5, DiscoveryFindCues::pawPrint);
         cues.cue("polymath", 14, DiscoveryFindCues::polymath);
-        cues.cue("unity", 12, DiscoveryFindCues::unity);
-        cues.cue("world_armor", 12, DiscoveryFindCues::worldArmor);
+        cues.cue("unity", 10, DiscoveryFindCues::unity);
+        cues.cue("world_armor", 14, DiscoveryFindCues::worldArmor);
     }
 
     /** A glint runs up one flank of the armoured body, from the knee to the shoulder. */
@@ -47,21 +46,11 @@ final class DiscoveryFindCues {
         k.point(k.brush("adapt:steel_spark", "minecraft:crit").tint(STEEL), flank.add(0.0D, 0.5D + 0.3D * k.age(), 0.0D), Vec3.ZERO);
     }
 
-    /** Motes of the lending material gather in a ring and close on the body; a snap closes hard and at once. */
+    /** Motes of the lending material gather in a ring and close on the body. */
     static void armorMotes(CueKit k) {
         Rgb tint = k.color("tint", STONE);
-        boolean snap = k.number("snap", 0.0D) > 0.0D;
         double share = TradeArt.eased(k);
         double strength = Looks.strength(k, 2.0D, 3.0D);
-        if (snap) {
-            double close = Shells.ease((k.age() + 1.0D) / 3.0D);
-            plate(k, 0, k.at(0.0D, 0.9D, 0.0D), 0.95D - 0.45D * close, strength, tint);
-            plate(k, 1, k.at(0.0D, 0.4D, 0.0D), 0.8D - 0.38D * close, strength, tint);
-            if (k.at(0)) {
-                k.sound("minecraft:block.stone.place", 0.5D, 0.7D);
-            }
-            return;
-        }
         plate(k, 0, k.at(0.0D, 0.3D + 0.8D * share, 0.0D), 1.0D - 0.5D * share, strength, tint);
         Id flake = k.id("flake", null);
         if (flake != null && k.during(0, 5) && k.every(2)) {
@@ -88,25 +77,9 @@ final class DiscoveryFindCues {
     static void brushStart(CueKit k) {
         Vec3 heading = k.heading();
         Vec3 edge = k.at(0.0D, 0.12D, 0.0D).add(heading.multiply(-0.25D));
-        TradeArt.chipsOut(k, 0, edge, heading.add(0.0D, 0.5D, 0.0D), k.id("block", Id.minecraft("suspicious_sand")), 3, 0.07D, k.age(), 10);
+        TradeArt.chipsOut(k, 0, edge, heading.add(0.0D, 0.5D, 0.0D), k.id("block", Id.minecraft("suspicious_sand")), TradeArt.Chips.thrown(3, 0.07D), k.age(), 10);
         if (k.at(2)) {
             k.point(k.brush("adapt:insight_mote", "minecraft:enchant"), k.at(0.0D, 0.2D, 0.0D), new Vec3(0.0D, 0.03D, 0.0D));
-        }
-    }
-
-    /** Four green glints open as a clover over the find, then a gold one lifts out of its middle. */
-    static void cloverGlint(CueKit k) {
-        Vec3 heart = k.at(0.0D, 0.7D, 0.0D);
-        if (k.at(0)) {
-            CueKit.Brush leaf = k.brush("adapt:xp_glint", "minecraft:happy_villager").tint(CLOVER);
-            for (int petal = 0; petal < 4; petal++) {
-                double angle = Math.PI * 0.5D * petal + Math.PI * 0.25D;
-                k.point(leaf, heart.add(Math.cos(angle) * 0.22D, 0.0D, Math.sin(angle) * 0.22D), Vec3.ZERO);
-            }
-            k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.7D);
-        }
-        if (k.at(3)) {
-            k.point(k.brush("adapt:insight_mote", "minecraft:wax_on").tint(GOLD), heart, new Vec3(0.0D, 0.05D, 0.0D));
         }
     }
 
@@ -132,17 +105,6 @@ final class DiscoveryFindCues {
         }
         double size = 0.55D * (0.7D + 0.3D * Shells.ease((k.age() + 1.0D) / 3.0D));
         k.mesh(0, WorldMeshes.sprite(HEART_INK, k.at(0.0D, 1.9D, 0.0D), size, size).alpha(Looks.strength(k, 2.0D, 4.0D)));
-    }
-
-    /** The specimen goes under glass: a ring of motes closes down like a lid and one glint is left on it. */
-    static void jarGlint(CueKit k) {
-        Looks.shell(k, 0, k.at(0.0D, 0.25D, 0.0D), 0.45D - 0.1D * TradeArt.eased(k), true, Looks.strength(k, 3.0D, 5.0D), 0xBFE8F0);
-        if (k.at(0)) {
-            k.sound("minecraft:item.bottle.fill", 0.4D, 1.5D);
-        }
-        if (k.at(3)) {
-            k.point(k.brush("adapt:tide_glint", "minecraft:wax_off"), k.at(0.0D, 0.55D, 0.0D), Vec3.ZERO);
-        }
     }
 
     /** The luck bank is tallied in gold strokes ahead of the player, one at a time; the fifth strikes the four through. */
@@ -213,24 +175,107 @@ final class DiscoveryFindCues {
         }
     }
 
-    /** The shared experience winds once round the shoulders as three motes and is gone. */
+    /**
+     * The shared experience: one brass glint drifts into the main hand and splits into three sparks in the colour of
+     * the skill it fed.
+     */
     static void unity(CueKit k) {
-        TradeArt.glyphHoop(k, 0, k.at(0.0D, -0.7D + 0.4D * TradeArt.eased(k), 0.0D), 0.45D, 0.2D, k.age() * 0.15D,
-                Looks.strength(k, 2.0D, 5.0D), GOLD.packed());
-        if (k.at(0)) {
-            k.sound("minecraft:block.amethyst_block.chime", 0.25D, 1.7D);
+        Vec3 hand = DiscoveryArt.held(k);
+        Vec3 start = hand.add(DiscoveryArt.facing(k).multiply(0.4D)).add(0.0D, -0.2D, 0.0D);
+        double t = Shells.ease((k.age() + 1.0D) / 6.0D);
+        DiscoveryArt.star(k, 0, start.add(hand.subtract(start).multiply(t)), 0.06D, DiscoveryArt.envelope(k.age(), 0, 2, 7, 2));
+        if (k.at(5)) {
+            CueKit.Brush spark = k.brush("adapt:insight_mote", "minecraft:end_rod").tint(sparkTint(k.id("skill", null)));
+            Vec3 out = DiscoveryArt.facing(k);
+            for (int i = 0; i < 3; i++) {
+                k.point(spark, hand, CueKit.turn(out, 120.0D * i).add(0.0D, 0.3D, 0.0D).normalize().multiply(0.024D));
+            }
         }
     }
 
-    /** The world's armour changes: a ring of stone grit lifts off the ground and closes on the body as it climbs. */
-    static void worldArmor(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.stone.place", 0.5D, 0.7D);
-            k.sound("minecraft:block.amethyst_block.step", 0.3D, 1.2D);
+    /** The accent of the fed skill's material, Discovery's cyan when the skill has none. */
+    static Rgb sparkTint(Id skill) {
+        if (skill == null) {
+            return SkillMaterial.DISCOVERY_GLINT;
         }
-        double armor = Math.max(1.0D, Math.min(20.0D, k.number("armor", 4.0D)));
-        double share = TradeArt.eased(k);
-        plate(k, 0, k.at(0.0D, 0.08D + 1.2D * share, 0.0D), 0.95D - 0.45D * share, Looks.strength(k, 2.0D, 4.0D) * Math.min(1.0D,
-                0.5D + armor / 20.0D), STONE);
+        return SkillMaterial.find(skill).map(SkillMaterial::accent).orElse(SkillMaterial.DISCOVERY_GLINT);
+    }
+
+    /**
+     * World Armor rises or drops: chips of the nearest wall or floor block break off it and fly to the shins and
+     * shoulders, where they settle as thin curved plates of that block; when the armour drops the plates fly back.
+     * In first person only the flight and the shin plates show, faded near the camera.
+     */
+    static void worldArmor(CueKit k) {
+        Id block = k.id("block", Id.minecraft("stone"));
+        Vec3 source = k.anchor().add(k.vector("from", new Vec3(0.0D, -0.02D, 0.0D)));
+        boolean falling = k.flag("falling");
+        boolean actor = k.firstPersonActor();
+        int chips = Math.max(4, Math.min(6, (int) Math.round(k.number("armor", 16.0D) / 4.0D)));
+        int seats = actor ? 2 : chips;
+        Vec3 facing = DiscoveryArt.facing(k);
+        Vec3 side = CueKit.side(facing);
+        Id texture = TradeArt.blockTexture(block);
+        for (int seat = 0; seat < seats; seat++) {
+            Vec3 at = armorSeat(k.anchor(), side, seat);
+            double flight = falling ? (k.age() - 2.0D) / 9.0D : (k.age() + 1.0D) / 9.0D;
+            if (falling) {
+                if (flight > 0.0D && flight <= 1.1D) {
+                    TradeArt.chipTrail(k, 10 + seat, at, source, block, 1, flight, 0.0D);
+                }
+            } else if (flight <= 1.1D) {
+                TradeArt.chipTrail(k, 10 + seat, source, at, block, 1, flight, 0.0D);
+            }
+            double plate = falling ? 1.0D - DiscoveryArt.span(k.age(), 0.0D, 3.0D) : DiscoveryArt.envelope(k.age(), 8, 1, 14, 3);
+            double alpha = plate * (actor ? k.nearCamera(at) : 1.0D);
+            if (alpha > 0.01D) {
+                Vec3 bearing = at.subtract(k.anchor());
+                double middle = Math.atan2(-bearing.z(), bearing.x());
+                double half = Math.toRadians(25.0D);
+                k.mesh(seat, WorldMeshes.arcBand(texture, new Vec3(k.anchor().x(), at.y() - 0.07D, k.anchor().z()), 0.2D, 0.0D, 0.14D,
+                        middle - half, middle + half).segments(4).repeat(0.25D).alpha(alpha));
+            }
+        }
+        if (k.at(0)) {
+            Id sound = k.id("sound", Id.minecraft(falling ? "block.stone.hit" : "block.stone.place"));
+            k.sound(sound, k.anchor(), falling ? 0.4D : 0.5D, falling ? 0.9D : 0.8D);
+        }
+    }
+
+    /** Seat {@code index} of the World Armor plates: the shins, then the shoulders, then the hips. */
+    static Vec3 armorSeat(Vec3 feet, Vec3 side, int index) {
+        double sign = (index & 1) == 0 ? 1.0D : -1.0D;
+        return switch (index / 2) {
+            case 0 -> feet.add(side.multiply(0.15D * sign)).add(0.0D, 0.35D, 0.0D);
+            case 1 -> feet.add(side.multiply(0.3D * sign)).add(0.0D, 1.35D, 0.0D);
+            default -> feet.add(side.multiply(0.25D * sign)).add(0.0D, 0.9D, 0.0D);
+        };
+    }
+
+    /**
+     * Ground Truth's duel begins: one steel glint climbs the flank facing the foe; in first person a pale-gold glint
+     * slides up the edge of the held blade instead.
+     */
+    static void groundTruth(CueKit k) {
+        double t = Shells.ease((k.age() + 1.0D) / 4.0D);
+        double alpha = 1.0D - DiscoveryArt.span(k.age(), 4.0D, 6.0D);
+        if (k.firstPersonActor()) {
+            Vec3 hand = k.handView(true);
+            CueKit.Camera camera = k.camera();
+            if (hand != null && camera != null) {
+                Vec3 at = hand.add(camera.up().multiply(0.3D * t));
+                k.mesh(0, WorldMeshes.sprite(DiscoveryArt.STAR, at, 0.1D, 0.1D).tint(SkillMaterial.SWORDS_GOLD.packed()).alpha(alpha));
+            }
+        } else {
+            Vec3 foe = k.entity("foe");
+            Vec3 toward = foe == null ? DiscoveryArt.facing(k) : CueKit.flat(foe.subtract(k.anchor()));
+            toward = toward.lengthSquared() < 1.0E-6D ? DiscoveryArt.facing(k) : toward.normalize();
+            Vec3 at = k.anchor().add(toward.multiply(0.34D)).add(0.0D, 0.5D + 0.9D * t, 0.0D);
+            k.mesh(0, WorldMeshes.card(MeshArt.BAND, at, new double[]{0.025D, 0.025D}, new double[]{0.15D, -0.15D})
+                    .axis(Vec3.UP).across(CueKit.side(toward)).tint(SkillMaterial.SWORDS_STEEL.packed()).alpha(alpha));
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:item.armor.equip_iron", 0.4D, 1.2D);
+        }
     }
 }

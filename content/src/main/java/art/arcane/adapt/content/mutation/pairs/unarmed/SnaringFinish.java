@@ -5,8 +5,12 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -24,6 +28,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 /** Unarmed leading Herbalism, third ability: a combo finisher on a mob standing on grass sprouts a cobweb at its feet. */
 public final class SnaringFinish extends PairAbility<SnaringFinish.Config> {
@@ -67,19 +72,22 @@ public final class SnaringFinish extends PairAbility<SnaringFinish.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
-    if (UnarmedDeclarations.SNARE_WEB.place(feet, ticks)) {
-      TemporaryBlocks.hold(feet);
-      AdaptApi.scheduler().runAt(feet.location(), () -> TemporaryBlocks.release(feet), ticks);
-      return Outcome.lasting(victim, ticks);
+    boolean snare = UnarmedDeclarations.SNARE_WEB.place(feet, ticks);
+    if (!snare) {
+      feet.setType(COBWEB, false);
     }
-    feet.setType(COBWEB, false);
     TemporaryBlocks.hold(feet);
-    fx(feet.center(), FxPriority.COMBAT, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_GRASS_PLACE, 0.8F, 0.8F);
+    BlockStateRef grass = ground.state();
+    Fx.cue(this, feet.center(), FxCue.of(UnarmedDeclarations.cue("snare_sprout")), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player, (FxEmitter fx) -> fx.particle(Particles.blockCrack(grass), 6, 0D, -0.4D, 0D, 0.3D, 0.05D)
+            .sound(Sounds.BLOCK_GRASS_PLACE, 0.6F, 0.8F));
     AdaptApi.scheduler().runAt(feet.location(), () -> {
       TemporaryBlocks.release(feet);
-      if (COBWEB.equals(feet.type())) {
+      if (!snare && COBWEB.equals(feet.type())) {
         feet.setType(AIR, false);
       }
+      Fx.cue(this, feet.center(), FxCue.of(UnarmedDeclarations.cue("snare_release")), FxPriority.COMBAT, FxKind.AESTHETIC,
+          player, (FxEmitter fx) -> fx.sound(Sounds.BLOCK_GRASS_BREAK, 0.4F, 1.2F));
     }, ticks);
     return Outcome.lasting(victim, ticks);
   }
@@ -90,7 +98,7 @@ public final class SnaringFinish extends PairAbility<SnaringFinish.Config> {
     int[] holdTicksByLevel = {20, 30, 40};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{8_000L, 8_000L, 8_000L};
+      cooldownMillisByLevel = new long[]{7000L, 5500L, 4000L};
     }
   }
 }

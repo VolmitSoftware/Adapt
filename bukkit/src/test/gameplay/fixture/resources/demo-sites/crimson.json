@@ -1,0 +1,167 @@
+{
+  "id": "crimson",
+  "world": "minecraft:the_nether",
+  "anchor": [
+    164,
+    59,
+    562
+  ],
+  "biomes": [
+    "minecraft:crimson_forest"
+  ],
+  "box": [
+    -14,
+    -6,
+    -28,
+    36,
+    16,
+    16
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -4,
+        -5,
+        4,
+        4
+      ],
+      "y": 0,
+      "clear": 10,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        15,
+        -12,
+        25,
+        -3
+      ],
+      "y": 0,
+      "clear": 10,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -2,
+            4,
+            4,
+            10
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -10,
+            -3,
+            -5,
+            3
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            6,
+            -4,
+            11,
+            1
+          ],
+          "y": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grove",
+      "at": [
+        20,
+        0,
+        -5
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            25,
+            0,
+            31,
+            6
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            24,
+            -14,
+            30,
+            -10
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            9,
+            -11,
+            13,
+            -7
+          ],
+          "y": [
+            1,
+            6
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "nether-feast": "grove"
+  },
+  "walls": [],
+  "views": {
+    "north": {
+      "min": 10,
+      "max": 40
+    },
+    "west": {
+      "min": 10,
+      "max": 40
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear"
+  ],
+  "night": null,
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "nether-feast"
+  ],
+  "skills": []
+}

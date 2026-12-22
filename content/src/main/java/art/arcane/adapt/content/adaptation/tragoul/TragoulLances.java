@@ -108,7 +108,7 @@ public final class TragoulLances {
   public void launch(EntityDeathEvent event) {
     LivingRef victim = event.entity();
     LastDamage damage = victim.lastDamage();
-    if (damage == null || !damage.byEntity()) {
+    if (damage == null || !damage.byEntity() || !PairLanceChain.mayFollowUp(victim)) {
       return;
     }
     PlayerRef owner = resolvePlayerDamager(damage.damager());
@@ -129,6 +129,66 @@ public final class TragoulLances {
         killingBlow(victim, damage)
     );
     AdaptApi.scheduler().runEntity(owner, () -> prepareChainOwnerOwned(owner, snapshot));
+  }
+
+  /**
+   * Fires one lance from {@code from} at {@code target} for {@code damage}, as if a corpse's lance chain had picked it:
+   * the same protection checks, flight and impact, no killing blow needed and no wait started on corpse lances, and no
+   * health cost. With {@code chain} a lance that kills goes on to the next mob at half damage like a corpse's chain.
+   * False when the owner lacks the adaptation or nothing was launched. Call on the owner's thread.
+   */
+  public boolean fire(PlayerRef owner, Loc from, LivingRef target, double damage, boolean chain) {
+    if (!acceptingChains || !isOwnerEligible(owner) || !(damage > 0D) || !Double.isFinite(damage)
+        || owner.uuid().equals(target.uuid()) || !target.isValid() || target.isDead()) {
+      return false;
+    }
+    int level = adaptation.getActiveLevel(owner);
+    if (level <= 0) {
+      return false;
+    }
+    long token = admission.admit(owner.uuid(), System.currentTimeMillis(), CHAIN_TIMEOUT_MILLIS);
+    if (token < 0L) {
+      return false;
+    }
+    double range = Math.max(1D, Math.min(HARD_MAX_RANGE, 5D + (4D * level)));
+    LanceChain lance = new LanceChain(owner, owner.uuid(), token, range, 0D, seekerDelay(), false);
+    SearchPass pass = new SearchPass(lance, from, damage, chain ? Math.max(1, Math.min(HARD_MAX_CHAIN_HITS, level)) : 1);
+    UUID ownerId = owner.uuid();
+    if (!AdaptApi.scheduler().runEntity(target, () -> {
+      TargetSnapshot snapshot = captureTargetOwned(ownerId, target);
+      if (snapshot == null || !AdaptApi.scheduler().runEntity(owner, () -> launchChosenOwnerOwned(pass, snapshot))) {
+        finishChain(lance);
+      }
+    })) {
+      finishChain(lance);
+      return false;
+    }
+    return true;
+  }
+
+  private void launchChosenOwnerOwned(SearchPass pass, TargetSnapshot chosen) {
+    LanceChain chain = pass.chain();
+    if (!isCurrent(chain) || !isOwnerEligible(chain.owner()) || chosen.protectedFriendly()
+        || !canDamageSnapshotOwned(chain.owner(), chosen.player(), chosen.protectedFriendly(), null, chosen.location())) {
+      finishChain(chain);
+      return;
+    }
+    chain.hitIds().add(chosen.entityId());
+    send(pass, chosen);
+  }
+
+  /** Draws the lance leaving {@code pass.source()} and lands it on {@code target}. */
+  private void send(SearchPass pass, TargetSnapshot target) {
+    LanceChain chain = pass.chain();
+    TragoulLance.launchFx(adaptation, pass.source(), chain.owner());
+    if (CorpseLanceBolts.fire(adaptation, chain.owner(), pass.source().add(0, 1.0, 0), target.entity(),
+        () -> prepareImpactTargetOwned(pass, target), () -> finishChain(chain))) {
+      return;
+    }
+    TragoulLance.travelFx(adaptation, pass.source(), target.location(), chain.delayTicks(), chain.owner());
+    if (!AdaptApi.scheduler().runEntity(target.entity(), () -> prepareImpactTargetOwned(pass, target), chain.delayTicks())) {
+      finishChain(chain);
+    }
   }
 
   private void prepareChainOwnerOwned(PlayerRef owner, SourceSnapshot source) {
@@ -164,7 +224,8 @@ public final class TragoulLances {
         token,
         range,
         settings.selfDamage(level),
-        seekerDelay()
+        seekerDelay(),
+        true
     );
     requestSearchOwnerOwned(chain, source.location(), damage, remainingHits);
   }
@@ -279,16 +340,7 @@ public final class TragoulLances {
     }
 
     chain.hitIds().add(selected.entityId());
-    TragoulLance.launchFx(adaptation, pass.source(), chain.owner());
-    TargetSnapshot target = selected;
-    if (CorpseLanceBolts.fire(chain.owner(), pass.source().add(0, 1.0, 0), target.entity(),
-        () -> prepareImpactTargetOwned(pass, target), () -> finishChain(chain))) {
-      return;
-    }
-    TragoulLance.travelFx(adaptation, pass.source(), selected.location(), chain.delayTicks(), chain.owner());
-    if (!AdaptApi.scheduler().runEntity(target.entity(), () -> prepareImpactTargetOwned(pass, target), chain.delayTicks())) {
-      finishChain(chain);
-    }
+    send(pass, selected);
   }
 
   private void prepareImpactTargetOwned(SearchPass pass, TargetSnapshot snapshot) {
@@ -370,7 +422,7 @@ public final class TragoulLances {
       return;
     }
 
-    if (chain.activated().compareAndSet(false, true)) {
+    if (chain.spaced() && chain.activated().compareAndSet(false, true)) {
       cooldowns.mark(chain.ownerId(), COOLDOWN_MILLIS);
     }
     onLanded.accept(owner, killed);
@@ -490,12 +542,13 @@ public final class TragoulLances {
   private record SearchPass(LanceChain chain, Loc source, double damage, int remainingHits) {
   }
 
+  /** {@code spaced} chains start the owner's wait between corpse lances when they land; a fired lance does not. */
   private record LanceChain(PlayerRef owner, UUID ownerId, long token, double range,
-                            double selfDamage, int delayTicks,
+                            double selfDamage, int delayTicks, boolean spaced,
                             Set<UUID> hitIds, AtomicBoolean activated) {
     private LanceChain(PlayerRef owner, UUID ownerId, long token, double range,
-                       double selfDamage, int delayTicks) {
-      this(owner, ownerId, token, range, selfDamage, delayTicks,
+                       double selfDamage, int delayTicks, boolean spaced) {
+      this(owner, ownerId, token, range, selfDamage, delayTicks, spaced,
           ConcurrentHashMap.newKeySet(), new AtomicBoolean());
     }
   }

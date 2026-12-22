@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -10,13 +11,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -40,6 +42,17 @@ class BlindingSplinterTest {
   @AfterEach
   void stop() {
     axes.close();
+  }
+
+  @Test
+  void rearHitsShredButFrontalHitsStayOrdinary() {
+    axes.bench.ability("axes", "stealth", AbilitySlot.THIRD, 3);
+    SunderingCleave cleave = axes.bench.upgrade("axes", SunderingCleave.class, 2);
+    zombie.moveTo(zombie.location().withRotation(0F, 0F));
+    assertThat(axes.bench.kit.hit(axes.bench.player, zombie, 10D, false).damage()).isEqualTo(17D);
+    assertThat(cleave.stacks(axes.bench.player, zombie)).isEqualTo(cleave.getMaxStacks(2));
+    zombie.moveTo(zombie.location().withRotation(180F, 0F));
+    assertThat(axes.bench.kit.hit(axes.bench.player, zombie, 10D, false).damage()).isEqualTo(10D);
   }
 
   @Test

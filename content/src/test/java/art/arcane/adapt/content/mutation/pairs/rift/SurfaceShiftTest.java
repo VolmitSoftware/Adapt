@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.platform.value.Loc;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -96,5 +97,34 @@ class SurfaceShiftTest {
   private EntityDamageEvent drown() {
     return bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.DROWNING, Id.minecraft("drown"), 2D,
         FinalDamage.IDENTITY));
+  }
+
+  @Test
+  void theShiftCueStartsAtTheFeetAndTearsNothingSeparately() {
+    bench.ability("rift", "seaborne", AbilitySlot.THIRD, 1);
+    water(6);
+    Loc feet = bench.player.location();
+
+    try (RiftCueSpy cues = new RiftCueSpy()) {
+      drown();
+
+      assertThat(cues.named("surface_shift")).singleElement().satisfies((RiftCueSpy.Sent sent) -> {
+        assertThat(sent.at().x()).isCloseTo(feet.x(), within(1.0E-9D));
+        assertThat(sent.at().y()).isCloseTo(feet.y(), within(1.0E-9D));
+        assertThat(sent.at().z()).isCloseTo(feet.z(), within(1.0E-9D));
+      });
+      assertThat(cues.named("surface_shift_breach")).hasSize(1);
+      assertThat(cues.named("tear")).isEmpty();
+    }
+  }
+
+  @Test
+  void theBubbleColumnRisesBesideTheMainHand() {
+    Loc feet = bench.player.location();
+
+    Loc beside = SurfaceShift.beside(bench.player, feet);
+
+    assertThat(beside.y()).isEqualTo(feet.y());
+    assertThat(Math.hypot(beside.x() - feet.x(), beside.z() - feet.z())).isCloseTo(SurfaceShift.BESIDE, within(1.0E-9D));
   }
 }

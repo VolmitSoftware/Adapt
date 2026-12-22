@@ -44,9 +44,9 @@ class SpawnerHuntTest {
   }
 
   @Test
-  void twentyKillsAtTheTopLevelFreeTheSpawner() {
+  void tenKillsAtTheTopLevelFreeTheSpawner() {
     hunter.learn(AbilitySlot.FIRST, 3);
-    killFromSpawner(20);
+    killFromSpawner(10);
 
     assertThat(spawnerDropped()).isTrue();
   }
@@ -56,13 +56,13 @@ class SpawnerHuntTest {
     hunter.learn(AbilitySlot.FIRST, 3);
     killFromSpawner(3);
 
-    assertThat(hunter.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("3/20"));
+    assertThat(hunter.bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("3/10"));
   }
 
   @Test
   void tooFewKillsAtTheFirstLevelLeaveItInPlace() {
     hunter.learn(AbilitySlot.FIRST, 1);
-    killFromSpawner(39);
+    killFromSpawner(23);
 
     assertThat(spawnerDropped()).isFalse();
   }

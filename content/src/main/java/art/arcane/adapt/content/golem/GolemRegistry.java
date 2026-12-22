@@ -6,6 +6,8 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.player.Experience;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.adaptation.golemancy.GolemFrostFrame;
+import art.arcane.adapt.content.adaptation.golemancy.TemporaryGolem;
 import art.arcane.adapt.content.golem.item.DormantGolem;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.item.PackedGolem;
@@ -63,7 +65,11 @@ public final class GolemRegistry extends GolemService {
   private static final long PRUNE_INTERVAL_MILLIS = 30_000L;
   private static final DataKey<String> PACKING_TOKEN_KEY = DataKey.of(Id.of("adapt", "golem_packing_token"), DataCodecs.STRING);
   private static final DataKey<Byte> PACKING_KEY = DataKey.of(Id.of("adapt", "golem_packing"), DataCodecs.BYTE);
+  private static final DataKey<Byte> SUMMONED_KEY = DataKey.of(Id.of("adapt", "golem_summoned"), DataCodecs.BYTE);
+  private static final int SUMMONED_CHECK_TICKS = 20;
+  private static final double SUMMONED_LEASH = 32D;
   private static final DataKey<Byte> BOUND_ONCE_KEY = DataKey.of(Id.of("adapt", "golem_bound_once"), DataCodecs.BYTE);
+  private static final Set<DataKey<String>> BODY_ITEMS = ConcurrentHashMap.newKeySet();
 
   private final GolemPlatform platform;
   private final Supplier<GolemSettings> settings;
@@ -94,6 +100,8 @@ public final class GolemRegistry extends GolemService {
     this.settings = Objects.requireNonNull(settings);
     this.lifecycle = Objects.requireNonNull(lifecycle);
   }
+
+  private final Map<UUID, UUID> summoned = new ConcurrentHashMap<>();
 
   public Optional<GolemHandle> handle(EntityRef entity) {
     if (entity == null) {
@@ -143,14 +151,14 @@ public final class GolemRegistry extends GolemService {
   }
 
   public Optional<BindBlock> bindBlock(PlayerRef owner, MobRef golem, GolemBody body, GolemCoreType core) {
-    if (GolemState.has(golem)) {
+    if (GolemState.has(golem) || TemporaryGolem.is(golem)) {
       return Optional.of(BindBlock.ALREADY_BOUND);
     }
     if (GolemBody.of(golem).orElse(null) != body) {
       return Optional.of(BindBlock.BODY_MISMATCH);
     }
     GolemSettings current = settings.get();
-    if (!current.allows(body, core)) {
+    if (!current.allows(body, core) || !GolemFrostFrame.allowsCore(golem, core)) {
       return Optional.of(BindBlock.CORE_NOT_ALLOWED);
     }
     Optional<GolemRoster> roster = platform.roster(owner.uuid());
@@ -188,6 +196,62 @@ public final class GolemRegistry extends GolemService {
       platform.upkeep(ownerId, upkept(roster));
     }
     return adoptBound(golem, state);
+  }
+
+  /**
+   * Binds a spawned iron golem to {@code owner} for {@code lifetimeTicks} without a roster entry, cap slot, loot or XP. A player
+   * holds one; a second call dismisses the first. It is removed on timeout, when the owner dies, quits, changes world or is
+   * more than 32 blocks away, and when a world loads it still marked.
+   */
+  public GolemHandle bindSummoned(PlayerRef owner, MobRef golem, int lifetimeTicks) {
+    requireOwned(golem, "bind");
+    if (GolemState.has(golem) || GolemBody.of(golem).orElse(null) != GolemBody.IRON || lifetimeTicks < 1) {
+      throw new IllegalStateException("Golem " + golem.uuid() + " cannot be bound as a summoned golem by " + owner.uuid());
+    }
+    UUID ownerId = owner.uuid();
+    UUID previous = summoned.put(ownerId, golem.uuid());
+    if (previous != null && handles.get(previous) instanceof GolemHandle old) {
+      runOwned(old, () -> dismissSummoned(old));
+    }
+    golem.data().set(SUMMONED_KEY, (byte) 1);
+    GolemState state = GolemState.create(new GolemState.Seed(UUID.randomUUID(), ownerId, GolemBody.IRON, GolemCoreType.GUARDIAN, GolemAnchor.at(golem.location())));
+    GolemHandle handle = new GolemHandle(golem, state, platform);
+    handle.setSummoned();
+    index(handle);
+    handle.setValidated(true);
+    applyDormancy(handle, DormancyReason.NONE);
+    watchSummoned(handle, lifetimeTicks);
+    return handle;
+  }
+
+  private void watchSummoned(GolemHandle handle, int ticksLeft) {
+    Runnable check = () -> {
+      if (handle.isRetired()) {
+        return;
+      }
+      PlayerRef owner = platform.player(handle.owner());
+      MobRef body = handle.entity();
+      boolean leave = ticksLeft <= SUMMONED_CHECK_TICKS || !body.isValid() || body.isDead() || owner == null || !owner.isOnline() || owner.isDead()
+          || !owner.location().sameWorld(body.location()) || owner.location().distanceSquared(body.location()) > SUMMONED_LEASH * SUMMONED_LEASH;
+      if (leave) {
+        dismissSummoned(handle);
+      } else {
+        watchSummoned(handle, ticksLeft - SUMMONED_CHECK_TICKS);
+      }
+    };
+    if (!platform.runEntity(handle.entity(), check, SUMMONED_CHECK_TICKS)) {
+      dismissSummoned(handle);
+    }
+  }
+
+  private void dismissSummoned(GolemHandle handle) {
+    if (handle.isRetired()) {
+      return;
+    }
+    summoned.remove(handle.owner(), handle.entityId());
+    unindex(handle);
+    GolemancyRuntime.unbound(handle);
+    handle.entity().remove();
   }
 
   public Optional<BindBlock> restoreBlock(MobRef golem, GolemSnapshot snapshot) {
@@ -363,6 +427,9 @@ public final class GolemRegistry extends GolemService {
       adopt(golem);
       restorePackingBody(golem, body);
       return CompletableFuture.completedFuture(Optional.empty());
+    }
+    for (ItemRef stored : takeBodyItems(golem)) {
+      platform.returnToOwner(owner, at, stored);
     }
     Packing packing = new Packing(packed, snapshot, item, at);
     CompletableFuture<Optional<Packing>> completion = new CompletableFuture<>();
@@ -579,6 +646,31 @@ public final class GolemRegistry extends GolemService {
     }
   }
 
+  /**
+   * Registers a body data key under which an ability stores one item, encoded as the golem's own items are; that item
+   * drops when the golem dies and goes back to the owner when the golem is released or packed.
+   */
+  public static void dropOnRelease(DataKey<String> key) {
+    BODY_ITEMS.add(key);
+  }
+
+  private List<ItemRef> takeBodyItems(MobRef golem) {
+    List<ItemRef> items = new ArrayList<>();
+    for (DataKey<String> key : BODY_ITEMS) {
+      String encoded = golem.data().get(key);
+      if (encoded == null) {
+        continue;
+      }
+      golem.data().remove(key);
+      try {
+        items.add(platform.decodeItem(encoded));
+      } catch (IllegalArgumentException unreadable) {
+        AdaptApi.log().warn("Dropped an unreadable item stored on golem " + golem.uuid() + " under " + key.id());
+      }
+    }
+    return items;
+  }
+
   public boolean release(GolemHandle handle) {
     if (handle.isRetired()) {
       return false;
@@ -592,6 +684,7 @@ public final class GolemRegistry extends GolemService {
       return false;
     }
     releaseContents(handle, false);
+    GolemancyRuntime.unbound(handle);
     return true;
   }
 
@@ -783,6 +876,8 @@ public final class GolemRegistry extends GolemService {
     state.setMasterwork(false);
     state.setMode(GolemMode.keptOrDefault(primary, state.mode()));
     handle.flush();
+    GolemRuneGlyphs.showCores(handle.entity(), primary.size());
+    GolemRuneGlyphs.hideFiligree(handle.entity());
     clearTwin(handle);
     GolemStats.recompute(handle);
     return Optional.of(List.copyOf(returned));
@@ -806,7 +901,7 @@ public final class GolemRegistry extends GolemService {
     boolean dualCore = GolemMastery.perks(handle).dualCore();
     boolean twin = !dualCore && twinOpen(handle);
     Optional<GolemMastery.CoreRefusal> refusal = GolemMastery.coreRefusal(cores, core, dualCore || twin,
-        settings.get().allows(state.body(), core), GolemMastery.coreUnlocked(handle.owner(), core));
+        settings.get().allows(state.body(), core) && GolemFrostFrame.allowsCore(handle.entity(), core), GolemMastery.coreUnlocked(handle.owner(), core));
     if (refusal.isPresent()) {
       return new CoreSlotting(refusal, false);
     }
@@ -841,6 +936,7 @@ public final class GolemRegistry extends GolemService {
     state.setCores(primary);
     state.setMode(GolemMode.keptOrDefault(primary, state.mode()));
     handle.flush();
+    GolemRuneGlyphs.showCores(handle.entity(), primary.size());
     clearTwin(handle);
     return true;
   }
@@ -870,6 +966,7 @@ public final class GolemRegistry extends GolemService {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDeathEvent e) {
+    TemporaryGolem.settleDeath(e);
     handle(e.entity()).ifPresent(handle -> die(handle, e));
   }
 
@@ -887,6 +984,10 @@ public final class GolemRegistry extends GolemService {
     Optional<GolemRoster> roster = platform.roster(owner);
     long now = platform.nowMillis();
     for (GolemHandle handle : loadedOf(owner)) {
+      if (handle.summoned()) {
+        runOwned(handle, () -> dismissSummoned(handle));
+        continue;
+      }
       GolemHandle.ChunkPosition position = platform.owns(handle.entity())
           ? handle.trackPosition(handle.entity().location())
           : handle.position();
@@ -941,7 +1042,7 @@ public final class GolemRegistry extends GolemService {
   }
 
   static boolean adoptable(MobRef mob) {
-    return GolemState.has(mob) || GolemRitualMarker.has(mob);
+    return GolemState.has(mob) || GolemRitualMarker.has(mob) || mob.data().has(SUMMONED_KEY) || TemporaryGolem.is(mob);
   }
 
   static Set<UUID> upkept(GolemRoster roster) {
@@ -956,6 +1057,13 @@ public final class GolemRegistry extends GolemService {
   }
 
   void adopt(MobRef mob) {
+    if (TemporaryGolem.sweepLeftover(mob)) {
+      return;
+    }
+    if (mob.data().has(SUMMONED_KEY)) {
+      mob.remove();
+      return;
+    }
     Optional<GolemState> packedState = GolemState.read(mob);
     if (packedState.isPresent() && mob.data().has(PACKING_KEY)) {
       MobRef previous = packingBodies.putIfAbsent(packedState.get().id(), mob);
@@ -989,6 +1097,7 @@ public final class GolemRegistry extends GolemService {
     mob.setInvisible(false);
     GolemHandle handle = new GolemHandle(mob, state.get(), platform);
     if (index(handle)) {
+      GolemRuneGlyphs.showCores(mob, handle.state().cores().size());
       display(mob, handle.state().name().orElse(null));
       evaluate(handle, platform.isOnline(handle.owner()));
     }
@@ -1094,6 +1203,7 @@ public final class GolemRegistry extends GolemService {
   }
 
   boolean flushAll(long timeoutMillis) {
+    TemporaryGolem.clear();
     List<CompletableFuture<Boolean>> completions = new ArrayList<>(handles.size());
     for (GolemHandle handle : List.copyOf(handles.values())) {
       CompletableFuture<Boolean> completion = new CompletableFuture<>();
@@ -1121,6 +1231,10 @@ public final class GolemRegistry extends GolemService {
   }
 
   private boolean sleepForShutdown(GolemHandle handle) {
+    if (handle.summoned()) {
+      dismissSummoned(handle);
+      return true;
+    }
     try {
       OptionalLong next = nextSighting(handle);
       rememberPosition(handle, false);
@@ -1247,6 +1361,7 @@ public final class GolemRegistry extends GolemService {
       GolemStats.recompute(handle);
       handle.settleFullHealth();
       lifecycle.awake(handle);
+      GolemAssignedJobs.resume(handle);
     } else {
       lifecycle.asleep(handle);
     }
@@ -1402,6 +1517,7 @@ public final class GolemRegistry extends GolemService {
       drops.add(GolemItems.masterworkHeart());
     }
     Optional<ItemRef> tool = heldTool(handle);
+    List<ItemRef> stored = takeBodyItems(golem);
     List<ItemRef> worn = handle.equipmentItems();
     int essence = state.essencePoints();
     Loc at = golem.location();
@@ -1414,7 +1530,9 @@ public final class GolemRegistry extends GolemService {
     for (ItemRef drop : drops) {
       world.dropItemNaturally(at.position(), drop);
     }
-    for (ItemRef item : worn) {
+    List<ItemRef> kept = new ArrayList<>(worn);
+    kept.addAll(stored);
+    for (ItemRef item : kept) {
       if (dropEquipment) {
         world.dropItemNaturally(at.position(), item);
       } else {
@@ -1480,6 +1598,13 @@ public final class GolemRegistry extends GolemService {
   private void die(GolemHandle handle, EntityDeathEvent e) {
     boolean validated = handle.isValidated();
     unindex(handle);
+    if (handle.summoned()) {
+      summoned.remove(handle.owner(), handle.entityId());
+      e.drops().clear();
+      e.setDroppedExp(0);
+      GolemancyRuntime.unbound(handle);
+      return;
+    }
     if (handle.body() == GolemBody.BONE) {
       e.drops().clear();
       e.setDroppedExp(0);
@@ -1487,10 +1612,18 @@ public final class GolemRegistry extends GolemService {
     if (!validated) {
       return;
     }
+    GolemancyRuntime.unbound(handle);
     GolemSettings current = settings.get();
     GolemState state = handle.state();
     List<ItemRef> drops = e.drops();
+    GolemFrostFrame.variantOf(handle.entity()).ifPresent((GolemFrostFrame.Variant variant) -> {
+      drops.clear();
+      for (ItemRef drop : variant.drops()) {
+        drops.add(drop.copy());
+      }
+    });
     drops.addAll(state.carriedItems());
+    drops.addAll(takeBodyItems(handle.entity()));
     heldTool(handle).ifPresent(drops::add);
     drops.addAll(handle.equipmentItems());
     if (state.essencePoints() > 0) {
@@ -1525,7 +1658,7 @@ public final class GolemRegistry extends GolemService {
     }
     missingWatch.forget(handle.id());
     platform.rosterChanged(owner);
-    Loc at = handle.entity().location();
+    Loc at = GolemMend.coreDrop(handle, handle.entity().location());
     platform.dropOwnerBound(at, GolemItems.shatteredCore(new PackedGolem(handle.id(), owner, itemState), handle.state().body()), owner);
     GolemMend.shattered(handle, at);
     return true;
@@ -1653,6 +1786,7 @@ public final class GolemRegistry extends GolemService {
   private GolemHandle adoptBound(MobRef golem, GolemState state) {
     GolemHandle handle = new GolemHandle(golem, state, platform);
     index(handle);
+    GolemRuneGlyphs.showCores(golem, state.cores().size());
     evaluate(handle, true);
     return handle;
   }

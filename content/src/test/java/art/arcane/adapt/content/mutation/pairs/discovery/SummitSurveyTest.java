@@ -77,11 +77,11 @@ class SummitSurveyTest {
   }
 
   @Test
-  void theTopLevelListsFourStructures() {
+  void theTopLevelListsSixStructures() {
     SummitSurvey survey = learn(3);
 
-    assertThat(survey.listed(3)).isEqualTo(4);
-    assertThat(survey.listed(1)).isEqualTo(2);
+    assertThat(survey.listed(3)).isEqualTo(6);
+    assertThat(survey.listed(1)).isEqualTo(3);
   }
 
   @Test

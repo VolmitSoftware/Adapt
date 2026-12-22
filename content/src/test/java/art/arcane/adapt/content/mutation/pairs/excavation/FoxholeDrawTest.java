@@ -56,12 +56,31 @@ class FoxholeDrawTest {
   }
 
   @Test
+  void aWallThatBlocksTheShotIsNotALowBank() {
+    learn(3);
+    bench.player.setSneaking(true);
+    bench.player.setOnGround(true);
+    bench.world.set(0, SignatureBench.Y, 1, "dirt");
+    bench.world.set(0, SignatureBench.Y + 1, 1, "stone");
+    assertThat(shoot().velocity().length()).isEqualTo(1D);
+  }
+
+  @Test
+  void aDirtBankProvidesCoverWithoutAPreparedShaft() {
+    learn(3);
+    bench.player.setSneaking(true);
+    bench.player.setOnGround(true);
+    bench.world.set(0, SignatureBench.Y, 1, "dirt");
+    assertThat(shoot().velocity().length()).isCloseTo(2.1D, within(1.0E-9D));
+  }
+
+  @Test
   void aQuickShotFromTheShaftIsToppedUpTowardAFullDraw() {
     learn(1);
     Ground.sink(bench);
     toBottom();
 
-    assertThat(shoot().velocity().length()).isCloseTo(1.3D, within(1.0E-9D));
+    assertThat(shoot().velocity().length()).isCloseTo(1.5D, within(1.0E-9D));
   }
 
   @Test
@@ -70,7 +89,7 @@ class FoxholeDrawTest {
     Ground.sink(bench);
     toBottom();
 
-    assertThat(shoot().velocity().length()).isCloseTo(1.7D, within(1.0E-9D));
+    assertThat(shoot().velocity().length()).isCloseTo(2.1D, within(1.0E-9D));
   }
 
   @Test

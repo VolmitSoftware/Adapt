@@ -192,6 +192,6 @@ public final class VeinToBlock extends PairAbility<VeinToBlock.Config> {
   @ConfigDescription("Ore a Veinminer run brings in is compacted into storage blocks, each paying experience.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Experience paid per storage block made at levels 1, 2 and 3.", impact = "Higher values pay more for compacting.")
-    int[] experiencePerBlockByLevel = {2, 3, 4};
+    int[] experiencePerBlockByLevel = {3, 5, 8};
   }
 }

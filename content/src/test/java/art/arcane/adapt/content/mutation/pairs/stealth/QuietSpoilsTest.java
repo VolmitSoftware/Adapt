@@ -40,7 +40,7 @@ class QuietSpoilsTest {
   }
 
   @Test
-  void anUnseenKillSendsOneDropToTheEnderChestAtTheFirstLevel() {
+  void anUnseenKillSendsTwoDropsToTheEnderChestAtTheFirstLevel() {
     bench.ability("stealth", "rift", AbilitySlot.THIRD, 1);
     assertThat(bench.handler("stealth", "rift", AbilitySlot.THIRD, QuietSpoils.class)).isNotNull();
     PairTests.unseen(bench);
@@ -49,7 +49,8 @@ class QuietSpoilsTest {
 
     List<ItemRef> drops = die(mob);
 
-    assertThat(drops).hasSize(1);
+    assertThat(drops).isEmpty();
+    assertThat(bench.player.enderChest().contains(Id.minecraft("arrow"), 1)).isTrue();
     assertThat(bench.player.enderChest().contains(Id.minecraft("bone"), 1)).isTrue();
   }
 

@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -55,10 +56,12 @@ import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Deque;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Config> implements DamageDeferral {
   public static final Id ID = Id.adapt("chronos/borrowed_time");
@@ -68,10 +71,26 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
   private final Set<UUID> runningBack = ConcurrentHashMap.newKeySet();
 
   private final Map<UUID, Deque<ChronosDebt.DeferredDamage>> deferred = playerState();
+  private static final List<PulseSplitter> SPLITTERS = new CopyOnWriteArrayList<>();
+
+  /** Takes part of a repayment pulse elsewhere; returns what the player still takes. */
+  @FunctionalInterface
+  public interface PulseSplitter {
+    double split(PlayerRef player, double damage);
+  }
+
   public final ChronosDebt debt = new ChronosDebt(DEBT_STAMP, deferred, playerState(), new ChronosDebt.Hooks() {
     @Override
     public void pay(PlayerRef player, double damage) {
-      applyPlayerDamage(player, damage);
+      double left = splitPulse(player, damage);
+      if (left > 0D) {
+        applyPlayerDamage(player, left);
+      }
+    }
+
+    @Override
+    public void changed(PlayerRef player) {
+      showDebt(player);
     }
 
     @Override
@@ -124,6 +143,38 @@ public class ChronosBorrowedTime extends SimpleAdaptation<ChronosBorrowedTime.Co
   private double getDeferFraction(int level) {
     return Math.min(getConfig().maxDeferFraction,
         getConfig().baseDeferFraction + (Math.max(1, level) * getConfig().deferFractionPerLevel));
+  }
+
+  /**
+   * Passes every repayment pulse through {@code splitter} before the player is damaged; the splitter returns what the
+   * player still takes, never more than it was given.
+   */
+  public static Subscription onPulse(PulseSplitter splitter) {
+    SPLITTERS.add(splitter);
+    return () -> SPLITTERS.remove(splitter);
+  }
+
+  static double splitPulse(PlayerRef player, double damage) {
+    double left = damage;
+    for (PulseSplitter splitter : SPLITTERS) {
+      if (left <= 0D) {
+        break;
+      }
+      try {
+        double kept = splitter.split(player, left);
+        if (Double.isFinite(kept)) {
+          left = Math.max(0D, Math.min(left, kept));
+        }
+      } catch (RuntimeException error) {
+        AdaptApi.log().error("Borrowed Time pulse splitter failed", error);
+      }
+    }
+    return left;
+  }
+
+  /** The share of each hit Borrowed Time defers at {@code level}, 0 below level 1. */
+  public double share(PlayerRef player, int level) {
+    return level <= 0 ? 0D : getDeferFraction(level);
   }
 
   /** The share of each hit this player defers right now, 0 when Borrowed Time is not active for them. */

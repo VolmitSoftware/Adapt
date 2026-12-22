@@ -48,25 +48,25 @@ class StillBloodTest {
   }
 
   @Test
-  void eachMeditationSecondStoresHalfAHeartAtTheFirstLevel() {
+  void eachMeditationSecondStoresAHeartAtTheFirstLevel() {
     StillBlood blood = learn(1);
     CrimsonTide tide = bench.upgrade("tragoul", CrimsonTide.class, 1);
     moves.meditate();
 
     blood.onTick();
 
-    assertThat(tide.blood(bench.player)).isCloseTo(1D, within(1.0E-6D));
+    assertThat(tide.blood(bench.player)).isCloseTo(2D, within(1.0E-6D));
   }
 
   @Test
-  void theTopLevelStoresAHeartAndAHalf() {
+  void theTopLevelStoresTwoAndAHalfHearts() {
     StillBlood blood = learn(3);
     CrimsonTide tide = bench.upgrade("tragoul", CrimsonTide.class, 1);
     moves.meditate();
 
     blood.onTick();
 
-    assertThat(tide.blood(bench.player)).isCloseTo(3D, within(1.0E-6D));
+    assertThat(tide.blood(bench.player)).isCloseTo(5D, within(1.0E-6D));
   }
 
   @Test

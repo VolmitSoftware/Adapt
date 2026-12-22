@@ -107,6 +107,18 @@ public class BrewingLingering extends SimpleAdaptation<BrewingLingering.Config> 
     return 1 + ((factor * factor * getConfig().durationMultiplierFactor) + getConfig().baseDurationMultiplier);
   }
 
+  /**
+   * The duration multiplier {@code player}'s Lingering Brew gives their brews, 1 without it. Master Distiller's
+   * multiplier is not counted yet: it keeps its config private to its package.
+   */
+  public static double durationMultiplier(PlayerRef player) {
+    if (!(AdaptApi.content().adaptation(ID).orElse(null) instanceof BrewingLingering lingering)) {
+      return 1D;
+    }
+    int level = lingering.ownerEffectLevel(player.uuid());
+    return level <= 0 ? 1D : lingering.getPercentBoost(lingering.getLevelPercent(level));
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(BrewEvent e) {
     if (!e.block().type().equals(BREWING_STAND)) {

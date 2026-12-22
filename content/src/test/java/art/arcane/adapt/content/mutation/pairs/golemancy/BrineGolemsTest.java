@@ -44,7 +44,7 @@ class BrineGolemsTest extends GolemAbilityTest {
     EntityDamageEvent hit = hurt(golem);
 
     assertThat(golem.mob().hasEffect(Id.minecraft("regeneration"))).isTrue();
-    assertThat(hit.damage()).isCloseTo(9.5D, within(1.0E-9D));
+    assertThat(hit.damage()).isCloseTo(8.5D, within(1.0E-9D));
   }
 
   @Test

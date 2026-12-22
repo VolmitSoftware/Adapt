@@ -51,6 +51,7 @@ import art.arcane.adapt.platform.AdaptScheduler;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -64,6 +65,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.viewer.GlowColor;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.content.AdaptationDamageTargets;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -75,10 +79,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiFunction;
 import java.util.function.LongSupplier;
 
 public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config> {
   public static final Id ID = Id.adapt("tragoul/death_sense");
+  private static final Map<Id, BiFunction<PlayerRef, LivingRef, @Nullable GlowColor>> EXTRA_TARGETS = new ConcurrentHashMap<>();
+  private static final int MAX_EXTRA_SCAN = 24;
   private static final double HARD_MAX_RADIUS = 32D;
   private static final long OWNER_REFRESH_MILLIS = 500L;
   private static final long OWNER_SNAPSHOT_MAX_AGE_MILLIS = 5000L;
@@ -151,6 +158,50 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
     v.addLore(TextFormat.GREEN + Text.key("adapt.tragoul.death_sense.lore1").resolve());
     statLore(v, Format.pc(getHealthThreshold(level), 0), 2);
     statLore(v, TextFormat.YELLOW, "* ", Format.f(getRadius(level), 1), 3);
+  }
+
+  /**
+   * Adds mobs to Death Sense's outline beyond the hurt ones: while {@code colour} answers a colour for a hostile or
+   * neutral mob and the owner, the mob is sensed in that colour at any health, inside the owner's range and the same
+   * owner, inspection and mark budgets. Players are never added. The first answer from any source wins.
+   */
+  public static Subscription extraTargets(Id source, BiFunction<PlayerRef, LivingRef, @Nullable GlowColor> colour) {
+    EXTRA_TARGETS.put(source, colour);
+    return () -> EXTRA_TARGETS.remove(source, colour);
+  }
+
+  static @Nullable GlowColor extraColor(PlayerRef owner, LivingRef target) {
+    if (target instanceof PlayerRef || EXTRA_TARGETS.isEmpty()) {
+      return null;
+    }
+    for (BiFunction<PlayerRef, LivingRef, @Nullable GlowColor> colour : EXTRA_TARGETS.values()) {
+      GlowColor answer = colour.apply(owner, target);
+      if (answer != null) {
+        return answer;
+      }
+    }
+    return null;
+  }
+
+  private static boolean extraCandidate(LivingRef target) {
+    return !EXTRA_TARGETS.isEmpty() && !(target instanceof PlayerRef) && !target.has(EntityTrait.ARMOR_STAND)
+        && AdaptationDamageTargets.allows(target, false);
+  }
+
+  private void trackExtraNearby(Loc location, double radius) {
+    if (EXTRA_TARGETS.isEmpty()
+        || AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().ownsArea(location, radius, radius)) {
+      return;
+    }
+    int examined = 0;
+    for (EntityRef entity : location.world().nearbyEntities(location.position(), radius, radius, radius)) {
+      if (examined++ >= MAX_EXTRA_SCAN) {
+        break;
+      }
+      if (entity instanceof LivingRef living && extraCandidate(living)) {
+        track(living);
+      }
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -298,6 +349,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
         System.currentTimeMillis());
     spatialIndex.put(point);
     ownerRuntimes.put(playerId, new OwnerRuntime(playerId, adaptPlayer, player));
+    trackExtraNearby(location, radius);
   }
 
   private void refreshTargetBatch(long now) {
@@ -343,7 +395,8 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
 
       Loc location = target.location();
       double healthFraction = target.health() / maxHealth;
-      if (healthFraction > maximumHealthThreshold()) {
+      boolean extra = extraCandidate(target);
+      if (healthFraction > maximumHealthThreshold() && !extra) {
         removeTarget(targetId);
         return;
       }
@@ -352,7 +405,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
           location.x(),
           location.y(),
           location.z(),
-          healthFraction,
+          extra ? 0D : healthFraction,
           HARD_MAX_RADIUS,
           Math.max(scheduledAt, System.currentTimeMillis()),
           OWNER_SNAPSHOT_MAX_AGE_MILLIS,
@@ -364,7 +417,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
       UUID tameOwnerId = target.tameOwner();
       TargetSnapshot snapshot = new TargetSnapshot(target, targetId, location,
           target instanceof PlayerRef, target.isInvisible(), isProtectedFriendly((PlayerRef) null, target),
-          tameOwnerId, healthColor(healthFraction), target.type(), healthFraction);
+          tameOwnerId, healthColor(healthFraction), target.type(), healthFraction, false);
       for (DeathSenseSpatialIndex.OwnerPoint point : points) {
         OwnerRuntime runtime = ownerRuntimes.get(point.ownerId());
         if (runtime == null) {
@@ -374,7 +427,9 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
         if (!markBudget.tryAcquire(markLimit)) {
           break;
         }
-        AdaptApi.scheduler().runEntity(runtime.player(), () -> completeSenseOwnerOwned(runtime, snapshot));
+        GlowColor custom = extra ? extraColor(runtime.player(), target) : null;
+        TargetSnapshot forOwner = custom == null ? snapshot : snapshot.withColor(custom);
+        AdaptApi.scheduler().runEntity(runtime.player(), () -> completeSenseOwnerOwned(runtime, forOwner));
       }
     } finally {
       pendingTargetInspections.remove(targetId);
@@ -383,12 +438,14 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
 
   private void completeSenseOwnerOwned(OwnerRuntime runtime, TargetSnapshot target) {
     PlayerRef owner = runtime.player();
-    if (!ownerRuntimes.containsKey(runtime.ownerId()) || !owner.isOnline()
-        || getActiveLevel(owner) <= 0 || !canSenseTargetOwned(owner, target)) {
+    int level = getActiveLevel(owner);
+    if (!ownerRuntimes.containsKey(runtime.ownerId()) || !owner.isOnline() || level <= 0
+        || (!target.custom() && target.healthFraction() > getHealthThreshold(level))
+        || !canSenseTargetOwned(owner, target)) {
       clearGlowOwned(owner, target.entityId());
       return;
     }
-    if (!target.player()) {
+    if (!target.player() && !target.custom()) {
       Bonecaller.hunt(this, owner, target.entity());
     }
     boolean firstSense = applyGlowOwned(owner, target, System.currentTimeMillis() + GLOW_LEASE_MILLIS);
@@ -409,6 +466,10 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
     return target.player() ? canPVP(owner, target.location()) : canPVE(owner, target.location());
   }
 
+  private GlowColor glowColor(PlayerRef owner, TargetSnapshot target) {
+    return target.custom() ? target.color() : preference(owner, TragoulPreferences.PALETTE).color(target.color());
+  }
+
   private boolean applyGlowOwned(PlayerRef owner, TargetSnapshot target, long expiresAt) {
     if (MarkPort.current().renders(owner)) {
       return applyMarkOwned(owner, target, expiresAt);
@@ -416,14 +477,14 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
     Map<UUID, SensedGlow> glows = ownerGlows.computeIfAbsent(owner.uuid(), ignored -> new ConcurrentHashMap<>());
     SensedGlow current = glows.get(target.entityId());
     if (current != null
-        && current.color() == preference(owner, TragoulPreferences.PALETTE).color(target.color())
+        && current.color() == glowColor(owner, target)
         && current.entity().equals(target.entity())
         && current.runtimeEntityId() == target.entity().entityId()) {
       glows.put(target.entityId(), new SensedGlow(
           target.entity(),
           target.entityId(),
           target.entity().entityId(),
-          preference(owner, TragoulPreferences.PALETTE).color(target.color()),
+          glowColor(owner, target),
           expiresAt
       ));
       ensureGlowExpiryOwned(owner);
@@ -442,13 +503,13 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
         GlowLayers.TRAGOUL_DEATH_SENSE,
         target.entity(),
         owner,
-        preference(owner, TragoulPreferences.PALETTE).color(target.color())
+        glowColor(owner, target)
     )) {
       glows.put(target.entityId(), new SensedGlow(
           target.entity(),
           target.entityId(),
           target.entity().entityId(),
-          preference(owner, TragoulPreferences.PALETTE).color(target.color()),
+          glowColor(owner, target),
           expiresAt
       ));
       ensureGlowExpiryOwned(owner);
@@ -467,7 +528,7 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
     Map<UUID, SensedGlow> glows = ownerGlows.computeIfAbsent(owner.uuid(), ignored -> new ConcurrentHashMap<>());
     SensedGlow current = glows.get(target.entityId());
     boolean cool = preference(owner, TragoulPreferences.PALETTE) == TragoulPreferences.Palette.COOL;
-    Rgb color = healthGradient(target.healthFraction(), maximumHealthThreshold(), cool);
+    Rgb color = target.custom() ? rgb(target.color()) : healthGradient(target.healthFraction(), maximumHealthThreshold(), cool);
     if (!MarkPort.current().entity(TragOulDeclarations.MARK_CHANNEL_DEATH_SENSE, target.entityId().toString(), owner,
         target.entity(), MarkStyle.outline(color).seenThroughWalls(), 0)) {
       glows.remove(target.entityId());
@@ -480,6 +541,27 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
       Fx.sound(this, owner, target.location(), AdaptIds.Sounds.TRAGOUL_HEARTBEAT, 0.8F, 1.0F, FxKind.AESTHETIC);
     }
     return current == null;
+  }
+
+  private static Rgb rgb(GlowColor color) {
+    return switch (color) {
+      case BLACK -> new Rgb(0, 0, 0);
+      case DARK_BLUE -> new Rgb(0, 0, 170);
+      case DARK_GREEN -> new Rgb(0, 170, 0);
+      case DARK_AQUA -> new Rgb(0, 170, 170);
+      case DARK_RED -> new Rgb(170, 0, 0);
+      case DARK_PURPLE -> new Rgb(170, 0, 170);
+      case GOLD -> new Rgb(255, 170, 0);
+      case GRAY -> new Rgb(170, 170, 170);
+      case DARK_GRAY -> new Rgb(85, 85, 85);
+      case BLUE -> new Rgb(85, 85, 255);
+      case GREEN -> new Rgb(85, 255, 85);
+      case AQUA -> new Rgb(85, 255, 255);
+      case RED -> new Rgb(255, 85, 85);
+      case LIGHT_PURPLE -> new Rgb(255, 85, 255);
+      case YELLOW -> new Rgb(255, 255, 85);
+      case WHITE -> new Rgb(255, 255, 255);
+    };
   }
 
   /** Pale at the sensing threshold to deep red at death, or the cool palette's pale to deep blue. */
@@ -744,7 +826,11 @@ public class TragoulDeathSense extends SimpleAdaptation<TragoulDeathSense.Config
 
   private record TargetSnapshot(LivingRef entity, UUID entityId, Loc location, boolean player,
                                 boolean invisible, boolean protectedFriendly, UUID tameOwnerId,
-                                GlowColor color, Id type, double healthFraction) {
+                                GlowColor color, Id type, double healthFraction, boolean custom) {
+    private TargetSnapshot withColor(GlowColor replacement) {
+      return new TargetSnapshot(entity, entityId, location, player, invisible, protectedFriendly, tameOwnerId,
+          replacement, type, healthFraction, true);
+    }
   }
 
   private record SensedGlow(LivingRef entity, UUID entityId, int runtimeEntityId, GlowColor color, long expiresAt) {

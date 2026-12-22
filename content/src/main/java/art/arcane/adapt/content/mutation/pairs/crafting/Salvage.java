@@ -35,6 +35,31 @@ final class Salvage {
   private Salvage() {
   }
 
+  private static final List<String> WOODS = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove",
+      "cherry", "pale_oak", "bamboo", "crimson", "warped");
+
+  /** The bark of a wooden {@code material}: the log, stem or bamboo block of its planks, oak for a stick, else null. */
+  static @Nullable Id barkBlock(Id material) {
+    String path = material.path();
+    if (path.equals("stick")) {
+      return Id.minecraft("oak_log");
+    }
+    if (!path.endsWith("_planks")) {
+      return null;
+    }
+    String wood = path.substring(0, path.length() - "_planks".length());
+    return switch (wood) {
+      case "bamboo" -> Id.minecraft("bamboo_block");
+      case "crimson", "warped" -> Id.minecraft(wood + "_stem");
+      default -> WOODS.contains(wood) ? Id.minecraft(wood + "_log") : null;
+    };
+  }
+
+  /** Whether steel striking chips of {@code chip} throws sparks: metal, gem and stone, not wood. */
+  static boolean sparks(@Nullable Id chip) {
+    return chip != null && !chip.path().endsWith("_planks");
+  }
+
   static @Nullable CraftingDeconstruction deconstruction() {
     CraftingDeconstruction deconstruction = PairAbility.owned(CraftingDeconstruction.ID, CraftingDeconstruction.class);
     return deconstruction == null || !deconstruction.isEnabled() ? null : deconstruction;
@@ -54,14 +79,13 @@ final class Salvage {
    * Deconstruction's own checks for taking {@code drop} apart: the player's Materials and Confirmation preferences,
    * then whether they may pick the stack up where it lies (region flags, claims, death-drop locks).
    */
-  static Check check(PlayerRef player, ItemEntityRef drop) {
+  private static Check check(PlayerRef player, ItemEntityRef drop) {
     CraftingDeconstruction deconstruction = deconstruction();
     if (deconstruction == null) {
       return Check.REFUSED;
     }
     ItemRef item = drop.item();
-    Enum<?> materials = deconstruction.preference(player, CraftingDeconstruction.MATERIALS);
-    if (!allows(materials.name(), item.type()) || !ProtectionProbes.attemptItemPickup(player, drop, 0)) {
+    if (!allows(player, item) || !ProtectionProbes.attemptItemPickup(player, drop, 0)) {
       return Check.REFUSED;
     }
     return deconstruction.preferenceEnabled(player, CraftingDeconstruction.CONFIRM)
@@ -79,6 +103,16 @@ final class Salvage {
       case CONFIRM -> !confirmed.getAsBoolean() || salvage.getAsBoolean();
       case GO -> salvage.getAsBoolean();
     };
+  }
+
+  /** Whether the player's Deconstruction Materials preference lets {@code item} be taken apart. */
+  static boolean allows(PlayerRef player, ItemRef item) {
+    CraftingDeconstruction deconstruction = deconstruction();
+    if (deconstruction == null) {
+      return false;
+    }
+    Enum<?> materials = deconstruction.preference(player, CraftingDeconstruction.MATERIALS);
+    return allows(materials.name(), item.type());
   }
 
   /** The Materials categories of Deconstruction, read by name since its preference type is private to it. */
@@ -136,6 +170,28 @@ final class Salvage {
     }
     int amount = best == null ? 0 : (int) Math.floor(bestFull * Math.max(0D, Math.min(1D, share)));
     return amount <= 0 ? List.of() : stacks(best, amount);
+  }
+
+  /**
+   * The materials a worn piece of gear breaks into: those of an undamaged copy at {@code share}, scaled by the
+   * durability it has left, and at least 1 while the undamaged copy breaks down and any durability remains. Worn
+   * gear always gives back less than whole gear, so this never pays more than repairing the piece would be worth.
+   */
+  static List<ItemRef> wornMaterials(ItemRef piece, double share) {
+    int max = piece.maxDamage();
+    if (max <= 0 || piece.damage() >= max) {
+      return List.of();
+    }
+    List<ItemRef> whole = materials(AdaptApi.platform().host().items().create(piece.type(), 1), share);
+    if (whole.isEmpty()) {
+      return List.of();
+    }
+    int total = 0;
+    for (ItemRef stack : whole) {
+      total += stack.amount();
+    }
+    double left = (max - piece.damage()) / (double) max;
+    return stacks(whole.getFirst().type(), Math.max(1, (int) Math.floor(total * left)));
   }
 
   private static ItemRef lookup(ItemRef source) {

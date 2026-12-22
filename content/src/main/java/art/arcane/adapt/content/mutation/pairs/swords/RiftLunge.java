@@ -79,7 +79,16 @@ public final class RiftLunge extends PairAbility<RiftLunge.Config> {
       return Outcome.MISSED;
     }
     Loc from = player.location();
-    LungeHelpers.blink(LungeHelpers.RIFT_LUNGE, player, arrival);
+    return LungeHelpers.blink(this, LungeHelpers.RIFT_LUNGE, player, arrival,
+        () -> strike(player, target, from, arrival)) ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  private void strike(PlayerRef player, LivingRef target, Loc from, Loc arrival) {
+    if (!target.isValid() || target.isDead() || !target.location().sameWorld(arrival)
+        || target.location().distanceSquared(arrival) > getConfig().reach * getConfig().reach
+        || !canDamageTarget(player, target) || getActiveLevel(player) <= 0) {
+      return;
+    }
     double swing = player.hasAttribute(Attributes.ATTACK_DAMAGE) ? player.attributeValue(Attributes.ATTACK_DAMAGE) : 1D;
     target.damage(swing, player);
     cue(from.add(0D, 1D, 0D), new FxCue(SwordsDeclarations.CUE_RIFT_STREAK, FxArgs.builder()
@@ -89,7 +98,6 @@ public final class RiftLunge extends PairAbility<RiftLunge.Config> {
     cue(arrival.add(0D, 1D, 0D), new FxCue(SwordsPairCues.RIFT_ARRIVAL, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
         .burst(Particles.REVERSE_PORTAL, 12, 0.3D)
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D));
-    return Outcome.INSTANT;
   }
 
   /** The creature the player swings at, past their reach and no farther than {@code range}, or null. */
@@ -129,7 +137,7 @@ public final class RiftLunge extends PairAbility<RiftLunge.Config> {
     double standOff = 1.2D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4500L};
     }
   }
 }

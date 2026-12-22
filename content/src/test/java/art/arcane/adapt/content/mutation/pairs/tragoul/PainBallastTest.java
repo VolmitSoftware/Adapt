@@ -72,11 +72,4 @@ class PainBallastTest {
     bench.player.setFallDistance(2F);
     assertThat(bench.kit.hit(bench.player, zombie, 10D, false).damage()).isEqualTo(14D);
   }
-
-  @Test
-  void theSmashCurveMatchesTheMace() {
-    assertThat(PainBallast.smashDamage(3D)).isEqualTo(12D);
-    assertThat(PainBallast.smashDamage(8D)).isEqualTo(22D);
-    assertThat(PainBallast.smashDamage(10D)).isEqualTo(24D);
-  }
 }

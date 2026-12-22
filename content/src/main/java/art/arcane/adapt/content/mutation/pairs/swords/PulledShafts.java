@@ -109,7 +109,7 @@ public final class PulledShafts extends PairAbility<PulledShafts.Config> {
   @ConfigDescription("Executioner's Edge kills pull the arrows you shot into the body back into your inventory.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most arrows one kill pulls back, at levels 1, 2 and 3.", impact = "Higher values recover more arrows.")
-    int[] arrowsByLevel = {1, 2, 3};
+    int[] arrowsByLevel = {2, 4, 6};
     @ConfigDoc(value = "How long an arrow you shot counts as stuck in a creature, in milliseconds.", impact = "Higher values recover arrows from longer fights.")
     long memoryMillis = 60_000L;
   }

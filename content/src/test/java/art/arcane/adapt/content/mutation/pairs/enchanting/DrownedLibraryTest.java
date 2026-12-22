@@ -42,12 +42,12 @@ class DrownedLibraryTest {
       Id.minecraft("riptide"), Id.minecraft("loyalty"), Id.minecraft("luck_of_the_sea"), Id.minecraft("lure"));
 
   @Test
-  void fourPrismarineCountAsTwoShelvesAtTheFirstLevel() {
+  void fourPrismarineCountAsFourShelvesAtTheFirstLevel() {
     bench.ability("enchanting", "seaborne", AbilitySlot.FIRST, 1);
     bench.handler("enchanting", "seaborne", AbilitySlot.FIRST, DrownedLibrary.class).getConfig().weightByLevel = new double[]{1D, 1D, 1D};
     sink(4);
 
-    assertThat(prepare().offers().getFirst().cost()).isEqualTo(7);
+    assertThat(prepare().offers().getFirst().cost()).isEqualTo(9);
   }
 
   @Test
@@ -80,8 +80,8 @@ class DrownedLibraryTest {
     PairCooldowns.set(library, 60_000L);
     sink(4);
 
-    assertThat(prepare().offers().getFirst().cost()).isEqualTo(7);
-    assertThat(prepare().offers().getFirst().cost()).isEqualTo(7);
+    assertThat(prepare().offers().getFirst().cost()).isEqualTo(9);
+    assertThat(prepare().offers().getFirst().cost()).isEqualTo(9);
     assertThat(bench.ready(library)).isTrue();
     enchant();
     assertThat(bench.ready(library)).isFalse();

@@ -70,6 +70,6 @@ public final class TridentPattern extends PairAbility<TridentPattern.Config> {
   @ConfigDescription("Prismarine, a stick and a nautilus shell craft a trident, which can roll Masterwork.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of your Masterwork chance a crafted trident rolls at levels 1, 2 and 3.", impact = "Higher values give tridents Masterwork more often; 1 is the normal chance.")
-    double[] chanceScaleByLevel = {0.5D, 0.75D, 1D};
+    double[] chanceScaleByLevel = {1D, 1.75D, 2.5D};
   }
 }

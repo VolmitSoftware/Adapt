@@ -168,7 +168,7 @@ public final class FurrowDigger extends PairAbility<FurrowDigger.Config> {
   @ConfigDescription("Shovel digs in dirt till the floor below, plant seeds from level 2 and water it at level 3.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Cells tilled per swing at levels 1, 2 and 3.", impact = "Higher values till more of a Tunneler plane.")
-    int[] cellsByLevel = {1, 2, 3};
+    int[] cellsByLevel = {3, 6, 9};
     @ConfigDoc(value = "Level from which tilled cells are planted from your inventory.", impact = "Lower values plant sooner; above 3 turns it off.")
     int seedLevel = 2;
     @ConfigDoc(value = "Level from which the farmland starts watered.", impact = "Lower values water sooner; above 3 turns it off.")

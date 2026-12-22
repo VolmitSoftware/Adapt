@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingArcaneSiphon;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -47,6 +49,29 @@ class SiphonFocusTest {
     focus.getConfig().maximumChance = 1D;
 
     assertThat(books(killAfter(2))).isEqualTo(1);
+  }
+
+  @Test
+  void eachFocusedHitNotchesTheTallyForTheAttackerAlone() {
+    learn(1);
+    List<AdaptEffectEvent> notches = new ArrayList<>();
+    bench.adapt.bus().register(this, AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (event.type() == AdaptEffectEvent.Type.ATTACH && Id.adapt("enchanting/siphon_notch").equals(event.cue())) {
+        notches.add(event);
+      }
+    });
+    TestMob zombie = TestMob.spawn(bench.platform, "zombie", 1.5D, 0D);
+    zombie.setEquipment(EquipmentSlot.HEAD, FakeItem.tool("iron_helmet", 165).enchant("protection", 3));
+
+    for (int i = 0; i < 3; i++) {
+      Moves.hit(bench, bench.player, zombie, 1D);
+    }
+
+    assertThat(notches).extracting((AdaptEffectEvent event) -> event.args().integer("stacks", 0)).containsExactly(1, 2, 3);
+    assertThat(notches).allSatisfy((AdaptEffectEvent event) -> {
+      assertThat(event.entity()).isSameAs(bench.player);
+      assertThat(event.args().entity("victim", null)).isEqualTo(zombie.uuid());
+    });
   }
 
   @Test

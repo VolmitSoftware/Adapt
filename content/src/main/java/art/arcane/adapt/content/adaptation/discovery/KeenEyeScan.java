@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.adaptation.discovery;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -111,6 +112,39 @@ public final class KeenEyeScan {
     return found.size() > limit ? List.copyOf(found.subList(0, limit)) : found;
   }
 
+  /**
+   * Block entities within {@code radius} of {@code center} in loaded chunks that pass {@code accepts} and that
+   * {@code viewer} may interact with, nearest first, at most {@code limit}. Needs no view cone or line of sight.
+   * Owning thread of the center.
+   */
+  public static List<BlockRef> scanAround(PlayerRef viewer, Loc center, double radius, int limit, Predicate<BlockRef> accepts) {
+    WorldRef world = center.world();
+    if (world == null || limit <= 0 || !(radius > 0D)) {
+      return List.of();
+    }
+    Adaptation<?> guard = AdaptApi.content().adaptation(DiscoveryKeenEye.ID).orElse(null);
+    double rangeSq = radius * radius;
+    int chunkRadius = Math.max(1, (int) Math.ceil(radius / 16D));
+    List<BlockRef> found = new ArrayList<>();
+    for (int cx = -chunkRadius; cx <= chunkRadius; cx++) {
+      for (int cz = -chunkRadius; cz <= chunkRadius; cz++) {
+        int chunkX = (center.blockX() >> 4) + cx;
+        int chunkZ = (center.blockZ() >> 4) + cz;
+        if (!world.isChunkLoaded(chunkX, chunkZ)) {
+          continue;
+        }
+        for (BlockRef block : blockEntities(world, chunkX, chunkZ)) {
+          if (distanceSquared(center, block) <= rangeSq && accepts.test(block)
+              && (guard == null || guard.canInteract(viewer, block.location()))) {
+            found.add(block);
+          }
+        }
+      }
+    }
+    found.sort(Comparator.comparingDouble((BlockRef block) -> distanceSquared(center, block)));
+    return found.size() > limit ? List.copyOf(found.subList(0, limit)) : found;
+  }
+
   /** Keen Eye's glow on a chest or spawner that only {@code player} sees, on {@code owner}'s display channel. */
   public static void glimmer(Adaptation<?> owner, PlayerRef player, BlockRef state, Rgb color, int ticks) {
     Loc at = new Loc(state.world(), state.x(), state.y(), state.z());
@@ -137,6 +171,14 @@ public final class KeenEyeScan {
       return List.of();
     }
     return tiles;
+  }
+
+  private static List<BlockRef> blockEntities(WorldRef world, int chunkX, int chunkZ) {
+    try {
+      return world.blockEntities(chunkX, chunkZ);
+    } catch (RuntimeException unreadable) {
+      return List.of();
+    }
   }
 
   private static double distanceSquared(Loc center, BlockRef block) {

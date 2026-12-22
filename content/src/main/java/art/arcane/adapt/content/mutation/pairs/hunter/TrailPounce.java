@@ -69,6 +69,6 @@ public final class TrailPounce extends PairAbility<TrailPounce.Config> {
   @ConfigDescription("A sprinting punch on a trailed mob lands harder and starts its trail over.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra punch damage at levels 1, 2 and 3. 0.2 is 20%.", impact = "Higher values make the pounce hit harder.")
-    double[] bonusByLevel = {0.2D, 0.35D, 0.5D};
+    double[] bonusByLevel = {0.3D, 0.45D, 0.6D};
   }
 }

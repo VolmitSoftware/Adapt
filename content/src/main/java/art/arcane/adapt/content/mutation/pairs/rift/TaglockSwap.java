@@ -218,7 +218,7 @@ public final class TaglockSwap extends PairAbility<TaglockSwap.Config> {
     double[] rangeByLevel = {16D, 24D, 32D};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{12_000L, 8000L, 5000L};
     }
   }
 }

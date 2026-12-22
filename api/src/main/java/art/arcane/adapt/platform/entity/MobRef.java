@@ -60,4 +60,38 @@ public interface MobRef extends LivingRef {
 
   /** Goal and target selectors. Only valid while this handle is valid. */
   MobGoalsRef goals();
+
+  /**
+   * Makes the mob attack {@code target} and holds that target for {@code ticks}: the target and, for brain mobs
+   * (piglins, hoglins, wardens), the attack target memory are set again each tick. False when the mob or target is gone.
+   */
+  default boolean commandAttack(LivingRef target, int ticks) {
+    return false;
+  }
+
+  /**
+   * Pushes the mob's next melee or ranged attack back by {@code ticks}; for a creeper the swell goes back as far.
+   * False where the platform cannot reach this mob's attack timer.
+   */
+  default boolean delayAttack(int ticks) {
+    return false;
+  }
+
+  /**
+   * Pushes the mob's special attack back by {@code ticks}: warden sonic boom, ravager roar, evoker fangs, ghast charge.
+   * False for other mobs and where the platform cannot reach the timer.
+   */
+  default boolean delaySpecial(int ticks) {
+    return false;
+  }
+
+  /** Sets a creeper's swell back to 0 so its fuse starts over; false for other mobs. */
+  default boolean resetFuse() {
+    return false;
+  }
+
+  /** Sets a creeper's fuse length in ticks (vanilla 30, at least 1); false for other mobs. */
+  default boolean setMaxFuse(int ticks) {
+    return false;
+  }
 }

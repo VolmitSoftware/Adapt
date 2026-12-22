@@ -20,8 +20,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Excavation leading Nether, third ability: landings on soul sand, soul soil and magma are cut further, on top of
- * what Soft Fall already takes from soul ground.
+ * Excavation leading Nether, third ability: Nether ground cushions falls and magma no longer burns through boots as quickly.
  */
 public final class AshenLanding extends PairAbility<AshenLanding.Config> {
   public AshenLanding(MutationSlot slot) {
@@ -35,8 +34,9 @@ public final class AshenLanding extends PairAbility<AshenLanding.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
-    if (e.cause() == DamageCause.FALL && e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0
-        && onAsh(player)) {
+    if (!e.isCancelled() && e.damage() > 0D && (e.cause() == DamageCause.FALL || e.cause() == DamageCause.HOT_FLOOR)
+        && e.entity() instanceof PlayerRef player && getActiveLevel(player) > 0
+        && ashGround(player) != null) {
       fire(player, null, player.location(), false, e);
     }
   }
@@ -48,6 +48,7 @@ public final class AshenLanding extends PairAbility<AshenLanding.Config> {
       return Outcome.MISSED;
     }
     double left = e.damage() * (1D - byLevel(getConfig().cutByLevel, use.level()));
+    double prevented = e.damage() - left;
     if (left <= 0.01D) {
       e.setCancelled(true);
     } else {
@@ -55,14 +56,10 @@ public final class AshenLanding extends PairAbility<AshenLanding.Config> {
     }
     Id ground = ashGround(use.player());
     if (ground != null) {
-      ExcavationSoftFall.cushion(this, use.player().location(), ground, left <= 0.01D,
+      ExcavationSoftFall.cushion(this, use.player().location(), ground, left <= 0.01D, prevented,
           Digging.is(ground, "magma_block") ? "magma_lick" : "ashen_cushion", use.player());
     }
     return Outcome.INSTANT;
-  }
-
-  private static boolean onAsh(PlayerRef player) {
-    return ashGround(player) != null;
   }
 
   private static @Nullable Id ashGround(PlayerRef player) {
@@ -75,12 +72,13 @@ public final class AshenLanding extends PairAbility<AshenLanding.Config> {
   }
 
   private static boolean ash(Id type) {
-    return Digging.is(type, "soul_sand", "soul_soil", "magma_block");
+    return Digging.is(type, "soul_sand", "soul_soil", "magma_block", "netherrack", "basalt", "blackstone",
+        "smooth_basalt", "crimson_nylium", "warped_nylium", "nether_bricks", "red_nether_bricks");
   }
 
-  @ConfigDescription("Landings on soul sand, soul soil and magma hurt less.")
+  @ConfigDescription("Nether terrain cushions your falls and reduces damage from walking on magma. At rank III both hits are harmless.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Share of the fall damage cut on those blocks at levels 1, 2 and 3.", impact = "Higher values soften Nether landings more.")
-    double[] cutByLevel = {0.1D, 0.2D, 0.3D};
+    @ConfigDoc(value = "Share of fall and hot floor damage prevented on Nether ground at levels 1, 2 and 3.", impact = "Higher values soften Nether landings more.")
+    double[] cutByLevel = {0.5D, 0.75D, 1D};
   }
 }

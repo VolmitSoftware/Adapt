@@ -35,6 +35,7 @@ import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.MutationKit;
+import art.arcane.adapt.testkit.TestPlatform;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -47,6 +48,12 @@ final class SeaBench {
 
   SeaBench(Path data, Class<? extends SimpleSkill<?>> partnerSkill, String partner) {
     this(data, partnerSkill, partner, false);
+  }
+
+  /** A bench on {@code platform}, for tests that need fakes the default platform lacks, such as a viewer host. */
+  SeaBench(TestPlatform platform, Class<? extends SimpleSkill<?>> partnerSkill, String partner) {
+    bench = new SignatureBench(platform, List.of(SkillSeaborne.class, partnerSkill));
+    this.partner = partner;
   }
 
   /** With {@code partnerFirst} the partner's handlers register, and so run at one priority, before Seaborne's. */

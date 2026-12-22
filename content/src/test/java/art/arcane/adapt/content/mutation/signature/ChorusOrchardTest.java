@@ -197,6 +197,72 @@ class ChorusOrchardTest {
     assertThat(world.blockAt(3, 62, 3).type().isAir()).isTrue();
   }
 
+  @Test
+  void cuttingAChorusStemGrowsALivingFlowerOnANeighbouringPlantOneStep() {
+    kit.mutate("rift", "herbalism");
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 1);
+    chorusPlant(5);
+
+    cutChorus();
+
+    assertThat(world.blockAt(3, 61, 3).type()).isEqualTo(PLANT);
+    assertThat(world.blockAt(3, 62, 3).type()).isEqualTo(FLOWER);
+  }
+
+  @Test
+  void aDeadFlowerIsNotGrown() {
+    kit.mutate("rift", "herbalism");
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 3);
+    chorusPlant(5);
+    world.set(new BlockPos(3, 61, 3), FakeBlockState.of("chorus_flower").with("age", "5"));
+
+    cutChorus();
+
+    assertThat(world.blockAt(3, 61, 3).type()).isEqualTo(FLOWER);
+    assertThat(world.blockAt(3, 62, 3).type().isAir()).isTrue();
+  }
+
+  @Test
+  void aChorusPlantGrownByTheOrchardRipensNothing() {
+    kit.mutate("rift", "herbalism");
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 3);
+    chorusPlant(5);
+
+    try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
+      provenance.when(() -> XpProvenance.isBonemealed(argThat((BlockRef block) -> block != null
+          && block.pos().equals(new BlockPos(1, 61, 1))))).thenReturn(true);
+      cutChorus();
+    }
+
+    assertThat(world.blockAt(3, 61, 3).type()).isEqualTo(FLOWER);
+    assertThat(world.blockAt(3, 62, 3).type().isAir()).isTrue();
+  }
+
+  @Test
+  void aFlowerOnThePlantBeingCutIsNotGrown() {
+    kit.mutate("rift", "herbalism");
+    kit.learn("rift", "herbalism", AbilitySlot.FIRST, 3);
+    chorusPlant(0);
+    world.set(3, 61, 3, "air");
+
+    cutChorus();
+
+    assertThat(world.blockAt(1, 63, 1).type()).isEqualTo(FLOWER);
+    assertThat(world.blockAt(1, 64, 1).type().isAir()).isTrue();
+  }
+
+  /** A two-block chorus stem on end stone at (1, 61, 1) with a flower of {@code age} on top, in place of the wheat. */
+  private void chorusPlant(int age) {
+    world.set(1, 60, 1, "end_stone");
+    world.set(1, 61, 1, "chorus_plant");
+    world.set(1, 62, 1, "chorus_plant");
+    world.set(new BlockPos(1, 63, 1), FakeBlockState.of("chorus_flower").with("age", String.valueOf(age)));
+  }
+
+  private void cutChorus() {
+    adapt.post(new BlockBreakEvent(player, world.blockAt(1, 61, 1), true, 0));
+  }
+
   private PlayerTeleportEvent eat() {
     return adapt.post(new PlayerTeleportEvent(player, player.location(), new Loc(world, 40.5D, 61D, 40.5D),
         TeleportCause.CHORUS_FRUIT));

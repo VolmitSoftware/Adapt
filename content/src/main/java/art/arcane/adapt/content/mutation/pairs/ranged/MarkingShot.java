@@ -126,16 +126,16 @@ public final class MarkingShot extends PairAbility<MarkingShot.Config> {
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Pets sent after the mark at levels 1, 2 and 3.", impact = "Higher values send more of the pack.")
-    int[] petsByLevel = {1, 2, 3};
+    int[] petsByLevel = {2, 3, 4};
     @ConfigDoc(value = "Ticks the pets chase with the bonus at levels 1, 2 and 3.", impact = "Higher values keep the chase going longer.")
-    int[] chaseTicksByLevel = {80, 120, 160};
+    int[] chaseTicksByLevel = {120, 180, 240};
     @ConfigDoc(value = "Extra damage each bite on the mark deals at levels 1, 2 and 3.", impact = "Higher values make the chasing pets hit harder.")
     double[] bonusDamageByLevel = {1D, 2D, 3D};
     @ConfigDoc(value = "Blocks from you within which pets answer the mark.", impact = "Higher values call pets from farther away.")
     double petReach = 16D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 10_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4000L};
     }
   }
 }

@@ -44,7 +44,7 @@ class MarrowJabTest {
     OverflowHealBench.bones(bench, 2);
     OverflowHealBench.struck(bench, zombie, 8D);
 
-    assertThat(bench.kit.hit(bench.player, zombie, 4D, false).damage()).isEqualTo(6D);
+    assertThat(bench.kit.hit(bench.player, zombie, 4D, false).damage()).isEqualTo(7D);
     assertThat(bench.kit.hit(bench.player, zombie, 4D, false).damage()).isEqualTo(4D);
   }
 
@@ -55,7 +55,7 @@ class MarrowJabTest {
     OverflowHealBench.bones(bench, 2);
     OverflowHealBench.struck(bench, zombie, 8D);
 
-    assertThat(bench.kit.hit(bench.player, zombie, 4D, false).damage()).isEqualTo(8D);
+    assertThat(bench.kit.hit(bench.player, zombie, 4D, false).damage()).isEqualTo(10D);
   }
 
   @Test

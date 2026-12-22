@@ -74,12 +74,12 @@ public final class JetDecoy extends PairAbility<JetDecoy.Config> {
   @ConfigDescription("A Hydro Jet leaves a Shadow Decoy where you started it, and what chased you turns on it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the decoy lasts at levels 1, 2 and 3.", impact = "Higher values keep chasers busy longer.")
-    int[] decoyTicksByLevel = {40, 60, 80};
+    int[] decoyTicksByLevel = {70, 100, 140};
     @ConfigDoc(value = "Radius in blocks in which the decoy pulls mobs off you.", impact = "Higher values distract more of what chases you.")
     double radius = 12D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{25_000L, 20_000L, 15_000L};
+      cooldownMillisByLevel = new long[]{18_000L, 13_000L, 9000L};
     }
   }
 }

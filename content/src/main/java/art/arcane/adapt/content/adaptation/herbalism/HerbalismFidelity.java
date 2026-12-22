@@ -38,10 +38,8 @@ public final class HerbalismFidelity {
 
   static {
     LayerLook.declare(cueId("leaf_tuft"), LayerLook.tint(Id.minecraft("oak_leaves"), 0xCC5A9A3A));
-    LayerLook.declare(cueId("root_ring"), LayerLook.tint(Id.minecraft("rooted_dirt"), 0xCCFFFFFF));
     LayerLook.declare(cueId("root_tendrils"), LayerLook.tint(Id.minecraft("rooted_dirt"), 0xCCFFFFFF));
     LayerLook.declare(cueId("vine_wrap"), LayerLook.tint(Id.minecraft("vine"), 0xE05A9A3A));
-    LayerLook.declare(cueId("warm_flush"), LayerLook.aura(0xFF9A5A));
   }
 
   public static void cue(ContentComponent owner, Loc at, String name, FxArgs args, FxPriority priority, FxKind kind,

@@ -12,15 +12,19 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.preference.CommonPreferences;
+import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.projectile.ThrownHit;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.agility.AgilityAirDash;
+import art.arcane.adapt.content.adaptation.agility.AgilityDash;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.axe.AxeMotion;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.motion.MotionLedger;
@@ -32,18 +36,31 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Axes leading Agility, second ability: a thrown axe that sticks in a block pulls you to it like an Air Dash. */
+/**
+ * Axes leading Agility, second ability: a sneaking throw that sticks in a block pulls you to it, axe back in hand. In
+ * the air the pull spends one mid-air charge: Skyrunner's when held, else Air Dash's, else one pull per airtime.
+ */
 public final class HatchetTether extends PairAbility<HatchetTether.Config> {
   private static final Id MODDED_HIT = Id.adapt("axes/pair/hatchet_tether");
+  private static final String LANG = "mutated.signature.axes.agility.second.";
+  /** Which throws pull: sneaking throws only, or every throw. */
+  public static final PlayerPreference<Tether> TETHER = PlayerPreference.of("tether", Tether.class, Tether.SNEAK_THROWS,
+      List.of(new PlayerPreference.Choice<>(Tether.SNEAK_THROWS, Text.key(LANG + "tether_sneak"), Id.minecraft("leather_boots"), 1),
+          new PlayerPreference.Choice<>(Tether.EVERY_THROW, Text.key(LANG + "tether_every"), Id.minecraft("lead"), 1)))
+      .labelled(Text.key(LANG + "tether"));
   private static final int ANCHOR_TICKS = 100;
   private final Map<UUID, Anchor> anchors = new ConcurrentHashMap<>();
+  private final Map<UUID, Boolean> airPulled = new ConcurrentHashMap<>();
 
   private record Anchor(UUID axe, Loc at, FxAttach rope) {
   }
@@ -51,8 +68,21 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
   public HatchetTether(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
     requires(Worldsplitter.ID);
+    AxesAgilityInput.join(this);
     AxeThrow.onModdedHit(MODDED_HIT, this::anchored);
     MotionLedger.port().onAct(AxesDeclarations.KERNEL_HATCHET_TETHER, this::pulled);
+  }
+
+  @Override
+  public void unregister() {
+    AxesAgilityInput.leave(this);
+    airPulled.clear();
+    super.unregister();
+  }
+
+  @Override
+  public List<PlayerPreference<?>> getPlayerPreferences() {
+    return List.of(CommonPreferences.ENABLED, TETHER);
   }
 
   /** The rope's far end, fixed on the stuck axe; the client keeps the near end on the player. */
@@ -74,19 +104,19 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     }, travel);
   }
 
-  /** The modded tether goes through the same cooldown and Air Dash charge as the Bukkit pull. */
+  /** The modded tether goes through the same cooldown and mid-air charge as the Bukkit pull. */
   private void anchored(PlayerRef player, ThrownHit hit) {
     if (hit.block() == null || hit.entity() != null || getActiveLevel(player) <= 0
         || !player.world().uid().equals(hit.at().world().uid())) {
       return;
     }
-    fire(player, null, hit.at(), false, hit);
+    fire(player, null, hit.at(), false, new Stuck(hit, null, AxesKit.thrownSneaking(player, hit.thrown().entity().uuid())));
   }
 
   /** A stuck axe arms the tether kernel, which pulls at once; the anchor clears after a timeout. */
   private Outcome arm(PlayerRef player, ThrownHit hit, int level) {
     double range = byLevel(getConfig().rangeByLevel, level);
-    if (hit.at().distanceSquared(player.location()) > range * range || !hasDash(player)) {
+    if (hit.at().distanceSquared(player.location()) > range * range || !spendCharge(player)) {
       return Outcome.MISSED;
     }
     Loc at = hit.at();
@@ -102,9 +132,9 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     if (!AxeMotion.grant(player, AxesDeclarations.KERNEL_HATCHET_TETHER, tuning)) {
       anchors.remove(player.uuid());
       rope.end();
+      giveBack(player);
       return Outcome.MISSED;
     }
-    spendDash(player);
     AdaptApi.scheduler().runEntity(player, () -> {
       AxeMotion.grant(player, AxesDeclarations.KERNEL_HATCHET_TETHER, MotionTuning.ofLevel(level));
       Anchor left = anchors.get(player.uuid());
@@ -129,25 +159,40 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
         || !player.world().uid().equals(ball.world().uid())) {
       return;
     }
-    fire(player, null, ball.location(), false, e);
+    fire(player, null, ball.location(), false, new Stuck(null, e, AxesKit.thrownSneaking(player, ball.uuid())));
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent e) {
+    if (!airPulled.isEmpty() && e.player().isOnGround()) {
+      airPulled.remove(e.player().uuid());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    airPulled.remove(e.player().uuid());
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    ThrownHit stuck = context(ThrownHit.class);
-    if (stuck != null) {
-      return arm(use.player(), stuck, use.level());
+    Stuck stuck = context(Stuck.class);
+    if (stuck == null || !(stuck.sneaking() || use.adaptation().preference(use.player(), TETHER) == Tether.EVERY_THROW)) {
+      return Outcome.MISSED;
     }
-    ProjectileHitEvent e = context(ProjectileHitEvent.class);
+    if (stuck.modded() != null) {
+      return arm(use.player(), stuck.modded(), use.level());
+    }
+    ProjectileHitEvent e = stuck.event();
     Loc impact = use.at();
     PlayerRef player = use.player();
     double range = byLevel(getConfig().rangeByLevel, use.level());
-    if (e == null || impact == null || impact.distanceSquared(player.location()) > range * range || !spendDash(player)) {
+    if (e == null || impact == null || impact.distanceSquared(player.location()) > range * range) {
       return Outcome.MISSED;
     }
     Vec3 pull = impact.position().subtract(player.location().position());
     double distance = pull.length();
-    if (distance < 1D) {
+    if (distance < 1D || !spendCharge(player)) {
       return Outcome.MISSED;
     }
     AxesKit.recall(player, e.projectile().uuid());
@@ -163,31 +208,45 @@ public final class HatchetTether extends PairAbility<HatchetTether.Config> {
     return Outcome.INSTANT;
   }
 
-  /** Whether a pull may go: on the ground, without Air Dash, or with an Air Dash charge left. */
-  private static boolean hasDash(PlayerRef player) {
-    AgilityAirDash dash = owned(AgilityAirDash.ID, AgilityAirDash.class);
-    int level = AxesKit.level(player, dash);
-    return level <= 0 || player.isOnGround()
-        || dash.chargesUsed.getOrDefault(player.uuid(), 0) < dash.getMaxCharges(level);
-  }
-
-  private static boolean spendDash(PlayerRef player) {
-    if (!hasDash(player)) {
-      return false;
-    }
-    AgilityAirDash dash = owned(AgilityAirDash.ID, AgilityAirDash.class);
-    int level = AxesKit.level(player, dash);
-    if (level <= 0 || player.isOnGround()) {
+  /**
+   * Pays for a pull: free on the ground; in the air one Skyrunner charge when the player holds Skyrunner, else one Air
+   * Dash charge when they hold Air Dash, else the one air pull each airtime allows. False when it cannot be paid.
+   */
+  private boolean spendCharge(PlayerRef player) {
+    if (player.isOnGround()) {
       return true;
     }
-    int used = dash.chargesUsed.getOrDefault(player.uuid(), 0);
-    int max = dash.getMaxCharges(level);
-    dash.chargesUsed.put(player.uuid(), used + 1);
-    HudStatus.charges(player.uuid(), dash, Math.max(0, max - used - 1), max);
-    return true;
+    if (dashHeld(player)) {
+      return AgilityDash.spendAirCharge(player);
+    }
+    return airPulled.putIfAbsent(player.uuid(), Boolean.TRUE) == null;
   }
 
-  @ConfigDescription("A thrown axe that sticks in a block pulls you to it and spends one Air Dash charge in the air.")
+  /** Returns what {@link #spendCharge} took for a pull that could not start. */
+  private void giveBack(PlayerRef player) {
+    if (player.isOnGround()) {
+      return;
+    }
+    if (dashHeld(player)) {
+      AgilityDash.refundAirCharge(player);
+    } else {
+      airPulled.remove(player.uuid());
+    }
+  }
+
+  private static boolean dashHeld(PlayerRef player) {
+    return AxesKit.level(player, Skyrunner.ID) > 0 || AxesKit.level(player, AgilityAirDash.ID) > 0;
+  }
+
+  /** A throw that stuck: the Bukkit hit or the modded one, and whether the player threw it sneaking. */
+  private record Stuck(ThrownHit modded, ProjectileHitEvent event, boolean sneaking) {
+  }
+
+  public enum Tether {
+    SNEAK_THROWS, EVERY_THROW
+  }
+
+  @ConfigDescription("A sneaking throw that sticks in a block pulls you to it; in the air the pull spends one mid-air charge.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest pull in blocks at levels 1, 2 and 3.", impact = "Higher values reach farther anchors.")
     double[] rangeByLevel = {10D, 14D, 18D};

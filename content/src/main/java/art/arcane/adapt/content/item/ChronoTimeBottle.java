@@ -19,6 +19,8 @@
 package art.arcane.adapt.content.item;
 
 import art.arcane.adapt.api.item.CustomItem;
+import art.arcane.adapt.content.adaptation.chronos.ChronosRestoration;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.api.item.VanillaUse;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
@@ -58,6 +60,14 @@ public final class ChronoTimeBottle {
 
   public static void setStoredSeconds(ItemRef stack, double seconds) {
     STORED.replace(stack, new Data(Math.max(0, seconds)));
+  }
+
+  /**
+   * Takes {@code seconds} from the Time in a Bottle items the player carries, hands first and then the rest of the
+   * inventory; false and nothing taken when they hold less.
+   */
+  public static boolean spendCarried(PlayerRef player, double seconds) {
+    return ChronosRestoration.spendCharge(player.inventory(), seconds);
   }
 
   public static ItemRef withStoredSeconds(double seconds) {

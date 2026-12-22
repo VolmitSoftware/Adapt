@@ -101,7 +101,7 @@ public final class OvertimeInstinct extends PairAbility<OvertimeInstinct.Config>
   @ConfigDescription("Overtime stretches the buffs Hunter gives you when you are hit.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of Overtime's extension given to Hunter's on hit effects at levels 1, 2 and 3.", impact = "Higher values keep the buffs longer.")
-    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    double[] shareByLevel = {0.75D, 1D, 1.25D};
     @ConfigDoc(value = "Most ticks one effect is lengthened by.", impact = "Higher values allow longer stretches.")
     int maxBonusTicks = 600;
   }

@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.sword.SwordsKernels;
 import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.motion.MotionKernels;
 import art.arcane.adapt.platform.data.DataCodec;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.entity.EffectCategory;
@@ -78,7 +79,6 @@ public final class SwordsDeclarations {
   public static final Id CUE_FOCUS = cue("focus");
   public static final Id CUE_UNSEEN_BLADE = cue("unseen_blade");
   public static final Id CUE_RIFT_STREAK = cue("rift_streak");
-  public static final Id CUE_BRICK_PARRY = cue("brick_parry");
   public static final Id CUE_BROKEN_BLADE = cue("broken_blade");
   public static final Id CUE_HIT_PULSE = cue("hit_pulse");
   public static final Id CUE_BLEED_PULSE = cue("bleed_pulse");
@@ -92,7 +92,14 @@ public final class SwordsDeclarations {
   public static final Id CUE_MARROW_FLOW = cue("marrow_flow");
   public static final Id CUE_READ_THE_DUEL = cue("read_the_duel");
   public static final Id CUE_SHARED_CRESCENT = cue("shared_crescent");
-  public static final Id CUE_SKY_DUEL = cue("sky_duel");
+  public static final Id CUE_PASSING_CUT = cue("passing_cut");
+  public static final Id CUE_FOOTWORK = cue("footwork");
+  public static final Id CUE_SLIPPED_BLOW = cue("slipped_blow");
+  public static final Id CUE_ORRERY = cue("orrery");
+  public static final Id CUE_LOAD_BEARING = cue("load_bearing");
+  public static final Id CUE_BULWARK = cue("bulwark");
+  public static final Id CUE_FLYING_EDGE = cue("flying_edge");
+  public static final Id CUE_BARKBLOOD = cue("barkblood");
   public static final Id CUE_RIPOSTE_LANDED = cue("riposte_landed");
   public static final Id CUE_BLEED_OUT = cue("bleed_out");
   public static final Id CUE_POISON_OUT = cue("poison_out");
@@ -100,20 +107,19 @@ public final class SwordsDeclarations {
   public static final Id CUE_FOCUS_GUARD = cue("focus_guard");
   public static final Id CUE_DUAL_WIELD = cue("dual_wield");
   public static final Id CUE_WITHERBLADE = cue("witherblade");
+  public static final Id CUE_WITHERBLADE_WOUND = cue("witherblade_wound");
+  public static final Id CUE_WITHERBLADE_EDGE = cue("witherblade_edge");
   public static final Id CUE_UNSEEN_VANISH = cue("unseen_vanish");
   public static final Id CUE_VERDICT_STRIKE = cue("verdict_strike");
 
   /** Static layers. */
-  public static final Id LAYER_BLADE_COAT = LayerLook.declare(Id.adapt("swords/blade_coat"), LayerLook.aura(0xC9A8FF));
+  public static final Id LAYER_BLADE_COAT = LayerLook.declare(Id.adapt("swords/blade_coat"), LayerLook.NONE);
   public static final Id LAYER_BLADE_TRAIL = LayerLook.declare(Id.adapt("swords/blade_trail"), LayerLook.pips(0x9FE8FF));
-  public static final Id LAYER_EDGE_GLINT = LayerLook.declare(Id.adapt("swords/edge_glint"), LayerLook.aura(0xC9A8FF));
-  public static final Id LAYER_LIMP = LayerLook.declare(Id.adapt("swords/limp"), LayerLook.crack(LayerLook.Anchor.FEET));
-  public static final Id LAYER_WITHER_SHROUD = LayerLook.declare(Id.adapt("swords/wither_shroud"), LayerLook.tint(Id.minecraft("soul_sand"), 0xB0302830));
+  public static final Id LAYER_EDGE_GLINT = LayerLook.declare(Id.adapt("swords/edge_glint"), LayerLook.NONE);
+  public static final Id LAYER_LIMP = LayerLook.declare(Id.adapt("swords/limp"), LayerLook.NONE);
   public static final Id LAYER_GRINDSTONE = LayerLook.declare(Id.adapt("swords/grindstone"), LayerLook.item(LayerLook.Anchor.HAND));
-  public static final Id LAYER_STONECUTTER = LayerLook.declare(Id.adapt("swords/stonecutter"), LayerLook.item(LayerLook.Anchor.HAND));
-  public static final Id LAYER_SERVANT_TINGE = LayerLook.declare(Id.adapt("swords/servant_tinge"), LayerLook.aura(0xA0182A));
-  public static final Id LAYER_BLOOD_TRACK = LayerLook.declare(Id.adapt("swords/blood_track"), LayerLook.aura(0xB01818));
-  public static final Id LAYER_DUEL_HEALTH = LayerLook.declare(Id.adapt("swords/duel_health"), LayerLook.pips(0xB01818));
+  public static final Id LAYER_SERVANT_TINGE = LayerLook.declare(Id.adapt("swords/servant_tinge"), LayerLook.NONE);
+  public static final Id LAYER_BLOOD_TRACK = LayerLook.declare(Id.adapt("swords/blood_track"), LayerLook.NONE);
   public static final Id LAYER_SHIELD_ARROW = LayerLook.declare(Id.adapt("swords/shield_arrow"), LayerLook.item(LayerLook.Anchor.OFF_HAND));
 
   /** Bindings. Each follows a vanilla action, so a player who rebinds nothing keeps today's keys. */
@@ -124,7 +130,9 @@ public final class SwordsDeclarations {
   public static final Id KERNEL_LUNGE = kernel("lunge");
   public static final Id KERNEL_VERDICT = kernel("verdict");
   public static final Id KERNEL_LUNGE_PUSH = kernel("lunge_push");
+  /** Not declared: nothing pushes it since Sky Duel was replaced; LungeHelpers.SKY_HOLD still names it. */
   public static final Id KERNEL_SKY_DUEL = kernel("sky_duel");
+  public static final Id KERNEL_FOOTWORK = kernel("footwork");
   public static final Id KERNEL_KILLING_STEP = kernel("killing_step");
   public static final Id KERNEL_RIFT_LUNGE = kernel("rift_lunge");
   public static final Id KERNEL_BLINK = kernel("blink");
@@ -147,9 +155,10 @@ public final class SwordsDeclarations {
         swap("sweep_attack", "swords/slash"))));
     for (Id cue : List.of(CUE_MACHETE, CUE_EXECUTE, CUE_RIPOSTE, CUE_CYCLONE, CUE_LUNGE, CUE_WHET, CUE_CRESCENT,
         CUE_HAMSTRING, CUE_VERDICT, CUE_FLOW_BREAK, CUE_BLEED, CUE_POISON, CUE_HEIRLOOM, CUE_FOCUS,
-        CUE_UNSEEN_BLADE, CUE_RIFT_STREAK, CUE_BRICK_PARRY, CUE_BROKEN_BLADE, CUE_DUELISTS_SPACE, CUE_FED_FURROWS,
-        CUE_GUARDBREAKER, CUE_MARROW_FLOW, CUE_READ_THE_DUEL, CUE_SHARED_CRESCENT, CUE_SKY_DUEL, CUE_RIPOSTE_LANDED, CUE_BLEED_OUT, CUE_POISON_OUT, CUE_FLOW_STACK,
-        CUE_FOCUS_GUARD, CUE_DUAL_WIELD, CUE_WITHERBLADE, CUE_UNSEEN_VANISH, CUE_VERDICT_STRIKE)) {
+        CUE_UNSEEN_BLADE, CUE_RIFT_STREAK, CUE_BROKEN_BLADE, CUE_DUELISTS_SPACE, CUE_FED_FURROWS,
+        CUE_GUARDBREAKER, CUE_MARROW_FLOW, CUE_READ_THE_DUEL, CUE_SHARED_CRESCENT, CUE_PASSING_CUT, CUE_FOOTWORK, CUE_SLIPPED_BLOW, CUE_ORRERY, CUE_LOAD_BEARING, CUE_BULWARK, CUE_FLYING_EDGE, CUE_BARKBLOOD, CUE_RIPOSTE_LANDED, CUE_BLEED_OUT, CUE_POISON_OUT, CUE_FLOW_STACK,
+        CUE_FOCUS_GUARD, CUE_DUAL_WIELD, CUE_WITHERBLADE, CUE_WITHERBLADE_WOUND,
+        CUE_WITHERBLADE_EDGE, CUE_UNSEEN_VANISH, CUE_VERDICT_STRIKE)) {
       declarations.cue(cue, CueSource.renderer());
     }
     for (Id cue : List.of(CUE_HIT_PULSE, CUE_BLEED_PULSE, CUE_CYCLONE_NICK, CUE_VERDICT_LUNGE, CUE_GRIND_SET,
@@ -160,7 +169,7 @@ public final class SwordsDeclarations {
     declarations.motion(KERNEL_LUNGE, SwordsKernels.lunge(0.8D, 0.18D, 7, CUE_LUNGE));
     declarations.motion(KERNEL_VERDICT, SwordsKernels.queued(CUE_VERDICT));
     declarations.motion(KERNEL_LUNGE_PUSH, SwordsKernels.queued(CUE_LUNGE));
-    declarations.motion(KERNEL_SKY_DUEL, SwordsKernels.queued(CUE_SKY_DUEL));
+    declarations.motion(KERNEL_FOOTWORK, MotionKernels.ATTACK_SPRINT);
     declarations.motion(KERNEL_KILLING_STEP, SwordsKernels.dash(BIND_KILLING_STEP.id(), 2.2D, 2, 10, 1,
         CUE_RIFT_STREAK));
     declarations.motion(KERNEL_RIFT_LUNGE, SwordsKernels.queued(CUE_RIFT_STREAK));

@@ -70,10 +70,10 @@ class PackNotesTest {
   }
 
   @Test
-  void theFirstLevelCountsHalfThePetKills() {
+  void theFirstLevelCountsThreeQuartersOfPetKills() {
     PackNotes notes = learn(1);
 
-    assertThat(notes.share(1)).isEqualTo(0.5D);
+    assertThat(notes.share(1)).isEqualTo(0.75D);
     assertThat(notes.share(3)).isEqualTo(1D);
   }
 

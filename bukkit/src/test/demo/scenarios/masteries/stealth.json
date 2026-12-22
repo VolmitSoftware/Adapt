@@ -1,0 +1,455 @@
+{
+  "knife_work": {
+    "site": "meadow-flower",
+    "view": "home",
+    "shot": "pov",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill stealth 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:stealth/silent_step 1",
+      "adaptqa demo learn {actor} adapt:stealth/assassinate 4",
+      "adaptqa demo learn {actor} adapt:stealth/cutpurse 4",
+      "adaptqa demo learn {actor} adapt:stealth/umbral_recovery 4",
+      "adaptqa demo learn {actor} adapt:stealth/ghost_armor 7",
+      "adaptqa demo learn {actor} adapt:stealth/shadow_decoy 1",
+      "adaptqa proof mastery {actor} stealth/knife_work reset rs",
+      "adaptqa proof masterwork {actor} stealth on mw",
+      "adaptqa proof mastery {actor} stealth/knife_work grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:netherite_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin kwZ 0.5 0 -8.0 minecraft:zombie {attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:kwZ"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:kwZ",
+          "within": 8
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "tap",
+        "key": "sneak",
+        "ticks": 8
+      },
+      {
+        "verb": "approach",
+        "to": [
+          -2.0,
+          0,
+          2.0
+        ],
+        "stop": 0.3,
+        "face": false
+      },
+      {
+        "verb": "track",
+        "target": "tag:kwZ",
+        "ticks": 30,
+        "lag": 3,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:kwZ",
+          "within": 3.6
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "spar",
+        "target": "tag:kwZ",
+        "swings": 1,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "trigger": 1,
+        "timeout": 60
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 34
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "downward": "the tail looks down at the armor row the kill refilled",
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} unless entity @e[tag=kwZ,distance=..16]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "the stab kills the zombie"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "(adapt:veil|minecraft:invisibility)\":\\{\"amplifier\":0,\"duration\":(1[6-9]|[2-9]\\d)\\b",
+        "at": "result",
+        "control": true,
+        "text": "the kill wraps the actor in two seconds of veil that outlast the double; without Knife Work the veil goes with the double"
+      }
+    ],
+    "expect": {
+      "visual": "The actor leaves a short-lived shadow double for a zombie, steps aside and kills it with one stab; the double fades, but the veiled edge stays round the view and the armor row over the hearts snaps back to full."
+    }
+  },
+  "nightcloak": {
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "both",
+    "set": "arena",
+    "opponent": true,
+    "start": [
+      0.5,
+      0,
+      3.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill stealth 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:stealth/silent_step 3",
+      "adaptqa demo learn {actor} adapt:stealth/shadowmeld 2",
+      "adaptqa demo learn {actor} adapt:stealth/speed 3",
+      "adaptqa demo learn {actor} adapt:stealth/enderveil 2",
+      "adaptqa proof mastery {actor} stealth/nightcloak reset rs",
+      "adaptqa proof masterwork {actor} stealth on mw",
+      "adaptqa proof mastery {actor} stealth/nightcloak grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "item replace entity {opponent} weapon.mainhand with minecraft:bread 5",
+      "effect give {opponent} minecraft:hunger 3 255 true",
+      "execute as {actor} at @s run tp {opponent} ~0.4 ~ ~-5.5 184 14"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "opponent"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 14,
+        "style": "instant",
+        "actor": "opponent"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 34,
+        "actor": "opponent"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 160
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 10
+      },
+      {
+        "verb": "approach",
+        "target": "opponent",
+        "stop": 2.6
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "spar",
+        "target": "opponent",
+        "swings": 1,
+        "range": [
+          2.2,
+          3.0
+        ],
+        "trigger": 1,
+        "timeout": 60
+      },
+      {
+        "verb": "idle",
+        "ticks": 32
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "look",
+        "yaw": 360,
+        "pitch": 10,
+        "actor": "opponent"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "longWait": "the meld comes back about a second and a half after the cut; that wait is the result",
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "adapt:veil|minecraft:invisibility",
+        "at": "result",
+        "control": true,
+        "text": "a second and a half after the cut the actor is invisible again; plain Shadowmeld needs over two seconds to come back"
+      }
+    ],
+    "expect": {
+      "visual": "Melded invisible in the flowers, the actor creeps up on their eating friend and smacks him; they flicker into view with the hit, and before he has finished turning round they fade out again."
+    },
+    "povSubject": {
+      "target": "opponent"
+    }
+  },
+  "second_self": {
+    "site": "meadow-flower",
+    "view": "lakeside",
+    "shot": "pov",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill stealth 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:stealth/shadow_decoy 5",
+      "adaptqa demo learn {actor} adapt:stealth/decoy_swap 3",
+      "adaptqa demo learn {actor} adapt:stealth/smoke_pellet 1",
+      "adaptqa proof mastery {actor} stealth/second_self reset rs",
+      "adaptqa proof masterwork {actor} stealth on mw",
+      "adaptqa proof mastery {actor} stealth/second_self grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:gunpowder 12",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "adaptqa demo walkin ssZ -2.5 0 -9.0 minecraft:zombie {attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:ssZ"
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          6.5,
+          0.5,
+          -5.0
+        ]
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:ssZ",
+          "within": 8
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          6.5,
+          0.2,
+          -5.0
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 80
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "track",
+        "target": "tag:ssZ",
+        "ticks": 10,
+        "lag": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          5.5,
+          1.0,
+          -4.5
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=ssZ,limit=1] target",
+        "op": "became",
+        "pattern": "\"target\":\\{\"uuid\":\"[^\"]+\",\"type\":\"minecraft:(?!player\")",
+        "at": "result",
+        "control": true,
+        "text": "the zombie leaves the actor for the double standing in the far smoke; a plain pellet thrown wide draws nothing off"
+      }
+    ],
+    "expect": {
+      "visual": "With a zombie closing in, the actor crouches and lobs a smoke pellet well off to the side; the smoke dome rises there with a shadow double standing in it, and the zombie turns away toward the double."
+    }
+  }
+}

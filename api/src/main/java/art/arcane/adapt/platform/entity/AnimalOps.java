@@ -66,11 +66,20 @@ public interface AnimalOps {
    */
   boolean setLeashHolder(EntityRef entity, EntityRef holder);
 
+  /** Entity holding the entity's lead (a player, a fence knot, another mob), or null when it is not leashed. */
+  EntityRef leashHolder(EntityRef entity);
+
   /** True for a tameable entity that has been tamed. */
   boolean isTamed(EntityRef entity);
 
   /** True for a donkey, mule or llama that carries a chest. */
   boolean carriesChest(EntityRef entity);
+
+  /**
+   * The chest slots of a donkey, mule or llama that carries a chest, slot 0 first, without its saddle, armor or carpet
+   * slots. Live: writes change the animal's pack. Null when the entity carries no chest.
+   */
+  InventoryRef packInventory(EntityRef entity);
 
   /** One roll of the entity's loot table, or an empty list when it has none. */
   List<ItemRef> rollLoot(EntityRef entity, Random random);
@@ -126,4 +135,23 @@ public interface AnimalOps {
    * No-op for other entities.
    */
   void forgetAggro(EntityRef mob);
+
+  /**
+   * One roll of the piglin bartering table for {@code piglin}, as if it had taken {@code input}. Touches no inventory
+   * and drops nothing. Empty for other entities and for an input piglins do not barter for (anything but gold ingots).
+   */
+  List<ItemRef> rollBarter(EntityRef piglin, ItemRef input, Random random);
+
+  /**
+   * Sets a panda's main and hidden genes by name ({@code minecraft:normal}, {@code lazy}, {@code worried},
+   * {@code playful}, {@code brown}, {@code weak}, {@code aggressive}); an unknown name leaves that gene. No-op for other
+   * entities.
+   */
+  void setPandaGenes(EntityRef panda, Id main, Id hidden);
+
+  /** Keeps a piglin, piglin brute or hoglin from turning into its zombified form outside the Nether; no-op for others. */
+  void setImmuneToZombification(EntityRef entity, boolean immune);
+
+  /** Marks a bee as having stung (it then dies soon after) or not; no-op for other entities. */
+  void setHasStung(EntityRef bee, boolean stung);
 }

@@ -107,7 +107,7 @@ public final class WoundSeeker extends PairAbility<WoundSeeker.Config> {
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Blocks of seeking range wounded creatures add at levels 1, 2 and 3.", impact = "Higher values lock on from farther.")
-    double[] extraRangeByLevel = {4D, 8D, 12D};
+    double[] extraRangeByLevel = {8D, 14D, 20D};
     @ConfigDoc(value = "Seeking range before the wounded bonus, in blocks.", impact = "Higher values lock on from farther.")
     double baseRange = 16D;
     @ConfigDoc(value = "Health share below which a creature counts as badly wounded.", impact = "Higher values count lightly hurt creatures too.")

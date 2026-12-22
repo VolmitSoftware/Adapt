@@ -1,11 +1,13 @@
 package art.arcane.adapt.content.adaptation.excavation;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.field.Anchor;
 import art.arcane.adapt.api.field.AnchorPort;
 import art.arcane.adapt.api.field.AnchorSpec;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -87,12 +89,12 @@ public final class ExcavationFidelity {
 
   static {
     LayerLook.declare(cueId("clod_stuck"), LayerLook.item(LayerLook.Anchor.CHEST));
-    LayerLook.declare(cueId("dirt_face"), LayerLook.crack(LayerLook.Anchor.HEAD));
+    LayerLook.declare(cueId("dirt_face"), LayerLook.NONE);
     LayerLook.declare(cueId("dirt_pips"), LayerLook.pips(0x8A6A44));
     LayerLook.declare(cueId("grave_rise"), LayerLook.tint(Id.minecraft("coarse_dirt"), 0xCCFFFFFF));
-    LayerLook.declare(cueId("mud_lump"), LayerLook.crack(LayerLook.Anchor.CHEST));
+    LayerLook.declare(cueId("mud_lump"), LayerLook.item(LayerLook.Anchor.CHEST, Id.minecraft("mud")));
     LayerLook.declare(cueId("soil_crust"), LayerLook.tint(Id.minecraft("dirt"), 0xCCFFFFFF));
-    LayerLook.declare(cueId("sunder_cracks"), LayerLook.crack(LayerLook.Anchor.CHEST));
+    LayerLook.declare(cueId("sunder_cracks"), LayerLook.ARMOR_CRACK);
   }
 
   /** Plays cue {@code name}; viewers without it get {@code fallback}. */
@@ -105,6 +107,21 @@ public final class ExcavationFidelity {
   public static void cue(ContentComponent owner, EntityRef at, String name, FxArgs args, FxPriority priority,
                          FxKind kind, @Nullable PlayerRef cause, Consumer<FxEmitter> fallback) {
     Fx.cue(owner, at, new FxCue(cueId(name), args), priority, kind, cause, fallback);
+  }
+
+  /**
+   * Plays cue {@code name} on {@code player}'s own client alone for {@code ticks}; false when no client of theirs can,
+   * so the caller sends its fallback {@code .only(player)}.
+   */
+  public static boolean playOwn(ContentComponent owner, PlayerRef player, String name, FxArgs args, int ticks) {
+    FxAttach attach = Fx.attachOwn(owner, player, new FxCue(cueId(name), args), FxKind.AESTHETIC);
+    if (!attach.active()) {
+      return false;
+    }
+    if (!AdaptApi.scheduler().runEntity(player, attach::end, Math.max(1, ticks))) {
+      attach.end();
+    }
+    return true;
   }
 
   /** Breaks {@code ordered} as a staged wave; {@code onBreak} does each break. */
@@ -222,18 +239,11 @@ public final class ExcavationFidelity {
 
   /** Places a persistent cue host at {@code at}. */
   public static Optional<Anchor> anchor(Loc at, String channel, String key, String cue, FxArgs args, int ticks) {
-    return anchor(at, channel, key, cue, args, ticks, null);
-  }
-
-  /** Places a persistent cue host at {@code at} that carries {@code item} with it when one is given. */
-  public static Optional<Anchor> anchor(Loc at, String channel, String key, String cue, FxArgs args, int ticks,
-                                        @Nullable ItemRef item) {
     AnchorPort port = AnchorPort.current();
     if (!port.available()) {
       return Optional.empty();
     }
-    AnchorSpec spec = new AnchorSpec(cueId(channel), key, new FxCue(cueId(cue), args), ticks, true);
-    return port.place(at, item == null ? spec : spec.withItem(item));
+    return port.place(at, new AnchorSpec(cueId(channel), key, new FxCue(cueId(cue), args), ticks, true));
   }
 
   /** Grants kernel {@code kernel} with {@code charges} ready; false where motion is not predicted. */

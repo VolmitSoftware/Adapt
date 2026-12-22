@@ -21,6 +21,7 @@ package art.arcane.adapt.content.adaptation.sword;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -31,7 +32,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -49,15 +49,19 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 
 public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
   public static final Id ID = Id.adapt("sword/hamstring");
   private static final Rgb HAMSTRING = Rgb.of(0x8FE3FF);
   /** Masterwork hamstring stacks, by target. */
   private final Map<UUID, Stack> stacks = new ConcurrentHashMap<>();
+  private static final List<BiConsumer<PlayerRef, LivingRef>> APPLIED_LISTENERS = new CopyOnWriteArrayList<>();
 
   public SwordsHamstring() {
     super(ID);
@@ -87,29 +91,45 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
-    if (combat == null) {
-      return;
+    MeleeContext combat = SwordsHits.melee(this, e);
+    if (combat != null) {
+      strike(combat.attacker(), combat.target(), combat.level());
+    }
+  }
+
+  /**
+   * Hamstring on {@code target} as the attacker's sword hit would lay it, under its own fleeing rule; for a hit that
+   * was not a melee swing. False when it did not take or the attacker lacks Hamstring.
+   */
+  public boolean hamstring(PlayerRef attacker, LivingRef target) {
+    int level = getActiveLevel(attacker);
+    return level > 0 && canDamageTarget(attacker, target) && strike(attacker, target, level);
+  }
+
+  /** Reports each slow Hamstring lands, with the attacker and the target, on the attacker's thread. */
+  public static Subscription onApplied(BiConsumer<PlayerRef, LivingRef> listener) {
+    APPLIED_LISTENERS.add(listener);
+    return () -> APPLIED_LISTENERS.remove(listener);
+  }
+
+  private boolean strike(PlayerRef attacker, LivingRef target, int level) {
+    if (!isFleeing(target) && !VenomedEdge.slows(this, attacker, target)) {
+      return false;
     }
 
-    LivingRef target = combat.target();
-    if (!isFleeing(target) && !VenomedEdge.slows(this, combat.attacker(), target)) {
-      return;
-    }
-
-    int duration = getDurationTicks(combat.level());
+    int duration = getDurationTicks(level);
     if (duration <= 0) {
-      return;
+      return false;
     }
 
-    int stacked = masterworked(combat.attacker()) ? stack(combat.attacker(), target, duration) : 0;
+    int stacked = masterworked(attacker) ? stack(attacker, target, duration) : 0;
     if (stacked >= 0) {
       AdaptAttributeService.get().applyTimed(
           target,
           getId().toString(),
           "slow",
           Attributes.MOVEMENT_SPEED,
-          slowSpeedScalar(getSlowTier(combat.level()) + stacked),
+          slowSpeedScalar(getSlowTier(level) + stacked),
           AttributeOperation.ADD_MULTIPLIED_TOTAL,
           duration);
     }
@@ -117,14 +137,18 @@ public class SwordsHamstring extends SimpleAdaptation<SwordsHamstring.Config> {
       playerTarget.setSprinting(false);
     }
 
-    addStat(combat.attacker(), "swords.hamstring.hamstrings", 1);
-    xp(combat.attacker(), getConfig().xpPerHamstring);
+    addStat(attacker, "swords.hamstring.hamstrings", 1);
+    xp(attacker, getConfig().xpPerHamstring);
     FidelityKit.layer(target, SwordsDeclarations.LAYER_LIMP, HAMSTRING, 0, (int) duration);
-    cue(target.location().add(0, 0.3D, 0), new FxCue(SwordsDeclarations.CUE_HAMSTRING, FxArgs.builder().vector("direction", combat.attacker().location().direction()).build()), FxPriority.COMBAT,
-        FxKind.AESTHETIC, combat.attacker(), (FxEmitter fx) -> fx
+    cue(target.location().add(0, 0.3D, 0), new FxCue(SwordsDeclarations.CUE_HAMSTRING, FxArgs.builder().vector("direction", attacker.location().direction()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, attacker, (FxEmitter fx) -> fx
             .dustBurst(HAMSTRING, 6, 0.3D, 1.0F)
             .particle(Particles.CRIT, 4, 0.2D, 0, 0.2D, 0.05D, 0.02D)
             .chord(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.5F, 0.8F, Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 0.7F));
+    for (BiConsumer<PlayerRef, LivingRef> listener : APPLIED_LISTENERS) {
+      listener.accept(attacker, target);
+    }
+    return true;
   }
 
   /**

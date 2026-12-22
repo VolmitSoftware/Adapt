@@ -19,6 +19,8 @@ import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedPressure;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.Roots;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -37,6 +39,8 @@ import java.util.UUID;
  * punch would, and a punch soon after opens with the stacks a Combo Chain would have built, as bonus damage.
  */
 public final class SofteningShot extends PairAbility<SofteningShot.Config> {
+  static final Id PUNCH = Id.minecraft("entity.player.attack.weak");
+  static final Id CLOTH = Id.minecraft("block.wool.hit");
   private final Map<UUID, Primed> primed = playerState();
 
   public SofteningShot(MutationSlot slot) {
@@ -64,12 +68,20 @@ public final class SofteningShot extends PairAbility<SofteningShot.Config> {
         || ItemKinds.isMelee(player.inventory().mainHand())) {
       return;
     }
-    Primed opening = primed.remove(player.uuid());
+    if (getActiveLevel(player) <= 0 || !(e.entity() instanceof LivingRef target) || !TargetRules.harmable(this, player, target)) {
+      return;
+    }
+    Primed opening = primed.get(player.uuid());
     if (opening == null || !opening.target().equals(e.entity().uuid())
         || AdaptApi.clock().tick() - opening.tick() > getConfig().punchWindowTicks) {
       return;
     }
+    primed.remove(player.uuid(), opening);
     e.setDamage(e.damage() + (opening.stacks() * getConfig().damagePerStack));
+    if (TargetRules.movable(player, target)) {
+      target.setVelocity(target.velocity().withY(getConfig().launchPerStack * opening.stacks()));
+      Roots.daze(this, target, opening.stacks() * getConfig().stunPerStack, player);
+    }
     cue(e.entity(), new FxCue(RangedPairCues.SOFTENING_SHOT, FxArgs.builder().integer("stacks", opening.stacks()).flag("cash", true).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 4 + opening.stacks(), 0.3D));
   }
@@ -83,15 +95,20 @@ public final class SofteningShot extends PairAbility<SofteningShot.Config> {
     UnarmedPressure.stack(target, UnarmedPressure.WEAKNESS, getConfig().maxWeaknessAmplifier, getConfig().weaknessTicks);
     primed.put(use.player().uuid(), new Primed(target.uuid(), AdaptApi.clock().tick(), byLevel(getConfig().openingStacksByLevel, use.level())));
     cue(target, new FxCue(RangedPairCues.SOFTENING_SHOT, FxArgs.builder().integer("stacks", byLevel(getConfig().openingStacksByLevel, use.level())).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
-        (FxEmitter emitter) -> emitter.particle(Particles.WAX_ON, 2, 0D, 1.2D, 0D, 0.05D, 0D));
+        (FxEmitter emitter) -> emitter.particle(Particles.WAX_ON, 2, 0D, 1.2D, 0D, 0.05D, 0D)
+            .chord(PUNCH, 0.5F, 0.8F, CLOTH, 0.4F, 0.9F));
     return Outcome.INSTANT;
   }
 
   private record Primed(UUID target, long tick, int stacks) {
   }
 
-  @ConfigDescription("Arrow hits press Pressure Point into the target, and a punch soon after opens with combo stacks.")
+  @ConfigDescription("Your arrow slows and weakens its target. Follow with a punch to spend the stored pressure points, launch the monster and leave it dazed.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How hard each stored pressure point lifts a punched monster.", impact = "Higher values launch the target higher.")
+    double launchPerStack = 0.3D;
+    @ConfigDoc(value = "Ticks of daze per pressure point spent.", impact = "Higher values give more time for the next attack.")
+    int stunPerStack = 12;
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Combo stacks the opening punch counts as having at levels 1, 2 and 3.", impact = "Higher values make the opening punch hit harder.")

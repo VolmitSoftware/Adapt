@@ -12,9 +12,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** The shaft abilities fire from Landshaper's sneaking dig, so their text names Landshaper, never Burrow's gesture. */
 class ShaftTextTest {
-  private static final List<String> SHAFT_SLOTS = List.of("architect.second", "stealth.first", "agility.first",
-      "pickaxe.third", "blocking.third", "nether.second", "ranged.third", "seaborne.third", "axes.second",
-      "discovery.third", "rift.first");
+  private static final List<String> SHAFT_SLOTS = List.of("architect.second", "stealth.first", "pickaxe.third",
+      "nether.second", "ranged.third", "discovery.third", "rift.first");
 
   @Test
   void everyShaftAbilityNamesLandshaperInsteadOfBurrow() throws IOException {
@@ -24,13 +23,6 @@ class ShaftTextTest {
       assertThat(text).as(slot).contains("Landshaper").doesNotContain("Burrow shaft", "when you Burrow", "with Burrow",
           "Burrow digs", "Burrow keeps", "Burrow under", "Burrow beside", "Burrow near", "Burrow with", "Burrowing");
     }
-  }
-
-  @Test
-  void groundHeaveSaysToLookStraightDownWithAShovel() throws IOException {
-    String text = String.join("\n", section(lines(), "[mutated.signature.excavation.agility.third]"));
-
-    assertThat(text).contains("usage = \"Sneak, look straight down and right-click the ground under you with a shovel\"");
   }
 
   private static List<String> section(List<String> lines, String header) {

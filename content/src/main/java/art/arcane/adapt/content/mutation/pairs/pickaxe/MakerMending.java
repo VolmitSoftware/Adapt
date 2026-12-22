@@ -55,7 +55,11 @@ public final class MakerMending extends PairAbility<MakerMending.Config> {
     ItemRef off = player.inventory().offHand();
     if (getActiveLevel(player) > 0 && ItemKinds.isPickaxe(player.inventory().mainHand()) && mendable(off)
         && PickaxeSignals.anyActive(player, PickaxeSignals.REPAIR_RHYTHM, PickaxeSignals.ETERNAL_PICK)) {
-      watch.broke(player);
+      if (PickaxeSignals.dugOre(e)) {
+        fire(player, null, player.location(), false, e);
+      } else {
+        watch.broke(player);
+      }
     }
   }
 
@@ -71,7 +75,8 @@ public final class MakerMending extends PairAbility<MakerMending.Config> {
     if (!mendable(off)) {
       return Outcome.MISSED;
     }
-    off.setDamage(Math.max(0, off.damage() - byLevel(getConfig().repairByLevel, use.level())));
+    int[] points = context(BlockBreakEvent.class) == null ? getConfig().repairByLevel : getConfig().oreRepairByLevel;
+    off.setDamage(Math.max(0, off.damage() - Math.max(0, byLevel(points, use.level()))));
     player.inventory().setOffHand(off);
     AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_MEND_ARC, FxArgs.EMPTY, FxPriority.AMBIENT, FxKind.AESTHETIC,
         player, () -> fx(player.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player)
@@ -85,8 +90,10 @@ public final class MakerMending extends PairAbility<MakerMending.Config> {
         || ItemKinds.isLeggings(item) || ItemKinds.isBoots(item) || BlockingShields.isShield(item));
   }
 
-  @ConfigDescription("Repair Rhythm's repairs also mend the tool or armor piece in your off hand.")
+  @ConfigDescription("Carry damaged gear in your off hand. Each natural ore you strike repairs it in bulk. Repair Rhythm also mends it between veins.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Durability returned to offhand gear per hand-mined ore.", impact = "Higher values restore worn tools and armor sooner.")
+    int[] oreRepairByLevel = {8, 16, 32};
     @ConfigDoc(value = "Durability restored to the off-hand item per repair at levels 1, 2 and 3.", impact = "Higher values mend it faster.")
     int[] repairByLevel = {2, 3, 4};
   }

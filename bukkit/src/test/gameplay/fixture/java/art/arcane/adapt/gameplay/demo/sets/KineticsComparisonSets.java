@@ -10,6 +10,7 @@ import org.bukkit.World;
 import java.util.List;
 
 public final class KineticsComparisonSets implements DemoSetProvider {
+    private static final int MARKER_WEAR = 75;
     private static final List<DemoSet> SETS = List.of(
             new SimpleSet("kinetics-inspection-smash", new DemoSet.Pose(0.5, 5, 0.5, 180f, 50f),
                     new DemoSet.Pose(6.5, 3.2, -2.0, 90f, 8f), false,
@@ -37,21 +38,44 @@ public final class KineticsComparisonSets implements DemoSetProvider {
     }
 
     private static void buildSmash(World world, int x, int y, int z) {
-        DemoGeometry.fill(world, Material.STONE_BRICKS, x - 1, y, z, x + 1, y + 4, z + 2);
+        FieldStone.tower(world, x - 1, y, z, x + 1, y + 4, z + 2);
+        if (AgilitySets.natural(world)) {
+            FieldStone.trodden(world, x - 2, y - 1, z - 4, x + 2, z - 1);
+            return;
+        }
         DemoGeometry.fill(world, Material.POLISHED_ANDESITE, x - 2, y - 1, z - 4, x + 2, y - 1, z - 1);
     }
 
     private static void buildMeleeLane(World world, int x, int y, int z) {
-        DemoGeometry.fill(world, Material.STONE_BRICKS, x - 2, y - 1, z - 8, x + 2, y - 1, z + 2);
-        for (int offset = -8; offset <= 2; offset += 2) {
-            DemoGeometry.fill(world, Material.POLISHED_ANDESITE, x - 2, y - 1, z + offset, x + 2, y - 1, z + offset);
-        }
+        striped(world, x, y, z - 8, z + 2, z + 2);
     }
 
     private static void buildRunway(World world, int x, int y, int z) {
-        DemoGeometry.fill(world, Material.STONE_BRICKS, x - 2, y - 1, z - 42, x + 2, y - 1, z + 3);
-        for (int offset = -42; offset <= 2; offset += 2) {
-            DemoGeometry.fill(world, Material.POLISHED_ANDESITE, x - 2, y - 1, z + offset, x + 2, y - 1, z + offset);
+        striped(world, x, y, z - 42, z + 3, z + 2);
+    }
+
+    /**
+     * A lane five wide with a marker course every second block. On the flat plate stone bricks with andesite markers; on
+     * a natural site a worn dirt track with broken packed mud markers across its middle, so the distance stays readable
+     * without a paved strip.
+     */
+    private static void striped(World world, int x, int y, int fromZ, int toZ, int lastMarker) {
+        boolean natural = AgilitySets.natural(world);
+        if (natural) {
+            FieldStone.trodden(world, x - 2, y - 1, fromZ, x + 2, toZ);
+        } else {
+            DemoGeometry.fill(world, Material.STONE_BRICKS, x - 2, y - 1, fromZ, x + 2, y - 1, toZ);
+        }
+        for (int offset = fromZ; offset <= lastMarker; offset += 2) {
+            if (!natural) {
+                DemoGeometry.fill(world, Material.POLISHED_ANDESITE, x - 2, y - 1, offset, x + 2, y - 1, offset);
+                continue;
+            }
+            for (int dx = -1; dx <= 1; dx++) {
+                if (FieldStone.worn(x + dx, offset, MARKER_WEAR)) {
+                    world.getBlockAt(x + dx, y - 1, offset).setType(Material.PACKED_MUD, false);
+                }
+            }
         }
     }
 
@@ -68,7 +92,7 @@ public final class KineticsComparisonSets implements DemoSetProvider {
 
         @Override
         public Pose actorStart() {
-            return new Pose(-4.5, 0, -1.8, -65f, -45f);
+            return new Pose(-4.5, 0, -1.8, -65f, -20f);
         }
 
         @Override

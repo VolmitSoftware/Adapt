@@ -102,6 +102,6 @@ class RuneLoreTest extends AdaptTestBase {
       assertThat(moreSlots || higherTier).as("Runic rank %s", rank + 1).isTrue();
     }
     assertThat(config.extraSlotsByLevel.getLast()).isEqualTo(2);
-    assertThat(config.maxTierByLevel.getLast()).isEqualTo(3);
+    assertThat(config.maxTierByLevel.getLast()).isEqualTo(4);
   }
 }

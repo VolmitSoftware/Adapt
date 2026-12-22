@@ -107,7 +107,7 @@ public final class BlastingSkull extends PairAbility<BlastingSkull.Config> {
     int[] depthByLevel = {1, 2, 3};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{14_000L, 10_000L, 6000L};
     }
   }
 }

@@ -139,7 +139,7 @@ public final class SanguineDistill extends PairAbility<SanguineDistill.Config> {
       List<EffectInstance> higher = new ArrayList<>(effects.size());
       for (EffectInstance effect : effects) {
         higher.add(Brews.instant(effect.type()) || effect.amplifier() >= MAX_AMPLIFIER ? effect
-            : EffectInstance.of(effect.type(), effect.durationTicks(), effect.amplifier() + 1));
+            : EffectInstance.of(effect.type(), effect.durationTicks(), effect.amplifier() + 1).withParticles(effect.particles()));
       }
       Brews.setEffects(potion, higher);
       potion.data().set(SANGUINE, (byte) 1);

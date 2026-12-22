@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.rift;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.field.Anchor;
 import art.arcane.adapt.api.field.AnchorPort;
 import art.arcane.adapt.api.field.AnchorSpec;
@@ -10,9 +11,11 @@ import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.viewer.ScreenFx;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.mutation.pairs.ChunkTickets;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -42,7 +45,8 @@ import java.util.function.Predicate;
 /**
  * A rift doorway that exists at both ends while it is open: an anchor holds each end through chunk reloads, the
  * channel fills the near end's ring, then a field at each end stands open. Whoever walks into the near end comes out
- * of the far one; the caster's own crossing is handed back so the ability can settle its cost.
+ * of the far one; the caster's own crossing is handed back so the ability can settle its cost. A standing doorway
+ * ({@link #stand}) has an owner instead of a caster, no channel, and stays open until closed.
  */
 public final class RiftDoorway {
   private static final Rgb CHANNEL_TINT = new Rgb(120, 60, 200);
@@ -51,9 +55,12 @@ public final class RiftDoorway {
   private static final Map<UUID, RiftDoorway> BY_CASTER = new ConcurrentHashMap<>();
   private static final List<Consumer<RiftDoorway>> STAND_LISTENERS = new CopyOnWriteArrayList<>();
   private static final Map<Id, Carry> CARRIES = new ConcurrentHashMap<>();
+  private static final Map<UUID, Set<RiftDoorway>> STANDING = new ConcurrentHashMap<>();
 
   private final UUID id = UUID.randomUUID();
-  private final PlayerRef caster;
+  private final @Nullable PlayerRef caster;
+  private final UUID owner;
+  private final @Nullable Consumer<EntityRef> afterCross;
   private final Loc near;
   private final Loc far;
   private final Predicate<EntityRef> follower;
@@ -73,9 +80,12 @@ public final class RiftDoorway {
   private volatile boolean standing;
   private volatile boolean casterThrough;
 
-  private RiftDoorway(PlayerRef caster, Loc near, Loc far, Predicate<EntityRef> follower,
-                      Consumer<PlayerRef> casterCrossed, Runnable expired, BooleanSupplier settle) {
+  private RiftDoorway(@Nullable PlayerRef caster, UUID owner, Loc near, Loc far, Predicate<EntityRef> follower,
+                      Consumer<PlayerRef> casterCrossed, Runnable expired, BooleanSupplier settle,
+                      @Nullable Consumer<EntityRef> afterCross) {
     this.caster = caster;
+    this.owner = owner;
+    this.afterCross = afterCross;
     this.near = near;
     this.far = far;
     this.follower = follower;
@@ -140,7 +150,8 @@ public final class RiftDoorway {
     if (!available()) {
       return null;
     }
-    RiftDoorway doorway = new RiftDoorway(caster, near, far, follower, casterCrossed, expired, settle);
+    RiftDoorway doorway = new RiftDoorway(caster, caster.uuid(), near, far, follower, casterCrossed, expired, settle,
+        null);
     doorway.openTicks = openTicks;
     doorway.channelTicks = Math.max(1, channelTicks);
     if (!doorway.anchor("near", near, channelTicks + openTicks) || !doorway.anchor("far", far, channelTicks + openTicks)) {
@@ -157,6 +168,39 @@ public final class RiftDoorway {
       previous.close();
     }
     return doorway;
+  }
+
+  /**
+   * A doorway from {@code near} to {@code far} that stands open at once and stays open until {@link #close()}d; an
+   * owner may keep several and none needs the owner online. Whoever {@code mayCross} accepts walks in at the near end
+   * and comes out of the far one, a player only where Rift Gate's arrival checks admit them at the far end on that
+   * crossing. The far chunk is held only for the trip. {@code crossed} runs on the entity's thread after it arrives.
+   * Null when doorways cannot stand here or an end could not be placed.
+   */
+  public static @Nullable RiftDoorway stand(UUID owner, Loc near, Loc far, Predicate<EntityRef> mayCross,
+                                            Consumer<EntityRef> crossed) {
+    if (!available()) {
+      return null;
+    }
+    RiftDoorway doorway = new RiftDoorway(null, owner, near, far, mayCross, (PlayerRef ignored) -> {
+    }, () -> {
+    }, () -> true, crossed);
+    doorway.channelTicks = 1;
+    if (!doorway.anchor("near", near, 0) || !doorway.anchor("far", far, 0) || !doorway.openEnds(0)) {
+      doorway.close();
+      return null;
+    }
+    STANDING.computeIfAbsent(owner, (UUID ignored) -> ConcurrentHashMap.newKeySet()).add(doorway);
+    for (Consumer<RiftDoorway> listener : STAND_LISTENERS) {
+      listener.accept(doorway);
+    }
+    return doorway;
+  }
+
+  /** The standing doorways {@code owner} has open now. */
+  public static List<RiftDoorway> standing(UUID owner) {
+    Set<RiftDoorway> doors = STANDING.get(owner);
+    return doors == null ? List.of() : List.copyOf(doors);
   }
 
   /** The caster's doorway that is channelling or standing now. */
@@ -179,8 +223,13 @@ public final class RiftDoorway {
     return () -> STAND_LISTENERS.remove(listener);
   }
 
-  public PlayerRef caster() {
+  /** Who cast the doorway; null for a standing doorway. */
+  public @Nullable PlayerRef caster() {
     return caster;
+  }
+
+  public UUID owner() {
+    return owner;
   }
 
   public Loc near() {
@@ -241,6 +290,9 @@ public final class RiftDoorway {
   }
 
   private void edgeTint(int ticks) {
+    if (caster == null) {
+      return;
+    }
     ScreenPort.current().play(caster, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.55F, 5,
         Math.max(1, ticks - 10), 5, CHANNEL_TINT));
   }
@@ -254,7 +306,8 @@ public final class RiftDoorway {
     int ticks = open ? openTicks : Math.max(1, channelTicks - elapsedTicks());
     FxArgs.Builder args = FxArgs.builder().text("end", end).vector("to", (end.equals("near") ? far : near).position())
         .integer("ticks", ticks).integer("channel", channelTicks).flag("open", open)
-        .vector("direction", caster.location().direction().withY(0D));
+        .vector("direction", caster == null ? far.position().subtract(near.position()).withY(0D)
+            : caster.location().direction().withY(0D));
     Rgb colour = rim;
     if (colour != null) {
       args.color("rim", colour);
@@ -282,7 +335,14 @@ public final class RiftDoorway {
     if (!closed.compareAndSet(false, true)) {
       return;
     }
-    BY_CASTER.remove(caster.uuid(), this);
+    BY_CASTER.remove(owner, this);
+    Set<RiftDoorway> doors = STANDING.get(owner);
+    if (doors != null) {
+      doors.remove(this);
+      if (doors.isEmpty()) {
+        STANDING.remove(owner, doors);
+      }
+    }
     for (Field field : fields) {
       field.close();
     }
@@ -302,10 +362,20 @@ public final class RiftDoorway {
   }
 
   private void stand(int openTicks) {
-    if (standing || closed.get() || !caster.isOnline()) {
+    if (standing || closed.get() || caster == null || !caster.isOnline() || !openEnds(openTicks)) {
       expire();
       return;
     }
+    if (!AdaptApi.scheduler().runAt(near, this::expire, Math.max(1, openTicks))) {
+      expire();
+      return;
+    }
+    for (Consumer<RiftDoorway> listener : STAND_LISTENERS) {
+      listener.accept(this);
+    }
+  }
+
+  private boolean openEnds(int openTicks) {
     Field nearEnd = FieldPort.current().open(near, spec(openTicks, true)).orElse(null);
     Field farEnd = FieldPort.current().open(far, spec(openTicks, false)).orElse(null);
     if (nearEnd == null || farEnd == null) {
@@ -315,20 +385,13 @@ public final class RiftDoorway {
       if (farEnd != null) {
         farEnd.close();
       }
-      expire();
-      return;
+      return false;
     }
     fields.add(nearEnd);
     fields.add(farEnd);
     standing = true;
     refreshAnchors();
-    if (!AdaptApi.scheduler().runAt(near, this::expire, Math.max(1, openTicks))) {
-      expire();
-      return;
-    }
-    for (Consumer<RiftDoorway> listener : STAND_LISTENERS) {
-      listener.accept(this);
-    }
+    return true;
   }
 
   private FieldSpec spec(int openTicks, boolean entrance) {
@@ -343,6 +406,10 @@ public final class RiftDoorway {
 
   private void cross(EntityRef entity) {
     if (closed.get() || !crossed.add(entity.uuid())) {
+      return;
+    }
+    if (caster == null) {
+      crossStanding(entity);
       return;
     }
     if (entity.uuid().equals(caster.uuid())) {
@@ -369,6 +436,77 @@ public final class RiftDoorway {
     if (!scheduled) {
       crossed.remove(entity.uuid());
     }
+  }
+
+  private void crossStanding(EntityRef entity) {
+    if (carriesPlayer(entity) || (!invited.contains(entity.uuid()) && !follower.test(entity))) {
+      crossed.remove(entity.uuid());
+      return;
+    }
+    Vec3 offset = entity.location().position().subtract(near.position()).withY(0D);
+    Loc exit = far.add(offset.x(), 0D, offset.z());
+    if (!AdaptApi.scheduler().runEntity(entity, () -> crossStandingOwned(entity, exit))) {
+      crossed.remove(entity.uuid());
+    }
+  }
+
+  private void crossStandingOwned(EntityRef entity, Loc exit) {
+    Loc arrival = exit;
+    if (entity instanceof PlayerRef player) {
+      Adaptation<?> gate = AdaptApi.content().adaptation(RiftGate.ID).orElse(null);
+      arrival = closed.get() || gate == null ? null : admit(gate, player, entity.location(), exit);
+    }
+    Object trip = new Object();
+    int chunkX = far.blockX() >> 4;
+    int chunkZ = far.blockZ() >> 4;
+    if (arrival == null || closed.get() || !ChunkTickets.hold(far.world(), chunkX, chunkZ, trip)) {
+      crossed.remove(entity.uuid());
+      return;
+    }
+    CompletableFuture<Boolean> teleport;
+    try {
+      teleport = entity instanceof PlayerRef player ? move(player, arrival)
+          : entity.teleport(arrival, TeleportCause.PLUGIN, true);
+    } catch (RuntimeException error) {
+      AdaptApi.log().error("RiftDoorway failed", error);
+      teleport = null;
+    }
+    if (teleport == null) {
+      teleport = CompletableFuture.completedFuture(false);
+    }
+    teleport.whenComplete((Boolean moved, Throwable failure) -> {
+      crossed.remove(entity.uuid());
+      if (!AdaptApi.scheduler().runAt(far, () -> ChunkTickets.release(far.world(), chunkX, chunkZ, trip, false))) {
+        ChunkTickets.release(far.world(), chunkX, chunkZ, trip, false);
+      }
+      if (Boolean.TRUE.equals(moved) && failure == null && afterCross != null) {
+        AdaptApi.scheduler().runEntity(entity, () -> afterCross.accept(entity));
+      }
+    });
+  }
+
+  /** {@link RiftBlink#admitPredicted} for a same-world crossing; across worlds the same checks without that rule. */
+  private static @Nullable Loc admit(Adaptation<?> gate, PlayerRef player, Loc origin, Loc exit) {
+    if (origin.sameWorld(exit)) {
+      return RiftBlink.admitPredicted(gate, player, origin, exit);
+    }
+    Loc admitted = Integrations.announceTeleport(player, gate, origin, exit).orElse(null);
+    if (admitted == null || !admitted.sameWorld(exit)
+        || !admitted.world().isInsideBorder(admitted.position().add(-0.3D, 0D, -0.3D))
+        || !admitted.world().isInsideBorder(admitted.position().add(0.3D, 0D, 0.3D))
+        || !gate.canInteract(player, admitted) || !gate.checkRegion(player, admitted)) {
+      return null;
+    }
+    return admitted;
+  }
+
+  private static boolean carriesPlayer(EntityRef entity) {
+    for (EntityRef passenger : entity.passengers()) {
+      if (passenger instanceof PlayerRef) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private boolean riddenByCaster(EntityRef entity) {

@@ -10,7 +10,6 @@ final class PickaxeDetailCues {
     private static final Rgb STONE = new Rgb(128, 128, 128);
     private static final Rgb ASH = new Rgb(90, 90, 96);
     private static final Rgb GOLD = new Rgb(250, 205, 60);
-    private static final Rgb STEAM = new Rgb(226, 228, 232);
 
     private PickaxeDetailCues() {
     }
@@ -21,18 +20,6 @@ final class PickaxeDetailCues {
         senses(cues);
         bodies(cues);
         hauls(cues);
-    }
-
-    /** Each opened block sheds a tiny bent sliver of slag. Offset the drips across the face. */
-    static void moltenCrumb(CueKit k) {
-        Vec3 at = k.anchor();
-        double t = (k.age() + 1) / 10.0;
-        double lean = Math.sin(at.x() * 13 + at.y() * 5 + at.z() * 7);
-        double fall = .42 * t * t;
-        Vec3 tip = new Vec3(lean * (.14 + .13 * t), .19 - fall, .15 * lean);
-        MeshArt.taper(k, 0, t < .35 ? 0xFFC479 : t < .64 ? 0xC44A24 : 0x523948, .047, 1 - t * t,
-                tip.add(-.1 * lean, .09 + fall * .22, .02), tip.add(-.037 * lean, .058, -.046),
-                tip, tip.add(.035, -.042, .025));
     }
 
     /** Ore Chisel and its shots: pops, scuffs and the shatter of a worked-out face. */
@@ -89,7 +76,7 @@ final class PickaxeDetailCues {
             Vec3 face = k.anchor().subtract(axis.multiply(0.5D));
             TradeArt.fracture(k, 0, face, axis.multiply(-1.0D), k.number("radius", 0.9D) * (0.4D + 0.6D * Shells.ease((k.age() + 1.0D) / 3.0D)),
                     Shells.ease((12.0D - k.age()) / 5.0D));
-            TradeArt.chipsOut(k, 1, face, axis.multiply(-1.0D), Id.minecraft("stone"), 4, 0.1D, k.age(), 12);
+            TradeArt.chipsOut(k, 1, face, axis.multiply(-1.0D), Id.minecraft("stone"), TradeArt.Chips.thrown(4, 0.1D), k.age(), 12);
             if (k.at(0)) {
                 if (!k.flag("quiet")) {
                     k.sound("minecraft:block.stone.break", 0.5D, 0.7D);
@@ -109,17 +96,9 @@ final class PickaxeDetailCues {
                         drill.multiply(-0.055).add(0, 0.045, 0));
             }
         });
-        cues.cue("molten_crumb", 10, PickaxeDetailCues::moltenCrumb);
         cues.cue("vein_crumb", 10, (CueKit k) -> {
             if (k.at(0) && k.flag("sound")) {
                 k.sound("minecraft:block.stone.break", 0.5D, k.number("pitch", 0.8D));
-            }
-        });
-        cues.cue("shaft_crumb", 8, (CueKit k) -> {
-        });
-        cues.cue("backfill", 10, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.stone.place", 0.4D, 1.2D);
             }
         });
         cues.cue("hidden_vein", 12, (CueKit k) -> {
@@ -204,17 +183,6 @@ final class PickaxeDetailCues {
                 k.cone(k.brush("adapt:ore_glint", "minecraft:crit"), k.anchor(), Vec3.UP, 28, 3, 0.03, 0.07);
             }
         });
-        cues.cue("pact_snap", 12, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.anvil.place", 0.4D, 1.8D);
-            }
-            if (k.at(2)) {
-                k.sound("minecraft:block.amethyst_block.resonate", 0.5D, 0.8D);
-            }
-            if (k.at(6)) {
-                k.sound("minecraft:item.trident.return", 0.3D, 1.0D);
-            }
-        });
     }
 
     /** Effects on the miner's body: stone skin, climbs, rushes, seals and crowns. */
@@ -241,45 +209,6 @@ final class PickaxeDetailCues {
                 k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.8D);
             }
         });
-        cues.cue("climb_kick", 8, (CueKit k) -> {
-        });
-        cues.cue("rush_kick", 8, (CueKit k) -> {
-            Vec3 feet = k.anchor();
-            Vec3 heading = k.heading();
-            if (k.at(0)) {
-                k.cone(k.dust(STONE, 1.1F), feet.add(0.0D, 0.1D, 0.0D), heading.multiply(-1.0D).add(0.0D, 0.4D, 0.0D), 30.0D, 6,
-                        0.1D, 0.2D);
-            }
-            if (k.during(0, 4)) {
-                Vec3 side = CueKit.side(heading).multiply(k.age() % 2 == 0 ? 0.35D : -0.35D);
-                k.point(k.brush("adapt:speedline", "minecraft:crit"), feet.add(side).add(0.0D, 0.5D, 0.0D),
-                        heading.multiply(-0.25D));
-            }
-        });
-        cues.cue("lava_seal", 16, (CueKit k) -> {
-            Vec3 feet = k.anchor();
-            double radius = k.number("radius", 1.2D);
-            if (k.at(0)) {
-                k.sound("minecraft:block.fire.extinguish", 0.6D, 0.8D);
-            }
-            double share = TradeArt.eased(k);
-            TradeArt.heave(k, 0, feet, 0.4D + share * (radius - 0.4D), 0.45D, 0.15D * Math.sin(Math.min(1.0D, share * 1.4D) * Math.PI),
-                    Looks.strength(k, 2.0D, 6.0D), Id.minecraft("basalt"));
-            Looks.wave(k, 1, feet.add(0.0D, 0.15D, 0.0D), radius, radius + 0.5D, 2, 12, 4, STEAM.packed());
-        });
-        cues.cue("pit_snap", 10, (CueKit k) -> {
-            Vec3 feet = k.anchor();
-            TradeArt.fracture(k, 0, feet, 0.4D + 0.5D * Shells.ease((k.age() + 1.0D) / 3.0D), Shells.ease((10.0D - k.age()) / 4.0D));
-            if (k.at(0)) {
-                k.sound("minecraft:block.gravel.break", 0.5D, 0.8D);
-            }
-            if (k.during(1, 6)) {
-                k.point(k.dust(STONE, 0.9F), feet.add(k.gauss(0.3D), 0.2D, k.gauss(0.3D)), new Vec3(0.0D, -0.08D, 0.0D));
-            }
-            if (k.at(3)) {
-                k.scatter(k.brush("adapt:blood_drop", "minecraft:damage_indicator"), feet.add(0.0D, 0.6D, 0.0D), 2, 0.15D, 0.02D);
-            }
-        });
         cues.cue("rockslide_impact", 12, (CueKit k) -> {
             Vec3 at = k.anchor().add(0.0D, 0.5D, 0.0D);
             Vec3 heading = k.heading();
@@ -291,17 +220,6 @@ final class PickaxeDetailCues {
             if (k.during(1, 8)) {
                 k.point(k.dust(STONE, 1.4F), at.add(heading.multiply(-0.2D * k.age())).add(k.gauss(0.2D), -0.4D, k.gauss(0.2D)),
                         Vec3.ZERO);
-            }
-        });
-        cues.cue("seam_line", 8, (CueKit k) -> {
-            Vec3 from = k.anchor().add(0.0D, 1.0D, 0.0D);
-            Vec3 to = k.vector("to", from);
-            if (k.at(0)) {
-                k.sound("minecraft:item.trident.riptide_1", 0.5D, 1.4D);
-            }
-            TradeArt.chipTrail(k, 0, from, to, Id.minecraft("stone"), 4, (k.age() + 1.0D) / 6.0D, 0.1D);
-            if (k.at(5)) {
-                k.point(k.brush("adapt:ore_glint", "minecraft:wax_on").tint(GOLD), to, Vec3.ZERO);
             }
         });
     }
@@ -323,32 +241,14 @@ final class PickaxeDetailCues {
                 k.sound("minecraft:block.blastfurnace.fire_crackle", 0.6D, 1.0D);
             }
         });
-        cues.cue("ender_stow", 12, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.ender_chest.open", 0.3D, 1.5D);
-            }
-            if (k.at(10)) {
-                k.sound("minecraft:block.ender_chest.close", 0.3D, 1.5D);
-            }
-        });
         cues.cue("bore_bubbles", 12, (CueKit k) -> {
             if (k.at(8)) {
                 k.sound("minecraft:block.bubble_column.bubble_pop", 0.4D, 1.2D);
             }
         });
-        cues.cue("orb_gather", 12, (CueKit k) -> {
-            if (k.at(10)) {
-                k.sound("minecraft:entity.experience_orb.pickup", 0.3D, 1.4D);
-            }
-        });
         cues.cue("llama_pack", 12, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:entity.llama.chest", 0.5D, 1.1D);
-            }
-        });
-        cues.cue("relic_appraise", 14, (CueKit k) -> {
-            if (k.at(8)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.4D, 1.7D);
             }
         });
         cues.cue("spare_toss", 16, (CueKit k) -> {

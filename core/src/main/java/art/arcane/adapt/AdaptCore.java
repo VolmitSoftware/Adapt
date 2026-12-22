@@ -14,6 +14,7 @@ import art.arcane.adapt.engine.advancement.AdvancementManager;
 import art.arcane.adapt.engine.fx.FxDirector;
 import art.arcane.adapt.engine.batch.BuildBatches;
 import art.arcane.adapt.engine.item.AdaptItemGuard;
+import art.arcane.adapt.engine.mutation.engine.FarmRules;
 import art.arcane.adapt.engine.mutation.tool.MutationToolGuard;
 import art.arcane.adapt.engine.minion.MinionBurden;
 import art.arcane.adapt.engine.potion.BrewingManager;
@@ -199,6 +200,7 @@ public final class AdaptCore {
     registerCoreListener(new XpProvenanceListener());
     registerCoreListener(new AdaptationHost.PlayerDamageListener());
     registerCoreListener(new BonusBlockBreaks());
+    registerCoreListener(new FarmRules.FarmedDrops());
     registerCoreListener(new TemporaryBlockGuard());
     if (!ItemDurability.perStack()) {
       registerCoreListener(new ItemDurability());

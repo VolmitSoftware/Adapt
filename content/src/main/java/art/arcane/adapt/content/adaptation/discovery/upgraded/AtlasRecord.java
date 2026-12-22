@@ -1,11 +1,14 @@
 package art.arcane.adapt.content.adaptation.discovery.upgraded;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryStructures;
 import art.arcane.adapt.content.data.Json;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.GeneratedStructure;
+import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +58,10 @@ final class AtlasRecord {
     double maxY;
     double maxZ;
     boolean looted;
+    boolean stood;
+    double standX;
+    double standY;
+    double standZ;
 
     boolean inWorld(UUID worldId) {
       return worldId != null && worldId.toString().equals(world);
@@ -118,6 +125,10 @@ final class AtlasRecord {
     }
     Place place = point(id, Kind.STRUCTURE, structure.type().toString(), at);
     place.name = name;
+    place.stood = true;
+    place.standX = at.x();
+    place.standY = at.y();
+    place.standZ = at.z();
     place.x = centerX;
     place.z = centerZ;
     bound(place, bounds);
@@ -225,6 +236,31 @@ final class AtlasRecord {
       found = lead;
     }
     return found;
+  }
+
+  /**
+   * Where the player first stood inside a recorded structure, or the spot of a waypoint or biome entry; null for a
+   * search find, an unknown id or a world that is not loaded.
+   */
+  public @Nullable Loc firstStood(String placeId) {
+    Place place = place(placeId);
+    if (place == null || place.kind == Kind.LEAD) {
+      return null;
+    }
+    if (place.kind == Kind.STRUCTURE) {
+      return place.stood ? at(place, place.standX, place.standY, place.standZ) : null;
+    }
+    return at(place, place.x, place.y, place.z);
+  }
+
+  /** The place's position as a location in its world, or null when the world is not loaded. */
+  static @Nullable Loc at(Place place, double x, double y, double z) {
+    try {
+      WorldRef world = AdaptApi.platform().host().world(UUID.fromString(place.world));
+      return world == null ? null : new Loc(world, x, y, z);
+    } catch (IllegalArgumentException | NullPointerException invalid) {
+      return null;
+    }
   }
 
   void lead(Id type, String name, UUID worldId, String worldName, double atX, double atZ, Box bounds) {

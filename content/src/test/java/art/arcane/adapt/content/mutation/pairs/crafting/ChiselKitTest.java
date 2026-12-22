@@ -75,12 +75,12 @@ class ChiselKitTest {
   }
 
   @Test
-  void theTopLevelChiselLastsTwentyFourUses() {
+  void theTopLevelChiselLastsSixtyFourUses() {
     craft.ability(AbilitySlot.THIRD, 3, ChiselKit.class);
 
     ItemRef made = craft.prepare(CraftingBench.item("flint"), ChiselKit.RECIPE).result();
 
-    assertThat(made.lore()).anyMatch((String line) -> line.contains("[24]"));
+    assertThat(made.lore()).anyMatch((String line) -> line.contains("[64]"));
   }
 
   @Test

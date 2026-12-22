@@ -40,7 +40,7 @@ class DuelistsSpaceTest {
     DuelBenches.duelist(bench, 1);
     DuelMob foe = DuelMob.monster(bench.world, 1.5D, 0.5D);
 
-    DuelBenches.struck(bench, foe, 4D);
+    assertThat(DuelBenches.struck(bench, foe, 4D).isCancelled()).isTrue();
     bench.advance(1);
     double bonus = bench.kit.hit(bench.player, foe, 10D, false).damage();
     double plain = bench.kit.hit(bench.player, foe, 10D, false).damage();
@@ -71,7 +71,7 @@ class DuelistsSpaceTest {
     bench.kit.hit(bench.player, foe, 10D, false);
     double plain = bench.kit.hit(bench.player, foe, 10D, false).damage();
 
-    DuelBenches.struck(bench, foe, 4D);
+    assertThat(DuelBenches.struck(bench, foe, 4D).isCancelled()).isFalse();
 
     assertThat(bench.kit.hit(bench.player, foe, 10D, false).damage()).isEqualTo(plain);
   }

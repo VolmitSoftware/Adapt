@@ -1,14 +1,13 @@
 package art.arcane.adapt.content.adaptation.agility.upgraded;
 
-import art.arcane.adapt.api.motion.MotionResult;
-import art.arcane.adapt.api.motion.MotionTuning;
-import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
-import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.motion.MotionResult;
+import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.LingeringSound;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -16,8 +15,12 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.agility.AgilityDodge;
 import art.arcane.adapt.content.adaptation.agility.AgilityKip;
+import art.arcane.adapt.content.adaptation.agility.AgilityKipUp;
 import art.arcane.adapt.content.adaptation.agility.AgilityRoll;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.rift.RiftPearlRebound;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -34,8 +37,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 /**
  * Cat Reflexes, Roll Landing and Kip-Up fused: a share of projectiles is sidestepped while sprinting, falls up to a
  * height that rises with level end in a roll that takes no damage, and every hit turns into a speed burst, with a jump
@@ -45,7 +51,12 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
   public static final Id ID = Id.adapt("agility/upgrade/untouchable");
 
   private static final double SAFE_FALL_BLOCKS = 3D;
+  private static final Map<Id, BiFunction<PlayerRef, ProjectileRef, Double>> EXTRA_DODGES = new ConcurrentHashMap<>();
+  private static final List<BiConsumer<PlayerRef, Dodge>> DODGE_WATCHERS = new CopyOnWriteArrayList<>();
+  private static final List<BiConsumer<PlayerRef, ProjectileRef>> SIDESTEP_WATCHERS = new CopyOnWriteArrayList<>();
+  private final Map<UUID, Map<Id, Double>> rollBonuses = playerState();
   private final AgilityRoll roll = new AgilityRoll(this, playerState());
+  private final Map<UUID, UUID> attackers = playerState();
   public final Cooldowns struckAt = cooldowns();
   private final Map<UUID, Boolean> wasOnGround = playerState();
   private final MotionGrant kip = MotionGrant.of(AgilityMotionIds.KERNEL_KIP_UP);
@@ -74,6 +85,7 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
     if (getActiveLevel(p) > 0) {
       struckAt.clear(p.uuid());
       addStat(p, "agility.untouchable.recoveries", 1);
+      AgilityKipUp.launched(p, attackers.remove(p.uuid()));
     }
   }
 
@@ -99,7 +111,8 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
 
     withAdaptedPlayer(p, e, () -> {
       int level = getActiveLevel(p);
-      if (!p.isSprinting() || level <= 0 || !(ThreadLocalRandom.current().nextDouble() < getDodgeChance(level))) {
+      double chance = p.isSprinting() ? getDodgeChance(level) : extraDodgeChance(p, projectile);
+      if (level <= 0 || !(ThreadLocalRandom.current().nextDouble() < chance)) {
         return;
       }
 
@@ -107,7 +120,83 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
       AgilityDodge.sidestep(this, p, projectile);
       cue(p, MutationCue.FIGHT);
       addStat(p, "agility.untouchable.dodges", 1);
+      dodged(p, Dodge.PROJECTILE);
+      for (BiConsumer<PlayerRef, ProjectileRef> watcher : SIDESTEP_WATCHERS) {
+        watcher.accept(p, projectile);
+      }
     });
+  }
+
+  /**
+   * Lets a sidestep fire while walking or standing at the chance {@code chance} returns; 0 leaves the sprint rule. A
+   * sidestep it allows counts as a dodge like any other.
+   */
+  public static void extraDodge(Id owner, BiFunction<PlayerRef, ProjectileRef, Double> chance) {
+    EXTRA_DODGES.put(owner, chance);
+  }
+
+  private static double extraDodgeChance(PlayerRef p, ProjectileRef projectile) {
+    double best = 0D;
+    for (BiFunction<PlayerRef, ProjectileRef, Double> chance : EXTRA_DODGES.values()) {
+      Double value = chance.apply(p, projectile);
+      if (value != null && value > best) {
+        best = value;
+      }
+    }
+    return Math.min(1D, best);
+  }
+
+  /** Called on a dodged projectile and on a roll landing. */
+  public static Subscription onDodge(BiConsumer<PlayerRef, Dodge> watcher) {
+    DODGE_WATCHERS.add(watcher);
+    return () -> DODGE_WATCHERS.remove(watcher);
+  }
+
+  /** Called with the cancelled projectile when Untouchable sidesteps it; the shooter is the caller's to resolve. */
+  public static Subscription onSidestep(BiConsumer<PlayerRef, ProjectileRef> listener) {
+    SIDESTEP_WATCHERS.add(listener);
+    return () -> SIDESTEP_WATCHERS.remove(listener);
+  }
+
+  private static void dodged(PlayerRef p, Dodge dodge) {
+    for (BiConsumer<PlayerRef, Dodge> watcher : DODGE_WATCHERS) {
+      watcher.accept(p, dodge);
+    }
+  }
+
+  /** Raises the player's roll height by {@code share} of it for {@code source}; 0 removes it. */
+  public void rollBonus(UUID player, Id source, double share) {
+    if (share == 0D) {
+      Map<Id, Double> held = rollBonuses.get(player);
+      if (held != null) {
+        held.remove(source);
+        if (held.isEmpty()) {
+          rollBonuses.remove(player);
+        }
+      }
+      return;
+    }
+    rollBonuses.computeIfAbsent(player, (UUID ignored) -> new ConcurrentHashMap<>()).put(source, share);
+  }
+
+  private double maxRolledFall(PlayerRef p, int level) {
+    double share = 0D;
+    Map<Id, Double> held = rollBonuses.get(p.uuid());
+    if (held != null) {
+      for (double value : held.values()) {
+        share += value;
+      }
+    }
+    return getMaxRolledFall(level) * Math.max(0D, 1D + share);
+  }
+
+  /** Untouchable's struck path, speed burst, recovery charge and cue, without a hit; no-op without Untouchable. */
+  public void burst(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level > 0) {
+      attackers.remove(p.uuid());
+      struck(p, level);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -120,7 +209,15 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
     if (level <= 0) {
       return;
     }
+    if (e.damager() instanceof LivingRef attacker) {
+      attackers.put(p.uuid(), attacker.uuid());
+    } else {
+      attackers.remove(p.uuid());
+    }
+    struck(p, level);
+  }
 
+  private void struck(PlayerRef p, int level) {
     int durationTicks = getSpeedDurationTicks(level);
     struckAt.mark(p.uuid());
     if (MotionGrant.live() && kip.granted(p.uuid())) {
@@ -148,7 +245,7 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
     withAdaptedPlayer(p, e, () -> {
       int level = getActiveLevel(p);
       double prevented = e.damage();
-      if (level <= 0 || prevented <= 0D || fallHeight(p, prevented) > getMaxRolledFall(level)) {
+      if (level <= 0 || prevented <= 0D || fallHeight(p, prevented) > maxRolledFall(p, level)) {
         return;
       }
 
@@ -158,6 +255,7 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
       }
       cue(p, MutationCue.BOON);
       addStat(p, "agility.untouchable.fall-damage-prevented", prevented);
+      dodged(p, Dodge.ROLL);
     });
   }
 
@@ -200,6 +298,7 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
     struckAt.clear(id);
     AgilityKip.push(this, p, direction, getConfig().recoverySpeed);
     addStat(p, "agility.untouchable.recoveries", 1);
+    AgilityKipUp.launched(p, attackers.remove(id));
   }
 
   /** The height of the fall that dealt {@code damage}: the tracked fall distance, else what the damage implies. */
@@ -237,6 +336,9 @@ public class Untouchable extends SkillUpgrade<Untouchable.Config> {
   public long getRecoveryWindowMillis(int level) {
     return (long) (getConfig().recoveryWindowMillisBase + (level * getConfig().recoveryWindowMillisPerLevel));
   }
+
+  /** What {@link #onDodge} reports. */
+  public enum Dodge { PROJECTILE, ROLL }
 
   @ConfigDescription("Sprinting dodges most projectiles, falls up to a height end in a roll, and every hit becomes a speed burst.")
   public static class Config extends SkillUpgrade.Config {

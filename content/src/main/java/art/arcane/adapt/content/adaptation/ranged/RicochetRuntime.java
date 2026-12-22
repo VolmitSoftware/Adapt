@@ -154,6 +154,7 @@ record RicochetProjectileTemplate(
     int maximum,
     double bonusDamage,
     Loc hitCenter,
+    RangedRicochetBolt.Bounce bounce,
     RicochetTransition transition,
     RicochetCarriedState carried
 ) {
@@ -168,6 +169,7 @@ record RicochetProjectileTemplate(
         maximum,
         bonusDamage,
         hitCenter,
+        bounce,
         transition,
         carried
     );

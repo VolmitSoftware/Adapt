@@ -93,17 +93,31 @@ public class StealthUmbralRecovery extends SimpleAdaptation<StealthUmbralRecover
     AdaptApi.scheduler().runEntity(killer, () -> applyRecovery(killer, refund, extension, maxInvisibility));
   }
 
+  /** Gives only the hunger refund of the player's level, never the invisibility extension. */
+  public void refundHunger(PlayerRef player) {
+    int level = player == null ? 0 : getActiveLevel(player);
+    if (level <= 0 || !player.isOnline() || !refund(player, getRefund(level))) {
+      return;
+    }
+    addStat(player, "stealth.umbral-recovery.recoveries", 1);
+    xp(player, getConfig().xpOnRecovery);
+  }
+
+  private static boolean refund(PlayerRef p, int refund) {
+    if (p.foodLevel() >= 20) {
+      return false;
+    }
+    p.setFoodLevel(Math.min(20, p.foodLevel() + refund));
+    p.setSaturation(Math.min(p.foodLevel(), p.saturation() + refund));
+    return true;
+  }
+
   private void applyRecovery(PlayerRef p, int refund, int extension, int maxInvisibility) {
     if (!p.isOnline()) {
       return;
     }
 
-    boolean recovered = false;
-    if (p.foodLevel() < 20) {
-      p.setFoodLevel(Math.min(20, p.foodLevel() + refund));
-      p.setSaturation(Math.min(p.foodLevel(), p.saturation() + refund));
-      recovered = true;
-    }
+    boolean recovered = refund(p, refund);
 
     boolean extended = false;
     EffectInstance current = p.effect(StealthFx.hide());

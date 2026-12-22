@@ -13,7 +13,7 @@
       "class": "UnbrokenCombo",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/unarmed/upgraded/UnbrokenCombo.java",
       "fuses": ["adapt:unarmed/combo_chain", "adapt:unarmed/pressure_point"],
-      "triggers": ["EntityDamageByEntityEvent", "EntityDamageEvent", "PlayerInteractEvent"]
+      "triggers": ["EntityDamageByEntityEvent", "EntityDamageEvent", "PlayerInteractEvent", "PrePlayerAttackEntityEvent"]
     },
     {
       "name": "adapt:unarmed/upgrade/seismic_throw",

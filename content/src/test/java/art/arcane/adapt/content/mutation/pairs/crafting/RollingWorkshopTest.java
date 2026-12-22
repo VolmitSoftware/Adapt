@@ -33,10 +33,10 @@ class RollingWorkshopTest {
   }
 
   @Test
-  void closingGivesBackSixtyPercentAtTheFirstLevel() {
+  void closingGivesBackEightyPercentAtTheFirstLevel() {
     craft.ability(AbilitySlot.FIRST, 1, RollingWorkshop.class);
 
-    assertThat(speedAfterCraftingOnTheMove()).isCloseTo(0.6D, within(1.0E-9D));
+    assertThat(speedAfterCraftingOnTheMove()).isCloseTo(0.8D, within(1.0E-9D));
   }
 
   @Test
@@ -87,7 +87,7 @@ class RollingWorkshopTest {
     PortableBench.open(craft);
     PortableBench.close(craft);
 
-    assertThat(craft.bench.player.velocity().length()).isCloseTo(0.6D, within(1.0E-9D));
+    assertThat(craft.bench.player.velocity().length()).isCloseTo(0.8D, within(1.0E-9D));
   }
 
   /** A one-block step forward, which the server velocity of a walking player never holds. */

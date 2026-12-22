@@ -44,7 +44,7 @@ class GroundedGhostTest {
 
     PairTests.move(bench, 0D);
 
-    assertThat(bench.player.attributeValue(Attributes.KNOCKBACK_RESISTANCE)).isCloseTo(before + 0.3D, within(1.0E-9D));
+    assertThat(bench.player.attributeValue(Attributes.KNOCKBACK_RESISTANCE)).isCloseTo(before + 0.4D, within(1.0E-9D));
   }
 
   @Test

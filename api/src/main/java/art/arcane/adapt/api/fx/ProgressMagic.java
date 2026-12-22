@@ -43,6 +43,21 @@ public enum ProgressMagic {
   public static final int IVORY = 0xFFF6C9;
   public static final int TRAIL_TICKS = 7;
   public static final int SPARKS = 5;
+  /** Widest the moving tip is drawn, in blocks, however wide its stroke. */
+  public static final double HEAD_MOST = 0.9;
+  /**
+   * The rank seal: a ring laid at the feet in the skill's material that opens from {@link #SEAL_INNER} to
+   * {@link #SEAL_OUTER} blocks over {@link #SEAL_OPEN} ticks, holds, and is gone by {@link #SEAL_TICKS}. It never rises
+   * past the shins, so it marks a level-up from a distance without covering the player.
+   */
+  public static final int SEAL_TICKS = 22;
+  public static final int SEAL_OPEN = 8;
+  public static final double SEAL_INNER = 0.45;
+  public static final double SEAL_OUTER = 1.05;
+  /** Width of the seal's ring, in blocks. */
+  public static final double SEAL_BAND = 0.16;
+  /** Height of the low rim that stands on the seal's edge, in blocks. */
+  public static final double SEAL_RIM = 0.22;
   private final int ticks;
   private final List<Flight> flights;
 
@@ -57,6 +72,28 @@ public enum ProgressMagic {
 
   public List<Flight> flights() {
     return flights;
+  }
+
+  /** The seal's radius at {@code tick}. */
+  public static double sealRadius(double tick) {
+    return SEAL_INNER + (SEAL_OUTER - SEAL_INNER) * Ease.OUT_QUAD.apply(tick / SEAL_OPEN);
+  }
+
+  /** How much of the seal shows at {@code tick}: in over two ticks, held, and out from tick 12; 0 outside its life. */
+  public static double sealStrength(double tick) {
+    if (tick < 0 || tick >= SEAL_TICKS) {
+      return 0;
+    }
+    return Ease.SMOOTH.apply(tick / 2) * Ease.SMOOTH.apply((SEAL_TICKS - tick) / (SEAL_TICKS - 12D));
+  }
+
+  /** {@code rgb} lifted 55 percent toward white: the hot core of a stroke drawn in that colour. */
+  public static int lit(int rgb) {
+    return (lift((rgb >> 16) & 255) << 16) | (lift((rgb >> 8) & 255) << 8) | lift(rgb & 255);
+  }
+
+  private static int lift(int channel) {
+    return (int) Math.round(channel + (255 - channel) * 0.55);
   }
 
   /** The skill's own gesture. Add-on skills without a score keep the default paths. */
@@ -91,9 +128,11 @@ public enum ProgressMagic {
   public record Spark(Vec3 at, double size, double turn) {
   }
 
-  /** Loose light behaves like the material being moved by the gesture. */
+  /** The material the gesture moves. Loose motes fly like it and the client draws them as it. */
   public enum Wake {
-    EMBER, CHIP, SPRAY, LEAF, ASH, THREAD, ECHO, INK, DUST, VEIL, GLINT, THORN
+    EMBER, CHIP, SPRAY, LEAF, ASH, THREAD, ECHO, INK, DUST, VEIL, GLINT, THORN,
+    /** Spray whose last two motes fork down like a small lightning strike. */
+    STORM
   }
 
   /** The star flies through each waypoint in order. Its tail and loose sparks can linger after it stops. */
@@ -126,7 +165,7 @@ public enum ProgressMagic {
     public Vec3 trailPoint(double tick, double lag) {
       double span = switch (wake) {
         case GLINT, THREAD, VEIL -> 1.0;
-        case LEAF, SPRAY, ASH -> 0.76;
+        case LEAF, SPRAY, STORM, ASH -> 0.76;
         case THORN, INK -> 0.62;
         default -> 0.0;
       };
@@ -144,7 +183,7 @@ public enum ProgressMagic {
       double taper = 1 - lag / TRAIL_TICKS;
       taper = switch (wake) {
         case CHIP, THORN -> taper * taper;
-        case LEAF, SPRAY -> taper * (0.45 + Math.sin(4 * lag / TRAIL_TICKS));
+        case LEAF, SPRAY, STORM -> taper * (0.45 + Math.sin(4 * lag / TRAIL_TICKS));
         case THREAD, GLINT -> Math.sqrt(taper);
         case VEIL -> Math.sin(Math.PI * taper) * 0.84;
         default -> taper;
@@ -159,15 +198,15 @@ public enum ProgressMagic {
         double flare = Math.max(0, 1 - Math.abs(tick - end) / 4);
         double size = switch (wake) {
           case VEIL, INK, THREAD -> 2.35 + 0.6 * flare;
-          case THORN, CHIP, SPRAY -> 1.6 + 0.95 * flare;
+          case THORN, CHIP, SPRAY, STORM -> 1.6 + 0.95 * flare;
           default -> 2.6 + 1.55 * flare;
         };
         double turn = switch (wake) {
-          case GLINT, INK, SPRAY, ASH, ECHO -> 0.14 * Math.sin(tick * 0.35);
+          case GLINT, INK, SPRAY, STORM, ASH, ECHO -> 0.14 * Math.sin(tick * 0.35);
           case LEAF, THREAD, VEIL, THORN -> 0.42 * Math.sin(tick * 0.23);
           default -> tick * (gold ? -0.09 : 0.12);
         };
-        return new Spark(point(tick), width * size * shine, turn);
+        return new Spark(point(tick), Math.min(HEAD_MOST, width * size * shine), turn);
       }
       double birth = start + (end - start) * switch (index) {
         case 1 -> 0.17;
@@ -175,16 +214,19 @@ public enum ProgressMagic {
         case 3 -> 0.69;
         default -> 0.94;
       };
-      double t = Ease.LINEAR.apply((tick - birth) / 10);
       double side = index % 2 == 0 ? -1 : 1;
       Vec3 origin = point(birth);
+      if (wake == Wake.STORM && index >= 3) {
+        return fork(origin, Ease.LINEAR.apply((tick - birth) / 6), side, index);
+      }
+      double t = Ease.LINEAR.apply((tick - birth) / 10);
       if (t <= 0 || t >= 1) {
         return new Spark(origin, 0, 0);
       }
       double depth = (index < 3 ? 0.45 : -0.38) * t;
       Vec3 at = switch (wake) {
         case CHIP -> origin.add(0.51 * side * t, 1.7 * t * (0.83 - t), depth);
-        case SPRAY -> origin.add(0.69 * t, t * (1.7 + side * 0.35 - 2.1 * t), depth);
+        case SPRAY, STORM -> origin.add(0.69 * t, t * (1.7 + side * 0.35 - 2.1 * t), depth);
         case LEAF -> origin.add(side * 0.28 * Math.sin(t * 6), 0.36 * Math.sin(t * 4), depth);
         case ASH -> origin.add(0.18 * Math.sin(8 * t + index) * t, 0.96 * t, depth * 0.45);
         case THREAD -> point(birth + 4 * t).add(0, side * 0.12 * Math.sin(6 * t), 0);
@@ -198,6 +240,16 @@ public enum ProgressMagic {
       };
       double twinkle = Math.sin(Math.PI * t) * (1 + 0.34 * Math.sin(12 * t + index));
       return new Spark(at, width * 1.42 * twinkle, side * (index + 2.4 * t));
+    }
+
+    /** Falls 0.6 below its waypoint over six ticks, stepping 0.08 to alternate sides at each third. */
+    private Spark fork(Vec3 origin, double t, double side, int index) {
+      if (t <= 0 || t >= 1) {
+        return new Spark(origin, 0, 0);
+      }
+      double step = (int) (t * 3) % 2 == 0 ? side : -side;
+      double twinkle = Math.sin(Math.PI * t) * (1 + 0.34 * Math.sin(12 * t + index));
+      return new Spark(origin.add(0.08 * step, -0.6 * t, 0), width * 1.42 * twinkle, side * (index + 2.4 * t));
     }
   }
 }

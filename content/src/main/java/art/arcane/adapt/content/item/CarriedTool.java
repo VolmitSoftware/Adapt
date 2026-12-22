@@ -49,12 +49,7 @@ public final class CarriedTool {
       ItemWear.damage(player, EquipmentSlot.OFF_HAND, amount);
       return;
     }
-    ItemRef tool = inventory.item(slot);
-    if (tool == null || tool.isEmpty() || tool.isUnbreakable() || tool.maxDamage() <= 0) {
-      return;
-    }
-    tool.setDamage(Math.min(tool.maxDamage() - 1, tool.damage() + amount));
-    inventory.setItem(slot, tool);
+    ItemWear.setDamage(player, slot, inventory.item(slot).damage() + amount);
   }
 
   private static boolean pays(ItemRef item, Predicate<ItemRef> kind, int cost) {

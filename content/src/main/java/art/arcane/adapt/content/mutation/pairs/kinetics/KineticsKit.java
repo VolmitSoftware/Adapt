@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.kinetics;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
@@ -14,6 +15,7 @@ import art.arcane.adapt.content.adaptation.kinetics.KineticsChargeLance;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsHeavyFrame;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsImpalePin;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsQuakeGuard;
+import art.arcane.adapt.content.adaptation.kinetics.KineticsShockwave;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -26,6 +28,8 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -34,20 +38,113 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 /** Small checks the Kinetics abilities share: smashes, braces, forms, pins, runs and nearby creatures. */
-final class KineticsKit {
+public final class KineticsKit {
   static final int MAX_CREATURES = 16;
+  static final double GRAVITY = 0.08D;
+  private static final int ARC_EXTRA_TICKS = 40;
   static final double PIN_NEAR = 3.0D;
   static final double SCALE_EPSILON = 0.01D;
 
   private KineticsKit() {
   }
 
-  /** The player whose mace smash {@code e} lands, else null. */
+  /**
+   * The player whose smash {@code e} lands, else null. Only a mace smash counts, or one posted inside
+   * {@link #asSmasher} by a pair ability that declares itself a smasher.
+   */
   static @Nullable PlayerRef smasher(EntityAttemptSmashAttackEvent e) {
-    return e.entity() instanceof PlayerRef player && KineticsWindburst.smashLands(e.originalResult(), e.result())
-        ? player : null;
+    if (!(e.entity() instanceof PlayerRef player) || !KineticsWindburst.smashLands(e.originalResult(), e.result())) {
+      return null;
+    }
+    return KineticsShockwave.countsAsSmash(e) ? player : null;
+  }
+
+  /**
+   * Runs {@code post} as a declared smasher: every smash it posts on this thread counts for the Kinetics pair smash
+   * listeners and {@link #onSmash} whatever the weapon. Pair abilities wrap their synthetic smash in it, for example
+   * {@code KineticsKit.asSmasher(() -> MaceSmash.post(p, target, weapon))}.
+   */
+  public static <T> T asSmasher(Supplier<T> post) {
+    return KineticsShockwave.asSmasher(post);
+  }
+
+  /**
+   * Fires on every landed smash on a creature that counts (a mace, or one posted inside {@link #asSmasher}) with the
+   * player and the creature's location, on the smasher's thread.
+   */
+  public static void onSmash(Id key, BiConsumer<PlayerRef, Loc> listener) {
+    KineticsShockwave.onSmash(key, (PlayerRef player, LivingRef target) -> listener.accept(player, target.location()));
+  }
+
+  /**
+   * Launches {@code mover} on a ballistic arc that lands on {@code target} after falling at least {@code minDrop}, then
+   * re-aims each tick at the target's current place, held within {@code maxSteer} blocks of the first landing point.
+   * Velocity only. Steering stops on landing, under a ceiling, when the target is gone or when {@code admit} refuses
+   * the next position. False when no arc was started.
+   */
+  static boolean arcTo(Adaptation<?> owner, LivingRef mover, Supplier<@Nullable Loc> target, double minDrop,
+                       double maxSteer, Predicate<Loc> admit) {
+    Loc start = mover.location();
+    Loc aim = target.get();
+    if (aim == null || !aim.sameWorld(start) || ceiling(mover)) {
+      return false;
+    }
+    double apex = Math.max(start.y(), aim.y()) + Math.max(0.5D, minDrop);
+    double rise = Math.sqrt(2D * GRAVITY * (apex - start.y()));
+    int ticks = Math.max(1, (int) Math.ceil(flightTicks(rise, start.y(), aim.y())));
+    Vec3 launch = new Vec3((aim.x() - start.x()) / ticks, rise, (aim.z() - start.z()) / ticks);
+    if (!admit.test(start.add(launch.x(), launch.y(), launch.z()))) {
+      return false;
+    }
+    mover.setVelocity(launch);
+    Vec3 landing = aim.position();
+    AtomicInteger age = new AtomicInteger();
+    AtomicReference<TaskHandle> handle = new AtomicReference<>();
+    handle.set(AdaptApi.scheduler().repeatEntity(mover, () -> {
+      int tick = age.incrementAndGet();
+      Loc at = mover.location();
+      Loc now = target.get();
+      Vec3 velocity = mover.velocity();
+      if (!owner.isRuntimeRegistered() || !mover.isValid() || mover.isDead() || tick > ticks + ARC_EXTRA_TICKS
+          || (tick > 1 && mover.isOnGround()) || now == null || !now.sameWorld(at)
+          || (velocity.y() > 0D && ceiling(mover))
+          || !admit.test(at.add(velocity.x(), velocity.y(), velocity.z()))) {
+        stop(handle);
+        return;
+      }
+      Vec3 drift = now.position().subtract(landing).withY(0D);
+      double driftLength = drift.length();
+      Vec3 goal = driftLength > maxSteer && driftLength > 0D
+          ? landing.add(drift.multiply(Math.max(0D, maxSteer) / driftLength)) : landing.add(drift);
+      double left = Math.max(1D, flightTicks(velocity.y(), at.y(), now.y()));
+      mover.setVelocity(new Vec3((goal.x() - at.x()) / left, velocity.y(), (goal.z() - at.z()) / left));
+    }, 1L, 1L, () -> stop(handle)));
+    return true;
+  }
+
+  /** Ticks until a body rising at {@code vy} from {@code y} falls back to {@code landY} under gravity alone. */
+  static double flightTicks(double vy, double y, double landY) {
+    double height = Math.max(0D, y - landY);
+    return (vy + Math.sqrt((vy * vy) + (2D * GRAVITY * height))) / GRAVITY;
+  }
+
+  private static boolean ceiling(EntityRef mover) {
+    Loc head = mover.location().add(0D, mover.height() + 0.5D, 0D);
+    return mover.world().blockAt(head).isSolid();
+  }
+
+  private static void stop(AtomicReference<TaskHandle> handle) {
+    TaskHandle task = handle.get();
+    if (task != null) {
+      task.cancel();
+    }
   }
 
   /** {@link Mutations#workingLevel} of the registered adaptation {@code id}; 0 when it is missing. */

@@ -65,6 +65,8 @@ class HorseArcherTest {
     HorseArcher archer = bench.handler("ranged", "taming", AbilitySlot.SECOND, HorseArcher.class);
     RangedMob horse = horseOf("horse", Vec3.ZERO);
     doReturn(horse).when(rider).vehicle();
+    // The runtime ticker runs on wall-clock time; on a slow run it would resample the horse inside the advance.
+    bench.adapt.core().getTicker().clear();
     archer.sample(rider);
 
     bench.advance(5);

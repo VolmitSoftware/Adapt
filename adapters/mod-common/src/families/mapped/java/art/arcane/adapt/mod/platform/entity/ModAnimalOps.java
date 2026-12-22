@@ -1,13 +1,17 @@
 package art.arcane.adapt.mod.platform.entity;
 
+import art.arcane.adapt.api.world.LootPort;
 import art.arcane.adapt.mod.feature.mixin.MobSelectorsAccess;
 import art.arcane.adapt.mod.platform.ModContentAliases;
 import art.arcane.adapt.mod.platform.ModRefs;
+import art.arcane.adapt.mod.platform.mixin.AbstractHorseAccess;
 import art.arcane.adapt.mod.platform.mixin.MushroomCowAccess;
 import art.arcane.adapt.mod.platform.mixin.VillagerAccess;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.InventorySlice;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -20,6 +24,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -45,6 +50,9 @@ import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.Strider;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raider;
@@ -65,6 +73,8 @@ import java.util.Random;
 import java.util.UUID;
 
 public final class ModAnimalOps implements AnimalOps {
+    private static final Id PIGLIN_BARTERING = Id.minecraft("gameplay/piglin_bartering");
+
     @Override
     public boolean isPeacefulAnimalType(Id entityType) {
         if (entityType == null) {
@@ -188,6 +198,15 @@ public final class ModAnimalOps implements AnimalOps {
     }
 
     @Override
+    public EntityRef leashHolder(EntityRef entity) {
+        if (!(handle(entity) instanceof Leashable leashable) || !leashable.isLeashed()) {
+            return null;
+        }
+        Entity holder = leashable.getLeashHolder();
+        return holder == null ? null : ModRefs.entity(holder);
+    }
+
+    @Override
     public boolean isTamed(EntityRef entity) {
         Entity handle = handle(entity);
         return (handle instanceof TamableAnimal tamable && tamable.isTame())
@@ -197,6 +216,18 @@ public final class ModAnimalOps implements AnimalOps {
     @Override
     public boolean carriesChest(EntityRef entity) {
         return handle(entity) instanceof AbstractChestedHorse horse && horse.hasChest();
+    }
+
+    @Override
+    public InventoryRef packInventory(EntityRef entity) {
+        if (!(handle(entity) instanceof AbstractChestedHorse horse) || !horse.hasChest()) {
+            return null;
+        }
+        SimpleContainer container = ((AbstractHorseAccess) horse).adapt$inventory();
+        // Saddle and armor slots come first on the versions that keep them here; the chest slots are always last.
+        int chest = Math.min(horse.getInventoryColumns() * 3, container.getContainerSize());
+        return new InventorySlice(new ModInventoryRef(() -> ((AbstractHorseAccess) horse).adapt$inventory()),
+            container.getContainerSize() - chest, chest);
     }
 
     @Override
@@ -401,5 +432,56 @@ public final class ModAnimalOps implements AnimalOps {
 
     private static Entity handle(EntityRef entity) {
         return entity == null ? null : ModRefs.entity(entity);
+    }
+    /** Rolled from the bartering table with the level's random, as vanilla does; {@code random} is not used here. */
+    @Override
+    public List<ItemRef> rollBarter(EntityRef piglin, ItemRef input, Random random) {
+        Entity handle = handle(piglin);
+        if (!(handle instanceof Piglin) || input == null || !ModRefs.item(input).is(Items.GOLD_INGOT)) {
+            return List.of();
+        }
+        return LootPort.current().roll(PIGLIN_BARTERING, piglin.location(), null, 0);
+    }
+
+    @Override
+    public void setPandaGenes(EntityRef panda, Id main, Id hidden) {
+        if (!(handle(panda) instanceof Panda handle)) {
+            return;
+        }
+        Panda.Gene mainGene = gene(main);
+        Panda.Gene hiddenGene = gene(hidden);
+        if (mainGene != null) {
+            handle.setMainGene(mainGene);
+        }
+        if (hiddenGene != null) {
+            handle.setHiddenGene(hiddenGene);
+        }
+    }
+
+    private static Panda.Gene gene(Id name) {
+        if (name == null) {
+            return null;
+        }
+        for (Panda.Gene gene : Panda.Gene.values()) {
+            if (gene.name().equalsIgnoreCase(name.path())) {
+                return gene;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public void setImmuneToZombification(EntityRef entity, boolean immune) {
+        Entity handle = handle(entity);
+        if (handle instanceof AbstractPiglin piglin) {
+            piglin.setImmuneToZombification(immune);
+        } else if (handle instanceof Hoglin hoglin) {
+            hoglin.setImmuneToZombification(immune);
+        }
+    }
+
+    /** The stung flag has only a private setter and no accessor yet, so mods leave it. */
+    @Override
+    public void setHasStung(EntityRef bee, boolean stung) {
     }
 }

@@ -17,6 +17,7 @@ import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -57,7 +58,7 @@ public final class BarbedArrows extends PairAbility<BarbedArrows.Config> {
   @Override
   public Outcome run(BlockUse use) {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
-    if (e == null || !(use.target() instanceof LivingRef target) || !canDamageTarget(use.player(), target)) {
+    if (e == null || !(use.target() instanceof LivingRef target) || !TargetRules.harmable(this, use.player(), target)) {
       return Outcome.MISSED;
     }
     long bleedMillis = byLevel(getConfig().bleedMillisByLevel, use.level());
@@ -66,6 +67,16 @@ public final class BarbedArrows extends PairAbility<BarbedArrows.Config> {
     if (target.maxHealth() > 0D && target.health() / target.maxHealth() <= getConfig().executeThreshold) {
       e.setDamage(e.damage() * (1D + (getConfig().executeBonus * byLevel(getConfig().executeShareByLevel, use.level()))));
       executed = true;
+      if (!(target instanceof PlayerRef)) {
+        int remaining = byLevel(getConfig().splinterTargetsByLevel, use.level());
+        for (LivingRef near : TargetRules.hostiles(this, use.player(), target.location(), getConfig().splinterRadius, remaining + 1)) {
+          if (!near.uuid().equals(target.uuid()) && remaining > 0
+              && bleed.start(near, use.player(), getConfig().damagePerPulse, SwordBleed.procCount(bleedMillis))) {
+            ArrowShots.layer(near, RangedFidelity.LAYER_LODGED_ARROW, 1, (int) (bleedMillis / 50L));
+            remaining--;
+          }
+        }
+      }
     }
     if (!bled && !executed) {
       return Outcome.MISSED;
@@ -78,8 +89,12 @@ public final class BarbedArrows extends PairAbility<BarbedArrows.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Arrows bleed what they hit, and hit low targets harder as Executioner's Edge does.")
+  @ConfigDescription("Arrows leave bleeding wounds. A hit on a badly wounded monster deals extra damage and scatters barbs that make nearby monsters bleed too.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Monsters struck by splinters from a finishing shot.", impact = "Higher values spread bleeding to more monsters.")
+    int[] splinterTargetsByLevel = {2, 4, 6};
+    @ConfigDoc(value = "Maximum distance a barb travels from the target.", impact = "Higher values reach farther.")
+    double splinterRadius = 5D;
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Milliseconds an arrow's bleed lasts at levels 1, 2 and 3.", impact = "Higher values bleed longer.")

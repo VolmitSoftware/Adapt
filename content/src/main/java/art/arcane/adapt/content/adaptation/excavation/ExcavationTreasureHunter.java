@@ -32,9 +32,9 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -82,7 +82,7 @@ public class ExcavationTreasureHunter extends SimpleAdaptation<ExcavationTreasur
     }
 
     PlayerRef p = e.player();
-    if (!ItemKinds.isShovel(p.inventory().mainHand())) {
+    if (BonusBreaks.isActive(p) || ShovelInHand.resolve(p) == null) {
       return;
     }
 

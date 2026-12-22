@@ -48,7 +48,7 @@ class BloodLanceTest {
   }
 
   @Test
-  void theLanceCarriesHalfTheSwordsPoisonAtTheFirstLevel() {
+  void theLanceCarriesThreeQuartersTheSwordsPoisonAtTheFirstLevel() {
     bench.ability("tragoul", "swords", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("tragoul", "swords", AbilitySlot.FIRST, BloodLance.class)).isNotNull();
     FakeLiving target = MutationKit.zombie(bench.world, 6.5D, SignatureBench.Y, 0.5D);
@@ -57,7 +57,7 @@ class BloodLanceTest {
     LanceTestKit.kill(bench, MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D), 1D);
 
     assertThat(target.damageTaken()).isPositive();
-    assertThat(target.effect(POISON).durationTicks()).isEqualTo((int) (poisonMillis() * 0.5D / 50L));
+    assertThat(target.effect(POISON).durationTicks()).isEqualTo((int) (poisonMillis() * 0.75D / 50L));
   }
 
   @Test

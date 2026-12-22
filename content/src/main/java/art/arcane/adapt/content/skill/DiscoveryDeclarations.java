@@ -11,7 +11,6 @@ import art.arcane.adapt.api.declare.SoundDefinition;
 import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.mutation.pairs.discovery.CalculatedFallKernel;
 import art.arcane.adapt.content.mutation.pairs.discovery.PulseLeapKernel;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.fx.ParticleSpec;
@@ -25,7 +24,7 @@ public final class DiscoveryDeclarations {
   public static final Id SKILL = Id.adapt("discovery");
 
   public static final ParticleDefinition INK_STROKE = new ParticleDefinition(Id.adapt("ink_stroke"), "ink_stroke",
-      ParticleDefinition.Motion.STREAK, 16, 0.32F, 0.32F, ParticleDefinition.Tint.NONE, false, Particles.SQUID_INK);
+      ParticleDefinition.Motion.STREAK, 16, 0.3F, 0.3F, ParticleDefinition.Tint.NONE, false, Particles.SQUID_INK);
   public static final ParticleDefinition INK_DOT = new ParticleDefinition(Id.adapt("ink_dot"), "ink_dot",
       ParticleDefinition.Motion.GLINT, 30, 0.06F, 0.04F, ParticleDefinition.Tint.NONE, false, Particles.SQUID_INK);
   public static final ParticleDefinition PAW_PRINT = new ParticleDefinition(Id.adapt("paw_print"), "paw_print",
@@ -34,10 +33,7 @@ public final class DiscoveryDeclarations {
       ParticleDefinition.Motion.STREAK, 28, 0.22F, 0.22F, ParticleDefinition.Tint.NONE, true, Particles.WAX_ON);
 
   public static final Id CUE_FIRST_FOOTFALL = cue("first_footfall");
-  public static final Id CUE_BOTANIST = cue("botanist");
-  public static final Id CUE_OVERLOOK = cue("overlook");
-  public static final Id CUE_BOOKMARK = cue("bookmark");
-  public static final Id CUE_REMEDY = cue("remedy");
+  public static final Id CUE_READY_REMEDY = cue("ready_remedy");
   public static final Id CUE_UNITY = cue("unity");
   public static final Id CUE_WORLD_ARMOR = cue("world_armor");
   public static final Id CUE_XP_SHIELD = cue("xp_shield");
@@ -54,18 +50,14 @@ public final class DiscoveryDeclarations {
   public static final Id CUE_INK_LINE = cue("ink_line");
   public static final Id CUE_FOLD_OUT = cue("fold_out");
   public static final Id CUE_GROUND_RIPPLE = cue("ground_ripple");
-  public static final Id CUE_MAP_PIN = cue("map_pin");
   public static final Id CUE_PARRY = cue("parry");
-  public static final Id CUE_BOTTLE_POUR = cue("bottle_pour");
   public static final Id CUE_LOREKEEPER = cue("lorekeeper");
   public static final Id CUE_ARMOR_MOTES = cue("armor_motes");
   public static final Id CUE_PAGE_FLUTTER = cue("page_flutter");
   public static final Id CUE_MEND_DROPLETS = cue("mend_droplets");
-  public static final Id CUE_BARK_SHIELD = cue("bark_shield");
   public static final Id CUE_DRAWN_LINE = cue("drawn_line");
-  public static final Id CUE_CLOVER_GLINT = cue("clover_glint");
   public static final Id CUE_PAW_PRINT = cue("paw_print");
-  public static final Id CUE_JAR_GLINT = cue("jar_glint");
+  public static final Id CUE_TAILORED_BREW = cue("tailored_brew");
   public static final Id CUE_INKED_HEART = cue("inked_heart");
   public static final Id CUE_BRUSH_START = cue("brush_start");
   public static final Id CUE_BRUSH_MISS = cue("brush_miss");
@@ -77,16 +69,14 @@ public final class DiscoveryDeclarations {
   public static final Id CUE_XP_CLUTCH = cue("xp_clutch");
   public static final Id CUE_LUCK_TALLY = cue("luck_tally");
   public static final Id CUE_BRUSH_STROKE = cue("brush_stroke");
-  public static final Id CUE_RUBBLE_PAY = cue("rubble_pay");
   public static final Id CUE_STUDY_STRIKE = cue("study_strike");
   public static final Id CUE_DISCOVERY_FIND = cue("discovery_find");
 
-  public static final Id LAYER_INSIGHT_PLATE = LayerLook.declare(layer("insight_plate"), LayerLook.aura(0x7FFFD4));
-  public static final Id LAYER_CROSSHAIR = LayerLook.declare(layer("crosshair"), LayerLook.crack(LayerLook.Anchor.HEAD));
-  public static final Id LAYER_WEAK_POINT = LayerLook.declare(layer("weak_point"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id LAYER_INSIGHT_PLATE = LayerLook.declare(layer("insight_plate"), LayerLook.NONE);
+  public static final Id LAYER_CROSSHAIR = LayerLook.declare(layer("crosshair"), LayerLook.NONE);
+  public static final Id LAYER_WEAK_POINT = LayerLook.declare(layer("weak_point"), LayerLook.NONE);
 
   public static final Id KERNEL_PULSE_LEAP = Id.adapt("discovery/pulse_leap");
-  public static final Id KERNEL_CALCULATED_FALL = Id.adapt("discovery/calculated_fall");
 
   /** The relic stamp: 1 once appraised. */
   public static final ItemComponent.Definition<Byte> APPRAISAL = ItemComponent.of(AdaptIds.Components.APPRAISAL, DataCodecs.BYTE);
@@ -114,14 +104,19 @@ public final class DiscoveryDeclarations {
     declarations.particle(PAW_PRINT);
     declarations.particle(TALLY_MARK);
     declarations.motion(KERNEL_PULSE_LEAP, new PulseLeapKernel());
-    declarations.motion(KERNEL_CALCULATED_FALL, new CalculatedFallKernel());
     for (Id data : List.of(CUE_UNITY, CUE_WORLD_ARMOR, CUE_XP_SHIELD, CUE_MEND_GLINT, CUE_BRUSHED_FIND, CUE_WAYPOINT,
         CUE_POLYMATH, CUE_APPRAISE, CUE_INK_SLASH, CUE_INK_SPLASH, CUE_INK_LINE, CUE_FOLD_OUT, CUE_GROUND_RIPPLE,
-        CUE_MAP_PIN, CUE_PARRY, CUE_BOTTLE_POUR, CUE_LOREKEEPER, CUE_ARMOR_MOTES, CUE_PAGE_FLUTTER, CUE_MEND_DROPLETS, CUE_BARK_SHIELD, CUE_DRAWN_LINE, CUE_CLOVER_GLINT, CUE_PAW_PRINT, CUE_JAR_GLINT, CUE_INKED_HEART,
-        cue("novel_craft"), cue("bark_chips"), cue("salvage"), cue("potion_pawn"), CUE_REMEDY,
-        CUE_FIRST_FOOTFALL, CUE_BOTANIST, CUE_OVERLOOK, CUE_BOOKMARK,
+        CUE_PARRY, CUE_LOREKEEPER, CUE_ARMOR_MOTES, CUE_PAGE_FLUTTER, CUE_MEND_DROPLETS, CUE_DRAWN_LINE, CUE_PAW_PRINT, CUE_TAILORED_BREW, CUE_INKED_HEART,
+        cue("remembered_stores"), cue("pattern_book"), cue("trim_lore"), cue("potion_pawn"), CUE_READY_REMEDY,
+        CUE_FIRST_FOOTFALL, cue("while_you_wander"), cue("harvest_lessons"), cue("native_thicket"),
         CUE_BRUSH_START, CUE_BRUSH_MISS, CUE_ARMOR_GLEAM, CUE_MAP_FIZZLE, CUE_SENSE_PULSE, CUE_UNITY_MILESTONE,
-        CUE_TRADE_PACT, CUE_XP_CLUTCH, CUE_LUCK_TALLY, CUE_BRUSH_STROKE, CUE_RUBBLE_PAY, CUE_STUDY_STRIKE, CUE_DISCOVERY_FIND)) {
+        CUE_TRADE_PACT, CUE_XP_CLUTCH, CUE_LUCK_TALLY, CUE_BRUSH_STROKE, CUE_STUDY_STRIKE, CUE_DISCOVERY_FIND,
+        cue("shared_field_notes"), cue("breach_team"), cue("pointed_gaze"), cue("tidal_brush"),
+        cue("seeker_hang"), cue("blood_ledger"), cue("sighted"), cue("tripwire_instinct"), cue("known_prey"), cue("ground_truth"),
+        cue("handhold"), cue("uncharted_ground"), cue("clean_getaway"), cue("borrowed_plans"),
+        cue("panic_room"), cue("false_door"), cue("pack_cleave"), cue("read_the_grain"), cue("seeking_throw"),
+        cue("known_habits"), cue("lesson_learned"), cue("first_sight_mark"), cue("seen_it_coming"), cue("spent_years"),
+        cue("unearth"), cue("underway"), cue("dig_in"), cue("far_travelled"), cue("studied_runes"))) {
       declarations.cue(data, CueSource.renderer());
     }
     for (Id hud : List.of(CUE_COMPASS, CUE_BANNER, CUE_FIELD_NOTES)) {

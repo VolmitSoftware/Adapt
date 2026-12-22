@@ -1,5 +1,9 @@
 package art.arcane.adapt.content.adaptation.crafting.upgraded;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.recipe.RecipeView;
+import java.util.concurrent.CopyOnWriteArrayList;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -44,6 +48,8 @@ public final class ArtisansLedger extends MutationTool<ArtisansLedger.Data> {
   static final String SKIN = "crafting:ledger";
   static final String KIT = "crafting";
 
+  private static final List<ResultHook> RESULT_HOOKS = new CopyOnWriteArrayList<>();
+
   private final FieldWorkshop workshop;
   private final LedgerWorkbench bench;
 
@@ -51,6 +57,59 @@ public final class ArtisansLedger extends MutationTool<ArtisansLedger.Data> {
     super(ITEM, workshop, 1);
     this.workshop = workshop;
     this.bench = new LedgerWorkbench(workshop);
+  }
+
+  /** Rewrites what a Ledger craft makes. */
+  @FunctionalInterface
+  public interface ResultHook {
+    /** The item to hand over for {@code made}, a craft of {@code result}; return {@code made} to leave it. */
+    ItemRef result(PlayerRef player, Id result, ItemRef made);
+  }
+
+  /** Passes every Ledger craft's result through {@code hook}. */
+  public static Subscription onResult(ResultHook hook) {
+    RESULT_HOOKS.add(hook);
+    return () -> RESULT_HOOKS.remove(hook);
+  }
+
+  /** {@code made} passed through the registered result hooks. */
+  public static ItemRef result(PlayerRef player, Id result, ItemRef made) {
+    ItemRef current = made;
+    for (ResultHook hook : RESULT_HOOKS) {
+      current = hook.result(player, result, current);
+    }
+    return current;
+  }
+
+  /**
+   * Crafts recipe {@code recipe} {@code times} times from what the player carries, at the recipe's own cost, when they
+   * carry an Artisan's Ledger and Field Workshop runs for them. False and nothing taken when the materials lack.
+   */
+  public static boolean craft(PlayerRef player, Id recipe, int times) {
+    FieldWorkshop workshop = PairAbility.owned(FieldWorkshop.ID, FieldWorkshop.class);
+    RecipeView view = AdaptApi.platform().recipes().recipe(recipe).orElse(null);
+    if (workshop == null || view == null || times <= 0 || workshop.getActiveLevel(player) <= 0 || !carriesLedger(player)) {
+      return false;
+    }
+    LedgerWorkbench bench = new LedgerWorkbench(workshop);
+    Id result = view.result().type();
+    if (bench.craftable(player, result, List.of(), 0, times) < times) {
+      return false;
+    }
+    LedgerWorkbench.Result made = bench.craft(player, result, List.of(), 0, times);
+    if (made.crafts() > 0) {
+      workshop.crafted(player, made.crafts());
+    }
+    return made.crafts() >= times;
+  }
+
+  private static boolean carriesLedger(PlayerRef player) {
+    for (int slot = 0; slot < 36; slot++) {
+      if (ITEM.is(player.inventory().item(slot))) {
+        return true;
+      }
+    }
+    return ITEM.is(player.inventory().offHand());
   }
 
   /** Stored pages; an empty page is null. */

@@ -50,7 +50,14 @@ public final class BlockingRetaliation {
    * {@code onLanded} runs on the defender's thread with the attacker's location. False when nothing was scheduled.
    */
   public boolean strike(PlayerRef defender, LivingRef attacker, double damage, Runnable onFailed, Consumer<Loc> onLanded) {
-    return AdaptApi.scheduler().runEntity(attacker, () -> applyOnAttacker(defender, attacker, damage, onFailed, onLanded));
+    return strike(defender, attacker, damage, 0, onFailed, onLanded);
+  }
+
+  /** As {@link #strike(PlayerRef, LivingRef, double, Runnable, Consumer)}, landing {@code delayTicks} ticks from now. */
+  public boolean strike(PlayerRef defender, LivingRef attacker, double damage, long delayTicks, Runnable onFailed,
+      Consumer<Loc> onLanded) {
+    return AdaptApi.scheduler().runEntity(attacker, () -> applyOnAttacker(defender, attacker, damage, onFailed, onLanded),
+        delayTicks);
   }
 
   private void applyOnAttacker(PlayerRef defender, LivingRef attacker, double damage, Runnable onFailed,

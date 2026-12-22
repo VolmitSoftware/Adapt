@@ -1,7 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.TestCores;
+import art.arcane.adapt.api.AdaptClock;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.content.adaptation.hunter.HunterSnares;
@@ -23,6 +26,7 @@ import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 
@@ -136,7 +140,48 @@ final class HunterBench {
     }
   }
 
+  /** Every cue and attachment of {@code cue} sent from now on, as it is sent. */
+  List<AdaptEffectEvent> cues(Id cue) {
+    List<AdaptEffectEvent> seen = new ArrayList<>();
+    bench.adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (cue.equals(event.cue())) {
+        seen.add(event);
+      }
+    });
+    return seen;
+  }
+
   int count(String type) {
     return bench.count(Id.minecraft(type));
+  }
+
+  /** Puts {@code AdaptApi.clock()} under the test, starting at the current wall time. */
+  Clock clock() {
+    Clock clock = new Clock(System.currentTimeMillis());
+    TestCores.setField(bench.adapt.core(), "systemClock", clock);
+    return clock;
+  }
+
+  /** A wall clock that only moves when told to. */
+  static final class Clock implements AdaptClock {
+    private long millis;
+
+    private Clock(long millis) {
+      this.millis = millis;
+    }
+
+    void advance(long by) {
+      millis += by;
+    }
+
+    @Override
+    public long millis() {
+      return millis;
+    }
+
+    @Override
+    public long tick() {
+      return millis / 50L;
+    }
   }
 }

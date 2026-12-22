@@ -1,14 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
-import art.arcane.adapt.api.content.ReceiveCancelledEvents;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.UseTimePort;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -23,6 +25,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
@@ -30,7 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Excavation leading Ranged, third ability: shots from a Burrow shaft you dug fly as if drawn further, and mobs that
+ * Excavation leading Ranged, third ability: shots behind a low earthen bank or from a Landshaper shaft you dug fly as if drawn further, and mobs that
  * cannot see you do not turn on you for them. The draw itself is the client's, so a partly drawn shot is topped up
  * toward a full draw instead.
  */
@@ -66,7 +69,7 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
   public void on(PlayerInteractEvent e) {
     PlayerRef player = e.player();
     ItemRef item = e.item();
-    if (!e.startsItemUse() || !ShotFilter.launcher(getConfig().launchers, item) || shafts.inside(player) == null) {
+    if (!e.startsItemUse() || !ShotFilter.launcher(getConfig().launchers, item) || getActiveLevel(player) <= 0 || !inCover(player)) {
       return;
     }
     int level = getActiveLevel(player);
@@ -79,8 +82,8 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     if (e.shooter() instanceof PlayerRef player && e.projectile() != null
-        && ShotFilter.launcher(getConfig().launchers, e.bow()) && shafts.inside(player) != null
-        && getActiveLevel(player) > 0) {
+        && ShotFilter.launcher(getConfig().launchers, e.bow()) && getActiveLevel(player) > 0
+        && inCover(player) && !e.isCancelled()) {
       fire(player, null, player.location(), false, e);
     }
   }
@@ -96,6 +99,28 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     shafts.forget(e.player().uuid());
+  }
+
+  /** Crouch and aim over a soft, waist-high block. Only a dug shaft also suppresses unseen aggro. */
+  private boolean inCover(PlayerRef player) {
+    if (shafts.inside(player) != null) {
+      return true;
+    }
+    if (!player.isSneaking() || !player.isOnGround()) {
+      return false;
+    }
+    Loc feet = player.location();
+    Vec3 heading = feet.direction().withY(0D);
+    if (heading.lengthSquared() < 1.0E-6D) {
+      return false;
+    }
+    Loc lip = feet.add(heading.normalize());
+    if (!lip.world().isChunkLoaded(lip.chunkX(), lip.chunkZ())
+        || (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().ownsArea(lip, 0D, 0D))) {
+      return false;
+    }
+    BlockRef cover = lip.world().blockAt(lip);
+    return cover.isSolid() && ExcavationSoftFall.isSoftGround(cover.type()) && cover.relative(0, 1, 0).isPassable();
   }
 
   @Override
@@ -117,10 +142,10 @@ public final class FoxholeDraw extends PairAbility<FoxholeDraw.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Shots from your Burrow shaft fly as if drawn further and do not draw unseeing mobs.")
+  @ConfigDescription("Crouch behind a low earthen bank or fire from a Landshaper shaft for a faster draw. The shaft also keeps monsters that cannot see you from targeting you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the missing draw a shot from the shaft makes up at levels 1, 2 and 3.", impact = "Higher values make quick shots fly like full draws.")
-    double[] drawByLevel = {0.15D, 0.25D, 0.35D};
+    double[] drawByLevel = {0.25D, 0.4D, 0.55D};
     @ConfigDoc(value = "Ticks a bow drawn in the shaft keeps the faster draw.", impact = "Higher values cover slower, held draws.")
     int drawWindowTicks = 60;
     @ConfigDoc(value = "Milliseconds a dug shaft counts as your foxhole.", impact = "Higher values let you come back to older shafts.")

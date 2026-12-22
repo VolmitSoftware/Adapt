@@ -25,6 +25,7 @@ import art.arcane.adapt.content.golem.ChannelMask;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemColossus;
 import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemEquipRule;
 import art.arcane.adapt.content.golem.GolemEquipmentSlot;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMastery;
@@ -96,6 +97,7 @@ public final class GolemGui {
   private GolemView shown;
   private List<Carried> renderedCarried = List.of();
   private int renderedHidden;
+  private final List<Runnable> afterClose = new ArrayList<>();
 
   private GolemGui(PlayerRef player, GolemHandle handle, CrookGestures<GolemHandle> gestures) {
     this.player = player;
@@ -105,6 +107,11 @@ public final class GolemGui {
         (task, delay, retired) -> AdaptApi.scheduler().runEntity(handle.entity(), task, delay, retired),
         (task, delay, retired) -> AdaptApi.scheduler().runEntity(player, task, delay, retired),
         this::read, this::render, this::gone, this::isOpen));
+  }
+
+  /** Lets {@code rule} admit equipment on golem bodies that do not wear it by default; a second call under {@code source} replaces it. */
+  public static void contributeEquipRule(Id source, GolemEquipRule rule) {
+    GolemEquipRule.contribute(source, rule);
   }
 
   public static void open(PlayerRef player, GolemHandle handle, CrookGestures<GolemHandle> gestures) {
@@ -244,6 +251,11 @@ public final class GolemGui {
   private void closed(GolemWindow closed) {
     if (closed == window) {
       live.stop();
+      List<Runnable> moments = List.copyOf(afterClose);
+      afterClose.clear();
+      for (Runnable moment : moments) {
+        AdaptApi.scheduler().runEntity(handle.entity(), moment);
+      }
     }
   }
 
@@ -814,7 +826,7 @@ public final class GolemGui {
       GolemGuiSupport.warn(player, Text.key("adapt.golemancy.message.equipment_needed"));
       return;
     }
-    if (!slot.accepts(cursor)) {
+    if (!GolemEquipRule.allows(handle, slot, cursor)) {
       GolemGuiSupport.warn(player, Text.key("adapt.golemancy.message.equipment_refused").with("slot", slot.displayName()));
       return;
     }
@@ -874,6 +886,7 @@ public final class GolemGui {
     AdaptApi.scheduler().runEntity(player, player::saveData);
     GolemancyRuntime.reveal().ifPresent(reveal -> reveal.refresh(handle));
     GolemGuiSupport.notify(player, Text.key("adapt.golemancy.masterwork.designated"));
+    afterClose.add(() -> GolemMastery.masterworkSet(handle.entity(), player));
     snapshot();
   }
 
@@ -965,6 +978,9 @@ public final class GolemGui {
     AdaptApi.scheduler().runEntity(player, player::saveData);
     GolemancyRuntime.reveal().ifPresent(reveal -> reveal.refresh(handle));
     GolemPulse.golem(handle, player);
+    if (handle.state().cores().size() >= GolemState.MAX_CORES) {
+      afterClose.add(() -> GolemMastery.coresSet(handle.entity(), player));
+    }
     GolemGuiSupport.notify(player, Text.key("adapt.golemancy.masterwork.core_slotted").with("core", core.displayName()));
     snapshot();
   }

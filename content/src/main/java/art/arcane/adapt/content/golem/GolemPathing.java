@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.golem;
 
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.value.Loc;
 
@@ -10,9 +11,11 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.IntSupplier;
 
-final class GolemPathing {
+public final class GolemPathing {
   private static final double RETARGET_DISTANCE_SQUARED = 1D;
+  private static final double REACHED_DISTANCE_SQUARED = 9D;
   private static final Map<UUID, Loc> PATH_TARGETS = new ConcurrentHashMap<>();
+  private static final Map<UUID, Unreachable> UNREACHABLE = new ConcurrentHashMap<>();
   private static final ThreadLocal<UUID> ISSUING = new ThreadLocal<>();
 
   private final MobRef mob;
@@ -41,6 +44,38 @@ final class GolemPathing {
         && pathTarget.blockX() == target.blockX()
         && pathTarget.blockY() == target.blockY()
         && pathTarget.blockZ() == target.blockZ();
+  }
+
+  /**
+   * How long the golem has held {@code target} with no path to it while out of reach; 0 while a path exists. Each call
+   * samples the golem, so a caller polls it on the golem's thread.
+   */
+  public static long unreachableMillis(GolemHandle golem, LivingRef target) {
+    return unreachableMillis(golem, target, System.currentTimeMillis());
+  }
+
+  static long unreachableMillis(GolemHandle golem, LivingRef target, long nowMillis) {
+    UUID id = golem.entityId();
+    MobRef body = golem.entity();
+    if (golem.isRetired() || target == null || body == null || !body.isValid() || !target.isValid() || !same(body.target(), target)
+        || body.hasPath() || reached(body.location(), target.location())) {
+      UNREACHABLE.remove(id);
+      return 0L;
+    }
+    Unreachable since = UNREACHABLE.compute(id, (UUID key, Unreachable known) ->
+        known != null && known.target().equals(target.uuid()) ? known : new Unreachable(target.uuid(), nowMillis));
+    return Math.max(0L, nowMillis - since.sinceMillis());
+  }
+
+  private static boolean same(LivingRef held, LivingRef target) {
+    return held != null && held.uuid().equals(target.uuid());
+  }
+
+  private static boolean reached(Loc at, Loc target) {
+    return at != null && target != null && at.sameWorld(target) && at.distanceSquared(target) <= REACHED_DISTANCE_SQUARED;
+  }
+
+  private record Unreachable(UUID target, long sinceMillis) {
   }
 
   boolean hasDestination() {

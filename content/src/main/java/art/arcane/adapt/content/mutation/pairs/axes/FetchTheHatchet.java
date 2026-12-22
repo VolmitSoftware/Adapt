@@ -1,33 +1,37 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
-import art.arcane.adapt.content.skill.AxesDeclarations;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Axes leading Taming, first ability: your nearest idle wolf runs to a thrown axe and brings it back, and a creature
@@ -48,6 +52,34 @@ public final class FetchTheHatchet extends PairAbility<FetchTheHatchet.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().wolfRangeByLevel, level), 0), 1);
     statLore(v, Format.duration(byLevel(getConfig().markMillisByLevel, level), 0), 2);
+    statLore(v, Format.pc(byLevel(getConfig().bitePerStack, level), 0), 3);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void strengthen(EntityDamageByEntityEvent hit) {
+    PlayerRef owner = Pets.biteOwner(hit);
+    if (owner == null || !(hit.entity() instanceof LivingRef target) || !eligible(owner, target)) {
+      return;
+    }
+    SunderingCleave cleave = AxesKit.sunderingCleave(owner);
+    if (cleave != null) {
+      int stacks = Math.min(cleave.stacks(owner, target), cleave.getMaxStacks(cleave.getActiveLevel(owner)));
+      hit.setDamage(hit.damage() * (1D + stacks * byLevel(getConfig().bitePerStack, getActiveLevel(owner))));
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void shred(EntityDamageByEntityEvent hit) {
+    PlayerRef owner = Pets.biteOwner(hit);
+    if (owner != null && hit.finalDamage() > 0D && hit.entity() instanceof LivingRef target && eligible(owner, target)) {
+      AxesKit.addSunder(owner, target, 1);
+    }
+  }
+
+  private boolean eligible(PlayerRef owner, LivingRef target) {
+    return getActiveLevel(owner) > 0 && getActiveDamageLevel(owner, target) > 0
+        && (target instanceof PlayerRef || !TargetRules.claimed(target)) && TargetRules.harmable(this, owner, target)
+        && !Mutations.farmed(owner, target);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -155,5 +187,7 @@ public final class FetchTheHatchet extends PairAbility<FetchTheHatchet.Config> {
     double blocksPerTick = 0.35D;
     @ConfigDoc(value = "Longest a fetch may take, in ticks.", impact = "Lower values cap the wait for far throws.")
     long maxFetchTicks = 100L;
+    @ConfigDoc(value = "Bonus bite damage per Sunder stack at each level.", impact = "Higher values make the pack stronger as it strips armor.")
+    double[] bitePerStack = {0.1D, 0.15D, 0.2D};
   }
 }

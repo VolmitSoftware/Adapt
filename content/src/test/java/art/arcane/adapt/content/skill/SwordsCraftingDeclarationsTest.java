@@ -45,7 +45,8 @@ class SwordsCraftingDeclarationsTest {
   @Test
   void bindingsNameTheAdaptationsTheyActivate() {
     assertThat(CraftingDeclarations.BIND_COMPACT.owners()).containsExactly(CraftingCompactor.ID, Unmaker.ID,
-        Id.adapt("mutated/crafting/adapt/tragoul/signature/third"));
+        Id.adapt("mutated/crafting/adapt/tragoul/signature/third"),
+        Id.adapt("mutated/crafting/adapt/excavation/signature/second"));
     assertThat(SwordsDeclarations.BIND_KILLING_STEP.owners())
         .containsExactly(Id.adapt("mutated/swords/adapt/rift/signature/second"));
     assertThat(RangedDeclarations.BIND_TRAJECTORY_SIGHT.owners()).containsExactly(RangedTrajectorySight.ID);

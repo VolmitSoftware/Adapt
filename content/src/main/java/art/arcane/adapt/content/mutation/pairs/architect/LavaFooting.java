@@ -3,6 +3,13 @@ package art.arcane.adapt.content.mutation.pairs.architect;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.platform.entity.display.DisplayRef;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Transform;
+import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 import art.arcane.adapt.api.world.SurfaceSpec;
 import art.arcane.adapt.api.world.SurfacePort;
 import art.arcane.adapt.api.world.TemporaryBlocks;
@@ -42,6 +49,7 @@ import art.arcane.adapt.platform.world.WorldRef;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Architect leading Nether, first ability: Magic Foundation over lava lays smooth basalt drawn from the lava itself, at
@@ -50,6 +58,9 @@ import java.util.UUID;
 public final class LavaFooting extends PairAbility<LavaFooting.Config> {
   private static final Id SURFACE = Id.adapt("architect/lava_footing");
   private static final int SURFACE_TICKS = 40;
+  private static final double SURFACE_REACH = 1.5D;
+  private static final long REFRESH_MILLIS = 250L;
+  private static final AtomicInteger STAMPS = new AtomicInteger();
   private static final Id LAVA = Id.minecraft("lava");
   private static final Id BASALT = Id.minecraft("smooth_basalt");
   /** Basalt standing in each chunk, so basalt a crash leaves behind melts when its chunk next loads. */
@@ -57,6 +68,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
   private static final int MAX_JOURNALED = 4096;
   private final ArchitectBlockMarks basalt = new ArchitectBlockMarks();
   private final Map<UUID, Integer> laid = playerState();
+  private final Map<UUID, Crust> crusts = playerState();
 
   public LavaFooting(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("smooth_basalt"));
@@ -152,11 +164,10 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
       return Outcome.MISSED;
     }
     SurfacePort surfaces = SurfacePort.current();
-    if (surfaces.available() && surfaces.grant(player, new SurfaceSpec(SURFACE, SurfaceSpec.Medium.LAVA, 1.5D,
+    if (surfaces.available() && surfaces.grant(player, new SurfaceSpec(SURFACE, SurfaceSpec.Medium.LAVA, SURFACE_REACH,
         SURFACE_TICKS)).isPresent()) {
       laid.put(player.uuid(), used + 1);
-      cue(lava.center(), FxCue.of(ArchitectDeclarations.Cues.BASALT_CRUST), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-          (FxEmitter fallback) -> fallback.sound(Sounds.BLOCK_BASALT_BREAK, 0.6F, 1.2F));
+      crust(player, lava);
       return Outcome.INSTANT;
     }
     if (!journal(lava)) {
@@ -171,6 +182,55 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
         .burst(Particles.SMOKE, 4, 0.3D)
         .sound(Sounds.BLOCK_BASALT_BREAK, 0.6F, 1.2F);
     return Outcome.INSTANT;
+  }
+
+  /** The crust cell last sent for a player and when. */
+  record Crust(BlockRef cell, long sentMillis) {
+  }
+
+  /** Sends the basalt crust for the cell under {@code player}: on entering a cell, then as a refresh at most every 5 ticks. */
+  private void crust(PlayerRef player, BlockRef lava) {
+    long now = System.currentTimeMillis();
+    Crust last = crusts.get(player.uuid());
+    boolean entered = last == null || !last.cell().equals(lava);
+    if (!sends(last, lava, now)) {
+      return;
+    }
+    crusts.put(player.uuid(), new Crust(lava, now));
+    FxArgs args = FxArgs.builder().integer("ticks", SURFACE_TICKS).number("reach", SURFACE_REACH)
+        .entity("owner", player.uuid()).integer("stamp", STAMPS.incrementAndGet())
+        .text("key", lava.x() + "," + lava.y() + "," + lava.z()).build();
+    cue(lava.center(), new FxCue(ArchitectDeclarations.Cues.BASALT_CRUST, args), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> {
+          if (entered) {
+            fallback.particle(Particles.SMOKE, 2, 0D, 0.45D, 0D, 0.3D, 0D).sound(Sounds.BLOCK_BASALT_BREAK, 0.6F, 1.2F);
+          }
+        });
+    if (entered) {
+      slab(player, lava);
+    }
+  }
+
+  /** Whether a crust cue goes out for {@code cell} at {@code now} after {@code last}: a new cell, or a 5-tick refresh. */
+  static boolean sends(@Nullable Crust last, BlockRef cell, long now) {
+    return last == null || !last.cell().equals(cell) || now - last.sentMillis() >= REFRESH_MILLIS;
+  }
+
+  /** For viewers without cues: a smooth basalt slab on the lava surface of {@code lava} that sinks once the grant runs out. */
+  private void slab(PlayerRef player, BlockRef lava) {
+    Loc top = new Loc(lava.world(), lava.x() + 0.5D, lava.y() + 0.875D, lava.z() + 0.5D);
+    DisplayRig rig = DisplayRig.open(this, top, 32D, SURFACE_TICKS + 12, FxKind.AESTHETIC, player, DisplayRig::fallbackViewer);
+    if (rig == null) {
+      return;
+    }
+    DisplayRef slab = rig.block(BASALT, new Transform(new Vec3(-0.5D, -0.1D, -0.5D), Quat.IDENTITY, new Vec3(1D, 0.12D, 1D),
+        Quat.IDENTITY), null);
+    rig.reveal();
+    if (slab != null) {
+      rig.later(SURFACE_TICKS, () -> rig.pose(slab, new Transform(new Vec3(-0.5D, -0.1D, -0.5D), Quat.IDENTITY,
+          new Vec3(1D, 0.001D, 1D), Quat.IDENTITY), 8));
+    }
+    rig.later(SURFACE_TICKS + 9, rig::close);
   }
 
   /** Melts the basalt back to lava once nobody stands on it, checking again later while someone does. */
@@ -285,7 +345,7 @@ public final class LavaFooting extends PairAbility<LavaFooting.Config> {
   @ConfigDescription("Magic Foundation over lava lays smooth basalt that melts back after you step off.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most basalt blocks laid per foundation use at levels 1, 2 and 3.", impact = "Higher values cross wider lava.")
-    int[] blocksByLevel = {8, 16, 24};
+    int[] blocksByLevel = {12, 24, 36};
     @ConfigDoc(value = "How long after you step off the basalt melts back, in milliseconds.", impact = "Higher values keep the path longer.")
     long meltMillis = 20_000L;
   }

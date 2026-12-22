@@ -119,3 +119,29 @@ art.arcane.adapt.platform.event.world.WorldLifecycleEvent	org.bukkit.event.world
 art.arcane.adapt.platform.event.entity.EntityMountEvent	org.bukkit.event.entity.EntityMountEvent	yes	-	new	Entity#startRiding(Entity,boolean,boolean) INVOKE isPassenger (after the ride checks); cancel -> return false
 art.arcane.adapt.platform.event.entity.EntityDismountEvent	org.bukkit.event.entity.EntityDismountEvent	yes (when cancellable)	-	new	Entity#removeVehicle HEAD; not cancellable when rider or vehicle is removed; cancel -> return
 art.arcane.adapt.platform.event.entity.EndermanAttackPlayerEvent	com.destroystokyo.paper.event.entity.EndermanAttackPlayerEvent	yes	-	new	Enderman#isBeingStaredBy(Player) RETURN; cancelled flag decides the stare result
+art.arcane.adapt.platform.event.entity.EntityTeleportEvent	org.bukkit.event.entity.EntityTeleportEvent	yes	to	new	LivingEntity#randomTeleport WrapMethod (DDDZ and DDDZ Predicate shapes, require 0); players skipped
+art.arcane.adapt.platform.event.entity.EntityCombustByEntityEvent	org.bukkit.event.entity.EntityCombustByEntityEvent	yes	ticks	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.entity.EntitySpellCastEvent	org.bukkit.event.entity.EntitySpellCastEvent	yes	-	new	SpellcasterIllager$SpellcasterUseSpellGoal#tick INVOKE performSpellCasting, cancel skips cast (26.x only)
+art.arcane.adapt.platform.event.entity.EntityResurrectEvent	org.bukkit.event.entity.EntityResurrectEvent	yes	-	new	LivingEntity#checkTotemDeathProtection HEAD when a totem is held; cancel returns false
+art.arcane.adapt.platform.event.entity.EntityLoadCrossbowEvent	com.destroystokyo.paper.event.entity.EntityLoadCrossbowEvent	yes	projectile	new	CrossbowItem#tryLoadProjectiles HEAD; cancel returns false, projectile charges the crossbow
+art.arcane.adapt.platform.event.entity.WardenAngerChangeEvent	io.papermc.paper.event.entity.WardenAngerChangeEvent	yes	newAnger	new	Warden#increaseAngerAt(Entity,int,boolean) WrapOperation AngerManagement.increaseAnger
+art.arcane.adapt.platform.event.player.ShieldDisableEvent	io.papermc.paper.event.player.PlayerShieldDisableEvent	yes	ticks	new	BlocksAttacks#disable WrapOperation ItemCooldowns.addCooldown + stopUsingItem (mapped: Player#disableShield)
+art.arcane.adapt.platform.event.player.PlayerRiptideEvent	org.bukkit.event.player.PlayerRiptideEvent	no	-	new	Player#startAutoSpinAttack TAIL
+art.arcane.adapt.platform.event.player.PlayerBucketFillEvent	org.bukkit.event.player.PlayerBucketFillEvent	yes	-	new	BucketItem#use WrapOperation BucketPickup.pickupBlock (three shapes, require 0); cancel returns EMPTY
+art.arcane.adapt.platform.event.player.PlayerItemMendEvent	org.bukkit.event.player.PlayerItemMendEvent	yes	repair	new	ExperienceOrb#repairPlayerItems WrapOperation ItemStack.setDamageValue
+art.arcane.adapt.platform.event.player.PlayerPortalEvent	org.bukkit.event.player.PlayerPortalEvent	yes	to	new	Entity#handlePortal WrapOperation PortalProcessor.getPortalDestination (26.x only); cancel returns null
+art.arcane.adapt.platform.event.player.PlayerCommandEvent	org.bukkit.event.player.PlayerCommandPreprocessEvent	no	-	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.block.BlockIgniteEvent	org.bukkit.event.block.BlockIgniteEvent	yes	-	new	FlintAndSteelItem/FireChargeItem#useOn, LavaFluid#randomTick, LightningBolt#spawnFire, FireBlock#tick WrapOperation setBlock
+art.arcane.adapt.platform.event.block.BlockSpreadEvent	org.bukkit.event.block.BlockSpreadEvent	yes	-	new	FireBlock#tick WrapOperation ServerLevel.setBlock / setBlockAndUpdate (fire spread only)
+art.arcane.adapt.platform.event.world.PortalCreateEvent	org.bukkit.event.world.PortalCreateEvent	yes	-	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.entity.VehicleMoveEvent	org.bukkit.event.vehicle.VehicleMoveEvent	no	-	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.entity.HangingPlaceEvent	org.bukkit.event.hanging.HangingPlaceEvent	yes	-	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.entity.HangingBreakByEntityEvent	org.bukkit.event.hanging.HangingBreakByEntityEvent	yes	-	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.entity.EntityBreakDoorEvent	org.bukkit.event.entity.EntityBreakDoorEvent	yes	-	new	BreakDoorGoal#tick before Level.removeBlock, after the EntityChangeBlockEvent for the same break; cancel -> the door stays
+art.arcane.adapt.platform.event.entity.ExplosionPrimeEvent	org.bukkit.event.entity.ExplosionPrimeEvent	yes	radius	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.block.BrewingStartEvent	org.bukkit.event.block.BrewingStartEvent	no	brewTicks	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.player.PlayerBucketEntityEvent	org.bukkit.event.player.PlayerBucketEntityEvent	yes	-	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.player.PlayerPickupExperienceEvent	com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent	yes	-	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.entity.ExperienceOrbSpawnEvent	org.bukkit.event.entity.EntitySpawnEvent (ExperienceOrb)	no	-	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.entity.FireworkExplodeEvent	org.bukkit.event.entity.FireworkExplodeEvent	yes	-	new	No mod hook (Bukkit only)
+art.arcane.adapt.platform.event.block.GenericGameEvent	org.bukkit.event.world.GenericGameEvent	yes	-	new	No mod hook (Bukkit only)

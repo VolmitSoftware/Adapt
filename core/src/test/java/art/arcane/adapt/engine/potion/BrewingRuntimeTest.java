@@ -257,6 +257,6 @@ class BrewingRuntimeTest {
     assertThat(contents.name()).isEqualTo("Potion of Testing");
     assertThat(contents.color()).isEqualTo(Rgb.of(0xFFFFFF));
     assertThat(contents.customEffects())
-        .containsExactly(EffectInstance.of(Id.minecraft("resistance"), 1200, 0).withAmbient(true));
+        .containsExactly(EffectInstance.of(Id.minecraft("resistance"), 1200, 0).withAmbient(true).withParticles(true));
   }
 }

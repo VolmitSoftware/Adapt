@@ -1,18 +1,19 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
-import art.arcane.adapt.content.adaptation.tragoul.TragoulSoulSiphon;
-import art.arcane.adapt.testkit.FakeLiving;
-import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulSoulSiphon;
+import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.platform.entity.EntityTrait;
-import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.Environment;
+import art.arcane.adapt.testkit.FakeLiving;
+
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -25,11 +26,22 @@ class BurningSiphonTest {
   @BeforeEach
   void start() {
     nether = new NetherBench(data, SkillTragOul.class, "tragoul");
+    nether.bench.world.environment(Environment.NORMAL, 0L);
   }
 
   @AfterEach
   void stop() {
     nether.close();
+  }
+
+  @Test
+  void theNetherFeedsSiphonEvenWhileYouAreNotBurning() {
+    nether.learn(AbilitySlot.SECOND, 1, BurningSiphon.class);
+    nether.bench.world.environment(Environment.NETHER, 0L);
+    nether.bench.player.setHealth(5D);
+    nether.bench.kit.hit(nether.bench.player, nether.zombie(1.5D, 1.5D), 10D, false);
+    assertThat(nether.bench.player.health()).isGreaterThan(5D);
+    assertThat(nether.bench.player.fireTicks()).isNotPositive();
   }
 
   @Test

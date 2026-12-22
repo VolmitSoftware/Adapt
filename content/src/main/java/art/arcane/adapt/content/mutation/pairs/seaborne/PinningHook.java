@@ -107,7 +107,7 @@ public final class PinningHook extends PairAbility<PinningHook.Config> {
   @ConfigDescription("A mob you hook with your fishing rod is slowed while the line holds it, and for a moment after.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the slow lasts after the hook lets go at levels 1, 2 and 3.", impact = "Higher values keep hooked mobs slow longer.")
-    int[] afterTicksByLevel = {40, 60, 80};
+    int[] afterTicksByLevel = {60, 90, 120};
     @ConfigDoc(value = "Slowness amplifier; 0 is Slowness I.", impact = "Higher values slow harder.")
     int amplifier = 2;
     @ConfigDoc(value = "Ticks between checks that the line still holds.", impact = "Lower values follow the line more closely.")

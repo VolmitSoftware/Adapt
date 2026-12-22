@@ -12,6 +12,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -49,6 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class EchoedDeaths extends RecallKit<EchoedDeaths.Config> {
   private static final Id CUE = Id.adapt("chronos/echoed_deaths");
+  private static final Id BONE_BLOCK = Id.minecraft("bone_block");
 
   private static final int MAX_KILLS = 16;
   private static final int MAX_TARGETS = 12;
@@ -151,11 +153,12 @@ public final class EchoedDeaths extends RecallKit<EchoedDeaths.Config> {
     if (!player.isOnline() || where.world() == null) {
       return;
     }
-    cue(where.add(0D, 0.5D, 0D), FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, player,
-        (FxEmitter cueFx) -> cueFx
-        .particle(Particles.SOUL, 10, 0, 0.5D, 0, radius * 0.3D, 0.02D)
-        .particle(Particles.DAMAGE_INDICATOR, 6, 0, 0.8D, 0, 0.4D, 0.04D)
-        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.45F, 1.6F));
+    cue(where.add(0D, 0.5D, 0D), new FxCue(CUE, FxArgs.builder().number("radius", radius).build()), FxPriority.GAMEPLAY,
+        FxKind.FUNCTIONAL, player, (FxEmitter cueFx) -> cueFx
+        .particle(Particles.dust(SkillMaterial.TRAGOUL_BLOOD, 1.0F), 10, 0, 0, 0, radius * 0.3D, 0.02D)
+        .particle(ChronosCues.crack(BONE_BLOCK), 6, 0, 0, 0, radius * 0.2D, 0.05D)
+        .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.6F, 0.65F)
+        .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.4F, 1.0F));
     int hit = 0;
     for (EntityRef entity : where.world().nearbyEntities(where.position(), radius, radius, radius)) {
       if (hit >= MAX_TARGETS) {
@@ -175,7 +178,7 @@ public final class EchoedDeaths extends RecallKit<EchoedDeaths.Config> {
   @ConfigDescription("A Second Chance rewind sets off the Corpse Explosions of your recent kills again, weaker, where they fell.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How far back before the recall kills are replayed, in milliseconds, at levels 1, 2 and 3.", impact = "Higher values replay older kills.")
-    long[] windowMillisByLevel = {3_000L, 4_000L, 5_000L};
+    long[] windowMillisByLevel = {4500L, 6000L, 8000L};
     @ConfigDoc(value = "Share of the Corpse Explosion damage each replay deals, at levels 1, 2 and 3.", impact = "Higher values make the replays hit harder.")
     double[] damageByLevel = {0.4D, 0.6D, 0.8D};
     @ConfigDoc(value = "Most explosions one recall replays, newest kills first, at levels 1, 2 and 3.", impact = "Higher values replay more kills at once.")

@@ -107,6 +107,6 @@ public final class SavingDraught extends PairAbility<SavingDraught.Config> {
     @ConfigDoc(value = "Health the potion gives the saved pet at levels 1, 2 and 3.", impact = "Higher values bring the pet back stronger.")
     double[] healByLevel = {4D, 8D, 12D};
     @ConfigDoc(value = "Time before the same pet can be dosed again, at levels 1, 2 and 3, in milliseconds.", impact = "Lower values let one pet be saved by potions more often.")
-    long[] perPetMillisByLevel = {180_000L, 120_000L, 60_000L};
+    long[] perPetMillisByLevel = {120_000L, 75_000L, 45_000L};
   }
 }

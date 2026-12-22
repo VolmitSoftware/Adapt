@@ -116,6 +116,6 @@ public final class AirRations extends PairAbility<AirRations.Config> {
   @ConfigDescription("Fish cooked or crafted into a meal gives Water Breathing when eaten.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long Water Breathing lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep you breathing underwater longer.")
-    long[] breathMillisByLevel = {5_000L, 8_000L, 12_000L};
+    long[] breathMillisByLevel = {30_000L, 60_000L, 120_000L};
   }
 }

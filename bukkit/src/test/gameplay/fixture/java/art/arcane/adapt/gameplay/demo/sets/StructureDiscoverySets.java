@@ -1,7 +1,6 @@
 package art.arcane.adapt.gameplay.demo.sets;
 
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.Adapt;
@@ -11,15 +10,29 @@ import art.arcane.adapt.gameplay.FixtureVersion;
 import art.arcane.adapt.gameplay.demo.BearingDashProof;
 import art.arcane.adapt.gameplay.demo.DemoSet;
 import art.arcane.adapt.gameplay.demo.DemoSetProvider;
+import art.arcane.adapt.gameplay.demo.DemoSite;
+import art.arcane.adapt.platform.value.Id;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.Tag;
 import org.bukkit.World;
+import org.bukkit.WorldType;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.generator.structure.Structure;
 import org.bukkit.generator.structure.StructureType;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.StructureSearchResult;
@@ -39,23 +52,20 @@ public final class StructureDiscoverySets implements DemoSetProvider {
 
     public static String preference(Player player, String adaptationId, String controlId, String value) {
         AdaptPlayer learner = Adapt.instance.getAdaptServer().getPlayer(BukkitRefs.player(player));
-        for (Skill<?> skill : Adapt.instance.getAdaptServer().getSkillRegistry().getAllSkills()) {
-            for (Adaptation<?> adaptation : skill.getAdaptations()) {
-                if (!adaptation.getId().toString().equals(adaptationId)) {
-                    continue;
+        // Upgrades and mutated adaptations are registered separately from the base skill list.
+        Adaptation<?> adaptation = Adapt.instance.getAdaptServer().getSkillRegistry().getAdaptation(Id.tryParseAdapt(adaptationId));
+        if (adaptation == null) {
+            throw new IllegalArgumentException("Unknown adaptation " + adaptationId);
+        }
+        for (PlayerPreference<?> control : adaptation.getPlayerPreferences()) {
+            if (control.id().equals(controlId)) {
+                if (!setPreference(adaptation, learner, control, value)) {
+                    throw new IllegalArgumentException("Preference value is unavailable: " + controlId + "=" + value);
                 }
-                for (PlayerPreference<?> control : adaptation.getPlayerPreferences()) {
-                    if (control.id().equals(controlId)) {
-                        if (!setPreference(adaptation, learner, control, value)) {
-                            throw new IllegalArgumentException("Preference value is unavailable: " + controlId + "=" + value);
-                        }
-                        return "ADAPT_QA DEMO PREFERENCE " + adaptationId + " " + controlId + " " + value;
-                    }
-                }
-                throw new IllegalArgumentException("Unknown preference " + controlId + " for " + adaptationId);
+                return "ADAPT_QA DEMO PREFERENCE " + adaptationId + " " + controlId + " " + value;
             }
         }
-        throw new IllegalArgumentException("Unknown adaptation " + adaptationId);
+        throw new IllegalArgumentException("Unknown preference " + controlId + " for " + adaptationId);
     }
 
     private static <E extends Enum<E>> boolean setPreference(Adaptation<?> adaptation, AdaptPlayer learner, PlayerPreference<E> control, String value) {
@@ -67,6 +77,10 @@ public final class StructureDiscoverySets implements DemoSetProvider {
         private static final int SEARCH_CHUNKS = 128;
         private static final int[] STANDOFFS = {128, 96, 160, 192, 224};
         private static final int SURFACE_SEARCH = 24;
+        private static final String SITE = "ruins";
+        /** On the ruins site the actor stands on the pad centre and looks up the trail to the village feature. */
+        private static final Pose SITE_ACTOR = new Pose(0.5, 0, 0.5, 163.6F, 2F);
+        private static final Pose SITE_CAMERA = new Pose(8.7, 4.0, 3.4, 109.5F, 14F);
         private Pose actor;
         private Pose camera;
         private BearingDashProof bearingDash;
@@ -79,6 +93,10 @@ public final class StructureDiscoverySets implements DemoSetProvider {
         @Override
         public void build(World world, int originX, int originY, int originZ) {
             clear(world, originX, originY, originZ);
+            if (world.getWorldType() != WorldType.FLAT) {
+                buildOnSite(world, originX, originY, originZ);
+                return;
+            }
             Location origin = new Location(world, originX, originY, originZ);
             StructureSearchResult target = world.locateNearestStructure(origin, StructureType.JIGSAW, SEARCH_CHUNKS, false);
             if (target == null || target.getLocation() == null || target.getLocation().getWorld() != world) {
@@ -114,6 +132,57 @@ public final class StructureDiscoverySets implements DemoSetProvider {
             Bukkit.getLogger().warning("Demo structure approach: none clear around " + target.getStructure() + " at "
                     + target.getLocation().getBlockX() + " " + target.getLocation().getBlockZ() + " with generated bounds " + bounds);
             throw new IllegalStateException("No safe surface approach outside generated structure bounds within Sixth Sense range");
+        }
+
+        /** The ruins site names its village, so the approach is fixed: no locate, the poses are constants. */
+        private void buildOnSite(World world, int originX, int originY, int originZ) {
+            DemoSite site = site();
+            if (site.anchor().x() != originX || site.anchor().y() != originY || site.anchor().z() != originZ) {
+                throw new IllegalStateException(name() + " is staged on the " + SITE + " site only");
+            }
+            DemoSite.Feature village = site.features().stream().filter(feature -> feature.kind().equals("structure")).findFirst()
+                    .orElseThrow(() -> new IllegalStateException(SITE + " names no structure feature"));
+            Structure structure = RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE).get(NamespacedKey.fromString(village.id()));
+            if (structure == null) {
+                throw new IllegalStateException("Unknown structure " + village.id());
+            }
+            Location location = new Location(world, originX + village.x(), originY + village.y(), originZ + village.z());
+            StructureSearchResult target = new StructureSearchResult() {
+                @Override
+                public Structure getStructure() {
+                    return structure;
+                }
+
+                @Override
+                public Location getLocation() {
+                    return location;
+                }
+            };
+            BoundingBox bounds = FixtureVersion.generatedStructureBounds(world, target);
+            if (bounds == null) {
+                throw new IllegalStateException("No generated " + village.id() + " near the " + SITE + " feature at " + location.getBlockX() + " "
+                        + location.getBlockZ());
+            }
+            actor = SITE_ACTOR;
+            camera = SITE_CAMERA;
+            bearingDash = new BearingDashProof(structure, bounds);
+        }
+
+        private static DemoSite site() {
+            try (InputStream stream = StructureDiscoverySets.class.getClassLoader().getResourceAsStream("demo-sites/" + SITE + ".json")) {
+                if (stream == null) {
+                    throw new IllegalStateException("demo-sites/" + SITE + ".json is missing");
+                }
+                JsonObject json = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
+                List<String> problems = new ArrayList<>();
+                DemoSite site = DemoSite.parse(SITE, json, problems);
+                if (site == null || !problems.isEmpty()) {
+                    throw new IllegalStateException(SITE + " site is invalid: " + problems);
+                }
+                return site;
+            } catch (IOException failure) {
+                throw new IllegalStateException(SITE + " site is unreadable", failure);
+            }
         }
 
         @Override

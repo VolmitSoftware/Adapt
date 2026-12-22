@@ -1,7 +1,11 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.projectile.BoltHit;
 import art.arcane.adapt.api.projectile.BoltPort;
@@ -11,6 +15,7 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -19,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Corpse lances as real bolts where bolts exist: the lance leaves the corpse, homes on the target the server picked
@@ -37,10 +43,11 @@ public final class CorpseLanceBolts {
     return BoltPort.current().available();
   }
 
-  /** Fires a lance; false where bolts do not exist, and the caller keeps its timed particle lance. */
-  public static boolean fire(EntityRef shooter, Loc from, LivingRef target, Runnable onStrike, Runnable onMiss) {
-    return seek(AdaptIds.EntityStyles.CORPSE_LANCE, AdaptParticles.BLOOD_MOTE.type(), SPEED, true, shooter, from, target,
-        onStrike, onMiss);
+  /** Fires a lance for {@code owner}; false where bolts do not exist, and the caller keeps its timed lance. */
+  public static boolean fire(ContentComponent owner, EntityRef shooter, Loc from, LivingRef target, Runnable onStrike,
+                             Runnable onMiss) {
+    return launch(owner, AdaptIds.EntityStyles.CORPSE_LANCE, null, SPEED, LayerSpec.of(TragOulDeclarations.LAYER_STUCK_LANCE),
+        shooter, from, target, onStrike, onMiss).isPresent();
   }
 
   /**
@@ -49,24 +56,27 @@ public final class CorpseLanceBolts {
    */
   public static boolean seek(Id style, Id trail, double speed, boolean stick, EntityRef shooter, Loc from,
                              LivingRef target, Runnable onStrike, Runnable onMiss) {
-    return launch(style, trail, speed, stick ? LayerSpec.of(TragOulDeclarations.LAYER_STUCK_LANCE) : null, shooter,
+    return launch(null, style, trail, speed, stick ? LayerSpec.of(TragOulDeclarations.LAYER_STUCK_LANCE) : null, shooter,
         from, target, onStrike, onMiss).isPresent();
   }
 
-  /** A corpse lance whose stuck look is {@code stuck}; empty where bolts do not exist. */
-  public static Optional<Bolt> lance(LayerSpec stuck, Id trail, EntityRef shooter, Loc from, LivingRef target,
+  /** A corpse lance of {@code owner}'s whose stuck look is {@code stuck}; empty where bolts do not exist. */
+  public static Optional<Bolt> lance(ContentComponent owner, LayerSpec stuck, EntityRef shooter, Loc from, LivingRef target,
                                      Runnable onStrike, Runnable onMiss) {
-    return launch(AdaptIds.EntityStyles.CORPSE_LANCE, trail, SPEED, stuck, shooter, from, target, onStrike, onMiss);
+    return launch(owner, AdaptIds.EntityStyles.CORPSE_LANCE, null, SPEED, stuck, shooter, from, target, onStrike, onMiss);
   }
 
-  private static Optional<Bolt> launch(Id style, Id trail, double speed, @Nullable LayerSpec stuck, EntityRef shooter,
-                                       Loc from, LivingRef target, Runnable onStrike, Runnable onMiss) {
+  /** With an {@code owner}, a corpse lance carries the bone lance body until it strikes or ends. */
+  private static Optional<Bolt> launch(@Nullable ContentComponent owner, Id style, @Nullable Id trail, double speed,
+                                       @Nullable LayerSpec stuck, EntityRef shooter, Loc from, LivingRef target,
+                                       Runnable onStrike, Runnable onMiss) {
     BoltPort bolts = BoltPort.current();
     if (!bolts.available()) {
       return Optional.empty();
     }
     UUID targetId = target.uuid();
     AtomicBoolean ended = new AtomicBoolean();
+    AtomicReference<FxAttach> body = new AtomicReference<>();
     BoltSpec spec = BoltSpec.builder(style)
         .gravity(0D)
         .drag(0D)
@@ -74,6 +84,7 @@ public final class CorpseLanceBolts {
         .trail(trail)
         .onHit((BoltHit hit) -> {
           if (hit.entity() != null && targetId.equals(hit.entity().uuid())) {
+            endBody(body);
             if (ended.compareAndSet(false, true)) {
               AdaptApi.scheduler().runEntity(target, () -> {
                 if (stuck != null) {
@@ -83,14 +94,30 @@ public final class CorpseLanceBolts {
               });
             }
             hit.bolt().remove();
-          } else if (hit.last() && ended.compareAndSet(false, true)) {
-            onMiss.run();
+          } else if (hit.last()) {
+            endBody(body);
+            if (ended.compareAndSet(false, true)) {
+              onMiss.run();
+            }
           }
         })
         .build();
     Optional<Bolt> fired = bolts.fire(shooter, from, velocity(from, target, speed), spec);
-    fired.ifPresent((Bolt bolt) -> bolt.home(target, HOMING_DEGREES_PER_TICK));
+    fired.ifPresent((Bolt bolt) -> {
+      bolt.home(target, HOMING_DEGREES_PER_TICK);
+      if (owner != null && AdaptIds.EntityStyles.CORPSE_LANCE.equals(style)) {
+        body.set(Fx.attach(owner, bolt.entity(), FxCue.of(TragOulDeclarations.CUE_LANCE_BODY), FxKind.AESTHETIC,
+            shooter instanceof PlayerRef player ? player : null));
+      }
+    });
     return fired;
+  }
+
+  private static void endBody(AtomicReference<FxAttach> body) {
+    FxAttach attach = body.getAndSet(null);
+    if (attach != null) {
+      attach.end();
+    }
   }
 
   /** The launch velocity toward the target's chest. */

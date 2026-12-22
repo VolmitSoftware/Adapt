@@ -103,25 +103,33 @@ final class FishingNodeBehavior implements NodeBehavior {
     AnglerWater.Survey water = waters.get(key).orElse(null);
     int seat = AnglerRules.seatOf(task, key, AnglerRules.seats(config.maxAnglersPerChunk));
     if (water == null || !water.open() || seat < 0 || (golem.actIndex() == 0 && chunkFull(golem, key, config))) {
+      AnglerFeedback.reel(golem.golem().uuid());
       return GolemActResult.FAILED;
     }
     WorldRef world = golem.world();
     GolemTarget target = task.target();
     if (!golem.canInteract(new Loc(world, target.blockX(), target.blockY(), target.blockZ()))) {
+      AnglerFeedback.reel(golem.golem().uuid());
       return GolemActResult.BLOCKED;
     }
     Loc splash = splash(golem, key, water, seat, target);
     if (golem.actIndex() == 0) {
       AnglerFeedback.play(core, golem, splash, AnglerFeedback.Kind.CAST);
+      AnglerFeedback.bobber(core, golem, splash, AnglerFeedback.waitTicks(golem, actIntervalTicks(golem, task)));
       return GolemActResult.WORKING;
     }
     int caught = reel(golem, config, level, AnglerRules.discardJunk(config, level, record));
     golem.wearTool();
     AnglerFeedback.play(core, golem, splash, AnglerFeedback.Kind.CATCH);
+    AnglerFeedback.reel(golem.golem().uuid());
     if (caught > 0) {
       golem.workXp(config.workXpPerCatch * caught);
     }
-    return golem.room() <= 0 || golem.carried() > 0 ? GolemActResult.DONE : GolemActResult.WORKING;
+    if (golem.room() <= 0 || golem.carried() > 0) {
+      return GolemActResult.DONE;
+    }
+    AnglerFeedback.recast(core, golem, splash, AnglerFeedback.waitTicks(golem, actIntervalTicks(golem, task)));
+    return GolemActResult.WORKING;
   }
 
   @Override

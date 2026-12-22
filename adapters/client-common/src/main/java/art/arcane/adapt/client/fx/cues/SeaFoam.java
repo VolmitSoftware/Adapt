@@ -8,7 +8,7 @@ import art.arcane.adapt.platform.value.Vec3;
 enum SeaFoam {
     FLUKE(.078), DASH(.064), JET(.045), WIND(.053), PEARL(.083), HOOK(.041),
     PROW(.089), FIST(.036), MEND(.048), CATCH(.052), RIPPLE(.030),
-    POD(.043), BARB(.035), PUNCH(.061), RAM(.086), SHARE(.050), EXIT(.062);
+    POD(.043), BARB(.035), PUNCH(.061), EXIT(.062);
 
     private final double thickness;
 
@@ -63,8 +63,6 @@ enum SeaFoam {
             case POD -> new Vec3(.65 * x * (.5 + spread), lift * (.23 + .27 * Math.cos(5 * u)), .15 * x * x);
             case BARB -> new Vec3(.11 * Math.sin(8 * u), .14 * x * x, (u - .55) * (.4 + spread) + .32 * t);
             case PUNCH -> new Vec3(.06 * x + .29 * u * lift, .29 * x, .31 * t - .28 * u * u);
-            case RAM -> new Vec3(.62 * x * (.42 + spread), .1 * x + .22 * lift, .21 - .65 * x * x);
-            case SHARE -> new Vec3(.15 * x, .41 * t + .24 * x, .25 * Math.sin(5.5 * u + t));
             case EXIT -> new Vec3(.45 * (1 - t) * Math.sin(4 * u), .54 * x * (1 - .88 * t), .28 * lift * x * x);
         };
     }

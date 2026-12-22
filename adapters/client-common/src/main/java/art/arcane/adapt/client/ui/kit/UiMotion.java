@@ -15,9 +15,9 @@ public final class UiMotion {
         this.reduced = reduced;
     }
 
-    /** Wall clock in milliseconds; reduced when the {@value #REDUCED_MOTION_PROPERTY} system property is true. */
+    /** The game's {@link UiFrameClock}; reduced when the {@value #REDUCED_MOTION_PROPERTY} system property is true. */
     public static UiMotion system() {
-        return new UiMotion(() -> System.nanoTime() / 1_000_000L, Boolean.getBoolean(REDUCED_MOTION_PROPERTY));
+        return new UiMotion(UiFrameClock.game()::millis, Boolean.getBoolean(REDUCED_MOTION_PROPERTY));
     }
 
     /** Milliseconds on this motion's clock. */

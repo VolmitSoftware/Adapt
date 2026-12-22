@@ -36,7 +36,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
@@ -59,11 +59,19 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.ToDoubleBiFunction;
 
 public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.Config> {
   static final int WAVE_TRAVEL_TICKS = 8;
@@ -79,7 +87,25 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
   private static final int BATCH_TIMEOUT_TICKS = 20;
   private static final Id DIRT = Id.minecraft("dirt");
   private static final Id SLOWNESS = Id.minecraft("slowness");
+  private static final double SLAM_HALF_WIDTH = 1.25D;
+  private static final int HOLD_SLOW_FACTOR = 2;
+  private static final double NO_SHOVEL_DAMAGE = 3.5D;
+  private static final int HOTBAR = 9;
+  private static final Map<Id, ToDoubleBiFunction<PlayerRef, LivingRef>> DAMAGE_FACTORS = new ConcurrentHashMap<>();
+  private static final Map<Id, BiConsumer<PlayerRef, Loc>> CAST_LISTENERS = new ConcurrentHashMap<>();
+  private static final Map<Object, BiConsumer<PlayerRef, List<LivingRef>>> HIT_LISTENERS = new ConcurrentHashMap<>();
+  private static final Map<Id, Consumer<Wave>> WAVE_END_LISTENERS = new ConcurrentHashMap<>();
+  private static final Map<Object, BiFunction<PlayerRef, LivingRef, WaveHit>> WAVE_HIT_FILTERS = new ConcurrentHashMap<>();
   private final Cooldowns cooldowns = cooldowns();
+
+  /** A finished wave: where it stopped, its heading, who it hit and the soil under its line. */
+  public record Wave(PlayerRef owner, Loc end, Vec3 direction, List<LivingRef> hits, List<Id> soil) {
+  }
+
+  /** How one wave hit lands: pushed as normal, or held in place with its slow lasting longer. */
+  public enum WaveHit {
+    PUSH, HOLD
+  }
 
   @Override
   protected void onRuntimeActivated() {
@@ -140,7 +166,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
       return;
     }
 
-    if (!ItemKinds.isShovel(p.inventory().mainHand())) {
+    if (ShovelInHand.resolve(p) == null) {
       return;
     }
 
@@ -168,11 +194,15 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
       return;
     }
     p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
+    Loc castAt = p.location();
+    for (BiConsumer<PlayerRef, Loc> listener : CAST_LISTENERS.values()) {
+      listener.accept(p, castAt);
+    }
 
     double radius = getRadius(level);
     double force = getForce(level);
     double damage = DamageScaling.scaledDamage(
-        shovelDamage(p.inventory().mainHand().type()),
+        shovelDamage(shovelType(p)),
         getDamageMultiplier(level)
     );
     int slowTicks = getSlowTicks(level);
@@ -185,12 +215,13 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
 
     if (candidates.isEmpty()) {
       fx(origin, FxPriority.COMBAT, FxKind.FUNCTIONAL, p).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3f, 0.5f);
+      waveDone(p, origin, facing(p), radius, List.of(), level, damage, p.inventory().mainHand(), Slams.nextId());
       return;
     }
 
     EarthMoverBatch batch = new EarthMoverBatch(p, origin, radius, getConfig().verticalRange, force,
         damage, getConfig().liftVelocity, slowTicks, slowAmplifier, getAffectedLimit(), getTargetFxLimit(),
-        getConfig().xpPerMobHit, dirtData, candidates.size());
+        getConfig().xpPerMobHit, dirtData, candidates.size(), level, p.inventory().mainHand());
     boolean ripple = ExcavationFidelity.shocks();
     for (LivingRef enemy : candidates) {
       int delay = ripple ? arrivalTicks(origin, enemy.location(), radius) : 0;
@@ -264,13 +295,17 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     }
 
     direction = direction.normalize().multiply(batch.force).withY(batch.liftVelocity);
-    if (!ExcavationHeave.heave(batch.player, enemy, batch.damage, direction, SLOWNESS, batch.slowTicks,
-        batch.slowAmplifier)) {
+    Slams.Pending pending = Slams.shape(batch.player, batch.slamId, batch.level, batch.weapon,
+        batch.damage * damageFactor(batch.player, enemy), enemy);
+    boolean hold = waveHit(batch.player, enemy) == WaveHit.HOLD;
+    Vec3 push = hold || !pending.pushes() ? Vec3.ZERO : direction;
+    int slowTicks = hold ? batch.slowTicks * HOLD_SLOW_FACTOR : batch.slowTicks;
+    if (!ExcavationHeave.heave(batch.player, enemy, pending.damage(), push, SLOWNESS, slowTicks, batch.slowAmplifier)) {
       batch.complete();
       return;
     }
 
-    batch.markAffected();
+    batch.markAffected(enemy);
     Earthshaper.clod(this, batch.player, enemy);
     if (batch.claimTargetFx() && batch.dirtData != null) {
       ExcavationFidelity.cue(this, enemy.location(), "earth_pillar", FxArgs.builder().vector("push", direction)
@@ -325,6 +360,197 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
         .start();
   }
 
+  /**
+   * Reports a finished wave: hit listeners when it hit anything, wave-end listeners, and one slam along the facing as
+   * long as the wave reached.
+   */
+  private void waveDone(PlayerRef owner, Loc origin, Vec3 direction, double length, List<LivingRef> hits, int level,
+                        double damage, @Nullable ItemRef weapon, long slamId) {
+    if (!hits.isEmpty()) {
+      for (BiConsumer<PlayerRef, List<LivingRef>> listener : HIT_LISTENERS.values()) {
+        listener.accept(owner, hits);
+      }
+    }
+    Loc end = origin.add(direction.x() * length, 0D, direction.z() * length);
+    Wave wave = new Wave(owner, end, direction, hits, soilAlong(origin, direction, length));
+    for (Consumer<Wave> listener : WAVE_END_LISTENERS.values()) {
+      listener.accept(wave);
+    }
+    Slams.publish(new Slams.Slam(owner, slamId, origin, direction, (int) Math.ceil(length), SLAM_HALF_WIDTH, level,
+        damage, hits, weapon));
+  }
+
+  /** The non-air block under each step of a line, origin excluded. */
+  static List<Id> soilAlong(Loc origin, Vec3 direction, double length) {
+    List<Id> soil = new ArrayList<>();
+    for (int step = 1; step <= (int) Math.ceil(length); step++) {
+      Loc at = origin.add(direction.x() * step, 0D, direction.z() * step);
+      Id type = origin.world().blockAt(at.blockX(), at.blockY() - 1, at.blockZ()).type();
+      if (!type.isAir()) {
+        soil.add(type);
+      }
+    }
+    return soil;
+  }
+
+  private static Vec3 facing(PlayerRef p) {
+    double yaw = Math.toRadians(p.location().yaw());
+    return new Vec3(-Math.sin(yaw), 0D, Math.cos(yaw));
+  }
+
+  static double damageFactor(PlayerRef owner, LivingRef target) {
+    double factor = 1D;
+    for (ToDoubleBiFunction<PlayerRef, LivingRef> contribution : DAMAGE_FACTORS.values()) {
+      factor *= Math.max(0D, contribution.applyAsDouble(owner, target));
+    }
+    return factor;
+  }
+
+  static WaveHit waveHit(PlayerRef owner, LivingRef target) {
+    for (BiFunction<PlayerRef, LivingRef, WaveHit> filter : WAVE_HIT_FILTERS.values()) {
+      if (filter.apply(owner, target) == WaveHit.HOLD) {
+        return WaveHit.HOLD;
+      }
+    }
+    return WaveHit.PUSH;
+  }
+
+  /** A wave target the owner may hit here: hostile, allowed, not a protected friend, on this thread, PvE allowed. */
+  private boolean waveTarget(PlayerRef owner, EntityRef entity) {
+    return entity instanceof LivingRef living && !living.uuid().equals(owner.uuid()) && isEarthMoverTarget(living)
+        && living.isValid() && !living.isDead() && AdaptationDamageTargets.allows(living, getConfig().ignorePassiveMobs)
+        && !isProtectedFriendly(owner, living) && AdaptApi.scheduler().owns(living) && canPVE(owner, living);
+  }
+
+  /**
+   * Earth Mover damage at the owner's level and shovel tier to hostile mobs within {@code radius} of {@code at}, with
+   * an upward launch of {@code lift}; no block changes. Returns how many were hit.
+   */
+  public int erupt(PlayerRef owner, Loc at, double radius, double lift) {
+    int level = getActiveLevel(owner);
+    if (level <= 0) {
+      return 0;
+    }
+    double damage = scaledDamage(owner, getDamageMultiplier(level));
+    int hit = 0;
+    for (EntityRef entity : at.world().nearbyEntities(at.position(), radius, radius, radius)) {
+      if (hit >= getAffectedLimit()) {
+        break;
+      }
+      if (waveTarget(owner, entity) && entity instanceof LivingRef living
+          && ExcavationHeave.heave(owner, living, damage * damageFactor(owner, living), new Vec3(0D, lift, 0D), SLOWNESS,
+          getSlowTicks(level), getSlowAmplifier(level))) {
+        hit++;
+      }
+    }
+    return hit;
+  }
+
+  /**
+   * Earth Mover's line wave at the owner's level from {@code origin}: damage, knockback along {@code direction} and
+   * slow to hostile mobs on the line, skipping the hunger cost unless {@code chargeHunger}. False when the owner lacks
+   * Earth Mover or cannot pay the hunger.
+   */
+  public boolean waveFrom(PlayerRef owner, Loc origin, Vec3 direction, double length, boolean chargeHunger) {
+    int level = getActiveLevel(owner);
+    if (level <= 0 || length <= 0D) {
+      return false;
+    }
+    int hungerCost = getConfig().hungerCost;
+    if (chargeHunger) {
+      if (owner.foodLevel() - hungerCost < 0) {
+        return false;
+      }
+      owner.setFoodLevel(Math.max(0, owner.foodLevel() - hungerCost));
+    }
+    Vec3 flat = direction.withY(0D);
+    Vec3 heading = flat.lengthSquared() < 1.0E-6D ? facing(owner) : flat.normalize();
+    double damage = scaledDamage(owner, getDamageMultiplier(level));
+    Vec3 push = heading.multiply(getForce(level)).withY(getConfig().liftVelocity);
+    Vec3 start = origin.position();
+    Vec3 middle = start.add(heading.multiply(length / 2D));
+    double reach = (length / 2D) + SLAM_HALF_WIDTH;
+    List<LivingRef> hits = new ArrayList<>();
+    for (EntityRef entity : origin.world().nearbyEntities(middle, reach, getConfig().verticalRange, reach)) {
+      if (hits.size() >= getAffectedLimit()) {
+        break;
+      }
+      if (!waveTarget(owner, entity) || !(entity instanceof LivingRef living)
+          || !onLine(start, heading, length, living.location().position(), getConfig().verticalRange)) {
+        continue;
+      }
+      boolean hold = waveHit(owner, living) == WaveHit.HOLD;
+      int slowTicks = hold ? getSlowTicks(level) * HOLD_SLOW_FACTOR : getSlowTicks(level);
+      if (ExcavationHeave.heave(owner, living, damage * damageFactor(owner, living), hold ? Vec3.ZERO : push, SLOWNESS,
+          slowTicks, getSlowAmplifier(level))) {
+        hits.add(living);
+      }
+    }
+    renderWave(owner, origin, Math.min(length, getRadius(level)));
+    if (!hits.isEmpty()) {
+      xp(owner, hits.size() * getConfig().xpPerMobHit);
+      for (BiConsumer<PlayerRef, List<LivingRef>> listener : HIT_LISTENERS.values()) {
+        listener.accept(owner, List.copyOf(hits));
+      }
+    }
+    Loc end = origin.add(heading.x() * length, 0D, heading.z() * length);
+    Wave wave = new Wave(owner, end, heading, List.copyOf(hits), soilAlong(origin, heading, length));
+    for (Consumer<Wave> listener : WAVE_END_LISTENERS.values()) {
+      listener.accept(wave);
+    }
+    return true;
+  }
+
+  static boolean onLine(Vec3 start, Vec3 direction, double length, Vec3 at, double height) {
+    double dx = at.x() - start.x();
+    double dz = at.z() - start.z();
+    double along = (dx * direction.x()) + (dz * direction.z());
+    double across = Math.abs((dx * direction.z()) - (dz * direction.x()));
+    return along >= 0D && along <= length + 0.5D && across <= SLAM_HALF_WIDTH && Math.abs(at.y() - start.y()) <= height;
+  }
+
+  /** {@code base} times the best hotbar shovel's damage, 2.5 to 6.5, or 3.5 with no shovel on the hotbar. */
+  public static double scaledDamage(PlayerRef player, double base) {
+    double best = 0D;
+    for (int slot = 0; slot < HOTBAR; slot++) {
+      ItemRef item = player.inventory().item(slot);
+      if (item != null && !item.isEmpty()) {
+        best = Math.max(best, shovelDamage(item.type()));
+      }
+    }
+    return DamageScaling.scaledDamage(best > 0D ? best : NO_SHOVEL_DAMAGE, base);
+  }
+
+  /** Multiplies Earth Mover damage on a target by {@code factor} until the subscription is cancelled. */
+  public static Subscription contributeDamage(Id source, ToDoubleBiFunction<PlayerRef, LivingRef> factor) {
+    DAMAGE_FACTORS.put(source, factor);
+    return () -> DAMAGE_FACTORS.remove(source, factor);
+  }
+
+  /** Hears each Earth Mover cast once its cooldown and hunger are paid; a second listener under {@code key} replaces it. */
+  public static void onCast(Id key, BiConsumer<PlayerRef, Loc> listener) {
+    CAST_LISTENERS.put(key, listener);
+  }
+
+  /** Hears each wave that hit anything, with the creatures it hit after its own filters. */
+  public static Subscription onHit(BiConsumer<PlayerRef, List<LivingRef>> listener) {
+    Object key = new Object();
+    HIT_LISTENERS.put(key, listener);
+    return () -> HIT_LISTENERS.remove(key, listener);
+  }
+
+  /** Hears each wave as it stops; a second listener under {@code key} replaces it. */
+  public static void onWaveEnd(Id key, Consumer<Wave> listener) {
+    WAVE_END_LISTENERS.put(key, listener);
+  }
+
+  /** Chooses per target whether a wave pushes it or holds it; any HOLD wins. */
+  public static Subscription onWaveHit(BiFunction<PlayerRef, LivingRef, WaveHit> filter) {
+    Object key = new Object();
+    WAVE_HIT_FILTERS.put(key, filter);
+    return () -> WAVE_HIT_FILTERS.remove(key, filter);
+  }
+
   private double getRadius(int level) {
     return getConfig().radiusBase + (getLevelPercent(level) * getConfig().radiusFactor);
   }
@@ -336,6 +562,11 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
   private double getDamageMultiplier(int level) {
     return Math.max(0D, getConfig().damageMultiplierBase
         + (getLevelPercent(level) * getConfig().damageMultiplierFactor));
+  }
+
+  private static Id shovelType(PlayerRef p) {
+    ItemRef shovel = ShovelInHand.resolve(p);
+    return shovel == null ? p.inventory().mainHand().type() : shovel.type();
   }
 
   static double shovelDamage(Id material) {
@@ -469,6 +700,10 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
     private final int targetFxLimit;
     private final double xpPerMobHit;
     private final BlockStateRef dirtData;
+    private final int level;
+    private final ItemRef weapon;
+    private final long slamId = Slams.nextId();
+    private final List<LivingRef> hits = new CopyOnWriteArrayList<>();
     private final AtomicInteger remaining;
     private final AtomicInteger admitted = new AtomicInteger();
     private final AtomicInteger affected = new AtomicInteger();
@@ -477,7 +712,8 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
 
     private EarthMoverBatch(PlayerRef player, Loc origin, double radius, double verticalRange, double force,
                             double damage, double liftVelocity, int slowTicks, int slowAmplifier, int affectedLimit,
-                            int targetFxLimit, double xpPerMobHit, BlockStateRef dirtData, int candidates) {
+                            int targetFxLimit, double xpPerMobHit, BlockStateRef dirtData, int candidates, int level,
+                            ItemRef weapon) {
       this.player = player;
       this.origin = origin;
       this.radius = radius;
@@ -491,6 +727,8 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
       this.targetFxLimit = targetFxLimit;
       this.xpPerMobHit = xpPerMobHit;
       this.dirtData = dirtData;
+      this.level = level;
+      this.weapon = weapon;
       remaining = new AtomicInteger(candidates);
     }
 
@@ -506,8 +744,9 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
       return admitted.get() < affectedLimit;
     }
 
-    private void markAffected() {
+    private void markAffected(LivingRef target) {
       affected.incrementAndGet();
+      hits.add(target);
     }
 
     private boolean claimTargetFx() {
@@ -552,6 +791,7 @@ public class ExcavationEarthMover extends SimpleAdaptation<ExcavationEarthMover.
       }
 
       int hit = affected.get();
+      waveDone(player, origin, facing(player), radius, List.copyOf(hits), level, damage, weapon, slamId);
       if (hit <= 0) {
         fx(origin, FxPriority.COMBAT, FxKind.FUNCTIONAL, player).sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.3f, 0.5f);
         return;

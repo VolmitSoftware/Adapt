@@ -1,0 +1,322 @@
+{
+  "id": "soul-valley",
+  "world": "minecraft:the_nether",
+  "anchor": [
+    374,
+    38,
+    336
+  ],
+  "biomes": [
+    "minecraft:soul_sand_valley",
+    "minecraft:basalt_deltas"
+  ],
+  "box": [
+    -30,
+    -6,
+    -50,
+    16,
+    24,
+    14
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -3,
+        -4,
+        3,
+        3
+      ],
+      "y": 0,
+      "clear": 10,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -11,
+        -33,
+        -5,
+        0
+      ],
+      "y": 0,
+      "clear": 8,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -2,
+            -12,
+            3,
+            -7
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -8,
+            4,
+            -3,
+            9
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -13,
+            -3,
+            -9,
+            2
+          ],
+          "y": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "valley",
+      "at": [
+        -8,
+        0,
+        -2
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -20,
+            -6,
+            -15,
+            0
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -10,
+            4,
+            -5,
+            10
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -4,
+            -12,
+            0,
+            -8
+          ],
+          "y": [
+            1,
+            6
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "nether-soul": "valley"
+  },
+  "walls": [],
+  "views": {
+    "north": {
+      "min": 20,
+      "max": 60
+    },
+    "west": {
+      "min": 16,
+      "max": 60
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear"
+  ],
+  "night": null,
+  "pens": [],
+  "backdrop": [],
+  "features": [
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -1,
+        3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -1,
+        4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -7,
+        -1,
+        3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -2,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -2,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -2,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -9,
+        -2,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -7,
+        -2,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -10,
+        -2,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -8,
+        -2,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -10,
+        -2,
+        3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -9,
+        -2,
+        3
+      ]
+    }
+  ],
+  "sets": [
+    "nether-soul"
+  ],
+  "skills": []
+}

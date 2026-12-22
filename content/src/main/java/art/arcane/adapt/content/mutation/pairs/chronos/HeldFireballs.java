@@ -200,7 +200,7 @@ public final class HeldFireballs extends PairAbility<HeldFireballs.Config> {
   @ConfigDescription("Your stasis field holds nether fireballs and wither skulls, then throws them back at the shooter.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most fireballs or skulls held and thrown back per field at levels 1, 2 and 3.", impact = "Higher values return more of a barrage.")
-    int[] maxReturnedByLevel = {2, 3, 4};
+    int[] maxReturnedByLevel = {3, 5, 7};
     @ConfigDoc(value = "Share of a shot's speed it flies back at, at levels 1, 2 and 3.", impact = "Higher values hit the shooter sooner.")
     double[] speedByLevel = {0.5D, 0.75D, 1D};
   }

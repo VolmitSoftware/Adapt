@@ -2,16 +2,31 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.api.fx.AnimusAssembly;
 import art.arcane.adapt.api.fx.Ease;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
 /** Golemancy's coded cues, sized for tiny golems: small gestures at the job site. */
 public final class GolemancyCues {
     private static final Rgb FROST = Rgb.of(0xE6F7FF);
     private static final Rgb SHIELD = Rgb.of(0x7FD6FF);
+    /** The white of a lightning arc on copper. */
+    private static final int ARC = 0xF2FFFF;
+    /** The bruised green and the cold grey-blue a poisoned or hamstrung cut is edged with. */
+    private static final int POISON = 0x5A9A28;
+    private static final int SLOW = 0x7890AA;
+    private static final double BLADE_TILT = Math.toRadians(35.0D);
+    private static final double BLADE_LENGTH = 0.7D;
+    private static final double GUARD_PLATE_SHARE = 0.28D;
+    private static final int TONGUE_KNOTS = 6;
+    private static final Id SHADE = Shells.texture("veil");
     private static final double RESTING = 1.0E-4D;
     private static final Rgb CARE = Rgb.of(0xFF9FB8);
     private static final Rgb GRIT = Rgb.of(0xC4B9A4);
@@ -29,20 +44,24 @@ public final class GolemancyCues {
         cues.cue("animus_crack", 1, GolemancyCues::animusCrack);
         cues.cue("bell", 1, GolemancyCues::bell);
         cues.cue("bind", 60, GolemancyCues::bind);
-        cues.cue("blade_trail", 1, GolemancyCues::bladeTrail);
+        cues.cue("blade_trail", 10, GolemancyCues::bladeTrail);
         cues.cue("bone_legion", 10, GolemancyCues::boneLegion);
         cues.cue("chop", 7, GolemancyCues::chop);
         cues.cue("colossus", 1, GolemancyCues::colossus);
-        cues.released("command", 8, GolemancyCues::command);
+        cues.cue("command", 8, GolemancyCues::command);
         cues.cue("frost_shard", 20, GolemancyCues::frostShard);
         cues.cue("frost_shatter", 16, GolemancyCues::frostShatter);
-        cues.cue("guard_stance", 9, GolemancyCues::guardStance);
+        cues.cue("guard_stance", 11, GolemancyCues::guardStance);
         cues.timed("heavy_crit", 6, GolemancyCues::heavyCrit);
         cues.cue("kennel", 12, GolemancyCues::kennel);
         cues.cue("mend", 1, GolemancyCues::mend);
         cues.cue("page_fold", 8, GolemancyCues::pageFold);
-        cues.cue("scrap", 1, GolemancyCues::scrap);
-        cues.cue("shadow_step", 1, GolemancyCues::shadowStep);
+        cues.cue("shadow_step", 14, GolemancyCues::shadowStep);
+        cues.timed("sentry_hide", 20, GolemancyCues::sentryHide);
+        cues.cue("copper_overdrive", 8, GolemancyCues::copperOverdrive);
+        cues.hard("copper_arc", 5, GolemancyCues::copperArc);
+        cues.cue("last_stand", 8, GolemancyCues::lastStand);
+        cues.timed("last_stand_hold", 100, GolemancyCues::lastStandHold);
         cues.timed("shield_flash", 6, GolemancyCues::shieldFlash);
         cues.timed("sink", 14, GolemancyCues::sink);
         cues.cue("squash", 1, GolemancyCues::squash);
@@ -53,6 +72,13 @@ public final class GolemancyCues {
         cues.cue("harvest", 9, GolemancyCues::harvest);
         GolemancyHitCues.register(cues);
         GolemancyPairCues.register(cues);
+        GolemancyAgilityCues.register(cues);
+        GolemancyArchitectCues.register(cues);
+        GolemancyAxesCues.register(cues);
+        GolemancyBrewingCues.register(cues);
+        GolemancyCraftingCues.register(cues);
+        GolemancyChronosCues.register(cues);
+        GolemancyDiscoveryCues.register(cues);
     }
 
     /** The wreck cracks open: bone shards spit out with a soul's sigh. */
@@ -94,12 +120,59 @@ public final class GolemancyCues {
         }
     }
 
-    /** A tinted blade arc cuts across the struck mob. */
-    private static void bladeTrail(CueKit k) {
-        Rgb tint = k.color("color", Rgb.of(0xB01818));
-        double degrees = k.number("yaw", 0.0D);
-        Vec3 facing = new Vec3(-Math.sin(Math.toRadians(degrees)), 0.0D, Math.cos(Math.toRadians(degrees)));
-        k.arc(k.dust(tint, 1.0F), k.anchor(), facing, 0.6D, 90.0D, 6, 0.03D, 0.0D);
+    /**
+     * One steel nick cuts across the struck mob along the golem's upward swing, rising from low on the far side to
+     * high on the near side, edged with a thin stripe per blade skill the hit carried; a bleed sheds two drops of blood
+     * that fall to the ground and shrink there.
+     */
+    static void bladeTrail(CueKit k) {
+        int age = k.age();
+        Vec3 heading = GolemArt.heading(k.number("yaw", 0.0D));
+        Vec3 side = CueKit.side(heading);
+        Vec3 stroke = Vec3.UP.multiply(Math.cos(BLADE_TILT)).add(heading.multiply(-Math.sin(BLADE_TILT))).normalize();
+        Vec3 contact = k.anchor();
+        Vec3 low = contact.subtract(stroke.multiply(BLADE_LENGTH * 0.5D));
+        double grow = Math.min(1.0D, (age + 1.0D) / 2.0D);
+        double fade = (age <= 2 ? 1.0D : Math.max(0.0D, 1.0D - (age - 2.0D) / 7.0D)) * k.nearCamera(contact);
+        k.mesh(0, WorldMeshes.card(MeshArt.BAND, low, new double[]{0.025D, 0.025D}, new double[]{BLADE_LENGTH * grow, 0.0D})
+                .axis(stroke).across(side).tint(SkillMaterial.SWORDS_STEEL.packed()).alpha(0.9D * fade));
+        List<Integer> stripes = new ArrayList<>(3);
+        if (k.flag("bleed")) {
+            stripes.add(SkillMaterial.TRAGOUL_BLOOD.packed());
+        }
+        if (k.flag("poison")) {
+            stripes.add(POISON);
+        }
+        if (k.flag("slow")) {
+            stripes.add(SLOW);
+        }
+        for (int index = 0; index < stripes.size(); index++) {
+            Vec3 beside = low.add(side.multiply(0.035D * (index + 1)));
+            k.mesh(1 + index, WorldMeshes.card(MeshArt.BAND, beside, new double[]{0.0075D, 0.0075D},
+                    new double[]{BLADE_LENGTH * grow, 0.0D}).axis(stroke).across(side).tint(stripes.get(index)).alpha(0.9D * fade));
+        }
+        if (k.flag("bleed")) {
+            Vec3 floor = k.groundAt(contact);
+            double bottom = floor == null ? contact.y() - 1.0D : floor.y();
+            for (int drop = 0; drop < 2; drop++) {
+                Vec3 start = contact.add(side.multiply(drop == 0 ? -0.08D : 0.1D)).add(0.0D, -0.05D * drop, 0.0D);
+                int t = Math.max(0, age - drop);
+                double y = Math.max(bottom + 0.04D, start.y() - 0.04D * t * t);
+                double size = y <= bottom + 0.04D ? 0.04D * Math.max(0.0D, 1.0D - (age - landing(start.y(), bottom) - drop) / 4.0D) : 0.04D;
+                if (size > 0.0D) {
+                    k.mesh(4 + drop, WorldMeshes.sphere(MeshArt.BAND, new Vec3(start.x(), y, start.z()), size)
+                            .tint(SkillMaterial.TRAGOUL_BLOOD.packed()));
+                }
+            }
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:entity.player.attack.sweep", 0.5D, 1.2D);
+        }
+    }
+
+    /** The tick a drop let go at {@code from} reaches {@code floor}, falling 0.04 t squared. */
+    private static int landing(double from, double floor) {
+        return (int) Math.ceil(Math.sqrt(Math.max(0.0D, from - floor - 0.04D) / 0.04D));
     }
 
     /** Three ivory ribs settle into the servant. */
@@ -211,34 +284,130 @@ public final class GolemancyCues {
     }
 
     /**
-     * The guardian plants its feet: dust jumps from under them and a wall of ward plates unfolds toward the threat, from
-     * the middle out, rising to its trunk, standing there and shrinking away.
+     * The guardian plants its feet: ground dust kicks back from under them and three low copper grates edged in
+     * turquoise rise in a spaced arc toward the threat, the middle one first, to knee or waist height, hold, then sink
+     * back into the ground. The grate's openings and the gaps between plates keep the threat in view.
      */
-    private static void guardStance(CueKit k) {
+    static void guardStance(CueKit k) {
+        int age = k.age();
         double yaw = Math.toRadians(k.number("yaw", 0.0D));
-        double height = k.number("height", 1.0D);
-        double brace = Shells.ease((k.age() + 1.0) / 5);
-        for (int i = 0; i < 2; i++) {
-            Vec3 foot = k.at(i == 0 ? -.2 : .2, .07, 0);
-            Vec3 trail = new Vec3(-Math.cos(yaw), 0, -Math.sin(yaw)).multiply(brace * (.5 + i * .2));
-            k.mesh(i, AnimusThreads.join(foot, GRIT.packed(), MeshArt.fade(k.age(), 9), .065,
-                    Vec3.ZERO, trail.multiply(.35), trail.multiply(.67).add(0, .09, 0), trail));
-        }
+        double height = Math.max(0.5D, k.number("height", 2.7D));
+        Vec3 threat = new Vec3(Math.cos(yaw), 0.0D, Math.sin(yaw));
+        Vec3 feet = k.ground();
         if (k.at(0)) {
+            Id ground = k.id("ground", null);
+            CueKit.Brush dust = ground == null ? k.brush("minecraft:poof") : k.block(ground);
+            Vec3 across = CueKit.side(threat).multiply(0.3D);
+            for (int foot = -1; foot <= 1; foot += 2) {
+                k.cone(dust, feet.add(across.multiply(foot)), threat.multiply(-1.0D).add(0.0D, 0.4D, 0.0D), 30.0D, 3, 0.05D, 0.1D);
+            }
             k.sound("minecraft:entity.iron_golem.step", 0.6D, 0.7D);
-            k.sound("minecraft:item.shield.block", 0.4D, 0.8D);
+            k.sound("minecraft:block.copper.place", 0.6D, 0.8D);
         }
-        if (k.age() % 2 != 0 || k.age() > 6) {
+        Id grate = TradeArt.blockTexture(k.id("grate", Id.minecraft("copper_grate")));
+        double radius = 0.45D + 0.2D * height;
+        double tall = GUARD_PLATE_SHARE * height;
+        for (int plate = 0; plate < 3; plate++) {
+            int offset = plate == 0 ? 0 : 1;
+            int local = age - offset;
+            if (local < 0) {
+                continue;
+            }
+            double rise = Shells.ease((local + 1.0D) / 3.0D);
+            double sink = Shells.ease((age - 6.0D) / 4.0D);
+            double shown = rise * (1.0D - sink);
+            if (shown <= 0.0D) {
+                continue;
+            }
+            Vec3 out = CueKit.turn(threat, plate == 0 ? 0.0D : plate == 1 ? 40.0D : -40.0D);
+            Vec3 along = CueKit.side(out);
+            Vec3 base = feet.add(out.multiply(radius)).add(0.0D, -tall * (1.0D - shown), 0.0D);
+            double alpha = 1.0D - sink;
+            k.mesh(plate * 2, WorldMeshes.card(grate, base, new double[]{0.2D, 0.2D}, new double[]{tall, 0.0D}).axis(Vec3.UP)
+                    .across(along).alpha(0.7D * alpha));
+            k.mesh(plate * 2 + 1, WorldMeshes.card(MeshArt.BAND, base.add(0.0D, tall, 0.0D), new double[]{0.015D, 0.015D},
+                    new double[]{0.2D, -0.2D}).axis(along).across(Vec3.UP).tint(SkillMaterial.GOLEMANCY_RUNE.packed()).alpha(0.8D * alpha));
+        }
+    }
+
+    /** Lightning takes the copper golem: a white arc with a turquoise glow behind it runs from its rod to its feet. */
+    static void copperOverdrive(CueKit k) {
+        int age = k.age();
+        if (age > 5) {
             return;
         }
-        int step = k.age() / 2;
-        CueKit.Brush plate = k.brush("adapt:ward_plate", "minecraft:enchant").tint(SHIELD);
-        double radius = 0.45D + 0.2D * height;
-        for (int side = step == 0 ? 1 : -1; side <= 1; side += 2) {
-            double angle = yaw + side * step * Math.toRadians(100.0D / 6.0D);
-            Vec3 spoke = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
-            k.point(plate, k.at(0, 0.2D * height, 0).add(spoke.multiply(radius)), new Vec3(0.0D, 0.035D * height, 0.0D));
+        double height = Math.max(0.5D, k.number("height", 1.0D));
+        Random jitter = new Random(k.seed());
+        Vec3[] points = new Vec3[5];
+        double[] core = new double[points.length];
+        double[] glow = new double[points.length];
+        for (int index = 0; index < points.length; index++) {
+            double share = index / (points.length - 1.0D);
+            double sway = index == 0 || index == points.length - 1 ? 0.0D : (jitter.nextDouble() * 2.0D - 1.0D) * 0.12D;
+            double turn = jitter.nextDouble() * Math.PI * 2.0D;
+            points[index] = new Vec3(Math.cos(turn) * sway, (height + 0.1D) * (1.0D - share), Math.sin(turn) * sway);
+            core[index] = 0.04D;
+            glow[index] = 0.09D;
         }
+        double strength = Math.min(1.0D, (age + 1.0D)) * Math.min(1.0D, (6.0D - age) / 4.0D);
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), points, glow).tint(SkillMaterial.GOLEMANCY_RUNE.packed()).alpha(0.5D * strength));
+        k.mesh(1, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), points, core).tint(ARC).alpha(strength));
+        if (k.at(0)) {
+            k.sound("minecraft:block.copper.place", 0.7D, 0.8D);
+            k.sound("minecraft:entity.lightning_bolt.impact", 0.2D, 1.8D);
+        }
+    }
+
+    /** A single short spark jumps from the copper golem's rod to one shoulder: in for a tick, out over three. */
+    static void copperArc(CueKit k) {
+        int age = k.age();
+        if (age > 3) {
+            return;
+        }
+        double height = Math.max(0.5D, k.number("height", 1.0D));
+        double side = k.number("side", 1.0D) < 0.0D ? -1.0D : 1.0D;
+        Vec3 across = CueKit.side(CueKit.flat(k.heading())).multiply(side);
+        Vec3 rod = new Vec3(0.0D, height + 0.05D, 0.0D);
+        Vec3 shoulder = across.multiply(0.3D).add(0.0D, height * 0.75D, 0.0D);
+        Random jitter = new Random(k.seed());
+        Vec3 middle = rod.add(shoulder).multiply(0.5D).add((jitter.nextDouble() - 0.5D) * 0.1D, 0.04D, (jitter.nextDouble() - 0.5D) * 0.1D);
+        double alpha = age == 0 ? 0.7D : 0.7D * (4.0D - age) / 4.0D;
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), new Vec3[]{rod, middle, shoulder}, new double[]{0.03D, 0.035D, 0.02D})
+                .tint(ARC).alpha(alpha));
+        if (k.at(0)) {
+            k.sound("minecraft:block.copper.step", 0.15D, 1.6D);
+        }
+    }
+
+    /** Last Stand takes: a copper band cinches round the golem's chest. */
+    static void lastStand(CueKit k) {
+        double height = Math.max(0.5D, k.number("height", 2.7D));
+        double close = Shells.ease((k.age() + 1.0D) / 5.0D);
+        double radius = 0.9D - (0.9D - cinched(height)) * close;
+        k.mesh(0, WorldMeshes.band(GolemArt.RUNES, k.at(0.0D, height * 0.55D, 0.0D), radius, -0.075D, 0.075D).segments(32)
+                .repeat(Math.max(2.0D, Math.round(radius * 4.0D))).tint(SkillMaterial.GOLEMANCY_COPPER.packed()).alpha(0.9D));
+        if (k.at(0)) {
+            k.sound("minecraft:entity.iron_golem.repair", 0.8D, 0.8D);
+            k.sound("minecraft:block.copper.place", 0.5D, 0.7D);
+        }
+    }
+
+    /** While Last Stand holds, the copper band stays cinched on the chest round a slowly swelling turquoise core. */
+    static void lastStandHold(CueKit k) {
+        int age = k.age();
+        double height = Math.max(0.5D, k.number("height", 2.7D));
+        double radius = cinched(height);
+        Vec3 chest = k.at(0.0D, height * 0.55D, 0.0D);
+        double in = Shells.ease((age + 1.0D) / 3.0D);
+        k.mesh(0, WorldMeshes.band(GolemArt.RUNES, chest, radius, -0.075D, 0.075D).segments(32)
+                .repeat(Math.max(2.0D, Math.round(radius * 4.0D))).tint(SkillMaterial.GOLEMANCY_COPPER.packed()).alpha(0.9D * in));
+        double swell = 0.7D + 0.1D * Math.sin(Math.PI * 2.0D * age / 40.0D);
+        Vec3 front = chest.add(CueKit.flat(k.heading()).multiply(radius + 0.02D));
+        k.mesh(1, GolemArt.mark(GolemArt.STAR, front, 0.2D, 0.0D, SkillMaterial.GOLEMANCY_RUNE.packed(), swell * in));
+    }
+
+    private static double cinched(double height) {
+        return 0.2D + 0.15D * height;
     }
 
     /** A heavy blow cuts a broad notch across the impact. */
@@ -270,14 +439,74 @@ public final class GolemancyCues {
         }
     }
 
-    /** A scrapper golem takes gear apart, as sound only. */
-    private static void scrap(CueKit k) {
-        k.sound("minecraft:entity.item.break", 0.6D, 0.8D);
+    /**
+     * The guardian steps out of shadow behind the mob: a dark pool under it shrinks away as it steps clear, and three
+     * low smoke tongues peel off its shoulders and back and sink to the ground as they thin.
+     */
+    static void shadowStep(CueKit k) {
+        int age = k.age();
+        double height = Math.max(0.5D, k.number("height", 2.7D));
+        Vec3 floor = k.ground();
+        double pool = 1.0D - Shells.ease((age + 1.0D) / 10.0D);
+        if (pool > 0.0D) {
+            k.mesh(0, WorldMeshes.disc(SHADE, floor, 0.0D, Math.max(0.02D, pool)).segments(24)
+                    .tint(SkillMaterial.STEALTH_SMOKE.packed()).alpha(0.6D));
+        }
+        double t = Math.min(1.0D, (age + 1.0D) / 12.0D);
+        for (int tongue = 0; tongue < 3; tongue++) {
+            Vec3 out = CueKit.turn(CueKit.flat(k.heading()), 90.0D + 90.0D * tongue);
+            Vec3 root = floor.add(0.0D, height * 0.8D, 0.0D).add(out.multiply(0.35D));
+            smokeTongue(k, 1 + tongue, root, out, 0.6D * t, -(height * 0.8D - 0.1D) * t * t, 0.45D * (1.0D - t));
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:block.wool.place", 0.5D, 0.8D);
+            k.sound("minecraft:entity.iron_golem.step", 0.6D, 0.9D);
+        }
     }
 
-    /** A sentry steps out of the shade, as sound only; the ambush beat draws on the victim. */
-    private static void shadowStep(CueKit k) {
-        k.sound("minecraft:entity.enderman.teleport", 0.3D, 1.8D);
+    /**
+     * Only the owner sees their guardian slip back into hiding: a dark pool spreads under it while low smoke rises
+     * round its legs and curls in, then everything sinks and thins as the body fades from view.
+     */
+    static void sentryHide(CueKit k) {
+        Vec3 golem = k.entity("golem");
+        if (golem == null) {
+            return;
+        }
+        int age = k.age();
+        double height = Math.max(0.5D, k.number("height", 2.7D));
+        Vec3 floor = k.groundAt(golem);
+        Vec3 feet = floor == null ? golem : floor;
+        double close = Shells.ease((age + 1.0D) / 8.0D);
+        double after = Shells.ease((age - 8.0D) / 6.0D);
+        double pool = 0.9D * close * (1.0D - 0.6D * after);
+        k.mesh(0, WorldMeshes.disc(SHADE, feet, 0.0D, Math.max(0.02D, pool)).segments(24)
+                .tint(SkillMaterial.STEALTH_SMOKE.packed()).alpha(0.5D * (1.0D - after)));
+        for (int tongue = 0; tongue < 3; tongue++) {
+            Vec3 out = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), 120.0D * tongue + 20.0D);
+            Vec3 root = feet.add(out.multiply(0.6D));
+            double rise = height * 0.35D * close * (1.0D - after);
+            smokeTongue(k, 1 + tongue, root, out.multiply(-1.0D), 0.3D * close, rise, 0.4D * (1.0D - after));
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:block.wool.step", 0.3D, 0.8D);
+        }
+    }
+
+    /** A thinning smoke tongue from {@code root}, reaching {@code reach} along {@code out} and {@code rise} up or down. */
+    private static void smokeTongue(CueKit k, int slot, Vec3 root, Vec3 out, double reach, double rise, double alpha) {
+        if (alpha <= 0.0D) {
+            return;
+        }
+        Vec3[] points = new Vec3[TONGUE_KNOTS];
+        double[] widths = new double[TONGUE_KNOTS];
+        for (int knot = 0; knot < TONGUE_KNOTS; knot++) {
+            double s = knot / (TONGUE_KNOTS - 1.0D);
+            points[knot] = out.multiply(reach * s).add(0.0D, rise * s * s, 0.0D);
+            widths[knot] = 0.22D * Math.sin(Math.PI * Math.max(0.1D, s)) * (1.0D - 0.5D * s);
+        }
+        k.mesh(slot, WorldMeshes.ribbon(MeshArt.BAND, root, points, widths).tint(SkillMaterial.STEALTH_WOOL.packed())
+                .alpha(alpha * k.nearCamera(root)));
     }
 
     /**

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.discovery.upgraded;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
@@ -16,23 +17,44 @@ import art.arcane.adapt.platform.menu.MenuLayout;
 import art.arcane.adapt.platform.menu.MenuRole;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
 
 
 /** The Explorer's Atlas menu: the cover readout, the search, waypoints, and one page of entries to pin. */
-final class AtlasGui {
+public final class AtlasGui {
   static final Id THEME = Id.adapt("discovery");
   static final int ROWS = 6;
   static final int ENTRY_ROWS = 4;
   static final int PER_PAGE = ENTRY_ROWS * MenuSheet.WIDTH;
   private static final String SEPARATOR = TextFormat.DARK_GRAY + " | ";
+  private static final int[] PAGE_SLOTS = {-2, 2, -3, 3, -1, 1};
+  private static final List<AtlasPage> PAGES = new CopyOnWriteArrayList<>();
 
   private AtlasGui() {
+  }
+
+  /** A page other abilities add to the Atlas, opened from a button on its top row. */
+  public interface AtlasPage {
+    Id icon();
+
+    /** The button's name for this player, or null when the page is not offered to them. */
+    @Nullable Text label(PlayerRef player);
+
+    /** Opens the page; {@code back} shows the Atlas again. */
+    void open(PlayerRef player, Runnable back);
+  }
+
+  /** Adds a page button to the Atlas; at most six pages show, in the order they were added. */
+  public static Subscription addPage(AtlasPage page) {
+    PAGES.add(page);
+    return () -> PAGES.remove(page);
   }
 
   static ChestMenu open(Omniscience omniscience, PlayerRef player, int level, AtlasRecord record, int page) {
@@ -48,6 +70,16 @@ final class AtlasGui {
       window.set(0, 0, search(omniscience, player, level, record, current));
     }
     window.set(4, 0, newWaypoint(omniscience, player, level, record, current));
+    int pageSlot = 0;
+    for (AtlasPage extra : PAGES) {
+      Text label = pageSlot < PAGE_SLOTS.length ? extra.label(player) : null;
+      if (label != null) {
+        window.set(PAGE_SLOTS[pageSlot++], 0, MenuEntry.of(extra.icon())
+            .name(TextFormat.AQUA + label.resolve(player))
+            .role(MenuRole.ACTION)
+            .on(ClickKind.LEFT, (MenuClick e) -> extra.open(player, () -> open(omniscience, player, level, record, current))));
+      }
+    }
 
     if (entries.isEmpty()) {
       window.set(0, 2, MenuEntry.of(Id.minecraft("map"))

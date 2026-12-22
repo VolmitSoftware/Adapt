@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -28,6 +29,8 @@ public final class FossilRaise extends PairAbility<FossilRaise.Config> {
   private static final Id BONE_BLOCK = Id.minecraft("bone_block");
   private final Map<UUID, MobRef> raised = new ConcurrentHashMap<>();
 
+  private final Map<UUID, Integer> progress = playerState();
+
   public FossilRaise(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_block"));
   }
@@ -43,15 +46,23 @@ public final class FossilRaise extends PairAbility<FossilRaise.Config> {
       return;
     }
     PlayerRef player = e.player();
-    if (!BONE_BLOCK.equals(e.block().type()) || !ItemKinds.isPickaxe(player.inventory().mainHand())
-        || getActiveLevel(player) <= 0 || Mutations.farmed(e.block())) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || BonusBreaks.isActive(player) || !ItemKinds.isPickaxe(player.inventory().mainHand())
+        || Mutations.farmed(e.block())) {
       return;
     }
     MobRef previous = raised.get(player.uuid());
     if (previous != null && previous.isValid() && !previous.isDead()) {
       return;
     }
-    fire(player, null, e.block().center(), false);
+    if (!BONE_BLOCK.equals(e.block().type())) {
+      if (!PickaxeSignals.dugOre(e) || progress.merge(player.uuid(), 1, Integer::sum) < byLevel(getConfig().oresByLevel, level)) {
+        return;
+      }
+    }
+    if (fire(player, null, e.block().center(), false)) {
+      progress.remove(player.uuid());
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -75,8 +86,10 @@ public final class FossilRaise extends PairAbility<FossilRaise.Config> {
     return Outcome.lasting(servant, ticks);
   }
 
-  @ConfigDescription("A bone block broken with a pickaxe raises a Skeletal Servant for a while, no bones spent.")
+  @ConfigDescription("Mine a vein to raise a skeletal servant to guard the dig. A fossil calls one immediately. Only one can guard you at a time.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Natural ore blocks that wake one servant in the absence of a fossil.", impact = "Higher counts require more mining between summons.")
+    int[] oresByLevel = {8, 5, 3};
     @ConfigDoc(value = "Ticks the raised servant lasts at levels 1, 2 and 3.", impact = "Higher values keep it fighting longer.")
     int[] lifetimeTicksByLevel = {600, 1200, 1800};
   }

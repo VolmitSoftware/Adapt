@@ -72,7 +72,7 @@ public final class EagleDraught extends PairAbility<EagleDraught.Config> {
     super(slot, Config.class, Id.minecraft("spider_eye"));
     ItemRef draught = BrewResults.result(AdaptIds.Potions.EAGLE_DRAUGHT, () -> Potions.of(Potions.Type.REGULAR)
         .setName(Text.key(PairMessages.signatureKey(slot) + ".name").resolve()).setColor(Rgb.of(0xC9A227))
-        .addEffect(EffectInstance.of(NIGHT_VISION, 3600, 0)).build());
+        .addEffect(EffectInstance.of(NIGHT_VISION, 3600, 0).withParticles(true)).build());
     draught.data().set(EAGLE, (byte) 1);
     recipe = new BrewingRecipe(Id.adapt("brewing-eagle-draught"), Id.minecraft("spider_eye"),
         Potions.vanilla(Potions.Type.REGULAR, NIGHT_VISION), draught, 400, 20);
@@ -95,7 +95,7 @@ public final class EagleDraught extends PairAbility<EagleDraught.Config> {
     for (int slot : StandBrews.filled(stand.get(), recipe)) {
       ItemRef bottle = stand.get().bottle(slot);
       bottle.potionContents().ifPresent((PotionContents contents) -> bottle.setPotionContents(
-          contents.withCustomEffects(List.of(EffectInstance.of(NIGHT_VISION, ticks, 0)))));
+          contents.withCustomEffects(List.of(EffectInstance.of(NIGHT_VISION, ticks, 0).withParticles(true)))));
       stand.get().setBottle(slot, bottle);
     }
   }
@@ -189,7 +189,7 @@ public final class EagleDraught extends PairAbility<EagleDraught.Config> {
   @ConfigDescription("A spider eye brews Night Vision into an Eagle Draught that marks shots and spots far targets.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long an Eagle Draught lasts when brewed at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep the sight longer.")
-    long[] draughtMillisByLevel = {180_000L, 300_000L, 480_000L};
+    long[] draughtMillisByLevel = {240_000L, 480_000L, 720_000L};
     @ConfigDoc(value = "How long a spotted target glows, in ticks.", impact = "Higher values keep targets marked longer.")
     int spotTicks = 60;
     @ConfigDoc(value = "Lock range doubled for spotting when Heartseeker is disabled, in blocks.", impact = "Higher values spot farther.")

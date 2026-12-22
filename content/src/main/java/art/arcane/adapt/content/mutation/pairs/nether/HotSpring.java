@@ -62,7 +62,7 @@ public final class HotSpring extends PairAbility<HotSpring.Config> {
     if (heal > 0D) {
       player.setHealth(player.health() + heal);
     }
-    NetherBlazeFeed.feed(this, player, getConfig().foodRestore, getConfig().saturationRestore, getConfig().regenTicks, 0, true);
+    NetherBlazeFeed.feed(this, player, getConfig().foodRestore, getConfig().saturationRestore, getConfig().regenTicks, 0, true, null);
     AxeFidelity.cue(this, player, NetherDeclarations.Cues.HOT_SPRING, FxArgs.EMPTY, FxPriority.AMBIENT,
         FxKind.AESTHETIC, player,
         () -> fx(player.location().add(0D, 0.5D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC,
@@ -88,7 +88,7 @@ public final class HotSpring extends PairAbility<HotSpring.Config> {
   @ConfigDescription("Swimming in warm water heals and feeds you as Blaze Leech does.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health restored each time, at levels 1, 2 and 3.", impact = "Higher values heal faster.")
-    double[] healByLevel = {1D, 2D, 3D};
+    double[] healByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Hunger restored each time.", impact = "Higher values keep you fed.")
     double foodRestore = 1D;
     @ConfigDoc(value = "Saturation restored each time.", impact = "Higher values keep you full longer.")
@@ -97,7 +97,7 @@ public final class HotSpring extends PairAbility<HotSpring.Config> {
     int regenTicks = 100;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{4000L, 4000L, 4000L};
+      cooldownMillisByLevel = new long[]{3500L, 3000L, 2500L};
     }
   }
 }

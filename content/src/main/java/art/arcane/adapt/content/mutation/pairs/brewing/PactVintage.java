@@ -85,6 +85,6 @@ public final class PactVintage extends PairAbility<PactVintage.Config> {
   @ConfigDescription("Blood Pact's effects on you last longer, as your own brews do.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How much longer Blood Pact's effects last at levels 1, 2 and 3.", impact = "Higher values keep the pact's effects longer.")
-    double[] longerByLevel = {0.25D, 0.5D, 0.75D};
+    double[] longerByLevel = {0.5D, 0.75D, 1D};
   }
 }

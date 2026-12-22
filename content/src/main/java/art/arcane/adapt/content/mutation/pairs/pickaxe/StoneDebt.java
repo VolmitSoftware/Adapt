@@ -86,7 +86,7 @@ public final class StoneDebt extends PairAbility<StoneDebt.Config> {
   @ConfigDescription("Stone Skin stacks let Borrowed Time defer a bigger share of each hit.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra share of each hit deferred at levels 1, 2 and 3.", impact = "Higher values push more damage into the payback.")
-    double[] deferByLevel = {0.10D, 0.15D, 0.20D};
+    double[] deferByLevel = {0.15D, 0.22D, 0.3D};
     @ConfigDoc(value = "One second pulses the deferred share is paid back over.", impact = "Higher values spread the payback thinner.")
     int pulses = 5;
     @ConfigDoc(value = "Smallest hit that is deferred.", impact = "Higher values leave small hits alone.")

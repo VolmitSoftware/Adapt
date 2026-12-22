@@ -86,9 +86,21 @@ public final class TripShot extends PairAbility<TripShot.Config> {
     } else {
       trap.setState(state.with("powered", "true"), true);
     }
-    cue(trap.center(), FxCue.of(RangedPairCues.TRIP_SHOT), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter.burst(Particles.ELECTRIC_SPARK, 4, 0.2D));
+    cue(trap.location().add(0.5D, trapTop(trap.type()), 0.5D), FxCue.of(RangedPairCues.TRIP_SHOT), FxPriority.GAMEPLAY,
+        FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.burst(Particles.SMOKE, 3, 0.15D));
     return Outcome.INSTANT;
+  }
+
+  /** Height of the trap's top face above its block's floor: where the set-off smoke curls. */
+  static double trapTop(Id type) {
+    String path = type.path();
+    if (path.equals("tripwire")) {
+      return 0.1D;
+    }
+    if (path.endsWith("pressure_plate")) {
+      return 0.07D;
+    }
+    return 0.5D;
   }
 
   private static boolean trap(Id type) {
@@ -102,7 +114,7 @@ public final class TripShot extends PairAbility<TripShot.Config> {
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Farthest a trap may be from you, in blocks, at levels 1, 2 and 3.", impact = "Higher values disarm traps from farther.")
-    double[] rangeByLevel = {16D, 24D, 32D};
+    double[] rangeByLevel = {24D, 36D, 48D};
     @ConfigDoc(value = "Level from which the arrow breaks traps silently instead of setting them off.", impact = "Lower values unlock the silent break sooner.")
     int silentBreakLevel = 2;
   }

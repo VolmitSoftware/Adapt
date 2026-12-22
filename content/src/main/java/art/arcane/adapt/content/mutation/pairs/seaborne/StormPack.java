@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Seaborne leading Taming, second ability: in rain, your pets' bites call Storm Strike's lightning now and then. */
+/** Seaborne leading Taming, second ability: your pets call lightning in any weather, faster in rain. */
 public final class StormPack extends PairAbility<StormPack.Config> {
   private final Map<UUID, Integer> bites = new ConcurrentHashMap<>();
 
@@ -55,7 +55,7 @@ public final class StormPack extends PairAbility<StormPack.Config> {
     }
     int level = getActiveLevel(owner);
     Loc at = pet.location();
-    if (level <= 0 || !at.world().hasStorm() || !at.world().isRainingAt(at.blockX(), at.blockY(), at.blockZ())
+    if (level <= 0
         || SeaborneKit.stormLevel(owner) <= 0 || !SeaborneKit.strikeable(owner, target)) {
       return;
     }
@@ -63,7 +63,9 @@ public final class StormPack extends PairAbility<StormPack.Config> {
       bites.clear();
     }
     int count = bites.merge(pet.uuid(), 1, Integer::sum);
-    if (count >= byLevel(getConfig().everyByLevel, level)) {
+    boolean rain = at.world().hasStorm() && at.world().isRainingAt(at.blockX(), at.blockY(), at.blockZ());
+    int every = byLevel(getConfig().everyByLevel, level);
+    if (count >= (rain ? Math.max(1, every - 1) : every)) {
       bites.remove(pet.uuid());
       fire(owner, target, target.location(), false, new Bite(pet));
     }
@@ -77,7 +79,9 @@ public final class StormPack extends PairAbility<StormPack.Config> {
     }
     PlayerRef owner = use.player();
     Bite bite = context(Bite.class);
-    SeaborneKit.bolt(owner, target, SeaborneKit.stormDamage(owner));
+    if (!SeaborneKit.bolt(owner, target, SeaborneKit.stormDamage(owner))) {
+      return Outcome.MISSED;
+    }
     cue(target.location().add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.STORM_BITE, bite == null ? FxArgs.EMPTY
         : FxArgs.builder().entity("source", bite.pet().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
             (FxEmitter fallback) -> fallback
@@ -89,7 +93,7 @@ public final class StormPack extends PairAbility<StormPack.Config> {
   private record Bite(EntityRef pet) {
   }
 
-  @ConfigDescription("In rain, every few bites of your pets call Storm Strike's lightning on what they bite.")
+  @ConfigDescription("Pet bites call lightning in any weather. Rain shortens the interval by one bite.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Bites from one bolt to the next at levels 1, 2 and 3.", impact = "Lower values strike more often.")
     int[] everyByLevel = {4, 3, 2};

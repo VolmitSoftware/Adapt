@@ -221,6 +221,14 @@ public class EnchantingArcaneSiphon extends SimpleAdaptation<EnchantingArcaneSip
         });
   }
 
+  /**
+   * How much of {@code e}'s dropped experience Arcane Siphon added. Its bonus goes to skill XP and Soulwright charge,
+   * never to the orbs, so this is always 0 and a death's dropped experience is all base.
+   */
+  public static int bonusExp(EntityDeathEvent e) {
+    return 0;
+  }
+
   static boolean isEligibleVictim(boolean playerVictim, int activeLevel, int maxLevel) {
     return activeLevel > 0 && (!playerVictim || activeLevel >= Math.max(1, maxLevel));
   }

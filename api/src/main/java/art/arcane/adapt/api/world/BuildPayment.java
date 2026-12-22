@@ -18,6 +18,12 @@ public interface BuildPayment {
   /** Puts back an item {@link #take} returned, when its block could not be placed after all. */
   void giveBack(ItemRef taken);
 
+  /** Whether a successfully placed unit represents an inventory item to return on undo. A rejected placement
+   * always calls {@link #giveBack}, including for sources paid in fuel or other credits. */
+  default boolean refundOnUndo(ItemRef taken) {
+    return true;
+  }
+
   /** The player's main hand first, then the off hand, then the rest of the inventory. Needs a running core. */
   static BuildPayment player(PlayerRef player) {
     return Engine.bridge().builds().playerPayment(player);

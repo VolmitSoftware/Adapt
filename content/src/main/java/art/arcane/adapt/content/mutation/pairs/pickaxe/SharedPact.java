@@ -3,7 +3,10 @@ package art.arcane.adapt.content.mutation.pairs.pickaxe;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -13,16 +16,17 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxePact;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -58,11 +62,10 @@ public final class SharedPact extends PairAbility<SharedPact.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    AxeFidelity.cue(this, player, PickaxesDeclarations.CUE_PACT_BAND, FxArgs.builder().flag("saved", true).build(),
-        FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        () -> fx(player.location().add(0, 1, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.CRIT, 8, 0, 0.2D, 0, 0.3D, 0.1D)
-        .sound(Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.8F));
+    Vec3 hand = FxAnchors.handOffset(player, Hand.MAIN_HAND);
+    cue(player, new FxCue(PickaxesDeclarations.CUE_SHARED_PACT, FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.particle(Particles.CRIT, 3, hand.x(), hand.y(), hand.z(), 0.1D, 0.05D)
+            .sound(Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.8F));
     return Outcome.INSTANT;
   }
 

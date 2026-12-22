@@ -48,6 +48,16 @@ class DisarmingShotTest {
   }
 
   @Test
+  void aPinDisarmsReliablyAtFullRankUnderTheDefaults() {
+    bench.ability("ranged", "unarmed", AbilitySlot.SECOND, 3);
+    pin();
+    archery.hit(archery.loose(), zombie, 2D);
+    bench.advance(2);
+    assertThat(zombie.equipment(EquipmentSlot.MAIN_HAND).isEmpty()).isTrue();
+    assertThat(bench.count(Id.minecraft("iron_sword"))).isEqualTo(1);
+  }
+
+  @Test
   void aSurePinningHitKnocksTheSwordLoose() {
     bench.ability("ranged", "unarmed", AbilitySlot.SECOND, 1);
     bench.handler("ranged", "unarmed", AbilitySlot.SECOND, DisarmingShot.class).getConfig().chanceByLevel[0] = 1D;

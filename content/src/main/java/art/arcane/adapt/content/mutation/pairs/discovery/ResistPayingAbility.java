@@ -22,12 +22,18 @@ public abstract class ResistPayingAbility<C extends PairAbility.Config> extends 
       @Override
       public boolean covers(PlayerRef player, int levels) {
         int level = getActiveLevel(player);
-        return level > 0 && ResistPayingAbility.this.covers(player, level, levels);
+        return level > 0 && readyToFire(player) && ResistPayingAbility.this.covers(player, level, levels);
       }
 
       @Override
       public boolean pay(PlayerRef player, int levels) {
         return fire(player, null, player.location(), false, new ResistCost.Price(levels));
+      }
+
+      @Override
+      public boolean cancelsHit(PlayerRef player, int levels) {
+        int level = getActiveLevel(player);
+        return level > 0 && ResistPayingAbility.this.cancelsHit(player, level);
       }
     });
   }
@@ -37,6 +43,11 @@ public abstract class ResistPayingAbility<C extends PairAbility.Config> extends 
 
   /** Pays a save priced at {@code levels} levels at {@code level}; false when nothing was taken. */
   protected abstract boolean pay(PlayerRef player, int level, int levels);
+
+  /** Whether a save this ability just paid cancels the whole hit instead of reducing it, at {@code level}. */
+  protected boolean cancelsHit(PlayerRef player, int level) {
+    return false;
+  }
 
   @Override
   protected void onRuntimeActivated() {

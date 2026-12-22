@@ -99,6 +99,6 @@ public final class RockSkinGhost extends PairAbility<RockSkinGhost.Config> {
   @ConfigDescription("Stone Skin stacks fill a Ghost's Armor buffer that soaks up the next hit you take.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Damage soaked per Stone Skin stack at levels 1, 2 and 3.", impact = "Higher values soak bigger hits.")
-    double[] bufferPerStackByLevel = {1D, 1.5D, 2D};
+    double[] bufferPerStackByLevel = {1.5D, 2D, 2.5D};
   }
 }

@@ -13,14 +13,14 @@
       "class": "DeathMark",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/upgraded/DeathMark.java",
       "fuses": ["adapt:stealth/assassinate", "adapt:stealth/cutpurse"],
-      "triggers": ["EntityDamageByEntityEvent"]
+      "triggers": ["EntityDamageByEntityEvent", "PlayerQuitEvent"]
     },
     {
       "name": "adapt:stealth/upgrade/phantom_decoy",
       "class": "PhantomDecoy",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/upgraded/PhantomDecoy.java",
       "fuses": ["adapt:stealth/shadow_decoy", "adapt:stealth/decoy_swap", "adapt:stealth/smoke_pellet"],
-      "triggers": ["PlayerToggleSneakEvent", "PlayerSwapHandItemsEvent", "EntityTargetEvent", "PlayerQuitEvent"]
+      "triggers": ["PlayerToggleSneakEvent", "PlayerSwapHandItemsEvent", "EntityTargetEvent", "PlayerQuitEvent", "PlayerChangedWorldEvent"]
     }
   ]
 }

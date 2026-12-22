@@ -493,12 +493,17 @@ final class AdaptationRuntimeGuards {
   }
 
   static Adaptation.MeleeContext resolveMeleeContext(Adaptation<?> adaptation, EntityDamageByEntityEvent event, Predicate<ItemRef> mainHandRequirement) {
-    Adaptation.AttackContext attack = resolveAttackContext(adaptation, event, mainHandRequirement);
+    ItemRef override = event == null ? null : Adaptation.MeleeContext.overriddenWeapon(event);
+    if (override != null && mainHandRequirement != null && !mainHandRequirement.test(override)) {
+      return null;
+    }
+
+    Adaptation.AttackContext attack = resolveAttackContext(adaptation, event, override == null ? mainHandRequirement : null);
     if (attack == null || !(attack.target() instanceof LivingRef target)) {
       return null;
     }
 
-    return new Adaptation.MeleeContext(attack.attacker(), target, attack.mainHand(), attack.level());
+    return new Adaptation.MeleeContext(attack.attacker(), target, attack.mainHand(), attack.level(), override);
   }
 
   static Adaptation.AttackContext resolveAttackContext(Adaptation<?> adaptation, EntityDamageByEntityEvent event, Predicate<ItemRef> mainHandRequirement) {

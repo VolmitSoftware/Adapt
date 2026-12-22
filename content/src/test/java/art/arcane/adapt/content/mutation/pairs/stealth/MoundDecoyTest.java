@@ -35,6 +35,16 @@ class MoundDecoyTest {
   }
 
   @Test
+  void aPackedDecoyUsesOneLooseBlockAndLeavesTheSwordInHand() {
+    bench.ability("stealth", "excavation", AbilitySlot.SECOND, 3);
+    bench.player.holding(bench.platform.host().items().create(Id.minecraft("iron_sword")));
+    bench.player.inventory().setItem(11, bench.platform.host().items().create(Id.minecraft("sand"), 2));
+    PairTests.decoy(bench);
+    assertThat(bench.player.inventory().item(11).amount()).isOne();
+    assertThat(bench.player.inventory().mainHand().type()).isEqualTo(Id.minecraft("iron_sword"));
+  }
+
+  @Test
   void aDecoyLeftWithDirtInHandIsStretchedWhereItStandsAndUsesTheDirt() {
     bench.ability("stealth", "excavation", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("stealth", "excavation", AbilitySlot.SECOND, MoundDecoy.class)).isNotNull();

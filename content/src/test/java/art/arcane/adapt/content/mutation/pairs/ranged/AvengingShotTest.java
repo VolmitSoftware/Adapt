@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
@@ -48,19 +49,19 @@ class AvengingShotTest {
   }
 
   @Test
-  void theNextArrowIntoTheAttackerStrikesWithDoubledForce() {
+  void everyArrowIntoTheAttackerWithinTheWindowStrikesHarder() {
     bench.ability("ranged", "golemancy", AbilitySlot.THIRD, 1);
     strikeGolem();
 
     assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isCloseTo(15D, within(1.0E-9D));
-    assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isEqualTo(10D);
+    assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isCloseTo(15D, within(1.0E-9D));
   }
 
   @Test
   void theWindowCloses() {
     bench.ability("ranged", "golemancy", AbilitySlot.THIRD, 1);
     strikeGolem();
-    bench.advance(70);
+    bench.advance(110);
 
     assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isEqualTo(10D);
   }
@@ -70,6 +71,39 @@ class AvengingShotTest {
     bench.ability("ranged", "golemancy", AbilitySlot.THIRD, 3);
 
     assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isEqualTo(10D);
+  }
+
+  @Test
+  void theStruckGolemIsMendedByAShareOfTheDamage() {
+    bench.ability("ranged", "golemancy", AbilitySlot.THIRD, 1);
+    golem.setHealth(10D);
+    strikeGolem();
+
+    archery.hit(archery.loose(), zombie, 10D);
+
+    assertThat(golem.health()).isCloseTo(13D, within(1.0E-9D));
+  }
+
+  @Test
+  void aHigherLevelHitsAndMendsMore() {
+    bench.ability("ranged", "golemancy", AbilitySlot.THIRD, 1);
+    bench.kit.learn("ranged", "golemancy", AbilitySlot.THIRD, 3);
+    golem.setHealth(5D);
+    strikeGolem();
+
+    assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isCloseTo(20D, within(1.0E-9D));
+    assertThat(golem.health()).isCloseTo(13D, within(1.0E-9D));
+  }
+
+  @Test
+  void aFarmedAttackerGetsNoBonusAndNoMending() {
+    bench.ability("ranged", "golemancy", AbilitySlot.THIRD, 1);
+    bench.adapt.post(new CreatureSpawnEvent(zombie, zombie.location(), CreatureSpawnEvent.Reason.SPAWNER));
+    golem.setHealth(10D);
+    strikeGolem();
+
+    assertThat(archery.hit(archery.loose(), zombie, 10D).damage()).isEqualTo(10D);
+    assertThat(golem.health()).isEqualTo(10D);
   }
 
   private void strikeGolem() {

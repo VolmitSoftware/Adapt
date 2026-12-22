@@ -16,12 +16,17 @@ public final class RiftItemMoves {
 
   /** Takes up to {@code budget} items that {@code accepts} allows, slot by slot, out of {@code inventory}. */
   public static List<ItemRef> take(InventoryRef inventory, int budget, Predicate<Id> accepts) {
+    return takeMatching(inventory, budget, (ItemRef item) -> accepts.test(item.type()));
+  }
+
+  /** Takes matching stacks without losing names, custom data or other properties of the items left behind. */
+  public static List<ItemRef> takeMatching(InventoryRef inventory, int budget, Predicate<ItemRef> accepts) {
     List<ItemRef> removed = new ArrayList<>();
     int remaining = Math.max(0, budget);
     int size = inventory.size();
     for (int slot = 0; slot < size && remaining > 0; slot++) {
       ItemRef stack = inventory.item(slot);
-      if (stack == null || stack.type().isAir() || stack.amount() <= 0 || !accepts.test(stack.type())) {
+      if (stack == null || stack.type().isAir() || stack.amount() <= 0 || !accepts.test(stack)) {
         continue;
       }
       int take = Math.min(remaining, stack.amount());

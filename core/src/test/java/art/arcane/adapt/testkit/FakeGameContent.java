@@ -70,7 +70,7 @@ public final class FakeGameContent {
   }
 
   public static FakeGameContent v26_4() {
-    return load("26.4", EnumSet.allOf(EngineFeature.class));
+    return load("26.4.1", EnumSet.allOf(EngineFeature.class));
   }
 
   private static FakeGameContent load(String name, Set<EngineFeature> features) {

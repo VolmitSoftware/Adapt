@@ -10,8 +10,6 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class BrewingCues {
     private static final Vec3[] BOTTLES = {new Vec3(0.31D, 0.0D, 0.0D), new Vec3(-0.16D, 0.0D, 0.27D), new Vec3(-0.16D, 0.0D, -0.27D)};
     private static final Vec3 DOWN = new Vec3(0.0D, -1.0D, 0.0D);
-    private static final Rgb AMETHYST = Rgb.of(0xB48CF0);
-    private static final Rgb SALVE = Rgb.of(0x7DE08A);
     private static final Rgb TONIC = Rgb.of(0xF58FA0);
     private static final Rgb GLASS = Rgb.of(0xE6F4FF);
 
@@ -24,6 +22,15 @@ public final class BrewingCues {
         mutationCues(cues);
         actionCues(cues);
         BrewingHitCues.register(cues);
+        BrewingPairCues.register(cues);
+        BrewingHunterCues.register(cues);
+        BrewingAxesCues.register(cues);
+        BrewingHerbalismCues.register(cues);
+        BrewingCraftingCues.register(cues);
+        BrewingGolemancyCues.register(cues);
+        BrewingDiscoveryCues.register(cues);
+        BrewingEnchantingCues.register(cues);
+        BrewingExcavationCues.register(cues);
     }
 
     private static void standCues(CueSet cues) {
@@ -40,11 +47,6 @@ public final class BrewingCues {
         cues.cue("superheat_finish", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:entity.blaze.shoot", 0.3D, 1.3D);
-            }
-        });
-        cues.cue("stand_preview", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.brewing_stand.brew", 0.25D, 1.6D);
             }
         });
         cues.cue("arrow_dip", 12, (CueKit k) -> {
@@ -70,11 +72,6 @@ public final class BrewingCues {
                 k.sound("minecraft:particle.soul_escape", 0.6D, 1.0D);
             }
         });
-        cues.cue("ingredient_bounce", 2, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.item.pickup", 0.4D, 1.6D);
-            }
-        });
         cues.cue("blood_fill", 7, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.pointed_dripstone.drip_lava", 0.4D, 0.8D);
@@ -93,29 +90,9 @@ public final class BrewingCues {
                 k.sound("minecraft:block.comparator.click", 0.25D, 1.5D);
             }
         });
-        cues.cue("heat_shimmer", 2, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.bubble_column.upwards_ambient", 0.25D, 1.6D);
-            }
-        });
-        cues.cue("mud_seal", 2, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.mud.place", 0.35D, 1.1D);
-            }
-        });
         cues.cue("frost_steep", 2, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.powder_snow.step", 0.35D, 1.3D);
-            }
-        });
-        cues.cue("dust_film", 1, (CueKit k) -> {
-        });
-        cues.cue("fuel_fill", 9, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.composter.fill", 0.5D, 1.2D);
-            }
-            if (k.at(8)) {
-                k.sound("minecraft:block.composter.ready", 0.35D, 1.5D);
             }
         });
         cues.cue("ender_drop", 9, (CueKit k) -> {
@@ -124,24 +101,6 @@ public final class BrewingCues {
             }
             if (k.at(8)) {
                 k.sound("minecraft:block.ender_chest.close", 0.4D, 1.4D);
-            }
-        });
-        cues.cue("campfire_climb", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.campfire.crackle", 0.6D, 1.0D);
-            }
-        });
-        cues.cue("batch_loop", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.brewing_stand.brew", 0.3D, 1.8D);
-            }
-        });
-        cues.cue("xp_distill", 9, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.experience_orb.pickup", 0.4D, 0.8D);
-            }
-            if (k.at(8)) {
-                k.sound("minecraft:item.bottle.fill", 0.4D, 1.2D);
             }
         });
     }
@@ -261,83 +220,12 @@ public final class BrewingCues {
                 k.sound("minecraft:block.respawn_anchor.deplete", 0.25D, 1.8D);
             }
         });
-        cues.cue("curse_burn", 13, BrewDrops::cleanse);
         cues.cue("echo_ghost", 80, BrewDrops::echo);
-        cues.cue("salve_seam", 20, (CueKit k) -> {
-            if (k.during(0, 10)) {
-                double closing = k.age() / 10.0D;
-                Vec3 top = k.at(0.0D, 0.4D - 0.7D * closing, 0.0D);
-                Vec3 bottom = k.at(0.0D, -1.0D + 0.7D * closing, 0.0D);
-                GearMeshes.strand(k, 0, GearMeshes.STRAND, SALVE.packed(), bottom, top, 0.07D, Math.sin(Math.PI * Math.min(1.0D, closing + 0.1D)), k.age() * 0.1D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:item.honey_bottle.drink", 0.3D, 1.4D);
-            }
-            if (k.at(11)) {
-                k.cone(k.brush("minecraft:heart"), k.at(0.0D, 0.2D, 0.0D), Vec3.UP, 30.0D, 2, 0.03D, 0.06D);
-                k.sound("minecraft:block.amethyst_block.resonate", 0.3D, 1.6D);
-            }
-        });
         cues.cue("pet_flick", 8, BrewDrops::pet);
         cues.cue("brawler_grip", 7, BrewDrops::grip);
-        cues.cue("ward_ring", 10, BrewDrops::golem);
-        cues.cue("patina_front", 13, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:item.axe.scrape", 0.4D, 1.2D);
-            }
-            if (k.at(12)) {
-                k.sound("minecraft:item.honeycomb.wax_on", 0.4D, 1.1D);
-            }
-        });
-        cues.cue("seep_stain", 160, BrewDrops::seep);
-        cues.cue("cleave_wedge", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:item.axe.strip", 0.4D, 1.5D);
-            }
-        });
-        cues.cue("growth_pulse", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:item.bone_meal.use", 0.2D, 1.4D);
-            }
-        });
         cues.cue("fungal_spores", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.fungus.place", 0.6D, 1.0D);
-            }
-        });
-        cues.cue("haste_wave", 10, (CueKit k) -> {
-            double share = GearMeshes.window(k, 0, 8);
-            if (share >= 0.0D) {
-                GearMeshes.swirl(k, 0, GearMeshes.SWIRL, AMETHYST.packed(), k.at(0.0D, 0.3D, 0.0D), Vec3.UP, 0.6D + 2.2D * share, 0.5D, share * 2.0D,
-                        GearMeshes.flare(share));
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.8D);
-            }
-            if (k.at(3)) {
-                k.sound("minecraft:block.stone.place", 0.3D, 1.5D);
-            }
-        });
-        cues.cue("petal_burst", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.flowering_azalea.place", 0.5D, 1.2D);
-            }
-        });
-        cues.cue("vial_glint", 11, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.enchantment_table.use", 0.4D, 1.3D);
-            }
-            if (k.at(10)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.4D, 1.6D);
-            }
-        });
-        cues.cue("shackle", 10, BrewDrops::hobble);
-        cues.cue("diggers_drill", 5, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.gravel.break", 0.4D, 1.4D);
-            }
-            if (k.at(4)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.6D);
             }
         });
         cues.cue("shared_pool", 1, (CueKit k) -> {
@@ -348,13 +236,6 @@ public final class BrewingCues {
     }
 
     private static void actionCues(CueSet cues) {
-        cues.cue("knuckle_sparks", 6, (CueKit k) -> {
-            GearMeshes.slash(k, 0, 0xFFE0B0, k.anchor(), Vec3.UP, k.heading(), 0.4D, 120.0D, 40.0D, 0, 6);
-            if (k.at(0)) {
-                k.cone(k.brush("adapt:steel_spark"), k.anchor(), k.heading(), 50.0D, 3, 0.1D, 0.15D);
-                k.sound("minecraft:block.anvil.land", 0.25D, 1.9D);
-            }
-        });
         cues.cue("quench_steam", 4, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.fire.extinguish", 0.5D, 1.2D);
@@ -380,12 +261,6 @@ public final class BrewingCues {
                 k.sound("minecraft:item.bottle.empty", 0.16D, 0.78D);
             }
         });
-        cues.cue("fist_badge", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.attack.strong", 0.4D, 1.4D);
-            }
-        });
-        cues.cue("scent_tint", 11, BrewDrops::scent);
         cues.cue("blood_rim", 9, BrewDrops::vintage);
         cues.cue("red_wisp", 1, (CueKit k) -> {
             if (k.at(0)) {
@@ -402,27 +277,6 @@ public final class BrewingCues {
             }
             if (k.during(1, 5) && k.every(2)) {
                 k.cone(k.brush("adapt:brewing/drip").tint(TONIC), k.at(0.0D, 0.4D, 0.0D), DOWN, 50.0D, 6, 0.05D, 0.12D);
-            }
-        });
-        cues.cue("quick_drink", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.generic.drink", 0.5D, 1.5D);
-            }
-        });
-        cues.cue("last_heartbeat", 4, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.generic.drink", 0.5D, 1.4D);
-            }
-            if (k.at(3)) {
-                k.sound("minecraft:block.note_block.bass", 0.4D, 0.9D);
-            }
-        });
-        cues.cue("steady_stance", 7, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.stone.place", 0.4D, 0.7D);
-            }
-            if (k.at(6)) {
-                k.sound("minecraft:item.armor.equip_netherite", 0.3D, 1.2D);
             }
         });
     }

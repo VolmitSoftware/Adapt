@@ -3,6 +3,8 @@ package art.arcane.adapt.api.internal;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
+import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,7 +16,12 @@ import java.util.UUID;
 public interface CombatRuntime {
   void dealAbilityDamage(LivingRef target, double amount, EntityRef source);
 
+  void dealAbilityDamageAs(LivingRef target, double amount, Id damageType, EntityRef source);
+
   void repeatAbilityDamage(LivingRef target, double amount, EntityRef source);
+
+  /** Posts a synthetic smash attempt on the engine bus, so smash listeners hear it as a real one. */
+  void postSmash(EntityAttemptSmashAttackEvent event);
 
   boolean dealingAbilityDamage();
 

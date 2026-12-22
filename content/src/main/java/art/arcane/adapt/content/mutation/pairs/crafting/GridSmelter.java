@@ -193,6 +193,6 @@ public final class GridSmelter extends PairAbility<GridSmelter.Config> {
   @ConfigDescription("Raw iron, gold and copper smelt into ingots in the crafting grid for a little coal from your inventory.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Raw ore smelted per coal or charcoal burned at levels 1, 2 and 3.", impact = "Higher values burn less fuel.")
-    int[] orePerCoalByLevel = {8, 12, 16};
+    int[] orePerCoalByLevel = {12, 20, 32};
   }
 }

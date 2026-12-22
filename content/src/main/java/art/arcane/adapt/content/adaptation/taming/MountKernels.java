@@ -20,7 +20,6 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class MountKernels {
   static final int IDLE = 0;
   static final int CHARGING = 1;
-  static final int CHARGE_GAP = 10;
 
   private MountKernels() {
   }
@@ -55,7 +54,7 @@ public final class MountKernels {
     };
   }
 
-  /** Iron Steed: the ridden golem walks where the rider looks and hops on Jump. */
+  /** Iron Steed: the ridden golem walks along the rider's heading, back and sideways with the strafe keys, and hops on Jump. */
   public static MotionAbility steed() {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
@@ -63,24 +62,17 @@ public final class MountKernels {
       if (body.onGround() && input.pressed(VanillaAction.JUMP)) {
         up = tuning.scalar("hop", 0.42D);
       }
-      if (input.forward() <= 0.0F) {
+      double ahead = input.forward();
+      double aside = input.strafe();
+      if (ahead == 0.0D && aside == 0.0D) {
         return up == body.velocity().y() ? MotionResult.pass(aged) : MotionResult.act(aged, body.velocity().withY(up));
       }
-      Vec3 walk = GuardKernels.flat(input.look()).multiply(tuning.scalar("speed", 0.18D) * input.forward());
+      Vec3 heading = GuardKernels.flat(input.look());
+      Vec3 left = new Vec3(heading.z(), 0.0D, -heading.x());
+      Vec3 wish = heading.multiply(ahead).add(left.multiply(aside));
+      double length = Math.sqrt(wish.lengthSquared());
+      Vec3 walk = wish.multiply(tuning.scalar("speed", 0.18D) * Math.min(1.0D, length) / length);
       return MotionResult.act(aged, walk.withY(up));
-    };
-  }
-
-  /** Kill Rush: a charge the server grants on a pet kill dashes the body forward. */
-  public static MotionAbility killRush() {
-    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
-      MotionState aged = state.aged();
-      if (aged.charges() <= 0 || aged.cooldownTicks() > 0) {
-        return MotionResult.pass(aged);
-      }
-      Vec3 dash = GuardKernels.flat(input.look()).multiply(tuning.scalar("speed", 0.9D))
-          .withY(Math.max(body.velocity().y(), 0.1D));
-      return MotionResult.act(aged.withCooldown(CHARGE_GAP), dash).spending(1);
     };
   }
 
@@ -118,24 +110,4 @@ public final class MountKernels {
     };
   }
 
-  /** Sure Hooves: a mount walking into a fence or one-block rise hops it on the frame it reaches it. */
-  public static MotionAbility sureHooves() {
-    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
-      MotionState aged = state.aged();
-      if (!body.onGround() || input.forward() <= 0.0F) {
-        return MotionResult.pass(aged);
-      }
-      Vec3 probe = GuardKernels.flat(input.look()).multiply(0.7D);
-      if (!body.collides(probe.x(), 0.0D, probe.z())) {
-        return MotionResult.pass(aged);
-      }
-      boolean low = !body.collides(probe.x(), 1.05D, probe.z());
-      boolean tall = !low && !body.collides(probe.x(), 1.6D, probe.z());
-      if (!low && !tall) {
-        return MotionResult.pass(aged);
-      }
-      double up = low ? tuning.scalar("hop", 0.5D) : tuning.scalar("vault", 0.65D);
-      return MotionResult.act(aged, body.velocity().withY(up));
-    };
-  }
 }

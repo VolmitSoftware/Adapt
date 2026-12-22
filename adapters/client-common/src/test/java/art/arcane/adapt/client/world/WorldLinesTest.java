@@ -60,9 +60,22 @@ class WorldLinesTest {
                 List.of(new double[]{0, 64, 0, 4, 1}));
 
         assertEquals(1 + WorldLines.RING_SEGMENTS, lines.size());
-        for (double[] line : lines) {
-            assertEquals(7, line.length);
+        assertEquals(8, lines.getFirst().length);
+        for (double[] ring : lines.subList(1, lines.size())) {
+            assertEquals(7, ring.length);
         }
+    }
+
+    @Test
+    void aLineMarkKeepsTheWidthItAskedForButNeverDrawsThinnerThanTheDefault() {
+        ClientMark beam = new ClientMark(new FxFrame.Mark("c", "beam", FxFrame.Mark.Kind.LINE, new Vec3(0, 64, 0),
+                new Vec3(0, 160, 0), FxFrame.NO_ENTITY, null, 0x2DDCEB, 0.85F, 9.0F, false, true, 0), Long.MAX_VALUE);
+        ClientMark hairline = mark(FxFrame.Mark.Kind.LINE, new Vec3(0, 0, 0), new Vec3(5, 5, 5));
+
+        List<double[]> lines = WorldLines.of(List.of(beam, hairline), List.of());
+
+        assertEquals(9.0D, lines.get(0)[7]);
+        assertEquals(LineRibbons.DEFAULT_WIDTH, lines.get(1)[7]);
     }
 
     @Test

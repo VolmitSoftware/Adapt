@@ -17,12 +17,11 @@ class DemoScopeTest {
     private static final BoundingBox PLATE = new BoundingBox(-15, 40, -60, 16, 73, 11);
 
     @Test
-    void theFirstPlayerWithoutTheQaPrefixAndTheQaPrefixOwnDemoState() {
-        Fixtures.claimStudioActor("AQABot7");
-        Fixtures.claimStudioActor("Magic_Psycho");
-        Fixtures.claimStudioActor("Steve");
+    void theStudioActorTheStudioOpponentAndTheQaPrefixOwnDemoState() {
         assertThat(Fixtures.studioActor()).isEqualTo("Magic_Psycho");
+        assertThat(Fixtures.studioOpponent()).isEqualTo("Psycho_Magic");
         assertThat(DemoScope.ownsDemoState("Magic_Psycho")).isTrue();
+        assertThat(DemoScope.ownsDemoState("Psycho_Magic")).isTrue();
         assertThat(DemoScope.ownsDemoState("Steve")).isFalse();
         assertThat(DemoScope.ownsDemoState("AQAOpponent")).isTrue();
         assertThat(DemoScope.ownsDemoState("AQABot7")).isTrue();

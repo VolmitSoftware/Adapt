@@ -40,7 +40,7 @@ public final class DetectionHud {
      */
     static final int FILLS_PER_LAYER = 96;
     private static final int EYE_HALF_WIDTH = 7;
-    private static final int EYE_RISE = 14;
+    private static final int EYE_RISE = HudWidgetClient.CROSSHAIR_CLEAR + 6;
     private static final int LID = 0xFF2E2840;
     private static final int LID_SHADE = 0xFF5A5070;
     private static final int WHITE = 0xFFEDEAF2;

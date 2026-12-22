@@ -43,16 +43,6 @@
           "volume": 0.5
         }
       ]
-    },
-    "anvil_thud": {
-      "subtitle": "Anvil thud",
-      "variants": [
-        {
-          "event": "minecraft:block.anvil.land",
-          "pitch": 0.6,
-          "volume": 0.7
-        }
-      ]
     }
   }
 }

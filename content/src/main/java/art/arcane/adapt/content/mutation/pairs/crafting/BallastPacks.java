@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -11,22 +13,20 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsHeavyFrame;
 import art.arcane.adapt.content.item.BackpackItem;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 /**
- * Crafting leading Kinetics, third ability: full backpacks you carry steady you; sneaking with a mace or spear, each
- * one adds knockback resistance on top of Heavy Frame.
+ * Crafting leading Kinetics, third ability: the backpacks you carry weigh down Heavy Frame's plant, each closing part
+ * of the gap to full knockback immunity by how full it is.
  */
 public final class BallastPacks extends PairAbility<BallastPacks.Config> {
-  private static final Id KEY = Id.adapt("ballast_packs");
-
   public BallastPacks(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("anvil"));
     requires(KineticsHeavyFrame.ID);
@@ -34,48 +34,60 @@ public final class BallastPacks extends PairAbility<BallastPacks.Config> {
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.pc(byLevel(getConfig().perPackByLevel, level), 0), 1);
+    statLore(v, Format.pc(byLevel(getConfig().perPackGapShareByLevel, level), 0), 1);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerToggleSneakEvent e) {
-    PlayerRef player = e.player();
-    player.removeModifier(Attributes.KNOCKBACK_RESISTANCE, KEY);
-    if (e.isSneaking() && heavy(player.inventory().mainHand()) && getActiveLevel(player) > 0
-        && Parents.learned(player, KineticsHeavyFrame.ID)) {
-      fire(player, null, player.location(), false);
-    }
+    check(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemHeldEvent e) {
+    check(e.player());
+  }
+
+  /** A tick later, once Heavy Frame's own handlers have planted or released the player. */
+  private void check(PlayerRef player) {
+    AdaptApi.scheduler().runEntity(player, () -> {
+      KineticsHeavyFrame frame = PairAbility.owned(KineticsHeavyFrame.ID, KineticsHeavyFrame.class);
+      if (frame != null && frame.planted(player.uuid()) && getActiveLevel(player) > 0
+          && Parents.learned(player, KineticsHeavyFrame.ID)) {
+        fire(player, null, player.location(), false, frame);
+      }
+    }, 1L);
   }
 
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    int full = 0;
-    for (ItemRef item : player.inventory().contents()) {
-      BackpackItem.Data data = item == null || !BackpackItem.isBackpack(item) ? null : BackpackItem.dataOf(item);
-      if (data != null && data.getCapacity() > 0 && data.getUsed() >= data.getCapacity()) {
-        full++;
-      }
-    }
-    full = Math.min(full, getConfig().mostPacks);
-    if (full <= 0) {
+    KineticsHeavyFrame frame = context(KineticsHeavyFrame.class);
+    if (frame == null) {
       return Outcome.MISSED;
     }
-    player.setTransientModifier(Attributes.KNOCKBACK_RESISTANCE,
-        new AttributeMod(KEY, full * byLevel(getConfig().perPackByLevel, use.level()), AttributeOperation.ADD_VALUE));
+    double weight = 0D;
+    for (ItemRef item : player.inventory().contents()) {
+      BackpackItem.Data data = item == null || !BackpackItem.isBackpack(item) ? null : BackpackItem.dataOf(item);
+      if (data != null && data.getCapacity() > 0) {
+        weight += Math.min(1D, Math.max(0, data.getUsed()) / (double) data.getCapacity());
+      }
+    }
+    weight = Math.min(weight, getConfig().mostPacks);
+    if (weight <= 0D) {
+      return Outcome.MISSED;
+    }
+    double gap = Math.max(0D, 1D - frame.getKbResist(Parents.level(player, KineticsHeavyFrame.ID)));
+    double value = gap * Math.min(1D, weight * byLevel(getConfig().perPackGapShareByLevel, use.level()));
+    AdaptAttributeService.get().apply(player, frame.getId().toString(), KineticsHeavyFrame.SLOT_BALLAST,
+        Attributes.KNOCKBACK_RESISTANCE, value, AttributeOperation.ADD_VALUE);
     return Outcome.INSTANT;
   }
 
-  private static boolean heavy(ItemRef weapon) {
-    String path = weapon.type().path();
-    return path.equals("mace") || path.endsWith("_spear");
-  }
-
-  @ConfigDescription("Full backpacks you carry add knockback resistance while you sneak with a mace or spear.")
+  @ConfigDescription("Backpacks you carry weigh down Heavy Frame's plant: each closes part of the gap to full knockback immunity by how full it is.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Knockback resistance per full backpack at levels 1, 2 and 3.", impact = "Higher values steady you more.")
-    double[] perPackByLevel = {0.05D, 0.08D, 0.1D};
-    @ConfigDoc(value = "Most backpacks that count.", impact = "Higher values let more packs add weight.")
+    @ConfigDoc(value = "Share of the gap to full knockback immunity each full backpack closes at levels 1, 2 and 3.", impact = "Higher values steady you more.")
+    double[] perPackGapShareByLevel = {0.2D, 0.26D, 0.3D};
+    @ConfigDoc(value = "Most backpacks' worth that counts.", impact = "Higher values let more packs add weight.")
     int mostPacks = 3;
   }
 }

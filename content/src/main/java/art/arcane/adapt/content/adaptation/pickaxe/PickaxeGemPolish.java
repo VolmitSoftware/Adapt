@@ -26,6 +26,8 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -34,7 +36,6 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.XpProvenance;
-import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -137,16 +138,12 @@ public class PickaxeGemPolish extends SimpleAdaptation<PickaxeGemPolish.Config> 
     e.block().world().spawnExperience(drop.position(), bonusXp);
     addStat(p, "pickaxe.gem-polish.trophies-polished", 1);
     Rgb trophyColor = trophyColor(trophy);
-    AxeFidelity.cue(this, drop, PickaxesDeclarations.CUE_POLISH_GLINT, FxArgs.builder().color("color", trophyColor)
-        .vector("direction", p.location().direction()).build(), FxPriority.AMBIENT, FxKind.AESTHETIC, p, () -> {
-          fx(drop, FxPriority.AMBIENT, FxKind.AESTHETIC, p)
-              .column(Particles.END_ROD, 4, 0.8D)
-              .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5f, 1.4f);
-          TradeLooks.frameRig(this, drop.add(0D, 0.4D, 0D), Vec3.UP, TradeLooks.Frame.GEM, 0.7D, 0.2D, 0.3D, 10,
-              trophyColor, FxKind.AESTHETIC, p);
-          fx(drop, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-              .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.6f, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4f, 1.2f);
-        });
+    TradeLooks.frameRig(this, drop.add(0D, 0.4D, 0D), Vec3.UP, TradeLooks.Frame.GEM, 0.7D, 0.2D, 0.3D, 10,
+        trophyColor, FxKind.AESTHETIC, p);
+    cue(drop, new FxCue(PickaxesDeclarations.CUE_POLISH_GLINT, FxArgs.builder().color("color", trophyColor)
+            .vector("direction", p.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> fallback.column(Particles.END_ROD, 4, 0.8D)
+            .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.6f, Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4f, 1.2f));
   }
 
   private static Rgb trophyColor(Id trophy) {

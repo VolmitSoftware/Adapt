@@ -70,7 +70,7 @@ final class FoodMarks {
       return null;
     }
     try {
-      return EffectInstance.of(Id.parse(parts[0]), Integer.parseInt(parts[2]), Integer.parseInt(parts[1]));
+      return EffectInstance.of(Id.parse(parts[0]), Integer.parseInt(parts[2]), Integer.parseInt(parts[1])).withParticles(true);
     } catch (IllegalArgumentException malformed) {
       return null;
     }

@@ -8,7 +8,7 @@ Usage (from the repository root; run long jobs detached under `caffeinate -ims`)
     python3 bukkit/src/test/client/ui/uiclient.py audit <loader> <mc>
     python3 bukkit/src/test/client/ui/uiclient.py cleanup
 
-    loader: fabric | forge | neoforge     mc: 1.20.1 | 1.21.1 | 26.1.2 | 26.2 | 26.3 | 26.4  (no neoforge 1.20.1)
+    loader: fabric | forge | neoforge     mc: 1.20.1 | 1.21.1 | 26.1.2 | 26.2 | 26.3 | 26.4.1  (no neoforge 1.20.1)
     --server: paper | folia | spigot | fabric | forge | neoforge    --server-mc: server version when it differs (Bukkit
     platforms only; the server then gets ViaVersion and ViaBackwards so the older client can join)
 
@@ -137,7 +137,7 @@ WIDTH: int = 1280
 HEIGHT: int = 720
 BUKKIT_PLATFORMS: tuple[str, ...] = ('paper', 'folia', 'spigot')
 SERVER_PLATFORMS: tuple[str, ...] = (*BUKKIT_PLATFORMS, 'fabric', 'forge', 'neoforge')
-LWJGL: dict[str, str] = {'1.20.1': '3.3.1', '1.21.1': '3.3.3', '26.1.2': '3.4.1', '26.2': '3.4.1', '26.3': '3.4.3', '26.4': '3.4.3-mojang'}
+LWJGL: dict[str, str] = {'1.20.1': '3.3.1', '1.21.1': '3.3.3', '26.1.2': '3.4.1', '26.2': '3.4.1', '26.3': '3.4.3', '26.4.1': '3.4.3-mojang'}
 SOUND_CATEGORIES: tuple[str, ...] = ('master', 'music', 'record', 'weather', 'block', 'hostile', 'neutral', 'player',
                                      'ambient', 'voice', 'ui')
 
@@ -538,8 +538,10 @@ class Session:
     def drag(self, start: tuple[float, float], end: tuple[float, float], button: str = 'left', steps: int = 8) -> dict:
         return self.op('drag', **{'from': list(start), 'to': list(end), 'button': button, 'steps': steps})
 
-    def scroll(self, x: float, y: float, dy: float, dx: float = 0.0) -> dict:
-        return self.op('scroll', x=x, y=y, dx=dx, dy=dy)
+    def scroll(self, x: float, y: float, amount: float) -> dict:
+        """Places the cursor at (x, y) and scrolls `amount` notches there."""
+        self.op('mouse-move', ticks=0, x=x, y=y)
+        return self.op('scroll', amount=amount)
 
     def hold(self, action: str, down: bool = True, ticks: int = 0) -> dict:
         return self.op('hold', action=action, down=down, ticks=ticks)
@@ -554,7 +556,7 @@ class Session:
         return self.op('jump-sequence', presses=presses, tap=tap, action=action)
 
     def look(self, yaw: float, pitch: float) -> dict:
-        return self.op('look', yaw=yaw, pitch=pitch)
+        return self.op('look', style='instant', yaw=yaw, pitch=pitch)
 
     def trace_entities(self, ticks: int, radius: float) -> dict:
         return self.op('trace-entities', ticks=ticks, radius=radius)
@@ -620,9 +622,15 @@ class Watchdog:
     """Polls macOS every 250 ms for on-screen windows, Dock policy or focus taken by the owned client and kills it on
     the first violation."""
 
+    # The client's JVM pids are listed again this often, not on every sample: a full process listing per lane four times
+    # a second was a large share of the host load with a dozen lanes, and a client starts no new JVM after its launch.
+    PID_REFRESH: float = 5.0
+
     def __init__(self, instance: Path, output: Path):
         self.instance: Path = instance
         self.pid: int = 0
+        self.pids: list[int] = []
+        self.listed: float | None = None
         self.output: Path = output
         self.samples: int = 0
         self.violation: dict | None = None
@@ -643,19 +651,31 @@ class Watchdog:
 
     def loop(self) -> None:
         while self.running and self.violation is None:
-            pids: list[int] = sorted({self.pid, *client_pids(self.instance)})
-            result = subprocess.run([str(WATCHER), *map(str, pids)], capture_output=True, text=True)
-            if result.returncode == 0:
-                report: dict = json.loads(result.stdout)
-                self.samples += 1
-                self.policies.update(report.get('policies', {}))
-                if report['visible'] or report['frontmostOwned']:
-                    for pid in pids:
-                        with contextlib.suppress(ProcessLookupError):
-                            os.kill(pid, signal.SIGKILL)
-                    self.violation = report
-                    (self.output / 'violation.json').write_text(json.dumps(report, indent=2))
+            self.sample()
             time.sleep(0.25)
+
+    def sample(self, timeout: float | None = None) -> bool:
+        """One look at the client's windows; kills the client on a visible or focused one. False when no sample came back."""
+        now: float = time.monotonic()
+        if self.listed is None or now - self.listed >= self.PID_REFRESH:
+            self.pids, self.listed = sorted({self.pid, *client_pids(self.instance)}), now
+        pids: list[int] = self.pids
+        try:
+            result = subprocess.run([str(WATCHER), *map(str, pids)], capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            return False
+        if result.returncode != 0:
+            return False
+        report: dict = json.loads(result.stdout)
+        self.samples += 1
+        self.policies.update(report.get('policies', {}))
+        if report['visible'] or report['frontmostOwned']:
+            for pid in pids:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, signal.SIGKILL)
+            self.violation = report
+            (self.output / 'violation.json').write_text(json.dumps(report, indent=2))
+        return True
 
     def check(self) -> None:
         if self.violation:
@@ -669,9 +689,11 @@ def ensure_watcher() -> None:
         subprocess.run(['swiftc', '-O', '-o', str(WATCHER), str(source)], check=True, capture_output=True)
 
 
-def audit(target: Target) -> dict:
+def audit(target: Target, prebuilt: Path | None = None) -> dict:
+    """Audits the game jar and the bridge. `prebuilt` is a bridge jar with its bridge.json beside it, used as is;
+    without it the bridge is rebuilt from source."""
     report: dict = build_bridge.audit(target.minecraft)
-    bridge: Path = build_bridge.build(target.loader, target.minecraft)
+    bridge: Path = prebuilt if prebuilt is not None else build_bridge.build(target.loader, target.minecraft)
     mixins: list[str] = json.loads((bridge.parent / 'bridge.json').read_text())['mixins']
     required: set[str] = {'WindowMixin', 'InputConstantsMixin', 'MouseHandlerMixin', 'MinecraftTickMixin'}
     if build_bridge.family(target.minecraft) == 'sdl':
@@ -1067,7 +1089,7 @@ def exercise(target: Target, args: argparse.Namespace) -> dict:
         session.command('adapt gui')
         screen: dict = session.wait_screen(timeout=30)['screen']
         slot: dict = next(entry for entry in screen['slots'] if entry.get('item'))
-        session.op('mouse-move', x=slot['x'], y=slot['y'])
+        session.op('mouse-move', ticks=0, x=slot['x'], y=slot['y'])
         results['hover'] = session.screenshot('hover')
         session.click(slot['x'], slot['y'])
         time.sleep(1.5)
@@ -1092,7 +1114,7 @@ def exercise(target: Target, args: argparse.Namespace) -> dict:
         last: dict = inventory['slots'][17]
         session.drag((first['x'], first['y']), (last['x'], last['y']))
         session.click(first['x'], first['y'], mods=['shift'])
-        session.scroll(first['x'], first['y'], dy=-1.0)
+        session.scroll(first['x'], first['y'], -1.0)
         session.key('escape')
         session.wait_screen(none=True, timeout=15)
         session.key('t')

@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * swing at a block past vanilla reach therefore counts the ticks since the last swing at it, capped at that interval,
  * so swinging as often as the client allows mines at the vanilla speed of holding the button.
  */
-final class ReachMining {
+public final class ReachMining {
   static final double VANILLA_REACH = 4.5D;
   static final int SWING_TICKS = 10;
   private static final double ENTITY_REACH = 3D;
@@ -88,7 +88,7 @@ final class ReachMining {
   }
 
   /** Vanilla's share of the block broken per tick of holding the button with {@code tool}. */
-  static double breakDelta(PlayerRef player, ItemRef tool, BlockRef block) {
+  public static double breakDelta(PlayerRef player, ItemRef tool, BlockRef block) {
     float hardness = block.hardness();
     if (hardness < 0F) {
       return 0D;

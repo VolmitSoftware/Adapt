@@ -466,7 +466,7 @@ class HunterDepthRuntimeTest {
     player.moveTo(new Loc(platform.world(), 6.5D, 61D, 0.5D));
     trail.onTick();
     platform.scheduler().advance(2);
-    assertThat(platform.host().animals().leashHolder(cow)).isEqualTo(player.uuid());
+    assertThat(platform.host().animals().leashHolder(cow)).isSameAs(player);
 
     player.moveTo(new Loc(platform.world(), 40D, 61D, 0.5D));
     trail.onTick();
@@ -489,7 +489,7 @@ class HunterDepthRuntimeTest {
     player.moveTo(new Loc(platform.world(), 6.5D, 61D, 0.5D));
     trail.onTick();
     platform.scheduler().advance(2);
-    assertThat(platform.host().animals().leashHolder(cow)).isEqualTo(player.uuid());
+    assertThat(platform.host().animals().leashHolder(cow)).isSameAs(player);
 
     trail.unregister();
     platform.scheduler().advance(2);
@@ -541,7 +541,7 @@ class HunterDepthRuntimeTest {
     platform.scheduler().advance(5);
 
     assertThat(cow.modifiers(Attributes.MOVEMENT_SPEED)).isEmpty();
-    assertThat(platform.host().animals().leashHolder(cow)).isEqualTo(farmer.uuid());
+    assertThat(platform.host().animals().leashHolder(cow)).isSameAs(farmer);
   }
 
   @Test
@@ -604,7 +604,7 @@ class HunterDepthRuntimeTest {
     player.moveTo(new Loc(platform.world(), 6.5D, 61D, 0.5D));
     trail.onTick();
     platform.scheduler().advance(2);
-    assertThat(platform.host().animals().leashHolder(cow)).isEqualTo(player.uuid());
+    assertThat(platform.host().animals().leashHolder(cow)).isSameAs(player);
 
     Protector protector = new Claim((Loc at) -> at.x() < 4D);
     AdaptApi.protection().register(protector);

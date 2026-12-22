@@ -97,8 +97,9 @@ public final class LavaLeash extends PairAbility<LavaLeash.Config> {
       pet.setFireTicks(0);
       cue(pet.location(), new FxCue(NetherDeclarations.Cues.LAVA_LEASH, FxArgs.builder()
               .entity("pet", pet.uuid()).entity("owner", player.uuid()).integer("ticks", (int) (getConfig().leashMillis / 50L))
-              .build()), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> {
-          });
+              .build()), FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+          .particle(Particles.LAVA, 1, 0D, 0.05D, 0D, 0.1D, 0.0D)
+          .particle(Particles.SMOKE, 1, 0D, 0.1D, 0D, 0.1D, 0.01D));
       if (walk(player, pet)) {
         carried++;
         continue;
@@ -137,7 +138,7 @@ public final class LavaLeash extends PairAbility<LavaLeash.Config> {
   @ConfigDescription("Your nearby pets follow you across lava without sinking or burning.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most pets carried, at levels 1, 2 and 3.", impact = "Higher values bring more of your pack.")
-    int[] petsByLevel = {1, 2, 3};
+    int[] petsByLevel = {2, 3, 5};
     @ConfigDoc(value = "How near your pets must be, in blocks.", impact = "Higher values carry pets further behind.")
     double range = 4D;
     @ConfigDoc(value = "How long a carried pet stays safe from the lava after the last step, in milliseconds.", impact = "Higher values cover longer gaps.")

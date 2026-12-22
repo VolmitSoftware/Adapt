@@ -59,6 +59,21 @@ class AvengedPetTest {
     assertThat(punch()).isCloseTo(plain, within(1.0E-6D));
   }
 
+  @Test
+  void cancellingAnUnrelatedBlowOnAWoundedPetDoesNotChargeThePunch() {
+    pets.learn(3);
+    pets.upgrade("taming", BloodBond.class, 1);
+    pets.upgrade("unarmed", TitanFists.class, 1);
+    double plain = punch();
+    PetMob wolf = pets.wolf(5.5D, 0.5D);
+    wolf.setHealth(1D);
+    EntityDamageEvent blocked = new EntityDamageEvent(wolf, DamageCause.ENTITY_ATTACK, Id.minecraft("mob_attack"),
+        0D, FinalDamage.IDENTITY);
+    blocked.setCancelled(true);
+    pets.bench.adapt.post(blocked);
+    assertThat(punch()).isCloseTo(plain, within(1.0E-6D));
+  }
+
   private double punch() {
     return pets.bench.adapt.post(new EntityDamageByEntityEvent(pets.enemy("zombie", 2.5D, 0.5D), pets.player, pets.player,
         DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"), 4D, false, FinalDamage.IDENTITY)).damage();

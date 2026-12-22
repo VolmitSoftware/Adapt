@@ -10,7 +10,14 @@ public final class RiftCues {
 
     public static void register(CueSet cues) {
         cues.cue("banked_globe_take", 1, RiftCues::bankedGlobeTake);
+        RiftAgilityCues.register(cues);
+        RiftArchitectCues.register(cues);
+        RiftAxesCues.register(cues);
         RiftArrivalCues.register(cues);
+        RiftBlockingCues.register(cues);
+        RiftBrewingCues.register(cues);
+        RiftChronosCues.register(cues);
+        RiftDiscoveryCues.register(cues);
         RiftGroundCues.register(cues);
         RiftLinkCues.register(cues);
     }

@@ -26,7 +26,7 @@ final class BreakerFeedback {
 
   static void play(Adaptation<?> source, GolemContext golem, Loc at, BlockStateRef broken) {
     PlayerRef owner = golem.owner();
-    GolemWorkMotion.swing(golem, at);
+    GolemWorkMotion.swing(golem.golem(), at);
     Fx.cue(source, at, new FxCue(GolemancyDeclarations.CUE_BREAK_WORK, FxArgs.builder().id("block", broken.type())
             .id("sound", broken.breakSound()).entity("golem", golem.golem().uuid()).build()), FxPriority.AMBIENT,
         FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx

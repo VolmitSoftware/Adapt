@@ -1,6 +1,8 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -23,6 +25,16 @@ public final class HunterCues {
         trails(cues);
         signatures(cues);
         HunterHitCues.register(cues);
+        HunterBodyCues.register(cues);
+        HunterPairCuesA.register(cues);
+        HunterPairCuesB.register(cues);
+        HunterPairCuesC.register(cues);
+        HunterPairCuesD.register(cues);
+        HunterPairCuesE.register(cues);
+        HunterPairCuesF.register(cues);
+        HunterHerbalismCues.register(cues);
+        HunterKineticsCues.register(cues);
+        HunterChronosCues.register(cues);
     }
 
     private static void adaptations(CueSet cues) {
@@ -37,11 +49,6 @@ public final class HunterCues {
                 if (k.number("deep", 0.0D) > 0.0D) {
                     k.sound("minecraft:block.note_block.bass", k.number("deep", 0.0D), 0.5D);
                 }
-            }
-        });
-        cues.cue("regen", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.6D);
             }
         });
         cues.cue("veil", 1, (CueKit k) -> {
@@ -59,11 +66,6 @@ public final class HunterCues {
                 k.sound("minecraft:block.note_block.chime", 0.5D, 1.8D);
             }
         });
-        cues.cue("speed_burst", 2, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.breeze.wind_burst", 0.35D, 1.6D);
-            }
-        });
         cues.cue("strength", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:entity.player.attack.strong", 0.5D, 0.8D);
@@ -74,7 +76,6 @@ public final class HunterCues {
                 k.sound("minecraft:item.armor.equip_iron", 0.5D, 1.2D);
             }
         });
-        cues.cue("big_game", 2, (CueKit k) -> star(k, new Rgb(255, 242, 176), "minecraft:block.amethyst_block.hit", 1.8D));
         cues.cue("snare_snap", 12, (CueKit k) -> {
             Vec3 snare = k.vector("anchor", k.anchor());
             jaws(k, 0, snare, 0.45D, 0.45D, 1, 3);
@@ -136,17 +137,9 @@ public final class HunterCues {
             pop(k, new Rgb(143, 224, 255), k.brush("adapt:bubble_stream", "minecraft:bubble"));
             sounds(k, "minecraft:entity.dolphin.splash", 0.4D, 1.3D, "minecraft:block.bubble_column.bubble_pop", 0.5D, 1.2D);
         });
-        cues.cue("running_kill", 4, (CueKit k) -> {
-            pop(k, new Rgb(255, 240, 192), k.brush("adapt:gust", "minecraft:cloud"));
-            sounds(k, "minecraft:entity.breeze.wind_burst", 0.3D, 1.6D, "minecraft:entity.item.pickup", 0.5D, 1.0D);
-        });
         cues.cue("trophy_bones", 4, (CueKit k) -> {
             pop(k, new Rgb(239, 230, 207), k.brush("adapt:bone_shard", "minecraft:crit"));
             sounds(k, "minecraft:entity.skeleton.hurt", 0.3D, 1.5D, "minecraft:block.bone_block.break", 0.4D, 1.3D);
-        });
-        cues.cue("trophy_reagents", 4, (CueKit k) -> {
-            pop(k, new Rgb(176, 90, 208), k.brush("adapt:spring", "minecraft:witch").tint(new Rgb(154, 74, 192)));
-            sounds(k, "minecraft:entity.witch.celebrate", 0.25D, 1.4D, "minecraft:block.brewing_stand.brew", 0.3D, 1.6D);
         });
         cues.cue("trophy_tome", 4, (CueKit k) -> {
             pop(k, new Rgb(160, 112, 255), k.brush("adapt:glyph", "minecraft:enchant"));
@@ -158,58 +151,6 @@ public final class HunterCues {
         cues.cue("ambush", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:entity.illusioner.prepare_blindness", 0.3D, 1.6D);
-            }
-        });
-        cues.cue("bait_set", 6, (CueKit k) -> {
-            if (k.at(0)) {
-                k.cone(k.brush("adapt:sand_grain", "minecraft:happy_villager").tint(new Rgb(200, 160, 96)), k.at(0.0D, 0.3D, 0.0D), Vec3.UP, 60.0D, 6, 0.05D,
-                        0.12D);
-                k.sound("minecraft:block.composter.fill", 0.4D, 1.4D);
-            }
-        });
-        cues.cue("bait_take", 8, (CueKit k) -> {
-            if (k.at(2)) {
-                k.scatter(k.brush("adapt:sand_grain", "minecraft:happy_villager").tint(new Rgb(200, 160, 96)), k.at(0.0D, 0.5D, 0.0D), 4, 0.12D, 0.02D);
-                k.sound("minecraft:entity.generic.eat", 0.5D, 1.2D);
-            }
-        });
-        cues.cue("bark_mend", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.wood.hit", 0.5D, 1.3D);
-            }
-        });
-        cues.cue("big_game_breach", 10, (CueKit k) -> {
-            if (k.at(0)) {
-                k.point(k.brush("adapt:impact_ring", "minecraft:crit").tint(new Rgb(208, 216, 224)), k.anchor(), Vec3.ZERO);
-                k.cone(k.brush("adapt:steel_spark", "minecraft:crit"), k.anchor(), Vec3.UP, 120.0D, 5, 0.2D, 0.4D);
-                k.sound("minecraft:entity.item.break", 0.8D, 0.7D);
-                k.sound("minecraft:block.anvil.land", 0.3D, 1.6D);
-            }
-            if (k.at(1)) {
-                k.sound("minecraft:block.chain.break", 0.5D, 0.8D);
-            }
-        });
-        cues.cue("big_game_sunder", 8, (CueKit k) -> {
-            if (k.at(0)) {
-                k.scatter(k.brush("adapt:shock_arc", "minecraft:crit").tint(new Rgb(192, 192, 192)), k.anchor(), 3, 0.05D, 0.0D);
-                k.sound("minecraft:entity.zombie.attack_iron_door", 0.3D, 1.6D);
-            }
-            if (k.at(1)) {
-                k.sound("minecraft:block.deepslate.break", 0.5D, 0.8D);
-            }
-        });
-        cues.cue("cornered_quarry", 8, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:item.shield.block", 0.8D, 0.9D);
-                k.sound("minecraft:block.anvil.land", 0.3D, 1.9D);
-            }
-            if (k.at(1)) {
-                k.sound("minecraft:block.chain.hit", 0.4D, 1.2D);
-            }
-        });
-        cues.cue("desperate_bleed", 10, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.pointed_dripstone.drip_lava", 0.4D, 0.6D);
             }
         });
         cues.cue("ember_snare", 10, (CueKit k) -> {
@@ -230,24 +171,6 @@ public final class HunterCues {
                 k.sound("minecraft:block.anvil.use", 0.25D, Math.min(2.0D, 1.5D + 0.05D * k.integer("steps", 2)));
             }
         });
-        cues.cue("go_to_ground", 8, (CueKit k) -> {
-            Looks.wave(k, 0, k.anchor(), 0.2D, 1.0D, 0x8A6A48);
-            if (k.at(0)) {
-                k.scatter(k.brush("adapt:dirt_clod", "minecraft:poof"), k.at(0.0D, 0.1D, 0.0D), 3, 0.3D, 0.1D);
-                k.sound("minecraft:block.gravel.break", 0.8D, 0.7D);
-            }
-            if (k.at(3)) {
-                k.sound("minecraft:block.rooted_dirt.place", 0.6D, 0.8D);
-            }
-        });
-        cues.cue("hunted_mark", 10, (CueKit k) -> {
-            Vec3 from = k.vector("from", k.anchor());
-            Looks.tether(k, 0, from, k.anchor(), 0.05D, Looks.strength(k, 1.0D, 7.0D), 0xB070FF);
-            if (k.at(0)) {
-                k.point(k.brush("adapt:xp_glint", "minecraft:reverse_portal").tint(new Rgb(176, 112, 255)), k.anchor(), Vec3.ZERO);
-                k.sound("minecraft:entity.illusioner.mirror_move", 0.5D, 1.4D);
-            }
-        });
         cues.cue("iron_adrenaline", 2, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:entity.warden.heartbeat", 0.5D, 1.4D);
@@ -259,16 +182,6 @@ public final class HunterCues {
                 k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.6D);
             }
         });
-        cues.cue("lucky_sifting", 8, (CueKit k) -> {
-            if (k.at(0)) {
-                k.cone(k.brush("adapt:sand_grain", "minecraft:happy_villager"), k.anchor(), Vec3.UP, 50.0D, 3, 0.08D, 0.15D);
-                k.point(clover(k), k.at(0.0D, 0.1D, 0.0D), new Vec3(0.0D, 0.18D, 0.0D));
-                k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.8D);
-            }
-            if (k.at(4)) {
-                k.sound("minecraft:entity.experience_orb.pickup", 0.3D, 1.6D);
-            }
-        });
         cues.cue("rouse", 2, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:entity.wolf.growl", 0.25D, 1.5D);
@@ -277,19 +190,6 @@ public final class HunterCues {
         cues.cue("pearl_snare", 10, (CueKit k) -> rift(k, true));
         cues.cue("pearl_arrive", 10, (CueKit k) -> rift(k, false));
         cues.cue("pearl_tag", 1, (CueKit k) -> {
-        });
-        cues.cue("reflex_swig", 6, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.generic.drink", 0.7D, 1.2D);
-            }
-            if (k.at(5)) {
-                k.sound("minecraft:item.bottle.empty", 0.5D, 1.2D);
-            }
-        });
-        cues.cue("rooted_stand", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.moss.place", 0.6D, 0.9D);
-            }
         });
         cues.cue("shadow_mend", 1, (CueKit k) -> {
             if (k.at(0)) {
@@ -310,19 +210,6 @@ public final class HunterCues {
                 k.sound("minecraft:block.fire.extinguish", 0.5D, 1.3D);
             }
         });
-        cues.cue("swarm_call", 12, (CueKit k) -> {
-            if (k.every(2)) {
-                for (int bee = 0; bee < k.count(3); bee++) {
-                    double angle = k.age() * 0.55D + bee * TAU / 3.0D;
-                    Vec3 spoke = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
-                    k.point(k.brush("adapt:pollen", "minecraft:angry_villager").tint(new Rgb(242, 194, 48)), k.anchor().add(spoke.multiply(0.5D)),
-                            new Vec3(-spoke.z() * 0.08D, 0.0D, spoke.x() * 0.08D));
-                }
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.bee.loop_aggressive", 0.7D, 1.1D);
-            }
-        });
         cues.cue("trophy_treats", 12, (CueKit k) -> {
             if (k.every(4) && k.age() <= 8) {
                 k.scatter(k.brush("adapt:bark", "minecraft:heart").tint(new Rgb(138, 74, 42)), k.at(0.0D, -0.25D, 0.0D), 2, 0.12D, 0.03D);
@@ -330,18 +217,6 @@ public final class HunterCues {
             }
             if (k.at(10)) {
                 k.sound("minecraft:entity.wolf.ambient", 0.5D, 1.2D);
-            }
-        });
-        cues.cue("tusk_guard", 8, (CueKit k) -> {
-            Vec3 feet = k.at(0.0D, -1.55D, 0.0D);
-            if (k.at(0)) {
-                k.point(k.brush("adapt:impact_ring", "minecraft:crit").tint(new Rgb(200, 200, 200)), feet, Vec3.ZERO);
-                k.cone(k.brush("adapt:steel_spark", "minecraft:crit"), k.at(0.0D, -0.3D, 0.0D).add(k.heading().multiply(0.5D)), k.heading(), 50.0D, 10, 0.2D, 0.4D);
-                k.sound("minecraft:item.shield.block", 0.9D, 0.6D);
-                k.sound("minecraft:block.anvil.land", 0.35D, 0.7D);
-            }
-            if (k.at(1)) {
-                k.sound("minecraft:entity.ravager.step", 0.5D, 0.8D);
             }
         });
         cues.cue("snare_alarm", 6, (CueKit k) -> {
@@ -405,15 +280,6 @@ public final class HunterCues {
                 k.sound("minecraft:entity.player.splash.high_speed", 0.4D, 1.4D);
             }
         });
-        cues.cue("startle_leap", 10, (CueKit k) -> {
-            Vec3 heading = k.heading();
-            if (k.at(0)) {
-                k.point(k.brush("adapt:dustwave", "minecraft:cloud"), k.at(0.0D, 0.05D, 0.0D), Vec3.ZERO);
-                k.cone(k.brush("adapt:gust", "minecraft:cloud"), k.at(0.0D, 0.6D, 0.0D), heading.multiply(-1.0D), 25.0D, 3, 0.15D, 0.3D);
-                k.sound("minecraft:entity.rabbit.jump", 0.7D, 0.9D);
-                k.sound("minecraft:entity.breeze.jump", 0.4D, 1.3D);
-            }
-        });
         cues.cue("trail_closer", 8, (CueKit k) -> {
             double mid = k.number("mid", 0.6D);
             if (k.at(0)) {
@@ -421,13 +287,6 @@ public final class HunterCues {
             }
             if (k.at(3)) {
                 k.point(k.brush("adapt:impact_ring", "minecraft:damage_indicator").tint(BLOOD), k.at(0.0D, mid, 0.0D), Vec3.ZERO);
-            }
-        });
-        cues.cue("trail_lunge", 2, (CueKit k) -> {
-            if (k.at(0)) {
-                k.scatter(k.brush("adapt:instinct", "minecraft:crit").tint(FOCUS), k.at(0.0D, 1.0D, 0.0D), 2, 0.15D, 0.0D);
-                k.sound("minecraft:entity.player.attack.sweep", 0.6D, 1.1D);
-                k.sound("minecraft:item.trident.riptide_1", 0.3D, 1.6D);
             }
         });
         cues.cue("trail_pounce", 8, (CueKit k) -> {
@@ -445,19 +304,6 @@ public final class HunterCues {
                 k.cone(k.brush("adapt:blood_mote", "minecraft:crit"), k.anchor(), unit, 30.0D, 4, 0.15D, 0.3D);
                 k.sound("minecraft:item.trident.hit", 0.5D, 1.2D);
                 k.sound("minecraft:item.trident.riptide_1", 0.3D, 1.5D);
-            }
-        });
-        cues.cue("wounded_swing", 6, (CueKit k) -> {
-            Vec3 swing = CueKit.side(k.heading());
-            double radius = k.number("cone", 1.2D);
-            double span = k.number("span", 90.0D);
-            Vec3 center = k.anchor().subtract(swing.multiply(radius * 0.8D));
-            double sweep = Shells.ease((k.age() + 1.0D) / 3.0D);
-            ElementLooks.slash(k, 0, center, Vec3.UP, CueKit.flat(swing), radius, Math.min(0.6D, radius * 0.35D),
-                    Math.toRadians(span * (sweep - 0.5D)), Looks.strength(k, 1.0D, 3.0D), 0xE8D0D0);
-            if (k.at(0)) {
-                k.scatter(k.brush("adapt:blood_drop", "minecraft:crit"), k.anchor(), 2, 0.25D, 0.05D);
-                k.sound("minecraft:entity.player.attack.sweep", 0.5D, 0.8D);
             }
         });
     }
@@ -484,10 +330,6 @@ public final class HunterCues {
             }
 
         });
-    }
-
-    private static CueKit.Brush clover(CueKit k) {
-        return k.brush("adapt:hunter/clover", "minecraft:happy_villager");
     }
 
     /** A weak-point glint: one twinkle on the hit point with a high ting. */
@@ -568,24 +410,57 @@ public final class HunterCues {
     }
 
 
+    /** Heat veins laid on the scorch, each a dark-red inner run and an ember outer run. */
+    static final int FIRE_VEINS = 4;
+    /** Highest point above the feet the burning player's own embers reach. */
+    static final double FIRE_OWN_EMBER_TOP = 0.6D;
+
     /**
-     * Fire taken as a frenzy hit: scorched ground flares round the feet and a ring of flame closes on the body. For the
-     * burning player it stops short of the eyes, far enough out to stay in view.
+     * Fire taken as a frenzy hit: scorched ground flares round the feet with dark-red heat veins in it, embers are drawn
+     * in toward the legs, and onlookers see a ring of flame close on the body. The burning player sees no flame ring.
      */
     static void fireBlooded(CueKit k) {
+        boolean own = k.firstPersonActor();
         if (k.at(0)) {
-            k.sound("minecraft:block.fire.extinguish", 0.2D, 1.6D);
+            k.sound("minecraft:block.fire.extinguish", 0.4D, 1.3D);
         }
         double fade = Looks.strength(k, 1.0D, 4.0D);
-        ElementLooks.flames(k, 0, k.anchor(), fireRingRadius(k.age(), k.firstPersonActor()), 0.5D * fade, fade, false);
-        ElementLooks.scorch(k, 2, k.anchor(), 2.4D, 0.4D, fade * Shells.ease((6.0D - k.age()) / 6.0D));
+        if (!own) {
+            ElementLooks.flames(k, 0, k.anchor(), fireRingRadius(k.age()), 0.5D * fade, fade, false);
+        }
+        double scorch = fade * Shells.ease((6.0D - k.age()) / 6.0D);
+        ElementLooks.scorch(k, 2, k.anchor(), 2.4D, 0.4D, scorch);
+        Vec3 floor = k.anchor().add(0.0D, 0.03D, 0.0D);
+        for (int vein = 0; vein < FIRE_VEINS; vein++) {
+            double angle = TAU * vein / FIRE_VEINS + 0.4D;
+            Vec3 out = new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
+            veinRun(k, 4 + vein * 2, floor.add(out.multiply(0.5D)), out, 0.2D, SkillMaterial.HUNTER_BLOOD.packed(), scorch);
+            veinRun(k, 5 + vein * 2, floor.add(out.multiply(0.9D)), out, 0.2D, SkillMaterial.NETHER_EMBER.packed(), scorch);
+        }
+        int launched = k.age() - 1;
+        if (launched >= 0 && launched < 3) {
+            Vec3 target = k.anchor().add(0.0D, own ? FIRE_OWN_EMBER_TOP : 0.9D, 0.0D);
+            for (int ember = launched; ember < FIRE_VEINS; ember += 3) {
+                double angle = TAU * ember / FIRE_VEINS;
+                Vec3 start = k.anchor().add(Math.cos(angle) * 1.1D, 0.05D, Math.sin(angle) * 1.1D);
+                k.point(k.brush("adapt:ember", "minecraft:small_flame"), start, target.subtract(start).multiply(1.0D / (6.0D - launched)));
+            }
+        }
     }
 
-    /** How far out the fire-blooded flame ring stands at {@code age}; for the burning player's own eyes it stops wide. */
-    static double fireRingRadius(int age, boolean ownEyes) {
+    /** One flat run of a heat vein, {@code half} each way from {@code middle} along {@code out}. */
+    private static void veinRun(CueKit k, int slot, Vec3 middle, Vec3 out, double half, int tint, double strength) {
+        if (strength <= 0.0D) {
+            return;
+        }
+        k.mesh(slot, WorldMeshes.card(MeshArt.BAND, middle, new double[]{0.015D, 0.015D}, new double[]{half, -half})
+                .axis(out).across(CueKit.side(out)).tint(tint).alpha(strength));
+    }
+
+    /** How far out the onlookers' fire-blooded flame ring stands at {@code age}, closing on the body. */
+    static double fireRingRadius(int age) {
         double closed = Shells.ease((age + 1.0D) / 10.0D);
-        double inner = ownEyes ? 1.8D : 0.5D;
-        return 2.4D - (2.4D - inner) * closed;
+        return 2.4D - (2.4D - 0.5D) * closed;
     }
 
 

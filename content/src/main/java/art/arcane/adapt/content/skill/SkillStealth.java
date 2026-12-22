@@ -58,6 +58,7 @@ import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.UmbralForm;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -102,7 +103,7 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
   public SkillStealth() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x555555));
+    setColor(SkillMaterial.STEALTH.primary());
     setInterval(1412);
     setIcon(Id.minecraft("wither_rose"));
     registerAdaptation(StealthCore.ID, () -> stealth = new StealthCore(() -> shadowDecoy, () -> smokePellet));
@@ -127,8 +128,8 @@ public class SkillStealth extends SimpleSkill<SkillStealth.Config> {
         .upgrade(DeathMark.ID, DeathMark::new, List.of(StealthAssassinate.ID, StealthCutpurse.ID), Set.of())
         .upgrade(PhantomDecoy.ID, PhantomDecoy::new,
             List.of(StealthShadowDecoy.ID, StealthDecoySwap.ID, StealthSmokePellet.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("entity.bat.takeoff"), Id.minecraft("block.wool.step"),
-            Id.minecraft("entity.illusioner.ambient"), Id.minecraft("block.moss_carpet.step")))
+        .sounds(SoundPalette.of(Id.minecraft("entity.player.attack.weak"), Id.minecraft("block.wool.place"),
+            Id.minecraft("entity.bat.takeoff"), Id.minecraft("block.moss_carpet.step")))
         .tint(Rgb.of(0xb0aabc))
         // Phantom Decoy and Decoy Swap (both gestures), Shadowmeld's and Shadow Decoy's double-tap preferences.
         .build());

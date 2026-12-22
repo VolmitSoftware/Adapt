@@ -38,6 +38,8 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -45,9 +47,16 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 public class AgilityCatReflexes extends SimpleAdaptation<AgilityCatReflexes.Config> {
   public static final Id ID = Id.adapt("agility/cat_reflexes");
+  private static final List<BiConsumer<PlayerRef, @Nullable LivingRef>> DODGE_WATCHERS = new CopyOnWriteArrayList<>();
+
   public AgilityCatReflexes() {
     super(ID);
     registerConfiguration(Config.class);
@@ -101,7 +110,17 @@ public class AgilityCatReflexes extends SimpleAdaptation<AgilityCatReflexes.Conf
       }
 
       addStat(p, "agility.cat-reflexes.dodges", 1);
+      EntityRef shooter = DODGE_WATCHERS.isEmpty() ? null : projectile.shooter();
+      LivingRef living = shooter instanceof LivingRef shot && shot.isValid() ? shot : null;
+      for (BiConsumer<PlayerRef, LivingRef> watcher : DODGE_WATCHERS) {
+        watcher.accept(p, living);
+      }
     });
+  }
+
+  /** Called when Cat Reflexes makes a projectile miss, with the shooter when it is a living entity. */
+  public static void onDodge(BiConsumer<PlayerRef, @Nullable LivingRef> listener) {
+    DODGE_WATCHERS.add(listener);
   }
 
   private double getDodgeChance(int level) {

@@ -4,19 +4,24 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.content.adaptation.nether.BarterMarks;
 import art.arcane.adapt.content.adaptation.nether.NetherBlastWard;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeFeed;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeLeech;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaSkin;
 import art.arcane.adapt.content.adaptation.nether.NetherPiglinBroker;
+import art.arcane.adapt.content.mutation.pairs.NetherBurn;
 import art.arcane.adapt.content.skill.NetherDeclarations;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -24,14 +29,18 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.entity.ItemSpawnEvent;
 import art.arcane.adapt.platform.event.entity.PiglinBarterEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 
 /**
  * Magma Skin, Blaze Leech and Ghast Ward fused: melee attackers catch fire whether or not you burn, taking fire damage
@@ -43,8 +52,10 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
 
   private static final Id PIGLIN = Id.minecraft("piglin");
   private static final int CALM_TICKS = 100;
+  private static final List<BiConsumer<PlayerRef, LivingRef>> IGNITES = new CopyOnWriteArrayList<>();
   private final Cooldowns feedCooldowns = cooldowns();
   private final Map<UUID, Long> provokedAt = playerState();
+  private final Map<UUID, Long> forgivenUntil = playerState();
 
   public Brimstone() {
     super(ID);
@@ -70,10 +81,15 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
     if (Mutations.farmed(broker, e.piglin())) {
       return;
     }
-    if (NetherPiglinBroker.improve(this, e.piglin().location(), broker, e.outcome(), getConfig().barterExtraRollChance,
+    if (NetherPiglinBroker.improve(this, e.piglin(), broker, e.outcome(), getConfig().barterExtraRollChance,
         getConfig().barterRareBonusChance, getConfig().barterAmountMultiplier)) {
       cue(broker, MutationCue.WORK);
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ItemSpawnEvent e) {
+    BarterMarks.spawned(this, e);
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -107,7 +123,9 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
     if (e.entity().type().equals(PIGLIN) && e.causingEntity() instanceof PlayerRef attacker) {
-      provoke(attacker);
+      if (!forgiven(attacker)) {
+        provoke(attacker);
+      }
       return;
     }
     if (!(e.entity() instanceof PlayerRef p)) {
@@ -121,6 +139,12 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
       } else if (NetherMagmaRetort.ignite(this, p, e, getIgniteTicks(level))) {
         xpFromAttacker(p, e.damager(), getConfig().xpPerIgnite);
         cue(p, MutationCue.FIGHT);
+        if (e.damager() instanceof LivingRef attacker) {
+          NetherBurn.markIgnited(attacker, p);
+          for (BiConsumer<PlayerRef, LivingRef> listener : IGNITES) {
+            listener.accept(p, attacker);
+          }
+        }
       }
     });
   }
@@ -157,10 +181,31 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
       if (feedCooldowns.isReady(p.uuid(), cooldownMillis)) {
         feedCooldowns.mark(p.uuid(), cooldownMillis);
         NetherBlazeFeed.feed(this, p, getFoodRestore(level), getConfig().saturationRestore, getRegenTicks(level),
-            level >= getMaxLevel() ? getConfig().regenAmplifierAtMaxLevel : 0, true);
+            level >= getMaxLevel() ? getConfig().regenAmplifierAtMaxLevel : 0, true, null);
         cue(p, MutationCue.BOON);
       }
     });
+  }
+
+  /** Calls {@code listener} with the player and the attacker each time Brimstone sets a melee attacker alight. */
+  public static Subscription onIgnite(BiConsumer<PlayerRef, LivingRef> listener) {
+    IGNITES.add(listener);
+    return () -> IGNITES.remove(listener);
+  }
+
+  /** The player's next hit on a piglin within {@code millis} does not provoke the piglins. */
+  public void forgive(PlayerRef player, long millis) {
+    forgivenUntil.put(player.uuid(), System.currentTimeMillis() + millis);
+  }
+
+  /** Whether {@code piglin} is at truce with the player: Brimstone held and not provoked. */
+  public boolean truce(PlayerRef player, MobRef piglin) {
+    return piglin.type().equals(PIGLIN) && isEnabled() && getActiveLevel(player) > 0 && !provoked(player);
+  }
+
+  private boolean forgiven(PlayerRef p) {
+    Long until = forgivenUntil.remove(p.uuid());
+    return until != null && System.currentTimeMillis() <= until;
   }
 
   private void provoke(PlayerRef p) {
@@ -174,7 +219,7 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
     return at != null && System.currentTimeMillis() - at <= getConfig().provokedMillis;
   }
 
-  int getIgniteTicks(int level) {
+  public int getIgniteTicks(int level) {
     return Math.max(0, getConfig().igniteTicksBase + (level * getConfig().igniteTicksPerLevel));
   }
 
@@ -191,7 +236,7 @@ public class Brimstone extends SkillUpgrade<Brimstone.Config> {
         getConfig().feedCooldownMillisBase - (level * getConfig().feedCooldownMillisPerLevel));
   }
 
-  double getBlastReduction(int level) {
+  public double getBlastReduction(int level) {
     return Math.min(getConfig().maxBlastReduction, getConfig().blastReductionBase + (level * getConfig().blastReductionPerLevel));
   }
 

@@ -12,6 +12,7 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +20,8 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 
 /**
@@ -30,6 +33,7 @@ public final class AxeSmash {
   private static final int BATCH_TIMEOUT_TICKS = 3;
   private static final int HARD_MAX_CANDIDATES = 128;
 
+  private static final Predicate<LivingRef> ALL = (LivingRef target) -> true;
   private final Adaptation<?> owner;
   private final BiConsumer<PlayerRef, List<LivingRef>> onFinished;
 
@@ -51,22 +55,57 @@ public final class AxeSmash {
   /** As {@link #smash(PlayerRef, Loc, double, double, double, double, boolean)}, with the ripple reshaped by {@code shape}. */
   public boolean smash(PlayerRef p, Loc center, double radius, double maximumDamage, double minimumDamage,
                        double maximumForce, boolean ignorePassive, UnaryOperator<ShockSpec> shape) {
+    return smash(p, center, radius, maximumDamage, minimumDamage, maximumForce, ignorePassive, shape, ALL, null);
+  }
+
+  /**
+   * As {@link #smash(PlayerRef, Loc, double, double, double, double, boolean, UnaryOperator)}, damaging only the
+   * creatures {@code include} accepts, such as those inside a cone; the falloff, PvP, protection, owned-pet and passive
+   * rules are unchanged.
+   */
+  public boolean smash(PlayerRef p, Loc center, double radius, double maximumDamage, double minimumDamage,
+                       double maximumForce, boolean ignorePassive, UnaryOperator<ShockSpec> shape,
+                       Predicate<LivingRef> include) {
+    return smash(p, center, radius, maximumDamage, minimumDamage, maximumForce, ignorePassive, shape, include, null);
+  }
+
+  /**
+   * As {@link #smash(PlayerRef, Loc, double, double, double, double, boolean, UnaryOperator, Predicate)}; {@code done}
+   * then runs once on the player's thread with the creatures hit, empty when none were.
+   */
+  public boolean smash(PlayerRef p, Loc center, double radius, double maximumDamage, double minimumDamage,
+                       double maximumForce, boolean ignorePassive, UnaryOperator<ShockSpec> shape,
+                       Predicate<LivingRef> include, @Nullable Consumer<List<LivingRef>> done) {
     boolean rippled = AxeFidelity.shock(center, shape.apply(new ShockSpec(radius,
         Math.max(0.2D, Math.min(2D, maximumForce)), AxeFidelity.shockTicks(radius), p)));
-    applyImpact(p, center, radius, maximumDamage, minimumDamage, maximumForce, ignorePassive);
+    applyImpact(p, center, radius, maximumDamage, minimumDamage, maximumForce, ignorePassive, include, done);
     return rippled;
   }
 
   /** Applies the same area damage and knockback without drawing a ground ripple. */
   public void applyImpact(PlayerRef p, Loc center, double radius, double maximumDamage, double minimumDamage,
                           double maximumForce, boolean ignorePassive) {
+    applyImpact(p, center, radius, maximumDamage, minimumDamage, maximumForce, ignorePassive, ALL, null);
+  }
+
+  /**
+   * As {@link #applyImpact(PlayerRef, Loc, double, double, double, double, boolean)}, limited to the creatures
+   * {@code include} accepts; {@code done} runs once on the player's thread with the creatures hit, empty when none were.
+   */
+  public void applyImpact(PlayerRef p, Loc center, double radius, double maximumDamage, double minimumDamage,
+                          double maximumForce, boolean ignorePassive, Predicate<LivingRef> include,
+                          @Nullable Consumer<List<LivingRef>> done) {
     List<LivingRef> candidates = collectCandidates(owner, p, center, radius, ignorePassive);
+    candidates.removeIf(include.negate());
     if (candidates.isEmpty()) {
+      if (done != null) {
+        done.accept(List.of());
+      }
       return;
     }
 
     Batch batch = new Batch(p, center, radius, maximumDamage, minimumDamage, maximumForce, ignorePassive,
-        candidates.size());
+        candidates.size(), done);
     for (LivingRef target : candidates) {
       if (!AdaptApi.scheduler().runEntity(target, () -> inspectCandidateOwned(batch, target))) {
         batch.complete();
@@ -198,9 +237,12 @@ public final class AxeSmash {
     private final AtomicInteger remaining;
     private final ConcurrentLinkedQueue<LivingRef> hits = new ConcurrentLinkedQueue<>();
     private final AtomicBoolean finalized = new AtomicBoolean();
+    private final @Nullable Consumer<List<LivingRef>> done;
 
     private Batch(PlayerRef player, Loc center, double radius, double maximumDamage, double minimumDamage,
-                  double maximumForce, boolean ignorePassive, int candidateCount) {
+                  double maximumForce, boolean ignorePassive, int candidateCount,
+                  @Nullable Consumer<List<LivingRef>> done) {
+      this.done = done;
       this.player = player;
       this.ignorePassive = ignorePassive;
       playerId = player.uuid();
@@ -241,10 +283,14 @@ public final class AxeSmash {
       if (!player.isOnline()) {
         return;
       }
-      if (hits.isEmpty()) {
+      List<LivingRef> struck = List.copyOf(hits);
+      if (done != null) {
+        done.accept(struck);
+      }
+      if (struck.isEmpty()) {
         return;
       }
-      onFinished.accept(player, List.copyOf(hits));
+      onFinished.accept(player, struck);
     }
   }
 }

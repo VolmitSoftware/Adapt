@@ -87,7 +87,7 @@ public final class QuietDigging extends PairAbility<QuietDigging.Config> {
   @ConfigDescription("Sneaking shovel digs do not draw mobs onto you, for a few digs per crouch.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Quiet digs per crouch at levels 1, 2 and 3.", impact = "Higher values let you dig longer unnoticed.")
-    int[] digsByLevel = {4, 8, 16};
+    int[] digsByLevel = {8, 16, 32};
     @ConfigDoc(value = "Most ticks one crouch keeps your digs silent to other players.", impact = "Higher values cover longer crouched digging.")
     int silentTicks = 600;
     @ConfigDoc(value = "Milliseconds after a quiet dig that mobs do not turn on you.", impact = "Higher values cover longer pauses.")

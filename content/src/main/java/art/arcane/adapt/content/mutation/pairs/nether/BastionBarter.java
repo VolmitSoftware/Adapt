@@ -3,11 +3,20 @@ package art.arcane.adapt.content.mutation.pairs.nether;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.ExplorersLuck;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.PiglinBarterEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -42,8 +51,12 @@ public final class BastionBarter extends BarterAbility<BastionBarter.Config> {
   }
 
   @Override
-  protected int toss() {
-    return 1;
+  protected void effect(PlayerRef broker, PiglinBarterEvent e, List<ItemRef> added) {
+    cue(e.piglin().location().add(0D, 1.2D, 0D), new FxCue(NetherDeclarations.Cues.BARTER_TOSS, FxArgs.builder()
+            .entity("target", broker.uuid()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        broker, (FxEmitter fallback) -> fallback
+            .burst(Particles.WAX_ON, 6, 0.4D)
+            .sound(Sounds.ENTITY_PIGLIN_ADMIRING_ITEM, 0.7F, 1.4F));
   }
 
   @Override

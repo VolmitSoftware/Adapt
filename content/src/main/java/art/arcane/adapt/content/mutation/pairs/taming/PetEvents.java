@@ -11,15 +11,14 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * What the abilities Taming leads read from a fight: whose pet bit or killed, the level a parent works at, and the
@@ -118,39 +117,5 @@ final class PetEvents {
   static double guardRadius() {
     BloodBond bond = bloodBond();
     return bond == null ? 0D : bond.getShareRadius();
-  }
-
-  /**
-   * Whether Last Breath just saved the pet {@code e} would have killed: the hit was cancelled with its damage taken
-   * away and the pet left at 1 health. Read from a MONITOR handler that receives cancelled events.
-   */
-  static boolean saved(EntityDamageEvent e) {
-    if (!e.isCancelled() || e.damage() > 0D || !(e.entity() instanceof LivingRef pet) || pet.health() > 1.0D) {
-      return false;
-    }
-    PlayerRef owner = owner(pet);
-    return owner != null && bondLevel(owner) > 0;
-  }
-
-  /**
-   * Whether Guardian Instinct just took the shot {@code e} aimed at a player: a projectile hit on them, cancelled,
-   * while their Blood Bond is held. Read from a MONITOR handler that receives cancelled events, then find the pet
-   * with {@link #interceptor}.
-   */
-  static boolean intercepted(EntityDamageByEntityEvent e) {
-    return e.isCancelled() && e.entity() instanceof PlayerRef owner && e.damager() instanceof ProjectileRef
-        && bondLevel(owner) > 0;
-  }
-
-  /** The pet that leapt in for an intercepted shot: the owner's nearest pet within Guardian Instinct's reach. */
-  static @Nullable LivingRef interceptor(PlayerRef owner) {
-    double radius = guardRadius();
-    return radius <= 0D ? null : TamePets.nearest(owner, radius, (LivingRef pet) -> true);
-  }
-
-  /** The damage the intercepting pet took for a shot of {@code shot} final damage. */
-  static double interceptDamage(double shot) {
-    BloodBond bond = bloodBond();
-    return bond == null ? 0D : Math.max(0D, shot * (1D - bond.getConfig().petReduction));
   }
 }

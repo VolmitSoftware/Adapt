@@ -6,9 +6,8 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.world.FoodPort;
 import art.arcane.adapt.api.world.FoodSpec;
 import art.arcane.adapt.content.adaptation.nether.NetherCrimsonFeast;
-import art.arcane.adapt.content.skill.SkillAgility;
+import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.player.EntityExhaustionEvent;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -53,7 +52,7 @@ class CrimsonFeastFoodGrantTest {
         return true;
       }
     });
-    nether = new NetherBench(data, SkillAgility.class, "agility");
+    nether = new NetherBench(data, SkillHerbalism.class, "herbalism");
   }
 
   @AfterEach
@@ -64,7 +63,7 @@ class CrimsonFeastFoodGrantTest {
 
   @Test
   void eatingAGrantedPlantFiresTheFeastOnceForThatPlant() {
-    nether.learn(AbilitySlot.THIRD, 1, FungusRunner.class);
+    nether.learn(AbilitySlot.FIRST, 1, FungalDiet.class);
     NetherCrimsonFeast feast = (NetherCrimsonFeast) AdaptApi.content().adaptation(NetherCrimsonFeast.ID).orElseThrow();
     feast.onTick();
     nether.bench.advance(1);
@@ -73,7 +72,6 @@ class CrimsonFeastFoodGrantTest {
     grants.get(CRIMSON_ROOTS).onEaten().accept(nether.bench.player);
 
     assertThat(FEASTS).containsExactly(CRIMSON_ROOTS);
-    assertThat(nether.bench.adapt.post(new EntityExhaustionEvent(nether.bench.player,
-        EntityExhaustionEvent.Reason.SPRINT, 0.1F)).isCancelled()).isTrue();
+    assertThat(nether.bench.player.effect(Id.minecraft("fire_resistance"))).isNotNull();
   }
 }

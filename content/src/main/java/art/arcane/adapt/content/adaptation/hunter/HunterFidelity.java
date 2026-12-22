@@ -40,15 +40,16 @@ public final class HunterFidelity {
   public static final Id CUE_REGEN = cue("regen");
   public static final Id CUE_JUMP_BOOST = cue("jump_boost");
   public static final Id CUE_LUCK = cue("luck");
+  public static final Id CUE_LUCK_FIND = cue("luck_find");
+  public static final Id CUE_STALKER_POUNCE = cue("stalker_pounce");
   public static final Id CUE_RESISTANCE = cue("resistance");
   public static final Id CUE_SPEED_BURST = cue("speed_burst");
+  public static final Id CUE_SPEED_BURST_RUN = cue("speed_burst_run");
   public static final Id CUE_TROPHY_POP = cue("trophy_pop");
   public static final Id CUE_BIG_GAME = cue("big_game");
   public static final Id CUE_BLOOD_DECAL = cue("blood_decal");
   public static final Id CUE_SNARE_SNAP = cue("snare_snap");
-  public static final Id CUE_STARTLE_LEAP = cue("startle_leap");
   public static final Id CUE_SHARK_BURST = cue("shark_burst");
-  public static final Id CUE_TRAIL_LUNGE = cue("trail_lunge");
   public static final Id CUE_BLEEDING_KIN = cue("bleeding_kin");
   public static final Id CUE_BLOOD_IN_THE_WATER = cue("blood_in_the_water");
   public static final Id CUE_CORNERED_QUARRY = cue("cornered_quarry");
@@ -75,16 +76,13 @@ public final class HunterFidelity {
   public static final Id CUE_SNARE_BREAK = cue("snare_break");
 
   public static final Id KERNEL_SPEED_BURST = Id.adapt("hunter/speed_burst");
-  public static final Id KERNEL_STARTLE_LEAP = Id.adapt("hunter/startle_leap");
   public static final Id KERNEL_SHARK_BURST = Id.adapt("hunter/shark_burst");
-  public static final Id KERNEL_TRAIL_LUNGE = Id.adapt("hunter/trail_lunge");
 
-  public static final Id LAYER_EMBER_AURA = LayerLook.declare(layer("ember_aura"), LayerLook.aura(0xFF7A2A));
-  public static final Id LAYER_PACK_AURA = LayerLook.declare(layer("pack_aura"), LayerLook.aura(0xB01818));
-  public static final Id LAYER_INSTINCT_AURA = LayerLook.declare(layer("instinct_aura"), LayerLook.aura(0x7FFFD4));
-  public static final Id LAYER_SCENT = LayerLook.declare(layer("scent"), LayerLook.aura(0x8CBE5A));
+  public static final Id LAYER_EMBER_AURA = LayerLook.declare(layer("ember_aura"), LayerLook.NONE);
+  public static final Id LAYER_PACK_AURA = LayerLook.declare(layer("pack_aura"), LayerLook.NONE);
+  public static final Id LAYER_SCENT = LayerLook.declare(layer("scent"), LayerLook.NONE);
   public static final Id LAYER_STONE_FLECKS = LayerLook.declare(layer("stone_flecks"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0));
-  public static final Id LAYER_BLEED = LayerLook.declare(layer("bleed"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id LAYER_BLEED = LayerLook.declare(layer("bleed"), LayerLook.NONE);
   public static final Id LAYER_SNARE_CAGE = LayerLook.declare(layer("snare_cage"), LayerLook.tint(Id.minecraft("cobweb"), 0xE0FFFFFF));
 
   private static final Map<String, Long> SCREEN_UNTIL = new ConcurrentHashMap<>();

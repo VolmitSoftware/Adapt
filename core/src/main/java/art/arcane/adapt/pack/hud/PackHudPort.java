@@ -1,6 +1,5 @@
 package art.arcane.adapt.pack.hud;
 
-import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.engine.preference.DarkMode;
 import art.arcane.adapt.engine.notification.HudPort;
@@ -13,6 +12,7 @@ import art.arcane.adapt.pack.link.PackAudience;
 import art.arcane.adapt.pack.text.PackFontMetrics;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.util.common.scheduling.Tasks;
+import art.arcane.adapt.engine.preference.HudLines;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -25,7 +25,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.LongSupplier;
-import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
 import static art.arcane.volmlib.util.localization.MessageArgument.trusted;
@@ -62,7 +61,7 @@ public final class PackHudPort implements HudPort {
 
   private final HudPort delegate;
   private final PackAudience audience;
-  private final Supplier<HudPlacement> placement;
+  private final Function<PlayerRef, HudPlacement> placement;
   private final Function<PlayerRef, PageTone> tone;
   private final Function<String, String> icons;
   private final UnaryOperator<String> noticeMarkup;
@@ -73,13 +72,13 @@ public final class PackHudPort implements HudPort {
   private final Map<UUID, Viewer> viewers = new ConcurrentHashMap<>();
 
   /**
-   * @param placement    where viewers see the HUD, read on every send
+   * @param placement    where a viewer sees the HUD, read on every send
    * @param tone         the paper a viewer reads the corner on, read on every send
    * @param icons        the full-size {@code adapt:hud} glyph of a sprite id, or null when the pack has none
    * @param noticeMarkup turns a segment's legacy section text into Adapt markup
    * @param levelLabel   the plain text naming a level
    */
-  public PackHudPort(HudPort delegate, PackAudience audience, Supplier<HudPlacement> placement, Function<PlayerRef, PageTone> tone,
+  public PackHudPort(HudPort delegate, PackAudience audience, Function<PlayerRef, HudPlacement> placement, Function<PlayerRef, PageTone> tone,
                      Function<String, String> icons, UnaryOperator<String> noticeMarkup, IntFunction<String> levelLabel, LongSupplier clock,
                      Scheduler scheduler, Sender sender) {
     this.delegate = Objects.requireNonNull(delegate, "delegate");
@@ -96,11 +95,11 @@ public final class PackHudPort implements HudPort {
 
   /**
    * The running server's port over {@code delegate}: viewers are the {@link PackAudience#DELIVERED} audience, the
-   * placement is {@code pack.hud}, the paper is the viewer's dark mode preference, icon glyphs come from the
+   * placement is the viewer's {@link HudLines} choice over {@code pack.hud}, the paper is the viewer's dark mode preference, icon glyphs come from the
    * {@link PackHudManifest}, all read on each call, so the pack can arrive after the HUD starts and the config can change.
    */
   public static PackHudPort over(HudPort delegate) {
-    return new PackHudPort(delegate, PackAudience.DELIVERED, () -> AdaptConfig.get().getPack().hudPlacement(),
+    return new PackHudPort(delegate, PackAudience.DELIVERED, (PlayerRef player) -> HudLines.placement(player.uuid()),
         (PlayerRef player) -> DarkMode.tone(player.uuid()),
         (String spriteId) -> PackHudManifest.current().icon(spriteId),
         (String legacy) -> MarkupPort.current().normalize(legacy),
@@ -113,7 +112,7 @@ public final class PackHudPort implements HudPort {
 
   /** True when the player sees the pack HUD. Must stay cheap: callers check it before building a status. */
   public boolean viewing(PlayerRef player) {
-    if (player != null && placement.get() != HudPlacement.OFF && audience.book(player)) {
+    if (player != null && placement.apply(player) != HudPlacement.OFF && audience.book(player)) {
       return true;
     }
     if (player != null) {
@@ -276,7 +275,7 @@ public final class PackHudPort implements HudPort {
       }
     }
     List<HudStatusSpec> abilities = new ArrayList<>(viewer.abilities.values());
-    if (placement.get() == HudPlacement.HOTBAR) {
+    if (placement.apply(viewer.player) == HudPlacement.HOTBAR) {
       XpLine newest = null;
       for (XpLine line : viewer.xp.values()) {
         if (newest == null || line.updatedMillis() >= newest.updatedMillis()) {

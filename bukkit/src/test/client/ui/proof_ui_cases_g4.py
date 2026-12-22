@@ -1122,7 +1122,7 @@ def ranged_capstone(ctx: CaseContext, entry: dict) -> dict:
     picture: str = ''
     if check.expect(cap is not None, 'no capstone entry on the Ranged Masterwork page'):
         check.see('capstoneEntry', {'name': plain(cap.get('name')), 'index': cap.get('index')})
-        ctx.session.op('mouse-move', x=cap['x'], y=cap['y'])
+        ctx.session.op('mouse-move', ticks=0, x=cap['x'], y=cap['y'])
         time.sleep(0.8)
         picture = shot(ctx, 'ranged-capstone-tooltip')
         click(ctx, cap)

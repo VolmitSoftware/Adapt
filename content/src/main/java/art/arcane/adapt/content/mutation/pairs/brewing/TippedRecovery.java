@@ -6,10 +6,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -29,16 +31,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Brewing leading Ranged, third ability: an arrow Arrow Recovery gives back from a creature under one of your potions
- * may come back tipped with that potion. Arrow Recovery hands back a plain arrow a tick after the hit; this swaps one
- * of those for a tipped one.
+ * Brewing leading Ranged, third ability: your arrow hitting a monster under one of your potions may tip one of your
+ * plain arrows with that potion. Each thrown bottle or cloud tips only a few arrows in total, however many creatures it
+ * reached and however often a cloud reapplies.
  */
 public final class TippedRecovery extends PairAbility<TippedRecovery.Config> {
   private static final Id ARROW = Id.minecraft("arrow");
   private static final Id TIPPED_ARROW = Id.minecraft("tipped_arrow");
-  private static final long DOSE_MILLIS = 30_000L;
+  private static final long DOSE_TICKS = 600L;
   private static final double ARROW_SHARE = 0.125D;
   private final Map<UUID, Dose> doses = new ConcurrentHashMap<>();
+  private final Map<UUID, Tips> tipsUsed = new ConcurrentHashMap<>();
 
   public TippedRecovery(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("honeycomb"));
@@ -47,6 +50,7 @@ public final class TippedRecovery extends PairAbility<TippedRecovery.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 1);
+    statLore(v, Format.f(byLevel(getConfig().tipsPerBottleByLevel, level)), 2);
   }
 
   @Override
@@ -58,7 +62,7 @@ public final class TippedRecovery extends PairAbility<TippedRecovery.Config> {
   public void on(PotionSplashEvent e) {
     PlayerRef thrower = e.isCancelled() ? null : Brews.brewerThrew(e.potion(), e.item());
     if (thrower != null && getActiveLevel(thrower) > 0) {
-      dose(thrower.uuid(), e.affected().keySet(), e.effects());
+      dose(thrower.uuid(), e.potion().uuid(), e.affected().keySet(), e.effects());
     }
   }
 
@@ -72,37 +76,36 @@ public final class TippedRecovery extends PairAbility<TippedRecovery.Config> {
     if (e.basePotion() != null) {
       effects.addAll(Brews.effects(PotionContents.of(e.basePotion())));
     }
-    dose(brewer, e.affected(), effects);
+    dose(brewer, e.cloud().uuid(), e.affected(), effects);
   }
 
-  @Handle(priority = EventPriority.LOWEST)
+  @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
     if (doses.isEmpty() || !(e.hitEntity() instanceof LivingRef target) || !ARROW.equals(e.projectile().type())
-        || !(e.projectile().shooter() instanceof PlayerRef shooter) || getActiveLevel(shooter) <= 0) {
+        || !target.has(EntityTrait.MONSTER) || !(e.projectile().shooter() instanceof PlayerRef shooter)
+        || getActiveLevel(shooter) <= 0 || Mutations.farmed(shooter, target)) {
       return;
     }
     Dose dose = doses.get(target.uuid());
-    if (dose == null || !dose.brewer().equals(shooter.uuid()) || dose.until() < System.currentTimeMillis()) {
-      return;
+    if (dose != null && dose.brewer().equals(shooter.uuid()) && dose.until() >= AdaptApi.platform().host().currentTick()) {
+      fire(shooter, null, target.location(), false, dose);
     }
-    int before = plainArrows(shooter);
-    AdaptApi.scheduler().runEntity(shooter, () -> {
-      if (plainArrows(shooter) > before) {
-        fire(shooter, null, shooter.location(), false, dose);
-      }
-    }, 2L);
   }
 
   @Override
   public Outcome run(BlockUse use) {
     Dose dose = context(Dose.class);
-    if (dose == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
+    Tips used = dose == null ? null : tipsUsed.get(dose.source());
+    if (dose == null || (used != null && used.count() >= byLevel(getConfig().tipsPerBottleByLevel, use.level()))
+        || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
     if (player.inventory().removeItem(ARROW, 1) <= 0) {
       return Outcome.MISSED;
     }
+    tipsUsed.merge(dose.source(), new Tips(1, dose.until()),
+        (Tips old, Tips added) -> new Tips(old.count() + 1, Math.max(old.until(), added.until())));
     List<EffectInstance> tipped = new ArrayList<>();
     for (EffectInstance effect : dose.effects()) {
       tipped.add(Brews.stretched(effect, ARROW_SHARE));
@@ -116,36 +119,34 @@ public final class TippedRecovery extends PairAbility<TippedRecovery.Config> {
     return Outcome.INSTANT;
   }
 
-  private void dose(UUID brewer, Iterable<LivingRef> reached, List<EffectInstance> effects) {
+  private void dose(UUID brewer, UUID source, Iterable<LivingRef> reached, List<EffectInstance> effects) {
     if (effects.isEmpty()) {
       return;
     }
-    long now = System.currentTimeMillis();
+    long now = AdaptApi.platform().host().currentTick();
     doses.values().removeIf((Dose dose) -> dose.until() < now);
+    tipsUsed.values().removeIf((Tips tips) -> tips.until() < now);
+    tipsUsed.computeIfPresent(source, (UUID bottle, Tips tips) -> new Tips(tips.count(), now + DOSE_TICKS));
     for (LivingRef living : reached) {
       if (!living.uuid().equals(brewer)) {
-        doses.put(living.uuid(), new Dose(brewer, List.copyOf(effects), now + DOSE_MILLIS));
+        doses.put(living.uuid(), new Dose(brewer, source, List.copyOf(effects), now + DOSE_TICKS));
       }
     }
   }
 
-  private static int plainArrows(PlayerRef player) {
-    int count = 0;
-    for (ItemRef item : player.inventory().contents()) {
-      if (item != null && ARROW.equals(item.type())) {
-        count += item.amount();
-      }
-    }
-    return count;
+  /** Arrows a bottle or cloud has tipped, kept until its last application's doses could have run out. */
+  private record Tips(int count, long until) {
   }
 
-  /** A creature dosed by a player's brew, and when the mark runs out. */
-  record Dose(UUID brewer, List<EffectInstance> effects, long until) {
+  /** A creature dosed by a player's brew, the bottle or cloud it came from, and the tick the mark runs out. */
+  record Dose(UUID brewer, UUID source, List<EffectInstance> effects, long until) {
   }
 
-  @ConfigDescription("Arrows Arrow Recovery gives back from creatures under your potions may come back tipped.")
+  @ConfigDescription("Your arrows hitting monsters under your potions may tip your plain arrows, a few per potion.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Chance a recovered arrow comes back tipped, at levels 1, 2 and 3.", impact = "Higher values tip more recovered arrows.")
-    double[] chanceByLevel = {0.25D, 0.4D, 0.6D};
+    @ConfigDoc(value = "Chance a hit tips a plain arrow, at levels 1, 2 and 3.", impact = "Higher values tip arrows sooner.")
+    double[] chanceByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Most arrows one thrown potion or cloud can tip, at levels 1, 2 and 3.", impact = "Higher values get more tipped arrows from each potion.")
+    int[] tipsPerBottleByLevel = {3, 5, 8};
   }
 }

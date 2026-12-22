@@ -119,7 +119,7 @@ public final class IronBarPikes extends PairAbility<IronBarPikes.Config> {
   @ConfigDescription("Iron bars you placed cut and bleed the hostiles that touch them.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Damage a cut deals at levels 1, 2 and 3.", impact = "Higher values make the bars deadlier.")
-    double[] damageByLevel = {2D, 3D, 4D};
+    double[] damageByLevel = {3D, 5D, 7D};
     @ConfigDoc(value = "How long the bleed after a cut lasts, in milliseconds.", impact = "Higher values bleed longer.")
     long bleedMillis = 2_000L;
     @ConfigDoc(value = "Damage each half second of bleeding.", impact = "Higher values make bleeds hurt more.")

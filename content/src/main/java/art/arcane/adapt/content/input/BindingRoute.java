@@ -16,6 +16,7 @@ import art.arcane.adapt.platform.value.Id;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,7 +34,50 @@ import java.util.function.Predicate;
  * level allows. A press from a client is never trusted on its own.
  */
 public final class BindingRoute {
+  private static final Map<Id, Map<Id, Predicate<PlayerRef>>> CLAIMS = new ConcurrentHashMap<>();
+
   private BindingRoute() {
+  }
+
+  /**
+   * Lets {@code owner} take presses of {@code binding} on its own key while {@code when} holds for the player:
+   * {@code action} runs on the player's entity thread and the binding's default listeners skip that press.
+   * {@code owner} replaces its earlier claim on the binding; cancelling the subscription drops it.
+   */
+  public static Subscription claim(Binding binding, Id owner, Predicate<PlayerRef> when, Consumer<PlayerRef> action) {
+    CLAIMS.computeIfAbsent(binding.id(), (Id id) -> new ConcurrentHashMap<>()).put(owner, when);
+    BindingPort port = BindingPort.current();
+    Subscription keys = !port.available() ? Subscription.NONE
+        : port.onKey(binding, (PlayerRef player, KeyEdge edge) -> {
+          if (fires(edge, port.following(player, binding))) {
+            AdaptApi.scheduler().runEntity(player, () -> {
+              if (when.test(player)) {
+                action.accept(player);
+              }
+            });
+          }
+        });
+    return () -> {
+      keys.cancel();
+      Map<Id, Predicate<PlayerRef>> claims = CLAIMS.get(binding.id());
+      if (claims != null) {
+        claims.remove(owner, when);
+      }
+    };
+  }
+
+  /** Whether a claim takes the player's press of {@code binding} away from its default listeners now. */
+  public static boolean claimed(PlayerRef player, Binding binding) {
+    Map<Id, Predicate<PlayerRef>> claims = CLAIMS.get(binding.id());
+    if (claims == null) {
+      return false;
+    }
+    for (Predicate<PlayerRef> when : claims.values()) {
+      if (when.test(player)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** Whether bindings reach this server, so each ability's binding stands in for its choice of vanilla gestures. */
@@ -143,7 +187,7 @@ public final class BindingRoute {
     return port.onKey(binding, (PlayerRef player, KeyEdge edge) -> {
       if (fires(edge, port.following(player, binding))) {
         AdaptApi.scheduler().runEntity(player, () -> {
-          if (permitted.test(player)) {
+          if (permitted.test(player) && !claimed(player, binding)) {
             action.accept(player);
           }
         });
@@ -169,7 +213,7 @@ public final class BindingRoute {
     return port.onKey(binding, (PlayerRef player, KeyEdge edge) -> {
       if (!port.following(player, binding)) {
         AdaptApi.scheduler().runEntity(player, () -> {
-          if (gate.pass(player, edge)) {
+          if ((edge != KeyEdge.PRESS || !claimed(player, binding)) && gate.pass(player, edge)) {
             (edge == KeyEdge.PRESS ? start : end).accept(player);
           }
         });

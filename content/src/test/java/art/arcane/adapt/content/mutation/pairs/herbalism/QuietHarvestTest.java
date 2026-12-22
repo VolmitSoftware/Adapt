@@ -56,16 +56,16 @@ class QuietHarvestTest {
   }
 
   @Test
-  void theFirstLevelStopsAfterFourCrops() {
+  void theFirstLevelStopsAfterEightCrops() {
     bench.ability("herbalism", "stealth", AbilitySlot.SECOND, 1);
     bench.upgrade("herbalism", HarvestMoon.class, 1);
     int quiet = 0;
-    for (int x = 1; x <= 5; x++) {
+    for (int x = 1; x <= 9; x++) {
       bench.player.setCooldown(Id.minecraft("iron_hoe"), 0);
       quiet += HerbalismG1Fixtures.click(bench, wart(x)).isCancelled() ? 1 : 0;
     }
 
-    assertThat(quiet).isEqualTo(4);
+    assertThat(quiet).isEqualTo(8);
   }
 
   @Test

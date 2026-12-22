@@ -30,6 +30,8 @@ import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.api.world.BuildPayment;
+import art.arcane.adapt.api.world.GrownLedger;
 import art.arcane.adapt.api.world.BuildResult;
 import art.arcane.adapt.api.world.UseDebounce;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -37,17 +39,26 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockPos;
+import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 
 
 /**
@@ -66,6 +77,8 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
   private static final Rgb SHORT = new Rgb(255, 60, 60);
   public static final int MAX_GHOSTS = 256;
   public static final int MAX_SHORT_LISTED = 4;
+  private static final List<Predicate<BlockRef>> CAPTURE_SKIPS = new CopyOnWriteArrayList<>();
+  private static final List<TemplateHook> TEMPLATE_HOOKS = new CopyOnWriteArrayList<>();
   private final MasonsTemplate template;
   private Subscription modeKey = Subscription.NONE;
   private final Map<UUID, Preview> previews = playerState();
@@ -198,7 +211,8 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
       HudStatus.show(player, TextFormat.RED + Text.key("adapt.tool.architect.masons_template.too_large").withMarkup("size", String.valueOf(size)).resolve());
       return;
     }
-    ArchitectPattern pattern = ArchitectPattern.copy(block.world(), first[0], first[1], first[2], block.x(), block.y(), block.z());
+    ArchitectPattern pattern = ArchitectPattern.copy(block.world(), first[0], first[1], first[2], block.x(), block.y(),
+        block.z(), Skyhook::skipped, Skyhook::living);
     data.corner = null;
     data.cornerWorld = null;
     if (pattern == null) {
@@ -213,6 +227,116 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
     bindClick(use);
     cue(player, MutationCue.WORK);
     HudStatus.show(player, TextFormat.AQUA + Text.key("adapt.tool.architect.masons_template.copied").withMarkup("count", String.valueOf(pattern.count())).resolve());
+  }
+
+  /** Template copies leave out every block {@code skip} claims, so journaled temporary blocks are never copied. */
+  public static Subscription ignoreCaptured(Predicate<BlockRef> skip) {
+    CAPTURE_SKIPS.add(skip);
+    return () -> CAPTURE_SKIPS.remove(skip);
+  }
+
+  private static boolean skipped(BlockRef block) {
+    for (Predicate<BlockRef> skip : CAPTURE_SKIPS) {
+      if (skip.test(block)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Lets template copies keep the living blocks {@code hook} allows, and lets it grow a stamp's living blocks the
+   * player does not carry: for each such cell the hook is asked, in stamp order, for the state to lay and what it took
+   * as payment. Grown cells are laid after the paid ones through the same place checks, recorded in
+   * {@link GrownLedger}, and journaled with Wrecking Hand so its undo clears them and returns the payment, never the
+   * block. A cell that cannot be laid gets its payment back.
+   */
+  public static Subscription templateHook(TemplateHook hook) {
+    TEMPLATE_HOOKS.add(hook);
+    return () -> TEMPLATE_HOOKS.remove(hook);
+  }
+
+  static boolean living(Id type) {
+    for (TemplateHook hook : TEMPLATE_HOOKS) {
+      if (hook.allow(type)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static @Nullable Supply supplied(PlayerRef player, Id type, BlockRef at) {
+    for (TemplateHook hook : TEMPLATE_HOOKS) {
+      if (hook.allow(type)) {
+        Supply supply = hook.supply(player, type, at);
+        if (supply != null) {
+          return supply;
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Copies {@code box} in the player's world into {@code template} under the template's copy rules, as two corner
+   * clicks would; false when the item is not a Mason's Template, a side is longer than {@code sideCap}, or nothing in
+   * the box can be copied. The copy is written onto {@code template}, and into the main hand when it is held there.
+   */
+  public boolean captureBox(PlayerRef player, ItemRef template, Box box, int sideCap) {
+    int ax = (int) Math.floor(box.minX());
+    int ay = (int) Math.floor(box.minY());
+    int az = (int) Math.floor(box.minZ());
+    int bx = (int) Math.ceil(box.maxX()) - 1;
+    int by = (int) Math.ceil(box.maxY()) - 1;
+    int bz = (int) Math.ceil(box.maxZ()) - 1;
+    if (bx < ax || by < ay || bz < az || bx - ax >= sideCap || by - ay >= sideCap || bz - az >= sideCap) {
+      return false;
+    }
+    ArchitectPattern pattern = ArchitectPattern.copy(player.world(), ax, ay, az, bx, by, bz, Skyhook::skipped, Skyhook::living);
+    return pattern != null && loadCopy(player, template, pattern);
+  }
+
+  /**
+   * Writes {@code pattern} into {@code template} as its copy, unturned and unmirrored, as a finished corner copy does;
+   * false when the item is not a Mason's Template or the pattern is unusable.
+   */
+  public boolean loadCopy(PlayerRef player, ItemRef template, ArchitectPattern pattern) {
+    MasonsTemplate.Data data = this.template.read(template).orElse(null);
+    if (data == null || !pattern.isValid()) {
+      return false;
+    }
+    data.pattern = pattern;
+    data.corner = null;
+    data.cornerWorld = null;
+    data.turns = 0;
+    data.mirror = false;
+    boolean held = template.equals(player.inventory().mainHand());
+    if (!this.template.write(template, data)) {
+      return false;
+    }
+    if (held) {
+      player.inventory().setMainHand(template);
+    }
+    return true;
+  }
+
+  /**
+   * Where a stamp of {@code data}'s copy at {@code origin} lays its blocks, turned and mirrored as the template is set,
+   * bottom layer first, at most {@code cap}; none without a copy. Protection and payment are the caller's.
+   */
+  public static List<BlockPos> cells(MasonsTemplate.Data data, BlockRef origin, int cap) {
+    if (data == null || !data.hasPattern() || cap <= 0) {
+      return List.of();
+    }
+    List<ArchitectPattern.Placement> placements = data.pattern.placements(origin, data.turns, data.mirror);
+    List<BlockPos> cells = new ArrayList<>(Math.min(cap, placements.size()));
+    for (ArchitectPattern.Placement placement : placements) {
+      if (cells.size() >= cap) {
+        break;
+      }
+      cells.add(placement.block().pos());
+    }
+    return cells;
   }
 
   /** A corner set by a right click keeps that click's repeats from setting the next corner or stamping the copy. */
@@ -355,25 +479,179 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
       HudStatus.show(player, TextFormat.RED + Text.key("adapt.upgrade.architect.master_builder.busy").resolve());
       return;
     }
-    List<ArchitectPattern.Placement> open = open(placements);
+    List<ArchitectPattern.Placement> open = paired(open(placements));
     if (open.isEmpty()) {
       HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.master_builder.nothing").resolve());
       return;
     }
+    ArchitectSupplyLine supply = ArchitectBuilds.find(ArchitectSupplyLine.ID, ArchitectSupplyLine.class);
+    List<ArchitectPattern.Placement> paid = new ArrayList<>(open.size());
+    List<Grown> grown = new ArrayList<>();
+    if (TEMPLATE_HOOKS.isEmpty()) {
+      paid.addAll(open);
+    } else {
+      Map<Id, Integer> left = new HashMap<>();
+      for (ArchitectPattern.Placement placement : open) {
+        if (paid.size() + grown.size() >= limit) {
+          break;
+        }
+        Id item = placement.state().placementItem();
+        int carried = item == null ? 0 : left.computeIfAbsent(item, (Id key) -> carried(player, key, supply));
+        if (carried > 0) {
+          left.put(item, carried - 1);
+          paid.add(placement);
+          continue;
+        }
+        Supply grows = supplied(player, placement.state().type(), placement.block());
+        if (grows == null) {
+          paid.add(placement);
+        } else {
+          grown.add(new Grown(placement.block(), grows));
+        }
+      }
+    }
+    if (paid.isEmpty()) {
+      grow(player, grown, List.of(), false);
+      return;
+    }
+    List<ArchitectPattern.Placement> halves = new ArrayList<>();
+    for (ArchitectPattern.Placement placement : paid) {
+      if (ArchitectPattern.partner(placement) != null) {
+        halves.add(placement);
+      }
+    }
     BuildBatch.Builder batch = BuildBatch.of(this, player)
         .limit(limit)
         .pace(getConfig().blocksPerTick)
-        .payFrom(new ArchitectSupplyPayment(player, ArchitectBuilds.find(ArchitectSupplyLine.ID, ArchitectSupplyLine.class)))
+        .payFrom(new ArchitectSupplyPayment(player, supply))
         .undoable(WreckingHand.kept(player))
         .onDone((BuildResult result) -> {
           HudStatus.show(player, ArchitectBuilds.report(result));
           WreckingHand.site(player, result.blocks());
+          grow(player, grown, halves, result.placed() > 0);
         });
-    for (ArchitectPattern.Placement placement : open) {
+    for (ArchitectPattern.Placement placement : paid) {
       batch.place(placement.block(), placement.state());
     }
     if (BuildBatches.start(batch.build())) {
       cue(player, MutationCue.WORK);
+    } else {
+      refund(player, grown);
+    }
+  }
+
+  /** How many of {@code item} the player can pay a stamp with. */
+  private static int carried(PlayerRef player, Id item, @Nullable ArchitectSupplyLine supply) {
+    ItemRef unit = AdaptApi.platform().host().items().create(item, 1);
+    if (supply != null) {
+      return supply.carried(player, unit);
+    }
+    int count = 0;
+    for (ItemRef held : player.inventory().contents()) {
+      count += held != null && held.isSimilar(unit) ? held.amount() : 0;
+    }
+    return count;
+  }
+
+  /**
+   * Lays the grown cells of a stamp free of charge, their payment already taken, and the other half of every two-block
+   * piece whose paid half stands, its one item already paid; journals what was laid with Wrecking Hand, together with
+   * the stamp's paid batch when {@code withBatch}.
+   */
+  private void grow(PlayerRef player, List<Grown> grown, List<ArchitectPattern.Placement> halves, boolean withBatch) {
+    List<ArchitectPattern.Placement> partners = new ArrayList<>(halves.size());
+    for (ArchitectPattern.Placement half : halves) {
+      ArchitectPattern.Placement partner = ArchitectPattern.partner(half);
+      if (partner != null && stands(half)) {
+        partners.add(partner);
+      }
+    }
+    if (grown.isEmpty() && partners.isEmpty()) {
+      return;
+    }
+    Map<Id, Integer> units = new HashMap<>();
+    BuildBatch.Builder batch = BuildBatch.of(this, player)
+        .free()
+        .pace(getConfig().blocksPerTick)
+        .payFrom(new GrownPayment(units))
+        .onDone((BuildResult result) -> laid(player, grown, partners, withBatch));
+    int steps = 0;
+    for (ArchitectPattern.Placement partner : partners) {
+      Id item = partner.state().placementItem();
+      if (item == null) {
+        continue;
+      }
+      units.merge(item, 1, Integer::sum);
+      batch.place(partner.block(), partner.state(), AdaptApi.platform().host().items().create(item, 1));
+      steps++;
+    }
+    for (Grown cell : grown) {
+      Id item = cell.supply().state().placementItem();
+      if (item == null) {
+        continue;
+      }
+      units.merge(item, 1, Integer::sum);
+      batch.place(cell.block(), cell.supply().state(), AdaptApi.platform().host().items().create(item, 1));
+      steps++;
+    }
+    if (steps == 0 || !BuildBatches.startAfter(player, batch.build())) {
+      refund(player, grown);
+    }
+  }
+
+  /** Whether the paid half of a two-block piece is still the half the stamp laid. */
+  private static boolean stands(ArchitectPattern.Placement half) {
+    BlockStateRef now = half.block().state();
+    BlockStateRef laid = half.state();
+    return now.type().equals(laid.type()) && Objects.equals(now.property("half"), laid.property("half"))
+        && Objects.equals(now.property("part"), laid.property("part"));
+  }
+
+  /**
+   * Drops every lower or foot half whose other half has no open cell of its own, so a stamp never leaves half a piece
+   * where the other half cannot follow.
+   */
+  private static List<ArchitectPattern.Placement> paired(List<ArchitectPattern.Placement> open) {
+    Set<BlockRef> taken = new HashSet<>();
+    for (ArchitectPattern.Placement placement : open) {
+      taken.add(placement.block());
+    }
+    List<ArchitectPattern.Placement> kept = new ArrayList<>(open.size());
+    for (ArchitectPattern.Placement placement : open) {
+      ArchitectPattern.Placement partner = ArchitectPattern.partner(placement);
+      if (partner == null || (!taken.contains(partner.block()) && !open(List.of(partner)).isEmpty())) {
+        kept.add(placement);
+      }
+    }
+    return kept;
+  }
+
+  private void laid(PlayerRef player, List<Grown> grown, List<ArchitectPattern.Placement> partners, boolean withBatch) {
+    List<WreckingHand.Cell> cells = new ArrayList<>(grown.size() + partners.size());
+    for (ArchitectPattern.Placement partner : partners) {
+      BlockRef block = partner.block();
+      if (block.state().type().equals(partner.state().type())) {
+        cells.add(new WreckingHand.Cell(block, block.state(), null, false, List.of()));
+      }
+    }
+    for (Grown cell : grown) {
+      BlockRef block = cell.block();
+      if (!block.state().type().equals(cell.supply().state().type())) {
+        BuildPayment.give(player, cell.supply().paid());
+        continue;
+      }
+      GrownLedger.recordBuild(block, player.uuid(), ID, cell.supply().paid());
+      cells.add(new WreckingHand.Cell(block, block.state(), null, false, cell.supply().paid()));
+    }
+    WreckingHand hand = WreckingHand.find();
+    if (hand != null && !cells.isEmpty()) {
+      hand.journal(player, new WreckingHand.Change(ID, System.currentTimeMillis(), cells, List.of(), withBatch));
+    }
+  }
+
+  private static void refund(PlayerRef player, List<Grown> grown) {
+    for (Grown cell : grown) {
+      BuildPayment.give(player, cell.supply().paid());
     }
   }
 
@@ -417,6 +695,46 @@ public class Skyhook extends SkillUpgrade<Skyhook.Config> {
 
   int getRepeats(int level) {
     return (int) Math.max(1L, Math.round(getConfig().repeatsAtFirstLevel * Math.pow(2D, Math.max(0, level - 1))));
+  }
+
+  /** Copies and grows the living blocks of a Mason's Template stamp. */
+  public interface TemplateHook {
+    /** Whether template copies keep blocks of this type and stamps may ask {@link #supply} for them. */
+    boolean allow(Id blockType);
+
+    /**
+     * Grows one block of {@code blockType} the player does not carry for the stamp cell {@code at}: takes its cost
+     * from the player and returns the state to lay with what was taken, or null to leave the cell to the inventory.
+     */
+    @Nullable Supply supply(PlayerRef player, Id blockType, BlockRef at);
+  }
+
+  /** A grown stamp block: the state laid and exactly what the player paid for it, which is all an undo returns. */
+  public record Supply(BlockStateRef state, List<ItemRef> paid) {
+    public Supply {
+      paid = List.copyOf(paid);
+    }
+  }
+
+  private record Grown(BlockRef block, Supply supply) {
+  }
+
+  /** Pays grown cells from units their hook already charged for; nothing is taken from the player. */
+  private record GrownPayment(Map<Id, Integer> units) implements BuildPayment {
+    @Override
+    public @Nullable ItemRef take(ItemRef unit) {
+      Integer left = units.get(unit.type());
+      if (left == null || left <= 0) {
+        return null;
+      }
+      units.put(unit.type(), left - 1);
+      return unit.copyWithAmount(1);
+    }
+
+    @Override
+    public void giveBack(ItemRef taken) {
+      units.merge(taken.type(), 1, Integer::sum);
+    }
   }
 
   private record Preview(UUID world, int x, int y, int z, int pattern, int turns, boolean mirror, long until) {

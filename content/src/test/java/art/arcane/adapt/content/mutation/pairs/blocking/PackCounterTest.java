@@ -6,6 +6,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,11 +41,15 @@ class PackCounterTest {
     ShieldMob wolf = ShieldMob.pet(shield.bench.platform, shield.bench.player, 3.5D, 0.5D);
     FakeLiving attacker = shield.zombie(4.5D, 0.5D);
     shield.stacks(2);
+    Vec3 still = wolf.velocity();
 
     hit(wolf, attacker);
 
+    assertThat(attacker.damageTaken()).isZero();
+    shield.bench.advance((int) PackCounter.COUNTER_TICKS);
     assertThat(attacker.damageTaken()).isCloseTo(2.5D, within(0.001D));
     assertThat(ShieldAbility.Guard.stacks(shield.bench.player)).isEqualTo(1);
+    assertThat(wolf.velocity()).isEqualTo(still);
   }
 
   @Test
@@ -55,6 +60,7 @@ class PackCounterTest {
     shield.stacks(1);
 
     hit(wolf, attacker);
+    shield.bench.advance((int) PackCounter.COUNTER_TICKS);
 
     assertThat(attacker.damageTaken()).isCloseTo(2.5D, within(0.001D));
   }
@@ -65,11 +71,13 @@ class PackCounterTest {
     ShieldMob wolf = ShieldMob.pet(shield.bench.platform, shield.bench.player, 3.5D, 0.5D);
     FakeLiving attacker = shield.zombie(4.5D, 0.5D);
     hit(wolf, attacker);
+    shield.bench.advance((int) PackCounter.COUNTER_TICKS);
     assertThat(attacker.damageTaken()).isZero();
 
     shield.stacks(1);
     ShieldMob far = ShieldMob.pet(shield.bench.platform, shield.bench.player, 9.5D, 0.5D);
     hit(far, attacker);
+    shield.bench.advance((int) PackCounter.COUNTER_TICKS);
     assertThat(attacker.damageTaken()).isZero();
   }
 

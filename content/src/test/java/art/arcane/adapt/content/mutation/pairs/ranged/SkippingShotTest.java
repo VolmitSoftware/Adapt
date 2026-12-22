@@ -52,7 +52,7 @@ class SkippingShotTest {
   }
 
   @Test
-  void theFirstLevelSkipsOnce() {
+  void theFirstLevelSkipsTwice() {
     bench.ability("ranged", "seaborne", AbilitySlot.THIRD, 1);
     SkippingShot skip = bench.handler("ranged", "seaborne", AbilitySlot.THIRD, SkippingShot.class);
     FakeProjectile arrow = archery.loose(1F, new Vec3(0D, -0.2D, 1D));
@@ -64,6 +64,10 @@ class SkippingShotTest {
     skip.onTick();
     bench.advance(1);
 
+    assertThat(arrow.velocity().y()).isPositive();
+    arrow.setVelocity(new Vec3(0D, -0.5D, 3D));
+    skip.onTick();
+    bench.advance(1);
     assertThat(arrow.velocity().y()).isLessThan(0D);
   }
 

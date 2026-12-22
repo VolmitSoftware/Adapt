@@ -36,6 +36,10 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.platform.entity.EntityRef;
 
 /**
  * Charge Lance, Phalanx Reach and Impale Pin fused: a held spear reaches farther, every spear hit gains damage from
@@ -48,7 +52,9 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
   private final KineticsStride stride = new KineticsStride(playerState());
   private final KineticsPin pin = new KineticsPin(this);
   private final Cooldowns pinCooldowns = cooldowns();
+  private final Map<UUID, Long> chargedUntil = playerState();
   private Boolean spears;
+  private static final List<HitListener> HIT_LISTENERS = new CopyOnWriteArrayList<>();
 
   private static final List<PlatformNeed> SPEARS = List.of(PlatformNeed.item("iron_spear"));
 
@@ -136,7 +142,8 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
 
     PlayerRef p = combat.attacker();
     int level = combat.level();
-    double bonus = KineticsChargeLance.chargeBonus(KineticsLanceSpeed.speed(p, stride.speed(p)), getConfig().minSpeed,
+    double speed = KineticsLanceSpeed.speed(p, stride.speed(p));
+    double bonus = takeCharge(p) ? getBonusCap(level) : KineticsChargeLance.chargeBonus(speed, getConfig().minSpeed,
         getSpeedDamageFactor(level), getBonusCap(level));
     if (bonus > 0D) {
       e.setDamage(e.damage() * (1D + bonus));
@@ -144,6 +151,14 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
     }
 
     LivingRef target = combat.target();
+    pinAt(p, target, level);
+    cue(p, MutationCue.FIGHT);
+    for (HitListener listener : HIT_LISTENERS) {
+      listener.hit(p, target, speed, e.damage());
+    }
+  }
+
+  private void pinAt(PlayerRef p, LivingRef target, int level) {
     long cooldownMillis = (long) getConfig().pinCooldownMillis;
     if (pinCooldowns.isReady(target.uuid(), cooldownMillis)) {
       pinCooldowns.mark(target.uuid());
@@ -152,7 +167,60 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
       LingeringSound lingering = linger(target);
       AdaptApi.scheduler().runEntity(target, lingering::stop, ticks);
     }
-    cue(p, MutationCue.FIGHT);
+  }
+
+  /** One finished Lancer spear hit: speed in blocks per tick and the damage after Lancer's bonus. */
+  @FunctionalInterface
+  public interface HitListener {
+    void hit(PlayerRef player, LivingRef target, double speed, double damage);
+  }
+
+  /** Runs after every Lancer spear hit, its pin included. */
+  public static Subscription onLanceHit(HitListener listener) {
+    HIT_LISTENERS.add(listener);
+    return () -> HIT_LISTENERS.remove(listener);
+  }
+
+  /** Lancer's own pin on {@code target} at the player's level, inside its per-target recharge; nothing without Lancer. */
+  public void pin(PlayerRef player, LivingRef target) {
+    int level = getActiveLevel(player);
+    if (level > 0 && target != null && target.isValid() && !target.isDead() && canDamageTarget(player, target)) {
+      pinAt(player, target, level);
+    }
+  }
+
+  /** The player's next Lancer spear hit scores at its speed cap. */
+  public void chargeAtCap(PlayerRef player) {
+    chargedUntil.put(player.uuid(), Long.MAX_VALUE);
+  }
+
+  /** The player's next spear thrust within {@code windowMillis} counts as a full Lancer charge. */
+  public void creditCharge(PlayerRef player, long windowMillis) {
+    if (windowMillis > 0L) {
+      chargedUntil.put(player.uuid(), System.currentTimeMillis() + windowMillis);
+    }
+  }
+
+  private boolean takeCharge(PlayerRef p) {
+    Long until = chargedUntil.remove(p.uuid());
+    return until != null && System.currentTimeMillis() <= until;
+  }
+
+  /** Whether a spear hit by the player now would earn Lancer's speed bonus, on foot or mounted. */
+  public boolean speedBonusActive(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level <= 0 || !isLance(p.inventory().mainHand())) {
+      return false;
+    }
+    Long until = chargedUntil.get(p.uuid());
+    if (until != null && System.currentTimeMillis() <= until) {
+      return true;
+    }
+    EntityRef mount = p.vehicle();
+    double tracked = mount == null ? stride.speed(p)
+        : KineticsChargeLance.horizontalSpeed(mount.velocity().x(), mount.velocity().z());
+    return KineticsChargeLance.chargeBonus(KineticsLanceSpeed.peek(p, tracked), getConfig().minSpeed,
+        getSpeedDamageFactor(level), getBonusCap(level)) > 0D;
   }
 
   private void reconcile(PlayerRef p, ItemRef mainHand) {
@@ -179,11 +247,11 @@ public class Lancer extends SkillUpgrade<Lancer.Config> {
     return getConfig().bonusCapBase + (level * getConfig().bonusCapPerLevel);
   }
 
-  int getPinTicks(int level) {
+  public int getPinTicks(int level) {
     return KineticsImpalePin.durationTicks(getConfig().pinTicksBase, getConfig().pinTicksPerLevel, level);
   }
 
-  int getPinTier(int level) {
+  public int getPinTier(int level) {
     return KineticsImpalePin.slowTier(getConfig().pinTierBase, getConfig().pinTierPerLevel, level);
   }
 

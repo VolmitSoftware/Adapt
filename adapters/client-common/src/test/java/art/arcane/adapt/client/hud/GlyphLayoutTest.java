@@ -103,7 +103,7 @@ class GlyphLayoutTest {
 
     @Test
     void fewGlyphsMakeOneRowUnderTheZoneAndManyShrinkThenFoldIntoACount() {
-        HudLayout layout = HudDefaults.layout();
+        HudLayout layout = layout(GlyphArrangement.ROW);
         HudFakes.Draw draw = new HudFakes.Draw(960, 540, 2.0, false);
         HudRenderer few = new HudRenderer(crowded(5), TEXT);
         few.render(draw, layout);

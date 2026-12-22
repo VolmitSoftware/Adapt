@@ -56,7 +56,7 @@ class SightedOreTest {
   void oreBeyondTheReachIsNotFound() {
     bench.ability("ranged", "pickaxe", AbilitySlot.THIRD, 1);
     roof();
-    bench.world.set(new BlockPos(0, SignatureBench.Y + 1, 12), FakeBlockState.of("iron_ore"));
+    bench.world.set(new BlockPos(0, SignatureBench.Y + 1, 16), FakeBlockState.of("iron_ore"));
 
     draw();
 

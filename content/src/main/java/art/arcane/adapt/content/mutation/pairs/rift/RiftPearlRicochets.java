@@ -109,6 +109,18 @@ public final class RiftPearlRicochets {
     return projectile.location().add(face.dx() * NUDGE, face.dy() * NUDGE, face.dz() * NUDGE);
   }
 
+  /** {@code at} moved onto the plane of {@code block}'s {@code face} and kept inside that face: where a throw struck it. */
+  public static Loc facePoint(Loc at, BlockRef block, BlockFace face) {
+    double x = face.dx() != 0 ? block.x() + (face.dx() > 0 ? 1D : 0D) : withinBlock(at.x(), block.x());
+    double y = face.dy() != 0 ? block.y() + (face.dy() > 0 ? 1D : 0D) : withinBlock(at.y(), block.y());
+    double z = face.dz() != 0 ? block.z() + (face.dz() > 0 ? 1D : 0D) : withinBlock(at.z(), block.z());
+    return new Loc(at.world(), x, y, z, at.yaw(), at.pitch());
+  }
+
+  private static double withinBlock(double value, int low) {
+    return Math.max(low, Math.min(low + 1D, value));
+  }
+
   /** Whether a projectile that hit {@code block} on {@code face} is sitting in lava. */
   public static boolean inLava(ProjectileRef projectile, BlockRef block, BlockFace face) {
     return projectile.isInLava() || isLava(projectile.world().blockAt(projectile.location()))

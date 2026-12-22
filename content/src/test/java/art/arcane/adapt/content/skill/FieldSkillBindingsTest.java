@@ -62,7 +62,6 @@ class FieldSkillBindingsTest {
     assertEquals(VanillaAction.SNEAK, ExcavationDeclarations.ENDER_RISE.follows());
     assertEquals(VanillaAction.DROP, ExcavationDeclarations.OMNI_SPLIT.follows());
     assertEquals(VanillaAction.SNEAK, ExcavationDeclarations.SPELUNKER.follows());
-    assertEquals(VanillaAction.SNEAK, HerbalismDeclarations.DRIFT.follows());
   }
 
   @Test

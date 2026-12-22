@@ -86,7 +86,7 @@ public final class JetPunch extends PairAbility<JetPunch.Config> {
     @ConfigDoc(value = "Damage of the punch before the jet bonus.", impact = "Higher values make jet punches hit harder.")
     double punchDamage = 4D;
     @ConfigDoc(value = "Extra punch damage at jet speed at levels 1, 2 and 3.", impact = "Higher values make jet punches hit harder.")
-    double[] bonusByLevel = {0.2D, 0.35D, 0.5D};
+    double[] bonusByLevel = {0.35D, 0.5D, 0.75D};
     @ConfigDoc(value = "Distance in blocks at which the jet reaches a creature.", impact = "Higher values land punches from farther.")
     double reach = 1.8D;
     @ConfigDoc(value = "Ticks after the jet that a creature can still be reached.", impact = "Higher values let longer jets land.")

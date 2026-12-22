@@ -111,6 +111,6 @@ public final class GeodePicking extends PairAbility<GeodePicking.Config> {
   @ConfigDescription("Mining amethyst clusters, glow lichen or cave vines with a pickaxe can replant them.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance each cave plant replants at levels 1, 2 and 3.", impact = "Higher values keep caves growing.")
-    double[] replantChanceByLevel = {0.5D, 0.75D, 1D};
+    double[] replantChanceByLevel = {0.75D, 0.9D, 1D};
   }
 }

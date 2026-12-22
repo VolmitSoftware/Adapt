@@ -38,7 +38,9 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * Crafting masterwork, Workshop: a recipe book click at a crafting table moves the ingredients the inventory lacks out
@@ -59,6 +61,43 @@ public final class Workshop {
    */
   public static List<Move> supply(PlayerRef player, RecipeView recipe, boolean makeAll, double range,
                                   @Nullable Adaptation<?> guard) {
+    return draw(player, recipe, makeAll, () -> {
+      List<Source> sources = new ArrayList<>();
+      for (InventoryRef store : CraftingRecipeSources.inventories(player)) {
+        sources.add(new Source(store, null));
+      }
+      sources.add(new Source(player.enderChest(), null));
+      sources.addAll(containers(player, range, guard));
+      return sources;
+    });
+  }
+
+  /**
+   * {@link #supply} drawing on the given container blocks in place of the containers in range; each is checked with
+   * {@link #mayOpen} as it is read, one another player has open is skipped, and a double chest counts once.
+   */
+  public static List<Move> pullFrom(PlayerRef player, RecipeView recipe, boolean makeAll, List<BlockRef> containers) {
+    return draw(player, recipe, makeAll, () -> {
+      List<Source> sources = new ArrayList<>();
+      sources.add(new Source(player.enderChest(), null));
+      Set<String> seen = new HashSet<>();
+      Set<String> viewed = viewedByOthers(player);
+      for (BlockRef block : containers) {
+        List<BlockRef> halves = block.containerHalves();
+        if (halves.isEmpty() || !seen.add(key(halves.getFirst())) || anyViewed(halves, viewed)
+            || !mayOpen(player, halves, null)) {
+          continue;
+        }
+        InventoryRef inventory = block.container();
+        if (inventory != null) {
+          sources.add(new Source(inventory, block.center()));
+        }
+      }
+      return sources;
+    });
+  }
+
+  private static List<Move> draw(PlayerRef player, RecipeView recipe, boolean makeAll, Supplier<List<Source>> found) {
     List<RecipeChoice> choices = CraftingIngredients.perCraftChoices(recipe);
     if (choices.isEmpty()) {
       return List.of();
@@ -72,9 +111,7 @@ public final class Workshop {
     if (enough(choices, own, target(choices, concat(packed, grid), grid, makeAll))) {
       return List.of();
     }
-    List<Source> sources = new ArrayList<>();
-    sources.add(new Source(player.enderChest(), null));
-    sources.addAll(containers(player, range, guard));
+    List<Source> sources = found.get();
 
     int sourceStart = packed.length + GRID_SLOTS;
     List<SourceSlot> slots = new ArrayList<>();
@@ -220,7 +257,7 @@ public final class Workshop {
    * Storage containers within {@code range} blocks in loaded chunks this thread owns, nearest first, each double chest
    * once, keeping only those every protection lets the player open.
    */
-  static List<Source> containers(PlayerRef player, double range, @Nullable Adaptation<?> guard) {
+  public static List<Source> containers(PlayerRef player, double range, @Nullable Adaptation<?> guard) {
     if (range <= 0) {
       return List.of();
     }
@@ -258,7 +295,8 @@ public final class Workshop {
     return sources;
   }
 
-  static boolean mayOpen(PlayerRef player, List<BlockRef> halves, @Nullable Adaptation<?> guard) {
+  /** Whether the player may open every half of a container: region ownership, the guard's chest access and protections. */
+  public static boolean mayOpen(PlayerRef player, List<BlockRef> halves, @Nullable Adaptation<?> guard) {
     for (BlockRef half : halves) {
       if (AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(half.location())) {
         return false;
@@ -268,6 +306,32 @@ public final class Workshop {
       }
     }
     return ProtectionProbes.attemptContainerOpen(player, halves);
+  }
+
+  private static Set<String> viewedByOthers(PlayerRef player) {
+    Set<String> viewed = new HashSet<>();
+    for (PlayerRef other : AdaptApi.platform().host().onlinePlayers()) {
+      if (other.uuid().equals(player.uuid())) {
+        continue;
+      }
+      Optional<BlockRef> open = other.openContainerBlock();
+      if (open.isPresent() && open.get().world().name().equals(player.world().name())) {
+        for (BlockRef half : open.get().containerHalves()) {
+          viewed.add(key(half));
+        }
+        viewed.add(key(open.get()));
+      }
+    }
+    return viewed;
+  }
+
+  private static boolean anyViewed(List<BlockRef> halves, Set<String> viewed) {
+    for (BlockRef half : halves) {
+      if (viewed.contains(key(half))) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private static String key(BlockRef block) {
@@ -282,7 +346,7 @@ public final class Workshop {
   }
 
   /** Where ingredients may come from: the ender chest ({@code at} null) or a container block. */
-  record Source(InventoryRef inventory, @Nullable Loc at) {
+  public record Source(InventoryRef inventory, @Nullable Loc at) {
   }
 
   private record SourceSlot(Source source, int slot, ItemRef stack) {

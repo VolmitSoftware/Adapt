@@ -180,7 +180,7 @@ public final class BoneHounds extends PairAbility<BoneHounds.Config> {
   @ConfigDescription("Servants near you hunt the mob your Blood Trail follows, and their hits keep its trail fresh.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks from you within which servants pick up the trail, at levels 1, 2 and 3.", impact = "Higher values send servants from further away.")
-    double[] rangeByLevel = {12D, 16D, 24D};
+    double[] rangeByLevel = {20D, 30D, 40D};
     @ConfigDoc(value = "Ticks a servant's hit renews the trail for.", impact = "Higher values keep trails alive longer.")
     long renewTicks = 200L;
     @ConfigDoc(value = "Most trails a renewal keeps tracked.", impact = "Lower values cap the trails kept.")

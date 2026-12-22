@@ -1,0 +1,288 @@
+{
+  "fireproof": {
+    "site": "nether-wastes",
+    "view": "home",
+    "shot": "both",
+    "set": "nether-blast",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      6
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill nether 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:nether/ghast_ward 1",
+      "adaptqa demo learn {actor} adapt:nether/fire_resist 1",
+      "adaptqa proof mastery {actor} nether/fireproof reset rs",
+      "adaptqa proof masterwork {actor} nether on mw",
+      "adaptqa proof mastery {actor} nether/fireproof grant ms"
+    ],
+    "pre": [
+      "advancement grant {actor} only minecraft:story/obtain_armor",
+      "gamerule mob_griefing false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:netherrack 33",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 7",
+      "item replace entity {actor} hotbar.3 with minecraft:bow",
+      "item replace entity {actor} armor.head with minecraft:iron_helmet",
+      "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
+      "item replace entity {actor} armor.legs with minecraft:iron_leggings",
+      "item replace entity {actor} armor.feet with minecraft:iron_boots",
+      "execute at {actor} run setblock ~ ~ ~-4 minecraft:air",
+      "execute at {actor} run summon minecraft:ghast ~2 ~5 ~-16 {Tags:[\"proofG\"],PersistenceRequired:1b}"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:proofG"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 5,
+      "angle": -90
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "hurt": "the ghast's fireball is meant to hit the actor; the Mastery changes what the blast does to them",
+    "longWait": "a ghast fires on its own clock, so the take waits up to two and a half seconds for the shot",
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "track",
+        "target": "tag:proofG",
+        "ticks": 10,
+        "lag": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": -6
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.ghast.shoot",
+        "timeout": 50
+      },
+      {
+        "verb": "track",
+        "target": "projectile",
+        "ticks": 14,
+        "lag": 4
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.generic.explode",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8,
+        "drift": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta<",
+        "value": 0,
+        "text": "the fireball lands on the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "z"
+        ],
+        "op": "delta<=",
+        "value": 1.0,
+        "at": "result",
+        "control": true,
+        "text": "the blast shoves the actor back about half as far as the same warded fireball does without the Mastery"
+      }
+    ],
+    "expect": {
+      "visual": "A ghast fires across the wastes; the fireball bursts on the actor under a soul-blue dome and they barely rock back on their heels, with no flames left on them."
+    },
+    "povSubject": {
+      "target": "tag:proofG"
+    }
+  },
+  "witherbound": {
+    "site": "nether-wastes",
+    "view": "home",
+    "set": "nether-skull",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      7
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill nether 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:nether/skull_toss 3",
+      "adaptqa demo learn {actor} adapt:nether/wither_resist 1",
+      "adaptqa proof mastery {actor} nether/witherbound reset rs",
+      "adaptqa proof masterwork {actor} nether on mw",
+      "adaptqa proof mastery {actor} nether/witherbound grant ms"
+    ],
+    "pre": [
+      "advancement grant {actor} only minecraft:nether/get_wither_skull",
+      "gamerule mob_griefing false",
+      "item replace entity {actor} weapon.mainhand with minecraft:wither_skeleton_skull 3",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 5",
+      "item replace entity {actor} hotbar.3 with minecraft:netherrack 24",
+      "adaptqa demo walkin wbFoeA -1.5 0 -6.0 minecraft:piglin",
+      "adaptqa demo walkin wbFoeB 3.0 0 -6.5 minecraft:piglin",
+      "tag @e[tag=wbFoeA,limit=1] add wbFoe",
+      "tag @e[tag=wbFoeB,limit=1] add wbFoe",
+      "item replace entity @e[tag=wbFoeA,limit=1] weapon.mainhand with minecraft:golden_sword",
+      "item replace entity @e[tag=wbFoeB,limit=1] weapon.mainhand with minecraft:golden_sword",
+      "attribute @e[tag=wbFoeA,limit=1] minecraft:max_health base set 10",
+      "attribute @e[tag=wbFoeB,limit=1] minecraft:max_health base set 10",
+      "attribute @e[tag=wbFoeA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=wbFoeB,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {
+      "target": "tag:wbFoeA"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:wbFoeB"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 7,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 6
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:wbFoeA",
+          "within": 8
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "glance",
+        "target": "tag:wbFoeB",
+        "hold": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:wbFoeA",
+        "ticks": 8,
+        "lag": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:wbFoeA",
+        "ticks": 12,
+        "lag": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "track",
+        "target": "tag:wbFoeB",
+        "ticks": 12,
+        "lag": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 10,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[tag=wbFoe,distance=..16,nbt={active_effects:[{id:\"minecraft:wither\"}]}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "control": true,
+        "text": "the piglin the skull never touched is withered once the struck one dies; without the Mastery the survivor stays clean"
+      }
+    ],
+    "expect": {
+      "visual": "Two piglins charge across the wastes; the actor hurls a wither skull into the nearer one, it dies in the burst, and the wither leaps from its body to darken the second piglin a few blocks away."
+    }
+  }
+}

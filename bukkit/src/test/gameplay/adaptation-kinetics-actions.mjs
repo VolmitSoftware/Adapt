@@ -170,7 +170,7 @@ async function mounted(input) {
 
 export const kineticsBehaviorCases = new Map([
     ['adapt:kinetics/breachwright', {
-        stage: 'kinetic-smash', prepare: input => prepare(input, 'mace'), trigger: smash,
+        stage: 'kinetic-smash', sound: 'minecraft:block.anvil.land', soundVolume: 0.35, soundPitch: 1.4, particle: 'block', prepare: input => prepare(input, 'mace'), trigger: smash,
         verify: ({ context, unlearned, active }) => {
             context.expect(primary(unlearned.after).attributes.armor === 20 && primary(unlearned.after).attributes.armor_toughness === 8, 'Control smash preserves target armor attributes')
             context.expect(primary(active.after).attributes.armor === 14 && primary(active.after).attributes.armor_toughness === 4, 'Learned smash removes six armor and four toughness from real target')

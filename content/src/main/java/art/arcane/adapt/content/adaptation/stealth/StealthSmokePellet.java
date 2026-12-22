@@ -59,9 +59,16 @@ import art.arcane.adapt.platform.world.RayHit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 
 public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Config> {
   private static final Id GUNPOWDER_ITEM = Id.minecraft("gunpowder");
+  private static final List<BiConsumer<PlayerRef, StealthSmoke.Cloud>> CLOUD_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<BiConsumer<PlayerRef, Loc>> THROW_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final Map<Id, Predicate<PlayerRef>> RECIPE_UNLOCKS = new ConcurrentHashMap<>();
   public static final Id ID = Id.adapt("stealth/smoke_pellet");
   public static final PlayerPreference<Hand> HAND = PlayerPreference.of("hand", Hand.class, Hand.EITHER, List.of(
           new PlayerPreference.Choice<>(Hand.EITHER, Text.key("adapt.stealthsmokepellet.preferences.preference_hand_either"), Id.minecraft("gunpowder"), 1),
@@ -182,7 +189,7 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
     }
 
     if (gesture && BindingRoute.input(this, p, GESTURE) == Gesture.DOUBLE) {
-      long now = System.currentTimeMillis();
+      long now = AdaptApi.clock().millis();
       Long last = lastPress.put(p.uuid(), now);
       if (last == null || now - last > 350L) {
         return;
@@ -259,19 +266,26 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
     if (masterworked(p)) {
       StealthSmoke.shakeOff(p, radius);
     }
+    for (BiConsumer<PlayerRef, Loc> listener : THROW_LISTENERS) {
+      listener.accept(p, impact);
+    }
     ItemRef pellet = AdaptApi.platform().host().items().create(GUNPOWDER_ITEM, 1);
     if (StealthSmoke.lob(p, pellet, direction, (Loc landed) -> {
       smoke.release(p, landed, radius, pulses);
+      burst(p, landed, radius);
+      smoke.land(p, landed, radius, GUNPOWDER_ITEM);
       SecondSelf.land(this, p, sneaking, landed);
-      HudStatus.duration(p.uuid(), this, System.currentTimeMillis(), pulses * StealthSmoke.PULSE_INTERVAL_TICKS * 50L);
+      HudStatus.duration(p.uuid(), this, AdaptApi.clock().millis(), pulses * StealthSmoke.PULSE_INTERVAL_TICKS * 50L);
     })) {
       fx(eye, FxPriority.TRANSITION, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_WITCH_THROW, 0.4F, 1.4F);
       return;
     }
     fx(eye, FxPriority.TRANSITION, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_WITCH_THROW, 0.36F, 1.4F);
     smoke.release(p, impact, radius, pulses);
+    burst(p, impact, radius);
+    smoke.land(p, impact, radius, GUNPOWDER_ITEM);
     SecondSelf.land(this, p, sneaking, impact);
-    HudStatus.duration(p.uuid(), this, System.currentTimeMillis(), pulses * StealthSmoke.PULSE_INTERVAL_TICKS * 50L);
+    HudStatus.duration(p.uuid(), this, AdaptApi.clock().millis(), pulses * StealthSmoke.PULSE_INTERVAL_TICKS * 50L);
   }
 
   @Override
@@ -284,7 +298,50 @@ public class StealthSmokePellet extends SimpleAdaptation<StealthSmokePellet.Conf
   /** A pellet cloud at {@code at} with no pellet thrown, sized by the player's level; a first-level cloud unlearned. */
   public void cloud(PlayerRef p, Loc at) {
     int level = Math.max(1, getActiveLevel(p));
-    smoke.release(p, at, getRadius(level), getPulses(level));
+    double radius = getRadius(level);
+    smoke.release(p, at, radius, getPulses(level));
+    burst(p, at, radius);
+  }
+
+  /** Fires {@code listener} with the player and the cloud each time a Smoke Pellet cloud bursts. */
+  public static Subscription onCloud(BiConsumer<PlayerRef, StealthSmoke.Cloud> listener) {
+    CLOUD_LISTENERS.add(listener);
+    return () -> CLOUD_LISTENERS.remove(listener);
+  }
+
+  /** Fires {@code listener} with the player and the cloud centre each time a Smoke Pellet is thrown. */
+  public static Subscription onThrow(BiConsumer<PlayerRef, Loc> listener) {
+    THROW_LISTENERS.add(listener);
+    return () -> THROW_LISTENERS.remove(listener);
+  }
+
+  /** Lets {@code unlocked} grant the pellet recipe to players who lack the pellet upgrade; one entry per source. */
+  public static Subscription unlockRecipe(Id source, Predicate<PlayerRef> unlocked) {
+    RECIPE_UNLOCKS.put(source, unlocked);
+    return () -> RECIPE_UNLOCKS.remove(source, unlocked);
+  }
+
+  /** Whether any {@link #unlockRecipe} entry grants the pellet recipe to {@code player}. */
+  public static boolean recipeUnlocked(PlayerRef player) {
+    for (Predicate<PlayerRef> unlocked : RECIPE_UNLOCKS.values()) {
+      if (unlocked.test(player)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static void burst(PlayerRef p, Loc center, double radius) {
+    StealthSmoke.Cloud cloud = new StealthSmoke.Cloud(center, radius);
+    for (BiConsumer<PlayerRef, StealthSmoke.Cloud> listener : CLOUD_LISTENERS) {
+      listener.accept(p, cloud);
+    }
+  }
+
+  static void clearListeners() {
+    CLOUD_LISTENERS.clear();
+    THROW_LISTENERS.clear();
+    RECIPE_UNLOCKS.clear();
   }
 
   private double getRadius(int level) {

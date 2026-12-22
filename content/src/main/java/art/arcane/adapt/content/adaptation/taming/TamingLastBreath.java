@@ -55,10 +55,13 @@ import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> {
   public static final Id ID = Id.adapt("tame/last_breath");
+  private static final Map<UUID, Long> SAVING = new ConcurrentHashMap<>();
   private final TameLastStand lastStand = new TameLastStand(this, cooldowns(),
       (PlayerRef owner, EntityRef attacker) -> {
         if (MobOrigin.realAttacker(getSkill(), owner, attacker)) {
@@ -66,6 +69,26 @@ public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> 
           xp(owner, getConfig().xpPerSave);
         }
       });
+
+  /** True while Last Breath, on its own or through Blood Bond, holds {@code pet} in the window after a save. */
+  public static boolean saving(EntityRef pet) {
+    Long until = SAVING.get(pet.uuid());
+    if (until == null) {
+      return false;
+    }
+    if (until <= System.currentTimeMillis()) {
+      SAVING.remove(pet.uuid(), until);
+      return false;
+    }
+    return true;
+  }
+
+  /** Records that a save holds {@code pet} for {@code ticks}; called by every adaptation that runs Last Breath. */
+  public static void holdSaving(EntityRef pet, int ticks) {
+    long now = System.currentTimeMillis();
+    SAVING.values().removeIf((Long until) -> until <= now);
+    SAVING.put(pet.uuid(), now + (Math.max(0, ticks) * 50L));
+  }
 
   public static long cooldownMillis(double levelPercent, double base, double factor, double min) {
     return (long) Math.max(min, base - (levelPercent * factor));
@@ -121,6 +144,9 @@ public class TamingLastBreath extends SimpleAdaptation<TamingLastBreath.Config> 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageEvent e) {
     LivingRef saved = lastStand.save(e, this::getCooldownMillis, getInvulnTicks());
+    if (saved != null) {
+      holdSaving(saved, getInvulnTicks());
+    }
     UUID ownerId = saved == null ? null : saved.tameOwner();
     PlayerRef owner = ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
     if (owner != null && masterworked(owner)) {

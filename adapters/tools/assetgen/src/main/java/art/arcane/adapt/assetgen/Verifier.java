@@ -32,8 +32,10 @@ import java.util.stream.Stream;
  */
 final class Verifier {
     /** Half-width caps in blocks, the same ones SpriteDefinitions clamps to at runtime. */
-    private static final double MAX_SIZE = 0.5D;
-    private static final double MAX_DECAL_SIZE = 1.0D;
+    private static final double MAX_SIZE = 0.2D;
+    private static final double MAX_DECAL_SIZE = 0.3D;
+    /** The protected Chronos afterimage keeps the size it was drawn at before the cap came down. */
+    private static final double SHADE_SIZE = 0.5D;
     private static final String ROOT = Generator.ROOT;
 
     private final Canon canon;
@@ -150,7 +152,8 @@ final class Verifier {
                 if (!index.has(sprite)) {
                     problems.add(path + " draws the sprite set " + sprite + ", which has no frames");
                 }
-                double cap = List.of("decal", "flat", "streak").contains(definition.get("motion").getAsString()) ? MAX_DECAL_SIZE : MAX_SIZE;
+                double cap = path.equals(ROOT + "adapt_fx/particles/afterimage.json") ? SHADE_SIZE
+                        : List.of("decal", "flat", "streak").contains(definition.get("motion").getAsString()) ? MAX_DECAL_SIZE : MAX_SIZE;
                 for (JsonElement size : definition.getAsJsonArray("size")) {
                     if (size.getAsDouble() > cap) {
                         problems.add(path + " grows to " + size.getAsDouble() + ", past the " + cap + " size cap");

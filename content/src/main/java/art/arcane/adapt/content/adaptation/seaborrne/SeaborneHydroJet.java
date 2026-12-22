@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.seaborrne;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -32,10 +33,12 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -45,6 +48,7 @@ import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
+import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -60,6 +64,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.ToDoubleFunction;
 
@@ -77,10 +82,14 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
           new PlayerPreference.Choice<>(Priority.TIDE, Text.key("adapt.seabornehydrojet.preferences.preference_priority_tide"), Id.minecraft("trident"), 1))).labelled(Text.key("adapt.seabornehydrojet.preferences.preference_priority"));
 
 
+  private static final List<BiConsumer<PlayerRef, Vec3>> LAUNCHES = new CopyOnWriteArrayList<>();
   private static final Map<String, BiConsumer<PlayerRef, Vec3>> JET_LISTENERS = new ConcurrentHashMap<>();
   private static volatile ToDoubleFunction<PlayerRef> lavaScale = (PlayerRef player) -> 0D;
 
+  private static final double WAKE_BEHIND = 1.1D;
+
   private final Map<UUID, Long> lastTap = playerState();
+  private final Map<UUID, Drive> drives = playerState();
   private Subscription accepted = Subscription.NONE;
   private final SeaborneCharges charges = new SeaborneCharges(this, playerState(), () -> getConfig().chargeRegenMillis);
 
@@ -130,8 +139,21 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
     JET_LISTENERS.put(key, listener);
   }
 
+  /** A spent charge on either path, including the fused upgrade. */
+  public static Subscription onLaunch(BiConsumer<PlayerRef, Vec3> listener) {
+    LAUNCHES.add(listener);
+    return () -> LAUNCHES.remove(listener);
+  }
+
+  public static void launched(PlayerRef player, Vec3 direction) {
+    for (BiConsumer<PlayerRef, Vec3> listener : LAUNCHES) {
+      listener.accept(player, direction);
+    }
+  }
+
   /** Tells every jet listener that the player jetted along {@code heading}. */
   public static void jetted(PlayerRef p, Vec3 heading) {
+    launched(p, heading);
     for (BiConsumer<PlayerRef, Vec3> listener : JET_LISTENERS.values()) {
       listener.accept(p, heading);
     }
@@ -239,6 +261,10 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
   public void on(PlayerQuitEvent e) {
     charges.forget(e.player().uuid());
     PredictedMotion.forget(e.player().uuid());
+    Drive drive = drives.remove(e.player().uuid());
+    if (drive != null) {
+      drive.stop();
+    }
   }
 
   /**
@@ -285,17 +311,84 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
       FxPresets.failFizzle(this, p);
       return;
     }
-    Vec3 direction = SeaborneJet.launch(p, getBurstForce(p, level), getConfig().hungerCost);
+    Vec3 direction = p.eyeLocation().direction().normalize();
+    p.setExhaustion(p.exhaustion() + (float) getConfig().hungerCost);
+    drive(p, direction, getBurstForce(p, level));
+    launched(p, direction);
     xp(p, getConfig().jetXp);
     addStat(p, "seaborne.hydro-jet.jets", 1);
-    cue(p.location(), new FxCue(SeaborneDeclarations.Cues.JET, FxArgs.builder().vector("direction", direction).build()),
-        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter wake) -> {
-          for (int i = 1; i <= 5; i++) {
-            Vec3 point = direction.multiply(-.22D * i);
-            wake.particle(Particles.BUBBLE, 1, point.x(), .4D + point.y() - .009D * i * i, point.z(), .025D, .025D);
-          }
-          wake.chord(Sounds.ENTITY_DOLPHIN_SPLASH, .5F, 1.3F, Sounds.ENTITY_PLAYER_SPLASH, .35F, 1.2F);
+    int ticks = Math.max(1, getConfig().jetTicks);
+    cue(p, new FxCue(SeaborneDeclarations.Cues.JET, FxArgs.builder().vector("direction", direction).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter splash) -> {
+          splash.sound(Sounds.ENTITY_PLAYER_SPLASH, .7F, 1.2F);
+          timeline(p, FxKind.AESTHETIC, p).duration(ticks + 2).priority(FxPriority.GAMEPLAY).cullRadius(32D)
+              .frame((FxEmitter wake, int tick, double progress) -> wake(wake, p, direction)).start();
         });
+  }
+
+  /** One tick of the plain wake: bubbles and a water-coloured mote left at the swimmer's feet, behind the travel. */
+  private static void wake(FxEmitter wake, PlayerRef p, Vec3 launched) {
+    Vec3 moving = p.velocity();
+    Vec3 back = (moving.lengthSquared() > 1.0E-4D ? moving.normalize() : launched).multiply(-WAKE_BEHIND);
+    wake.particle(Particles.BUBBLE, 2, back.x(), .3D + back.y(), back.z(), .12D, .02D);
+    wake.particle(Particles.dust(SkillMaterial.SEABORNE_WATER, .9F), 1, back.x(), .3D + back.y(), back.z(), .08D, 0D);
+  }
+
+  /**
+   * Holds the swimmer at {@code speed} blocks a tick along {@code heading} for the jet ticks, turning toward the look
+   * by the steer share each tick, as the predicted kernel does; one push alone is spent by water drag in a few ticks.
+   */
+  private void drive(PlayerRef p, Vec3 heading, double speed) {
+    p.setVelocity(heading.multiply(speed));
+    Drive previous = drives.remove(p.uuid());
+    if (previous != null) {
+      previous.stop();
+    }
+    int ticks = getConfig().jetTicks;
+    if (ticks <= 1) {
+      return;
+    }
+    Drive drive = new Drive(p, heading, speed, ticks);
+    drives.put(p.uuid(), drive);
+    drive.handle = AdaptApi.scheduler().repeatEntity(p, drive, 1L, 1L, () -> drives.remove(p.uuid(), drive));
+    if (drive.handle.isCancelled()) {
+      drives.remove(p.uuid(), drive);
+    }
+  }
+
+  private final class Drive implements Runnable {
+    private final PlayerRef player;
+    private final double speed;
+    private final int ticks;
+    private Vec3 heading;
+    private int tick;
+    private TaskHandle handle;
+
+    private Drive(PlayerRef player, Vec3 heading, double speed, int ticks) {
+      this.player = player;
+      this.heading = heading;
+      this.speed = speed;
+      this.ticks = ticks;
+    }
+
+    @Override
+    public void run() {
+      tick++;
+      if (tick >= ticks || drives.get(player.uuid()) != this || !player.isOnline() || !player.isInWater()
+          || Maelstrom.owns(player)) {
+        stop();
+        return;
+      }
+      heading = SeaborneKernels.steer(heading, player.eyeLocation().direction(), getConfig().jetSteer);
+      player.setVelocity(heading.multiply(speed));
+    }
+
+    private void stop() {
+      drives.remove(player.uuid(), this);
+      if (handle != null) {
+        handle.cancel();
+      }
+    }
   }
 
   private double getBurstForce(int level) {
@@ -307,13 +400,44 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
     return getBurstForce(level) * (masterworked(p) ? Math.max(1D, getConfig().masterworkBurstForceMultiplier) : 1D);
   }
 
+  /** Whole jet charges ready in the player's Hydro Jet pool at their working level; 0 without Hydro Jet. */
+  public int charges(PlayerRef p) {
+    int level = Mutations.workingLevel(this, p);
+    return level <= 0 ? 0 : charges.available(p, getMaxCharges(level));
+  }
+
+  /** Spends one charge from the player's Hydro Jet pool and resyncs a predicted client; false when none is ready. */
+  public boolean spendCharge(PlayerRef p) {
+    int level = Mutations.workingLevel(this, p);
+    if (level <= 0 || !charges.spend(p, getMaxCharges(level))) {
+      return false;
+    }
+    if (PredictedMotion.available()) {
+      PredictedMotion.charges(p, SeaborneDeclarations.Kernels.HYDRO_JET, charges.available(p, getMaxCharges(level)));
+    }
+    return true;
+  }
+
+  /** Gives back up to {@code count} charges to the player's Hydro Jet pool, capped at its maximum; the number given. */
+  public int refundCharges(PlayerRef p, int count) {
+    int level = Mutations.workingLevel(this, p);
+    if (level <= 0) {
+      return 0;
+    }
+    int given = charges.refund(p, count, getMaxCharges(level));
+    if (given > 0 && PredictedMotion.available()) {
+      PredictedMotion.charges(p, SeaborneDeclarations.Kernels.HYDRO_JET, charges.available(p, getMaxCharges(level)));
+    }
+    return given;
+  }
+
   private int getMaxCharges(int level) {
     return SeaborneCharges.maxCharges(getConfig().maxChargesBase, getConfig().maxChargesFactor, getLevelPercent(level));
   }
 
   @ConfigDescription("Tap sneak while swimming to burst forward on a jet of water. Costs hunger and consumes a charge.")
   protected static class Config extends AdaptationConfig {
-    @ConfigDoc(value = "Base forward burst force applied while swimming.", impact = "Higher values launch you farther at low levels.")
+    @ConfigDoc(value = "Base jet speed in blocks per tick while swimming.", impact = "Higher values launch you farther at low levels.")
     double burstForceBase = 0.9;
     @ConfigDoc(value = "Additional burst force gained across levels.", impact = "Higher values launch you much farther at higher levels.")
     double burstForceFactor = 0.9;
@@ -327,9 +451,9 @@ public class SeaborneHydroJet extends SimpleAdaptation<SeaborneHydroJet.Config> 
     double hungerCost = 2.0;
     @ConfigDoc(value = "Bonus XP granted per jet burst.", impact = "Higher values reward jetting with more skill XP.")
     double jetXp = 6;
-    @ConfigDoc(value = "Ticks a predicted jet keeps driving the swimmer, where the client predicts movement.", impact = "Higher values make each jet carry farther.")
+    @ConfigDoc(value = "Ticks each jet keeps driving the swimmer at jet speed.", impact = "Higher values make each jet carry farther.")
     int jetTicks = 8;
-    @ConfigDoc(value = "Share of the look a predicted jet turns toward each tick, from 0 to 1.", impact = "Higher values steer the jet more tightly.")
+    @ConfigDoc(value = "Share of the look a jet turns toward each tick, from 0 to 1.", impact = "Higher values steer the jet more tightly.")
     double jetSteer = 0.25;
     @ConfigDoc(value = "Masterwork: multiplier on the burst force of a masterworked swimmer's jets.", impact = "Higher values launch masterworked swimmers farther.")
     double masterworkBurstForceMultiplier = 1.25;

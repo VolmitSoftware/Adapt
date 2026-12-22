@@ -97,8 +97,13 @@ public abstract class WorldArmorBonus<C extends WorldArmorBonus.Config> extends 
       AdaptAttributeService.get().apply(player, getId().toString(), SLOT, Attributes.ARMOR, bonus, AttributeOperation.ADD_VALUE);
     }
     if (before == null || Math.round(before) != Math.round(bonus)) {
-      rising(player);
+      risingCue(player, before == null);
     }
+  }
+
+  /** The bonus rose to a new whole point; {@code first} when it starts from none. Motes drift in unless overridden. */
+  protected void risingCue(PlayerRef player, boolean first) {
+    rising(player);
   }
 
   /** The tint of the motes that drift in as this bonus rises, or null for none. */

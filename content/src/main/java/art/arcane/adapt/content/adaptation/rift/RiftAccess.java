@@ -60,13 +60,18 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.api.world.Chunks;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
@@ -347,6 +352,49 @@ public class RiftAccess extends SimpleAdaptation<RiftAccess.Config> {
     remote.open(player, block.location(), this::hasActiveAdaptation);
   }
 
+
+  /** The containers the owner's carried Reliquary Portkeys are bound to, inventory and ender chest; empty when offline. */
+  public List<Loc> boundContainers(UUID owner) {
+    PlayerRef player = AdaptApi.platform().host().player(owner);
+    List<Loc> bound = new ArrayList<>();
+    if (player == null || !player.isOnline()) {
+      return bound;
+    }
+    collectBound(player.inventory().contents(), bound);
+    collectBound(player.enderChest().contents(), bound);
+    return bound;
+  }
+
+  private static void collectBound(List<ItemRef> stacks, List<Loc> bound) {
+    for (ItemRef stack : stacks) {
+      BlockRef block = stack == null || !BoundEnderPearl.isBindableItem(stack) ? null : BoundEnderPearl.getBlock(stack);
+      Loc at = block == null ? null : block.location();
+      if (at != null && !bound.contains(at)) {
+        bound.add(at);
+      }
+    }
+  }
+
+  /**
+   * Hands {@code write} the container at {@code container} on its own region once its chunk is loaded, without holding
+   * the chunk, after the owner's Rift Access and open permission are checked there again. True when the write was
+   * scheduled; false when the owner lacks Rift Access.
+   */
+  public boolean withContainer(PlayerRef owner, Loc container, Predicate<InventoryRef> write) {
+    if (!hasActiveAdaptation(owner) || container.world() == null) {
+      return false;
+    }
+    Loc block = new Loc(container.world(), container.blockX(), container.blockY(), container.blockZ());
+    Chunks.load(block, () -> AdaptApi.scheduler().runAt(block, () -> {
+      BlockRef target = block.world().blockAt(block);
+      InventoryRef inventory = ItemKinds.isStorage(target.state()) ? target.container() : null;
+      if (inventory != null && owner.isOnline() && hasActiveAdaptation(owner)
+          && remote.canOpen(owner, ProtectionProbes.containerBlocks(target, true), block)) {
+        write.test(inventory);
+      }
+    }));
+    return true;
+  }
 
   private void opened(PlayerRef player) {
     cue(player, FxCue.of(RiftCues.ACCESS_OPEN), FxPriority.TRANSITION, FxKind.AESTHETIC, player,

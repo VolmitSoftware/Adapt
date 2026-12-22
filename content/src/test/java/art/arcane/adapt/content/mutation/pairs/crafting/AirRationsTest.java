@@ -37,21 +37,21 @@ class AirRationsTest {
   }
 
   @Test
-  void cookedFishGivesFiveSecondsOfWaterBreathing() {
+  void cookedFishGivesThirtySecondsOfWaterBreathing() {
     craft.ability(AbilitySlot.SECOND, 1, AirRations.class);
 
     eat(cook(CraftingBench.item("cod")));
 
-    assertThat(craft.bench.player.effect(SPEED).durationTicks()).isEqualTo(100);
+    assertThat(craft.bench.player.effect(SPEED).durationTicks()).isEqualTo(600);
   }
 
   @Test
-  void theTopLevelGivesTwelveSeconds() {
+  void theTopLevelGivesTwoMinutes() {
     craft.ability(AbilitySlot.SECOND, 3, AirRations.class);
 
     eat(cook(CraftingBench.item("cod")));
 
-    assertThat(craft.bench.player.effect(SPEED).durationTicks()).isEqualTo(240);
+    assertThat(craft.bench.player.effect(SPEED).durationTicks()).isEqualTo(2400);
   }
 
   @Test

@@ -11,11 +11,17 @@ import java.util.List;
 @ApiStatus.Experimental
 public final class RewindShade {
   public static final int LIMIT = 6;
-  public static final int LIFE = 7;
-  public static final int GAP = 2;
+  public static final int LIFE = 40;
+  public static final int GAP = 3;
+  public static final int FADE = 14;
   public static final int DURATION = (LIMIT - 1) * GAP + LIFE;
 
   private RewindShade() {
+  }
+
+  /** A shade stands at full strength, then thins out over its last {@link #FADE} ticks. */
+  public static double strength(int age) {
+    return Math.max(0, Math.min(1, (double) (LIFE - age) / FADE));
   }
 
   public static List<Transform> pose(double yaw, double pitch, double stride) {

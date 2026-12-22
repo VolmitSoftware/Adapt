@@ -97,12 +97,12 @@ public final class MarkedAttacker extends PairAbility<MarkedAttacker.Config> {
   @ConfigDescription("A mob cursed by Curse of Frailty for hitting you is marked with your Blood Trail at once.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the trail lasts, in ticks, at levels 1, 2 and 3.", impact = "Higher values let you follow the attacker longer.")
-    int[] trailTicksByLevel = {200, 300, 400};
+    int[] trailTicksByLevel = {400, 700, 1200};
     @ConfigDoc(value = "Blocks within which you can see the trail.", impact = "Higher values show the trail from further off.")
     double trailRange = 32D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};
+      cooldownMillisByLevel = new long[]{8000L, 5000L, 3000L};
     }
   }
 }

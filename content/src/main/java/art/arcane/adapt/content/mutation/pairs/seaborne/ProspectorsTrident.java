@@ -123,7 +123,7 @@ public final class ProspectorsTrident extends PairAbility<ProspectorsTrident.Con
     int returnTicks = 10;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{15_000L, 10_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{8000L, 5000L, 3000L};
     }
   }
 }

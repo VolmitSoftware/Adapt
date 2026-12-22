@@ -72,7 +72,7 @@ public final class PickAndSieve extends PairAbility<PickAndSieve.Config> {
       return;
     }
     double share = byLevel(getConfig().shovelShareByLevel, level);
-    double bonus = (LastSwingHands.pickaxeSpeed(player.inventory().mainHand().type()) * share) - 1D;
+    double bonus = (pickaxeSpeed(player.inventory().mainHand().type()) * share) - 1D;
     if (bonus > 0D) {
       speed.apply(player, bonus, 40L);
     }
@@ -132,6 +132,20 @@ public final class PickAndSieve extends PairAbility<PickAndSieve.Config> {
 
   static boolean soft(Id type) {
     return ExcavationFinds.isTreasureBlock(type) || ExcavationFinds.isGraveSoil(type) || ExcavationFinds.isMudlarkBlock(type);
+  }
+
+  /** The vanilla mining speed of the pickaxe tier, against a bare hand's 1. */
+  static double pickaxeSpeed(Id pickaxe) {
+    return switch (pickaxe.path()) {
+      case "wooden_pickaxe" -> 2D;
+      case "stone_pickaxe" -> 4D;
+      case "copper_pickaxe" -> 5D;
+      case "iron_pickaxe" -> 6D;
+      case "diamond_pickaxe" -> 8D;
+      case "netherite_pickaxe" -> 9D;
+      case "golden_pickaxe" -> 12D;
+      default -> 4D;
+    };
   }
 
   @ConfigDescription("Your pickaxe digs soft ground near shovel speed and Gravekeeper still finds things in it.")

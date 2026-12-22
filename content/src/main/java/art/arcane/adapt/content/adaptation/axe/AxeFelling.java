@@ -2,16 +2,12 @@ package art.arcane.adapt.content.adaptation.axe;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.item.ItemKinds;
-import art.arcane.adapt.api.projectile.ThrownHit;
-import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.world.BreakWavePort;
-import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -22,13 +18,16 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Tree felling shared by Axe Chop, the wood and leaf veinminers and Timberfall. */
 public final class AxeFelling {
   private static final Id MANGROVE_ROOTS = Id.minecraft("mangrove_roots");
   private static final Id MUDDY_MANGROVE_ROOTS = Id.minecraft("muddy_mangrove_roots");
   private static final int WAVE_TICKS = 8;
+  private static final Map<Id, FellListener> FELL_LISTENERS = new ConcurrentHashMap<>();
 
   private AxeFelling() {
   }
@@ -75,10 +74,10 @@ public final class AxeFelling {
     }
     VEIN_MINED.add(last);
     try {
-      AxeFidelity.Piece piece = AxeFidelity.Piece.of(last.location().add(0.5D, 0D, 0.5D), List.of(last));
+      AxeTopple topple = AxeTopple.capture(owner, player, last.location().add(0.5D, 0D, 0.5D), List.of(last));
       boolean broke = AdaptApi.platform().protection().attemptBreak(player, last);
-      if (broke) {
-        AxeFidelity.fall(player, piece, AdaptIds.EntityStyles.THROWN_BLOCK, null);
+      if (topple != null) {
+        topple.release();
       }
       return broke;
     } finally {
@@ -166,14 +165,17 @@ public final class AxeFelling {
 
   /**
    * Breaks every target that still has {@code blockType} as the player, flagging each as vein mined while it breaks,
-   * and clears the origin's flag at the end. The returned list starts with the origin.
+   * and clears the origin's flag at the end. Wood topples as one piece ({@link #fell}); foliage breaks in a wave out
+   * from the origin. The returned list starts with the origin.
    */
   public static List<BlockRef> breakAll(Adaptation<?> owner, PlayerRef player, BlockRef origin, Id blockType,
                                         Set<BlockRef> targets) {
+    if (isWood(blockType)) {
+      return fell(owner, player, origin, blockType, targets, Map.of()).logs();
+    }
     if (BreakWavePort.current().available()) {
-      List<BlockRef> ordered = isFoliage(blockType)
-          ? BreakOrder.outward(targets, BlockRef::pos, origin.pos())
-          : BreakOrder.bottomUp(targets, BlockRef::pos, origin.pos());
+      Set<BlockRef> natural = natural(blockType, targets);
+      List<BlockRef> ordered = BreakOrder.outward(targets, BlockRef::pos, origin.pos());
       List<BlockRef> queued = new ArrayList<>(ordered.size() + 1);
       queued.add(origin);
       for (BlockRef target : ordered) {
@@ -184,15 +186,51 @@ public final class AxeFelling {
       List<BlockRef> wave = queued.subList(1, queued.size());
       if (AxeFidelity.wave(player, wave, WAVE_TICKS, (BlockRef target) -> breakOne(owner, player, target, blockType),
           () -> VEIN_MINED.remove(origin))) {
+        felled(owner, player, origin, wave, natural);
         return queued;
       }
     }
     return breakAllNow(owner, player, origin, blockType, targets);
   }
 
-  /** As {@link #breakAll}, always in this tick; for a fall that shows the blocks leaving together. */
+  /**
+   * Fells a tree cut at {@code origin}: {@code logs} of {@code logType} and every leaf set in {@code crown} break now as
+   * the player, as {@link #breakAllNow} breaks them, while their copies topple away from the player as one piece and
+   * come apart where they land, with the drops left there. Both returned lists start with the origin.
+   */
+  public static Felled fell(Adaptation<?> owner, PlayerRef player, BlockRef origin, Id logType, Set<BlockRef> logs,
+                            Map<Id, Set<BlockRef>> crown) {
+    List<BlockRef> falling = new ArrayList<>(logs);
+    for (Set<BlockRef> leaves : crown.values()) {
+      falling.addAll(leaves);
+    }
+    int bottom = origin.y() + 1;
+    for (BlockRef block : falling) {
+      bottom = Math.min(bottom, block.y());
+    }
+    AxeTopple topple = AxeTopple.capture(owner, player, new Loc(origin.world(), origin.x() + 0.5D, bottom,
+        origin.z() + 0.5D), falling);
+    List<BlockRef> felled = breakAllNow(owner, player, origin, logType, logs);
+    List<BlockRef> cleared = new ArrayList<>();
+    cleared.add(origin);
+    for (Map.Entry<Id, Set<BlockRef>> leaves : crown.entrySet()) {
+      List<BlockRef> broken = breakAllNow(owner, player, origin, leaves.getKey(), leaves.getValue());
+      cleared.addAll(broken.subList(1, broken.size()));
+    }
+    if (topple != null) {
+      topple.release();
+    }
+    return new Felled(felled, cleared);
+  }
+
+  /** What {@link #fell} broke: the logs and the leaves, each list starting with the origin. */
+  public record Felled(List<BlockRef> logs, List<BlockRef> leaves) {
+  }
+
+  /** As {@link #breakAll}, always in this tick and without a fall. */
   public static List<BlockRef> breakAllNow(Adaptation<?> owner, PlayerRef player, BlockRef origin, Id blockType,
                                            Set<BlockRef> targets) {
+    Set<BlockRef> natural = natural(blockType, targets);
     List<BlockRef> brokenBlocks = new ArrayList<>(targets.size() + 1);
     brokenBlocks.add(origin);
     try {
@@ -217,7 +255,61 @@ public final class AxeFelling {
     } finally {
       VEIN_MINED.remove(origin);
     }
+    felled(owner, player, origin, brokenBlocks.subList(1, brokenBlocks.size()), natural);
     return brokenBlocks;
+  }
+
+  /**
+   * Hears every tree a felling breaks through {@link #breakAll} or {@link #breakAllNow} (Axe Chop, Wood-Miner,
+   * Timberfall and the abilities that fell through them), once per felling, with the adaptation that felled it, the
+   * log it was felled from and the logs broken that no player placed. Fellings of placed logs only are not reported.
+   * Registering again under {@code source} replaces the earlier listener.
+   */
+  public static void onFelled(Id source, FellListener listener) {
+    FELL_LISTENERS.put(source, listener);
+  }
+
+  /** A natural tree felled. */
+  @FunctionalInterface
+  public interface FellListener {
+    void felled(PlayerRef player, Adaptation<?> by, BlockRef base, List<BlockRef> naturalLogs);
+  }
+
+  private static Set<BlockRef> natural(Id blockType, Set<BlockRef> targets) {
+    if (FELL_LISTENERS.isEmpty() || !isWood(blockType)) {
+      return Set.of();
+    }
+    Set<BlockRef> natural = new HashSet<>();
+    for (BlockRef target : targets) {
+      if (!XpProvenance.isPlayerPlaced(target) && !XpProvenance.hasPermanentPlayerModification(target)) {
+        natural.add(target);
+      }
+    }
+    return natural;
+  }
+
+  private static void felled(Adaptation<?> owner, PlayerRef player, BlockRef origin, List<BlockRef> broken,
+                             Set<BlockRef> natural) {
+    if (natural.isEmpty()) {
+      return;
+    }
+    List<BlockRef> logs = new ArrayList<>(broken.size());
+    for (BlockRef block : broken) {
+      if (natural.contains(block)) {
+        logs.add(block);
+      }
+    }
+    if (logs.isEmpty()) {
+      return;
+    }
+    List<BlockRef> felled = List.copyOf(logs);
+    for (FellListener listener : FELL_LISTENERS.values()) {
+      try {
+        listener.felled(player, owner, origin, felled);
+      } catch (Throwable error) {
+        AdaptApi.log().error("Felling listener failed", error);
+      }
+    }
   }
 
   private static boolean breakOne(Adaptation<?> owner, PlayerRef player, BlockRef target, Id blockType) {
@@ -226,32 +318,27 @@ public final class AxeFelling {
     }
     VEIN_MINED.add(target);
     try {
-      AxeFidelity.Piece piece = isWood(blockType)
-          ? AxeFidelity.Piece.of(target.location().add(0.5D, 0D, 0.5D), List.of(target)) : null;
-      boolean broke = ProtectionProbes.attemptBlockBreak(player, target);
-      if (broke && piece != null) {
-        AxeFidelity.fall(player, piece, AdaptIds.EntityStyles.THROWN_BLOCK,
-            (ThrownHit hit) -> AxeFidelity.cue(owner, hit.at(), AxesDeclarations.CUE_FELL,
-                FxArgs.builder().id("block", blockType).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, () -> {
-                }));
-      }
-      return broke;
+      return ProtectionProbes.attemptBlockBreak(player, target);
     } finally {
       VEIN_MINED.remove(target);
     }
   }
 
   /**
-   * Shows {@code blocks} falling away from the player as one piece hinged at {@code pivot}, landing with a thud; the
-   * caller breaks the blocks this tick. False where no client draws the fall.
+   * Shows {@code blocks} toppling away from the player as one piece whose lowest block's bottom centre is
+   * {@code pivot}, coming apart where it lands; the caller breaks the blocks this tick, and their drops stay where the
+   * blocks stood. False when nothing falls.
    */
   public static boolean fall(PlayerRef player, Loc pivot, List<BlockRef> blocks) {
-    if (blocks.isEmpty() || !ThrownPort.current().available()) {
+    Skill<?> axes = AdaptApi.content().skill(SkillAxes.ID).orElse(null);
+    AxeTopple topple = axes == null ? null : AxeTopple.capture(axes, player, pivot, blocks);
+    if (topple == null) {
       return false;
     }
-    AxeFidelity.Piece piece = AxeFidelity.Piece.of(pivot, blocks);
-    return AxeFidelity.fall(player, piece, AxeFidelity.pieceStyle(blocks.size()),
-        (ThrownHit hit) -> AxeFidelity.shock(hit.at(), Math.min(6D, 1D + blocks.size() * 0.1D), 0.6D, player)).isPresent();
+    if (!AdaptApi.scheduler().runAt(pivot, topple::release, 1)) {
+      topple.release();
+    }
+    return true;
   }
 
   private static int distanceSquared(BlockRef first, BlockRef second) {

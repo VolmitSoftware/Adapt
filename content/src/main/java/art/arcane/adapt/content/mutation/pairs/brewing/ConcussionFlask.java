@@ -13,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsWindburst;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -62,7 +63,7 @@ public final class ConcussionFlask extends PairAbility<ConcussionFlask.Config> {
       if (thrown >= MAX_THROWN) {
         break;
       }
-      if (!(entity instanceof LivingRef living) || ally(player, living) || living.location().distance(at) > radius
+      if (!(entity instanceof LivingRef living) || TargetRules.isAlly(player, living) || living.location().distance(at) > radius
           || !canDamageTarget(player, living)) {
         continue;
       }
@@ -78,11 +79,6 @@ public final class ConcussionFlask extends PairAbility<ConcussionFlask.Config> {
     return thrown > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  private static boolean ally(PlayerRef player, LivingRef living) {
-    return living.uuid().equals(player.uuid()) || player.uuid().equals(living.tameOwner())
-        || (living instanceof PlayerRef other && player.isOnTeamWith(other));
-  }
-
   private double windburstForce(PlayerRef player) {
     KineticsWindburst windburst = PairAbility.owned(KineticsWindburst.ID, KineticsWindburst.class);
     if (windburst == null || !windburst.isEnabled()) {
@@ -94,7 +90,7 @@ public final class ConcussionFlask extends PairAbility<ConcussionFlask.Config> {
   @ConfigDescription("Your splash potions burst with Windburst's force and throw nearby mobs.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Burst radius at levels 1, 2 and 3, in blocks.", impact = "Higher values throw mobs farther from the splash.")
-    double[] radiusByLevel = {2D, 3D, 4D};
+    double[] radiusByLevel = {3D, 4D, 5D};
     @ConfigDoc(value = "Share of Windburst's throw the burst uses at levels 1, 2 and 3.", impact = "Higher values throw harder.")
     double[] forceShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Throw force when Windburst is disabled.", impact = "Higher values throw harder.")

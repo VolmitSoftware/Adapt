@@ -114,7 +114,7 @@ public final class ReapingMachete extends PairAbility<ReapingMachete.Config> {
   @ConfigDescription("Machete swings reap ripe crops in their sphere into your inventory and replant some of them.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of reaped crops planted again at levels 1, 2 and 3.", impact = "Higher values leave more of the field replanted.")
-    double[] replantChanceByLevel = {0.5D, 0.75D, 1D};
+    double[] replantChanceByLevel = {0.75D, 0.9D, 1D};
     @ConfigDoc(value = "Most crops one swing reaps.", impact = "Higher values reap more per swing.")
     int maxCropsPerSwing = 16;
 

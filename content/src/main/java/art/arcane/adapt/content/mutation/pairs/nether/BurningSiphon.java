@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -24,7 +25,11 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -36,6 +41,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * Mutating TragOul hands Soul Siphon over to Crimson Tide, so the ability siphons with Soul Siphon's numbers itself.
  */
 public final class BurningSiphon extends PairAbility<BurningSiphon.Config> {
+  private static final ParticleSpec BLOOD = Particles.dust(new Rgb(138, 30, 30), 1.0F);
+  private static final Id DRIP_LAVA = Id.minecraft("block.pointed_dripstone.drip_lava");
+
   private final Map<UUID, Budget> budgets = new ConcurrentHashMap<>();
 
   public BurningSiphon(MutationSlot slot) {
@@ -52,11 +60,11 @@ public final class BurningSiphon extends PairAbility<BurningSiphon.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (!(NetherKit.source(e.damager()) instanceof PlayerRef player) || !(e.entity() instanceof LivingRef victim)
         || victim.uuid().equals(player.uuid()) || victim.has(EntityTrait.ARMOR_STAND) || e.finalDamage() <= 0D
-        || !NetherKit.burning(player) || getActiveLevel(player) <= 0 || siphon() == null || !canDamageTarget(player, victim)) {
+        || !NetherKit.kindled(player) || getActiveLevel(player) <= 0 || siphon() == null || !canDamageTarget(player, victim)) {
       return;
     }
     fire(player, victim, victim.location(), Mutations.farmed(player, victim), e);
@@ -91,9 +99,16 @@ public final class BurningSiphon extends PairAbility<BurningSiphon.Config> {
     }
     budget.healed += heal;
     player.setHealth(player.health() + heal);
-    cue(e.entity().location().add(0D, 1D, 0D), new FxCue(NetherDeclarations.Cues.FIRE_THREAD, FxArgs.builder()
+    Loc wound = e.entity().location().add(0D, 1D, 0D);
+    Vec3 chest = player.location().position().add(0D, 1D, 0D).subtract(wound.position());
+    cue(wound, new FxCue(NetherDeclarations.Cues.FIRE_THREAD, FxArgs.builder()
             .entity("target", player.uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback.burst(Particles.FLAME, 4, 0.3D));
+        (FxEmitter fallback) -> fallback
+            .burst(Particles.FLAME, 4, 0.3D)
+            .particle(BLOOD, 3, 0D, 0D, 0D, 0.2D, 0.0D)
+            .particle(BLOOD, 2, chest.x(), chest.y(), chest.z(), 0.15D, 0.0D)
+            .sound(Sounds.ENTITY_BLAZE_AMBIENT, 0.3F, 1.8F)
+            .sound(DRIP_LAVA, 0.4F, 1.0F));
     return Outcome.INSTANT;
   }
 
@@ -107,7 +122,7 @@ public final class BurningSiphon extends PairAbility<BurningSiphon.Config> {
     private double healed;
   }
 
-  @ConfigDescription("While burning, your damage heals you as Soul Siphon does, and more.")
+  @ConfigDescription("Draw health from your attacks with Soul Siphon while in the Nether, under Fire Resistance or burning.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Healing on top of Soul Siphon's own while you burn, as a share of it, at levels 1, 2 and 3.", impact = "Higher values heal more in the fire.")
     double[] extraHealingByLevel = {0.1D, 0.2D, 0.3D};

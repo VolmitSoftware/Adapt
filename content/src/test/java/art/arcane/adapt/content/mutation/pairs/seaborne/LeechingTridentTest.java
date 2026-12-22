@@ -29,13 +29,13 @@ class LeechingTridentTest {
   }
 
   @Test
-  void aThrownHitHealsATenthAtTheFirstLevel() {
+  void aThrownHitHealsFifteenPercentAtTheFirstLevel() {
     sea.ability(AbilitySlot.FIRST, 1, LeechingTrident.class);
     sea.bench.player.setHealth(10D);
 
     sea.tridentHit(sea.throwTrident(), sea.zombie(3D), 10D);
 
-    assertThat(sea.bench.player.health()).isEqualTo(11D);
+    assertThat(sea.bench.player.health()).isEqualTo(11.5D);
   }
 
   @Test
@@ -46,7 +46,7 @@ class LeechingTridentTest {
 
     sea.tridentHit(sea.throwTrident(), sea.zombie(3D), 10D);
 
-    assertThat(sea.bench.player.health()).isEqualTo(12D);
+    assertThat(sea.bench.player.health()).isEqualTo(13D);
   }
 
   @Test

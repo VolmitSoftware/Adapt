@@ -127,6 +127,7 @@ class BrewingUpgradesRuntimeTest {
     adapt.post(new InventoryMoveItemEvent(new FakeInventory(), InventoryKind.HOPPER, null, new FakeInventory(),
         InventoryKind.BREWING, standBlock, FakeItem.of("nether_wart"), true));
 
+    stopWallClockTicks();
     distiller.onTick();
     platform.scheduler().advance(1);
 
@@ -146,6 +147,7 @@ class BrewingUpgradesRuntimeTest {
         InventoryKind.BREWING, standBlock, FakeItem.of("nether_wart"), true));
 
     try {
+      stopWallClockTicks();
       distiller.onTick();
       platform.scheduler().advance(1);
 
@@ -154,6 +156,14 @@ class BrewingUpgradesRuntimeTest {
     } finally {
       BrewBoost.end(standBlock, brew);
     }
+  }
+
+  /**
+   * The runtime ticker dispatches on wall-clock time, so a slow run would tick the distiller a second time inside the
+   * scheduler advance. Clearing it leaves the manual tick as the only one.
+   */
+  private void stopWallClockTicks() {
+    adapt.core().getTicker().clear();
   }
 
   @Test

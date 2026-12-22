@@ -51,7 +51,7 @@ class EagleDraughtTest {
   }
 
   @Test
-  void aSpiderEyeBrewsNightVisionIntoAThreeMinuteEagleDraught() {
+  void aSpiderEyeBrewsNightVisionIntoAFourMinuteEagleDraught() {
     bench.ability("brewing", "ranged", AbilitySlot.SECOND, 1);
     EagleDraught ability = bench.handler("brewing", "ranged", AbilitySlot.SECOND, EagleDraught.class);
     BrewingRecipe recipe = ability.getBrewingRecipes().get(0);
@@ -59,18 +59,18 @@ class EagleDraughtTest {
 
     ItemRef draught = finish(recipe);
 
-    assertThat(Brews.effects(draught)).containsExactly(EffectInstance.of(BrewTestKit.NIGHT_VISION, 3600, 0));
+    assertThat(Brews.effects(draught)).containsExactly(EffectInstance.of(BrewTestKit.NIGHT_VISION, 4800, 0).withParticles(true));
   }
 
   @Test
-  void drinkingItTurnsTheSightOnAndTheTopLevelBrewsEightMinutes() {
+  void drinkingItTurnsTheSightOnAndTheTopLevelBrewsTwelveMinutes() {
     bench.ability("brewing", "ranged", AbilitySlot.SECOND, 3);
     EagleDraught ability = bench.handler("brewing", "ranged", AbilitySlot.SECOND, EagleDraught.class);
     ItemRef draught = finish(ability.getBrewingRecipes().get(0));
 
     BrewTestKit.drink(bench, draught);
 
-    assertThat(Brews.effects(draught)).containsExactly(EffectInstance.of(BrewTestKit.NIGHT_VISION, 9600, 0));
+    assertThat(Brews.effects(draught)).containsExactly(EffectInstance.of(BrewTestKit.NIGHT_VISION, 14400, 0).withParticles(true));
     assertThat(ability.active(bench.player)).isTrue();
   }
 

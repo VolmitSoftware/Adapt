@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
+import art.arcane.adapt.content.mutation.pairs.ClosedLanding;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.platform.entity.Hand;
@@ -10,13 +11,14 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -39,6 +41,18 @@ class RiftLungeTest {
   @AfterEach
   void stop() {
     swords.close();
+  }
+
+  @Test
+  void aDeniedArrivalDoesNotGiveTheSwingRemoteReach() {
+    swords.bench.ability("swords", "rift", AbilitySlot.FIRST, 3);
+    FakeLiving target = MutationKit.zombie(swords.bench.world, 0.5D, 61D, 7.5D);
+    ClosedLanding.past(3D, () -> {
+      swing();
+      return null;
+    });
+    assertThat(swords.bench.player.location().z()).isEqualTo(0.5D);
+    assertThat(target.damageTaken()).isZero();
   }
 
   @Test

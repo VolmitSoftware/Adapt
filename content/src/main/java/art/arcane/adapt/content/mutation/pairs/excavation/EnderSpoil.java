@@ -206,7 +206,7 @@ public final class EnderSpoil extends PairAbility<EnderSpoil.Config> {
     long blinkMillis = 120_000L;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{60_000L, 45_000L, 30_000L};
+      cooldownMillisByLevel = new long[]{40_000L, 28_000L, 15_000L};
     }
   }
 }

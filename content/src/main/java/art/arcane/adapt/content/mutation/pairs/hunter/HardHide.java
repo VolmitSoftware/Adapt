@@ -6,9 +6,12 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -42,8 +45,14 @@ public final class HardHide extends PairAbility<HardHide.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
-    if (!e.isCancelled() && ItemKinds.isPickaxe(e.player().inventory().mainHand()) && getActiveLevel(e.player()) > 0) {
-      mining.put(e.player().uuid(), System.currentTimeMillis());
+    if (!e.isCancelled() && !e.protectionProbe() && !BonusBreaks.isActive(e.player())
+        && ItemKinds.isPickaxe(e.player().inventory().mainHand()) && getActiveLevel(e.player()) > 0) {
+      PlayerRef player = e.player();
+      mining.put(player.uuid(), System.currentTimeMillis());
+      if (PickaxeVein.isOre(e.block().type()) && !Mutations.farmed(e.block())
+          && HunterKit.level(player, EternalPick.ID) > 0) {
+        fire(player, null, e.block().center(), false);
+      }
     }
   }
 
@@ -60,14 +69,14 @@ public final class HardHide extends PairAbility<HardHide.Config> {
   @Override
   public Outcome run(BlockUse use) {
     EternalPick pick = PairAbility.owned(EternalPick.ID, EternalPick.class);
-    if (pick == null || !pick.hardenStack(use.player())) {
+    if (pick == null || !pick.hardenStack(use.player(), Integer.MAX_VALUE, 0L)) {
       return Outcome.MISSED;
     }
     HunterFidelity.layer(use.player(), HunterFidelity.LAYER_STONE_FLECKS, 1, new Rgb(130, 130, 130), FLECK_TICKS);
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A hit you take while mining adds an Eternal Pick Stone Skin stack.")
+  @ConfigDescription("Mine natural ore to build Stone Skin before a fight. Hits taken just after mining also build it, up to the Eternal Pick limit.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long after a pickaxe break you count as mining, in milliseconds.", impact = "Higher values let hits further from the last break count.")
     long miningMillis = 3_000L;

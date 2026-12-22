@@ -22,14 +22,16 @@ final class EntityLines {
     private EntityLines() {
     }
 
-    static void add(List<double[]> lines, float partialTick) {
+    /** Adds this frame's entity lines; {@code camera} is where the frame is seen from. */
+    static void add(List<double[]> lines, float partialTick, art.arcane.adapt.platform.value.Vec3 camera) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
-            trails(lines, level, partialTick);
+            trails(lines, level, partialTick, camera);
         }
     }
 
-    private static void trails(List<double[]> lines, ClientLevel level, float partialTick) {
+    private static void trails(List<double[]> lines, ClientLevel level, float partialTick,
+                               art.arcane.adapt.platform.value.Vec3 camera) {
         Set<Integer> seen = new HashSet<>();
         Set<Integer> seeking = SeekTrails.advance(level.getGameTime());
         for (Entity entity : level.entitiesForRendering()) {
@@ -41,7 +43,7 @@ final class EntityLines {
                 net.minecraft.world.phys.Vec3 last = entity.getPosition(0.0F);
                 net.minecraft.world.phys.Vec3 head = entity.getPosition(partialTick);
                 SeekTrails.draw(lines, entity.getId(), new art.arcane.adapt.platform.value.Vec3(last.x, last.y, last.z),
-                        new art.arcane.adapt.platform.value.Vec3(head.x, head.y, head.z));
+                        new art.arcane.adapt.platform.value.Vec3(head.x, head.y, head.z), camera);
                 continue;
             }
             if (!(entity instanceof AdaptBolt)) {
@@ -49,7 +51,7 @@ final class EntityLines {
             }
             seen.add(entity.getId());
             if (entity instanceof AdaptBolt bolt && bolt.link() >= 0) {
-                BoltStreak.add(lines, bolt.flownAt(partialTick), bolt.flownPath());
+                BoltStreak.add(lines, bolt.flownAt(partialTick), bolt.flownPath(), BoltStyle.DEFAULT);
                 continue;
             }
             net.minecraft.world.phys.Vec3 at = entity.getPosition(partialTick);

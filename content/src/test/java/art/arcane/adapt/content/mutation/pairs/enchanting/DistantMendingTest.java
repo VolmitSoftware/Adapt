@@ -38,25 +38,25 @@ class DistantMendingTest {
     bench.close();
   }
   @Test
-  void aKillPastTwentyBlocksRepairsOneAndAHalfTimesAtTheFirstLevel() {
+  void aKillPastTwentyBlocksRepairsTwiceAtTheFirstLevel() {
     bench.ability("enchanting", "ranged", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("enchanting", "ranged", AbilitySlot.SECOND, DistantMending.class)).isNotNull();
     bench.player.holding(bow());
 
     EntityDeathEvent death = kill(25D, 10);
 
-    assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(70);
+    assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(60);
     assertThat(death.droppedExp()).isZero();
   }
 
   @Test
-  void theTopLevelRepairsTwiceFromTwelveBlocks() {
+  void theTopLevelRepairsFourfoldFromTwelveBlocks() {
     bench.ability("enchanting", "ranged", AbilitySlot.SECOND, 3);
     bench.player.holding(bow());
 
     kill(13D, 10);
 
-    assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(60);
+    assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(20);
   }
 
   @Test

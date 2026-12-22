@@ -73,7 +73,7 @@ class GolemRunicAugmentsLatticeTest {
     assertThat(GolemRunicAugments.maxTier(DEFAULTS, 0)).isZero();
     assertThat(GolemRunicAugments.maxTier(DEFAULTS, 1)).isEqualTo(1);
     assertThat(GolemRunicAugments.maxTier(DEFAULTS, 3)).isEqualTo(2);
-    assertThat(GolemRunicAugments.maxTier(DEFAULTS, 5)).isEqualTo(3);
+    assertThat(GolemRunicAugments.maxTier(DEFAULTS, 5)).isEqualTo(4);
   }
 
   private static GolemRune rune(GolemRuneType aspect, int tier) {

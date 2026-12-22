@@ -9522,10 +9522,6 @@ description = ["启用从模型配置中查找自定义模型。"]
 label = "自动渐变"
 description = ["控制 core.automaticGradients 分区中的自动渐变设置。"]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "学习/遗忘按钮延迟刻数"
-description = ["core.learnUnlearnButtonDelayTicks 分区使用的持续时间或时间间隔。"]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "配方列表最大数量保护"
 description = ["应用于 core.maxRecipeListPrecaution 分区的最大上限。"]
@@ -34944,7 +34940,6 @@ lore2 = "保留速度的持续时间"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "紫颂果园"
-description = "你收获的每株成熟作物会让附近的紫颂花强制生长一步。紫颂果会把你传送到你看向的位置，而不是随机位置。"
 lore1 = "紫颂果范围（方块）"
 lore2 = "每次收获的花数"
 
@@ -36530,7 +36525,6 @@ lore3 = "最多爆发次数"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "召回之握"
-description = "你用震地投摔抓住生物时发生第二次机会回溯，会把它一起带回去。把苦力怕拖回几秒前你所在的位置，然后扔出去。"
 lore1 = "可抓取的最大生物（你体型的倍数）"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "手持时钟潜行 + 左键点击，或潜行 + 右键点击空气。"
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "箭矢停驻"
-description = "冻结你附近敌人的箭矢、三叉戟和火球。恢复时，它们会作为你自己的射击飞回射手，并带有你的风暴射击穿透和猎手之网束缚。"
 lore1 = "冻结半径（格）"
 lore2 = "冻结时长"
 usage = "手持时钟潜行 + 右键点击空气。"
@@ -36614,7 +36607,6 @@ lore2 = "同时吸取的生物数"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "浸泡炸弹"
-description = "将凝固瞬间领域浸入药水：有害效果作用于被困的生物，有益效果作用于领域内的你。"
 lore1 = "药水强度"
 usage = "副手持已酿造的药水时投掷凝固瞬间。"
 
@@ -36658,8 +36650,6 @@ usage = "手持斧头潜行 + 右键点击掉落的物品"
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "投掷拆解"
-description = "落在掉落物中间的投掷飞斧会将其拆解，材料留在原地。"
-lore1 = "每次投掷拆解的掉落物组数"
 lore2 = "返还的主要材料"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "用分解回收拆解附魔物品时，可能以附魔书形式�
 lore1 = "出书几率"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "解剖的装备"
-description = "用分解回收拆解生物掉落的装备，会在该物种的野外笔记中计为击杀。"
-lore1 = "每件的击杀数"
 lore2 = "每个物种的每日上限"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "每次救援消耗的加成"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "血球合成"
-description = "副手中保留的宝球会被下一次工具或盔甲合成消耗。血球让它以范围上限判定精工，3 级时必定成功；骨球会返还每种材料各一份。"
 lore1 = "血球：范围中的最高占比"
 usage = "在骨骸收割的血球上潜行以保留它"
 
@@ -36908,9 +36894,7 @@ condition = "消耗经验等级；一次合成一个"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "行走的工坊"
-description = "傀儡在其住所箱子 96 格内时，可打开存放在箱中的工作站，且不消耗便携工作站的饥饿值。起初为工作台，2 级起可用切石机、织布机和制图台，3 级可用铁砧和砂轮。它会打开箱子里阶级最高的工作站。"
 lore1 = "可打开的工作站种类"
-usage = "空手潜行 + 右键点击你的傀儡"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "裂隙工匠"
@@ -36929,7 +36913,6 @@ lore1 = "返还的速度"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "奔跑工作台"
-description = "疾跑中从便携工作站取出的每件合成品都会存下几秒疾行护甲的护甲。"
 lore1 = "每次合成保持的护甲"
 lore2 = "护甲保持的最长时间"
 
@@ -36952,8 +36935,6 @@ lore1 = "搜索的背包数"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "压舱背包"
-description = "你携带的满背包会让你变得沉稳：手持重锤或长矛潜行时，每个背包都会增加重装架势的击退抗性。"
-lore1 = "每个背包的击退抗性"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "缠手带"
@@ -37056,8 +37037,6 @@ lore1 = "下一次命中的额外层数"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "绝境领域"
-description = "近身禁区的范围会随你生命值降低而扩大，如同肾上腺素提高你的伤害。"
-lore1 = "低生命值时的额外距离（格）"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "蜷缩的架势"
@@ -37106,7 +37085,6 @@ lore2 = "盾牌禁用时间"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "伐木震击"
-description = "在树旁用重锤猛砸会把树震散。原木如同被砍下一样破碎并进入你的物品栏，松散的树叶也一同落下。"
 lore1 = "最多砍倒的原木数"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "发现物显示时间"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "口袋刷扫"
-description = "处于体型变换的口袋形态时，你刷可疑的沙子和沙砾更快，考古学家可以抽取两次。"
 lore1 = "双倍刷动几率"
 lore2 = "第二次判定几率"
 
@@ -37152,13 +37129,8 @@ lore2 = "砸击伤害的占比"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "播种砸击"
-description = "在草方块、泥土或耕地上的重锤猛击会向外绽放：附近的作物生长，你携带的种子会种满那一圈的空耕地。"
-lore1 = "触及范围（格）"
-lore2 = "生长阶段"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "空中播种"
-description = "借助坠速切换悬停在耕地上方时，物品栏中的种子会落下并种在你身下。"
 lore1 = "每秒种下的种子数"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "最多箭数"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "稳固开弓"
-description = "在重装架势中稳住会让你瞄得更稳。静止不动时，重矢强弓的速度惩罚会减小。"
 lore1 = "惩罚削减"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "主手持方块，按住潜行并跳跃"
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "推墙"
-description = "近身禁区把攻击者推到你建造的墙上时，它会重重撞墙：受到伤害并被减速。"
 lore1 = "撞击伤害"
 lore2 = "缓慢"
 
@@ -37335,7 +37305,6 @@ usage = "在窗口期结束前切换到时钟并右键点击"
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "附魔破坏者"
-description = "命中的重锤猛击会暂时封印生物每件护甲上最高的附魔。3 级时，在此期间击杀可能使其中一个附魔以附魔书形式掉落。"
 lore1 = "附魔被剥除的时间"
 lore2 = "出书几率"
 
@@ -37378,7 +37347,6 @@ lore2 = "有硫磺时的额外伤害"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "震地庇护"
-description = "震地守护的稳固生效期间，还会减轻爆炸和火球的伤害。"
 lore1 = "减少的爆炸伤害"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "抗性提升持续时间"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "鞍上降落"
-description = "落到你自己的马、驴、骡、羊驼、炽足兽或猪上时，会直接落进鞍中，不受摔落伤害。坐骑会短暂获得速度。"
 lore1 = "坐骑速度等级"
 lore2 = "坐骑速度持续时间"
 
@@ -37618,8 +37585,6 @@ lore2 = "每隔多久可存入一次充能"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "掠云"
-description = "滑过你投出的滞留药水云时会吸收其效果。离开药云后效果还会保持几秒。"
-lore1 = "额外效果时间"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "避瓶"
@@ -37641,8 +37606,6 @@ lore1 = "傀儡所在范围（方块）"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "傀儡接应"
-description = "落在你自己的傀儡术傀儡身上会在那里结束坠落。你不受摔落伤害，傀儡承担其中一小部分。"
-lore1 = "最大摔落高度（方块）"
 lore2 = "傀儡承受的摔落伤害比例"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "每次滑行的生物数"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "骨头翻滚"
-description = "高度超出无可触及翻滚范围的坠落，仍会消耗物品栏中的一根骨头完成翻滚，骨头还会承担部分摔落伤害。"
 lore1 = "抵消的摔落伤害"
 usage = "落地时潜行"
 
@@ -37809,8 +37771,6 @@ lore2 = "每次射击的几率"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "守门人"
-description = "进入堡垒姿态时，你的红石遥控器会向绑定的方块发送脉冲，立盾即可猛然关上大门或点亮信号。"
-lore1 = "遥控器触及距离"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "回击之砖"
@@ -37853,8 +37813,6 @@ lore1 = "每分钟烧制的方块数"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "搬砖工"
-description = "补给线无法再为你最后一个方块补货时，你最近的驴、骡或羊驼会走过来，让你从它的驮包中补充。带箱子的优先响应。"
-lore1 = "呼叫范围"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "犬舍庭院"
@@ -37864,8 +37822,6 @@ lore2 = "站起时的速度"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "粉笔牵绳"
-description = "在你画的粉笔辅助线圆圈内站立的宠物会留在圈内，并攻击越过界线的敌对生物。"
-lore1 = "最宽的圆（直径方块数）"
 usage = "把画了圆圈的粉笔杖放在快捷栏或副手"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "每分钟补充次数"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "密封蒸馏室"
-description = "放在你亲手建造的房间（墙壁、地板和屋顶俱全）内的酿造台酿造更快，药水也持续更久。"
 lore1 = "最大的房间"
 lore2 = "更快的酿造"
 
@@ -37918,8 +37873,6 @@ lore1 = "伤害"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "信号箭"
-description = "射中你放置的标靶方块的箭会触发你的红石遥控器，一箭就能打开远处的大门或启动机器。"
-lore1 = "到绑定方块的触及距离"
 lore2 = "每次命中触发的遥控器数"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "视野范围"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "研习飞砖"
-description = "用飞砖击杀野外笔记中尚未记录的物种时，会额外掉落几轮战利品。"
-lore1 = "额外战利品抽取次数"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "弹跳垫"
@@ -38085,7 +38036,6 @@ lore2 = "最大额外伤害"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "加固方块"
-description = "重锤猛击命中后的几秒内，你放置的方块会被加固：一段时间内爆炸和活塞都无法移动它们。"
 lore1 = "加固的方块数"
 lore2 = "加固时间"
 
@@ -38150,7 +38100,6 @@ lore1 = "燃烧时间"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "恶魂壁垒"
-description = "恶魂防护削弱瞄准你的火球后，你在接下来 2 秒内放置的方块会在一段时间内防爆。"
 lore1 = "设置的方块数"
 lore2 = "防爆时间"
 
@@ -38307,13 +38256,9 @@ lore1 = "带上的附魔数"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "无字之甲"
-description = "你给目标施加的每层破甲，在层数持续期间还会使其护甲上的保护附魔降低一级。附魔装备不再是你斧头面前的铜墙铁壁。"
-lore1 = "最多无视的保护等级"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "联结投掷"
-description = "用灵魂锻造对附魔斧头进行灵魂链接后，未命中的投掷飞斧会在片刻后飞回你手中，而不是落在原地。"
-lore1 = "返回时间"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "菌柄伐木"
@@ -38324,8 +38269,6 @@ usage = "手持斧头潜行并破坏绯红菌柄或诡异菌柄"
 
 [adapt.mutated.signature.axes.nether.third]
 name = "焦化树皮"
-description = "拥有树皮护身伤害吸收时，燃烧不再消耗它，恶魂防护对火球和爆炸的减伤也更强。"
-lore1 = "爆炸减伤倍率"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "赤红弧光"
@@ -38352,8 +38295,6 @@ lore2 = "每层重击伤害"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "树皮盾"
-description = "拥有树皮护身层数时，格挡的攻击会消耗树皮而不是盾牌耐久度，消耗的树皮还会稍微修复你的盾牌。"
-lore1 = "每层对应的格挡次数"
 lore2 = "每层修复的耐久度"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "占反冲射击推力的比例"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "伐倒一击"
-description = "用斧击中飘浮的生物会结束其飘浮并将其砸向地面，落地时造成伤害。"
 lore1 = "砸地伤害"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "最多弹跳次数"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "骨质树皮"
-description = "物品栏中没有骨头时，骨髓护甲可改为消耗一层树皮护身，用它承担重击的一部分。"
 lore1 = "承受的攻击比例"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "手持斧头朝远处的原木右键点击空气"
 
 [adapt.mutated.signature.axes.rift.third]
 name = "劈裂闪现"
-description = "对正在格挡的敌人打出破盾者一击，会让它穿过虚空向后闪现，使其失去立足点。"
 lore1 = "向后传送的方块数"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "掷出斧后的几秒内，你的空手攻击会像斧击一样�
 lore1 = "投掷后的时间窗口"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "树皮指虎"
-description = "你身上的每层树皮护身都会让拳头更坚硬，增加空手伤害。"
 lore1 = "每层伤害"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "甩出距离（方块）"
 lore2 = "每个傀儡的等待时间"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "受训骷髅"
-description = "手持剑的骨傀儡会用你的剑术技能战斗：染血之刃使目标流血，淬毒之刃使其中毒，断筋使其减速。"
 lore1 = "占你剑类适应等级的比例"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "齐射间隔"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "傀儡跳板"
-description = "你自己的傀儡对你而言相当于黏液块：落在它身上会弹起且不受摔落伤害。从这次弹跳发起的重锤猛击会把弧线计为下落高度。"
 lore1 = "每下落一格的弹起高度"
 lore2 = "计作坠落的弹起比例"
 
@@ -38796,7 +38729,6 @@ lore1 = "下界岩石更快清除"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "发掘工地傀儡"
-description = "住所箱子里有刷子的破坏者傀儡会处理附近的可疑沙子和沙砾，每处为你抽取一次考古学家加成。方块留给你亲手刷。"
 lore1 = "占你考古学家几率的比例"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "持有的最大经验点数"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "休眠时光"
-description = "你携带的每个休眠傀儡都会把沉睡的时间存入你携带的时光之瓶。"
 lore1 = "每个傀儡每小时增加的瓶内时间"
 lore2 = "最多存入的时间"
 
@@ -38907,7 +38838,6 @@ lore1 = "末影箱中存放的傀儡数"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "傀儡磨刀石"
-description = "住所旁、砂轮在可及范围内的铜傀儡会像砺刃仪式一样磨利住所箱子里的剑，你拿起备用剑时就已备好。"
 lore1 = "保持锋利的时间"
 lore2 = "每把剑所需时间"
 lore3 = "每次命中的额外伤害"
@@ -38934,7 +38864,6 @@ lore1 = "缓慢和虚弱的最高等级"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "替身印记"
-description = "挺身相护为盟友承受攻击时，你会标记攻击者。几秒内你的剑击对它造成更多伤害。"
 lore1 = "对被标记者的额外剑击伤害"
 lore2 = "标记持续时间"
 
@@ -39007,8 +38936,6 @@ lore1 = "失明"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "符文盾击"
-description = "壁垒盾击会让被击中生物武器上的附魔在短时间内降低一级。"
-lore1 = "衰弱持续时间"
 lore2 = "被降级的附魔数量"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "精工盾牌修复的耐久度"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "树液修补"
-description = "格挡的攻击可以用农产品修复盾牌：触发修复时，会消耗物品栏中的骨粉或种子并修复更多。"
 lore1 = "每份骨粉修复的耐久度"
-lore2 = "每颗种子修复的耐久度"
 lore3 = "格挡攻击触发修复的几率"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "消耗的盾牌耐久度比例"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "锁链配装"
-description = "你每穿一件锁链护甲，盾牌因格挡攻击损失的耐久度就会减少。"
 lore1 = "每件减少的盾牌磨损"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "共享药剂"
-description = "为盟友挺身相护时，还会在一段时间内与其共享你的有益药水效果。"
 lore1 = "共享时长"
 lore2 = "同一玩家两次共享的间隔"
 usage = "在生命值低于 40% 的盟友附近潜行并格挡"
@@ -39092,11 +39015,9 @@ usage = "在生命值低于 40% 的盟友附近潜行并格挡"
 name = "共享食橱"
 description = "通过挺身相护转移到你盾牌上的伤害会像饥饿护盾那样部分由饥饿值承担，从而保护盾牌。"
 lore1 = "由饥饿值承担的伤害比例"
-usage = "在生命值低于 40% 的盟友附近潜行并格挡"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "远距挺身"
-description = "挺身相护可穿过裂隙保护盟友。只要你能看到受伤的盟友，即使远超正常范围，也能为其分担一部分伤害。"
 lore1 = "额外掩护距离（格数）"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "格挡时潜行"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "接住坠落"
-description = "挺身相护也覆盖摔落：你格挡时，附近重重落地的盟友会有一部分摔落伤害由你的盾牌承担。"
 lore1 = "由盾牌承担的摔落伤害"
 lore2 = "掩护范围（格数）"
 
@@ -39177,7 +39097,6 @@ lore1 = "大地之甲的提升量"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "蜂群守护"
-description = "你格挡的近战攻击会让附近的蜜蜂飞向攻击者。它们蜇一次就飞回家，不会死亡。"
 lore1 = "派出的蜜蜂数量"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "每只宠物的等待时间"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "渗透飞溅"
-description = "你酿造的喷溅药水在你放置的方块上碎裂时，会渗透到与之相连的你放置的方块中。每个方块都会把效果给予站在其上的目标，一瓶药水就能覆盖你建的一面墙或地板。"
 lore1 = "相连方块数"
 lore2 = "每个方块处的效果时长"
 
@@ -39382,7 +39300,6 @@ lore1 = "治疗强度"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "铜锈酿造"
-description = "瓶装凋零喷溅药水会让你的铜傀儡氧化一个阶段以获得更多护甲，瓶装急迫喷溅药水则刮回一个阶段以获得更快速度。该阶段会保持一段时间。"
 lore1 = "阶段保持时间"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "药水更持久"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "掘土药剂"
-description = "手持铲子饮用你酿造的急迫药水，持续期间每次挖掘都会触发隧道挖掘，无需潜行。"
 lore1 = "最长挖掘时间"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "你的红石增加的时长"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "涂毒盾缘"
-description = "手持盾牌时饮用你酿造的有害药水，它不会作用于你。你接下来格挡的攻击会把该效果施加给攻击者。"
 lore1 = "每次涂抹对应的格挡次数"
 lore2 = "对攻击者的效果"
 
@@ -39448,8 +39363,6 @@ lore1 = "药剂时长"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "药箭回收"
-description = "箭矢回收从受你药水影响的生物身上收回的箭，可能会带着该药水的效果回来。"
-lore1 = "回收的箭附带效果的几率"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "鲜血蒸馏"
@@ -39459,7 +39372,6 @@ lore2 = "额外生命偷取治疗量"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "生命酊剂"
-description = "饮用你酿造的瓶装生命会倒拨临终仪式，缩短其剩余的冷却时间。"
 lore1 = "缩短的冷却时间"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "药剂时长"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "赤身补剂"
-description = "像玻璃大炮那样不穿护甲作战时，你酿造的药水在你身上持续更久。"
 lore1 = "药水延长"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "追踪击杀的战利品"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "陷阱诱饵"
-description = "把你酿造的滞留药水投到你 10 分钟内设置的猎手陷阱上，药水会渗入其中。怪物触发陷阱时，药云会在它周围爆开。"
 lore1 = "爆发宽度（格数）"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "潮汐药剂"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "墨汁瓶"
-description = "你酿造的失明或瓶装黑暗喷溅药水落入水中时，会像墨色面纱的墨云一样扩散，范围比溅射更广，并使其中所有怪物失明。"
 lore1 = "额外宽度（格数）"
 lore2 = "失明时长"
 
@@ -39650,12 +39559,10 @@ lore2 = "抛飞强度"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "弹跳迷雾"
-description = "你和盟友落在你投出的滞留药云中时，会像橡胶之魂一样弹起，且不受摔落伤害。"
 lore1 = "弹起强度"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "沉重药剂"
-description = "主手持重锤或长矛时饮用你酿造的药水，会在一段时间内获得重装架势的击退抗性，且不会减速。"
 lore1 = "稳住时长"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "饮用药水时潜行"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "暗处酿造"
-description = "你放在黑暗处的酿造台获得的长效酿造加成更大。"
 lore1 = "更大的蒸馏大师加成"
-lore2 = "生效的最高亮度等级"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "附魔药瓶"
@@ -39688,7 +39593,6 @@ lore1 = "损失的经验"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "净化飞溅"
-description = "把你酿造的治疗或再生喷溅药水投向地上带诅咒的物品，可能洗去其消失诅咒或绑定诅咒。"
 lore1 = "每个诅咒的几率"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "护甲持续时间"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "幸运挖掘"
-description = "受击后猎人之运生效期间，考古学家的稀有奖励出现得更频繁。"
 lore1 = "稀有发现几率"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "搜索范围"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "初次落足"
-description = "落在你从未造访过的生物群系时，摔落伤害降低，并获得一阵加速。"
 lore1 = "抵消的摔落伤害"
 lore2 = "速度提升持续时间"
 
@@ -39816,7 +39718,6 @@ unseen = "未察觉你"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "盲区笔记"
-description = "对从未察觉你攻击的生物，你在野外笔记中对该种生物的伤害加成效果更强。"
 lore1 = "未被察觉攻击的累积击杀伤害"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "材料几率"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "初见印记"
-description = "首次到访一个生物群系或结构会标记该地点。一段时间内，你可以返回那里。"
 lore1 = "印记持续时间"
 lore2 = "返回范围（格数）"
 usage = "右键点击时钟"
@@ -40011,7 +39911,6 @@ lore3 = "锁定持续时间"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "脉冲信号弹"
-description = "副手持弓时发出制图师脉冲，还会朝结构射出一支燃烧的信号箭，并留下一条指向它的标记线。消耗一支箭。"
 lore1 = "信号弹持续时间"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "额外的猩红浪潮治疗"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "朝圣者随从"
-description = "你每首次发现一种结构，身旁都会免费唤起一个骸骨仆从陪你一同进入。它不消耗骨头。"
 lore1 = "随从持续时间"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "嗅探兽蛋几率"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "原生之地"
-description = "副手持树苗或种子发出制图师脉冲时，指南针会指向你周围最近的、该植物野生生长的地方。"
 lore1 = "搜索范围（格数）"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "落点周围范围"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "图册召回"
-description = "虚空之子在附近找不到安全位置时，会把你闪现到探险家地图册中最近的结构，而不是世界出生点。"
 lore1 = "结构范围（格数）"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "抵消的摔落伤害"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "砂轮弹力"
-description = "在砂轮上去除靴子的附魔，会按每去除一级储存一次空中冲刺。趁它们消退前在空中冲刺。"
 lore1 = "最多储存冲刺数"
 lore2 = "消退时间"
 usage = "在半空中潜行 + 挥动"
@@ -40200,7 +40095,6 @@ lore2 = "最多用生命值支付的等级"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "痛楚回响"
-description = "苦痛意志吸取的生命值会为你主手的附魔书充能。"
 lore1 = "每个充能阶段造成的半颗心"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "副手持带有 2 个以上附魔的书，手持斧头右键点击原�
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "遗迹附魔台"
-description = "结构附近的附魔台可以提供该结构的宝藏附魔：远古城市旁是迅捷潜行，堡垒遗迹旁是灵魂疾行，雪屋旁是冰霜行者，要塞旁是经验修补。"
 lore1 = "每个选项的宝藏几率"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "每件装备的书数"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "寻迹魔典"
-description = "经验修补、冰霜行者或灵魂疾行之类的宝藏附魔书，可把指南针变成指向最近的、藏有该附魔的结构的指针。"
 lore1 = "每本书对应的指南针使用次数"
 usage = "把书点到指南针上，然后使用指南针"
 one_compass = "一次只能用一个指南针"
-not_found = "附近没有{structure}"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "青翠附魔台"
@@ -40284,7 +40175,6 @@ lore1 = "计入的最高荆棘等级"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "诅咒拳"
-description = "在砂轮上去除的诅咒会留在你的拳头上。接下来的拳击会把它施加给目标：绑定诅咒使其定身，消失诅咒使其隐身并忘记目标。"
 lore1 = "诅咒拳数"
 lore2 = "持续时间"
 usage = "取出砂轮产物时潜行"
@@ -40334,7 +40224,6 @@ lore3 = "锋利起始等级"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "持盾蓄识"
-description = "主手持有附魔书时用盾牌格挡攻击，会为书充能，如同拾取了经验。"
 lore1 = "每次格挡计入的经验"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "附魔护腿时潜行"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "暗中研习"
-description = "融入暗影使你隐匿时收集的经验，会以更高的效率为你副手的附魔书充能。"
 lore1 = "隐匿期间充能倍率"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "荆棘暗影"
-description = "你隐匿时发现并攻击你的生物，会承受加强的荆棘伤害，并短暂失明。"
 lore1 = "荆棘倍率"
 lore2 = "失明持续时间"
 
@@ -40447,8 +40334,6 @@ lore2 = "超过原版最大等级的等级"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "防火羁绊"
-description = "你用灵魂链接或灵魂锻造标记的物品掉落在你附近时，绝不会在熔岩或火中烧毁。"
-lore1 = "每分钟可保护的物品数"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "地狱火研习"
@@ -40553,7 +40438,6 @@ lore2 = "响应的宠物"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "泥块"
-description = "掷土块的泥巴或黏土土块会粘在被击中的对象上，使其减速，并给你捕食专注层数，由你对它的下一次近战攻击消耗。"
 lore1 = "缓慢"
 lore2 = "每块土块的专注层数"
 
@@ -40599,8 +40483,6 @@ lore1 = "每个竖井额外挖的石头方块"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "盾牌散兵坑"
-description = "持盾下挖塑地者竖井会让它变成散兵坑。从上方射来的攻击会像你举盾时那样被挡下。"
-lore1 = "掩护持续时间"
 usage = "下挖塑地者竖井时副手持盾牌。"
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -40615,7 +40497,6 @@ lore1 = "补足的欠拉程度"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "河床洞穴"
-description = "在水下挖出的塑地者竖井会像深海打捞那样为你标出竖井周围埋藏的箱子和木桶。"
 lore1 = "搜索半径"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -40667,10 +40548,7 @@ lore1 = "最高附魔等级"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "埋藏的诅咒"
-description = "埋在你挖的坑里的诅咒物品，过一段时间后会被净化并重新冒出来。"
-lore1 = "埋藏时间"
 lore2 = "每个坑的物品数"
-usage = "把带诅咒的物品丢进你 2 分钟内用铲子挖出的坑里，然后填平。"
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "泰坦掘进"
@@ -40779,7 +40657,6 @@ lore1 = "基础发现几率的占比"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "泥土压舱"
-description = "身上没有末影珍珠时，致命一击会消耗你末影箱里的泥土，把你闪现躲开，就像虚空之肤用珍珠那样。"
 lore1 = "每次救命消耗的泥土"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -40893,7 +40770,6 @@ lore2 = "书的充能速度"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "蔓生修整"
-description = "孢子绽放也会使你附近放置的方块风化：圆石和石砖长出苔藓，底面垂下藤蔓。只有你自己放置的方块会变化。"
 lore1 = "风化触及范围"
 lore2 = "藤蔓几率"
 
@@ -40910,7 +40786,6 @@ lore1 = "每次脉冲额外生长的几率"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "孢子云"
-description = "副手持滞留药水发动孢子绽放时，该药水的药雾会笼罩在绽放的地面上。瓶子会被用掉。"
 lore1 = "药水云持续时间"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -40931,7 +40806,6 @@ usage = "潜行 + 对下界岩使用绯红菌或诡异菌。"
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "蜂群之刃"
-description = "副手拿着花时，你周围的蜜蜂会追击你剑锋所指的目标并蜇它，蜇刺还带有你淬毒之刃的毒。"
 lore1 = "蜂群中的蜜蜂数"
 lore2 = "淬毒之刃毒持续时间的占比"
 
@@ -40994,7 +40868,6 @@ lore1 = "守护弧度"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "野外烘焙师"
-description = "副手持工作台进行丰收之月横扫时，会当场烘焙收成：小麦变成面包，马铃薯变成烤马铃薯，甜菜根变成汤（每份一个碗）。2 级起，补给厨师会额外增加一份。"
 lore1 = "烘焙的收成"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -41027,7 +40900,6 @@ lore2 = "路径半径"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "蜂群掩护"
-description = "手拿花时，你周围的蜜蜂会围攻以你为目标的生物，使其失明并失去你的踪迹。"
 lore1 = "派出的蜜蜂数"
 lore2 = "失明"
 
@@ -41095,7 +40967,6 @@ lore2 = "急迫时间"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "蜂巢标记"
-description = "手拿花时，你周围的蜜蜂会攻击你刚射中的生物，之后飞回你身边。"
 lore1 = "派出的蜜蜂数"
 lore2 = "追击时间"
 
@@ -41156,7 +41027,6 @@ lore1 = "每株植物掉落珍珠的几率"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "坟地堆肥"
-description = "连锁堆肥会收取周围地上的腐肉、骨头和骨骸收割球。每个球都会催熟其范围内的作物。"
 lore1 = "每颗球催熟的阶段"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -41225,12 +41095,10 @@ lore1 = "每层增加的生命恢复"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "大型猎物破甲"
-description = "拥有顶级掠食者时，劫掠兽、监守者、铁傀儡或其他大型猎物身上的每层破甲顺劈都会提高你对它的伤害。"
 lore1 = "每层削甲层数的伤害"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "大型猎物罗盘"
-description = "全知会显示最近的野生劫掠兽、监守者或远古守卫者，以及其距离和方位。"
 lore1 = "触及范围（格）"
 readout = "{name}：{bearing} {distance} 格"
 
@@ -41265,7 +41133,6 @@ lore2 = "傀儡已损失生命值的权重"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "蜂群召唤"
-description = "拥有野性生长时，手拿花受击会让附近的蜜蜂扑向攻击者。"
 lore1 = "派出蜜蜂的最大数量"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -41308,7 +41175,6 @@ lore1 = "烟云半径（格）"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "暗影疗伤"
-description = "你隐身或身处烟幕脱身的烟云中时，受击后嗜血狂热的再生高一级且持续更久。"
 lore1 = "生命恢复持续时间倍率"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -41349,7 +41215,6 @@ lore1 = "挡住正面攻击的几率"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "獠牙守护"
-description = "拥有顶级掠食者时，格挡劫掠兽、监守者、铁傀儡或其他大型猎物的攻击不会被击退，盾牌磨损也更少。"
 lore1 = "盾牌磨损减少"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -41364,7 +41229,6 @@ lore1 = "每次击杀转化的掉落物"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "幸运合成"
-description = "受击获得的猎人之运也会在一段时间内提高你的精工制作判定：你合成的普通装备会再获得一次精工几率。"
 lore1 = "第二次精工几率"
 lore2 = "受击后的幸运时间"
 
@@ -41459,7 +41323,6 @@ lore1 = "附魔书几率"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "战利品典籍"
-description = "干净利落地击杀大型猎物，可能留下一本专门对付该类猎物的附魔书：凋灵和亡灵首领是亡灵杀手，远古守卫者是穿刺，其余是锋利。"
 lore1 = "附魔书几率"
 lore2 = "附魔书等级"
 
@@ -41509,7 +41372,6 @@ lore1 = "闪现重置间隔"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "珍珠陷阱"
-description = "被你的陷阱困住的生物会被标记，你的下一颗末影珍珠会把它传送到珍珠落点。"
 lore1 = "标记持续时间"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -41583,8 +41445,6 @@ lore1 = "加工后掉落的几率"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "余烬伐木"
-description = "被动：你着火时，用主手斧头破坏的原木和木头可能改为掉落木炭。"
-lore1 = "被烧成炭的原木"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "猪灵药剂师"
@@ -41629,7 +41489,6 @@ lore1 = "额外物品几率"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "熔炉之手"
-description = "被动：你着火时，挖到的铁矿石、金矿石和铜矿石可能改为掉落锭而不是粗矿。最高等级时，远古残骸会掉落下界合金碎片。"
 lore1 = "被熔炼的矿石"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -41693,7 +41552,6 @@ lore2 = "撕咬点燃几率"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "灰烬铭文"
-description = "被动：你着火时，或手持火焰附加武器击杀正在燃烧的生物，它可能掉落一本附魔书，附魔为它所穿装备上最高的那个附魔。只有穿着附魔装备的生物才算。"
 lore1 = "附魔书几率"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -41770,7 +41628,6 @@ lore1 = "头颅伤害中汲取的比例"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "头颅烧瓶"
-description = "副手的滞留药水会附着在你用凋灵之王投出的凋灵骷髅头上：头颅命中处会形成药云，在数秒内把效果给予其中的所有目标。有害效果只作用于他人，有益效果只作用于你。"
 lore1 = "药水云半径"
 lore2 = "占药水持续时间的比例"
 
@@ -41810,7 +41667,6 @@ lore2 = "占你恶魂防护的比例"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "恶魂庇护所"
-description = "被动：你举盾时，站在你身后的玩家受到的恶魂火球和其他爆炸的伤害更少。"
 lore1 = "占你恶魂防护的比例"
 lore2 = "掩护范围"
 
@@ -41833,7 +41689,6 @@ lore2 = "爆炸强度"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "抖落凋零"
-description = "被动：每次你身上的凋零伤害被取消时（例如被凋灵之王的凋零抗性取消），你接下来的几支箭会被充能。充能的箭会让被击中的生物或玩家获得数秒凋零。"
 lore1 = "充能的箭数"
 lore2 = "命中时的凋零"
 
@@ -41904,7 +41759,6 @@ lore2 = "宠物范围"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "岩浆犁"
-description = "用地狱行者（在岩浆上移动会推着你滑过）滑过岩浆时举盾，会在你前方推出一道浪，点燃你面前的生物并把它们击退。每道命中的浪消耗一点饥饿值（半个鸡腿）。"
 lore1 = "浪的长度"
 lore2 = "燃烧时间"
 
@@ -41936,12 +41790,10 @@ lore1 = "路宽"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "炽足冲锋"
-description = "被动：你骑着炽足兽时，你的矛击会随炽足兽移动得越快而造成越多额外伤害，另加火焰额外伤害，并点燃目标。"
 lore1 = "每次命中的火焰伤害"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "炽足之门"
-description = "被动：你骑着炽足兽时，传送（例如裂隙之门跳跃，一种把你送回绑定地点的传送门物品）移动你，炽足兽也会被带上，你会落回它的鞍上。"
 lore1 = "最远携带的跳跃"
 
 [adapt.mutated.signature.pickaxe.architect.second]
@@ -41963,12 +41815,10 @@ lore1 = "每块矿石补回的时间"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "淬炼药饮"
-description = "另一只手拿着受损的镐，喝下任何药水（包括水瓶），镐就会恢复一些耐久度。只有在你持有修复韵律或永恒之镐（你的镐永远不会损坏，挖掘会修复它）时才有效。"
 lore1 = "恢复的耐久度"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "烈焰熔炼"
-description = "被动：主矿脉熔炼的铁矿石、金矿石和铜矿石（用镐挖掘会掉落锭），在你携带烈焰粉时可能多掉一个锭。每用这种方式挖掘几块矿石，就会烧掉一份烈焰粉。精准采集会使其失效。"
 lore1 = "额外掉落锭的概率"
 lore2 = "每份烈焰粉对应的矿石数"
 
@@ -41990,13 +41840,10 @@ lore2 = "探测位置的记忆时间"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "书缚之镐"
-description = "被动：携带时运或精准采集附魔书时，用两种附魔都没有的镐挖掘矿石会借用该附魔。书永远不会被用掉。"
-lore1 = "借出的最高时运等级"
 usage = "潜行挖掘获得精准采集，正常挖掘获得时运"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "修补之约"
-description = "被动：永恒之镐阻止带有经验修补的镐损坏时（它停在最后 1 点耐久度），你周围的经验球会被吸向你，让经验修补开始修复它。"
 lore1 = "吸引半径"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -42012,8 +41859,6 @@ usage = "不潜行，挖掘脚下的方块"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "采石震荡"
-description = "被动：每挖几个方块，永恒之镐的挖掘抗性就提升一级。它在你身上时，每次落地命中的重锤猛击（下落时的重锤攻击）会让你在数秒内获得额外的护甲韧性，该抗性每高一级就更多。它与震地守护的稳固叠加。"
-lore1 = "每级抗性提供的韧性"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "矿脉爆发"
@@ -42050,7 +41895,6 @@ lore1 = "仆从持续时间"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "盗墓者"
-description = "被动：用镐挖掘的天然头颅或头骨，也可能掉落一个来自骨骸收割的骨球。在它消失前拾取，可获得短暂的随机增益。"
 lore1 = "骨球概率"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -42073,15 +41917,8 @@ name = "采石指虎"
 description = "被动：用镐每挖掘一个石头或深板岩方块，就会储存少量额外的拳击伤害，有上限，在最后一个方块之后保留数秒。换成空手，你的下一击会加上全部储存的伤害。"
 lore1 = "最多储存的拳击伤害"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "最后挥击之手"
-description = "被动：持有泰坦之拳时，永恒之镐阻止你的镐损坏时（它停在最后 1 点耐久度），你的空手会在一段时间内以该镐速度的一部分挖掘石头和深板岩。"
-lore1 = "快手持续时间"
-lore2 = "占镐速度的比例"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "山崩冲锋"
-description = "被动：持有泰坦之拳时，在永恒之镐的挖掘抗性在你身上（每挖几个方块抗性提升一级）的情况下，空手疾跑出拳会消耗该抗性，把目标从你身边甩出去，消耗的等级越多甩得越远。"
 lore1 = "每级抗性的甩出距离"
 lore2 = "最多消耗的抗性等级"
 
@@ -42133,7 +41970,6 @@ lore1 = "每个刷怪笼的战利品抽取次数"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "陷坑"
-description = "用镐破坏敌对生物脚下的方块，把它摔进坑里，并减速数秒。有追猎者之踪时，无论其生命值多少，还会在该生物身上开始它的血迹（只有你能看到的发光踪迹）。"
 lore1 = "减速时间"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -42148,7 +41984,6 @@ lore1 = "最多勾出轮廓的容器数"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "淬灭一击"
-description = "被动：你站在水中或雨中时，用镐挖掘岩浆旁边的方块，会在岩浆到达你之前，把接触该方块的岩浆变成黑曜石，流动的岩浆则变成圆石。"
 lore1 = "每个方块淬灭的岩浆方块数"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -42177,7 +42012,6 @@ lore1 = "勘测半径比例"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "打磨遗物"
-description = "被动：有探险家之运时，用镐挖掘的每个天然头颅或头骨，也就是战利品打磨奖励的那种，还会掉落一批额外的经验球。"
 lore1 = "经验倍率"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -42190,8 +42024,6 @@ usage = "手持镐右键点击矿石"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "余烬熔炼"
-description = "被动：你的一个带余烬符文（符文强化）的傀儡在附近时，用镐挖掘的铁矿石、金矿石和铜矿石会被熔炼成锭，多掉一个的几率也更高，锭直接进入你的背包。精准采集会使其失效。"
-lore1 = "余烬傀儡范围"
 lore2 = "额外锭概率倍率"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -42203,7 +42035,6 @@ usage = "手持镐右键点击铁矿石或铜矿石"
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "备用之镐"
-description = "被动：永恒之镐阻止你的镐损坏时（它停在最后 1 点耐久度），离你最近的铜傀儡或带采集者核心的傀儡会从它的家箱里把最好的备用镐带给你。"
 lore1 = "傀儡范围"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -42269,8 +42100,6 @@ lore1 = "保住剑的概率"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "战利品刻痕"
-description = "被动：用镐挖掘的每个天然头颅或头骨，也就是战利品打磨奖励的那种，都会算作快捷栏里传世之刃（在铁砧上命名、每击杀几次就变强的剑）的击杀数。"
-lore1 = "每个头颅增加的击杀数"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "矿工壁垒"
@@ -42285,8 +42114,6 @@ lore1 = "每分钟接住的下落方块数"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "磐石稳固"
-description = "被动：永恒之镐的挖掘抗性积累超过第一级时（每挖几个方块抗性提升一级），能使你举起的盾牌失效的斧击让盾牌失效的时间更短。"
-lore1 = "盾牌提前恢复的时间"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "矿脉成块"
@@ -42309,11 +42136,6 @@ name = "矿石猎犬"
 description = "被动：用镐挖掘矿石时，离你最近的已驯服的狼会跑向附近最近的另一块同类矿石然后坐下，那块矿石会为你发光数秒，即使隔着岩石也能看到。"
 lore1 = "矿石搜索半径"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "驮运羊驼"
-description = "被动：背包没有空位时，用镐挖掘的方块掉落物会被移到附近已驯服的羊驼旁边，在那里等你，不会消失，只有你能捡起。"
-lore1 = "羊驼范围"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "韵律疗愈"
 description = "被动：永恒之镐每在你挖掘时修复一次你的镐，离你最近的受伤宠物会恢复一点生命值。"
@@ -42327,7 +42149,6 @@ usage = "副手持盾牌，静止潜行"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "撞击射击"
-description = "壁垒盾击之后不久射出的箭矢会以完全拉满的状态飞出，命中你盾击过的生物时，浮空射击会把它抬起。"
 lore1 = "盾击后的有效时间"
 lore2 = "抬升强度"
 
@@ -42383,8 +42204,6 @@ description = "自己的马疾驰时射出的箭矢会带上它的一部分速�
 lore1 = "全速时的额外伤害"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "瞭望鹦鹉"
-description = "你的鹦鹉离开肩膀并在附近时，拉弓期间会标出你看不到的敌对生物的轮廓。"
 lore1 = "轮廓范围"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -42395,7 +42214,6 @@ lore2 = "每次弹跳的伤害"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "钉死"
-description = "箭矢命中被你的缚网箭钉住、靠着你放置的方块站立的生物时，会把它钉在墙上，使它片刻完全无法移动。"
 lore1 = "钉死时间"
 lore2 = "再次作用于同一目标的间隔"
 
@@ -42414,7 +42232,6 @@ usage = "副手持药水时把弓拉满"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "碎裂射击"
-description = "在空中射中喷溅型药水，无论是你的还是女巫的，它会当场炸开，药水云范围更大。"
 lore1 = "溅射半径倍率"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -42441,12 +42258,9 @@ lore2 = "远距离时的掉书概率倍率"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "破护者"
-description = "穿透箭会无视保护附魔，如同护甲没有附魔。目标穿戴的每级保护反而会增加伤害。"
-lore1 = "每级保护的伤害"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "重掷射击"
-description = "满弦射中附魔台的箭会像附魔重选一样为你重新随机其选项，花费同样的青金石和等级。"
 lore1 = "离你最远的附魔台"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -42610,7 +42424,6 @@ usage = "拉弓时扫视生物"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "刷子射击"
-description = "射中可疑的沙子或沙砾时，会立即以考古学家的抽取结果把它刷开，并由拾物射击把发现物送到你身边。"
 lore1 = "稀有发现的概率"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -42633,18 +42446,14 @@ lore2 = "额外伤害"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "荆棘箭"
-description = "插在草方块、泥土或耕地上的箭矢会消耗背包里的一个甜浆果，在那里种下甜浆果丛。困在其中的生物会像碰到普通浆果丛一样减速并受伤。"
-lore1 = "浆果丛生长阶段"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "花粉箭"
-description = "箭矢在落点炸出花粉，催熟周围的农作物。"
 lore1 = "生长半径"
 usage = "副手持花时射击"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "稻草人架势"
-description = "站在耕地上射出的箭矢飞得更快，让你守住自己的田地。"
 lore1 = "额外箭矢速度"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -42660,7 +42469,6 @@ lore1 = "目标燃烧时间"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "黄金射击"
-description = "猪灵会像收到金锭一样与你以物易物。拾物射击会把交换所得带给你。"
 lore1 = "每次射击的金锭数"
 usage = "副手持金锭时射击猪灵"
 
@@ -42693,7 +42501,6 @@ lore1 = "减速时间"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "杂耍射击"
-description = "被你的缚网箭抬起的目标会暴露在你的下落挥砍之下：对它的剑暴击，也就是猩红旋风背后的那一击，会造成额外伤害。"
 lore1 = "额外伤害"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -42708,7 +42515,6 @@ lore1 = "每次损坏从末影箱移出的盾牌数"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "箭矢囤积"
-description = "被你的盾牌挡下的箭矢和三叉戟会被拉进你的末影箱，而不是掉落。"
 lore1 = "吸取范围（方块）"
 lore2 = "也会吸取三叉戟的等级"
 
@@ -42884,8 +42690,6 @@ lore2 = "傀儡范围（方块）"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "矿石锁定"
-description = "用普通末影珍珠标记矿石，再投出它即可远程开采该矿石并把掉落物拉到你身边，自动熔炼对你生效时会被熔炼。"
-lore1 = "最远的标记矿石（方块）"
 usage = "手持末影珍珠潜行击打矿石，然后投掷。"
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -42895,7 +42699,6 @@ lore1 = "抵达时的定身时间"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "锚定裂隙"
-description = "虚空之子在你手持重锤时解除飘浮让你下落，这次下落会变成陨星节奏的俯冲，下落越远，落地时对周围地面的冲击越猛。"
 lore1 = "计入的最大下落方块数"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -42945,9 +42748,6 @@ lore2 = "工作的合成器数"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "打捞传送钥"
-description = "用宝库传送钥绑定沉没的箱子或木桶，即可在水面上打开它。"
-lore1 = "绑定范围（方块）"
-usage = "看着箱子，手持传送钥潜行 + 左键点击水面。"
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "远程货运"
@@ -43047,7 +42847,6 @@ lore1 = "隐身持续时间"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "紫颂逃脱"
-description = "没有末影珍珠时，虚空之子可以改为消耗紫颂果。"
 lore1 = "每次获救的紫颂果数"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -43169,7 +42968,6 @@ usage = "副手持盾牌并使用水流喷射"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "喷射尾流"
-description = "水流喷射会带上你的药剂。被你喷射掠过的玩家会在短时间内获得你亲手酿造并饮用的药水有益效果的副本。"
 lore1 = "副本持续时间"
 lore2 = "共享的效果数"
 
@@ -43230,7 +43028,6 @@ lore1 = "额外鱼的概率"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "深处垂线"
-description = "在 Y 0 以下钓鱼时，可能钓上粗铁、粗金、粗铜、青金石，偶尔还有钻石；拥有主矿脉时，粗矿会变成锭。"
 lore1 = "额外抽取中矿石的占比"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -43312,7 +43109,6 @@ lore1 = "定住时间"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "雷霆冲刺"
-description = "在雨中，终点距离生物 2 格以内的空中冲刺会对它召下风暴之击的闪电。"
 lore1 = "风暴之击伤害"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -43367,7 +43163,6 @@ lore1 = "遗物概率"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "潜水钟"
-description = "在水下站在与你绑定的铁傀儡 3 格以内会补满氧气，就像生物氧气瓶从傀儡身上抽取氧气一样。"
 lore1 = "每秒补回的气泡数"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -43600,7 +43395,6 @@ lore2 = "圈存在时间"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "混药烟雾"
-description = "烟雾弹会把一瓶滞留型药水混入烟雾。在其中被致盲的生物也会获得它的效果。每次投掷一瓶药水。"
 lore1 = "药水时长的比例"
 usage = "另一只手持滞留药水。"
 
@@ -43612,12 +43406,9 @@ usage = "副手持火药。"
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "瘟疫烟雾"
-description = "中毒或凋零会在烟雾弹的烟雾中扩散：其中带有该效果的一个生物会传给云中的其他所有生物，每颗烟雾弹一次。"
-lore1 = "扩散效果持续时间"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "扑杀一击"
-description = "未被察觉时，在空中冲刺或离开墙面后 1 秒内命中，会像死亡印记那样直接击杀生命值超出其上限的生物。"
 lore1 = "死亡印记生命值上限提高到"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "获得材料的比例"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "偷来的图样"
-description = "对掠夺者、卫道士或猪灵进行未被察觉的攻击，可以窃取其武器的图样。你下一次制作该武器时会返还部分材料。"
 lore1 = "每次未被察觉攻击的几率"
 lore2 = "返还材料的比例"
 
@@ -43697,13 +43487,10 @@ lore2 = "每次吸引的最大掉落物"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "溢出夺取"
-description = "背包已满时，物品夺取会把抓到的东西送到你最近的采集者傀儡那里，由它带回家。仅在潜行时：掉落物落在傀儡脚下，由工作中的采集者带回家。"
 lore1 = "采集者傀儡范围（格）"
-usage = "背包满时潜行"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "岩浆夺取"
-description = "潜行时，物品夺取会在掉落物被烧毁前把它们从岩浆和火中拉出来。"
 lore1 = "岩浆和火上的范围（格）"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "矿石范围（格）"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "静默伐木"
-description = "融入暗影隐藏你时，用斧头砍原木不会打破你的隐蔽，倒下的木头也不会惊动任何东西。"
-lore1 = "每次蹲伏的原木"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "暗影勘查"
@@ -43809,12 +43594,10 @@ lore1 = "潜行拉开的格数"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "盲侧"
-description = "对没看见你的生物，处决之锋会在其生命值比例更高时就生效。"
 lore1 = "加到低生命值阈值上的数值"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "断刃"
-description = "战斗中你的剑损坏或脱手时，你的拳头会立即准备就绪：连续重拳开始时就带有层数。"
 lore1 = "起始连击层"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "回复的生命值（半颗心）"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "砖块格挡"
-description = "在攻击者挥击的瞬间在你和它之间放置方块，会把这一击当作格挡，并使反击时机就绪。"
-lore1 = "放置时机"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "箭矢反击"
@@ -43941,7 +43722,6 @@ lore2 = "剑上油的持续时间"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "磨砺拳套"
-description = "砺刃仪式也会磨练你的指节：只要剑保持锋利，铁拳就打得更重。"
 lore1 = "出拳伤害"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "地面燃烧时间"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "岩浆突刺"
-description = "越过岩浆的突进打击会以一大步带你跨过去并给予抗火，你的靴子会落在对岸。"
 lore1 = "可跨越的最大岩浆宽度"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "出拳伤害的比例"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "流转铭文"
-description = "剑势流转的连段在你未被击中的情况下结束时，其层数会作为知识回声的充能注入你副手的附魔书。"
 lore1 = "每层充能"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "战利品抽取几率"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "羊驼炮兵"
-description = "你的羊驼会朝你射击的目标或伤害你的对象吐口水。口水带有你的钉缚射击，3 级时还带浮空射击。"
 lore1 = "每只羊驼的吐口水间隔"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "取回的最远击杀（格）"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "遗物猎犬"
-description = "你待命的狼会嗅出附近可疑的沙子和沙砾，把它挖开，带给你考古学家本会找到的东西。"
 lore1 = "嗅探半径"
 lore2 = "挖掘间隔"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "岩浆取物"
-description = "你待命的狼会涉入岩浆取回掉落的物品并带回来，期间不受高温伤害。它们去取的物品不会烧毁。"
 lore1 = "取回范围"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "迟滞持续时间"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "受咒圣餐"
-description = "被动：你所穿护甲上的每个绑定诅咒或消失诅咒，都会让猩红浪潮更重地惩罚攻击者。打你的生物或玩家会额外损失生命值，你获得这些生命值，每个诅咒还会让它受到额外荆棘伤害。"
-lore1 = "每个诅咒的额外汲取"
-lore2 = "每个诅咒的荆棘伤害"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "倒刺回敬"
@@ -44725,8 +44497,6 @@ lore1 = "到被咬生物的范围"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "鱼骨"
-description = "被动：你在水中或雨中，不死之身用的骨头（消耗一根骨头吸收重击的一部分）用完时挨打，会改为消耗一条生鳕鱼或生鲑鱼，吸收这一击的一部分。"
-lore1 = "每条鱼相当于一根骨头吸收的比例"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "潮汐之痛"
@@ -44756,7 +44526,6 @@ lore2 = "最多储存的坠落"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "裂隙汲取"
-description = "被动：猩红浪潮的汲取会从伤害你的对象身上吸取生命值给你。生物或玩家击中你时，如果你携带的末影印记珍珠中困住的生物在范围内，也会被汲取（手持末影珍珠潜行 + 左键点击生物）。"
 lore1 = "被汲取的距离（格）"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "每秒损失的生命值"
 lore2 = "血迹持续时间"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "魂土汲取"
-description = "被动：你站在灵魂沙或灵魂土上时，你造成的伤害会在猩红浪潮的治疗（把你造成的所有伤害的一部分作为生命值返还）之外，额外治疗你一定比例，每秒有它自己的上限。"
 lore1 = "额外汲取治疗"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "每次击杀抵消的延迟伤害"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "头颅复生"
-description = "副手拿着凋灵骷髅头颅时唤起的骸骨仆从会戴上头颅，头颅被消耗，它造成的伤害更高，3 级起它的攻击还会附带凋零。"
 lore1 = "额外伤害"
-lore2 = "命中附带凋零"
-usage = "手持骨头潜行 + 右键点击，副手持凋灵骷髅头颅"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "骸骨矿工"
@@ -44844,7 +44608,6 @@ usage = "手持骨头潜行 + 右键点击，副手持附魔书"
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "坠落仆从"
-description = "你下落时唤起的骸骨仆从会落在你前方几格的地面上。如果你在几秒内的下一次近战攻击也在下落中命中，该仆从周围的敌对生物会分担这次伤害的一部分。"
 lore1 = "你这一击的比例"
 usage = "下落时手持骨头潜行 + 右键点击"
 
@@ -44855,7 +44618,6 @@ lore1 = "附带的远程效果"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "珍珠墓"
-description = "在你的末影珍珠仍在空中时唤起的骸骨仆从，会移到珍珠落点，而不是留在你脚边。"
 lore1 = "每次投掷的仆从"
 usage = "投掷末影珍珠，然后在它落地前手持骨头潜行 + 右键点击"
 
@@ -44872,9 +44634,7 @@ lore1 = "仆从距你的范围"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "钢铁养成"
-description = "副手拿着巧匠之杖并看着你的某个傀儡时唤起的骸骨仆从，会出现在那个傀儡身旁并留在那里守卫，而不是跟随你。"
 lore1 = "傀儡范围"
-usage = "看着你的傀儡，手持骨头潜行 + 右键点击，副手持巧匠之杖"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "田间帮工"
@@ -44883,9 +44643,7 @@ lore1 = "范围"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "凋零仆从"
-description = "副手拿着凋灵骷髅头颅时唤起的骸骨仆从会戴上头颅，头颅被消耗，它的每次攻击都会附带数秒凋零。"
 lore1 = "每次攻击的凋零"
-usage = "手持骨头潜行 + 右键点击，副手持凋灵骷髅头颅"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "无声仆从"
@@ -44899,9 +44657,6 @@ lore1 = "每个目标的削减护甲层"
 lore2 = "盾牌击落"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "破盾合掌"
-description = "震波合掌会推开举着盾牌的生物，并像斧头那样让盾牌失效。"
-lore1 = "盾牌放下的时间"
 usage = "潜行并对空气出拳"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "防火持续时间"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "扒窃刺拳"
-description = "生物没察觉到的一击所触发的终结技缴械，可以把打落的物品直接放进你的背包。"
-lore1 = "收入囊中的几率"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "神经打击"
@@ -44981,7 +44734,6 @@ lore1 = "每秒储存的心"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "瘟疫合掌"
-description = "震波合掌会把锥形范围内生物身上的中毒和凋零传给范围内的其他一切。"
 lore1 = "传播的时间比例"
 usage = "潜行并对空气出拳"
 
@@ -45062,7 +44814,6 @@ lore2 = "所需封闭面数（含屋顶）"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "偷来的补剂"
-description = "疾跑重拳会从目标身上扯下一个有益效果，连同剩余时长转移到你身上。长效酿造会延长你夺来的效果。"
 lore1 = "夺取的最长时间"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "速度倍数"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "疾风药剂"
-description = "震波合掌会把滞留型药水云沿锥形范围向前吹。被它抛出的生物会带着药水云的效果。"
 lore1 = "携带效果的时间"
 usage = "潜行并对空气出拳"
 
@@ -45088,19 +44838,13 @@ lore1 = "速度倍数"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "剥离一击"
-description = "不断连击的终结技把附魔物品从生物手中打落时，其最高的附魔可能脱离，以附魔书的形式掉在旁边。"
-lore1 = "几率"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "击倒心得"
-description = "疾跑重拳杀死穿着附魔装备的生物时，会在你脚边再掉落一次该装备的奥术汲取经验。"
-lore1 = "经验倍数"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "空白之握"
-description = "不断连击达到高层数时，你的下一拳会暂时移除目标手持武器上最高的附魔，让它只能用普通的刀刃和你打。"
 lore1 = "所需连击层数"
-lore2 = "被取走的时间"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "坠落合掌"
@@ -45127,8 +44871,6 @@ lore2 = "墙壁弹跳"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "接箭"
-description = "空手接住飞来的箭。箭会进入你的背包。"
-lore1 = "接箭范围"
 usage = "空手拳击飞来的箭"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "额外距离（格）"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "接刃"
-description = "不断连击的终结技把剑从生物手中打落时，它可能落入你空着的主手。你用它的第一击无论目标生命值多少都算作处决之锋的一击。"
-lore1 = "接住几率"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "由拳换剑"
@@ -45228,7 +44968,6 @@ usage = "空手拳击树的底部"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "偷来的手斧"
-description = "不断连击的终结技打落斧头时，会把它直接甩回持斧者身上，造成一次投掷飞斧的命中。"
 lore1 = "伤害"
 
 [adapt.mutated.signature.unarmed.axes.third]

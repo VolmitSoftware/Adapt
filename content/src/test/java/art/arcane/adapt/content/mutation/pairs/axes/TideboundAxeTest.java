@@ -5,13 +5,16 @@ import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -32,6 +35,18 @@ class TideboundAxeTest {
   @AfterEach
   void stop() {
     axes.close();
+  }
+
+  @Test
+  void theStormCatchesNearbyCreaturesButSparesThoseOutsideItsReach() {
+    axes.bench.ability("axes", "seaborne", AbilitySlot.FIRST, 3);
+    axes.bench.world.weather(true, false).rainFalls(true);
+    FakeLiving near = MutationKit.zombie(axes.bench.world, 1.5D, 62D, 8.5D);
+    FakeLiving far = MutationKit.zombie(axes.bench.world, 4.5D, 62D, 8.5D);
+    axes.land(axes.stamped(8D), axes.bench.world.blockAt(0, 62, 8));
+    axes.bench.advance(2);
+    assertThat(near.damageTaken()).isPositive();
+    assertThat(far.damageTaken()).isZero();
   }
 
   @Test

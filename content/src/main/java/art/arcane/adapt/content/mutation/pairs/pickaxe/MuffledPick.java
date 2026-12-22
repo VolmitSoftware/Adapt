@@ -68,6 +68,6 @@ public final class MuffledPick extends PairAbility<MuffledPick.Config> {
   @ConfigDescription("Sculk sensors and shriekers do not hear most of your sneaking mining.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of sneaking mining sculk ignores at levels 1, 2 and 3.", impact = "Higher values keep the Warden asleep more reliably.")
-    double[] ignoreChanceByLevel = {0.5D, 0.75D, 1D};
+    double[] ignoreChanceByLevel = {0.75D, 0.9D, 1D};
   }
 }

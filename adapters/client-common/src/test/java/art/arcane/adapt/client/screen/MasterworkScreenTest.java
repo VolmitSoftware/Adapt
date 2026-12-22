@@ -42,7 +42,7 @@ class MasterworkScreenTest {
             + "each worth 4% move speed; at 5 stacks Agility moves have no cooldown. Flow ends 3s after you stop moving. You also keep one "
             + "double jump in mid-air (not while Rift Blink's trigger is Double-jump), given back by every Wall Jump kick.";
 
-    private static ScreenFixture page(MasterworkState state, boolean debug) {
+    static ScreenFixture page(MasterworkState state, boolean debug) {
         CatalogView base = PreviewSamples.catalog();
         CatalogView catalog = new CatalogView(base.revision(), base.locale(), base.skills(), base.preferences(),
                 new MasterworkView(MasterworkControlTest.REQUIRED, MasterworkControlTest.BONUS, 20, 30, List.of(new MasterworkView.Entry("agility",

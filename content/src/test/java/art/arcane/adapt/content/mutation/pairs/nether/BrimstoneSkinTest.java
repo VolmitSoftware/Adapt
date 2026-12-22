@@ -42,11 +42,10 @@ class BrimstoneSkinTest {
   }
 
   @Test
-  void theTopLevelNeedsThreeBreaksPerStack() {
+  void theTopLevelNeedsTwoBreaksPerStack() {
     nether.bench.platform.host().effect(RESISTANCE, EffectCategory.BENEFICIAL, false);
     nether.learn(AbilitySlot.THIRD, 3, BrimstoneSkin.class);
 
-    nether.bench.breakBlock(nether.stone("netherrack"));
     nether.bench.breakBlock(nether.stone("netherrack"));
     assertThat(nether.bench.player.hasEffect(RESISTANCE)).isFalse();
     nether.bench.breakBlock(nether.stone("netherrack"));

@@ -132,6 +132,6 @@ public final class StripTheFallen extends PairAbility<StripTheFallen.Config> {
   @ConfigDescription("A sword kill on a mob in armor can break one piece down into your inventory.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a sword kill on an armored mob breaks a piece down, at levels 1, 2 and 3.", impact = "Higher values salvage more often.")
-    double[] chanceByLevel = {0.15D, 0.30D, 0.50D};
+    double[] chanceByLevel = {0.35D, 0.55D, 0.8D};
   }
 }

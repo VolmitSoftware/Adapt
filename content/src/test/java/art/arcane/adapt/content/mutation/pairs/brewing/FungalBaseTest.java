@@ -60,12 +60,12 @@ class FungalBaseTest {
 
     assertThat(base.potionContents().orElseThrow().potion()).isEqualTo(Id.minecraft("awkward"));
     assertThat(base.potionContents().orElseThrow().customEffects())
-        .containsExactly(EffectInstance.of(BrewTestKit.FIRE_RESISTANCE, 200, 0));
+        .containsExactly(EffectInstance.of(BrewTestKit.FIRE_RESISTANCE, 600, 0).withParticles(true));
     assertThat(Brews.brewedBy(base, bench.player)).isTrue();
   }
 
   @Test
-  void theTopLevelWarpedBaseCarriesSlowFallingForThirtySecondsIntoTheNextBrew() {
+  void theTopLevelWarpedBaseCarriesSlowFallingForNinetySecondsIntoTheNextBrew() {
     bench.ability("brewing", "nether", AbilitySlot.SECOND, 3);
     FungalBase ability = bench.handler("brewing", "nether", AbilitySlot.SECOND, FungalBase.class);
     ItemRef base = finish(recipe(ability, "warped_fungus"));
@@ -74,7 +74,7 @@ class FungalBaseTest {
     BrewEvent brew = bench.adapt.post(new BrewEvent(block, FakeItem.of("sugar"), List.of(base), results, 10, 0));
 
     assertThat(Brews.effects(brew.results().get(0)))
-        .contains(EffectInstance.of(BrewTestKit.SLOW_FALLING, 600, 0), EffectInstance.of(BrewTestKit.SPEED, 3600, 0));
+        .contains(EffectInstance.of(BrewTestKit.SLOW_FALLING, 1800, 0).withParticles(true), EffectInstance.of(BrewTestKit.SPEED, 3600, 0));
   }
 
   @Test

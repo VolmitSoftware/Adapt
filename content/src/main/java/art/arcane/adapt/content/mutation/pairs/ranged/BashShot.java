@@ -1,10 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
-import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -15,124 +15,167 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
-import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
-import art.arcane.adapt.content.adaptation.ranged.RangedFloaters;
+import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
-import art.arcane.adapt.content.adaptation.ranged.RangedSnares;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Ranged leading Blocking, second ability: an arrow loosed soon after a Bulwark Bash flies fully drawn, and Floaters
- * lifts the bashed mob when that arrow hits it.
+ * Ranged leading Blocking, second ability: a melee blow that lands on your shield while you draw is bashed back with
+ * Bulwark Bash's shove, and your next shot at the attacker flies at full draw speed as a critical hit.
  */
 public final class BashShot extends PairAbility<BashShot.Config> {
-  private static final ProjectileMemo<Lift> LIFTS = ProjectileMemo.create();
-  private final Map<UUID, Bash> bashes = playerState();
+  private static final Set<DamageCause> MELEE = Set.of(DamageCause.ENTITY_ATTACK, DamageCause.ENTITY_SWEEP_ATTACK);
+  private static final double MILLIS_PER_TICK = 50D;
+  private final Map<UUID, Mark> marks = playerState();
+  /** Per player, the tick each bashed attacker can be bashed again. */
+  private final Map<UUID, Map<UUID, Long>> bashed = playerState();
 
   public BashShot(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bell"));
   }
 
   @Override
+  public boolean quietVoice() {
+    return true;
+  }
+
+  @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.duration(byLevel(getConfig().windowTicksByLevel, level) * 50D, 1), 1);
-    statLore(v, byLevel(getConfig().floatersLevelByLevel, level), 2);
+    statLore(v, Format.f(byLevel(getConfig().shoveBlocksByLevel, level), 0), 1);
+    statLore(v, Format.duration(getConfig().critWindowMillis, 1), 2);
+    statLore(v, Format.duration(getConfig().perAttackerMillis, 1), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void after(EntityDamageByEntityEvent e) {
-    if (!(e.damager() instanceof PlayerRef player) || e.isCancelled() || !(e.entity() instanceof LivingRef target)
-        || !BlockingBulwarkBash.landed(player, e) || getActiveLevel(player) <= 0) {
+    if (!(e.entity() instanceof PlayerRef player) || !MELEE.contains(e.cause())
+        || !(e.damager() instanceof LivingRef attacker) || attacker.uuid().equals(player.uuid())
+        || getActiveLevel(player) <= 0 || !ArrowShots.drawingLauncher(player)
+        || !(PaviseArcher.covered(player, e) || BlockingShields.blocker(this, e) != null)) {
       return;
     }
-    bashes.put(player.uuid(), new Bash(target, AdaptApi.clock().tick()));
-    RangedFidelity.outline(player, "bash", target, new Rgb(170, 140, 90),
-        byLevel(getConfig().windowTicksByLevel, getActiveLevel(player)));
+    Map<UUID, Long> again = bashed.get(player.uuid());
+    if (again != null && AdaptApi.clock().tick() < again.getOrDefault(attacker.uuid(), 0L)) {
+      return;
+    }
+    fire(player, attacker, player.location(), false, new Bash(attacker));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
-    if (player == null || !bashes.containsKey(player.uuid()) || getActiveLevel(player) <= 0) {
+    Mark mark = player == null ? null : marks.get(player.uuid());
+    if (mark == null || AdaptApi.clock().tick() > mark.until() || getActiveLevel(player) <= 0
+        || !mark.attacker().isValid() || mark.attacker().isDead()
+        || !aimedAt(player, mark.attacker(), ArrowShots.arrow(e))) {
       return;
     }
-    fire(player, null, player.location(), false, e);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void hit(EntityDamageByEntityEvent e) {
-    Lift lift = LIFTS.get(e.damager());
-    if (lift == null || e.isCancelled() || !lift.target().equals(e.entity().uuid()) || !(e.entity() instanceof LivingRef target)) {
-      return;
-    }
-    LIFTS.remove(e.damager());
-    RangedFloaters floaters = PairAbility.owned(RangedFloaters.ID, RangedFloaters.class);
-    if (floaters == null || !floaters.isEnabled()) {
-      return;
-    }
-    RangedSnares.levitate(target, floaters.getDurationTicks(lift.floatersLevel()), floaters.getAmplifier(lift.floatersLevel()));
-    cue(target, FxCue.of(RangedPairCues.BASH_LIFT), FxPriority.COMBAT, FxKind.AESTHETIC, null,
-        (FxEmitter emitter) -> emitter.column(Particles.END_ROD, 8, 1.8D));
+    fire(player, mark.attacker(), player.location(), false, new Shot(ArrowShots.arrow(e)));
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    EntityShootBowEvent shot = context(EntityShootBowEvent.class);
     PlayerRef player = use.player();
-    Bash bash = bashes.remove(player.uuid());
-    if (shot == null || bash == null
-        || AdaptApi.clock().tick() - bash.tick() > byLevel(getConfig().windowTicksByLevel, use.level())) {
+    Bash bash = context(Bash.class);
+    if (bash != null) {
+      return bash(player, bash.attacker(), use.level());
+    }
+    Shot shot = context(Shot.class);
+    return shot == null ? Outcome.MISSED : crit(player, shot, use.level());
+  }
+
+  private Outcome bash(PlayerRef player, LivingRef attacker, int level) {
+    if (!canDamageTarget(player, attacker)) {
       return Outcome.MISSED;
     }
-    ProjectileRef arrow = ArrowShots.arrow(shot);
-    Vec3 velocity = arrow.velocity();
-    double speed = velocity.length();
-    if (speed > 1.0E-3D && speed < getConfig().fullDrawSpeed) {
-      arrow.setVelocity(velocity.multiply(getConfig().fullDrawSpeed / speed));
-    }
-    arrow.setCritical(true);
-    if (bash.target().isValid()) {
-      LIFTS.set(arrow, new Lift(bash.target().uuid(), byLevel(getConfig().floatersLevelByLevel, use.level())));
-    }
-    cue(player.location(), new FxCue(RangedPairCues.BASH_SHOT, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+    long now = AdaptApi.clock().tick();
+    BlockingBulwarkBash.shove(this, player, attacker, byLevel(getConfig().shoveBlocksByLevel, level), getConfig().slowTicks);
+    marks.put(player.uuid(), new Mark(attacker, now + ticks(getConfig().critWindowMillis)));
+    Map<UUID, Long> again = bashed.computeIfAbsent(player.uuid(), (UUID id) -> new ConcurrentHashMap<>());
+    again.values().removeIf((Long tick) -> tick <= now);
+    again.put(attacker.uuid(), now + ticks(getConfig().perAttackerMillis));
+    addStat(player, "ranged.bash-shot.attackers-bashed", 1);
+    Loc feet = attacker.location();
+    cue(feet, new FxCue(RangedPairCues.BASH_SHOT, FxArgs.builder()
+            .vector("direction", player.location().direction().withY(0D)).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.burst(Particles.CLOUD, 8, 0.4D));
+    return Outcome.QUIET;
+  }
+
+  private Outcome crit(PlayerRef player, Shot shot, int level) {
+    marks.remove(player.uuid());
+    ArrowShots.raiseToFullDraw(shot.arrow(), getConfig().fullDrawSpeed, true);
+    addStat(player, "ranged.bash-shot.crit-shots", 1);
+    cue(FxAnchors.hand(player, Hand.MAIN_HAND), new FxCue(RangedPairCues.BASH_CRIT,
+            FxArgs.builder().vector("direction", player.eyeLocation().direction()).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
         (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 8, 0.4D));
-    return Outcome.INSTANT;
+    return Outcome.QUIET;
   }
 
-  private record Bash(LivingRef target, long tick) {
+  /** Whether the shot leaves within the aim cone of the target, judged level so a shot at its head or feet counts. */
+  private boolean aimedAt(PlayerRef player, LivingRef target, ProjectileRef arrow) {
+    Vec3 toward = target.location().position().subtract(player.location().position()).withY(0D);
+    Vec3 flight = arrow.velocity().withY(0D);
+    return toward.lengthSquared() > 1.0E-6D && flight.lengthSquared() > 1.0E-6D
+        && flight.normalize().dot(toward.normalize()) >= Math.cos(Math.toRadians(getConfig().aimConeDegrees));
   }
 
-  private record Lift(UUID target, int floatersLevel) {
+  private static long ticks(long millis) {
+    return Math.round(millis / MILLIS_PER_TICK);
   }
 
-  @ConfigDescription("An arrow loosed soon after a Bulwark Bash flies fully drawn, and Floaters lifts the bashed mob when it hits.")
+  /** A melee blow the shield took and who threw it. */
+  private record Bash(LivingRef attacker) {
+  }
+
+  /** A bow shot about to leave toward the attacker that was bashed. */
+  private record Shot(ProjectileRef arrow) {
+  }
+
+  /** The bashed attacker and the tick the crit window on it closes. */
+  private record Mark(LivingRef attacker, long until) {
+  }
+
+  @ConfigDescription("A melee hit that lands on your shield while you draw bashes the attacker back, and your next shot at it flies at full draw speed as a critical hit.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
-    List<String> launchers = new ArrayList<>(ShotFilter.BOW);
+    List<String> launchers = new ArrayList<>(ShotFilter.BOWS);
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
-    @ConfigDoc(value = "Ticks after a bash in which an arrow gets the full draw, at levels 1, 2 and 3.", impact = "Higher values give more time to switch to the bow.")
-    int[] windowTicksByLevel = {20, 30, 40};
-    @ConfigDoc(value = "Floaters level used for the lift at levels 1, 2 and 3.", impact = "Higher values lift the bashed mob longer and higher.")
-    int[] floatersLevelByLevel = {1, 2, 3};
-    @ConfigDoc(value = "Speed of a fully drawn arrow, in blocks per tick.", impact = "Higher values make the shot fly faster and hit harder.")
+    @ConfigDoc(value = "Blocks the attacker is bashed back at levels 1, 2 and 3.", impact = "Higher values throw the attacker farther back.")
+    double[] shoveBlocksByLevel = {3D, 4D, 5D};
+    @ConfigDoc(value = "Ticks the bashed attacker is slowed.", impact = "Higher values keep the attacker slow for longer.")
+    int slowTicks = 30;
+    @ConfigDoc(value = "Milliseconds after a bash in which your next shot at the attacker flies at full draw as a critical hit.", impact = "Higher values give more time to answer.")
+    long critWindowMillis = 3_000L;
+    @ConfigDoc(value = "Milliseconds before the same attacker can be bashed again.", impact = "Higher values stop an attacker being bounced back as often.")
+    long perAttackerMillis = 4_000L;
+    @ConfigDoc(value = "Widest sideways angle between your shot and the attacker, in degrees, for a shot to count as aimed at it.", impact = "Higher values forgive a looser aim.")
+    double aimConeDegrees = 25D;
+    @ConfigDoc(value = "Speed of a fully drawn arrow, in blocks per tick.", impact = "Higher values make the answering shot fly faster and hit harder.")
     double fullDrawSpeed = 3D;
   }
 }

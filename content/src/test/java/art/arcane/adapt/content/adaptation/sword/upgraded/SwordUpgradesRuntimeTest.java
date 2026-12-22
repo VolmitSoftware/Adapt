@@ -1,11 +1,14 @@
 package art.arcane.adapt.content.adaptation.sword.upgraded;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.client.server.hud.AbilityGlyphs;
 import art.arcane.adapt.engine.mutation.PairKeys;
 import art.arcane.adapt.api.mutation.SkillPair;
 
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
+import art.arcane.adapt.content.mutation.pairs.swords.SwordsCueSpy;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.engine.adaptation.AdaptationLearningTransaction;
@@ -33,12 +36,21 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 
 class SwordUpgradesRuntimeTest {
   private static final Id MAGIC = Id.minecraft("magic");
@@ -187,6 +199,65 @@ class SwordUpgradesRuntimeTest {
     witherblade.stopHealing(other, 0L);
     assertThat(adapt.post(new EntityRegainHealthEvent(other, 2D, EntityRegainHealthEvent.Reason.REGEN)).isCancelled())
         .isFalse();
+  }
+
+  @Test
+  void witherbladeCutsTheBodyAndCoatsTheEdgeForTheWitherAndShowsItsCooldown() {
+    mutate();
+    Witherblade witherblade = learn(Witherblade.class, 1);
+    FakeLiving target = zombie();
+    try (SwordsCueSpy spy = new SwordsCueSpy();
+         MockedStatic<FidelityKit> fidelity = mockStatic(FidelityKit.class, CALLS_REAL_METHODS);
+         MockedStatic<AbilityGlyphs> glyphs = mockStatic(AbilityGlyphs.class, CALLS_REAL_METHODS)) {
+      hit(target, 4D, false);
+
+      assertThat(spy.named("witherblade")).hasSize(1);
+      assertThat(spy.named("witherblade").get(0).fallbackParticles()).doesNotContain(Id.minecraft("smoke"));
+      SwordsCueSpy.Sent wound = spy.named("witherblade_wound").get(0);
+      SwordsCueSpy.Sent edge = spy.named("witherblade_edge").get(0);
+      assertThat(wound.entity()).isEqualTo(target);
+      assertThat(wound.args().integer("ticks", 0)).isEqualTo(60);
+      assertThat(wound.args().number("chest", 0D)).isEqualTo(target.height() * 0.6D);
+      assertThat(edge.entity()).isEqualTo(player);
+      assertThat(edge.args().integer("ticks", 0)).isEqualTo(60);
+      assertThat(target.effect(WITHER).particles()).isFalse();
+      glyphs.verify(() -> AbilityGlyphs.cooldown(eq(player.uuid()), eq(witherblade), anyLong(), eq(3_500L)), times(1));
+      fidelity.verify(() -> FidelityKit.layer(any(), any(), any(), anyInt(), anyInt()), never());
+
+      platform.scheduler().advance(61);
+
+      assertThat(wound.attach().ended()).isTrue();
+      assertThat(edge.attach().ended()).isTrue();
+    }
+  }
+
+  @Test
+  void aFreshWitherbladeHitEndsTheEdgeStillRunning() throws InterruptedException {
+    mutate();
+    learn(Witherblade.class, 3);
+    FakeLiving target = zombie();
+    try (SwordsCueSpy spy = new SwordsCueSpy()) {
+      hit(target, 4D, false);
+      Thread.sleep(1_600L);
+      hit(target, 4D, false);
+
+      List<SwordsCueSpy.Sent> edges = spy.named("witherblade_edge");
+      assertThat(edges).hasSize(2);
+      assertThat(edges.get(0).attach().ended()).isTrue();
+      assertThat(edges.get(1).attach().ended()).isFalse();
+    }
+  }
+
+  @Test
+  void theWoundAngleIsTakenInTheTargetsBodyFrame() {
+    mutate();
+    learn(Witherblade.class, 1);
+    FakeLiving target = zombie();
+    try (SwordsCueSpy spy = new SwordsCueSpy()) {
+      hit(target, 4D, false);
+
+      assertThat(spy.named("witherblade_wound").get(0).args().number("angle", 0D)).isCloseTo(90D, within(1.0E-6D));
+    }
   }
 
   private void mutate() {

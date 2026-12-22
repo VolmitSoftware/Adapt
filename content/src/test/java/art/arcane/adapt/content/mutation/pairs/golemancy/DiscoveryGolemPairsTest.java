@@ -6,8 +6,6 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
-import art.arcane.adapt.content.golem.GolemMode;
-import art.arcane.adapt.content.mutation.pairs.discovery.ExplorersEscort;
 import art.arcane.adapt.content.mutation.pairs.discovery.PointedGaze;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
@@ -16,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Discovery leading Golemancy: Explorer's Escort and Pointed Gaze pick the golems that can answer. */
+/** Discovery leading Golemancy: Pointed Gaze picks the golems that can answer. */
 class DiscoveryGolemPairsTest extends GolemAbilityTest {
   @Override
   Class<? extends SimpleSkill<?>> partnerSkill() {
@@ -30,23 +28,7 @@ class DiscoveryGolemPairsTest extends GolemAbilityTest {
 
   @Override
   AbilitySlot slot() {
-    return AbilitySlot.SECOND;
-  }
-
-  @Test
-  void workingGolemsDoNotCrowdAFollowingGolemOutOfTheEscort() {
-    MutationAdaptation ability = bench.ability("discovery", "golemancy", AbilitySlot.SECOND, 1);
-    ExplorersEscort escort = bench.handler("discovery", "golemancy", AbilitySlot.SECOND, ExplorersEscort.class);
-    for (int i = 0; i < 8; i++) {
-      rig.golem(GolemBody.IRON, GolemCoreType.GATHERER, 2.5D + i, 0.5D).mode(GolemMode.WORK);
-    }
-    GolemRig.Golem follower = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 12.5D, 0.5D).mode(GolemMode.FOLLOW);
-    follower.mob().setHealth(50D);
-
-    Outcome outcome = escort.run(new BlockUse(bench.player, ability, escort.getSlot(), 1, null, bench.player.location()));
-
-    assertThat(outcome.landed()).isTrue();
-    assertThat(follower.mob().health()).isGreaterThan(50D);
+    return AbilitySlot.THIRD;
   }
 
   @Test

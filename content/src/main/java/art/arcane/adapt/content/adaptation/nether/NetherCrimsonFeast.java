@@ -58,6 +58,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 import java.util.Map;
@@ -256,11 +257,15 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
 
     addStat(p, "nether.crimson-feast.fungi-eaten", 1);
     xp(p, getConfig().xpPerFungus);
-    cue(p.eyeLocation(), new FxCue(NetherDeclarations.Cues.FUNGUS_BITE, FxArgs.builder()
-            .vector("direction", p.eyeLocation().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
+    Vec3 look = p.eyeLocation().direction();
+    Id fungus = item.type();
+    ItemRef crumbs = AdaptApi.platform().host().items().create(fungus);
+    cue(p.location(), new FxCue(NetherDeclarations.Cues.FUNGUS_BITE, FxArgs.builder()
+            .vector("direction", look).id("item", fungus).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p,
         (FxEmitter fallback) -> fallback
-            .particle(Particles.HAPPY_VILLAGER, 5, 0.2D, 0.1D, 0.2D, 0.1D, 0.0D)
-            .particle(Particles.CRIMSON_SPORE, 6, 0.3D, 0.2D, 0.3D, 0.1D, 0.0D)
+            .particle(Particles.itemCrack(crumbs), 5, look.x() * 0.25D, 1.45D + (look.y() * 0.25D), look.z() * 0.25D,
+                0.08D, 0.05D)
+            .particle(Particles.CRIMSON_SPORE, 3, 0.3D, 1.2D, 0.3D, 0.1D, 0.0D)
             .sound(Sounds.ENTITY_GENERIC_EAT, 0.6F, 1.1F));
     return true;
   }
@@ -296,7 +301,7 @@ public class NetherCrimsonFeast extends SimpleAdaptation<NetherCrimsonFeast.Conf
     p.addEffect(EffectInstance.of(FIRE_RESISTANCE, ticks, 0).withParticles(false));
     cue(p.location(), FxCue.of(NetherDeclarations.Cues.FIRE_WARD), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
         (FxEmitter fallback) -> fallback
-            .particle(Particles.FLAME, 3, 0.2D, 0.1D, 0.2D, 0.05D, 0.0D)
+            .particle(Particles.SMALL_FLAME, 3, 0D, 1.4D, 0D, 0.3D, 0.02D)
             .sound(Sounds.BLOCK_FIRE_AMBIENT, 0.25F, 1.2F));
   }
 

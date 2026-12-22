@@ -1,22 +1,39 @@
 package art.arcane.adapt.bukkit.event;
 
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
+import art.arcane.adapt.platform.entity.ExperienceOrbRef;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.event.AdaptEvent;
 import art.arcane.adapt.platform.event.entity.EntityInsideBlockEvent;
+import art.arcane.adapt.platform.event.entity.EntityLoadCrossbowEvent;
 import art.arcane.adapt.platform.event.entity.EntityPathfindEvent;
 import art.arcane.adapt.platform.event.entity.EntityWorldEvent;
+import art.arcane.adapt.platform.event.entity.WardenAngerChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
+import art.arcane.adapt.platform.event.player.PlayerPickupExperienceEvent;
+import art.arcane.adapt.platform.event.player.ShieldDisableEvent;
 import art.arcane.adapt.platform.event.player.PlayerStopUsingItemEvent;
 import art.arcane.adapt.platform.event.player.PlayerTradeEvent;
 import art.arcane.adapt.platform.event.player.PrePlayerAttackEntityEvent;
 import art.arcane.adapt.platform.event.server.ResourcesReloadedEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.EntityEquipment;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.CrossbowMeta;
 
 import java.util.List;
 import java.util.Map;
 
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.block;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.entity;
+import static art.arcane.adapt.bukkit.event.BukkitEventMaps.living;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.player;
 import static art.arcane.adapt.bukkit.event.BukkitTranslations.cancel;
 
@@ -31,7 +48,7 @@ final class PaperTranslations {
 
   static List<Translation<?>> all() {
     return List.of(ADD_TO_WORLD, REMOVE_FROM_WORLD, INSIDE_BLOCK, PATHFIND, PRE_ATTACK, STOP_USING, SLOT_CHANGE, TRADE, JUMP,
-        RESOURCES_RELOADED);
+        RESOURCES_RELOADED, SHIELD_DISABLE, PICKUP_EXPERIENCE, LOAD_CROSSBOW, WARDEN_ANGER);
   }
 
   static final Translation<com.destroystokyo.paper.event.entity.EntityAddToWorldEvent> ADD_TO_WORLD = BukkitTranslations.simple(
@@ -128,4 +145,87 @@ final class PaperTranslations {
   private static ResourcesReloadedEvent.Cause reloadCause(io.papermc.paper.event.server.ServerResourcesReloadedEvent.Cause cause) {
     return cause == null ? ResourcesReloadedEvent.Cause.UNKNOWN : RELOAD_CAUSES.get(cause);
   }
+
+  static final Translation<io.papermc.paper.event.player.PlayerShieldDisableEvent> SHIELD_DISABLE = BukkitTranslations.simple(
+      io.papermc.paper.event.player.PlayerShieldDisableEvent.class, ShieldDisableEvent.class, (event, poster) -> {
+        boolean cancelled = event.isCancelled();
+        int ticks = event.getCooldown();
+        Player player = event.getPlayer();
+        ShieldDisableEvent core = new ShieldDisableEvent(player(player), GapEventMaps.itemOrEmpty(shield(player)),
+            event.getDamager() instanceof LivingEntity attacker ? living(attacker) : null, ticks);
+        core.setCancelled(cancelled);
+        poster.post(core);
+        cancel(event, cancelled, core);
+        if (core.ticks() != ticks) {
+          event.setCooldown(core.ticks());
+        }
+      });
+
+  /** The shield a player blocks with: the item in use, else whichever hand holds a shield. */
+  static ItemStack shield(Player player) {
+    ItemStack active = player.getActiveItem();
+    if (active != null && !active.isEmpty()) {
+      return active;
+    }
+    ItemStack off = player.getInventory().getItemInOffHand();
+    return off.getType() == org.bukkit.Material.SHIELD ? off : player.getInventory().getItemInMainHand();
+  }
+
+  static final Translation<com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent> PICKUP_EXPERIENCE =
+      BukkitTranslations.simple(com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent.class,
+          PlayerPickupExperienceEvent.class, (event, poster) -> {
+            boolean cancelled = event.isCancelled();
+            PlayerPickupExperienceEvent core = new PlayerPickupExperienceEvent(player(event.getPlayer()),
+                (ExperienceOrbRef) entity(event.getExperienceOrb()));
+            core.setCancelled(cancelled);
+            poster.post(core);
+            cancel(event, cancelled, core);
+          });
+
+  static final Translation<io.papermc.paper.event.entity.EntityLoadCrossbowEvent> LOAD_CROSSBOW = BukkitTranslations.simple(
+      io.papermc.paper.event.entity.EntityLoadCrossbowEvent.class, EntityLoadCrossbowEvent.class, (event, poster) -> {
+        boolean cancelled = event.isCancelled();
+        Hand hand = BukkitEventMaps.hand(event.getHand());
+        EntityLoadCrossbowEvent core = new EntityLoadCrossbowEvent(living(event.getEntity()),
+            GapEventMaps.itemOrEmpty(event.getCrossbow()), hand == null ? Hand.MAIN_HAND : hand);
+        core.setCancelled(cancelled);
+        poster.post(core);
+        cancel(event, cancelled, core);
+        ItemRef projectile = core.projectile();
+        if (!core.isCancelled() && projectile != null) {
+          event.setCancelled(true);
+          loadCrossbow(event.getEntity(), event.getHand(), event.getCrossbow(), BukkitRefs.item(projectile));
+        }
+      });
+
+  /** Charges the crossbow with a handler's projectile in place of the ammunition vanilla would take. */
+  static void loadCrossbow(LivingEntity entity, EquipmentSlot hand, ItemStack crossbow, ItemStack projectile) {
+    if (!(crossbow.getItemMeta() instanceof CrossbowMeta meta)) {
+      return;
+    }
+    ItemStack charged = projectile.clone();
+    charged.setAmount(1);
+    meta.setChargedProjectiles(List.of(charged));
+    crossbow.setItemMeta(meta);
+    EntityEquipment equipment = entity.getEquipment();
+    if (equipment != null) {
+      equipment.setItem(hand, crossbow);
+    }
+    entity.getWorld().playSound(entity, Sound.ITEM_CROSSBOW_LOADING_END, entity instanceof Player ? SoundCategory.PLAYERS
+        : SoundCategory.HOSTILE, 1F, 1F);
+  }
+
+  static final Translation<io.papermc.paper.event.entity.WardenAngerChangeEvent> WARDEN_ANGER = BukkitTranslations.simple(
+      io.papermc.paper.event.entity.WardenAngerChangeEvent.class, WardenAngerChangeEvent.class, (event, poster) -> {
+        boolean cancelled = event.isCancelled();
+        int anger = event.getNewAnger();
+        WardenAngerChangeEvent core = new WardenAngerChangeEvent((MobRef) entity(event.getEntity()), entity(event.getTarget()),
+            event.getOldAnger(), anger);
+        core.setCancelled(cancelled);
+        poster.post(core);
+        cancel(event, cancelled, core);
+        if (core.newAnger() != anger) {
+          event.setNewAnger(core.newAnger());
+        }
+      });
 }

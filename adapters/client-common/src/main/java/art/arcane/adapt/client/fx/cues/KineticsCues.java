@@ -9,5 +9,18 @@ public final class KineticsCues {
         KineticsMoveCues.register(cues);
         KineticsPairCuesA.register(cues);
         KineticsPairCuesB.register(cues);
+        KineticsPairCuesC.register(cues);
+        KineticsPairCuesRift.register(cues);
+        KineticsPairCuesD.register(cues);
+        KineticsPairCuesE.register(cues);
+        KineticsPairCuesCrafting.register(cues);
+        KineticsPairCuesEnchanting.register(cues);
+        KineticsPairCuesExcavation.register(cues);
+        KineticsPairCuesBrewing.register(cues);
+        KineticsChronosCues.register(cues);
+        KineticsPairCuesDiscovery.register(cues);
+        KineticsPairCuesHunter.register(cues);
+        KineticsPairCuesNether.register(cues);
+        KineticsPairCuesPickaxe.register(cues);
     }
 }

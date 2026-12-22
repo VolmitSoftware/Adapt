@@ -1,0 +1,521 @@
+{
+  "oathbound": {
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "both",
+    "set": "taming-field",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill taming 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:tame/shared_pain 5",
+      "adaptqa demo learn {actor} adapt:tame/guardian_instinct 5",
+      "adaptqa demo learn {actor} adapt:tame/last_breath 5",
+      "adaptqa proof mastery {actor} taming/oathbound reset rs",
+      "adaptqa proof masterwork {actor} taming on mw",
+      "adaptqa proof mastery {actor} taming/oathbound grant ms"
+    ],
+    "claim": false,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bone 14",
+      "item replace entity {actor} hotbar.2 with minecraft:lead",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7",
+      "execute at {actor} run summon minecraft:wolf ~-1.6 ~ ~-1.2 {Tags:[\"packPet1\",\"obW\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "adaptqa demo tame {actor} packPet1",
+      "attribute @e[tag=packPet1,limit=1] minecraft:max_health base set 40",
+      "data merge entity @e[tag=packPet1,limit=1] {Health:40.0f}",
+      "adaptqa demo walkin obZ 0.5 0 -5.6 minecraft:zombie"
+    ],
+    "subject": {
+      "target": "tag:obW"
+    },
+    "interest": [
+      "subject",
+      "hud",
+      {
+        "target": "tag:obZ"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 9,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 14,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "watch",
+        "target": "tag:obZ",
+        "ticks": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:obW",
+        "ticks": 18,
+        "lag": 2,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "watch",
+        "target": "tag:obW",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "track",
+        "target": "tag:obW",
+        "ticks": 22,
+        "lag": 2
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "hurt": "the zombie clawing the actor is the hit the wolf shares",
+    "maxTicks": 200,
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -60
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=obW,limit=1] effects",
+        "op": "became",
+        "pattern": "minecraft:resistance",
+        "at": "result",
+        "control": true,
+        "text": "the wolf that took its share of the actor's hit gains Resistance"
+      }
+    ],
+    "expect": {
+      "visual": "A zombie claws the actor; their wolf flinches as it takes its share through the gold thread, then turns on the zombie, hardened against the next blow."
+    }
+  },
+  "pack_strength": {
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "both",
+    "set": "taming-field",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill taming 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:tame/health 5",
+      "adaptqa demo learn {actor} adapt:tame/damage 5",
+      "adaptqa demo learn {actor} adapt:tame/health_regeneration 3",
+      "adaptqa demo learn {actor} adapt:tame/pack_leader_aura 1",
+      "adaptqa proof mastery {actor} taming/pack_strength reset rs",
+      "adaptqa proof masterwork {actor} taming on mw",
+      "adaptqa proof mastery {actor} taming/pack_strength grant ms"
+    ],
+    "claim": false,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bone 14",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:lead",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7",
+      "adaptqa demo walkin psA -2.0 0 -9.0 minecraft:wolf",
+      "adaptqa demo walkin psB 2.5 0 -9.0 minecraft:wolf"
+    ],
+    "subject": {
+      "target": "tag:psB"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:psA"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:psA",
+          "within": 3.5
+        },
+        "timeout": 200
+      },
+      {
+        "verb": "watch",
+        "target": "tag:psA",
+        "ticks": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "waitFor",
+        "particle": "minecraft:heart",
+        "timeout": 60
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "sprint"
+        ],
+        "ticks": 1
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:psB",
+          "within": 3.5
+        },
+        "timeout": 200
+      },
+      {
+        "verb": "watch",
+        "target": "tag:psB",
+        "ticks": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "waitFor",
+        "particle": "minecraft:heart",
+        "timeout": 60
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "sprint"
+        ],
+        "ticks": 1
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=psA,limit=1] ~-1.5 ~ ~-8"
+      },
+      {
+        "verb": "command",
+        "text": "execute at {actor} run tp @e[tag=psB,limit=1] ~-1 ~ ~-15"
+      },
+      {
+        "verb": "command",
+        "text": "data merge entity @e[tag=psA,limit=1] {Sitting:1b}"
+      },
+      {
+        "verb": "command",
+        "text": "data merge entity @e[tag=psB,limit=1] {Sitting:1b,Health:20f}"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 6
+      },
+      {
+        "verb": "glance",
+        "target": "tag:psB",
+        "hold": 10
+      },
+      {
+        "verb": "watch",
+        "target": "tag:psA",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 8
+      },
+      {
+        "verb": "watch",
+        "target": "tag:psB",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "watch",
+        "target": "tag:psB",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "watch",
+        "target": "tag:psA",
+        "ticks": 22
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -60
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=psB,limit=1] health",
+        "op": "changed",
+        "at": "result",
+        "control": true,
+        "text": "the hurt wolf sitting outside the aura heals because the wolf between them passes the aura on"
+      }
+    ],
+    "expect": {
+      "visual": "The actor's aura ring reaches the near wolf but not the far one sitting hurt beyond it; the far wolf heals anyway, the aura handed on from the wolf between them."
+    }
+  },
+  "whistle_call": {
+    "site": "paddock",
+    "view": "home",
+    "shot": "both",
+    "set": "taming-field",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill taming 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:tame/alphas_command 5",
+      "adaptqa demo learn {actor} adapt:tame/beast_recall 5",
+      "adaptqa demo learn {actor} adapt:tame/fetch 5",
+      "adaptqa demo learn {actor} adapt:tame/battle_bond 5",
+      "adaptqa proof mastery {actor} taming/whistle_call reset rs",
+      "adaptqa proof masterwork {actor} taming on mw",
+      "adaptqa proof mastery {actor} taming/whistle_call grant ms"
+    ],
+    "claim": false,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:lead",
+      "item replace entity {actor} hotbar.1 with minecraft:bone 14",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7",
+      "execute at {actor} run summon minecraft:wolf ~-3.0 ~ ~-7.0 {Tags:[\"packPet1\",\"wcA\"],PersistenceRequired:1b,Sitting:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "adaptqa demo tame {actor} packPet1",
+      "attribute @e[tag=packPet1,limit=1] minecraft:max_health base set 40",
+      "data merge entity @e[tag=packPet1,limit=1] {Health:40.0f,Sitting:1b}",
+      "execute at {actor} run summon minecraft:wolf ~1.5 ~ ~-9.5 {Tags:[\"packPet2\",\"wcB\"],PersistenceRequired:1b,Sitting:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "adaptqa demo tame {actor} packPet2",
+      "attribute @e[tag=packPet2,limit=1] minecraft:max_health base set 40",
+      "data merge entity @e[tag=packPet2,limit=1] {Health:40.0f,Sitting:1b}",
+      "execute at {actor} run summon minecraft:wolf ~4.0 ~ ~-11.0 {Tags:[\"packPet3\",\"wcC\"],PersistenceRequired:1b,Sitting:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "adaptqa demo tame {actor} packPet3",
+      "attribute @e[tag=packPet3,limit=1] minecraft:max_health base set 40",
+      "data merge entity @e[tag=packPet3,limit=1] {Health:40.0f,Sitting:1b}"
+    ],
+    "subject": {
+      "target": "tag:wcC"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:wcA"
+      },
+      {
+        "target": "tag:wcB"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 8,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "watch",
+        "target": "tag:wcB",
+        "ticks": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "watch",
+        "target": "tag:wcB",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 195,
+        "pitch": 43,
+        "ticks": 15,
+        "style": "pursuit"
+      },
+      {
+        "verb": "mark",
+        "name": "result",
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "style": "pursuit",
+        "scan": true,
+        "yaw": 186,
+        "pitch": 36,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "downward": "the recalled wolves land at the actor's feet, so the actor looks down at them",
+    "maxTicks": 160,
+    "camera": {
+      "mode": "tripod",
+      "x": 3.7,
+      "y": 1.72,
+      "z": 5.3,
+      "yaw": 146,
+      "pitch": 13,
+      "fit": 1.8
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[tag=wcC,distance=..2.5]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the farthest of three sitting wolves comes back too; plain Beast Recall brings only the nearest"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=wcC,limit=1] effects",
+        "op": "became",
+        "pattern": "minecraft:strength",
+        "at": "result",
+        "text": "each recalled wolf arrives with Battle Bond's strength"
+      }
+    ],
+    "expect": {
+      "visual": "Three wolves sit scattered across the paddock; the actor crouches with a lead and right-clicks, and all three vanish in purple puffs and drop in round the actor's feet, swirling with strength and speed."
+    }
+  }
+}

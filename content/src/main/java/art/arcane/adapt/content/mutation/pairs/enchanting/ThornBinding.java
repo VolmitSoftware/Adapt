@@ -3,11 +3,12 @@ package art.arcane.adapt.content.mutation.pairs.enchanting;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -26,8 +27,11 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
@@ -39,6 +43,9 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class ThornBinding extends PairAbility<ThornBinding.Config> {
   private static final Id THORNS = Id.minecraft("thorns");
+  private static final Id THORNS_HIT = Id.minecraft("enchant.thorns.hit");
+  /** Height of the wearer's chest above their feet, where the thorns are aimed from. */
+  static final double WEARER_CHEST = 1.1D;
   private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
   private final Map<UUID, Long> struck = new ConcurrentHashMap<>();
@@ -72,9 +79,21 @@ public final class ThornBinding extends PairAbility<ThornBinding.Config> {
     }
     struck.put(player.uuid(), System.currentTimeMillis());
     attacker.damage(thorns * byLevel(getConfig().damagePerThornsByLevel, use.level()), THORNS, player);
-    EnchantingCues.play(this, attacker.location().add(0, 1D, 0), EnchantingDeclarations.CUE_THORN_BURST,
-        FxArgs.builder().id("p", AdaptParticles.BONE_SHARD.type()).id("fog", AdaptParticles.GLYPH.type()).integer("fogCount", 0)
-            .integer("count", 6 + thorns).color("tint", Rgb.of(0x5C8DF0)).build(), FxPriority.COMBAT, player, (FxEmitter fx) -> fx.particle(Particles.CRIT, 6, 0, 0.3D, 0, 0.3D, 0.05D));
+    Vec3 chest = player.location().position().add(0D, WEARER_CHEST, 0D);
+    Vec3 contact = nearest(attacker.boundingBox(), chest);
+    Vec3 dir = contact.subtract(chest);
+    Vec3 in = dir.lengthSquared() < 1.0E-6D ? player.location().direction() : dir.normalize();
+    EnchantingCues.play(this, player.location().withPosition(contact), EnchantingDeclarations.CUE_THORN_BINDING,
+        FxArgs.builder().entity("wearer", player.uuid()).integer("thorns", thorns).vector("dir", in).build(),
+        FxPriority.COMBAT, player, (FxEmitter fx) -> fx
+            .particle(Particles.CRIT, 4, 0, 0, 0, 0.15D, 0.1D)
+            .particle(Particles.DAMAGE_INDICATOR, 3, 0, 0, 0, 0.15D, 0.05D)
+            .sound(THORNS_HIT, 0.8F, 1F));
+    Loc at = player.location().withPosition(contact);
+    EnchantingPairKit.packMark(this, at, player, PackLook.SHARD, SkillMaterial.ENCHANTING_INK, new Vec3(0.25D, 0.25D, 0.25D),
+        Quat.IDENTITY, 6);
+    EnchantingPairKit.packMark(this, attacker.location().add(0D, 0.02D, 0D), player, PackLook.BLOOD_SMALL, SkillMaterial.TRAGOUL_BLOOD,
+        new Vec3(0.4D, 0.4D, 0.4D), Quat.IDENTITY, 10);
     return Outcome.INSTANT;
   }
 
@@ -92,6 +111,12 @@ public final class ThornBinding extends PairAbility<ThornBinding.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     struck.remove(e.player().uuid());
+  }
+
+  /** The point of {@code box} nearest {@code to}. */
+  static Vec3 nearest(Box box, Vec3 to) {
+    return new Vec3(Math.max(box.minX(), Math.min(box.maxX(), to.x())), Math.max(box.minY(), Math.min(box.maxY(), to.y())),
+        Math.max(box.minZ(), Math.min(box.maxZ(), to.z())));
   }
 
   private static int thorns(PlayerRef player) {
@@ -113,7 +138,7 @@ public final class ThornBinding extends PairAbility<ThornBinding.Config> {
   @ConfigDescription("Thorns on your armor deals extra damage when you are struck and wears the armor less.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra damage for each Thorns level you wear, at levels 1, 2 and 3.", impact = "Higher values punish attackers more.")
-    double[] damagePerThornsByLevel = {0.5D, 1D, 1.5D};
+    double[] damagePerThornsByLevel = {0.75D, 1.25D, 1.75D};
     @ConfigDoc(value = "Milliseconds after a hit in which Thorns wear on armor is cut back to one point.", impact = "Higher values spare more wear.")
     long wearWindowMillis = 100L;
   }

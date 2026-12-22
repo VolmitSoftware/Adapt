@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "mc": "26.4",
+  "seed": 5015990014399265665,
+  "paper": "26.4-70-a9c5720 (MC: 26.4)",
+  "template": "26.4-5015990014399265665",
+  "manifestSha256": "bf2a586dfa0e453ba0cf7cbf309309168d3f31b378afdfdfe1b93e7e559bb06a",
+  "defaultSite": "meadow-plains",
+  "netherSite": "nether-wastes",
+  "openSets": [
+    "arena",
+    "sparring",
+    "taming-field"
+  ],
+  "spawnSite": "meadow-plains",
+  "sites": [
+    "meadow-plains",
+    "meadow-birch",
+    "meadow-flower",
+    "road",
+    "quarry",
+    "cave",
+    "forest",
+    "farm",
+    "workshop",
+    "lot",
+    "range",
+    "paddock",
+    "shore",
+    "riverbank",
+    "cliff",
+    "ruins",
+    "nether-wastes",
+    "nether-lava",
+    "soul-valley",
+    "crimson",
+    "fortress"
+  ],
+  "keep": []
+}

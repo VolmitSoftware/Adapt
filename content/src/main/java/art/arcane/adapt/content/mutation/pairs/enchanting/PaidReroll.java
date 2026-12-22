@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -55,7 +56,7 @@ abstract class PaidReroll<C extends PaidReroll.Config> extends PairAbility<C> {
       return;
     }
     BlockRef table = e.clickedBlock();
-    if (table == null || !EnchantingRerolls.ENCHANTING_TABLE.equals(table.type())) {
+    if (table == null || !EnchantingRerolls.ENCHANTING_TABLE.equals(table.type()) || !canInteract(player, table.location())) {
       return;
     }
     fire(player, null, table.location().add(0.5D, 1D, 0.5D), false, e);
@@ -65,7 +66,8 @@ abstract class PaidReroll<C extends PaidReroll.Config> extends PairAbility<C> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     PlayerInteractEvent e = context(PlayerInteractEvent.class);
-    if (e == null || !EnchantingPairKit.take(player, this::pays, cost(player, use.level()))) {
+    if (e == null || !EnchantingPairKit.take(player, (ItemRef item) -> pays(item)
+        && item.isSimilar(AdaptApi.platform().host().items().create(item.type(), 1)), cost(player, use.level()))) {
       return Outcome.MISSED;
     }
     e.setCancelled(true);

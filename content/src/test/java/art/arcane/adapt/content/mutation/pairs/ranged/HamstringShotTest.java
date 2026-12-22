@@ -44,6 +44,15 @@ class HamstringShotTest {
   }
 
   @Test
+  void heavyArrowsTransferTheRunnersSpeedToTheArcher() {
+    bench.ability("ranged", "swords", AbilitySlot.SECOND, 3);
+    bench.upgrade("ranged", Stormshot.class, 1);
+    archery.hit(archery.loose(), zombie, 3D);
+    assertThat(zombie.velocity().x()).isZero();
+    assertThat(bench.player.effect(Id.minecraft("speed")).amplifier()).isEqualTo(1);
+  }
+
+  @Test
   void aHeavyArrowSlowsARunningTarget() {
     bench.ability("ranged", "swords", AbilitySlot.SECOND, 1);
     bench.upgrade("ranged", Stormshot.class, 1);

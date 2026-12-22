@@ -15,6 +15,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -51,6 +52,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiPredicate;
 
 /**
  * Tame Damage, Tame Health, Tame Regeneration and Pack Leader Aura fused: every pet you own hits harder and has more
@@ -66,6 +69,7 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
   private static final String GROWTH_SPEED = "bond-speed";
   private static final String GROWTH_HEALTH = "bond-health";
   private static final String GROWTH_SCALE = "bond-scale";
+  private static final List<BiPredicate<PlayerRef, LivingRef>> NEAR_OVERRIDES = new CopyOnWriteArrayList<>();
   private final Map<UUID, Field> rings = new ConcurrentHashMap<>();
   private final AuraBeam beam = new AuraBeam(this, Rgb.of(0xF2C14E), 4000L);
   private static final long GROWTH_TICKS = 40L;
@@ -84,6 +88,33 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     needs(PlatformNeed.partialAttribute(Attributes.SCALE, "the bonded mount does not grow in size"));
     setIcon(Id.minecraft("bone"));
     setInterval(1000);
+  }
+
+  /**
+   * Whether Alpha buffs {@code pet} as one of the pack: a tamed pet whose online owner holds Alpha. False when Alpha
+   * is not loaded or switched off.
+   */
+  public static boolean buffs(EntityRef pet) {
+    if (!(AdaptApi.content().adaptation(ID).orElse(null) instanceof Alpha alpha) || !alpha.isEnabled()
+        || !(pet instanceof LivingRef living) || !living.isValid() || living.isDead() || !pet.has(EntityTrait.TAMEABLE)
+        || !AdaptApi.platform().host().animals().isTamed(pet)) {
+      return false;
+    }
+    UUID ownerId = pet.tameOwner();
+    PlayerRef owner = ownerId == null ? null : AdaptApi.platform().host().player(ownerId);
+    return owner != null && alpha.getActiveLevel(owner) > 0;
+  }
+
+  /** Lets an ability count a pet in its owner's world as inside the aura, for the aura buffs and the healing multiplier. */
+  public static Subscription nearOverride(BiPredicate<PlayerRef, LivingRef> near) {
+    NEAR_OVERRIDES.add(near);
+    return () -> NEAR_OVERRIDES.remove(near);
+  }
+
+  /** The speed share the bonded {@code mount} has grown for {@code rider} so far; 0 when it is not their bonded mount. */
+  public double rideBonus(LivingRef mount, PlayerRef rider) {
+    int level = getActiveLevel(rider);
+    return level <= 0 || !TameBonds.bondedTo(rider, mount) ? 0D : growth(TameBonds.ridden(mount), getGrowthCap(level));
   }
 
   @Override
@@ -251,7 +282,7 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     }
     regenCooldowns.mark(pet.uuid());
     int level = leader.level();
-    double requested = getRegeneration(level) * (leader.near(pet.location(), getAuraRadius(level)) ? getConfig().nearMultiplier : 1D);
+    double requested = getRegeneration(level) * (near(leader, ownerId, pet, getAuraRadius(level)) ? getConfig().nearMultiplier : 1D);
     // A tick later, so the heal sees the health the hit left; inline it would read the pet before the damage lands.
     AdaptApi.scheduler().runEntity(pet, () -> regenerate(pet, ownerId, requested), 1L);
   }
@@ -299,13 +330,33 @@ public class Alpha extends SkillUpgrade<Alpha.Config> implements TameBonds.Bonds
     }
 
     int level = leader.level();
-    boolean near = leader.near(pet.location(), getAuraRadius(level));
+    boolean near = near(leader, ownerId, pet, getAuraRadius(level));
     double damageBoost = getDamageBoost(level) * (near ? getConfig().nearMultiplier : 1D);
     damage.update(pet, (level * 2) + (near ? 1 : 0), damageBoost);
     health.update(pet, level, getHealthBoost(level));
     if (near) {
       TamePackBuff.apply(this, pet, getAuraAmplifier(level), getAuraTicks(), leader.speed(), leader.regeneration());
     }
+  }
+
+  private static boolean near(Leader leader, UUID ownerId, LivingRef pet, double radius) {
+    Loc at = pet.location();
+    if (leader.near(at, radius)) {
+      return true;
+    }
+    if (NEAR_OVERRIDES.isEmpty() || !at.sameWorld(leader.location())) {
+      return false;
+    }
+    PlayerRef owner = AdaptApi.platform().host().player(ownerId);
+    if (owner == null) {
+      return false;
+    }
+    for (BiPredicate<PlayerRef, LivingRef> override : NEAR_OVERRIDES) {
+      if (override.test(owner, pet)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void showBoost(LivingRef pet) {

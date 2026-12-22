@@ -63,12 +63,14 @@ public final class BoneCollar extends PairAbility<BoneCollar.Config> {
       return;
     }
     PlayerRef owner = AdaptApi.platform().host().player(pet.tameOwner());
-    if (owner == null || !owner.isOnline() || getActiveLevel(owner) <= 0 || PetEvents.bondLevel(owner) <= 0
+    BloodBond bond = PetEvents.bloodBond();
+    if (owner == null || !owner.isOnline() || getActiveLevel(owner) <= 0 || bond == null || !bond.saveSpent(owner, pet)
         || PetEvents.level(TragoulSkeletalServant.ID, owner) <= 0) {
       return;
     }
-    Long last = rose.get(pet.uuid());
-    if (last == null || System.currentTimeMillis() - last >= getConfig().petGapMillis) {
+    long now = System.currentTimeMillis();
+    rose.values().removeIf((Long last) -> now - last >= getConfig().petGapMillis);
+    if (!rose.containsKey(pet.uuid())) {
       fire(owner, null, pet.location(), false, pet);
     }
   }
@@ -81,12 +83,12 @@ public final class BoneCollar extends PairAbility<BoneCollar.Config> {
     if (pet == null || servants == null) {
       return Outcome.MISSED;
     }
-    rose.put(pet.uuid(), System.currentTimeMillis());
     MobRef servant = servants.raise(owner, pet.location(), Math.max(1, PetEvents.level(TragoulSkeletalServant.ID, owner)),
         byLevel(getConfig().riseTicksByLevel, use.level()));
     if (servant == null) {
       return Outcome.MISSED;
     }
+    rose.put(pet.uuid(), System.currentTimeMillis());
     PetFx.collar(servant, COLLAR);
     GuardFx.cue(this, pet.location().add(0, 1, 0), TamingDeclarations.CUE_ASSEMBLE,
         FxArgs.builder().entity("servant", servant.uuid()).build(), FxPriority.TRANSITION, owner,

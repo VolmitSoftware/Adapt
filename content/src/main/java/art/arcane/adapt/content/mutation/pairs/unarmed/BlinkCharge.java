@@ -107,7 +107,7 @@ public final class BlinkCharge extends PairAbility<BlinkCharge.Config> {
   @ConfigDescription("A Battering Charge that would fall short blinks you the last stretch into the target.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra blocks the blink closes at levels 1, 2 and 3.", impact = "Higher values reach targets farther off.")
-    double[] blinkByLevel = {2D, 3D, 4D};
+    double[] blinkByLevel = {3D, 5D, 7D};
     @ConfigDoc(value = "Blocks a punch reaches on its own; targets nearer than this need no blink.", impact = "Match it to your melee reach.")
     double reach = 3D;
     @ConfigDoc(value = "Blocks short of the target you arrive.", impact = "Lower values put you closer.")
@@ -120,7 +120,7 @@ public final class BlinkCharge extends PairAbility<BlinkCharge.Config> {
     int dashTicks = 3;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4000L};
     }
   }
 }

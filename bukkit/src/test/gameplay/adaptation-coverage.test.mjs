@@ -185,13 +185,13 @@ test('matrix trigger, feedback, and behavioral expectations match their source d
   }
 })
 
-test('conditional adaptations are Iris tree feller and Gravity Shift, and both remain required for full catalog evidence', async () => {
+test('the conditional adaptation is Iris tree feller, Gravity Shift stays with partial gravity frames, and the feller remains required for full catalog evidence', async () => {
   const conditional = matrix.adaptations.filter(entry => entry.availability.kind !== 'always')
-  assert.deepEqual(conditional.map(entry => entry.class), ['ArchitectGravityShift', 'AxeIrisFeller'])
-  const [gravity, iris] = conditional
+  assert.deepEqual(conditional.map(entry => entry.class), ['AxeIrisFeller'])
+  const [iris] = conditional
   assert.deepEqual(iris.availability, { kind: 'plugin', plugin: 'Iris' })
-  assert.deepEqual(gravity.availability, { kind: 'feature', feature: 'GRAVITY_FRAMES' })
-  assert.match(await readFile(new URL(gravity.source, root), 'utf8'), /needs\(PlatformNeed\.feature\(EngineFeature\.GRAVITY_FRAMES\)\)/)
+  const gravity = matrix.adaptations.find(entry => entry.class === 'ArchitectGravityShift')
+  assert.match(await readFile(new URL(gravity.source, root), 'utf8'), /needs\(PlatformNeed\.partialFeature\(EngineFeature\.GRAVITY_FRAMES,/)
   const bukkitFeatures = await readFile(new URL('src/main/java/art/arcane/adapt/bukkit/platform/BukkitEngineFeatures.java', root), 'utf8')
   assert.match(bukkitFeatures, /\bGRAVITY_FRAMES\b[^;]*->\s*false;/)
   assert.equal(typeof architectBehaviorCases.get(gravity.name).clientOnly, 'string')

@@ -69,7 +69,13 @@ public final class DuelistsSpace extends PairAbility<DuelistsSpace.Config> {
         || attacker.location().distance(victim.location()) > getConfig().spaceBlocks) {
       return;
     }
-    fire(victim, attacker, attacker.location(), false);
+    if (canDamageTarget(victim, attacker) && fire(victim, attacker, attacker.location(), false)) {
+      if (attacker instanceof PlayerRef) {
+        e.setDamage(e.damage() * Math.clamp(getConfig().playerDamageShare, 0D, 1D));
+      } else {
+        e.setCancelled(true);
+      }
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -117,10 +123,12 @@ public final class DuelistsSpace extends PairAbility<DuelistsSpace.Config> {
   private record Mark(UUID foe, long until) {
   }
 
-  @ConfigDescription("In a duel a foe striking from inside your space is shoved out, and your next sword hit on it lands harder.")
+  @ConfigDescription("Turn aside a close duel strike, shove the foe back and counter with a stronger sword hit.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks from you inside which the duel foe's strike shoves it back out.", impact = "Higher values keep foes further away.")
     double spaceBlocks = 2D;
+    @ConfigDoc(value = "Share of a player duelist's damage that gets through a ready shove.", impact = "Higher values let rival players hit harder.")
+    double playerDamageShare = 0.5D;
     @ConfigDoc(value = "Push given to the shoved foe.", impact = "Higher values throw the foe further.")
     double shoveForce = 0.8D;
     @ConfigDoc(value = "Extra damage of your next sword hit on the shoved foe, at levels 1, 2 and 3.", impact = "Higher values make the follow up hit harder.")

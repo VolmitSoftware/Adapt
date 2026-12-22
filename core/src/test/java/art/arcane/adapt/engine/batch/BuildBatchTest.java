@@ -71,7 +71,7 @@ class BuildBatchTest {
       assertThat(player.inventory().mainHand().amount()).isEqualTo(1);
       platform.scheduler().advance(5);
       for (BlockRef block : row()) {
-        provenance.verify(() -> XpProvenance.recordPlacement(block));
+        provenance.verify(() -> XpProvenance.recordPlacement(block, player));
       }
     }
 

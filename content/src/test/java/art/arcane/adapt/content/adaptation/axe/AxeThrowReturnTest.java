@@ -4,6 +4,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 class AxeThrowReturnTest {
   @Test
@@ -27,8 +28,18 @@ class AxeThrowReturnTest {
   }
 
   @Test
-  void theCleaveArcIsCentredOnTheSwing() {
-    assertThat(AxeCleaveArc.arcStart(new Vec3(1D, 0D, 0D), 45D)).isEqualTo(-45D);
-    assertThat(AxeCleaveArc.arcStart(new Vec3(0D, 0D, 1D), 30D)).isEqualTo(60D);
+  void theCleaveYawIsTheLookYawAtTheArcCentre() {
+    assertThat(AxeCleaveArc.yaw(new Vec3(0D, 0D, 1D))).isCloseTo(0D, within(1.0E-9D));
+    assertThat(AxeCleaveArc.yaw(new Vec3(-1D, 0D, 0D))).isCloseTo(90D, within(1.0E-9D));
+    assertThat(Math.abs(AxeCleaveArc.yaw(new Vec3(0D, 0D, -1D)))).isCloseTo(180D, within(1.0E-9D));
+    assertThat(AxeCleaveArc.yaw(new Vec3(1D, 0D, 0D))).isCloseTo(-90D, within(1.0E-9D));
+  }
+
+  @Test
+  void theCleaveHeadIsTheOffHandEndOfTheArc() {
+    Vec3 head = AxeCleaveArc.head(new Vec3(0D, 0D, 1D), false, 90D);
+    assertThat(head.x()).isCloseTo(1D, within(1.0E-9D));
+    Vec3 left = AxeCleaveArc.head(new Vec3(0D, 0D, 1D), true, 90D);
+    assertThat(left.x()).isCloseTo(-1D, within(1.0E-9D));
   }
 }

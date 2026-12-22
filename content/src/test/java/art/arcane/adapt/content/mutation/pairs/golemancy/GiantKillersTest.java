@@ -32,7 +32,7 @@ class GiantKillersTest extends GolemAbilityTest {
   }
 
   @Test
-  void aGolemHitsBigGameWithHalfYourBonusAtTheFirstLevel() {
+  void aGolemHitsBigGameWithThreeQuartersOfYourBonusAtTheFirstLevel() {
     learn(1);
     assertThat(handler(GiantKillers.class)).isNotNull();
     rig.learn("hunter", ApexPredator.class, 1);
@@ -44,7 +44,7 @@ class GiantKillersTest extends GolemAbilityTest {
 
     EntityDamageByEntityEvent hit = rig.hit(ravager, golem.mob(), 10D);
 
-    assertThat(hit.damage()).isCloseTo(10D * (1D + hunter.getBonusDamage(lent) * 0.5D), within(1.0E-9D));
+    assertThat(hit.damage()).isCloseTo(10D * (1D + hunter.getBonusDamage(lent) * 0.75D), within(1.0E-9D));
   }
 
   @Test

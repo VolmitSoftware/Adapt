@@ -57,6 +57,7 @@ public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
   private final Cooldowns cooldowns = cooldowns();
   /** Masterwork keys the reflection wait on each attacker, so every mob in a crowd is hit back. */
   private final Cooldowns attackerCooldowns = cooldowns();
+  private final Cooldowns allyCooldowns = cooldowns();
   private final TragoulReflection reflection = new TragoulReflection(this,
       (PlayerRef owner, double dealt, boolean killed) -> {
         addStat(owner, "tragoul.thorns.damage-reflected", dealt);
@@ -133,9 +134,31 @@ public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
     }
   }
 
+  /**
+   * Reflects the owner's Thorns onto {@code attacker} for a hit it landed on someone else, such as a golem: the Thorns
+   * damage at their level, at most {@code damage}, once per attacker per wait. Returns the damage sent back, 0 when
+   * nothing was; it lands on the attacker's thread afterwards. Call on the owner's thread.
+   */
+  public double reflect(PlayerRef owner, LivingRef attacker, double damage) {
+    int level = getActiveLevel(owner);
+    if (level <= 0 || !(damage > 0D) || owner.uuid().equals(attacker.uuid())
+        || !allyCooldowns.isReady(attacker.uuid(), REFLECT_COOLDOWN_MILLIS)) {
+      return 0D;
+    }
+    double reflected = Math.min(damage, getConfig().damageMultiplierPerLevel * level);
+    if (!(reflected > 0D)) {
+      return 0D;
+    }
+    allyCooldowns.mark(attacker.uuid());
+    reflection.reflect(owner, attacker, reflected,
+        getConfig().ignorePassiveMobs || preferenceEnabled(owner, TragoulPreferences.PASSIVE));
+    return reflected;
+  }
+
   @Override
   public void onTick() {
     attackerCooldowns.clearExpired(REFLECT_COOLDOWN_MILLIS);
+    allyCooldowns.clearExpired(REFLECT_COOLDOWN_MILLIS);
   }
 
   static void reflectFx(Adaptation<?> owner, LivingRef attacker, PlayerRef cause) {
@@ -157,11 +180,12 @@ public class TragoulThorns extends SimpleAdaptation<TragoulThorns.Config> {
   }
 
   /** The spikes punch out of the defender's chest toward the attacker. */
-  static FxArgs thornArgs(PlayerRef defender, LivingRef attacker, boolean lethal) {
+  public static FxArgs thornArgs(PlayerRef defender, LivingRef attacker, boolean lethal) {
     return TragoulCues.toward(attacker.location(), defender.location().add(0, 1.2D, 0))
         .vector("from", defender.location().add(0, 1.2D, 0).position())
         .entity("defender", defender.uuid())
         .flag("lethal", lethal)
+        .number("h", attacker.height())
         .build();
   }
 

@@ -11,6 +11,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -91,6 +92,7 @@ public final class PhaseDash extends PairAbility<PhaseDash.Config> {
       return Outcome.MISSED;
     }
     phased.put(player.uuid(), true);
+    HudStatus.cooldown(player, this, cooldownMillis(use.level()));
     double speed = Math.max(0.4D, direction.length());
     int ticks = (int) Math.ceil(from.distance(far) / speed) + 2;
     if (MotionPush.phase(player, new Vec3(direction.x(), Math.max(0D, thrown.y()), direction.z()), ticks)) {

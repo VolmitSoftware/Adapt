@@ -16,6 +16,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -83,6 +84,11 @@ public final class TragoulPlague {
     /** Whether every mob {@code owner}'s plague jumps to is also cursed with Curse of Frailty's weakness. */
     default boolean frails(PlayerRef owner) {
       return false;
+    }
+
+    /** The blood nova radius the plague leaves from for {@code owner}, or null where no nova goes with it. */
+    default @Nullable Double novaRadius(PlayerRef owner) {
+      return null;
     }
   }
 
@@ -155,6 +161,33 @@ public final class TragoulPlague {
     if (!AdaptApi.scheduler().runEntity(mob, () -> prepareMarkTargetOwned(ownerId, mob, mobId), 2)) {
       pendingMarks.complete(mobId);
     }
+  }
+
+  /**
+   * Stamps {@code victim} as carrying {@code owner}'s plague now, for an affliction that did not come from a melee or
+   * arrow hit, so its poison or wither spreads when it dies fresh. Call on the victim's thread.
+   */
+  public static void markOwner(LivingRef victim, PlayerRef owner) {
+    DataHolder pdc = victim.data();
+    pdc.set(PLAGUE_OWNER_KEY, owner.uuid().toString());
+    pdc.set(PLAGUE_STAMP_KEY, System.currentTimeMillis());
+    if (!pdc.has(PLAGUE_GENERATION_KEY)) {
+      pdc.set(PLAGUE_GENERATION_KEY, 0);
+    }
+  }
+
+  /** The affliction {@code corpse} carries for {@code owner}: their fresh mark, poison or wither; none otherwise. */
+  public TragoulNova.Affliction affliction(LivingRef corpse, PlayerRef owner) {
+    DataHolder pdc = corpse.data();
+    Long stamp = pdc.get(PLAGUE_STAMP_KEY);
+    if (!owner.uuid().toString().equals(pdc.get(PLAGUE_OWNER_KEY)) || stamp == null
+        || System.currentTimeMillis() - stamp > getAfflictionFreshnessMillis()) {
+      return TragoulNova.Affliction.NONE;
+    }
+    if (corpse.effect(WITHER) != null) {
+      return TragoulNova.Affliction.WITHER;
+    }
+    return corpse.effect(POISON) != null ? TragoulNova.Affliction.POISON : TragoulNova.Affliction.NONE;
   }
 
   /** Spreads the affliction of a marked mob that died while its mark was fresh. */
@@ -400,7 +433,7 @@ public final class TragoulPlague {
         return;
       }
       TragoulPlagueBearer.spreadFx(adaptation, plan.corpse(), new ArrayList<>(batch.hosts()), plan.radius(), plan.withered(),
-          plan.generation(), plan.owner());
+          plan.generation(), settings.novaRadius(plan.owner()), plan.owner());
       onInfected.accept(plan.owner(), spread);
     } finally {
       plan.lease().release();

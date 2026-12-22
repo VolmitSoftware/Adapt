@@ -92,6 +92,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
+import java.util.Optional;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -106,12 +107,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import art.arcane.adapt.api.declare.Declarations;
 
 public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   public static final Id ID = Id.adapt("chronos/time_bomb");
+  private static final Map<Id, BiConsumer<PlayerRef, Loc>> DETONATIONS = new ConcurrentHashMap<>();
   public static final PlayerPreference<CommonPreferences.Toggle> CLOCK_SOUNDS = CommonPreferences.toggle("clock-sounds", Text.key("adapt.chronos.preferences.chronostimebomb.clock-sounds"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> PRIVATE_VISUALS = CommonPreferences.toggle("private-visuals", Text.key("adapt.chronos.preferences.chronostimebomb.private-visuals"), CommonPreferences.Toggle.OFF);
 
@@ -513,8 +516,8 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     }
     long now = System.currentTimeMillis();
     PlayerRef owner = host().player(ownerId);
-    var extension = ChronosTimeInABottle.extension(this, owner);
-    if (!extension.pay(owner)) {
+    ChronosTimeInABottle.Extension extension = ChronosBottle.extension(this, owner, ChronosBottle.CostKind.BOMB);
+    if (!ChronosBottle.payExtension(owner, ChronosBottle.CostKind.BOMB, extension)) {
       return;
     }
     if (extension.seconds > 0) {
@@ -560,6 +563,22 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     }
     if (owner != null) {
       xp(owner, center, getConfig().xpOnCast + (level * getConfig().xpPerLevel));
+      detonated(owner, center);
+    }
+  }
+
+  /** Hears every Time Bomb as it goes off, with its owner and centre; a later call with the same key replaces it. */
+  public static void onDetonate(Id key, BiConsumer<PlayerRef, Loc> listener) {
+    DETONATIONS.put(key, listener);
+  }
+
+  private static void detonated(PlayerRef owner, Loc center) {
+    for (BiConsumer<PlayerRef, Loc> listener : DETONATIONS.values()) {
+      try {
+        listener.accept(owner, center);
+      } catch (RuntimeException error) {
+        AdaptApi.log().error("Time Bomb detonation listener failed", error);
+      }
     }
   }
 
@@ -570,7 +589,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
   private void deployRealField(UUID ownerId, int level, Loc center) {
     PlayerRef owner = host().player(ownerId);
     double radius = getRadius(level);
-    var extension = ChronosTimeInABottle.extension(this, owner);
+    ChronosTimeInABottle.Extension extension = ChronosBottle.extension(this, owner, ChronosBottle.CostKind.BOMB);
     int ticks = getDurationTicks(level) + extension.seconds * 20;
     long now = System.currentTimeMillis();
     long endsAt = now + ticks * 50L;
@@ -585,8 +604,8 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
     if (owner != null) {
       spec.owner(owner);
     }
-    var opened = FieldPort.current().open(center, spec.build());
-    if (opened.isEmpty() || !extension.pay(owner)) {
+    Optional<Field> opened = FieldPort.current().open(center, spec.build());
+    if (opened.isEmpty() || !ChronosBottle.payExtension(owner, ChronosBottle.CostKind.BOMB, extension)) {
       opened.ifPresent(Field::close);
       zone.end(now);
       return;
@@ -610,6 +629,7 @@ public class ChronosTimeBomb extends SimpleAdaptation<ChronosTimeBomb.Config> {
         }), Math.max(1, ticks - TemporalFragments.RELEASE));
     if (owner != null) {
       xp(owner, center, getConfig().xpOnCast + (level * getConfig().xpPerLevel));
+      detonated(owner, center);
     }
   }
 

@@ -96,6 +96,7 @@
     "fidelity.FoodUseTimeEvents",
     "fidelity.ViewerBlockCollisionEvents",
     "fidelity.AttackStrengthAccess",
+    "fidelity.ItemSwapAccess",
     "fidelity.UseItemAccess",
     "fidelity.PlayerPaceEvents",
     "fidelity.AttackPaceEvents"
@@ -108,6 +109,7 @@
     "fidelity.client.WorldLayerEvents",
     "fidelity.client.EnchantClueScreenEvents",
     "fidelity.client.LayerRenderEvents",
+    "fidelity.client.SkinArmEvents",
     "fidelity.client.LayerStateEvents",
     "fidelity.client.SprintKeepEvents",
     "fidelity.client.OffhandAttackEvents",
@@ -122,7 +124,9 @@
     "fidelity.client.OutlineGlowEvents",
     "fidelity.client.OutlineColorEvents",
     "fidelity.client.MenuHeaderEvents",
-    "fidelity.client.CloseNameTagEvents"
+    "fidelity.client.CloseNameTagEvents",
+    "fidelity.client.LocalPlayerUseSlowdown",
+    "fidelity.client.ClientPlayerAttackSprint"
   ],
   "injectors": {
     "defaultRequire": 1

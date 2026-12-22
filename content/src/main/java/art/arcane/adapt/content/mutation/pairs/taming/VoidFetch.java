@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -8,7 +7,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidMagnet;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
@@ -18,10 +16,6 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -29,8 +23,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Taming leading Rift, second ability: what your wolves fetch goes straight into your ender chest. */
-public final class VoidFetch extends PairAbility<VoidFetch.Config> {
-  private final WolfErrands errands = new WolfErrands();
+public final class VoidFetch extends WolfErrandAbility<VoidFetch.Config> {
   private final Map<UUID, Window> sentThisMinute = playerState();
 
   public VoidFetch(MutationSlot slot) {
@@ -42,37 +35,6 @@ public final class VoidFetch extends PairAbility<VoidFetch.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, byLevel(getConfig().itemsPerMinuteByLevel, level), 1);
-  }
-
-  @Override
-  protected boolean usesLearnerBoundTicking() {
-    return true;
-  }
-
-  @Override
-  public void unregister() {
-    errands.clear();
-    super.unregister();
-  }
-
-  @Override
-  public void onTick() {
-    for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
-      PlayerRef player = data.player();
-      if (player != null) {
-        AdaptApi.scheduler().runEntity(player, () -> fire(player, null, player.location(), false));
-      }
-    }
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(ChunkEntitiesEvent e) {
-    errands.on(e);
-  }
-
-  @Handle
-  public void on(PlayerQuitEvent e) {
-    errands.abort(e.player().uuid());
   }
 
   @Override
@@ -98,7 +60,7 @@ public final class VoidFetch extends PairAbility<VoidFetch.Config> {
           || (item.owner() != null && !player.uuid().equals(item.owner())) || item.item().amount() > allowance - window.items) {
         continue;
       }
-      MobRef wolf = errands.idleWolf(player, getConfig().wolfRadius, item.location(), (MobRef candidate) -> true);
+      MobRef wolf = availableWolf(player, getConfig().wolfRadius, item.location(), (MobRef candidate) -> true);
       if (wolf != null && errands.send(player, wolf, item.location(), item.uuid(), getConfig().walkSpeed, getConfig().tripMillis,
           WolfErrands.item(item, this::intoEnderChest))) {
         window.items += item.item().amount();
@@ -124,7 +86,7 @@ public final class VoidFetch extends PairAbility<VoidFetch.Config> {
     }
   }
 
-  @ConfigDescription("Drops your wolves fetch go into your ender chest.")
+  @ConfigDescription("Wolves carry nearby drops into your ender chest. Stand a wolf up empty-handed to send it out immediately.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most items sent to your ender chest each minute at levels 1, 2 and 3.", impact = "Higher values store more.")
     int[] itemsPerMinuteByLevel = {8, 16, 32};

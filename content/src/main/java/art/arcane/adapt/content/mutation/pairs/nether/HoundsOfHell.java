@@ -106,6 +106,6 @@ public final class HoundsOfHell extends PairAbility<HoundsOfHell.Config> {
     @ConfigDoc(value = "How near your pets must be, in blocks, at levels 1, 2 and 3.", impact = "Higher values cover pets further away.")
     double[] rangeByLevel = {6D, 9D, 12D};
     @ConfigDoc(value = "Chance a pet's bite sets the target alight, at levels 1, 2 and 3.", impact = "Higher values ignite more often.")
-    double[] igniteChanceByLevel = {0.3D, 0.6D, 1D};
+    double[] igniteChanceByLevel = {0.75D, 0.9D, 1D};
   }
 }

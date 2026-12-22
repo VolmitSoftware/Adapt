@@ -1,0 +1,270 @@
+{
+  "level_up": {
+    "site": "nether-wastes",
+    "view": "home",
+    "shot": "observer",
+    "set": "nether-quarry",
+    "start": [
+      0.5,
+      0,
+      3.5,
+      180,
+      8
+    ],
+    "grants": [],
+    "pre": [
+      "gamerule locator_bar false",
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 18",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 6",
+      "item replace entity {actor} hotbar.3 with minecraft:netherrack 40",
+      "execute as {actor} at @s run setblock ~ ~1 ~-4 minecraft:nether_quartz_ore",
+      "execute as {actor} at @s run summon minecraft:marker ~ ~1 ~-4 {Tags:[\"ceremonyMark\"]}"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          1.9
+        ],
+        "stop": 0.2
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -0.45
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 22
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.nether_ore.break",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": -6
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 180,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 80
+    },
+    "levelUp": {
+      "skill": "adapt:nether",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=ceremonyMark,limit=1] if block ~ ~ ~ minecraft:air",
+        "op": "became",
+        "pattern": "Test passed",
+        "text": "the pickaxe breaks the quartz ore out of the netherrack face"
+      }
+    ],
+    "expect": {
+      "visual": "The actor walks up to a netherrack face and mines a quartz ore out of it; that block carries Nether into rank 15 and the level-up plays round them while they look up from the face."
+    }
+  },
+  "masterwork": {
+    "site": "nether-wastes",
+    "view": "home",
+    "set": "nether-quarry",
+    "start": [
+      0.5,
+      0,
+      3.5,
+      180,
+      6
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill nether 20 player={actor}",
+      "adaptqa proof masterwork {actor} nether off mw"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 18",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_porkchop 6",
+      "item replace entity {actor} hotbar.3 with minecraft:netherrack 40"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 12
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -0.5
+        ]
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:nether",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -0.5
+      ]
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "₪ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Nether"
+      }
+    ],
+    "length": "the Masterwork sits three pages deep in the menu (skills, Nether, Masterwork) and is armed then confirmed",
+    "expect": {
+      "visual": "At the netherrack face the actor opens the skills menu, picks Nether, arms Masterwork and confirms it; the page turns to Masterworked and the pointer goes up to the perk it grants."
+    }
+  }
+}

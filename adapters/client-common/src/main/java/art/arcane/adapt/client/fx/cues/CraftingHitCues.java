@@ -4,7 +4,7 @@ import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
-/** Crafting's secondary cues: worn and broken shears, refused hides, bundle cinches, hungry stations, fitted tack. */
+/** Crafting's secondary cues: worn and broken shears, refused hides, bundle cinches, hungry stations. */
 final class CraftingHitCues {
     private static final Rgb STEEL = Rgb.of(0xC9D0D7);
 
@@ -17,7 +17,6 @@ final class CraftingHitCues {
         cues.cue("shears_worn", 8, CraftingHitCues::shearsWorn);
         cues.cue("leather_refused", 12, CraftingHitCues::leatherRefused);
         cues.cue("station_hungry", 10, CraftingHitCues::stationHungry);
-        cues.cue("fitted_tack", 16, CraftingHitCues::fittedTack);
         cues.cue("craft_spark", 8, CraftingHitCues::craftSpark);
         cues.cue("furnace_puff", 12, CraftingHitCues::furnacePuff);
     }
@@ -90,10 +89,6 @@ final class CraftingHitCues {
         if (k.at(4)) {
             k.sound("minecraft:block.wooden_trapdoor.close", 0.35D, 0.7D);
         }
-    }
-
-    /** Fires on the pet's regeneration ticks; the health bar is the feedback, so nothing is drawn or played. */
-    private static void fittedTack(CueKit k) {
     }
 
     /** Every finished craft; the result in the grid is the feedback, so nothing is drawn or played. */

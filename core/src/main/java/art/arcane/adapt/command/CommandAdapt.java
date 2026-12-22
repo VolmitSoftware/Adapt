@@ -21,6 +21,9 @@ import art.arcane.adapt.engine.player.EnginePlayerProfile;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.DarkMode;
+import art.arcane.adapt.engine.preference.HudLines;
+import art.arcane.adapt.engine.preference.PlayerPreferences;
+import art.arcane.adapt.engine.preference.PlayerSetting;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillMenus;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -38,6 +41,7 @@ import art.arcane.adapt.util.command.FConst;
 import art.arcane.adapt.util.command.Feedback;
 import art.arcane.adapt.util.director.context.AdaptationListingHandler;
 import art.arcane.adapt.util.director.handlers.GiveItemHandler;
+import art.arcane.adapt.util.director.handlers.HudLineHandler;
 import art.arcane.adapt.util.director.handlers.PageToneHandler;
 import art.arcane.adapt.util.director.specialhandlers.NullableOfflinePlayerHandler;
 import art.arcane.adapt.util.director.specialhandlers.NullablePlayerHandler;
@@ -276,6 +280,32 @@ public class CommandAdapt {
       return;
     }
     FConst.success(AdaptLanguage.text(target == PageTone.DARK ? SnippetsMessages.THEME_DARK : SnippetsMessages.THEME_LIGHT)).send(sender);
+  }
+
+  @Director(name = "hud", origin = DirectorOrigin.PLAYER, description = "Show or hide your skill XP gains, level-up notices or pack HUD widgets", descriptionKey = "adapt.command.help.hud")
+  @CommandPermission("adapt.hud")
+  public void hud(
+      @Param(description = "xp, level or widgets", customHandler = HudLineHandler.class, descriptionKey = "adapt.command.help.hud_line")
+      HudLines.Line line,
+      @Param(description = "Explicit on/off state, omit to toggle", defaultValue = CommandSupport.TOGGLE, descriptionKey = "adapt.command.help.explicit_on_off_state_omit_to_toggle")
+      String enabled
+  ) {
+    CommandSource sender = CommandContext.source();
+    CommandSupport.Toggle toggle = CommandSupport.Toggle.parse(enabled);
+    if (toggle == null) {
+      FConst.error(AdaptLanguage.text(CommandRuntimeMessages.UNKNOWN_TOGGLE_STATE, untrusted("state", enabled))).send(sender);
+      return;
+    }
+    EnginePlayerProfile profile = CommandSupport.readyProfile(CommandContext.player(), sender);
+    if (profile == null) {
+      return;
+    }
+    AdaptPlayer adaptPlayer = profile.runtime();
+    PlayerSetting<CommonPreferences.Toggle> setting = line.setting();
+    boolean on = toggle.from(setting.resolve(adaptPlayer.getData()) == CommonPreferences.Toggle.ON);
+    setting.set(adaptPlayer, on ? CommonPreferences.Toggle.ON : CommonPreferences.Toggle.OFF);
+    String label = PlayerPreferences.shown(PlayerPreferences.label("", setting.preference()));
+    FConst.success(AdaptLanguage.text(on ? SnippetsMessages.HUD_SHOWN : SnippetsMessages.HUD_HIDDEN, trusted("line", label))).send(sender);
   }
 
   @Director(name = "mutate", origin = DirectorOrigin.PLAYER, description = "Merge two of your skills into one mutated skill. This cannot be undone.", descriptionKey = "adapt.command.help.merge_two_of_your_skills")

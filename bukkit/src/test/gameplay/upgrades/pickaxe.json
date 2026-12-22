@@ -13,7 +13,7 @@
       "class": "Earthshaker",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/pickaxe/upgraded/Earthshaker.java",
       "fuses": ["adapt:pickaxe/tunnel_bore", "adapt:pickaxe/deep_core", "adapt:pickaxe/obsidian_rush"],
-      "triggers": ["BlockBreakEvent", "BlockDamageEvent", "BlockDropItemEvent"]
+      "triggers": ["BlockBreakEvent", "BlockDamageEvent", "BlockDropItemEvent", "PrepareItemCraftEvent"]
     },
     {
       "name": "adapt:pickaxe/upgrade/eternal_pick",

@@ -114,7 +114,7 @@ class ConfigGuiRefusedSaveTest extends AdaptTestBase {
   void aPackViewerReadsTheParseErrorOnThePackHud() throws Exception {
     List<String> sent = new ArrayList<>();
     PackHudPort packHud = new PackHudPort(platformPort, (PlayerRef viewer) -> viewer.uuid().equals(admin.uuid()),
-        () -> HudPlacement.HOTBAR, (PlayerRef viewer) -> PageTone.LIGHT, (String spriteId) -> null,
+        (PlayerRef viewer) -> HudPlacement.HOTBAR, (PlayerRef viewer) -> PageTone.LIGHT, (String spriteId) -> null,
         (String legacy) -> MarkupPort.current().normalize(legacy), (int level) -> "Lv " + level, System::currentTimeMillis,
         (PlayerRef viewer, Runnable task, int delayTicks, Runnable retired) -> true,
         (PlayerRef viewer, String markup) -> sent.add(markup));

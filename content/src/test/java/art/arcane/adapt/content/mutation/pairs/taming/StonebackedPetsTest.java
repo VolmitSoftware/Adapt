@@ -34,6 +34,43 @@ class StonebackedPetsTest {
   }
 
   @Test
+  void theStoneHealSendsTheBlockUnderThePet() {
+    pets.learn(1);
+    pets.upgrade("taming", Alpha.class, 1);
+    pets.bench.world.set(new BlockPos(1, 60, 0), FakeBlockState.of("stone"));
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    wolf.setHealth(10D);
+    try (TamingCueSpy cues = new TamingCueSpy()) {
+      pets.bite(pets.enemy("zombie", 3.5D, 0.5D), wolf, 2D);
+      pets.bench.advance(3);
+
+      TamingCueSpy.Sent heal = cues.named("stone_back").getFirst();
+      assertThat(heal.args().id("block", null)).isEqualTo(Id.minecraft("stone"));
+      assertThat(heal.args().flag("resist")).isFalse();
+    }
+  }
+
+  @Test
+  void resistanceShowsOnlyWhenFirstGainedAndForAtMostThreePets() {
+    pets.learn(3);
+    pets.player.moveTo(new Loc(pets.bench.world, 0.5D, 30D, 0.5D));
+    for (int pet = 0; pet < 5; pet++) {
+      pets.wolf(1.5D + pet * 0.3D, 0.5D).moveTo(new Loc(pets.bench.world, 1.5D + pet * 0.3D, 30D, 0.5D));
+    }
+    StonebackedPets stone = pets.handler(StonebackedPets.class);
+    try (TamingCueSpy cues = new TamingCueSpy()) {
+      stone.onTick();
+      pets.bench.advance(2);
+      int first = cues.named("stone_back").size();
+      stone.onTick();
+      pets.bench.advance(2);
+
+      assertThat(first).isEqualTo(3);
+      assertThat(cues.named("stone_back")).hasSize(3).allSatisfy((TamingCueSpy.Sent sent) -> assertThat(sent.args().flag("resist")).isTrue());
+    }
+  }
+
+  @Test
   void aPetHurtOnStoneHealsMore() {
     pets.learn(1);
     pets.upgrade("taming", Alpha.class, 1);

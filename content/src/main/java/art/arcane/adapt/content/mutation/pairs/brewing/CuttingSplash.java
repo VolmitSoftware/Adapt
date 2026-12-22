@@ -134,9 +134,9 @@ public final class CuttingSplash extends PairAbility<CuttingSplash.Config> {
   @ConfigDescription("Your harmful splash potions make what they hit bleed, and your next sword hits on them execute.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long a splashed target bleeds at levels 1, 2 and 3, in milliseconds.", impact = "Higher values make the bleed last longer.")
-    long[] bleedMillisByLevel = {2_000L, 3_000L, 4_000L};
+    long[] bleedMillisByLevel = {3000L, 5000L, 7000L};
     @ConfigDoc(value = "Sword hits on a bleeding target that get the execute bonus, at levels 1, 2 and 3.", impact = "Higher values give the bonus to more hits.")
-    int[] executeHitsByLevel = {1, 1, 2};
+    int[] executeHitsByLevel = {1, 2, 3};
     @ConfigDoc(value = "Damage each bleed pulse deals.", impact = "Higher values make the bleed hurt more.")
     double damagePerPulse = 0.5D;
     @ConfigDoc(value = "How long the execute mark outlives the bleed, in milliseconds.", impact = "Higher values give more time to land the sword hit.")

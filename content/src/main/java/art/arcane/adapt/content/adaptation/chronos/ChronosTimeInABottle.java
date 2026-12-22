@@ -90,27 +90,9 @@ public class ChronosTimeInABottle extends SimpleAdaptation<ChronosTimeInABottle.
       }
       return result;
     }
-
-    boolean pay(PlayerRef player) {
-      return this == OFF || ChronosRestoration.spendCharge(player.inventory(), cost());
-    }
   }
 
   public static final PlayerPreference<Extension> EXTENSION = PlayerPreference.of("extension", Extension.class, Extension.OFF);
-
-  /** Snapshot on the inventory owner's thread. Commit on this same thread only once a cast is accepted. */
-  static Extension extension(Adaptation<?> source, PlayerRef owner) {
-    if (owner == null || !AdaptApi.scheduler().owns(owner) || source.getSkill() == null) {
-      return Extension.OFF;
-    }
-    for (Adaptation<?> sibling : source.getSkill().getAdaptations()) {
-      if (sibling instanceof ChronosTimeInABottle bottle && bottle.hasActiveAdaptation(owner)) {
-        Extension cap = bottle.preference(owner, EXTENSION);
-        return cap == Extension.OFF ? cap : cap.affordable(ChronosRestoration.storedSeconds(owner.inventory()));
-      }
-    }
-    return Extension.OFF;
-  }
 
   public static final PlayerPreference<CommonPreferences.Toggle> CLOCK_SOUNDS = CommonPreferences.toggle("clock-sounds", Text.key("adapt.chronos.preferences.chronostimeinabottle.clock-sounds"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> TREES = CommonPreferences.toggle("trees", Text.key("adapt.chronos.preferences.chronostimeinabottle.trees"), CommonPreferences.Toggle.ON);

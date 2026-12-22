@@ -34,6 +34,8 @@ import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
 import art.arcane.adapt.testkit.XpPaid;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.testkit.RecordingFx;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -97,6 +99,27 @@ class BlockingUpgradesRuntimeTest {
 
     assertThat(hit.isCancelled()).isTrue();
     assertThat(attacker.damageTaken()).isCloseTo(6D * guard.getReflectShare(1), within(1.0E-9D));
+  }
+
+  @Test
+  void mirrorGuardsMeleeReturnLandsTwoTicksAfterTheParryWithOnlyTheParryChord() {
+    mutate();
+    MirrorGuard guard = learn(MirrorGuard.class, 1);
+    FakeLiving attacker = zombieAt(0.5D, 2.5D);
+
+    raiseShield();
+    melee(attacker, 6D);
+    platform.scheduler().advance(1);
+    assertThat(attacker.damageTaken()).isZero();
+    platform.scheduler().advance(1);
+
+    assertThat(attacker.damageTaken()).isCloseTo(6D * guard.getReflectShare(1), within(1.0E-9D));
+    assertThat(player.heardSounds()).contains(Sounds.ITEM_SHIELD_BLOCK, Sounds.BLOCK_BELL_USE)
+        .doesNotContain(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, Sounds.ITEM_TRIDENT_RETURN);
+    assertThat(platform.fx().played(Sounds.BLOCK_AMETHYST_BLOCK_RESONATE)).isFalse();
+    assertThat(platform.fx().played(Sounds.ITEM_TRIDENT_RETURN)).isFalse();
+    assertThat(platform.fx().particles()).anyMatch((RecordingFx.Particle particle) ->
+        particle.spec().type().equals(Id.minecraft("block")) && particle.count() == 4);
   }
 
   @Test

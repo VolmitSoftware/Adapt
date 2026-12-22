@@ -48,6 +48,8 @@ import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -64,9 +66,12 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
   public static final Id ID = Id.adapt("agility/wall_jump");
@@ -81,6 +86,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
   private final Map<UUID, BlockRef> latchedWalls = playerState();
   private final AgilityWallLatch latch = new AgilityWallLatch(this, latchedWalls);
   private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_WALL_JUMP);
+  private static final List<Consumer<PlayerRef>> KICK_WATCHERS = new CopyOnWriteArrayList<>();
 
   public AgilityWallJump() {
     super(ID);
@@ -107,7 +113,9 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
 
   private void grantKernel(PlayerRef p) {
     int level = getActiveLevel(p);
-    kernel.sync(p, ID, new MotionTuning(level, Map.of("jump", getJumpHeight(level))));
+    Map<String, Double> scalars = new HashMap<>(WallJumpKernel.scalars(p));
+    scalars.put("jump", getJumpHeight(level));
+    kernel.sync(p, ID, new MotionTuning(level, scalars));
     refillKernel(p);
   }
 
@@ -119,6 +127,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
     int max = maxJumps(p, level);
     int used = max - Math.max(0, result.state().charges() - result.chargeSpend());
     HudStatus.charges(p.uuid(), this, max - used, max);
+    kicked(p);
     rearmOnKick(p);
     addStat(p, "agility.wall-jump.air-jumps", 1);
     SkillAgility.flow(this, p, "wall-jump");
@@ -137,6 +146,82 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
       kernel.charge(p, max, 0);
       HudStatus.clear(p.uuid(), this, HudGlyph.CHARGES);
     }
+  }
+
+  /** Called as a Wall Jump or Skyrunner kick-off launches the player. */
+  public static Subscription onKick(Consumer<PlayerRef> listener) {
+    KICK_WATCHERS.add(listener);
+    Subscription skyrunner = Skyrunner.onMove((PlayerRef p, Skyrunner.Move move) -> {
+      if (move == Skyrunner.Move.WALL_JUMP) {
+        listener.accept(p);
+      }
+    });
+    return () -> {
+      KICK_WATCHERS.remove(listener);
+      skyrunner.cancel();
+    };
+  }
+
+  private static void kicked(PlayerRef p) {
+    for (Consumer<PlayerRef> watcher : KICK_WATCHERS) {
+      AdaptApi.scheduler().runEntity(p, () -> watcher.accept(p));
+    }
+  }
+
+  /** Whether a solid face is in latch range and the player has a latch left this airtime. */
+  public boolean latchable(PlayerRef p) {
+    int level = getActiveLevel(p);
+    if (level <= 0 || p.isOnGround() || latch.findWall(p) == null) {
+      return false;
+    }
+    if (MotionGrant.live() && kernel.granted(p.uuid())) {
+      return kernel.state(p).charges() > 0;
+    }
+    return airjumps.getOrDefault(p.uuid(), 0D) + 1D - 0.25D <= maxJumps(p, level);
+  }
+
+  /** Gives back one wall latch for the current airtime. */
+  public void refillLatch(PlayerRef player) {
+    UUID id = player.uuid();
+    int level = getActiveLevel(player);
+    if (level <= 0) {
+      return;
+    }
+    if (MotionGrant.live() && kernel.granted(id)) {
+      int max = maxJumps(player, kernel.level(id));
+      int charges = kernel.state(player).charges();
+      if (charges < max) {
+        kernel.charge(player, charges + 1, 0);
+        HudStatus.charges(id, this, charges + 1, max);
+      }
+      return;
+    }
+    Double used = airjumps.get(id);
+    if (used == null) {
+      return;
+    }
+    double next = Math.max(0D, used - 1D);
+    airjumps.put(id, next);
+    publishJumps(player, level, next);
+  }
+
+  /** Resets the latches used this airtime, as touching the ground does. */
+  public void refillLatches(PlayerRef p) {
+    UUID id = p.uuid();
+    if (MotionGrant.live() && kernel.granted(id)) {
+      int max = maxJumps(p, kernel.level(id));
+      if (kernel.state(p).charges() < max) {
+        kernel.charge(p, max, 0);
+        HudStatus.charges(id, this, max, max);
+      }
+      return;
+    }
+    clearJumps(id);
+  }
+
+  /** Restores every Wall Jump use for the current airtime. */
+  public void resetUses(PlayerRef p) {
+    refillLatches(p);
   }
 
   @Override
@@ -333,8 +418,9 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
       return;
     }
 
+    double scale = latch.releaseScale(p);
     latch.release(p);
-    Vec3 launch = p.velocity().withY(getJumpHeight(level));
+    Vec3 launch = p.velocity().withY(getJumpHeight(level) * scale);
     if (isBackwardLaunch(p)) {
       Vec3 direction = p.location().direction().withY(0);
       if (direction.lengthSquared() > 0.000001D) {
@@ -349,6 +435,7 @@ public class AgilityWallJump extends SimpleAdaptation<AgilityWallJump.Config> {
     int jumpCount = (int) Math.floor(nextJumps);
     float kickPitch = (float) Math.min(2.0D, 0.8D + (jumpCount * 0.12D));
     latch.kick(p, stickBlock, kickPitch);
+    kicked(p);
     rearmOnKick(p);
     addStat(p, "agility.wall-jump.air-jumps", 1);
     SkillAgility.flow(this, p, "wall-jump");

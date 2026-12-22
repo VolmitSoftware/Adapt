@@ -18,6 +18,9 @@
 
 package art.arcane.adapt.content.adaptation.crafting;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -66,6 +69,8 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
   public static final PlayerPreference<CommonPreferences.Toggle> CARTOGRAPHY = CommonPreferences.toggle("cartography", Text.key("adapt.crafting.preferences.craftingstations.cartography"), CommonPreferences.Toggle.ON);
   public static final PlayerPreference<CommonPreferences.Toggle> LOOM = CommonPreferences.toggle("loom", Text.key("adapt.crafting.preferences.craftingstations.loom"), CommonPreferences.Toggle.ON);
 
+  private static final Map<Id, BiFunction<PlayerRef, ItemRef, ItemRef>> STAMPS = new ConcurrentHashMap<>();
+
   private final Cooldowns blockedCue = cooldowns();
   private final PortableStations stations = new PortableStations(this);
   private final PortableStations.Feedback feedback = new PortableStations.Feedback() {
@@ -109,6 +114,23 @@ public class CraftingStations extends SimpleAdaptation<CraftingStations.Config> 
     if (getConfig().hungerCost > 0) {
       statLore(v, TextFormat.YELLOW, "* ", getConfig().hungerCost, 4);
     }
+  }
+
+  /**
+   * Passes results made away from a crafting table, which post no craft event (Ledger crafts and Bulk Artisan's extra
+   * batch), through {@code stamp}; a later call for the same source replaces it.
+   */
+  public static void contributeResult(Id source, BiFunction<PlayerRef, ItemRef, ItemRef> stamp) {
+    STAMPS.put(source, stamp);
+  }
+
+  /** {@code result} passed through every registered stamper. */
+  public static ItemRef stamp(PlayerRef player, ItemRef result) {
+    ItemRef current = result;
+    for (BiFunction<PlayerRef, ItemRef, ItemRef> stamp : STAMPS.values()) {
+      current = stamp.apply(player, current);
+    }
+    return current;
   }
 
   /** A click that opens a held station: a left click, or a right click no block took. */

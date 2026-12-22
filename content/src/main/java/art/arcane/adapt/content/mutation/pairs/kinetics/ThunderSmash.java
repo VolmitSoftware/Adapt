@@ -69,7 +69,7 @@ public final class ThunderSmash extends PairAbility<ThunderSmash.Config> {
     double damage = 6D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 20_000L, 15_000L};
+      cooldownMillisByLevel = new long[]{15_000L, 10_000L, 6000L};
     }
   }
 }

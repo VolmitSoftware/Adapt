@@ -82,7 +82,7 @@ public final class RedArc extends PairAbility<RedArc.Config> {
   @ConfigDescription("Mobs caught in your axe's cleave start a weaker Bloody Blade bleed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Cleaved mobs that start bleeding per swing at levels 1, 2 and 3.", impact = "Higher values open up bigger groups.")
-    int[] mobsByLevel = {2, 3, 4};
+    int[] mobsByLevel = {3, 4, 6};
     @ConfigDoc(value = "Strength of the bleed next to a sword's own at levels 1, 2 and 3.", impact = "Higher values bleed harder.")
     double[] strengthByLevel = {0.5D, 0.7D, 0.9D};
     @ConfigDoc(value = "Damage of a full-strength bleed pulse.", impact = "Higher values bleed harder.")

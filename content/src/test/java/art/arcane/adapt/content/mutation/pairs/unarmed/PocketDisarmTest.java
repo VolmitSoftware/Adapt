@@ -45,6 +45,19 @@ class PocketDisarmTest {
   }
 
   @Test
+  void aFullEnderChestSendsTheActualSwordToYourPack() {
+    bench.ability("unarmed", "rift", AbilitySlot.SECOND, 1);
+    for (int slot = 0; slot < bench.player.enderChest().size(); slot++) {
+      bench.player.enderChest().setItem(slot, new FakeItem(Id.minecraft("stone"), 64));
+    }
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
+    moves.finish(zombie, 1);
+    assertThat(bench.count(Id.minecraft("iron_sword"))).isOne();
+    assertThat(bench.world.items()).noneMatch((item) -> item.isValid() && item.item().type().equals(Id.minecraft("iron_sword")));
+  }
+
+  @Test
   void aDisarmedWeaponGoesToTheEnderChestAtTheFirstLevel() {
     bench.ability("unarmed", "rift", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("unarmed", "rift", AbilitySlot.SECOND, PocketDisarm.class)).isNotNull();

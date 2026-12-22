@@ -71,6 +71,6 @@ public final class StillWater extends MeditationAbility<StillWater.Config> {
   @ConfigDescription("Harmful effects on you run out faster while you Meditate.")
   public static class Config extends MeditationAbility.Config {
     @ConfigDoc(value = "How many times as fast harmful effects run out at levels 1, 2 and 3.", impact = "Higher values clear poison sooner.")
-    double[] decayByLevel = {1.5D, 2D, 2.5D};
+    double[] decayByLevel = {2D, 3D, 4D};
   }
 }

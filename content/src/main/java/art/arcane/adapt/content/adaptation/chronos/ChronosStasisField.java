@@ -92,7 +92,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
       getConfig().removeProjectilesOnExpire, getConfig().slownessAmplifier, getConfig().jumpLockAmplifier,
       getConfig().effectRefreshTicks, getConfig().pulseIntervalMillis, getConfig().outlineParticleCount,
       getConfig().outlineRefreshMillis, getConfig().damageTakenBonus, getConfig().projectileDamageBonus,
-      getConfig().lingerTicks));
+      getConfig().lingerTicks, -1));
 
   public ChronosStasisField() {
     super(ID);
@@ -239,7 +239,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     cooldowns.remove(ownerId, until);
 
     Loc center = player.location().add(0D, getCenterYOffset(), 0D);
-    var extension = ChronosTimeInABottle.extension(this, player);
+    ChronosTimeInABottle.Extension extension = ChronosBottle.extension(this, player, ChronosBottle.CostKind.STASIS);
     ChronosStasis.StasisBubble bubble = stasis.open(player, center, getRadius(level), now,
         now + getDurationMillis(level) + extension.seconds * 1000L);
     if (bubble == null) {
@@ -254,7 +254,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
       stasis.retire(bubble);
       return false;
     }
-    if (!extension.pay(player)) {
+    if (!ChronosBottle.payExtension(player, ChronosBottle.CostKind.STASIS, extension)) {
       stasis.retire(bubble);
       return false;
     }
@@ -306,8 +306,8 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
     boolean frozen = style == StoppedTime.FROZEN;
     ChronosCues.play(owner, center, frozen ? ChronosCues.FROZEN_CAST : ChronosCues.STASIS_CAST,
         FxArgs.builder().number("radius", radius).build(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, null,
-        fx -> fx.sound(frozen ? Sounds.BLOCK_GLASS_BREAK : Sounds.BLOCK_AMETHYST_BLOCK_RESONATE, 0.45F,
-            frozen ? 1.4F : 0.65F));
+        fx -> fx.sound(frozen ? Sounds.BLOCK_AMETHYST_BLOCK_BREAK : Sounds.BLOCK_AMETHYST_BLOCK_RESONATE,
+            frozen ? 0.5F : 0.45F, frozen ? 1.2F : 0.65F));
   }
 
   public static void freezeFx(Adaptation<?> owner, Loc at, PlayerRef cause, StoppedTime style) {
@@ -316,7 +316,7 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
         FxKind.AESTHETIC, cause, fx -> {
           if (frozen) {
             for (int i = 0; i < 5; i++) {
-              fx.particle(Particles.dust(Rgb.of(0xAEF4FF), 0.8F), 1, (i % 2 == 0 ? -1 : 1) * (0.24 - i * 0.04),
+              fx.particle(Particles.dust(Rgb.of(StoppedTime.SAND_TINT), 0.8F), 1, (i % 2 == 0 ? -1 : 1) * (0.24 - i * 0.04),
                   0.09 * i, 0, 0, 0);
             }
           } else {
@@ -336,10 +336,14 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
           if (displayed) {
             return;
           }
+          StoppedTime.Floor floor = StoppedTimeRig.floor(center, radius, style);
           int start = (int) ((now / 250L) % style.parts());
           for (int i = 0; i < Math.min(points, style.parts()) && budget.getAsBoolean(); i++) {
             int part = (start + i) % style.parts();
-            Vec3 at = style.pose(part, radius, style.lock(), 0).translation();
+            if (!style.drawn(part, floor)) {
+              continue;
+            }
+            Vec3 at = style.pose(part, radius, style.lock(), 0, floor).translation();
             fx.particle(Particles.dust(Rgb.of(style.tint(part)), 0.8F), 1, at.x(), at.y(), at.z(), 0, 0);
           }
         });
@@ -377,6 +381,26 @@ public class ChronosStasisField extends SimpleAdaptation<ChronosStasisField.Conf
 
   private double getCenterYOffset() {
     return clamp(getConfig().centerYOffset, -8D, 8D);
+  }
+
+  /**
+   * Keeps {@code keep} of a projectile's speed and, after {@code dropTicks}, takes its forward motion so it drops.
+   * False for a projectile that is gone, stuck or held by a freeze; callers skip boss projectiles and boss shooters.
+   */
+  public static boolean dampProjectile(ProjectileRef projectile, double keep, int dropTicks) {
+    if (!projectile.isValid() || projectile.isDead() || projectile.isInBlock()
+        || TemporalFreezeRegistry.isFrozen(projectile) || !Double.isFinite(keep)) {
+      return false;
+    }
+    projectile.setVelocity(projectile.velocity().multiply(Math.max(0D, Math.min(1D, keep))));
+    AdaptApi.scheduler().runEntity(projectile, () -> {
+      if (projectile.isValid() && !projectile.isDead() && !projectile.isInBlock()
+          && !TemporalFreezeRegistry.isFrozen(projectile)) {
+        projectile.setGravity(true);
+        projectile.setVelocity(new Vec3(0D, Math.min(0D, projectile.velocity().y()), 0D));
+      }
+    }, Math.max(1, dropTicks));
+    return true;
   }
 
   /**
@@ -511,13 +535,53 @@ final class StasisBubbleCoordinator {
       return -1L;
     }
     Set<UUID> owned = ownerSlots.computeIfAbsent(ownerId, ignored -> new HashSet<>());
-    if (owned.size() >= ownerLimit) {
+    if (groups(owned) >= ownerLimit) {
       return -1L;
     }
     long generation = ++nextGeneration;
-    slots.put(bubbleId, new Slot(ownerId, generation));
+    slots.put(bubbleId, new Slot(ownerId, generation, bubbleId));
     owned.add(bubbleId);
     return generation;
+  }
+
+  /**
+   * Reserves {@code bubbleIds} as one group that takes a single owner slot; the generations line up with the ids, or
+   * null when the caps are full or an id is taken.
+   */
+  synchronized long[] reserveGroup(UUID ownerId, List<UUID> bubbleIds) {
+    if (bubbleIds.isEmpty() || slots.size() + bubbleIds.size() > activeLimit) {
+      return null;
+    }
+    for (UUID bubbleId : bubbleIds) {
+      if (slots.containsKey(bubbleId)) {
+        return null;
+      }
+    }
+    Set<UUID> owned = ownerSlots.computeIfAbsent(ownerId, ignored -> new HashSet<>());
+    if (groups(owned) >= ownerLimit) {
+      if (owned.isEmpty()) {
+        ownerSlots.remove(ownerId, owned);
+      }
+      return null;
+    }
+    UUID group = bubbleIds.get(0);
+    long[] generations = new long[bubbleIds.size()];
+    for (int index = 0; index < bubbleIds.size(); index++) {
+      long generation = ++nextGeneration;
+      slots.put(bubbleIds.get(index), new Slot(ownerId, generation, group));
+      owned.add(bubbleIds.get(index));
+      generations[index] = generation;
+    }
+    return generations;
+  }
+
+  private int groups(Set<UUID> owned) {
+    Set<UUID> groups = new HashSet<>();
+    for (UUID bubbleId : owned) {
+      Slot slot = slots.get(bubbleId);
+      groups.add(slot == null ? bubbleId : slot.group);
+    }
+    return groups.size();
   }
 
   synchronized boolean activate(UUID bubbleId, long generation) {
@@ -607,11 +671,13 @@ final class StasisBubbleCoordinator {
   private static final class Slot {
     private final UUID ownerId;
     private final long generation;
+    private final UUID group;
     private boolean active;
 
-    private Slot(UUID ownerId, long generation) {
+    private Slot(UUID ownerId, long generation, UUID group) {
       this.ownerId = ownerId;
       this.generation = generation;
+      this.group = group;
     }
   }
 }

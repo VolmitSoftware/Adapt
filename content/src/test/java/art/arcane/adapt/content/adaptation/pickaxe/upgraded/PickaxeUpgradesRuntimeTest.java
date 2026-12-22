@@ -1,12 +1,16 @@
 package art.arcane.adapt.content.adaptation.pickaxe.upgraded;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.world.BonusBreaks;
-import art.arcane.adapt.engine.mutation.SkillMutations;
-import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.platform.protection.ProtectionCheck;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.protection.Protector;
+import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
+import art.arcane.adapt.content.skill.SkillPickaxes;
+import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.engine.mutation.SkillMutations;
 import art.arcane.adapt.engine.protection.ProtectionProbes;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -14,9 +18,6 @@ import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.engine.xp.XpProvenance;
-import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
-import art.arcane.adapt.content.skill.SkillPickaxes;
-import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -28,8 +29,10 @@ import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
@@ -349,6 +352,43 @@ class PickaxeUpgradesRuntimeTest {
   }
 
   @Test
+  void eternalPickSavesWithAStonePactSnapInsteadOfTheWorkGesture() {
+    mutate();
+    learn(EternalPick.class, 1);
+    FakeItem pickaxe = FakeItem.tool("diamond_pickaxe", 1561).withDamage(1560);
+    player.holding(pickaxe);
+    List<AdaptEffectEvent> snaps = sent(PickaxesDeclarations.CUE_PACT_SNAP);
+
+    adapt.post(new PlayerItemDamageEvent(player, pickaxe, 1, 1));
+
+    assertThat(snaps).singleElement().satisfies((AdaptEffectEvent snap) -> {
+      assertThat(snap.entity()).isSameAs(player);
+      assertThat(snap.args().flag("eternal")).isTrue();
+      assertThat(snap.args().has("direction")).isTrue();
+    });
+  }
+
+  @Test
+  void eternalPickRepairsDrawGritFromTheMinedBlockAtMostOncePerFortyTicks() {
+    mutate();
+    EternalPick eternal = learn(EternalPick.class, 1);
+    eternal.getConfig().repairChanceBase = 1D;
+    player.holding(FakeItem.tool("diamond_pickaxe", 1561).withDamage(100));
+    List<AdaptEffectEvent> mends = sent(PickaxesDeclarations.CUE_ETERNAL_MEND);
+
+    breakBlock(world.set(0, 60, 0, "stone").blockAt(0, 60, 0));
+    platform.scheduler().advance(1);
+    breakBlock(world.set(0, 60, 0, "stone").blockAt(0, 60, 0));
+    platform.scheduler().advance(1);
+
+    assertThat(mends).singleElement().satisfies((AdaptEffectEvent mend) -> {
+      assertThat(mend.entity()).isSameAs(player);
+      assertThat(mend.args().vector("from", null)).isEqualTo(new Vec3(0.5D, 60.5D, 0.5D));
+      assertThat(mend.args().id("block", null)).isEqualTo(Id.minecraft("stone"));
+    });
+  }
+
+  @Test
   void eternalPickDoesNotRepairOnBlocksThePlayerPlaced() {
     mutate();
     EternalPick eternal = learn(EternalPick.class, 1);
@@ -628,6 +668,16 @@ class PickaxeUpgradesRuntimeTest {
     platform.scheduler().advance(2);
 
     assertThat(player.attributeValue(Attributes.BLOCK_BREAK_SPEED)).isEqualTo(before);
+  }
+
+  private List<AdaptEffectEvent> sent(Id cue) {
+    List<AdaptEffectEvent> sent = new ArrayList<>();
+    adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (cue.equals(event.cue())) {
+        sent.add(event);
+      }
+    });
+    return sent;
   }
 
   private void mutate() {

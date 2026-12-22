@@ -34,7 +34,11 @@ public final class RangedFetch {
 
   /** What the owner shows and records: one item arriving, then the whole pull. */
   public interface Listener {
-    void delivered(PlayerRef player, Loc from);
+    /**
+     * {@code stack} reached {@code player} from {@code from}; {@code flown} when a client already draws it flying
+     * there.
+     */
+    void delivered(PlayerRef player, Loc from, ItemRef stack, boolean flown);
 
     /** {@code fetched} counts only stacks the player did not throw: their own drops come back but pay nothing. */
     void finished(PlayerRef player, int fetched);
@@ -209,7 +213,7 @@ public final class RangedFetch {
     }
 
     int requested = stack.amount();
-    RangedFidelity.flyTo(stack, itemLocation, batch.player, RangedFidelity.RETURN_FLIGHT);
+    boolean flown = RangedFidelity.flyTo(stack, itemLocation, batch.player, RangedFidelity.RETURN_FLIGHT);
     List<ItemRef> leftovers = batch.player.inventory().addItem(stack.copy());
     int remaining = 0;
     for (ItemRef leftover : leftovers) {
@@ -228,7 +232,7 @@ public final class RangedFetch {
     }
 
     if (batch.claimDeliveredFx() && itemLocation.world().equals(batch.player.world())) {
-      listener.delivered(batch.player, itemLocation);
+      listener.delivered(batch.player, itemLocation, stack, flown);
     }
     batch.complete(pays);
   }

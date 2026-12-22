@@ -44,8 +44,11 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -56,6 +59,7 @@ public class HunterBloodTrail extends SimpleAdaptation<HunterBloodTrail.Config> 
   private static final double DROP_SPACING = 1.0D;
   private static final double MIN_MOVE = 0.6D;
   private static final int LOOK_AHEAD = 3;
+  private static final List<BiConsumer<PlayerRef, LivingRef>> TRAIL_LISTENERS = new CopyOnWriteArrayList<>();
   private final Map<UUID, Shown> shown = new ConcurrentHashMap<>();
   public final HunterWounds wounds = new HunterWounds(this,
       (PlayerRef hunter) -> addStat(hunter, "hunter.blood-trail.trails-followed", 1));
@@ -72,6 +76,21 @@ public class HunterBloodTrail extends SimpleAdaptation<HunterBloodTrail.Config> 
       @Override
       public void show(PlayerRef hunter, double bonus, double max) {
         showTracking(hunter, bonus, max);
+      }
+
+      @Override
+      public long trailTicks(PlayerRef hunter) {
+        return getTrailDurationTicks(Math.max(1, getActiveLevel(hunter)));
+      }
+
+      @Override
+      public double range(PlayerRef hunter) {
+        return getTrackingRange(Math.max(1, getActiveLevel(hunter)));
+      }
+
+      @Override
+      public int maxTracked() {
+        return getConfig().maxTrackedWounds;
       }
     });
     setIcon(Id.minecraft("redstone"));
@@ -162,6 +181,46 @@ public class HunterBloodTrail extends SimpleAdaptation<HunterBloodTrail.Config> 
     return trackingRange(getLevelPercent(level), getConfig().rangeBase, getConfig().rangeFactor);
   }
 
+  /** Told the hunter and the creature each time a hunter's hit or a hook starts a new Blood Trail. */
+  public static void onTrail(BiConsumer<PlayerRef, LivingRef> listener) {
+    TRAIL_LISTENERS.removeIf((BiConsumer<PlayerRef, LivingRef> existing) -> existing.getClass() == listener.getClass());
+    TRAIL_LISTENERS.add(listener);
+  }
+
+  /** Where {@code target} has been seen along its live Blood Trail, oldest first. */
+  public List<Loc> points(UUID target) {
+    return wounds.points(target);
+  }
+
+  /** True while {@code target} leaves the hunter's live Blood Trail. */
+  public boolean bleeding(PlayerRef hunter, LivingRef target) {
+    return wounds.trails(hunter.uuid(), target.uuid());
+  }
+
+  /** Starts a Blood Trail on {@code target} at any health, at the hunter's level and duration; false without it. */
+  public boolean start(PlayerRef hunter, LivingRef target) {
+    int level = getActiveLevel(hunter);
+    if (level <= 0) {
+      return false;
+    }
+    if (wounds.mark(hunter, target, getTrailDurationTicks(level), getTrackingRange(level), getConfig().maxTrackedWounds)) {
+      started(hunter, target);
+    }
+    return true;
+  }
+
+  /** The live creatures on the hunter's Blood Trail within the hunter's tracking range, nearest first. */
+  public List<LivingRef> trailed(PlayerRef hunter) {
+    int level = getActiveLevel(hunter);
+    return level <= 0 ? List.of() : wounds.prey(hunter, getTrackingRange(level));
+  }
+
+  private static void started(PlayerRef hunter, LivingRef target) {
+    for (BiConsumer<PlayerRef, LivingRef> listener : TRAIL_LISTENERS) {
+      listener.accept(hunter, target);
+    }
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void tracked(EntityDamageByEntityEvent e) {
     AttackContext attack = resolveAttackContext(e);
@@ -192,9 +251,11 @@ public class HunterBloodTrail extends SimpleAdaptation<HunterBloodTrail.Config> 
     }
 
     int level = attack.level();
-    if (wounds.mark(p, victim, getTrailDurationTicks(level), getTrackingRange(level), getConfig().maxTrackedWounds)
-        && MobOrigin.paysKillReward(getSkill(), p, victim)) {
-      xpSilent(p, getConfig().xpPerWound);
+    if (wounds.mark(p, victim, getTrailDurationTicks(level), getTrackingRange(level), getConfig().maxTrackedWounds)) {
+      started(p, victim);
+      if (MobOrigin.paysKillReward(getSkill(), p, victim)) {
+        xpSilent(p, getConfig().xpPerWound);
+      }
     }
   }
 

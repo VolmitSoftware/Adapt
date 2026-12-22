@@ -1,12 +1,71 @@
 package art.arcane.adapt.content.adaptation.herbalism;
 
+import art.arcane.adapt.api.viewer.ScreenFx;
+import art.arcane.adapt.content.mutation.pairs.herbalism.HerbalismCueSpy;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class HerbalismHungryShieldTest {
   private static final HerbalismHungryShield.Config CFG = new HerbalismHungryShield.Config();
+
+  @TempDir
+  Path data;
+
+  @Test
+  void hudFlashSendsAHeldEdgeTintWithFadeIn() {
+    ScreenFx flash = HerbalismHungryShield.flash(HerbalismHungryShield.SHANK_AMBER);
+    assertThat(flash.fadeInTicks()).isGreaterThanOrEqualTo(3);
+    assertThat(flash.holdTicks()).isEqualTo(20);
+    assertThat(flash.fadeOutTicks()).isGreaterThanOrEqualTo(5);
+    assertThat(flash.strength()).isEqualTo(0.25F);
+  }
+
+  @Test
+  void hudFlashKeepsTheColour() {
+    Rgb crimson = new Rgb(150, 20, 30);
+    assertThat(HerbalismHungryShield.flash(crimson).color()).isEqualTo(crimson);
+  }
+
+  @Test
+  void absorbFxSendsHungerGuardOnThePlayerEntityWithoutAShieldSound() {
+    SignatureBench bench = new SignatureBench(data, List.of(SkillHerbalism.class));
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      HerbalismHungryShield owner = (HerbalismHungryShield) bench.registry.getAdaptation(HerbalismHungryShield.ID);
+      HerbalismHungryShield.absorbFx(owner, bench.player, 1.5D, 4);
+
+      List<HerbalismCueSpy.Sent> sent = spy.named("hunger_guard");
+      assertThat(sent).hasSize(1);
+      assertThat(sent.get(0).entity()).isSameAs(bench.player);
+      assertThat(bench.player.heardSounds()).doesNotContain(Id.minecraft("item.shield.block"))
+          .contains(Id.minecraft("entity.generic.eat"));
+    } finally {
+      bench.close();
+    }
+  }
+
+  @Test
+  void shieldBreakFallbackPlaysTheDripleafTilt() {
+    SignatureBench bench = new SignatureBench(data, List.of(SkillHerbalism.class));
+    try {
+      HerbalismHungryShield owner = (HerbalismHungryShield) bench.registry.getAdaptation(HerbalismHungryShield.ID);
+      HerbalismHungryShield.shieldBreakFx(owner, bench.player);
+
+      assertThat(bench.player.heardSounds()).contains(Id.minecraft("block.big_dripleaf.tilt_down"))
+          .doesNotContain(Id.minecraft("block.note_block.bass"));
+    } finally {
+      bench.close();
+    }
+  }
 
   @Test
   void absorbedDamageIsPartialWhenHungerCannotCoverTheWholeHit() {

@@ -15,7 +15,6 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 
 /**
@@ -43,26 +42,19 @@ public final class LungingGuard extends PairAbility<LungingGuard.Config> {
     }
   }
 
-  @Handle
-  public void on(PlayerQuitEvent e) {
-    reach.forget(e.player().uuid());
-  }
-
   @Override
   public Outcome run(BlockUse use) {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     double distance = PetEvents.guardRadius() + byLevel(getConfig().extraReachByLevel, use.level());
-    return e != null && reach.leap(e, distance, getConfig().dashStrength, getConfig().gapMillis)
+    return e != null && reach.leap(e, distance, getConfig().dashStrength)
         ? Outcome.INSTANT : Outcome.MISSED;
   }
 
   @ConfigDescription("Your pets intercept shots for you from farther away.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks added to Guardian Instinct's reach at levels 1, 2 and 3.", impact = "Higher values let farther pets take shots.")
-    double[] extraReachByLevel = {2D, 3D, 4D};
+    double[] extraReachByLevel = {3D, 5D, 8D};
     @ConfigDoc(value = "Strength of the pet's dash toward you.", impact = "Higher values make the dash longer.")
     double dashStrength = 1.4D;
-    @ConfigDoc(value = "Time between two far intercepts, in milliseconds.", impact = "Lower values let pets take more shots.")
-    long gapMillis = 1_000L;
   }
 }

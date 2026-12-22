@@ -7,7 +7,9 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -26,7 +28,9 @@ import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import art.arcane.adapt.content.item.ChalkWandItem.Mode;
 import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.content.item.ChalkWandItem;
+import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.api.world.BuildBatch;
+import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
 import art.arcane.adapt.platform.entity.Hand;
@@ -40,12 +44,17 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 
 /**
@@ -60,7 +69,58 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
           new PlayerPreference.Choice<>(ArchitectChalkFill.Shape.OUTLINE, Text.key("adapt.upgrade.architect.master_builder.shape_outline"), Id.minecraft("string"), 1),
           new PlayerPreference.Choice<>(ArchitectChalkFill.Shape.DISC, Text.key("adapt.upgrade.architect.master_builder.shape_disc"), Id.minecraft("smooth_stone_slab"), 1),
           new PlayerPreference.Choice<>(ArchitectChalkFill.Shape.WALL, Text.key("adapt.upgrade.architect.master_builder.shape_wall"), Id.minecraft("stone_brick_wall"), 1))).labelled(Text.key("adapt.upgrade.architect.master_builder.shape"));
+  private static final double SITE_STORE_RADIUS = 16D;
+  private static final Map<Id, Scale> SCALES = new ConcurrentHashMap<>();
   private final Map<UUID, Deque<Long>> fills = playerState();
+
+  /**
+   * Grows what Master Builder lays for a player: the Builder's Wand face reach, the chalk fill's blocks per tick and its
+   * block limit. Each method gets the value so far and returns the new one; the server-wide build cap still applies.
+   */
+  public interface Scale {
+    default int faceSize(PlayerRef player, int base) {
+      return base;
+    }
+
+    default double fillSpeed(PlayerRef player, double base) {
+      return base;
+    }
+
+    default int fillLimit(PlayerRef player, int base) {
+      return base;
+    }
+  }
+
+  /** Adds a scale under {@code source}, replacing that source's earlier one. */
+  public static Subscription contributeScale(Id source, Scale scale) {
+    SCALES.put(source, scale);
+    return () -> SCALES.remove(source, scale);
+  }
+
+  /** The Builder's Wand face reach for a player whose own reach is {@code base}, after every contributed scale. */
+  public static int scaledFaceReach(PlayerRef player, int base) {
+    int reach = base;
+    for (Scale scale : SCALES.values()) {
+      reach = scale.faceSize(player, reach);
+    }
+    return Math.max(1, reach);
+  }
+
+  static int scaledFillLimit(PlayerRef player, int base) {
+    int limit = base;
+    for (Scale scale : SCALES.values()) {
+      limit = scale.fillLimit(player, limit);
+    }
+    return Math.max(1, limit);
+  }
+
+  static int scaledFillPace(PlayerRef player, int base) {
+    double pace = base;
+    for (Scale scale : SCALES.values()) {
+      pace = scale.fillSpeed(player, pace);
+    }
+    return Math.max(1, (int) Math.round(pace));
+  }
 
   public MasterBuilder() {
     super(ID);
@@ -126,6 +186,9 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
       HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.master_builder.nothing").resolve());
       return;
     }
+    if (ArchitectChalkLine.fillIntercepted(player, wand, player.inventory().offHand())) {
+      return;
+    }
     if (BuildBatches.isRunning(player)) {
       HudStatus.show(player, TextFormat.RED + Text.key("adapt.upgrade.architect.master_builder.busy").resolve());
       return;
@@ -142,7 +205,8 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
     }
     List<Point> points = ArchitectChalkFill.fill(wand.mode(), wand.plan(), shape, getWallHeight(level),
         towards(player, wand), chalk.arcRadiusLimit());
-    int limit = (int) Math.round(getFillBlocks(level) * overcharge(player));
+    int limit = scaledFillLimit(player, (int) Math.round(getFillBlocks(level) * overcharge(player)));
+    int pace = scaledFillPace(player, Math.max(1, getConfig().blocksPerTick));
     List<BlockRef> laid = ArchitectBuilds.openSpots(player.world(), points, limit);
     if (laid.isEmpty()) {
       HudStatus.show(player, TextFormat.GRAY + Text.key("adapt.upgrade.architect.master_builder.nothing").resolve());
@@ -150,14 +214,13 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
     }
     BuildBatch.Builder batch = BuildBatch.of(this, player)
         .limit(limit)
-        .pace(getConfig().blocksPerTick)
+        .pace(pace)
         .payFrom(new ArchitectSupplyPayment(player, ArchitectBuilds.find(ArchitectSupplyLine.ID, ArchitectSupplyLine.class)))
         .undoable(WreckingHand.kept(player))
         .onDone((BuildResult result) -> {
           HudStatus.show(player, ArchitectBuilds.report(result));
           WreckingHand.site(player, result.blocks());
         });
-    int pace = Math.max(1, getConfig().blocksPerTick);
     for (int index = 0; index < laid.size(); index++) {
       BlockRef block = laid.get(index);
       batch.place(block, state, unit);
@@ -198,7 +261,47 @@ public class MasterBuilder extends SkillUpgrade<MasterBuilder.Config> {
     return side < 0D ? -1 : 1;
   }
 
-  int getFaceReach(int level) {
+  /**
+   * Takes one block of {@code material} for {@code owner}: hands and inventory, then carried containers, then the
+   * nearest container they own within 16 blocks. Null when none has one.
+   */
+  public @Nullable ItemRef supply(PlayerRef owner, Id material) {
+    ItemRef unit = AdaptApi.platform().host().items().create(material, 1);
+    ItemRef taken = new ArchitectSupplyPayment(owner, ArchitectBuilds.find(ArchitectSupplyLine.ID, ArchitectSupplyLine.class))
+        .take(unit);
+    if (taken != null) {
+      return taken;
+    }
+    InventoryRef store = nearestOwnedStore(owner);
+    return store == null ? null : BuildPayment.container(store, owner).take(unit);
+  }
+
+  private static @Nullable InventoryRef nearestOwnedStore(PlayerRef owner) {
+    WorldRef world = owner.world();
+    Loc at = owner.location();
+    int radius = (int) Math.ceil(SITE_STORE_RADIUS);
+    double best = SITE_STORE_RADIUS * SITE_STORE_RADIUS;
+    InventoryRef found = null;
+    for (int cx = (at.blockX() - radius) >> 4; cx <= (at.blockX() + radius) >> 4; cx++) {
+      for (int cz = (at.blockZ() - radius) >> 4; cz <= (at.blockZ() + radius) >> 4; cz++) {
+        if (!world.isChunkLoaded(cx, cz) || !AdaptApi.scheduler().owns(world, cx, cz)) {
+          continue;
+        }
+        for (BlockRef block : world.blockEntities(cx, cz)) {
+          double distance = block.center().distanceSquared(at);
+          Optional<UUID> placer = distance <= best ? BlockOwners.owner(block) : Optional.empty();
+          InventoryRef container = placer.isPresent() && placer.get().equals(owner.uuid()) ? block.container() : null;
+          if (container != null) {
+            best = distance;
+            found = container;
+          }
+        }
+      }
+    }
+    return found;
+  }
+
+  public int getFaceReach(int level) {
     return Math.max(1, level * getConfig().faceReachPerLevel);
   }
 

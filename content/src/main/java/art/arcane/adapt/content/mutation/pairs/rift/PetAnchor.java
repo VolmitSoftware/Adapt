@@ -110,6 +110,6 @@ public final class PetAnchor extends PairAbility<PetAnchor.Config> {
   @ConfigDescription("A Void Skin save lands you beside your nearest pet instead of a random safe spot.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest a pet can be from where you were hit, in blocks, at levels 1, 2 and 3.", impact = "Higher values let a save reach pets farther away.")
-    double[] radiusByLevel = {16D, 24D, 32D};
+    double[] radiusByLevel = {24D, 36D, 48D};
   }
 }

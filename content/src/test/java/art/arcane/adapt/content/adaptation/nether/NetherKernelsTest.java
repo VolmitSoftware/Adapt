@@ -94,6 +94,15 @@ class NetherKernelsTest {
   }
 
   @Test
+  void aTurnBeforeTheFirstTickCannotRedirectACheckedStep() {
+    MotionTuning step = new MotionTuning(1, Map.of("distance", 9D, "ticks", 3D, "flat", 1D, "aimX", 0D, "aimZ", 9D));
+    MotionResult start = NetherKernels.blink(CUE).step(body(MotionBody.Fluid.NONE, Vec3.ZERO, true, AIR),
+        input(false, new Vec3(-1D, 0D, 0D)), ARMED, step);
+    assertThat(start.velocity().x()).isZero();
+    assertThat(start.velocity().z()).isCloseTo(3D, within(1.0E-9));
+  }
+
+  @Test
   void blinkCoversItsDistanceWithoutGravity() {
     MotionAbility blink = NetherKernels.blink(CUE);
     MotionTuning tuning = new MotionTuning(1, Map.of("distance", 6D, "ticks", 3D));

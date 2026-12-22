@@ -174,6 +174,6 @@ public final class StasisKennel extends PairAbility<StasisKennel.Config> {
   @ConfigDescription("Your pets can be held in stasis with the Crook, a few at a time.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Pets held in stasis at once at levels 1, 2 and 3.", impact = "Higher values park more pets.")
-    int[] petsByLevel = {1, 2, 3};
+    int[] petsByLevel = {2, 4, 6};
   }
 }

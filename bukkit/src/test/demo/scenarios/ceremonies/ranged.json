@@ -1,0 +1,297 @@
+{
+  "level_up": {
+    "site": "range",
+    "view": "home",
+    "shot": "observer",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin luZ 0.5 0 -12.0 minecraft:zombie {Health:5f,IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
+      },
+      {
+        "verb": "track",
+        "target": "tag:luZ",
+        "ticks": 45,
+        "lag": 4,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:luZ",
+          "within": 9
+        },
+        "timeout": 120
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "right"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "track",
+        "target": "tag:luZ",
+        "ticks": 22,
+        "lag": 2
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.arrow.shoot",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": -2,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "levelUp": {
+      "skill": "adapt:ranged",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} unless entity @e[tag=luZ,distance=..24]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "one arrow finishes the wounded zombie"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "ranged"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "at": "result",
+        "text": "the XP for that hit carries Ranged from under the rank 15 line to over it"
+      }
+    ],
+    "expect": {
+      "visual": "On the range the actor shoots a limping zombie down with one arrow; the hit crosses into Ranged rank 15 and the level-up plays round them while they glance up at it."
+    }
+  },
+  "masterwork": {
+    "site": "range",
+    "view": "home",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill ranged 20 player={actor}",
+      "adaptqa proof masterwork {actor} ranged off mw"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 12
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:ranged",
+        "ticks": 8
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 8
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 8
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        0.5,
+        1.62,
+        -1.5
+      ]
+    },
+    "settle": 60,
+    "length": "the Masterwork sits three pages deep in the menu (skills, Ranged, Masterwork) and is armed then confirmed",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "🏹 [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Ranged"
+      }
+    ],
+    "expect": {
+      "visual": "Standing at the range with a bow in hand, the actor opens the skills menu, picks Ranged, arms Masterwork and confirms it; the page turns to Masterworked under the Masterworked Ranged toast and the pointer moves up to the Called Shot perk."
+    }
+  }
+}

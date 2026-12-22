@@ -35,6 +35,8 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.skill.golemancy.GolemXpCooldowns;
 import art.arcane.adapt.content.golem.ChannelMask;
+import art.arcane.adapt.content.golem.GolemBrain;
+import art.arcane.adapt.content.golem.GolemCombat;
 import art.arcane.adapt.content.golem.GolemFormation;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
@@ -71,10 +73,13 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
 
@@ -89,6 +94,8 @@ public class GolemOverseer extends SimpleAdaptation<GolemOverseer.Config> {
   private static final List<PlayerPreference<?>> PREFERENCES = List.of(CommonPreferences.ENABLED, GolemancyPreferences.SIGNAL_FEEDBACK);
   private static final Consumer<EntityRef> NO_PULSE = golem -> {
   };
+  private static final CopyOnWriteArrayList<SicListener> SIC_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final CopyOnWriteArrayList<BiConsumer<PlayerRef, BlockRef>> SIC_BLOCK_LISTENERS = new CopyOnWriteArrayList<>();
 
   private final LongSupplier clock;
   private final Map<UUID, GolemSignal> signals = new ConcurrentHashMap<>();
@@ -236,6 +243,12 @@ public class GolemOverseer extends SimpleAdaptation<GolemOverseer.Config> {
       double sicRange = config.sicRange * Mutations.strength(this, player);
       target = sicTarget(player, sicRange);
       if (target == null) {
+        BlockRef block = sicBlock(player, sicRange);
+        if (block != null) {
+          for (BiConsumer<PlayerRef, BlockRef> listener : SIC_BLOCK_LISTENERS) {
+            listener.accept(player, block);
+          }
+        }
         GolemGuiSupport.warn(player, Text.key("adapt.golemancy.overseer.no_target").withMarkup("range", String.valueOf((int) sicRange)));
         return;
       }
@@ -265,9 +278,78 @@ public class GolemOverseer extends SimpleAdaptation<GolemOverseer.Config> {
     }
     if (target != null) {
       glow.show(player, target, config.sicGlowSeconds * TICKS_PER_SECOND);
+      sicSent(player, target, OverseerRules.radius(config.radiusByLevel, level) * Mutations.strength(this, player));
     }
     confirm(player, signal, channel);
     Mutations.landed(this, player);
+  }
+
+  /** Fires after Sic is sent with the owner's awake, fighting golems in signal range. */
+  public static void onSic(SicListener listener) {
+    SIC_LISTENERS.addIfAbsent(Objects.requireNonNull(listener));
+  }
+
+  public static void clearSic(SicListener listener) {
+    SIC_LISTENERS.remove(listener);
+  }
+
+  /** Fires when Sic is sent at a block with no creature in the look. */
+  public static void onSicBlock(BiConsumer<PlayerRef, BlockRef> listener) {
+    SIC_BLOCK_LISTENERS.addIfAbsent(Objects.requireNonNull(listener));
+  }
+
+  public static void clearSicBlock(BiConsumer<PlayerRef, BlockRef> listener) {
+    SIC_BLOCK_LISTENERS.remove(listener);
+  }
+
+  /** The owner's awake fighting golems in Follow mode within {@code radius} of the owner, nearest first. */
+  public List<GolemHandle> following(PlayerRef owner, double radius) {
+    return OwnedGolems.within(owner, owner.location(), radius,
+        (GolemHandle handle) -> handle.mode() == GolemMode.FOLLOW && handle.body().fights() && GolemCombat.enabled(handle));
+  }
+
+  /** Sends one bound golem at {@code target} for the Sic hold time, through Sic's ally filter; false when refused. */
+  public boolean order(GolemHandle golem, LivingRef target) {
+    PlayerRef owner = AdaptApi.platform().host().player(golem.owner());
+    if (owner == null || target == null || golem.isRetired() || golem.isDormant() || !GolemCombat.enabled(golem) || !canSic(owner, target)) {
+      return false;
+    }
+    Optional<GolemBrain> brain = GolemancyRuntime.brain(golem.entity());
+    if (brain.isEmpty()) {
+      return false;
+    }
+    brain.get().command(target, clock.getAsLong() + getConfig().sicHoldSeconds * MILLIS_PER_SECOND);
+    return true;
+  }
+
+  /** Sends the owner's golems at {@code target} as a Sic signal without the Crook or its cooldown; false when refused. */
+  public boolean sic(PlayerRef owner, LivingRef target) {
+    int level = getActiveLevel(owner);
+    if (level <= 0 || target == null || !canSic(owner, target)) {
+      return false;
+    }
+    Config config = getConfig();
+    double radius = OverseerRules.radius(config.radiusByLevel, level) * Mutations.strength(this, owner);
+    Overseer.dispatch(new OverseerSignal(owner.uuid(), GolemSignal.SIC, owner.location(), radius, null, target,
+        clock.getAsLong() + config.sicHoldSeconds * MILLIS_PER_SECOND, null, NO_PULSE));
+    sicSent(owner, target, radius);
+    return true;
+  }
+
+  private void sicSent(PlayerRef owner, LivingRef target, double radius) {
+    if (SIC_LISTENERS.isEmpty()) {
+      return;
+    }
+    List<GolemHandle> answering = OwnedGolems.within(owner, owner.location(), radius,
+        (GolemHandle handle) -> handle.body().fights() && GolemCombat.enabled(handle));
+    for (SicListener listener : SIC_LISTENERS) {
+      listener.sent(owner, target, answering);
+    }
+  }
+
+  private static BlockRef sicBlock(PlayerRef owner, double range) {
+    Loc eye = owner.eyeLocation();
+    return owner.world().rayTraceBlock(eye.position(), eye.direction(), range, false);
   }
 
   boolean filtersChannels(PlayerRef player) {
@@ -399,6 +481,10 @@ public class GolemOverseer extends SimpleAdaptation<GolemOverseer.Config> {
     }
     MinionTargeting.Candidate candidate = MinionTargeting.captureOwned(owner.uuid(), living);
     return candidate != null && !candidate.protectedFriendly();
+  }
+
+  public interface SicListener {
+    void sent(PlayerRef player, LivingRef target, List<GolemHandle> answering);
   }
 
   private final class Commander implements Overseer.Commander {

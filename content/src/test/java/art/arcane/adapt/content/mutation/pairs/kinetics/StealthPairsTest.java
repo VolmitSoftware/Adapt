@@ -7,6 +7,7 @@ import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.PhantomDecoy;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillStealth;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Box;
@@ -17,13 +18,17 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.invocation.InvocationOnMock;
 
 import java.nio.file.Path;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -54,7 +59,7 @@ class StealthPairsTest {
 
     k.smash(zombie, 4F);
 
-    assertThat(k.bench.kit.hit(k.bench.player, zombie, 10D, false).damage()).isCloseTo(13.5D, within(1.0E-9D));
+    assertThat(k.bench.kit.hit(k.bench.player, zombie, 10D, false).damage()).isCloseTo(15.25D, within(1.0E-9D));
   }
 
   @Test
@@ -70,7 +75,7 @@ class StealthPairsTest {
       k.smash(target, 4F);
 
       assertThat(ordinary.damage()).isEqualTo(10D);
-      assertThat(smash.damage()).isCloseTo(13.5D, within(1.0E-9D));
+      assertThat(smash.damage()).isCloseTo(15.25D, within(1.0E-9D));
       assertThat(k.bench.adapt.post(k.damage(target, "player_attack", 10D)).damage()).isEqualTo(10D);
     }
   }
@@ -86,7 +91,7 @@ class StealthPairsTest {
     assertThat(k.bench.adapt.post(k.damage(other, "mace_smash", 10D)).damage()).isEqualTo(10D);
     var matching = k.bench.adapt.post(k.damage(target, "mace_smash", 10D));
     k.bench.adapt.post(matching);
-    assertThat(matching.damage()).isCloseTo(13.5D, within(1.0E-9D));
+    assertThat(matching.damage()).isCloseTo(15.25D, within(1.0E-9D));
 
     k.smash(target, 4F);
     var cancelled = k.damage(target, "mace_smash", 10D);
@@ -108,12 +113,19 @@ class StealthPairsTest {
     when(mob.location()).thenReturn(at);
     when(mob.world()).thenReturn(k.bench.world);
     when(mob.boundingBox()).thenReturn(Box.around(at.position(), 0.3D, 1D, 0.3D));
-    when(mob.target()).thenReturn(k.bench.player);
+    // Later aggro scans must see the target selected by the first scan.
+    AtomicReference<LivingRef> target = new AtomicReference<>(k.bench.player);
+    when(mob.target()).thenAnswer((InvocationOnMock invocation) -> target.get());
+    doAnswer((InvocationOnMock invocation) -> {
+      target.set(invocation.getArgument(0));
+      return null;
+    }).when(mob).setTarget(any());
     k.bench.world.add(mob);
 
     k.lunge();
 
     verify(mob).setTarget(argThat(StealthShadowDecoy::isDecoy));
+    assertThat(StealthShadowDecoy.isDecoy(mob.target())).isTrue();
   }
 
   @Test

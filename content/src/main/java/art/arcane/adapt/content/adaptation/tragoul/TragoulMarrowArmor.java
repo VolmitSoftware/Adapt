@@ -27,13 +27,13 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -53,14 +53,19 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.Map;
 import java.util.UUID;
 
 public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Config> {
   public static final Id ID = Id.adapt("tragoul/marrow_armor");
   private static final Id BONE_BLOCK = Id.minecraft("bone_block");
+  private static final List<BiConsumer<PlayerRef, EntityDamageEvent>> BONE_LISTENERS = new CopyOnWriteArrayList<>();
   private final Cooldowns cooldowns = cooldowns();
   private final TragoulMarrow marrow = new TragoulMarrow(this, cooldowns());
   private final TragoulReflection thorns = new TragoulReflection(this,
@@ -86,6 +91,18 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
         .build());
     registerMilestone("challenge_tragoul_marrow_500", "tragoul.marrow-armor.damage-absorbed", 500, 400);
     registerMilestone("challenge_tragoul_marrow_5k", "tragoul.marrow-armor.damage-absorbed", 5000, 1500);
+  }
+
+  /** Told, on the player's thread, each time Marrow Armor or Deathless spends a bone to absorb a hit. */
+  public static Subscription onBoneSpent(BiConsumer<PlayerRef, EntityDamageEvent> listener) {
+    BONE_LISTENERS.add(listener);
+    return () -> BONE_LISTENERS.remove(listener);
+  }
+
+  static void boneSpent(PlayerRef player, EntityDamageEvent hit) {
+    for (BiConsumer<PlayerRef, EntityDamageEvent> listener : BONE_LISTENERS) {
+      listener.accept(player, hit);
+    }
   }
 
   @Override
@@ -166,35 +183,27 @@ public class TragoulMarrowArmor extends SimpleAdaptation<TragoulMarrowArmor.Conf
             .sound(Sounds.BLOCK_BONE_BLOCK_HIT, 0.3F, 0.6F));
   }
 
-  public static void shieldFx(Adaptation<?> owner, PlayerRef p) {
-    TragoulCues.play(owner, p, TragOulDeclarations.CUE_MARROW_CRACK, FxArgs.EMPTY, FxPriority.TRANSITION, p,
-        (FxEmitter ignored) -> {
-          if (!TragoulCues.registered()) {
-            shieldParticles(owner, p);
-          }
-        });
+  /** Bone shards break off the side of the torso facing {@code attacker}, or the front without one. */
+  public static void shieldFx(Adaptation<?> owner, PlayerRef p, @Nullable LivingRef attacker) {
+    FxArgs args = FxArgs.EMPTY;
+    if (attacker != null) {
+      Vec3 toward = attacker.location().position().subtract(p.location().position()).withY(0D);
+      if (toward.lengthSquared() > 1.0E-6D) {
+        Vec3 unit = toward.normalize();
+        args = FxArgs.builder().number("dx", unit.x()).number("dy", 0D).number("dz", unit.z()).build();
+      }
+    }
+    TragoulCues.play(owner, p, TragOulDeclarations.CUE_MARROW_CRACK, args, FxPriority.TRANSITION, p,
+        (FxEmitter fx) -> shieldParticles(owner, p, fx));
   }
 
-  private static void shieldParticles(Adaptation<?> owner, PlayerRef p) {
+  private static void shieldParticles(Adaptation<?> owner, PlayerRef p, FxEmitter fx) {
     ParticleSpec boneCrack = Particles.blockCrack(AdaptApi.platform().host().items().blockState(BONE_BLOCK));
     ElementLooks.spikesRig(owner, p.location(), ElementLooks.Spike.BONE, 0.85D, 1.5D, true, 10, FxKind.AESTHETIC, p);
-    FxTimeline.follow(owner, p, FxKind.AESTHETIC, p)
-        .duration(4)
-        .priority(FxPriority.TRANSITION)
-        .cullRadius(24)
-        .frame((fx, tick, progress) -> {
-          if (tick == 0) {
-
-            fx.sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.5F, 0.8F);
-          }
-          if (tick == 3) {
-            fx.particle(boneCrack, 4, 0, 1.0, 0, 0.35, 0.05);
-            fx.sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 1.1F);
-          }
-        })
-        .start();
+    fx.particle(boneCrack, 4, 0, 1.0, 0, 0.35, 0.05)
+        .sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.5F, 0.8F)
+        .sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.8F, 1.1F);
   }
-
 
   @ConfigDescription("Consume a bone from your inventory to absorb part of incoming damage.")
   protected static class Config extends AdaptationConfig {

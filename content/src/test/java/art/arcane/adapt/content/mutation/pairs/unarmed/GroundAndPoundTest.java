@@ -55,26 +55,26 @@ class GroundAndPoundTest {
   }
 
   @Test
-  void theNextPunchAfterTheLandingHitsAtOneStackAtTheFirstLevel() {
+  void theNextPunchAfterTheLandingHitsAtTwoStacksAtTheFirstLevel() {
     learn(1);
     throwAndLand();
 
     double punch = bench.kit.hit(bench.player, zombie, 10D, false).damage();
     double plain = bench.kit.hit(bench.player, zombie, 10D, false).damage();
 
-    assertThat(punch).isCloseTo(plain * 1.07D, within(0.01D));
+    assertThat(punch).isCloseTo(plain * 1.14D, within(0.01D));
     assertThat(zombie.hasEffect(Id.minecraft("glowing"))).isFalse();
   }
 
   @Test
-  void theTopLevelCarriesThreeStacksAndATrail() {
+  void theTopLevelCarriesFourStacksAndATrail() {
     learn(3);
     throwAndLand();
 
     double punch = bench.kit.hit(bench.player, zombie, 10D, false).damage();
     double plain = bench.kit.hit(bench.player, zombie, 10D, false).damage();
 
-    assertThat(punch).isCloseTo(plain * 1.21D, within(0.01D));
+    assertThat(punch).isCloseTo(plain * 1.28D, within(0.01D));
     assertThat(zombie.hasEffect(Id.minecraft("glowing"))).isTrue();
   }
 

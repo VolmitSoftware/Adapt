@@ -38,6 +38,27 @@ class FlowerLureTest {
   }
 
   @Test
+  void theLureCannotPullAnOwnedPetAway() {
+    learn(3);
+    bench.player.holding(new FakeItem(Id.minecraft("poppy"), 1));
+    HerbalismG3Mob wolf = HerbalismG3Mob.pet(bench.platform, bench.player, 6D, 0.5D);
+    lure.onTick();
+    assertThat(wolf.pathedTo()).isNull();
+  }
+
+  @Test
+  void aFarmerCanLeadOnlyCowsByHoldingTheirFeed() {
+    learn(2);
+    bench.platform.host().animals().peaceful(COW, Id.minecraft("wheat"));
+    bench.player.holding(new FakeItem(Id.minecraft("wheat"), 1));
+    HerbalismG3Mob cow = HerbalismG3Mob.animal(bench.platform, COW, 5.5D, 0.5D);
+    HerbalismG3Mob pig = HerbalismG3Mob.animal(bench.platform, Id.minecraft("pig"), 5D, 1D);
+    lure.onTick();
+    assertThat(cow.pathedTo()).isNotNull();
+    assertThat(pig.pathedTo()).isNull();
+  }
+
+  @Test
   void aWildCowWalksToAFlowerHolder() {
     learn(1);
     bench.player.holding(new FakeItem(Id.minecraft("poppy"), 1));
@@ -49,10 +70,10 @@ class FlowerLureTest {
   }
 
   @Test
-  void theTopLevelLeadsFromTenBlocks() {
+  void theTopLevelLeadsFromFifteenBlocks() {
     learn(1);
     bench.player.holding(new FakeItem(Id.minecraft("poppy"), 1));
-    HerbalismG3Mob cow = HerbalismG3Mob.animal(bench.platform, COW, 9.5D, 0.5D);
+    HerbalismG3Mob cow = HerbalismG3Mob.animal(bench.platform, COW, 15.5D, 0.5D);
     lure.onTick();
     assertThat(cow.pathedTo()).isNull();
 

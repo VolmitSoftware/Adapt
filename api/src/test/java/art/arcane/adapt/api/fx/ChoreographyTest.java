@@ -9,41 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChoreographyTest {
   @Test
-  void stoppedTimeHoldsThroughAnExtensionThenReleasesAlongDifferentPaths() {
-    for (StoppedTime style : StoppedTime.values()) {
-      for (double radius : new double[]{0.5, 3.5, 8}) {
-        for (int i = 0; i < style.parts(); i++) {
-          Transform held = style.pose(i, radius, style.lock(), 0);
-          assertEquals(held, style.pose(i, radius, 2400, 0));
-          assertTrue(held.translation().length() <= radius + 1E-6);
-          assertTrue(held.translation().length() >= radius * 0.9);
-          Transform end = style.pose(i, radius, style.lock(), style.release());
-          assertTrue(end.scale().length() < 0.02 * held.scale().length());
-          if (style == StoppedTime.FROZEN) {
-            assertTrue(end.translation().y() < held.translation().y() - radius * 0.6);
-          } else {
-            assertTrue(end.translation().withY(0).length() > held.translation().withY(0).length());
-          }
-        }
-      }
-    }
-  }
-
-  @Test
-  void eachFractureForkStartsAtTheFirstJoint() {
-    StoppedTime style = StoppedTime.FROZEN;
-    for (int i = 0; i < style.parts(); i += 5) {
-      Transform foot = style.pose(i, 4, style.lock(), 0);
-      Vec3 joint = foot.translation().add(DisplayRig.rotate(foot.leftRotation(), Vec3.UP.multiply(foot.scale().y() / 2)));
-      for (int branch : new int[]{1, 3}) {
-        Transform limb = style.pose(i + branch, 4, style.lock(), 0);
-        Vec3 start = limb.translation().subtract(DisplayRig.rotate(limb.leftRotation(), Vec3.UP.multiply(limb.scale().y() / 2)));
-        assertTrue(joint.distance(start) < 0.00001);
-      }
-    }
-  }
-
-  @Test
   void clockStopsInFlightAndReleasesFromTheSamePose() {
     for (double radius : new double[]{1, 4, 6, 12}) {
       for (int i = 0; i < TemporalFragments.PARTS; i++) {

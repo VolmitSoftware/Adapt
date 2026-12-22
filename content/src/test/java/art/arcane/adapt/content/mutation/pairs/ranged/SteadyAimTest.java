@@ -4,15 +4,17 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHunter;
 import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -36,6 +38,16 @@ class SteadyAimTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void focusSnaresTheQuarryAndExpiresBeforeALateSwing() {
+    bench.ability("ranged", "hunter", AbilitySlot.THIRD, 3);
+    archery.hit(archery.loose(), zombie, 2D);
+    archery.hit(archery.loose(), zombie, 2D);
+    assertThat(zombie.hasEffect(Id.minecraft("glowing"))).isTrue();
+    bench.advance(130);
+    assertThat(bench.kit.hit(bench.player, zombie, 10D, false).damage()).isEqualTo(10D);
   }
 
   @Test

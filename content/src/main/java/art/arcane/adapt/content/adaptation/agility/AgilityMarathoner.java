@@ -27,6 +27,8 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -35,12 +37,20 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.EntityExhaustionEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+
+import java.util.Map;
+import java.util.UUID;
 
 public class AgilityMarathoner extends SimpleAdaptation<AgilityMarathoner.Config> {
   public static final Id ID = Id.adapt("agility/marathoner");
   private static final Id SPEED = Id.minecraft("speed");
+  /** Runners whose glyph is lit: Marathoner has saved drain since they last started sprinting. */
+  private final Map<UUID, Boolean> pacing = playerState();
+
   public AgilityMarathoner() {
     super(ID);
     registerConfiguration(Config.class);
@@ -90,10 +100,31 @@ public class AgilityMarathoner extends SimpleAdaptation<AgilityMarathoner.Config
     }
 
     e.setExhaustion(after);
+    if (pacing.putIfAbsent(p.uuid(), Boolean.TRUE) == null) {
+      HudStatus.toggle(p.uuid(), this, true);
+    }
     addStat(p, "agility.marathoner.saturation-saved", before - after);
     xpSilent(p, (before - after) * getConfig().xpPerSaturationSaved, "agility:marathoner");
     if (masterworked(p)) {
       keepSpeed(p);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerToggleSprintEvent e) {
+    if (!e.isSprinting()) {
+      stopPacing(e.player());
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    stopPacing(e.player());
+  }
+
+  private void stopPacing(PlayerRef p) {
+    if (pacing.remove(p.uuid()) != null) {
+      HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
     }
   }
 

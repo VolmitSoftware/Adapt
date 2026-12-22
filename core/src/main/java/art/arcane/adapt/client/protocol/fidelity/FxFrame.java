@@ -3,6 +3,7 @@ package art.arcane.adapt.client.protocol.fidelity;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxShape;
 import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
@@ -10,6 +11,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Frames of the {@code adapt:fx} channel, all server to client. Entities are named by their network id, with -1 for
@@ -151,14 +153,21 @@ public sealed interface FxFrame {
   }
 
   /**
-   * Sprites flying from {@code from} to {@code to}, or to an entity when {@code toEntityId} is set: the item's sprite,
-   * or experience orbs when {@code experience} is above 0 (then {@code item} is ignored).
+   * Items flying from {@code from} to {@code to}, or to an entity when {@code toEntityId} is set: the item's model,
+   * or experience orbs when {@code experience} is above 0 (then {@code item} is ignored). {@code end} picks where on the
+   * entity they land and {@code orientation} how the model turns.
    */
   record FlyIn(Id item, int count, Vec3 from, Vec3 to, int toEntityId, int travelTicks, double arc, Id arriveSound,
-               int experience) implements FxFrame {
+               int experience, FlyInSpec.FlightEnd end, FlyInSpec.Orientation orientation) implements FxFrame {
+    public FlyIn {
+      Objects.requireNonNull(end, "end");
+      Objects.requireNonNull(orientation, "orientation");
+    }
+
     public FlyIn(Id item, int count, Vec3 from, Vec3 to, int toEntityId, int travelTicks, double arc,
                  Id arriveSound) {
-      this(item, count, from, to, toEntityId, travelTicks, arc, arriveSound, 0);
+      this(item, count, from, to, toEntityId, travelTicks, arc, arriveSound, 0, FlyInSpec.FlightEnd.HAND,
+          FlyInSpec.Orientation.SPIN);
     }
 
     @Override

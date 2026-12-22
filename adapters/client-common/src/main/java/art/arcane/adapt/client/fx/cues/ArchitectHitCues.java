@@ -1,9 +1,14 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.fx.ItemFlight;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 /** Architect's small cues: scaffold warnings, refusals, lift departures and calls. */
 final class ArchitectHitCues {
+    static final int HOD_TICKS = 40;
+    static final int HOD_STAGGER = 2;
 
     private ArchitectHitCues() {
     }
@@ -14,9 +19,8 @@ final class ArchitectHitCues {
         cues.cue("scaffold_warn", 12, ArchitectHitCues::scaffoldWarn);
         cues.cue("scaffold_denied", 10, ArchitectHitCues::scaffoldDenied);
         cues.cue("remote_fizzle", 10, ArchitectHitCues::remoteFizzle);
-        cues.cue("hod_call", 14, ArchitectHitCues::hodCall);
+        cues.cue("hod_call", HOD_TICKS, ArchitectHitCues::hodCall);
         cues.cue("high_build", 16, ArchitectHitCues::highBuild);
-        cues.cue("golem_lift", 4, ArchitectHitCues::golemLift);
     }
 
     /** Every placement is remembered for Demolition; nothing marks it. */
@@ -28,13 +32,6 @@ final class ArchitectHitCues {
         if (k.at(0)) {
             k.sound("minecraft:entity.enderman.teleport", 0.6D, 1.0D);
             k.sound("minecraft:block.piston.extend", 0.3D, 1.5D);
-        }
-    }
-
-    /** A golem steps off an elevator on another floor: a soft click where it lands, nothing drawn. */
-    private static void golemLift(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.piston.contract", 0.15D, 1.4D);
         }
     }
 
@@ -64,14 +61,43 @@ final class ArchitectHitCues {
         }
     }
 
-    /** The carrier answers: heard from the animal. */
-    private static void hodCall(CueKit k) {
+    /**
+     * The pack animal restocks the hand: it gives its own call, and {@code count} of the {@code item} blocks fly in a low
+     * arc from its chest pack to the main-hand side of {@code player} ({@code to} while that player is out of sight),
+     * {@link #HOD_STAGGER} ticks apart, each shrinking into the hand; one bundle sound plays as the last one lands.
+     */
+    static void hodCall(CueKit k) {
+        int count = Math.max(1, Math.min(4, k.integer("count", 1)));
+        int travel = Math.max(8, Math.min(20, k.integer("travel", 12)));
+        Id item = k.id("item", null);
+        Vec3 to = k.vector("to", k.anchor());
+        Vec3 player = k.entity("player");
+        Vec3 hand = to;
+        if (player != null) {
+            Vec3 side = CueKit.flat(to.subtract(player));
+            hand = player.add(0.0D, 0.9D, 0.0D).add(side.lengthSquared() > 1.0E-4D ? side.normalize().multiply(0.35D) : Vec3.ZERO);
+        }
+        for (int flight = 0; flight < count; flight++) {
+            if (k.at(flight * HOD_STAGGER)) {
+                ItemFlight.launch(k, item, k.anchor(), hand, travel, 0.6D, 0.3D);
+            }
+        }
         if (k.at(0)) {
-            k.sound("minecraft:entity.horse.breathe", 0.7D, 1.1D);
+            k.sound(hodVoice(k.id("species", null)), k.anchor(), 0.5D, 1.0D);
         }
-        if (k.at(7)) {
-            k.sound("minecraft:block.mud_bricks.place", 0.4D, 1.3D);
+        if (k.at((count - 1) * HOD_STAGGER + travel)) {
+            k.sound(Id.minecraft("item.bundle.insert"), hand, 0.5D, 1.1D);
         }
+    }
+
+    /** The carrier's own call: llamas and trader llamas, donkeys and mules each their own, never a horse's. */
+    static Id hodVoice(Id species) {
+        String path = species == null ? "donkey" : species.path();
+        return switch (path) {
+            case "llama", "trader_llama" -> Id.minecraft("entity.llama.ambient");
+            case "mule" -> Id.minecraft("entity.mule.ambient");
+            default -> Id.minecraft("entity.donkey.ambient");
+        };
     }
 
     /** Building high is only counted; nothing plays. */

@@ -11,6 +11,7 @@ import art.arcane.adapt.client.view.PreferenceView;
 import art.arcane.adapt.client.view.SkillLineView;
 import art.arcane.adapt.client.view.SkillView;
 import art.arcane.adapt.client.view.XpGuideView;
+import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.localization.AdaptLanguage;
 import art.arcane.adapt.localization.catalog.GuiMessages;
@@ -102,7 +103,7 @@ final class PackSkillsScreen {
     for (PreferenceView preference : catalog.catalog().preferences()) {
       if (preference.id().equals(PlayerView.DARK_MODE.preferenceId())) {
         darkMode(page, frame, preference);
-      } else {
+      } else if (preference.id().equals(AestheticEffects.PREFERENCE.id())) {
         playerSwitch(page, frame, preference);
       }
     }
@@ -110,7 +111,7 @@ final class PackSkillsScreen {
     return page.build();
   }
 
-  /** A player-wide on/off preference in the foot's switch slot; read-only while the server sets it. */
+  /** The aesthetic effects preference in the foot's switch slot; read-only while the server sets it. */
   private static void playerSwitch(PageBuilder page, PackFrame frame, PreferenceView preference) {
     PlayerRef viewer = frame.viewer();
     boolean on = PackSkillScreen.ON.equals(CatalogIndex.preference(frame.player(), PreferenceOwner.PLAYER, "", preference));

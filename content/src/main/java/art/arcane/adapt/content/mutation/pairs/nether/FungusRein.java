@@ -87,12 +87,12 @@ public final class FungusRein extends PairAbility<FungusRein.Config> {
   @ConfigDescription("Your strider eats a warped fungus from your inventory for a burst of speed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the burst lasts, in ticks, at levels 1, 2 and 3.", impact = "Higher values run fast longer.")
-    int[] burstTicksByLevel = {80, 120, 160};
+    int[] burstTicksByLevel = {160, 240, 360};
     @ConfigDoc(value = "Speed bonus of the burst, as a share of the strider's speed.", impact = "Higher values run faster.")
     double speedBonus = 0.6D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 20_000L, 20_000L};
+      cooldownMillisByLevel = new long[]{18_000L, 15_000L, 12_000L};
     }
   }
 }

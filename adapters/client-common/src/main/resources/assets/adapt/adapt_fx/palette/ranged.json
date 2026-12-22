@@ -1,6 +1,6 @@
 {
   "skill": "adapt:ranged",
-  "color": "#88A848",
+  "color": "#F2EEE4",
   "swaps": [
     {
       "vanilla": "minecraft:crit",

@@ -7,11 +7,9 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.mod.platform.ModHosts;
 import art.arcane.adapt.mod.platform.ModPlatform;
-import art.arcane.adapt.mod.platform.ModPlatformHost;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.registry.entity.AdaptEffectAnchor;
 import art.arcane.adapt.mod.registry.entity.AdaptEntityTypes;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import net.minecraft.server.MinecraftServer;
@@ -61,8 +59,7 @@ public final class ModAnchorPort implements AnchorPort {
         }
         long now = now(level.getServer());
         long expires = spec.lifetimeTicks() > 0 ? now + spec.lifetimeTicks() : AnchorState.FOREVER;
-        AnchorState state = new AnchorState(spec.channel(), spec.key(), spec.cue(), now, expires, spec.persistent(),
-            AnchorState.encodeItem(serialize(spec.item())));
+        AnchorState state = new AnchorState(spec.channel(), spec.key(), spec.cue(), now, expires, spec.persistent());
         AdaptEffectAnchor entity = new AdaptEffectAnchor(AdaptEntityTypes.EFFECT_ANCHOR, level);
         entity.setPos(location.x(), location.y(), location.z());
         entity.state(state);
@@ -191,30 +188,6 @@ public final class ModAnchorPort implements AnchorPort {
         }
     }
 
-    private static byte[] serialize(ItemRef item) {
-        ModPlatformHost host = ModPlatform.host();
-        if (item == null || item.isEmpty() || host == null) {
-            return null;
-        }
-        try {
-            return host.items().serialize(item);
-        } catch (RuntimeException unreadable) {
-            return null;
-        }
-    }
-
-    private static ItemRef deserialize(byte[] data) {
-        ModPlatformHost host = ModPlatform.host();
-        if (data == null || host == null) {
-            return null;
-        }
-        try {
-            return host.items().deserialize(data);
-        } catch (RuntimeException unreadable) {
-            return null;
-        }
-    }
-
     private long clock() {
         MinecraftServer current = server;
         return current == null ? 0L : now(current);
@@ -249,12 +222,6 @@ public final class ModAnchorPort implements AnchorPort {
         @Override
         public String key() {
             return state.key();
-        }
-
-        @Override
-        public Optional<ItemRef> item() {
-            ItemRef item = deserialize(state.itemData());
-            return item == null || item.isEmpty() ? Optional.empty() : Optional.of(item);
         }
 
         @Override

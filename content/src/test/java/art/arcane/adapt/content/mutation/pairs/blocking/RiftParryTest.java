@@ -1,11 +1,16 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.protection.ProtectionCheck;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -76,6 +81,43 @@ class RiftParryTest {
     shotBy(near);
 
     assertThat(shield.bench.player.location().z()).isCloseTo(0.5D, within(0.01D));
+  }
+
+  @Test
+  void aShooterInsideAClaimYouCannotEnterLeavesYouInPlaceWithTheCooldownUnspent() {
+    RiftParry parry = shield.ability(AbilitySlot.FIRST, 1, RiftParry.class);
+    FakeLiving archer = shield.zombie(0.5D, 10.5D);
+    shield.shield();
+    shield.bench.player.setBlocking(true);
+    shield.raise();
+    Protector claim = new ClaimAroundTheShooter();
+    AdaptApi.protection().register(claim);
+    try {
+      shotBy(archer);
+    } finally {
+      AdaptApi.protection().unregister(claim);
+    }
+
+    assertThat(shield.bench.player.location().z()).isCloseTo(0.5D, within(0.01D));
+    assertThat(shield.bench.ready(parry)).isTrue();
+  }
+
+  /** Refuses every check beyond five blocks north of the player, where the shooter stands. */
+  private static final class ClaimAroundTheShooter implements Protector {
+    @Override
+    public String name() {
+      return "claim";
+    }
+
+    @Override
+    public boolean enabledByDefault() {
+      return true;
+    }
+
+    @Override
+    public boolean allows(ProtectionCheck check, PlayerRef player, Loc location, EntityRef victim, Id adaptation) {
+      return location == null || location.z() < 5D;
+    }
   }
 
   private EntityDamageByEntityEvent shotBy(FakeLiving shooter) {

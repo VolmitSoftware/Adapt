@@ -1,14 +1,19 @@
 package art.arcane.adapt.content.adaptation.seaborrne;
 
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 
 /** Wetness checks and the brine regeneration shared by Brine Skin, Tidecaller and their upgrades. */
 public final class SeaborneWet {
@@ -21,13 +26,75 @@ public final class SeaborneWet {
   private static final Map<UUID, Long> WET_UNTIL = new ConcurrentHashMap<>();
   /** Creatures a Stormlord surge soaked, until epoch millis. */
   private static final Map<UUID, Long> SOAKED = new ConcurrentHashMap<>();
+  /** Squalls pinned to a place, by the player who called them. */
+  private static final Map<UUID, AnchoredSquall> ANCHORED = new ConcurrentHashMap<>();
+  /** When each player was last seen in real water by a wetness read, epoch millis. */
+  private static final Map<UUID, Long> IN_WATER_AT = new ConcurrentHashMap<>();
+  private static final List<WetSource> SOURCES = new CopyOnWriteArrayList<>();
 
   private SeaborneWet() {
   }
 
-  /** In water, swimming, under rain or a squall, or still wet from Deepdiver right now. */
+  /** In water, swimming, under rain or a squall, still wet from Deepdiver, or wet by a registered source right now. */
   public static boolean isWet(PlayerRef player) {
-    return player.isInWater() || player.isSwimming() || isRainingOn(player) || stillWet(player.uuid());
+    return inWaterOrRain(player) || stillWet(player.uuid()) || wetBySource(player);
+  }
+
+  /** {@link #isWet(PlayerRef)} for players; any other creature is wet in water, under rain or while soaked. */
+  public static boolean isWet(LivingRef entity) {
+    if (entity instanceof PlayerRef player) {
+      return isWet(player);
+    }
+    if (entity.isInWater() || soaked(entity.uuid())) {
+      return true;
+    }
+    WorldRef world = entity.world();
+    if (world == null || !world.hasStorm()) {
+      return false;
+    }
+    Loc feet = entity.location();
+    Loc head = entity.eyeLocation();
+    return world.isRainingAt(feet.blockX(), feet.blockY(), feet.blockZ())
+        || world.isRainingAt(head.blockX(), head.blockY(), head.blockZ());
+  }
+
+  /** Real water, swimming, rain or a squall only: no Deepdiver linger and no registered source. */
+  public static boolean inWaterOrRain(PlayerRef player) {
+    if (player.isInWater() || player.isSwimming()) {
+      IN_WATER_AT.put(player.uuid(), System.currentTimeMillis());
+      return true;
+    }
+    return isRainingOn(player);
+  }
+
+  /**
+   * When a wetness read last saw the player in water or swimming, epoch millis; 0 when none has. Read
+   * {@link #inWaterOrRain} first for a fresh value.
+   */
+  public static long leftWaterAt(UUID player) {
+    Long at = IN_WATER_AT.get(player);
+    return at == null ? 0L : at;
+  }
+
+  /** Adds a source {@link #isWet(PlayerRef)} also counts; cancel the subscription to remove it. */
+  public static Subscription register(WetSource source) {
+    SOURCES.add(source);
+    return () -> SOURCES.remove(source);
+  }
+
+  private static boolean wetBySource(PlayerRef player) {
+    for (WetSource source : SOURCES) {
+      if (source.wets(player)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Rain-Fed's grace after drying off at the level {@code player} holds or is lent; 0 below its grace level. */
+  public static long rainFedGraceMillis(SeaborneRainFed fed, PlayerRef player) {
+    int level = fed.getActiveLevel(player);
+    return level <= 0 ? 0L : fed.getGraceMillis(level);
   }
 
   /** Keeps {@code player} wet until {@code until} after they leave water. */
@@ -74,15 +141,27 @@ public final class SeaborneWet {
     SQUALLS.computeIfPresent(caller, (UUID ignored, Squall squall) -> squall.live(now) ? squall.longer() : squall);
   }
 
+  /**
+   * Pins a squall at {@code center} until {@code until}: players within {@code radius} who pass {@code counts} read as
+   * rained on. One per owner; a later call replaces it.
+   */
+  public static void squallAt(UUID owner, Loc center, double radius, long until, Predicate<PlayerRef> counts) {
+    ANCHORED.put(owner, new AnchoredSquall(center, radius, until, counts));
+  }
+
   public static void forget(UUID player) {
     SQUALLS.remove(player);
     WET_UNTIL.remove(player);
+    ANCHORED.remove(player);
+    IN_WATER_AT.remove(player);
   }
 
   public static void forgetAll() {
     SQUALLS.clear();
     WET_UNTIL.clear();
     SOAKED.clear();
+    ANCHORED.clear();
+    IN_WATER_AT.clear();
   }
 
   /** Whether {@code caller}'s own squall is still up. */
@@ -93,11 +172,22 @@ public final class SeaborneWet {
 
   /** Whether the player stands inside anyone's live squall, which counts as rain. */
   public static boolean inSquall(PlayerRef player) {
-    if (SQUALLS.isEmpty()) {
+    if (SQUALLS.isEmpty() && ANCHORED.isEmpty()) {
       return false;
     }
     long now = System.currentTimeMillis();
     Loc at = player.location();
+    for (Map.Entry<UUID, AnchoredSquall> entry : ANCHORED.entrySet()) {
+      AnchoredSquall squall = entry.getValue();
+      if (now >= squall.until()) {
+        ANCHORED.remove(entry.getKey(), squall);
+        continue;
+      }
+      if (squall.center().sameWorld(at) && squall.center().distanceSquared(at) <= squall.radius() * squall.radius()
+          && squall.counts().test(player)) {
+        return true;
+      }
+    }
     for (Squall squall : SQUALLS.values()) {
       if (!squall.live(now)) {
         SQUALLS.remove(squall.caller().uuid(), squall);
@@ -123,6 +213,15 @@ public final class SeaborneWet {
     private Squall longer() {
       return new Squall(caller, radius, Math.min(latest, until + step), step, latest);
     }
+  }
+
+  private record AnchoredSquall(Loc center, double radius, long until, Predicate<PlayerRef> counts) {
+  }
+
+  /** An extra reason a player counts as wet. */
+  @FunctionalInterface
+  public interface WetSource {
+    boolean wets(PlayerRef player);
   }
 
   /** Rain falls on the player's feet or head (a storm, open sky, and a biome where it rains rather than snows), or a squall covers them. */

@@ -185,7 +185,7 @@ public final class BaitDecoy extends PairAbility<BaitDecoy.Config> {
   @ConfigDescription("A decoy left in water draws guardians and drowned to itself for a few seconds.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the decoy holds the aquatic mobs at levels 1, 2 and 3, in milliseconds.", impact = "Higher values give you more time to swim past.")
-    long[] holdMillisByLevel = {3_000L, 5_000L, 8_000L};
+    long[] holdMillisByLevel = {5000L, 8000L, 12_000L};
     @ConfigDoc(value = "Reach in blocks the decoy draws guardians and drowned from.", impact = "Higher values cover more of a monument.")
     double drawRadius = 24D;
     @ConfigDoc(value = "Ticks between two draws.", impact = "Lower values pull mobs back faster but scan more.")

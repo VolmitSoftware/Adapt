@@ -132,7 +132,7 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
     }
     List<EffectInstance> effects = new ArrayList<>(contents.get().customEffects());
     if (effects.stream().noneMatch((EffectInstance effect) -> effect.type().equals(extra))) {
-      effects.add(EffectInstance.of(extra, ticks, 0));
+      effects.add(EffectInstance.of(extra, ticks, 0).withParticles(true));
     }
     potion.setPotionContents(contents.get().withCustomEffects(effects));
     potion.data().set(EXTRA, extra.toString());
@@ -163,7 +163,7 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
 
   private BrewingRecipe recipe(String name, Id fungus, Id extra) {
     ItemRef result = Potions.vanilla(Potions.Type.REGULAR, AWKWARD);
-    result.setPotionContents(PotionContents.of(AWKWARD).withCustomEffects(List.of(EffectInstance.of(extra, 200, 0))));
+    result.setPotionContents(PotionContents.of(AWKWARD).withCustomEffects(List.of(EffectInstance.of(extra, 200, 0).withParticles(true))));
     return new BrewingRecipe(Id.adapt("brewing-fungal-" + name), fungus,
         Potions.vanilla(Potions.Type.REGULAR, Id.minecraft("water")), result, getConfig().brewingTicks, 20);
   }
@@ -171,7 +171,7 @@ public final class FungalBase extends PairAbility<FungalBase.Config> {
   @ConfigDescription("Crimson or warped fungus brews an awkward base that carries Fire Resistance or Slow Falling.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Length of the extra effect at levels 1, 2 and 3, in ticks.", impact = "Higher values make the carried effect last longer.")
-    int[] extraTicksByLevel = {200, 400, 600};
+    int[] extraTicksByLevel = {600, 1200, 1800};
     @ConfigDoc(value = "Brewing time of a fungus base, in ticks.", impact = "Higher values brew the base more slowly.")
     int brewingTicks = 400;
   }

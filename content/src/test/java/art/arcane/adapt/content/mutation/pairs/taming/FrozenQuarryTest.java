@@ -35,6 +35,23 @@ class FrozenQuarryTest {
   }
 
   @Test
+  void theRootSendsAClockTimedToTheRoot() {
+    pets.learn(1);
+    pets.upgrade("taming", OneMind.class, 1);
+    pets.upgrade("chronos", FrozenMoment.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    PetMob zombie = pets.enemy("zombie", 5.5D, 0.5D);
+    send(zombie);
+    try (TamingCueSpy cues = new TamingCueSpy()) {
+      pets.bite(wolf, zombie, 2D);
+
+      TamingCueSpy.Sent sent = cues.named("frozen_quarry").getFirst();
+      assertThat(sent.args().integer("ticks", 0)).isEqualTo(20);
+      assertThat(sent.at()).isEqualTo(zombie.location());
+    }
+  }
+
+  @Test
   void theFirstBiteOnTheSentTargetRootsIt() {
     pets.learn(1);
     pets.upgrade("taming", OneMind.class, 1);

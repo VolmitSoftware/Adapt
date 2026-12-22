@@ -40,6 +40,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -47,6 +49,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /** Skull Toss's throw: a right click with a wither skeleton skull spends it and launches a wither skull. */
 public final class NetherSkullToss {
@@ -61,6 +64,10 @@ public final class NetherSkullToss {
 
   private static final Map<String, Consumer<Impact>> IMPACTS = new ConcurrentHashMap<>();
   private static final Map<String, BiConsumer<PlayerRef, Thrown>> THROWS = new ConcurrentHashMap<>();
+  private static final Map<String, BiConsumer<Impact, List<LivingRef>>> BLASTS = new ConcurrentHashMap<>();
+  /** Item-free skulls in flight as plain wither skulls, with the blast filter their vanilla explosion must honour. */
+  private static final Map<UUID, Predicate<LivingRef>> FREE_SKULLS = new ConcurrentHashMap<>();
+  private static final Map<Id, NetherSkullToss> FREE_TOSSES = new ConcurrentHashMap<>();
   private static final Map<UUID, Struck> STRUCK = new ConcurrentHashMap<>();
   private static final long STRUCK_MILLIS = 1000L;
   private static final Id WITHER = Id.minecraft("wither");
@@ -76,6 +83,8 @@ public final class NetherSkullToss {
   private final Adaptation<?> owner;
   private BooleanSupplier sparePassive = () -> false;
   private BiConsumer<PlayerRef, LivingRef> killed = (PlayerRef thrower, LivingRef dead) -> {
+  };
+  private BiConsumer<PlayerRef, EntityRef> launched = (PlayerRef thrower, EntityRef skull) -> {
   };
 
   /**
@@ -109,6 +118,29 @@ public final class NetherSkullToss {
     THROWS.put(key, thrown);
   }
 
+  /**
+   * Runs {@code victims} on every real thrown skull's blast with the creatures it hurt, the struck one first, replacing an
+   * earlier listener under {@code key}. Item-free launches report only to their own callback.
+   */
+  public static void onBlast(String key, BiConsumer<Impact, List<LivingRef>> victims) {
+    BLASTS.put(key, victims);
+  }
+
+  /** The shared item-free toss for {@code owner}, used for skulls that no throw paid for. */
+  public static NetherSkullToss free(Adaptation<?> owner) {
+    return FREE_TOSSES.computeIfAbsent(owner.getId(), (Id id) -> new NetherSkullToss(owner));
+  }
+
+  /**
+   * Launches a wither skull along the thrower's current look, credited to them, spending nothing and paying no XP; its
+   * blast breaks no blocks. Null when nothing could be launched.
+   */
+  public static @Nullable EntityRef launchEcho(Adaptation<?> owner, PlayerRef thrower) {
+    Loc eye = thrower.eyeLocation();
+    Vec3 dir = eye.direction();
+    return free(owner).launchFree(thrower, eye.add(dir), dir, 0D, 0D, null);
+  }
+
   /** Whether the real skulls this toss throws spare passive and neutral mobs from their blast. */
   public NetherSkullToss sparing(BooleanSupplier passive) {
     this.sparePassive = passive;
@@ -119,6 +151,22 @@ public final class NetherSkullToss {
   public NetherSkullToss onKill(BiConsumer<PlayerRef, LivingRef> kill) {
     this.killed = kill;
     return this;
+  }
+
+  /** Runs {@code launch} with each skull a paid or free throw of this toss puts in flight. */
+  public NetherSkullToss onLaunch(BiConsumer<PlayerRef, EntityRef> launch) {
+    this.launched = launch;
+    return this;
+  }
+
+  /** Whether the throw cooldown of {@code cooldownMillis} has run out for the player. */
+  public boolean ready(PlayerRef p, long cooldownMillis) {
+    return cooldowns.isReady(p, cooldownMillis);
+  }
+
+  /** Starts the throw cooldown of {@code cooldownMillis} for the player. */
+  public void markThrown(PlayerRef p, long cooldownMillis) {
+    cooldowns.mark(p, cooldownMillis);
   }
 
   public static boolean isThrownSkull(EntityRef entity) {
@@ -133,6 +181,14 @@ public final class NetherSkullToss {
    * Handles a right click; returns whether a skull was thrown. Gives {@code xpOnThrow} skill XP once the skull spawns.
    */
   public boolean toss(PlayerInteractEvent e, PlayerRef p, long cooldownMillis, double xpOnThrow) {
+    return toss(e, p, cooldownMillis, xpOnThrow, false);
+  }
+
+  /**
+   * {@link #toss(PlayerInteractEvent, PlayerRef, long, double)}; a {@code free} throw spends no skull and ignores the
+   * cooldown, which it still starts.
+   */
+  public boolean toss(PlayerInteractEvent e, PlayerRef p, long cooldownMillis, double xpOnThrow, boolean free) {
     if (!e.action().isRightClick()) {
       return false;
     }
@@ -146,14 +202,14 @@ public final class NetherSkullToss {
       return false;
     }
 
-    if (!cooldowns.isReady(p, cooldownMillis)) {
+    if (!free && !cooldowns.isReady(p, cooldownMillis)) {
       e.setCancelled(true);
       NetherSkullYeet.tossDeniedFx(owner, p);
       return false;
     }
 
     e.setCancelled(true);
-    if (p.gameMode() != GameMode.CREATIVE
+    if (!free && p.gameMode() != GameMode.CREATIVE
         && !owner.payItemCost(p, "skull", AdaptApi.platform().host().items().create(WITHER_SKELETON_SKULL), 1, () -> {
           item.setAmount(item.amount() - 1);
           p.inventory().setMainHand(item);
@@ -163,89 +219,166 @@ public final class NetherSkullToss {
     }
 
     cooldowns.mark(p, cooldownMillis);
-    launch(p, xpOnThrow);
+    throwNow(p, xpOnThrow);
     return true;
   }
 
-  private void launch(PlayerRef p, double xpOnThrow) {
+  /**
+   * Throws a paid-for skull from the player's eye now, ignoring the right click, cooldown and cost, which the caller
+   * settles; gives {@code xpOnThrow} once it flies. Null when nothing could be thrown.
+   */
+  public @Nullable EntityRef throwNow(PlayerRef p, double xpOnThrow) {
     Loc eye = p.eyeLocation();
     Vec3 dir = eye.direction();
-    Loc spawn = eye.add(.5, -.5, .5).add(dir);
-    if (real() && throwReal(p, eye.add(dir), dir, xpOnThrow)) {
-      return;
+    return launch(p, eye.add(dir), eye.add(.5, -.5, .5).add(dir), eye, dir, standard(), xpOnThrow, false);
+  }
+
+  /**
+   * Launches a skull from {@code spawn} along {@code dir}, credited to {@code credited}, with the toss's own blast rules
+   * plus {@code damageBonus} on the direct and blast hits and {@code radiusBonus} on the blast. Spends no skull, starts
+   * no cooldown, pays no XP and breaks no blocks. Null when nothing could be launched.
+   */
+  public @Nullable EntityRef launchFree(PlayerRef credited, Loc spawn, Vec3 dir, double damageBonus, double radiusBonus,
+                                        @Nullable Consumer<Impact> onImpact) {
+    Shot shot = new Shot(DIRECT_DAMAGE + damageBonus, BLAST_DAMAGE + damageBonus, Math.max(0D, BLAST_RADIUS + radiusBonus),
+        1, WITHER_TICKS, (LivingRef living) -> AdaptationDamageTargets.allows(living, sparePassive.getAsBoolean()), onImpact);
+    return launch(credited, spawn, spawn, spawn, dir, shot, 0D, true);
+  }
+
+  /**
+   * {@link #launchFree(PlayerRef, Loc, Vec3, double, double, Consumer)} with every number given outright: the struck
+   * creature takes {@code directDamage} and Wither at {@code witherAmplifier} for {@code witherTicks}, and only creatures
+   * {@code blastFilter} accepts take the blast.
+   */
+  public @Nullable EntityRef launchFree(PlayerRef credited, Loc spawn, Vec3 dir, double directDamage, double blastRadius,
+                                        int witherAmplifier, int witherTicks, Predicate<LivingRef> blastFilter,
+                                        @Nullable Consumer<Impact> onImpact) {
+    Shot shot = new Shot(directDamage, BLAST_DAMAGE, Math.max(0D, blastRadius), Math.max(0, witherAmplifier),
+        Math.max(0, witherTicks), blastFilter, onImpact);
+    return launch(credited, spawn, spawn, spawn, dir, shot, 0D, true);
+  }
+
+  private Shot standard() {
+    return new Shot(DIRECT_DAMAGE, BLAST_DAMAGE, BLAST_RADIUS, 1, WITHER_TICKS,
+        (LivingRef living) -> AdaptationDamageTargets.allows(living, sparePassive.getAsBoolean()), null);
+  }
+
+  private record Shot(double directDamage, double blastDamage, double blastRadius, int witherAmplifier, int witherTicks,
+                      Predicate<LivingRef> blastFilter, @Nullable Consumer<Impact> onImpact) {
+  }
+
+  private @Nullable EntityRef launch(PlayerRef p, Loc realSpawn, Loc spawn, Loc facing, Vec3 dir, Shot shot,
+                                     double xpOnThrow, boolean free) {
+    if (real()) {
+      Thrown thrown = throwReal(p, realSpawn, dir, shot, xpOnThrow, free);
+      if (thrown != null) {
+        launched.accept(p, thrown.entity());
+        return thrown.entity();
+      }
     }
     EntityRef skull = p.world().spawn(WITHER_SKULL, spawn, (EntityRef entity) -> {
       if (entity instanceof ProjectileRef projectile) {
-        projectile.setRotation(eye.yaw(), eye.pitch());
+        projectile.setRotation(facing.yaw(), facing.pitch());
         projectile.setVelocity(dir.normalize());
         projectile.setShooter(p);
       }
       THROWN_SKULLS.put(entity.uuid(), owner.getId().toString());
-      owner.xp(p, xpOnThrow);
+      if (free) {
+        FREE_SKULLS.put(entity.uuid(), shot.blastFilter());
+      } else {
+        owner.xp(p, xpOnThrow);
+      }
     });
+    if (skull == null) {
+      return null;
+    }
     NetherSkullYeet.tossFx(owner, p, spawn, dir, skull);
+    launched.accept(p, skull);
+    return skull;
   }
 
   /** Throws the real skull: end over end on a slight arc, whistling, detonating on what it hits. */
-  private boolean throwReal(PlayerRef p, Loc spawn, Vec3 dir, double xpOnThrow) {
+  private @Nullable Thrown throwReal(PlayerRef p, Loc spawn, Vec3 dir, Shot shot, double xpOnThrow, boolean free) {
     ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_SKULL)
         .spin(25D)
         .gravity(GRAVITY)
         .drag(0D)
         .lifetimeTicks(100)
-        .onHit((ThrownHit hit) -> detonate(p, hit))
+        .onHit((ThrownHit hit) -> detonate(p, hit, shot, free))
         .build();
     ItemRef ammo = AdaptApi.platform().host().items().create(WITHER_SKELETON_SKULL);
     Optional<Thrown> thrown = ThrownPort.current().throwItem(p, ammo, spawn, dir.normalize().multiply(SPEED), spec);
     if (thrown.isEmpty()) {
-      return false;
+      return null;
     }
-    owner.xp(p, xpOnThrow);
+    if (!free) {
+      owner.xp(p, xpOnThrow);
+    }
     FxAttach wake = Fx.attach(owner, thrown.get().entity(), new FxCue(NetherDeclarations.Cues.SKULL,
         FxArgs.builder().id("sound", NetherDeclarations.SKULL_WHISTLE.id()).build()), FxKind.AESTHETIC, p);
     if (!wake.active()) {
       NetherSkullYeet.tossFx(owner, p, spawn, dir, thrown.get().entity());
     }
-    for (BiConsumer<PlayerRef, Thrown> listener : THROWS.values()) {
-      listener.accept(p, thrown.get());
+    if (!free) {
+      for (BiConsumer<PlayerRef, Thrown> listener : THROWS.values()) {
+        listener.accept(p, thrown.get());
+      }
     }
-    return true;
+    return thrown.get();
   }
 
   /** The skull's hit: the struck creature takes the direct hit and Wither, everything near takes the blast. */
-  private void detonate(PlayerRef p, ThrownHit hit) {
+  private void detonate(PlayerRef p, ThrownHit hit, Shot shot, boolean free) {
     Loc at = hit.at();
+    double radius = shot.blastRadius();
+    List<LivingRef> victims = new ArrayList<>();
     if (hit.entity() instanceof LivingRef struck && !struck.uuid().equals(p.uuid())
         && !owner.isProtectedFriendly(p, struck)) {
       STRUCK.put(struck.uuid(), new Struck(p, System.currentTimeMillis()));
-      AbilityDamage.deal(struck, DIRECT_DAMAGE, p);
-      struck.addEffect(EffectInstance.of(WITHER, WITHER_TICKS, 1));
+      AbilityDamage.deal(struck, shot.directDamage(), p);
+      if (shot.witherTicks() > 0) {
+        struck.addEffect(EffectInstance.of(WITHER, shot.witherTicks(), shot.witherAmplifier()));
+      }
+      victims.add(struck);
       credit(p, struck);
     }
-    for (EntityRef near : at.world().entitiesIn(Box.around(at.position(), BLAST_RADIUS, BLAST_RADIUS, BLAST_RADIUS),
-        (EntityRef candidate) -> candidate instanceof LivingRef && !candidate.isDead())) {
+    List<EntityRef> nearby = radius <= 0D ? List.of() : at.world().entitiesIn(
+        Box.around(at.position(), radius, radius, radius),
+        (EntityRef candidate) -> candidate instanceof LivingRef && !candidate.isDead());
+    for (EntityRef near : nearby) {
       LivingRef living = (LivingRef) near;
       double distance = living.location().position().distance(at.position());
-      if (hit.entity() != null && living.uuid().equals(hit.entity().uuid()) || distance > BLAST_RADIUS || owner.isProtectedFriendly(p, living)
-          || !AdaptationDamageTargets.allows(living, sparePassive.getAsBoolean())) {
+      if (hit.entity() != null && living.uuid().equals(hit.entity().uuid()) || distance > radius
+          || living.uuid().equals(p.uuid()) && free || owner.isProtectedFriendly(p, living)
+          || !shot.blastFilter().test(living)) {
         continue;
       }
       STRUCK.put(living.uuid(), new Struck(p, System.currentTimeMillis()));
-      AbilityDamage.deal(living, BLAST_DAMAGE * (1D - (distance / BLAST_RADIUS)), p);
+      AbilityDamage.deal(living, shot.blastDamage() * (1D - (distance / radius)), p);
+      victims.add(living);
       credit(p, living);
     }
     FxCue blast = new FxCue(NetherDeclarations.Cues.SKULL_IMPACT, FxArgs.builder()
         .vector("velocity", hit.velocity())
         .flag("block", hit.block() != null)
-        .number("radius", BLAST_RADIUS)
+        .number("radius", radius)
         .build());
     Fx.cue(owner, at, blast, FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.EXPLOSION, 1, 0D, 0D, 0D, 0D, 0D)
         .particle(Particles.SOUL, 8, 0D, 0D, 0D, 0.4D, 0.04D)
         .sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.8F, 1.2F));
     Impact impact = new Impact(owner, p, hit.thrown(), hit.entity(), hit.block(), at, hit.velocity());
-    for (Consumer<Impact> listener : IMPACTS.values()) {
-      listener.accept(impact);
+    if (shot.onImpact() != null) {
+      shot.onImpact().accept(impact);
+    }
+    if (!free) {
+      for (Consumer<Impact> listener : IMPACTS.values()) {
+        listener.accept(impact);
+      }
+      List<LivingRef> hurt = List.copyOf(victims);
+      for (BiConsumer<Impact, List<LivingRef>> listener : BLASTS.values()) {
+        listener.accept(impact, hurt);
+      }
     }
     hit.thrown().remove();
   }
@@ -271,6 +404,11 @@ public final class NetherSkullToss {
 
   /** Whether a blast or hit from a skull {@code owner} threw must spare the victim. */
   public static boolean spares(Adaptation<?> owner, EntityDamageByEntityEvent e, boolean ignorePassiveMobs) {
+    Predicate<LivingRef> free = FREE_SKULLS.get(e.damager().uuid());
+    if (free != null && e.damager() instanceof ProjectileRef skull && skull.shooter() instanceof PlayerRef thrower) {
+      return e.entity().uuid().equals(thrower.uuid()) || owner.isProtectedFriendly(thrower, e.entity())
+          || e.cause() == DamageCause.ENTITY_EXPLOSION && !(e.entity() instanceof LivingRef living && free.test(living));
+    }
     return e.damager().type().equals(WITHER_SKULL)
         && e.damager() instanceof ProjectileRef skull
         && thrownBy(skull, owner)
@@ -282,6 +420,10 @@ public final class NetherSkullToss {
 
   /** Keeps every block a skull {@code owner} threw may not break: those its thrower may not break, or all of them. */
   public static void protectBlocks(Adaptation<?> owner, EntityExplodeEvent e) {
+    if (e.entity() != null && FREE_SKULLS.containsKey(e.entity().uuid())) {
+      e.blocks().clear();
+      return;
+    }
     if (!thrownBy(e.entity(), owner)) {
       return;
     }
@@ -297,6 +439,7 @@ public final class NetherSkullToss {
     if (e.cause() != EntityRemoveEvent.Cause.UNLOAD && e.cause() != EntityRemoveEvent.Cause.CHANGED_DIMENSION
         && !THROWN_SKULLS.isEmpty()) {
       THROWN_SKULLS.remove(e.entity().uuid());
+      FREE_SKULLS.remove(e.entity().uuid());
     }
   }
 }

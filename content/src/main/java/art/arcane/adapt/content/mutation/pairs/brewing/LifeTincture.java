@@ -24,9 +24,10 @@ import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
 
-/** Brewing leading Trag'Oul, second ability: drinking your own Bottled Life winds back Last Rites' cooldown. */
+/** Brewing leading Trag'Oul, second ability: drinking a healing brew of your own winds back Last Rites' cooldown. */
 public final class LifeTincture extends PairAbility<LifeTincture.Config> {
-  private static final Id HEALTH_BOOST = Id.minecraft("health_boost");
+  private static final List<Id> LIFE = List.of(Brews.INSTANT_HEALTH, Brews.REGENERATION, Id.minecraft("health_boost"),
+      Id.minecraft("absorption"));
 
   public LifeTincture(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("totem_of_undying"));
@@ -42,7 +43,7 @@ public final class LifeTincture extends PairAbility<LifeTincture.Config> {
   public void on(PlayerItemConsumeEvent e) {
     PlayerRef player = e.player();
     if (e.isCancelled() || getActiveLevel(player) <= 0 || !Brews.brewedBy(e.item(), player)
-        || !Brews.carries(Brews.effects(e.item()), List.of(HEALTH_BOOST))) {
+        || !Brews.carries(Brews.effects(e.item()), LIFE)) {
       return;
     }
     long now = System.currentTimeMillis();
@@ -71,13 +72,13 @@ public final class LifeTincture extends PairAbility<LifeTincture.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Drinking your own Bottled Life cuts what is left of Last Rites' cooldown.")
+  @ConfigDescription("Drinking a Healing, Regeneration, Health Boost or Absorption potion you brewed cuts what is left of Last Rites' cooldown.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of Last Rites' remaining cooldown cut at levels 1, 2 and 3.", impact = "Higher values bring Last Rites back sooner.")
-    double[] cutByLevel = {0.15D, 0.25D, 0.35D};
+    double[] cutByLevel = {0.25D, 0.4D, 0.55D};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{600_000L, 600_000L, 600_000L};
+      cooldownMillisByLevel = new long[]{360_000L, 300_000L, 240_000L};
     }
   }
 }

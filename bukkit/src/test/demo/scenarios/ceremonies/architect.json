@@ -1,0 +1,281 @@
+{
+  "level_up": {
+    "site": "lot",
+    "view": "frame-east",
+    "shot": "observer",
+    "set": "architect-yard",
+    "start": [
+      -1.5,
+      0,
+      2.4,
+      180,
+      8
+    ],
+    "grants": [],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_bricks 24",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "execute as {actor} at @s run summon minecraft:marker ~ ~1.5 ~-4.9 {Tags:[\"ceremonyMark\"]}"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          -1.5,
+          0,
+          0.4
+        ],
+        "stop": 0.1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.5,
+          1.0,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 100
+    },
+    "levelUp": {
+      "skill": "adapt:architect",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=ceremonyMark,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "the click lays a stone brick on the bare footing"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "xp",
+          "architect"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the brick pays Architect experience, which crosses into rank 15"
+      }
+    ],
+    "expect": {
+      "visual": "At the half-built house the actor sets a stone brick on the bare footing beside the door; the brick tips Architect into rank 15 and the level-up plays round them as they look along the wall."
+    },
+    "length": "a short walk to the footing and one brick; the level-up flourish is the payoff, not more gameplay"
+  },
+  "masterwork": {
+    "site": "lot",
+    "view": "home",
+    "shot": "pov",
+    "set": "architect-yard",
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 20 player={actor}",
+      "adaptqa proof masterwork {actor} architect off mw"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_bricks 24",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 20"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 177,
+        "pitch": 12
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:architect",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 260,
+    "subject": {
+      "point": [
+        0.5,
+        1.62,
+        -6.0
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "⬧ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Architect"
+      }
+    ],
+    "length": "opening the menu, two pages and the confirm take about five seconds before the reveal",
+    "expect": {
+      "visual": "The player opens Architect, reviews the Masterwork choice and confirms. The book shows the new perks and the Masterworked Architect notification."
+    }
+  }
+}

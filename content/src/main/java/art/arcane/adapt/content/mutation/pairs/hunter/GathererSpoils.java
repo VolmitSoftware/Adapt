@@ -97,6 +97,6 @@ public final class GathererSpoils extends PairAbility<GathererSpoils.Config> {
   @ConfigDescription("Kill drops that do not fit your inventory land at your nearest Gatherer golem instead.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How far your Gatherer golem may be at levels 1, 2 and 3, in blocks.", impact = "Higher values hand spoils to golems farther away.")
-    double[] reachByLevel = {16D, 24D, 32D};
+    double[] reachByLevel = {24D, 36D, 48D};
   }
 }

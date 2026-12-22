@@ -47,24 +47,24 @@ class QuiverCraftTest {
   }
 
   @Test
-  void anEmptyDrawCraftsTwoArrowsFromOneSetAtTheFirstLevel() {
+  void anEmptyDrawCraftsFourArrowsFromOneSetAtTheFirstLevel() {
     bench.ability("ranged", "crafting", AbilitySlot.FIRST, 1);
 
     draw();
 
-    assertThat(bench.count(ArrowShots.ARROW)).isEqualTo(2);
+    assertThat(bench.count(ArrowShots.ARROW)).isEqualTo(4);
     assertThat(bench.count(FLINT)).isEqualTo(2);
     assertThat(bench.count(FEATHER)).isEqualTo(2);
   }
 
   @Test
-  void theTopLevelCraftsEightFromTwoSets() {
+  void theTopLevelCraftsTwelveFromThreeSets() {
     bench.ability("ranged", "crafting", AbilitySlot.FIRST, 3);
 
     draw();
 
-    assertThat(bench.count(ArrowShots.ARROW)).isEqualTo(8);
-    assertThat(bench.count(STICK)).isEqualTo(1);
+    assertThat(bench.count(ArrowShots.ARROW)).isEqualTo(12);
+    assertThat(bench.count(STICK)).isZero();
   }
 
   @Test
@@ -98,7 +98,7 @@ class QuiverCraftTest {
 
     bench.adapt.post(Clicks.onDeniedBlock(bench.player, Hand.MAIN_HAND, UseResult.DEFAULT));
 
-    assertThat(bench.count(ArrowShots.ARROW)).isEqualTo(2);
+    assertThat(bench.count(ArrowShots.ARROW)).isEqualTo(4);
   }
 
   @Test

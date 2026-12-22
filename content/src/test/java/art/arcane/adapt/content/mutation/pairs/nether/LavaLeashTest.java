@@ -44,15 +44,18 @@ class LavaLeashTest {
   }
 
   @Test
-  void theFirstLevelCarriesOnePet() {
+  void theFirstLevelCarriesTwoPets() {
     nether.learn(AbilitySlot.SECOND, 1, LavaLeash.class);
     nether.lavaUnderfoot();
     FakeLiving first = pet(2D);
     FakeLiving second = pet(-2D);
 
+    FakeLiving third = pet(4D);
     nether.step(nether.bench.player);
 
-    assertThat(burn(first).isCancelled() && burn(second).isCancelled()).isFalse();
+    assertThat(burn(first).isCancelled()).isTrue();
+    assertThat(burn(second).isCancelled()).isTrue();
+    assertThat(burn(third).isCancelled()).isFalse();
   }
 
   @Test

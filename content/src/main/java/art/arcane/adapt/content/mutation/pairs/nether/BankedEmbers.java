@@ -154,7 +154,7 @@ public final class BankedEmbers extends PairAbility<BankedEmbers.Config> {
     @ConfigDoc(value = "Time between charges while you stand in the heat, in milliseconds.", impact = "Lower values bank charges faster.")
     long chargeMillis = 2000L;
     @ConfigDoc(value = "Most charges banked at once, at levels 1, 2 and 3.", impact = "Higher values let one hit spend more.")
-    int[] maxChargesByLevel = {2, 3, 5};
+    int[] maxChargesByLevel = {3, 4, 5};
     @ConfigDoc(value = "Fire damage each charge adds to the hit, at levels 1, 2 and 3.", impact = "Higher values hit harder.")
     double[] damagePerChargeByLevel = {2D, 2.5D, 3D};
   }

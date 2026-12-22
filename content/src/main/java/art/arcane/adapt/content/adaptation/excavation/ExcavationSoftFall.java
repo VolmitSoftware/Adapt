@@ -118,12 +118,9 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
       BlockRef soft = isSoftGround(feet.type()) ? feet : feet.relative(BlockFace.DOWN);
       BlockStateRef groundData = soft.state();
       Loc at = p.location();
-      int puff = (int) Math.min(20.0D, 4.0D + prevented);
       float pitch = (float) Math.max(0.5D, 0.9D - (prevented * 0.02D));
-      if (!cushion(this, at, soft.type(), fullNegate, "soft_cushion", p)) {
-        fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, p)
-            .particle(Particles.CLOUD, puff, 0, 0.1D, 0, 0.3D, 0.02D)
-            .particle(Particles.blockCrack(groundData), Math.min(12, 3 + (int) prevented), 0, 0.1D, 0, 0.3D, 0.05D)
+      if (!cushion(this, at, soft.type(), fullNegate, prevented, "soft_cushion", p)) {
+        cushionPuff(fx(at, FxPriority.TRANSITION, FxKind.AESTHETIC, p), groundData, prevented)
             .chord(Sounds.BLOCK_ROOTED_DIRT_BREAK, 0.6f, pitch, Sounds.BLOCK_SAND_BREAK, 0.4f, 0.8f);
 
         if (fullNegate) {
@@ -160,22 +157,32 @@ public class ExcavationSoftFall extends SimpleAdaptation<ExcavationSoftFall.Conf
   }
 
   /**
-   * The modded landing: the ground's own landing sound ({@code cue} picks it), and a full negation lands with a
-   * muffled thud. False, with nothing played, where ground shocks are not drawn.
+   * The modded landing: a mound of the {@code ground} block heaves round the feet, larger the more damage was
+   * {@code prevented}, with the ground's own landing sound ({@code cue} picks it); a full negation lands with a muffled
+   * thud. Plain viewers get the dust and crumb puff. False, with nothing played, where ground shocks are not drawn.
    */
-  public static boolean cushion(ContentComponent owner, Loc at, Id ground, boolean full, String cue,
+  public static boolean cushion(ContentComponent owner, Loc at, Id ground, boolean full, double prevented, String cue,
                                 @Nullable PlayerRef cause) {
     if (!ExcavationFidelity.shocks()) {
       return false;
     }
-    FxArgs.Builder args = FxArgs.builder().color("tint", ExcavationFidelity.soilTint(ground));
+    FxArgs.Builder args = FxArgs.builder().id("block", ground).number("prevented", prevented);
     if (full) {
       args.id("thud", Sounds.BLOCK_WOOL_FALL);
     }
+    BlockStateRef state = AdaptApi.platform().host().items().blockState(ground);
     ExcavationFidelity.cue(owner, at, cue, args.build(), FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
-        (FxEmitter ignored) -> {
-        });
+        (FxEmitter fx) -> cushionPuff(fx, state, prevented));
     return true;
+  }
+
+  /** The dust cloud and the crumbs of the landed block a cushioned landing kicks up, more the more it took. */
+  static FxEmitter cushionPuff(FxEmitter fx, @Nullable BlockStateRef ground, double prevented) {
+    fx.particle(Particles.CLOUD, (int) Math.min(20.0D, 4.0D + prevented), 0, 0.1D, 0, 0.3D, 0.02D);
+    if (ground != null) {
+      fx.particle(Particles.blockCrack(ground), Math.min(12, 3 + (int) prevented), 0, 0.1D, 0, 0.3D, 0.05D);
+    }
+    return fx;
   }
 
   /** The ring of dust and the soft thud of a fully cushioned landing. */

@@ -40,6 +40,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mockStatic;
@@ -147,7 +148,7 @@ class ArchitectUpgradesRuntimeTest {
       platform.scheduler().advance(2);
 
       provenance.verify(() -> XpProvenance.recordPlacement(argThat((BlockRef block) -> block.x() == 1
-          && block.y() == 45 && block.z() == 1)));
+          && block.y() == 45 && block.z() == 1), any()));
     }
   }
 

@@ -1,0 +1,181 @@
+{
+  "id": "nether-wastes",
+  "world": "minecraft:the_nether",
+  "anchor": [
+    -52,
+    38,
+    228
+  ],
+  "biomes": [
+    "minecraft:nether_wastes"
+  ],
+  "box": [
+    -44,
+    -4,
+    -30,
+    18,
+    24,
+    10
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -3,
+        -6,
+        4,
+        2
+      ],
+      "y": 0,
+      "clear": 12,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -35,
+        -20,
+        -27,
+        -12
+      ],
+      "y": 8,
+      "clear": 12,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            7,
+            -4,
+            13,
+            2
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            4,
+            3,
+            10,
+            7
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -9,
+            -12,
+            -5,
+            -8
+          ],
+          "y": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "warped-rise",
+      "at": [
+        -31,
+        8,
+        -15
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -24,
+            -14,
+            -20,
+            -9
+          ],
+          "y": [
+            9,
+            14
+          ]
+        },
+        {
+          "rect": [
+            -33,
+            -9,
+            -29,
+            -6
+          ],
+          "y": [
+            9,
+            14
+          ]
+        },
+        {
+          "rect": [
+            -39,
+            -17,
+            -35,
+            -12
+          ],
+          "y": [
+            9,
+            14
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "nether-skull": "home",
+    "nether-blast": "home",
+    "nether-barter": "home"
+  },
+  "walls": [
+    "nether-quarry"
+  ],
+  "views": {
+    "north": {
+      "min": 16,
+      "max": 60
+    },
+    "west": {
+      "min": 16,
+      "max": 60
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear"
+  ],
+  "night": null,
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "nether-skull",
+    "nether-brawl",
+    "nether-blast",
+    "nether-barter",
+    "nether-quarry",
+    "nether-magma",
+    "nether-fire",
+    "nether-soulfire",
+    "nether-wither"
+  ],
+  "skills": [
+    "nether"
+  ]
+}

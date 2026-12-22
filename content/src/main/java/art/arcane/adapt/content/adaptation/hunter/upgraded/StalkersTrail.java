@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -37,10 +38,13 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.ToDoubleBiFunction;
 
 /**
  * Blood Trail, Snare Line and Trophy Skinner fused: wounded prey leaves a private trail, placed snares root mobs for
@@ -48,6 +52,8 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
   public static final Id ID = Id.adapt("hunter/upgrade/stalkers_trail");
+  private static final long PRECISE_CREDIT_MILLIS = 2000L;
+  private static final List<ToDoubleBiFunction<PlayerRef, EntityRef>> TROPHY_BONUSES = new CopyOnWriteArrayList<>();
 
   public final HunterWounds wounds = new HunterWounds(this,
       (PlayerRef hunter) -> addStat(hunter, "hunter.stalkers-trail.trails-followed", 1));
@@ -55,7 +61,7 @@ public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
   private final HunterSnares snares = new HunterSnares(this, (PlayerRef owner, LivingRef snared) -> {
     addStat(owner, "hunter.stalkers-trail.mobs-snared", 1);
     xpOn(owner, snared, getConfig().xpPerSnare);
-  }, new HunterSnares.Capture(captures, this::getCaptureHoldTicks, () -> getConfig().maxCaptivesPerPlayer));
+  }, new HunterSnares.Levels(this::getCharges, this::getRootDurationTicks), new HunterSnares.Capture(captures, this::getCaptureHoldTicks, () -> getConfig().maxCaptivesPerPlayer));
 
   public StalkersTrail() {
     super(ID);
@@ -119,7 +125,7 @@ public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
     if (hasActiveAdaptation(e.player())
-        && snares.place(e, snareSettings(), this::getCharges, this::getRootDurationTicks)) {
+        && snares.place(e, snareSettings())) {
       cue(e.player(), MutationCue.WORK);
     }
   }
@@ -154,8 +160,12 @@ public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
       return;
     }
 
+    double trophyChance = getTrophyChance(level);
+    for (ToDoubleBiFunction<PlayerRef, EntityRef> bonus : TROPHY_BONUSES) {
+      trophyChance += Math.max(0D, bonus.applyAsDouble(killer, victim));
+    }
     HunterTrophies.DropOutcome outcome = HunterTrophies.decideDrops(ThreadLocalRandom.current().nextDouble(),
-        ThreadLocalRandom.current().nextDouble(), getTrophyChance(level), getHeadChance(level));
+        ThreadLocalRandom.current().nextDouble(), Math.min(1D, trophyChance), getHeadChance(level));
     boolean dropped = false;
     if (outcome.trophy()) {
       int amount = getTrophyAmount(level) + (precision.projectileKill() ? 1 : 0);
@@ -165,7 +175,7 @@ public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
       dropped = true;
     }
     if (outcome.head()) {
-      ItemRef head = HunterTrophies.headDrop(victim.type());
+      ItemRef head = HunterTrophies.headDrop(victim.type(), true);
       if (head != null) {
         e.drops().add(head);
         addStat(killer, "hunter.stalkers-trail.heads-collected", 1);
@@ -187,6 +197,52 @@ public class StalkersTrail extends SkillUpgrade<StalkersTrail.Config> {
     }
     wounds.mark(hunter, prey, getTrailDurationTicks(level), getTrackingRange(level), getConfig().maxTrackedWounds);
     return true;
+  }
+
+  /** Starts {@code prey}'s blood trail for {@code hunter} for {@code ticks}; false without this upgrade. */
+  public boolean start(PlayerRef hunter, LivingRef prey, int ticks) {
+    if (getActiveLevel(hunter) <= 0 || ticks <= 0) {
+      return false;
+    }
+    wounds.mark(hunter, prey, ticks, getTrackingRange(getActiveLevel(hunter)), getConfig().maxTrackedWounds);
+    return true;
+  }
+
+  /** The hunter's live trailed creatures within {@code range}, nearest first; empty without this upgrade. */
+  public List<LivingRef> trailedBy(PlayerRef hunter, double range) {
+    return hasActiveAdaptation(hunter) ? wounds.prey(hunter, range) : List.of();
+  }
+
+  /** Where the hunter's current quarry has been along its trail, oldest first; empty without one. */
+  public List<Loc> trailPoints(PlayerRef hunter) {
+    EntityRef prey = trailedPrey(hunter);
+    return prey == null ? List.of() : wounds.points(prey.uuid());
+  }
+
+  /**
+   * The hunter's kill of {@code prey} in the next 2 s counts as precise for trophy rolls; farmed kills and players
+   * still never roll. Call it before the killing blow lands.
+   */
+  public void creditPreciseKill(PlayerRef hunter, LivingRef prey) {
+    if (hasActiveAdaptation(hunter)) {
+      HunterTrophies.markPrecise(hunter, prey, System.currentTimeMillis() + PRECISE_CREDIT_MILLIS);
+    }
+  }
+
+  /** The player's trails stay visible past the tracking range for {@code ticks}. */
+  public void unbound(PlayerRef player, int ticks) {
+    wounds.unbound(player.uuid(), System.currentTimeMillis() + Math.max(0, ticks) * 50L);
+  }
+
+  /** Adds to the trophy chance of a precise kill of that creature; farmed kills still never roll. */
+  public static Subscription trophyChanceBonus(ToDoubleBiFunction<PlayerRef, EntityRef> bonus) {
+    TROPHY_BONUSES.add(bonus);
+    return () -> TROPHY_BONUSES.remove(bonus);
+  }
+
+  /** The snares this upgrade places and tracks. */
+  public HunterSnares snares() {
+    return snares;
   }
 
   /** The nearest prey whose blood trail {@code hunter} can see, or null. */

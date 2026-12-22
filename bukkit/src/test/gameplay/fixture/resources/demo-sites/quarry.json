@@ -1,0 +1,218 @@
+{
+  "id": "quarry",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1328,
+    74,
+    1844
+  ],
+  "biomes": [
+    "minecraft:windswept_hills",
+    "minecraft:stony_peaks",
+    "minecraft:stony_shore",
+    "minecraft:plains",
+    "minecraft:forest"
+  ],
+  "box": [
+    -16,
+    -6,
+    -16,
+    16,
+    28,
+    18
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -4,
+        -1,
+        5,
+        6
+      ],
+      "y": 0,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -3,
+        -7,
+        4,
+        -4
+      ],
+      "y": 9,
+      "clear": 5,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -6,
+        12,
+        -1,
+        16
+      ],
+      "y": -2,
+      "clear": 6,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            4,
+            4,
+            9,
+            9
+          ],
+          "y": [
+            0,
+            4
+          ]
+        },
+        {
+          "rect": [
+            -8,
+            8,
+            -5,
+            11
+          ],
+          "y": [
+            1,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bench",
+      "at": [
+        0,
+        9,
+        -6
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            4,
+            -3,
+            9,
+            1
+          ],
+          "y": [
+            9,
+            14
+          ]
+        },
+        {
+          "rect": [
+            -6,
+            1,
+            -2,
+            5
+          ],
+          "y": [
+            9,
+            14
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rim",
+      "at": [
+        -4,
+        -2,
+        14
+      ],
+      "hashed": false,
+      "cameraBands": [
+        {
+          "rect": [
+            -4,
+            19,
+            1,
+            24
+          ],
+          "y": [
+            -1,
+            4
+          ]
+        },
+        {
+          "rect": [
+            -10,
+            17,
+            -7,
+            21
+          ],
+          "y": [
+            -1,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "sparring": "rim",
+    "taming-field": "rim",
+    "arena": "rim",
+    "pickaxe-floor": "rim"
+  },
+  "walls": [
+    "pickaxe-orewall",
+    "pickaxe-vein",
+    "pickaxe-stonewall",
+    "pickaxe-quarry",
+    "pickaxe-deepslate",
+    "pickaxe-obsidian",
+    "pickaxe-trophy"
+  ],
+  "views": {
+    "north": {
+      "min": 2,
+      "max": 4
+    },
+    "west": {
+      "min": 30,
+      "max": 190
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": true
+  },
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "pickaxe-orewall",
+    "pickaxe-vein",
+    "pickaxe-stonewall",
+    "pickaxe-quarry",
+    "pickaxe-deepslate",
+    "pickaxe-floor",
+    "pickaxe-obsidian",
+    "pickaxe-trophy"
+  ],
+  "skills": [
+    "pickaxe"
+  ]
+}

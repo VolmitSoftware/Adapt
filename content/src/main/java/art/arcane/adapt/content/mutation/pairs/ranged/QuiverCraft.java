@@ -118,7 +118,7 @@ public final class QuiverCraft extends PairAbility<QuiverCraft.Config> {
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
     List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = "Arrows one empty draw crafts at levels 1, 2 and 3.", impact = "Higher values craft more arrows per draw.")
-    int[] arrowsByLevel = {2, 4, 8};
+    int[] arrowsByLevel = {4, 8, 12};
     @ConfigDoc(value = "Arrows made from one flint, one stick and one feather.", impact = "Higher values spend fewer materials per arrow.")
     int arrowsPerSet = 4;
     @ConfigDoc(value = "How many times as many arrows a draw crafts while Bulk Artisan is learned.", impact = "Higher values make Bulk Artisan matter more.")

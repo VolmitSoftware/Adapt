@@ -18,7 +18,6 @@
 
 package art.arcane.adapt.content.adaptation.unarmed;
 
-import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
@@ -29,6 +28,8 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -36,10 +37,10 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.viewer.LayerPort;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -61,13 +62,18 @@ import art.arcane.adapt.platform.event.player.PlayerRespawnEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.Map;
+import java.util.UUID;
 
 public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
-  private static final Id FIST_AURA = LayerLook.declare(Id.adapt("unarmed/fist_aura"), LayerLook.aura(0xFF7A2A));
   public static final Id ID = Id.adapt("unarmed/power");
   static final String SLOT_POWER = "power";
   private static final String SLOT_MASTERWORK_SPEED = "masterwork_speed";
   private static final long REFRESH_DURATION_TICKS = 180L;
+  private final Map<UUID, Boolean> lit = playerState();
 
   public UnarmedPower() {
     super(ID);
@@ -166,7 +172,7 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
     PlayerRef p = attack.attacker();
     ItemRef mainHand = p.inventory().mainHand();
     ItemRef offHand = p.inventory().offHand();
-    if (ItemKinds.isTool(mainHand) || ItemKinds.isTool(offHand)) {
+    if (!UnarmedHands.bare(p, mainHand, offHand)) {
       return;
     }
     double factor = getLevelPercent(attack.level());
@@ -193,13 +199,18 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
     if (last != null
         && last.damager() instanceof PlayerRef p
         && hasActiveAdaptation(p)
-        && !ItemKinds.isTool(p.inventory().mainHand())
-        && !ItemKinds.isTool(p.inventory().offHand())) {
+        && UnarmedHands.bare(p)) {
       addStat(p, "unarmed.power.unarmed-kills", 1);
-      cue(victim, FxCue.of(UnarmedDeclarations.cue("power_kill")), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-          (FxEmitter fallback) -> fallback
-              .particle(Particles.SOUL, 5, 0, 0.4D, 0, 0.2D, 0.03D)
-              .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.4F, 1.3F));
+      Loc contact = FxAnchors.contact(victim, p.location());
+      Vec3 blow = victim.location().position().subtract(p.location().position());
+      Vec3 level = new Vec3(blow.x(), 0D, blow.z());
+      Vec3 along = level.lengthSquared() < 1.0E-6D ? Vec3.ZERO : level.normalize();
+      double feet = victim.location().y() - contact.y();
+      Fx.cue(this, contact, new FxCue(UnarmedDeclarations.cue("power_kill"), FxArgs.builder().vector("direction", blow)
+              .build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+              .particle(Particles.CRIT, 4, 0D, 0D, 0D, 0.1D, 0.1D)
+              .particle(Particles.CLOUD, 3, along.x() * 0.4D, feet + 0.05D, along.z() * 0.4D, 0.15D, 0.05D)
+              .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.6F, 0.7F));
     }
   }
 
@@ -217,13 +228,17 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
 
     int level = getActiveLevel(p);
     double scalar = powerScalar(getLevelPercent(level), getConfig().damageFactor);
-    boolean bareHanded = !ItemKinds.isTool(mainHand) && !ItemKinds.isTool(offHand);
+    boolean bareHanded = UnarmedHands.bare(p, mainHand, offHand);
     if (shouldApplyPower(level, bareHanded, scalar)) {
       AdaptAttributeService.get().applyTimed(p, getId().toString(), SLOT_POWER, Attributes.ATTACK_DAMAGE, scalar, AttributeOperation.ADD_MULTIPLIED_TOTAL, REFRESH_DURATION_TICKS);
-      UnarmedFx.layer(p, FIST_AURA, level, null, (int) REFRESH_DURATION_TICKS, null);
+      if (lit.put(p.uuid(), Boolean.TRUE) == null) {
+        HudStatus.toggle(p.uuid(), this, true);
+      }
     } else {
       AdaptAttributeService.get().remove(p, getId().toString(), SLOT_POWER, Attributes.ATTACK_DAMAGE);
-      LayerPort.current().hide(p, FIST_AURA);
+      if (lit.remove(p.uuid()) != null) {
+        HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
+      }
     }
     if (shouldApplyPower(level, bareHanded, scalar) && masterworked(p)) {
       AdaptAttributeService.get().applyTimed(p, getId().toString(), SLOT_MASTERWORK_SPEED, Attributes.ATTACK_SPEED,
@@ -240,6 +255,16 @@ public class UnarmedPower extends SimpleAdaptation<UnarmedPower.Config> {
 
   private void reconcileNextTick(PlayerRef p) {
     AdaptApi.scheduler().runEntity(p, () -> reconcile(p), 1);
+  }
+
+  /** The damage Power adds to the player's bare fist; 0 without Power, with a tool in hand, or without a fist. */
+  public double bonusDamage(PlayerRef player) {
+    int level = getActiveLevel(player);
+    double fist = player.attributeBase(Attributes.ATTACK_DAMAGE);
+    if (level <= 0 || Double.isNaN(fist) || !UnarmedHands.bare(player)) {
+      return 0D;
+    }
+    return fist * powerScalar(getLevelPercent(level), getConfig().damageFactor);
   }
 
   private double getUnarmedDamage(int level) {

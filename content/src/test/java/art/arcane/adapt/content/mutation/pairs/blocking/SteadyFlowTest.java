@@ -2,15 +2,17 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -30,6 +32,18 @@ class SteadyFlowTest {
   @AfterEach
   void stop() {
     shield.close();
+  }
+
+  @Test
+  void aBlockedHitStrengthensTheNextSwordCut() {
+    shield.ability(AbilitySlot.THIRD, 3, SteadyFlow.class);
+    shield.bench.player.holding(FakeItem.tool("iron_sword", 250));
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+    SwordsRiposteWindow riposte = shield.learn("swords", SwordsRiposteWindow.class, 1);
+    shield.blocked(attacker, 4D);
+    double multiplier = 1D + riposte.getDamageBonus(riposte.getActiveLevel(shield.bench.player));
+    assertThat(shield.bench.kit.hit(shield.bench.player, attacker, 10D, false).damage())
+        .isCloseTo(11D * multiplier, within(0.001D));
   }
 
   @Test

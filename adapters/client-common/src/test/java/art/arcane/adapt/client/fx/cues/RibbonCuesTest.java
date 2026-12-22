@@ -107,14 +107,10 @@ class RibbonCuesTest {
         var paths = new HashSet<List<Vec3>>();
         Vec3 anchor = new Vec3(500, -38, 500);
         for (var gesture : List.of(new Gesture(14, KineticsMoveCues::brace), new Gesture(7, KineticsMoveCues::charge),
-                new Gesture(8, AgilityPairCuesA::blastRider), new Gesture(12, AgilityPairCuesA::blastRiderLand),
-                new Gesture(10, PickaxeDetailCues::moltenCrumb),
-                new Gesture(14, DiscoveryTravel::botanist), new Gesture(12, DiscoveryTravel::remedy),
-                new Gesture(11, DiscoveryTravel::footfall), new Gesture(12, DiscoveryTravel::overlook),
-                new Gesture(13, DiscoveryTravel::bookmark),
-                new Gesture(11, KineticsMoveCues::comet), new Gesture(14, KineticsPairCuesB::runeShatter),
-                new Gesture(12, BlockingHitCues::snare), new Gesture(12, BlockingHitCues::sandBurst),
-                new Gesture(10, BlockingHitCues::wallSlam), new Gesture(16, BlockingHitCues::witherBash))) {
+                new Gesture(11, DiscoveryTravel::footfall),
+                new Gesture(11, KineticsMoveCues::comet),
+                new Gesture(12, BlockingHitCues::snare),
+                new Gesture(10, BlockingHitCues::wallSlam))) {
             var path = new ArrayList<Vec3>();
             for (int tick = 0; tick < gesture.life; tick++) {
                 WorldMeshes.clear();
@@ -150,7 +146,7 @@ class RibbonCuesTest {
                 WorldMeshes.clear();
                 ChronosCues.root(new CueKit(new Recorder(), tick, 14, false, Vec3.ZERO, args, -1, null, new Random(1)));
                 var frame = WorldMeshes.frame(2, 1.62, 4, .5F);
-                int last = bind.ticks() + (bind == ChronosBind.ECHO ? 5 : 3);
+                int last = bind == ChronosBind.ROOTED_PREY ? ChronosCues.ROOT_TICKS : bind.ticks() + (bind == ChronosBind.ECHO ? 5 : 3);
                 assertEquals(tick >= last, frame.isEmpty(), bind.name() + " tick " + tick);
                 Vec3 point = bind.point(new Vec3(0, 0, 1), .9, tick);
                 assertTrue(point.isFinite() && point.length() < 2.5);
@@ -165,9 +161,8 @@ class RibbonCuesTest {
     void stillnessUsesSmallOpenStrokesWithDistinctMotion() {
         record Gesture(int life, java.util.function.Consumer<CueKit> draw) {}
         var shapes = new HashSet<List<Vec3>>();
-        for (var gesture : List.of(new Gesture(15, Stillness::settle), new Gesture(9, Stillness::guard),
-                new Gesture(7, Stillness::hours), new Gesture(7, Stillness::water), new Gesture(13, Stillness::craft),
-                new Gesture(12, Stillness::room), new Gesture(12, Stillness::sprout), new Gesture(10, Stillness::pack))) {
+        for (var gesture : List.of(new Gesture(15, Stillness::settle), new Gesture(7, Stillness::hours), new Gesture(7, Stillness::water),
+                new Gesture(10, Stillness::pack))) {
             var shape = new ArrayList<Vec3>();
             for (int tick : new int[]{1, 3, 5}) {
                 WorldMeshes.clear();
@@ -299,7 +294,7 @@ class RibbonCuesTest {
             }
             assertTrue(WorldMeshes.frame(2, 1.62, 4, 1).isEmpty(), fold.name());
         }
-        assertEquals(26, silhouettes.size());
+        assertEquals(RiftFolds.values().length, silhouettes.size());
     }
 
     @Test
@@ -380,9 +375,7 @@ class RibbonCuesTest {
                 new Scene(20, RiftChargeCues::gateCharge),
                 new Scene(12, CraftingCues::masterworkRoll),
                 new Scene(14, CraftingCues::netMaker),
-                new Scene(12, CraftingCues::riftRipple),
                 new Scene(12, CraftingCues::gustBurst),
-                new Scene(24, CraftingCues::clockRing),
                 new Scene(12, DiscoveryCues::appraise),
                 new Scene(14, DiscoveryCues::groundRipple),
                 new Scene(10, DiscoveryCues::inkSplash),
@@ -400,30 +393,17 @@ class RibbonCuesTest {
                 new Scene(12, EnchantedInk::awaken),
                 new Scene(10, EnchantedInk::hex),
                 new Scene(12, EnchantedInk::ripen),
-                new Scene(12, EnchantedInk::rift),
                 new Scene(10, EnchantedInk::draw),
                 new Scene(14, EnchantedInk::inscribe),
-                new Scene(12, EnchantedInk::lift),
                 new Scene(12, EnchantedInk::bind),
-                new Scene(10, EnchantedInk::soak),
-                new Scene(8, EnchantedInk::stamp),
-                new Scene(8, EnchantedInk::down),
-                new Scene(8, EnchantedInk::cushion),
-                new Scene(8, EnchantedInk::scuff),
-                new Scene(12, HerbalismTendrils::spring),
                 new Scene(8, HerbalismTendrils::brace),
                 new Scene(8, HerbalismTendrils::thorn),
                 new Scene(10, HerbalismTendrils::snare),
                 new Scene(12, HerbalismTendrils::steam),
-                new Scene(28, HerbalismTendrils::seep),
+                new Scene(28, (CueKit k) -> HerbalismTendrils.seep(k, HerbalismTendrils.Seep.bloodSeep(k))),
                 new Scene(8, BrewDrops::pet),
-                new Scene(10, BrewDrops::golem),
                 new Scene(7, BrewDrops::grip),
-                new Scene(11, BrewDrops::scent),
                 new Scene(9, BrewDrops::vintage),
-                new Scene(10, BrewDrops::hobble),
-                new Scene(14, BrewDrops::seep),
-                new Scene(13, BrewDrops::cleanse),
                 new Scene(12, BrewDrops::shelf),
                 new Scene(13, BrewDrops::nausea),
                 new Scene(9, BrewDrops::fatigue),
@@ -432,13 +412,7 @@ class RibbonCuesTest {
                 new Scene(1, ChronosPairCues::lastSecondParry),
                 new Scene(1, ChronosPairHoldCues::pearlStasis),
                 new Scene(2, ChronosPairHoldCues::heldFireballs),
-                new Scene(1, ChronosUndoPairCues::mendedMoment),
-                new Scene(12, AgilityPairCuesA::diveRoll),
-                new Scene(1, AgilityPairCuesA::gapVault),
-                new Scene(11, AgilityPairCuesB::wallStasis),
-                new Scene(10, AgilityPairCuesB::stasisClock),
-                new Scene(14, AgilityPairCuesB::pickGroove),
-                new Scene(9, AgilityPairCuesB::skippingStone))) {
+                new Scene(10, AgilityPairCuesPickaxe::boreDash))) {
             List<List<Integer>> motion = new ArrayList<>();
             FxArgs args = FxArgs.builder().number("dx", 1).number("dz", 0.2).build();
             for (int tick = 0; tick < 30; tick++) {

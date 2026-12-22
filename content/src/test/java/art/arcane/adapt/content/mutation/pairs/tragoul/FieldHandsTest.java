@@ -41,6 +41,26 @@ class FieldHandsTest {
   }
 
   @Test
+  void twoServantsTendDifferentPlantsAndLeaveUnloadedCropsAlone() {
+    bench.ability("tragoul", "herbalism", AbilitySlot.SECOND, 3);
+    FieldHands hands = bench.handler("tragoul", "herbalism", AbilitySlot.SECOND, FieldHands.class);
+    farmland(13);
+    farmland(14);
+    wheat(11, 7);
+    wheat(12, 7);
+    wheat(16, 7);
+    bench.world.unloadChunk(1, 0);
+    servants.servantAt(13.5D, 0.5D);
+    servants.servantAt(14.5D, 0.5D);
+
+    hands.onTick();
+
+    assertThat(bench.world.blockAt(11, Y, 0).state().age()).isZero();
+    assertThat(bench.world.blockAt(12, Y, 0).state().age()).isZero();
+    assertThat(bench.world.blockAt(16, Y, 0).state().age()).isEqualTo(7);
+  }
+
+  @Test
   void anIdleServantOnFarmlandHarvestsAndReplantsARipeCrop() {
     bench.ability("tragoul", "herbalism", AbilitySlot.SECOND, 1);
     FieldHands hands = bench.handler("tragoul", "herbalism", AbilitySlot.SECOND, FieldHands.class);
@@ -72,13 +92,13 @@ class FieldHandsTest {
     bench.ability("tragoul", "herbalism", AbilitySlot.SECOND, 1);
     FieldHands hands = bench.handler("tragoul", "herbalism", AbilitySlot.SECOND, FieldHands.class);
     farmland(10);
-    wheat(16, 7);
+    wheat(17, 7);
     wheat(12, 3);
     servants.servantAt(10.5D, 0.5D);
 
     hands.onTick();
 
-    assertThat(bench.world.blockAt(16, Y, 0).state().age()).isEqualTo(7);
+    assertThat(bench.world.blockAt(17, Y, 0).state().age()).isEqualTo(7);
     assertThat(bench.world.blockAt(12, Y, 0).state().age()).isEqualTo(3);
   }
 

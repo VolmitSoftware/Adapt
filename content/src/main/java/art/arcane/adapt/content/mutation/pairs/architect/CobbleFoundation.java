@@ -93,6 +93,6 @@ public final class CobbleFoundation extends PairAbility<CobbleFoundation.Config>
   @ConfigDescription("Magic Foundation lays real cobblestone from your inventory before its glass.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most stone blocks laid per foundation use at levels 1, 2 and 3.", impact = "Higher values lay longer real floors.")
-    int[] blocksByLevel = {8, 16, 32};
+    int[] blocksByLevel = {16, 32, 64};
   }
 }

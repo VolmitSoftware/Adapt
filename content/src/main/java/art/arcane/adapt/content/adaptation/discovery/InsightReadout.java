@@ -1,12 +1,14 @@
 package art.arcane.adapt.content.adaptation.discovery;
 
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.insight.InsightBond;
 import art.arcane.adapt.api.insight.InsightEffect;
 import art.arcane.adapt.api.insight.InsightKind;
 import art.arcane.adapt.api.insight.InsightMark;
 import art.arcane.adapt.api.insight.InsightStat;
 import art.arcane.adapt.api.insight.InsightView;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -17,6 +19,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -25,7 +29,30 @@ public final class InsightReadout {
   /** The tag of a creature Taming's Stable Hand biased. */
   public static final Id STABLE_HAND = Id.adapt("stable_hand");
 
+  private static final List<BiFunction<PlayerRef, LivingRef, List<Text>>> EXTRA_LINES = new CopyOnWriteArrayList<>();
+
   private InsightReadout() {
+  }
+
+  /** Adds lines to the readout a viewer gets of a target; return an empty list to add none. */
+  public static Subscription extraLines(BiFunction<PlayerRef, LivingRef, List<Text>> lines) {
+    EXTRA_LINES.add(lines);
+    return () -> EXTRA_LINES.remove(lines);
+  }
+
+  /** The extra lines every registered provider adds for this viewer and target. */
+  public static List<Text> linesFor(PlayerRef viewer, LivingRef target) {
+    if (EXTRA_LINES.isEmpty()) {
+      return List.of();
+    }
+    List<Text> lines = new ArrayList<>(2);
+    for (BiFunction<PlayerRef, LivingRef, List<Text>> provider : EXTRA_LINES) {
+      List<Text> added = provider.apply(viewer, target);
+      if (added != null) {
+        lines.addAll(added);
+      }
+    }
+    return lines;
   }
 
   /**

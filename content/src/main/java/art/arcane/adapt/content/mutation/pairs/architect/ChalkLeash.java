@@ -9,15 +9,11 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
-import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
 import art.arcane.adapt.content.adaptation.architect.ArchitectMarks;
 import art.arcane.adapt.content.adaptation.taming.TamePets;
-import art.arcane.adapt.content.item.ChalkWandItem.Point;
-import art.arcane.adapt.content.item.ChalkWandItem.WandData;
-import art.arcane.adapt.content.item.ChalkWandItem;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
+import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -30,9 +26,9 @@ import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -41,21 +37,22 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Architect leading Taming, third ability: your standing pets inside a Chalk Line circle you drew stay inside it and
- * go after hostiles that cross into it.
+ * Architect leading Taming, third ability: a pet you tied to a fence post guards a chalk-ringed yard around the post and
+ * goes after hostiles that cross into it.
  */
 public final class ChalkLeash extends PairAbility<ChalkLeash.Config> {
   private static final Id GOAL = Id.adapt("architect/chalk_leash");
+  private static final Id LEASH_KNOT = Id.minecraft("leash_knot");
   private static final int GOAL_PRIORITY = 3;
+  private static final double PET_REACH = 48D;
   private static final String CHANNEL = "architect/chalk_leash";
   private static final Rgb ALARM = Rgb.of(0xFFF4C2);
   private static final int ALARM_TICKS = 24;
-  private final Map<UUID, Circle> circles = new ConcurrentHashMap<>();
-  private final Set<UUID> alarmed = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, Tied> yards = new ConcurrentHashMap<>();
+  private final Map<String, EntityRef> alarmed = new ConcurrentHashMap<>();
 
   public ChalkLeash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
-    requires(ArchitectChalkLine.ID);
     setInterval(1000);
   }
 
@@ -70,25 +67,32 @@ public final class ChalkLeash extends PairAbility<ChalkLeash.Config> {
   }
 
   @Override
+  public void unregister() {
+    yards.clear();
+    alarmed.clear();
+    super.unregister();
+  }
+
+  @Override
   public void onTick() {
+    yards.values().removeIf((Tied tied) -> !tied.pet().isValid() || tied.pet().isDead());
+    alarmed.values().removeIf((EntityRef knot) -> !knot.isValid());
     long now = System.currentTimeMillis();
     for (PlayerProfile data : learnedCandidates(now)) {
       PlayerRef player = data.player();
-      if (player != null && getActiveLevel(player) > 0) {
+      int level = player == null ? 0 : getActiveLevel(player);
+      if (level > 0) {
+        double radius = byLevel(getConfig().diameterByLevel, level) / 2D;
         AdaptApi.scheduler().runEntity(player, () -> {
-          Circle circle = circle(player);
-          if (circle != null) {
-            fire(player, null, circle.center(), false, circle);
-          } else {
-            circles.remove(player.uuid());
-            alarmed.remove(player.uuid());
+          for (Yard yard : yards(player, radius)) {
+            fire(player, null, yard.circle().center(), false, yard);
           }
         });
       }
     }
   }
 
-  /** A chalk circle: its center at the guide's height and its radius. */
+  /** A yard around a fence post: its center at the knot and its radius. */
   record Circle(Loc center, double radius) {
     boolean holds(Loc at) {
       double dx = at.x() - center.x();
@@ -98,66 +102,92 @@ public final class ChalkLeash extends PairAbility<ChalkLeash.Config> {
     }
   }
 
+  /** A pet whose Stay goal walks it back into {@code circle}. */
+  private record Tied(MobRef pet, Circle circle) {
+  }
+
+  /** One tied pet and the yard around the knot holding its lead. */
+  private record Yard(MobRef pet, EntityRef knot, Circle circle) {
+  }
+
+  /** The player's standing pets nearby tied to a fence post, each with the yard around its knot. */
+  private static List<Yard> yards(PlayerRef player, double radius) {
+    AnimalOps animals = AdaptApi.platform().host().animals();
+    List<EntityRef> near = player.world().entitiesIn(Box.around(player.location().position(), PET_REACH, PET_REACH, PET_REACH),
+        (EntityRef entity) -> entity instanceof MobRef && TamePets.isOwnedPet(entity, player.uuid()));
+    List<Yard> found = new ArrayList<>();
+    for (EntityRef entity : near) {
+      EntityRef knot = animals.isSitting(entity) ? null : animals.leashHolder(entity);
+      if (knot != null && LEASH_KNOT.equals(knot.type())) {
+        found.add(new Yard((MobRef) entity, knot, new Circle(knot.location(), radius)));
+      }
+    }
+    return found;
+  }
+
   @Override
   public Outcome run(BlockUse use) {
-    Circle circle = context(Circle.class);
+    Yard yard = context(Yard.class);
     PlayerRef owner = use.player();
-    if (circle == null || circle.radius() * 2D > byLevel(getConfig().diameterByLevel, use.level())) {
+    if (yard == null) {
       return Outcome.MISSED;
     }
-    double reach = circle.radius() + getConfig().strayReach;
-    WorldRef world = circle.center().world();
-    List<EntityRef> around = world.entitiesIn(Box.around(circle.center().position(), reach, 6D, reach),
-        (EntityRef entity) -> entity instanceof LivingRef);
-    LivingRef intruder = null;
-    for (EntityRef entity : around) {
-      if (entity.has(EntityTrait.ENEMY) && circle.holds(entity.location())) {
-        intruder = (LivingRef) entity;
-        break;
-      }
-    }
+    Circle circle = yard.circle();
+    MobRef pet = yard.pet();
+    EntityRef knot = yard.knot();
+    LivingRef intruder = intruder(circle);
     boolean goals = ArchitectDeclarations.registered();
     if (goals) {
-      circles.put(owner.uuid(), circle);
+      yards.put(pet.uuid(), new Tied(pet, circle));
+      AdaptApi.scheduler().runEntity(pet, () -> bind(pet));
     }
+    String yardKey = owner.uuid() + ":" + knot.uuid();
     if (intruder == null) {
-      alarmed.remove(owner.uuid());
-    } else if (alarmed.add(owner.uuid())) {
-      ArchitectMarks.ring(owner, CHANNEL, owner.uuid().toString(), circle.center().add(0D, 0.05D, 0D), circle.radius(),
+      alarmed.remove(yardKey);
+    } else if (alarmed.putIfAbsent(yardKey, knot) == null) {
+      ArchitectMarks.ring(owner, CHANNEL, yardKey, alarmCenter(circle, pet), circle.radius(),
           Math.max(16, (int) (circle.radius() * 8D)), ALARM, ALARM_TICKS);
     }
-    boolean acted = false;
-    for (EntityRef entity : around) {
-      if (!(entity instanceof MobRef pet) || !TamePets.isOwnedPet(pet, owner.uuid())
-          || AdaptApi.platform().host().animals().isSitting(pet)) {
-        continue;
-      }
-      LivingRef target = intruder;
-      if (goals) {
-        AdaptApi.scheduler().runEntity(pet, () -> bind(pet, owner.uuid()));
-      }
-      if (target != null) {
-        AdaptApi.scheduler().runEntity(pet, () -> pet.setTarget(target));
-        acted = true;
-      } else if (goals) {
-        acted |= !circle.holds(pet.location());
-      } else if (!circle.holds(pet.location())) {
-        AdaptApi.scheduler().runEntity(pet, () -> pet.pathTo(circle.center(), 1.2D));
-        acted = true;
-      }
+    if (intruder != null) {
+      AdaptApi.scheduler().runEntity(pet, () -> pet.setTarget(intruder));
+      return Outcome.INSTANT;
     }
-    return acted ? Outcome.INSTANT : Outcome.MISSED;
+    if (circle.holds(pet.location())) {
+      return Outcome.MISSED;
+    }
+    if (!goals) {
+      AdaptApi.scheduler().runEntity(pet, () -> pet.pathTo(circle.center(), 1.2D));
+    }
+    return Outcome.INSTANT;
   }
 
-  private void bind(MobRef pet, UUID ownerId) {
+  /** Where the alarm ring lies: on the knot's x and z, at the ground the tied pet stands on. */
+  static Loc alarmCenter(Circle circle, MobRef pet) {
+    Loc center = circle.center();
+    return new Loc(center.world(), center.x(), pet.location().y() + 0.05D, center.z());
+  }
+
+  private static @Nullable LivingRef intruder(Circle circle) {
+    double reach = circle.radius();
+    List<EntityRef> around = circle.center().world().entitiesIn(Box.around(circle.center().position(), reach, 6D, reach),
+        (EntityRef entity) -> entity instanceof LivingRef && entity.has(EntityTrait.ENEMY));
+    for (EntityRef entity : around) {
+      if (circle.holds(entity.location())) {
+        return (LivingRef) entity;
+      }
+    }
+    return null;
+  }
+
+  private void bind(MobRef pet) {
     MobGoalsRef goals = pet.isValid() ? pet.goals() : null;
     if (goals != null && !goals.has(GOAL)) {
-      goals.add(GOAL_PRIORITY, new Stay(pet, ownerId, circles));
+      goals.add(GOAL_PRIORITY, new Stay(pet, yards));
     }
   }
 
-  /** Walks a standing pet back inside its owner's chalk circle whenever it has no target and stands outside. */
-  private record Stay(MobRef pet, UUID ownerId, Map<UUID, Circle> circles) implements AdaptGoal {
+  /** Walks a tied pet back inside its yard whenever it has no target and stands outside. */
+  private record Stay(MobRef pet, Map<UUID, Tied> yards) implements AdaptGoal {
     @Override
     public Id key() {
       return GOAL;
@@ -170,16 +200,24 @@ public final class ChalkLeash extends PairAbility<ChalkLeash.Config> {
 
     @Override
     public boolean shouldActivate() {
-      Circle circle = circles.get(ownerId);
-      return circle != null && pet.target() == null && !AdaptApi.platform().host().animals().isSitting(pet)
-          && !circle.holds(pet.location());
+      Tied tied = yards.get(pet.uuid());
+      if (tied == null) {
+        return false;
+      }
+      AnimalOps animals = AdaptApi.platform().host().animals();
+      EntityRef knot = animals.leashHolder(pet);
+      if (knot == null || !LEASH_KNOT.equals(knot.type())) {
+        yards.remove(pet.uuid());
+        return false;
+      }
+      return pet.target() == null && !animals.isSitting(pet) && !tied.circle().holds(pet.location());
     }
 
     @Override
     public void tick() {
-      Circle circle = circles.get(ownerId);
-      if (circle != null) {
-        pet.pathTo(circle.center(), 1.2D);
+      Tied tied = yards.get(pet.uuid());
+      if (tied != null) {
+        pet.pathTo(tied.circle().center(), 1.2D);
       }
     }
 
@@ -189,40 +227,9 @@ public final class ChalkLeash extends PairAbility<ChalkLeash.Config> {
     }
   }
 
-  private static @Nullable Circle circle(PlayerRef player) {
-    WandData wand = ArchitectChalkLine.plannedWand(player);
-    ArchitectChalkLine chalk = ArchitectBuilds.find(ArchitectChalkLine.ID, ArchitectChalkLine.class);
-    if (wand == null || chalk == null || wand.mode() != ChalkWandItem.Mode.CIRCLE) {
-      return null;
-    }
-    List<Point> points = chalk.guide(player, wand);
-    return points.isEmpty() ? null : circleOf(player.world(), points);
-  }
-
-  static Circle circleOf(WorldRef world, List<Point> points) {
-    double x = 0D;
-    double y = 0D;
-    double z = 0D;
-    for (Point point : points) {
-      x += point.x() + 0.5D;
-      y += point.y();
-      z += point.z() + 0.5D;
-    }
-    Loc center = new Loc(world, x / points.size(), y / points.size(), z / points.size());
-    double radius = 0D;
-    for (Point point : points) {
-      double dx = point.x() + 0.5D - center.x();
-      double dz = point.z() + 0.5D - center.z();
-      radius = Math.max(radius, Math.sqrt((dx * dx) + (dz * dz)));
-    }
-    return new Circle(center, radius);
-  }
-
-  @ConfigDescription("Your standing pets stay inside a Chalk Line circle you drew and guard it.")
+  @ConfigDescription("A pet tied to a fence post guards a chalk-ringed yard around it.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Widest circle that holds pets at levels 1, 2 and 3, in blocks across.", impact = "Higher values guard bigger yards.")
-    double[] diameterByLevel = {6D, 10D, 16D};
-    @ConfigDoc(value = "How far outside the circle a stray pet is still brought back, in blocks.", impact = "Higher values fetch pets from farther away.")
-    double strayReach = 12D;
+    @ConfigDoc(value = "Width of the yard a tied pet guards at levels 1, 2 and 3, in blocks across.", impact = "Higher values guard bigger yards.")
+    double[] diameterByLevel = {12D, 20D, 32D};
   }
 }

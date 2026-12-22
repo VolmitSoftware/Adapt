@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.item.Armor;
+import art.arcane.adapt.api.item.ItemWear;
 import art.arcane.adapt.api.item.MaxDurability;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.text.Text;
@@ -10,12 +11,15 @@ import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.DoubleSupplier;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
@@ -47,6 +51,71 @@ public final class Forging {
   /** Who crafted {@code item}, or null when it carries no mark. */
   public static @Nullable UUID crafter(@Nullable ItemRef item) {
     return item == null || item.isEmpty() ? null : item.data().get(CRAFTER);
+  }
+
+  /** The armor pieces the player wears that carry their own crafter mark, head to feet. */
+  public static List<ItemRef> markedArmor(PlayerRef player) {
+    return new ArrayList<>(markedSlots(player).values());
+  }
+
+  /**
+   * Wears {@code amount} durability spread evenly over {@code pieces} (the worn pieces from {@link #markedArmor}), each
+   * share drawn from the piece's Masterwork reserve first and the rest through the normal item damage path. False and
+   * nothing worn when a piece is no longer worn or its share would break it.
+   */
+  public static boolean wear(PlayerRef player, List<ItemRef> pieces, int amount) {
+    if (amount <= 0 || pieces.isEmpty()) {
+      return amount <= 0;
+    }
+    Map<EquipmentSlot, ItemRef> worn = markedSlots(player);
+    Map<EquipmentSlot, Integer> shares = new LinkedHashMap<>();
+    int index = 0;
+    for (ItemRef piece : pieces) {
+      EquipmentSlot slot = slotOf(worn, piece, shares);
+      if (slot == null) {
+        return false;
+      }
+      int share = amount / pieces.size() + (index < amount % pieces.size() ? 1 : 0);
+      ItemRef current = worn.get(slot);
+      int damage = share - Math.min(share, CraftingMasterwork.reserve(current));
+      if (current.maxDamage() > 0 && !current.isUnbreakable() && current.damage() + damage >= current.maxDamage()) {
+        return false;
+      }
+      shares.put(slot, share);
+      index++;
+    }
+    for (Map.Entry<EquipmentSlot, Integer> share : shares.entrySet()) {
+      ItemRef current = player.inventory().armor(share.getKey());
+      int fromReserve = Math.min(share.getValue(), CraftingMasterwork.reserve(current));
+      if (fromReserve > 0 && CraftingMasterwork.spendReserve(current, fromReserve)) {
+        player.inventory().setArmor(share.getKey(), current);
+      } else {
+        fromReserve = 0;
+      }
+      ItemWear.damage(player, share.getKey(), share.getValue() - fromReserve);
+    }
+    return true;
+  }
+
+  private static Map<EquipmentSlot, ItemRef> markedSlots(PlayerRef player) {
+    Map<EquipmentSlot, ItemRef> marked = new LinkedHashMap<>();
+    for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
+      ItemRef piece = player.inventory().armor(slot);
+      if (craftedBy(piece, player)) {
+        marked.put(slot, piece);
+      }
+    }
+    return marked;
+  }
+
+  private static @Nullable EquipmentSlot slotOf(Map<EquipmentSlot, ItemRef> worn, ItemRef piece,
+                                                Map<EquipmentSlot, Integer> taken) {
+    for (Map.Entry<EquipmentSlot, ItemRef> entry : worn.entrySet()) {
+      if (!taken.containsKey(entry.getKey()) && entry.getValue().isSimilar(piece)) {
+        return entry.getKey();
+      }
+    }
+    return null;
   }
 
   /** The enabled Masterwork adaptation, or null. */

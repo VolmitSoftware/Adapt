@@ -1,5 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+import java.util.List;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
@@ -66,4 +71,21 @@ class StitchedComboTest {
 
     assertThat(WrapsBench.punch(craft).damage()).isGreaterThan(plain);
   }
+  @Test
+  void aStitchedPunchRingsTheContactWithOneStitchPerStep() {
+    craft.ability(AbilitySlot.SECOND, 3, StitchedCombo.class);
+    craft.learn("unarmed", "unarmed/combo_chain", 1, UnarmedComboChain.class);
+    craft.bench.player.inventory().setOffHand(Forging.mark(Wraps.create(96), 50));
+    List<AdaptEffectEvent> rings = craft.cues(CraftingPairCues.STITCHED_COMBO);
+
+    WrapsBench.punch(craft);
+
+    assertThat(rings).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.args().integer("steps", 0)).isEqualTo(2);
+      assertThat(event.args().vector("direction", Vec3.ZERO).z()).isPositive();
+      assertThat(event.location().z()).isBetween(1D, 2D);
+    });
+    assertThat(craft.bench.player.heardSounds().contains(Id.minecraft("block.anvil.hit"))).isFalse();
+  }
+
 }

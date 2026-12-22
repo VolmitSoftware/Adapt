@@ -111,9 +111,9 @@ public final class SplinteringBrick extends PairAbility<SplinteringBrick.Config>
   @ConfigDescription("A Brickbat hit splinters and shares damage with nearby hostiles.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most nearby hostiles sharing the hit at levels 1, 2 and 3.", impact = "Higher values spread the hit wider.")
-    int[] mobsByLevel = {2, 3, 4};
+    int[] mobsByLevel = {3, 5, 7};
     @ConfigDoc(value = "Damage added to each shared splinter at levels 1, 2 and 3.", impact = "Higher values make splinters hurt more.")
-    double[] damageByLevel = {1D, 1.5D, 2D};
+    double[] damageByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Share of the brick's own hit each splinter carries.", impact = "Higher values share more of the hit.")
     double sharedRatio = 0.3D;
     @ConfigDoc(value = "Blocks around the struck creature splinters reach.", impact = "Higher values reach more spread out mobs.")

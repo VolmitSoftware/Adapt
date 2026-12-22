@@ -8,6 +8,16 @@ import art.arcane.adapt.platform.value.Vec3;
 /** Agility's kernel and adaptation cues: latches, kicks, jumps, dashes, slides, rolls and the run ramp. */
 final class AgilityMoveCues {
     private static final Id QUILL = Shells.texture("skyrunner_quill");
+    private static final Id OAK_FENCE = Id.minecraft("oak_fence");
+    private static final Id LEATHER_EQUIP =Id.minecraft("item.armor.equip_leather");
+    private static final double[] STRAP_HEIGHTS = {1.05D, 1.3D, 0.85D, 1.05D};
+    static final double STRAP_RADIUS = 0.3D;
+    private static final double STRAP_LOOSE = 0.36D;
+    private static final double STRAP_WIDTH = 0.05D;
+    private static final double STRAP_EDGE = 0.015D;
+    private static final double STRAP_ALPHA = 0.6D;
+    private static final double SHOULDER_OPEN = Math.toRadians(110.0D);
+    private static final double DIAGONAL = Math.toRadians(35.0D);
 
     private AgilityMoveCues() {
     }
@@ -22,7 +32,7 @@ final class AgilityMoveCues {
         cues.cue("dash", 12, AgilityMoveCues::dash);
         cues.cue("slide", 24, AgilityMoveCues::slide);
         cues.cue("ladder_slide", 1, AgilityMoveCues::ladderSlide);
-        cues.cue("vault", 6, AgilityMoveCues::vault);
+        cues.cue("vault", 10, AgilityMoveCues::vault);
         cues.cue("kip_up", 1, AgilityMoveCues::kipUp);
         cues.cue("roll", 1, AgilityMoveCues::roll);
         cues.cue("wind_up", 8, AgilityMoveCues::windUp);
@@ -31,9 +41,10 @@ final class AgilityMoveCues {
         cues.cue("air_jump", 8, AgilityMoveCues::airJump);
         cues.cue("grapple_fire", 8, AgilityMoveCues::grappleFire);
         cues.cue("grapple_release", 1, AgilityMoveCues::grappleRelease);
-        cues.cue("plates_shed", 14, AgilityMoveCues::platesShed);
-        cues.cue("fearless_roll", 26, AgilityMoveCues::fearlessRoll);
-        cues.cue("wind_ignite", 4, AgilityMoveCues::windIgnite);
+        cues.cue("plates_shed", 9, AgilityMoveCues::platesShed);
+        cues.cue("wind_straps", 6, AgilityMoveCues::windStraps);
+        cues.cue("fearless_roll", 16, AgilityMoveCues::fearlessRoll);
+        cues.cue("wind_ignite", 8, AgilityMoveCues::windIgnite);
         cues.cue("wind_down", 1, AgilityMoveCues::windDown);
     }
 
@@ -176,12 +187,38 @@ final class AgilityMoveCues {
         }
     }
 
-    private static void vault(CueKit k) {
+    /**
+     * Vault: a leather palm print lands on the rail top, chips of the rail kick back off it and a thin air streak arcs
+     * over it along the vault. The server sends the rail it planted on; a kernel vault sends only the obstacle height.
+     */
+    static void vault(CueKit k) {
         Vec3 heading = k.heading();
-        Vec3 top = k.anchor().subtract(k.motion().multiply(k.age())).add(heading.multiply(0.8D)).add(0.0D, k.number("height", 1.0D), 0.0D);
-        MotionArt.gust(k, 0, top, 0.1D, 0.7D, 0, 6, MotionArt.WHITE);
+        double height = k.number("height", 1.5D);
+        Vec3 rail = k.vector("rail", null);
+        if (rail == null) {
+            rail = k.anchor().subtract(k.motion().multiply(k.age())).add(heading.multiply(0.8D))
+                    .add(0.0D, Math.min(height, 1.0D), 0.0D);
+        }
+        Id block = k.id("block", height > 1.2D ? OAK_FENCE : AgilityArt.STONE);
+        double seen = k.firstPersonFade(rail);
+        double plant = 0.85D * AgilityArt.fade(k.age(), 4, 9) * seen;
+        if (plant > 0.0D) {
+            Vec3 palm = rail.add(k.handSide(true).multiply(0.08D)).add(0.0D, 0.012D, 0.0D);
+            k.mesh(0, AgilityArt.flat(AgilityArt.SOLID, palm, heading, 0.2D, 0.065D).tint(AgilityArt.LEATHER).alpha(plant));
+        }
+        Vec3 floor = k.groundAt(rail.subtract(heading.multiply(0.4D)));
+        Vec3 kick = heading.multiply(-1.0D).add(0.0D, 0.35D, 0.0D).normalize();
+        TradeArt.chipsOut(k, 1, rail, kick, block,
+                TradeArt.Chips.thrown(4, 0.1D).floor(floor == null ? rail.y() - 1.0D : floor.y()), k.age(), k.lifetime());
+        double streak = 0.5D * AgilityArt.fade(k.age(), 2, 7) * seen;
+        if (streak > 0.0D) {
+            Vec3 over = heading.multiply(1.1D * Shells.ease(Math.min(1.0D, (k.age() + 1) / 3.0D)));
+            k.mesh(10, WorldMeshes.ribbon(AgilityArt.STREAK, rail.add(0.0D, 0.25D, 0.0D).subtract(heading.multiply(0.3D)),
+                    new Vec3[]{Vec3.ZERO, over.multiply(0.5D).add(0.0D, 0.35D, 0.0D), over.add(0.0D, 0.2D, 0.0D)},
+                    new double[]{0.001D, 0.035D, 0.001D}).tint(AgilityArt.AIR).alpha(streak));
+        }
         if (k.at(0)) {
-            k.sound("adapt:agility.vault", 0.6D, 1.3D);
+            k.sound(LEATHER_EQUIP, rail, 0.6D, 1.25D);
         }
     }
 
@@ -247,48 +284,110 @@ final class AgilityMoveCues {
         k.sound("adapt:agility.hook_reel", 0.6D, 1.4D);
     }
 
-    private static void platesShed(CueKit k) {
-        if (k.flag("don")) {
-            int bracket = Math.max(1, Math.min(4, k.integer("bracket", 4)));
-            double close = Shells.ease(MotionArt.through(k, 0, 6));
-            Looks.shell(k, 0, k.at(0.0D, 0.95D, 0.0D), 1.1D - 0.45D * close, false,
-                    MotionArt.strength(k, 0, bracket == 4 ? 14 : 9, 0.5D) * (0.3D + 0.1D * bracket), 0xC8CCD4);
-            if (k.at(0)) {
-                k.sound("minecraft:item.armor.equip_iron", 0.4D, 0.7D + 0.15D * bracket);
-            }
+    /**
+     * Armor-Up's plating: one thin leather strap with a pale air edge per bracket, wrapped on the torso. The newest
+     * strap draws tight as it arrives. Nothing in first person; the armour bar is that read.
+     */
+    static void windStraps(CueKit k) {
+        if (k.firstPersonActor()) {
             return;
         }
+        int bracket = bracket(k);
+        double drift = CueKit.flat(k.motion()).length() > 0.05D ? k.age() * 0.05D : 0.0D;
+        for (int i = 0; i < bracket; i++) {
+            double tighten = i == bracket - 1 ? Math.min(1.0D, k.age() / 4.0D) : 1.0D;
+            strap(k, i, STRAP_RADIUS + (STRAP_LOOSE - STRAP_RADIUS) * (1.0D - tighten), 0.0D, STRAP_ALPHA, drift);
+        }
+    }
+
+    /** The plating decays: every strap slips down and loosens as it fades, and a breath of air leaves behind. */
+    static void platesShed(CueKit k) {
         if (k.at(0)) {
-            k.cone(k.brush("afterimage"), k.at(0.0D, 1.1D, 0.0D), k.heading().multiply(-1.0D).add(0.0D, 0.2D, 0.0D), 30.0D,
-                    4, 0.08D, 0.16D);
             k.sound("minecraft:item.armor.equip_leather", 0.3D, 0.5D);
         }
-        Looks.shell(k, 0, k.at(0.0D, 0.95D, 0.0D), 0.6D + 0.6D * MotionArt.through(k, 0, 8), false,
-                MotionArt.strength(k, 0, 8, 0.7D) * 0.5D, 0xC8CCD4);
-    }
-
-    private static void fearlessRoll(CueKit k) {
-        Vec3 ground = k.anchor();
-        double scale = Math.min(1.5D, Math.max(1.0D, k.number("fall", 30.0D) / 30.0D));
-        MotionArt.crack(k, 0, ground, 1.5D * scale, 0, 26, MotionArt.WHITE);
-        MotionArt.gust(k, 1, ground, 0.5D, 2.4D * scale, 0, 9, MotionArt.WHITE);
-        if (k.at(0)) {
-            k.sound("minecraft:block.note_block.pling", 0.4D, 1.5D);
-            k.sound("minecraft:entity.breeze.land", 0.6D, 0.8D);
+        if (k.firstPersonActor()) {
+            return;
         }
+        double t = Math.min(1.0D, k.age() / 8.0D);
+        for (int i = 0; i < bracket(k); i++) {
+            strap(k, i, STRAP_RADIUS + (STRAP_LOOSE + 0.02D - STRAP_RADIUS) * t, 0.3D * t, STRAP_ALPHA * (1.0D - t), 0.0D);
+        }
+        Vec3 back = AgilityArt.flatUnit(k.vector("direction", Vec3.ZERO), k.heading()).multiply(-1.0D);
+        Vec3 chest = k.at(0.0D, 1.0D, 0.0D);
+        MotionArt.thrust(k, 8, chest.add(back.multiply(1.0D)), chest, 0.04D, 0, 8, AgilityArt.AIR);
     }
 
-    private static void windIgnite(CueKit k) {
-        Vec3 heading = k.heading();
-        if (k.at(0)) {
-            k.sound("minecraft:entity.blaze.shoot", 0.3D, 0.7D);
-            k.sound("minecraft:block.fire.ambient", 0.4D, 1.4D);
+    private static int bracket(CueKit k) {
+        return Math.max(1, Math.min(4, k.integer("bracket", 1)));
+    }
+
+    /**
+     * Strap {@code index} on the torso: chest, shoulders open across the front, waist, then a diagonal from shoulder to
+     * hip. Two slots each, the leather and its scrolling air edge.
+     */
+    private static void strap(CueKit k, int index, double radius, double drop, double alpha, double drift) {
+        double yaw = Math.toRadians(k.bodyYaw());
+        Vec3 facing = new Vec3(-Math.sin(yaw), 0.0D, Math.cos(yaw));
+        Vec3 axis = index == 3 ? Vec3.UP.multiply(Math.cos(DIAGONAL)).add(CueKit.side(facing).multiply(Math.sin(DIAGONAL)))
+                : Vec3.UP;
+        double back = Math.atan2(facing.z(), -facing.x());
+        double from = index == 1 ? back - SHOULDER_OPEN : 0.0D;
+        double to = index == 1 ? back + SHOULDER_OPEN : Math.PI * 2.0D;
+        Vec3 centre = k.at(0.0D, STRAP_HEIGHTS[index] - drop, 0.0D);
+        k.mesh(index * 2, WorldMeshes.arcBand(AgilityArt.SOLID, centre, radius, -STRAP_WIDTH * 0.5D, STRAP_WIDTH * 0.5D, from, to)
+                .axis(axis).tint(AgilityArt.LEATHER).alpha(alpha));
+        k.mesh(index * 2 + 1, WorldMeshes.arcBand(AgilityArt.STREAK, centre, radius + 0.004D, STRAP_WIDTH * 0.5D - STRAP_EDGE,
+                STRAP_WIDTH * 0.5D, from, to).axis(axis).scroll(drift, 0.0D).tint(AgilityArt.AIR).alpha(alpha));
+    }
+
+    /** A big roll's scuff: a long tapering card of the floor laid along the path with a low air skirt at each side. */
+    static void fearlessRoll(CueKit k) {
+        Id floor = k.id("floor", AgilityArt.STONE);
+        Vec3 heading = AgilityArt.flatUnit(k.heading(), new Vec3(0.0D, 0.0D, 1.0D));
+        Vec3 side = CueKit.side(heading);
+        double length = scuffLength(k.number("fall", 30.0D));
+        Vec3 ground = k.ground();
+        k.mesh(0, WorldMeshes.card(TradeArt.blockTexture(floor), ground, new double[]{0.025D, 0.175D}, new double[]{length, 0.0D})
+                .axis(heading).across(side).tint(0xFFFFFF).alpha(0.7D * AgilityArt.fade(k.age(), 6, 16)));
+        double spread = 0.4D * Math.min(1.0D, k.age() / 6.0D);
+        double skirt = 0.35D * AgilityArt.fade(k.age(), 3, 9);
+        if (skirt > 0.0D) {
+            for (int i = 0; i < 2; i++) {
+                Vec3 out = side.multiply(i == 0 ? 1.0D : -1.0D);
+                Vec3 centre = ground.add(heading.multiply(length * 0.4D)).add(out.multiply(0.2D + spread)).add(0.0D, 0.075D, 0.0D);
+                k.mesh(1 + i, AgilityArt.card(AgilityArt.SOLID, centre, heading, Vec3.UP, 1.2D, 0.075D).tint(AgilityArt.AIR)
+                        .alpha(skirt));
+            }
         }
         if (k.at(0) || k.at(3)) {
-            double foot = k.age() == 0 ? 0.15D : -0.15D;
-            k.cone(k.brush("forge_spark", "minecraft:small_flame"),
-                    k.at(0.0D, 0.05D, 0.0D).add(CueKit.side(heading).multiply(foot)),
-                    heading.multiply(-1.0D).add(0.0D, 0.6D, 0.0D), 30.0D, 4, 0.12D, 0.24D);
+            Vec3 beat = ground.add(heading.multiply(length * (k.age() == 0 ? 0.25D : 0.65D)));
+            k.cone(k.block(floor), beat, heading.multiply(-1.0D).add(0.0D, 0.5D, 0.0D), 35.0D, 5, 0.08D, 0.2D);
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:entity.player.big_fall", 0.7D, 1.1D);
+        }
+    }
+
+    /** 2.2 blocks at a 30 block drop, growing with the fall to 3.3 at 45 blocks and over. */
+    static double scuffLength(double fall) {
+        return 2.2D * Math.min(1.5D, Math.max(1.0D, fall / 30.0D));
+    }
+
+    /** Top speed: torn-air streaks peel back off alternating heels with a kick of floor grit. */
+    static void windIgnite(CueKit k) {
+        Id floor = k.id("floor", AgilityArt.STONE);
+        Vec3 heading = AgilityArt.flatUnit(k.heading(), new Vec3(0.0D, 0.0D, 1.0D));
+        Vec3 back = heading.multiply(-1.0D);
+        Vec3 side = CueKit.side(heading);
+        for (int i = 0; i < 2; i++) {
+            Vec3 heel = k.at(0.0D, 0.05D, 0.0D).add(side.multiply(i == 0 ? 0.15D : -0.15D));
+            MotionArt.thrust(k, i, heel.add(back.multiply(1.1D)).add(0.0D, 0.1D, 0.0D), heel, 0.035D, i * 3, 5, AgilityArt.AIR);
+            if (k.at(i * 3)) {
+                k.cone(k.block(floor), heel, back.add(0.0D, 0.6D, 0.0D), 30.0D, 3, 0.06D, 0.14D);
+            }
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:entity.player.attack.sweep", 0.35D, 1.5D);
         }
     }
 

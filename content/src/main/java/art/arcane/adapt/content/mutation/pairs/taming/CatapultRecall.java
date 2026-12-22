@@ -132,7 +132,7 @@ public final class CatapultRecall extends PairAbility<CatapultRecall.Config> {
   @ConfigDescription("A recalled pet lands with a Windburst that clears mobs off you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest pet the recall brings back at levels 1, 2 and 3, in blocks.", impact = "Higher values recall farther pets.")
-    double[] reachByLevel = {16D, 24D, 32D};
+    double[] reachByLevel = {24D, 36D, 48D};
     @ConfigDoc(value = "Distance in blocks within which the recalled pet counts as already beside you.", impact = "Lower values move more pets yourself.")
     double landedWithin = 4D;
     @ConfigDoc(value = "Radius of the landing Windburst, in blocks.", impact = "Higher values push more mobs away.")

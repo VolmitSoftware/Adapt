@@ -134,4 +134,35 @@ class RiftBlinkKernelTest {
     assertThat(RiftBlinkKernel.reach(swimming, stretched)).isEqualTo(15D);
     assertThat(RiftBlinkKernel.reach(running, stretched)).isEqualTo(14D);
   }
+
+  @Test
+  void lavaGroundLetsTheBlinkStopOnALavaSurface() {
+    KernelWorld world = new KernelWorld().floor(-2, 3, -1).at(new Vec3(0.5D, 0D, 0.5D)).press(TRIGGER);
+    for (int x = 4; x <= 30; x++) {
+      world.lava(x, -2, 0);
+    }
+    Map<String, Double> scalars = Map.of(RiftBlinkKernel.DISTANCE, 8D, RiftBlinkKernel.COOLDOWN, 40D,
+        RiftBlinkKernel.SNAP, 3D, RiftBlinkKernel.LAVA_GROUND, 1D);
+
+    MotionResult result = KERNEL.step(world, world, MotionState.IDLE, new MotionTuning(1, scalars));
+
+    assertThat(result.acted()).isTrue();
+    assertThat(result.displacement().x()).isCloseTo(8D, within(1.0E-9D));
+    assertThat(result.displacement().y()).isCloseTo(-1D, within(1.0E-9D));
+  }
+
+  @Test
+  void withoutLavaGroundTheBlinkWillNotStopOverLava() {
+    KernelWorld world = new KernelWorld().floor(-2, 3, -1).at(new Vec3(0.5D, 0D, 0.5D)).press(TRIGGER);
+    for (int x = 4; x <= 30; x++) {
+      world.lava(x, -2, 0);
+    }
+    Map<String, Double> scalars = Map.of(RiftBlinkKernel.DISTANCE, 8D, RiftBlinkKernel.COOLDOWN, 40D,
+        RiftBlinkKernel.SNAP, 3D);
+
+    MotionResult result = KERNEL.step(world, world, MotionState.IDLE, new MotionTuning(1, scalars));
+
+    assertThat(result.acted()).isTrue();
+    assertThat(result.displacement().x()).isLessThan(4D);
+  }
 }

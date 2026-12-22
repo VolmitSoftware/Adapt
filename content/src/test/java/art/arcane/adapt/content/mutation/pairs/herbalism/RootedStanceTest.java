@@ -41,19 +41,19 @@ class RootedStanceTest {
   }
 
   @Test
-  void theFirstLevelTakesAFifthOfTheKnockback() {
+  void theFirstLevelTakesThirtyPercentOfTheKnockback() {
     learn(1);
     assertThat(bench.handler("herbalism", "swords", AbilitySlot.THIRD, RootedStance.class)).isNotNull();
 
-    assertThat(knock().x()).isCloseTo(0.8D, within(1.0E-9D));
+    assertThat(knock().x()).isCloseTo(0.7D, within(1.0E-9D));
     assertThat(bench.player.heardSounds()).isNotEmpty();
   }
 
   @Test
-  void theTopLevelTakesHalf() {
+  void theTopLevelTakesThreeQuarters() {
     learn(3);
 
-    assertThat(knock().x()).isCloseTo(0.5D, within(1.0E-9D));
+    assertThat(knock().x()).isCloseTo(0.25D, within(1.0E-9D));
   }
 
   @Test

@@ -81,6 +81,6 @@ public final class FieldSnack extends PairAbility<FieldSnack.Config> {
   @ConfigDescription("Second Wind eats a crop from your inventory for a bigger refill.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra food the eaten crop gives at levels 1, 2 and 3.", impact = "Higher values refill more per kill.")
-    int[] foodByLevel = {2, 3, 4};
+    int[] foodByLevel = {4, 6, 8};
   }
 }

@@ -126,7 +126,7 @@ public final class HunterKit {
       return false;
     }
     entity.removeEffect(effect);
-    return entity.addEffect(EffectInstance.of(effect, Math.max(1, ticks), current.amplifier() + Math.max(0, extraLevels)));
+    return entity.addEffect(EffectInstance.of(effect, Math.max(1, ticks), current.amplifier() + Math.max(0, extraLevels)).withParticles(current.particles()));
   }
 
   /** The enabled Stalker's Trail the player holds, which draws blood trails, sets snares and skins trophies; or null. */
@@ -241,7 +241,7 @@ public final class HunterKit {
       dropped = true;
     }
     if (outcome.head()) {
-      ItemRef head = HunterTrophies.headDrop(victim.type());
+      ItemRef head = HunterTrophies.headDrop(victim.type(), !Mutations.farmed(killer, victim));
       if (head != null) {
         e.drops().add(head);
         dropped = true;

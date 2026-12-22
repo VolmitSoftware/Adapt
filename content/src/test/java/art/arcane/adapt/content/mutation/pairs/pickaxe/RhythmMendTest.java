@@ -1,9 +1,11 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillTaming;
 import org.junit.jupiter.api.AfterEach;
@@ -40,12 +42,33 @@ class RhythmMendTest {
   }
 
   @Test
+  void aNaturalOreStrikePaysOutWithoutARepairRoll() {
+    bench.kit.learn("pickaxe", "taming", AbilitySlot.THIRD, 3);
+    PickaxeKit.mine(bench, bench.world.set(2, 58, 2, "diamond_ore").blockAt(2, 58, 2));
+    assertThat(wolf.health()).isEqualTo(18D);
+  }
+
+  @Test
   void aRepairHealsTheHurtPet() {
     bench.kit.learn("pickaxe", "taming", AbilitySlot.THIRD, 1);
 
     mineWithRepair(2D);
 
     assertThat(wolf.health()).isEqualTo(11D);
+  }
+
+  @Test
+  void theThreadNamesThePetAndItsHeight() {
+    bench.kit.learn("pickaxe", "taming", AbilitySlot.THIRD, 1);
+    List<AdaptEffectEvent> threads = PickaxeKit.sent(bench, PickaxesDeclarations.CUE_HEAL_THREAD);
+
+    mineWithRepair(2D);
+
+    assertThat(threads).singleElement().satisfies((AdaptEffectEvent thread) -> {
+      assertThat(thread.entity()).isSameAs(bench.player);
+      assertThat(thread.args().entity("target", null)).isEqualTo(wolf.uuid());
+      assertThat(thread.args().number("height", 0D)).isEqualTo(wolf.height());
+    });
   }
 
   @Test

@@ -93,7 +93,7 @@ public final class QuenchingTrident extends PairAbility<QuenchingTrident.Config>
   @ConfigDescription("Trident hits on a burning target put the fire out for extra damage and blind monsters nearby.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra damage of the quenching hit at levels 1, 2 and 3.", impact = "Higher values make the steam burst hit harder.")
-    double[] damageByLevel = {2D, 3D, 4D};
+    double[] damageByLevel = {3D, 5D, 7D};
     @ConfigDoc(value = "Radius in blocks the steam blinds monsters in at levels 1, 2 and 3.", impact = "Higher values blind more of a crowd.")
     double[] radiusByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Ticks of blindness the steam gives.", impact = "Higher values keep monsters blind longer.")

@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -8,8 +9,11 @@ import art.arcane.adapt.platform.value.Vec3;
 /** Hunter's smaller coded cues: kill beats, snare stages, catches and finishing cuts. */
 final class HunterHitCues {
     private static final Rgb BLOOD = new Rgb(154, 18, 24);
-    private static final Rgb GOLD = new Rgb(242, 193, 78);
     private static final Rgb STEEL = new Rgb(168, 176, 184);
+    static final int LUCK_FIND_TICKS = 10;
+    static final int POUNCE_TICKS = 10;
+    private static final double RAKE_SPACING = 0.12D;
+    private static final double RAKE_HALF_LENGTH = 0.22D;
 
     private HunterHitCues() {
     }
@@ -17,6 +21,40 @@ final class HunterHitCues {
     static void register(CueSet cues) {
         kills(cues);
         snares(cues);
+        cues.cue("luck_find", LUCK_FIND_TICKS, HunterHitCues::luckFind);
+        cues.cue("stalker_pounce", POUNCE_TICKS, HunterHitCues::stalkerPounce);
+    }
+
+    /** Hunter's Luck: a bone-white glint opens and closes over the treasure catch as it flies in. */
+    static void luckFind(CueKit k) {
+        GearMeshes.glint(k, 0, SkillMaterial.HUNTER_BONE.packed(), k.at(0.0D, 0.25D, 0.0D), 0.12D, 1, LUCK_FIND_TICKS - 2);
+        if (k.at(0)) {
+            k.sound("minecraft:entity.fox.sniff", 0.6D, 1.0D);
+        }
+    }
+
+    /** Stalker: three claw rakes torn down across the snared mob on the side the hunter struck from. */
+    static void stalkerPounce(CueKit k) {
+        Vec3 hit = k.vector("contact", k.anchor());
+        Vec3 toward = k.vector("direction", null);
+        Vec3 flat = toward == null ? Vec3.ZERO : CueKit.flat(toward);
+        Vec3 out = flat.lengthSquared() > 1.0E-6D ? flat.normalize() : CueKit.flat(k.heading()).multiply(-1.0D);
+        Vec3 across = CueKit.side(out);
+        double fade = k.firstPersonFade(hit);
+        double tear = Shells.ease((k.age() + 1.0D) / 3.0D);
+        double strength = fade * Shells.ease((POUNCE_TICKS - k.age()) / 4.0D);
+        if (strength > 0.0D) {
+            Vec3 face = hit.add(out.multiply(0.05D));
+            for (int i = 0; i < 3; i++) {
+                Vec3 top = face.add(across.multiply((i - 1) * RAKE_SPACING + 0.06D)).add(0.0D, RAKE_HALF_LENGTH, 0.0D);
+                Vec3 bottom = face.add(across.multiply((i - 1) * RAKE_SPACING - 0.06D)).add(0.0D, -RAKE_HALF_LENGTH, 0.0D);
+                Looks.tether(k, i, top, top.add(bottom.subtract(top).multiply(tear)), 0.035D, strength,
+                        SkillMaterial.HUNTER_BLOOD.packed());
+            }
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:entity.fox.bite", 0.75D, 0.9D);
+        }
     }
 
     private static void kills(CueSet cues) {
@@ -28,15 +66,6 @@ final class HunterHitCues {
             if (k.at(4)) {
                 k.point(k.brush("adapt:impact_ring", "minecraft:crit").tint(BLOOD), at, Vec3.ZERO);
                 k.sound(Id.minecraft("entity.warden.heartbeat"), at, 0.5D, 1.4D);
-            }
-        });
-        cues.cue("big_game_fall", 14, (CueKit k) -> {
-            Vec3 at = k.vector("at", k.anchor());
-            Vec3 ground = at.add(0.0D, -k.number("half", 1.0D) + 0.05D, 0.0D);
-            if (k.at(0)) {
-                k.point(k.brush("adapt:impact_ring", "minecraft:glow").tint(GOLD), ground, Vec3.ZERO);
-                k.sound(Id.minecraft("entity.player.levelup"), at, 0.5D, 0.9D);
-                k.sound(Id.minecraft("block.note_block.chime"), at, 0.6D, 1.4D);
             }
         });
         cues.cue("drop_haul", 1, (CueKit k) -> {

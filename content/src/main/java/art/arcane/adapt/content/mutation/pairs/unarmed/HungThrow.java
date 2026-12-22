@@ -7,6 +7,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -16,6 +17,7 @@ import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -24,6 +26,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -63,12 +66,20 @@ public final class HungThrow extends HurlAbility<HungThrow.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
-    UnarmedFx.cue(this, target, UnarmedDeclarations.cue("hung"), FxArgs.builder().integer("ticks", ticks).build(),
-        use.player(), (FxEmitter fx) -> {
-          Looks.waveRig(this, target.location().add(0D, target.height() / 2D, 0D), 0.8D, 0.8D, 14, Rgb.of(0xE8C878), FxKind.AESTHETIC,
-              use.player());
+    UnarmedFx.cue(this, target, UnarmedDeclarations.cue("hung"), FxArgs.builder().integer("ticks", ticks + 8)
+            .integer("hold", ticks).number("height", target.height()).build(), use.player(), (FxEmitter fx) -> {
+          Looks.waveRig(this, target.location().add(0D, target.height() / 2D, 0D), 0.8D, 0.8D, ticks, Rgb.of(0xE8C878),
+              FxKind.AESTHETIC, use.player());
           fx.sound(Sounds.BLOCK_BELL_RESONATE, 0.6F, 1.6F);
         });
+    PackScene stasis = PackScene.open(this, target.location().add(0D, target.height() / 2D, 0D), 48D, ticks + 4,
+        FxKind.AESTHETIC, use.player(), 1D);
+    if (stasis != null) {
+      double size = Math.max(1D, target.height() * 1.2D);
+      stasis.part(PackLook.STASIS, null, Vec3.ZERO, new Vec3(size, size, size), Quat.IDENTITY, 0D);
+      stasis.show();
+      stasis.later(ticks, () -> stasis.end(4, 1D));
+    }
     if (UnarmedFx.timeScale(target, 0D, ticks)) {
       return Outcome.lasting(target, ticks);
     }
@@ -124,7 +135,7 @@ public final class HungThrow extends HurlAbility<HungThrow.Config> {
     int maxFlightTicks = 40;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{14_000L, 12_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{10_000L, 8000L, 6000L};
     }
   }
 }

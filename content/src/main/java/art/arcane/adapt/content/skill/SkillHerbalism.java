@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
@@ -116,7 +117,7 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
   public SkillHerbalism() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x55FF55));
+    setColor(SkillMaterial.HERBALISM.primary());
     setInterval(3990);
     setIcon(Id.minecraft("wheat"));
     registerAdaptation(HerbalismGrowthAura.ID, HerbalismGrowthAura::new);
@@ -142,8 +143,8 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
         .toolUpgrade(HarvestMoon.ID, HarvestMoon::new,
             List.of(HerbalismReplant.ID, HerbalismCompostCascade.ID, HerbalismLuck.ID), Set.of(HerbalismCompostCascade.ID))
         .upgrade(IronStomach.ID, IronStomach::new, List.of(HerbalismHungryShield.ID, HerbalismHungryHippo.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("block.vine.step"), Id.minecraft("item.hoe.till"),
-            Id.minecraft("block.moss.break"), Id.minecraft("block.wet_grass.step")))
+        .sounds(SoundPalette.of(Id.minecraft("block.hanging_roots.break"), Id.minecraft("item.hoe.till"),
+            Id.minecraft("block.moss.place"), Id.minecraft("block.grass.step")))
         .tint(Rgb.of(0x5ee89a))
         .build());
     registerAdvancement(AdaptAdvancement.builder()
@@ -239,7 +240,7 @@ public class SkillHerbalism extends SimpleSkill<SkillHerbalism.Config> {
     registerMastery(FieldHand.ID, Text.key("adapt.skill.herbalism.mastery.field_hand"), FieldHand.MEMBERS,
         new Mastery.Voice(Sounds.ITEM_CROP_PLANT, 0.89F));
     registerMastery(ForagersTable.ID, Text.key("adapt.skill.herbalism.mastery.foragers_table"), ForagersTable.MEMBERS,
-        new Mastery.Voice(Sounds.ENTITY_PLAYER_BURP, 1.0F));
+        new Mastery.Voice(Sounds.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, 1.0F));
     registerGroup(Text.key("adapt.skill.herbalism.group.farming"), List.of(Id.parseAdapt("adapt:herbalism/replant"), Id.parseAdapt("adapt:herbalism/seed_sower"), Id.parseAdapt("adapt:herbalism/compost_cascade"), Id.parseAdapt("adapt:herbalism/bee_shepherd"), Id.parseAdapt("adapt:herbalism/growth_aura"), Id.parseAdapt("adapt:herbalism/spore_bloom"), Id.parseAdapt("adapt:herbalism/drop_to_inventory")));
     registerGroup(Text.key("adapt.skill.herbalism.group.survival"), List.of(Id.parseAdapt("adapt:herbalism/hippo"), Id.parseAdapt("adapt:herbalism/luck"), Id.parseAdapt("adapt:herbalism/rooted_footing"), Id.parseAdapt("adapt:herbalism/hungry_shield")));
     registerGroup(Text.key("adapt.skill.herbalism.group.recipes"), List.of(Id.parseAdapt("adapt:herbalism/myconid"), Id.parseAdapt("adapt:herbalism/terralid"), Id.parseAdapt("adapt:herbalism/mushroom_blocks"), Id.parseAdapt("adapt:herbalism/cobweb")));

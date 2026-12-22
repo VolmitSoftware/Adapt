@@ -9522,10 +9522,6 @@ description = ["Bật tra cứu mô hình tùy chỉnh từ cấu hình models."
 label = "Chuyển màu tự động"
 description = ["Điều khiển chuyển màu tự động trong phần core.automaticGradients."]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "Độ trễ nút học/bỏ học (tick)"
-description = ["Thời lượng hoặc mốc thời gian dùng cho phần core.learnUnlearnButtonDelayTicks."]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "Giới hạn an toàn danh sách công thức"
 description = ["Giới hạn tối đa áp dụng cho phần core.maxRecipeListPrecaution."]
@@ -34944,7 +34940,6 @@ lore2 = "Thời lượng giữ tốc độ"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Vườn Điệp Khúc"
-description = "Mỗi cây chín bạn thu hoạch làm hoa chorus gần đó lớn thêm một bước, dưới dạng sinh trưởng cưỡng bức. Quả chorus đưa bạn tới chỗ bạn nhìn thay vì một chỗ ngẫu nhiên."
 lore1 = "Tầm Quả Chorus Theo Khối"
 lore2 = "Hoa mỗi lần thu hoạch"
 
@@ -36530,7 +36525,6 @@ lore3 = "Số vụ nổ tối đa"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "Nắm Giữ Gọi Lại"
-description = "Tua ngược Cơ Hội Thứ Hai khi đang túm một con quái bằng Cú Quăng Địa Chấn kéo con quái về cùng bạn. Kéo creeper về chỗ bạn đứng vài giây trước, rồi ném nó."
 lore1 = "Quái lớn nhất, theo bội số kích thước của bạn"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "Cúi người + nhấp chuột trái, hoặc cúi người + nhấp chu
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "Chặn Mũi Tên"
-description = "Đóng băng mũi tên, đinh ba và quả cầu lửa của kẻ địch gần bạn. Khi chúng tiếp tục, chúng bay ngược về kẻ bắn như phát bắn của chính bạn, kèm xuyên thấu Mũi Tên Bão và bẫy Lưới Thợ Săn."
 lore1 = "Bán kính đóng băng theo khối"
 lore2 = "Bị đóng băng trong"
 usage = "Cúi người + nhấp chuột phải vào không trung khi cầm đồng hồ."
@@ -36614,7 +36607,6 @@ lore2 = "Số quái bị hút cùng lúc"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "Bom Ngâm"
-description = "Ngâm Khoảnh Khắc Đóng Băng trong thuốc: hiệu ứng có hại bám lên quái bị nó ghim, hiệu ứng có lợi bám lên bạn khi ở bên trong."
 lore1 = "Sức mạnh thuốc"
 usage = "Ném Khoảnh Khắc Đóng Băng khi cầm thuốc đã pha ở tay phụ."
 
@@ -36658,8 +36650,6 @@ usage = "Cúi người + nhấp chuột phải vào vật phẩm đã thả bằ
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "Tháo Dỡ Bằng Cú Ném"
-description = "Rìu Ném rơi giữa đống vật phẩm rơi sẽ tháo chúng ra, và nguyên liệu ở lại chỗ chúng rơi."
-lore1 = "Chồng vật phẩm thả mỗi cú ném"
 lore2 = "Nguyên liệu chính nhận lại"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "Tháo một vật phẩm phù phép bằng Tháo Dỡ có thể t
 lore1 = "Xác suất ra sách"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "Trang Bị Bị Mổ Xẻ"
-description = "Tháo trang bị do quái rơi ra bằng Tháo Dỡ được tính vào Ghi Chép Thực Địa của loài đó như các lần hạ gục."
-lore1 = "Lượt giết mỗi món"
 lore2 = "Giới hạn mỗi ngày cho mỗi loài"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "Thưởng bị đốt mỗi lần cứu"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "Chế Tạo Bộ Máu"
-description = "Một quả cầu giữ ở tay phụ bị tiêu bởi lần chế tạo công cụ hoặc giáp tiếp theo. Cầu máu khiến Tuyệt Tác tung từ đỉnh khoảng giá trị, chắc chắn ở cấp 3; cầu xương trả lại một phần mỗi nguyên liệu."
 lore1 = "Quả cầu máu: phần trên của khoảng"
 usage = "Cúi người trên cầu máu của Thu Hoạch Xương để giữ nó"
 
@@ -36908,9 +36894,7 @@ condition = "Tốn cấp kinh nghiệm; mỗi lần một món"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Xưởng Biết Đi"
-description = "Mở một trạm chế tác cất trong rương nhà của một golem khi golem ở trong vòng 96 khối quanh rương, không tốn độ no của Bàn Di Động. Ban đầu là bàn chế tạo, từ cấp 2 có máy cắt đá, khung cửi và bàn vẽ bản đồ, ở cấp 3 có đe và đá mài. Nó mở trạm bậc cao nhất trong rương."
 lore1 = "Loại trạm mở được"
-usage = "Cúi người + nhấp chuột phải vào golem bằng tay không"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "Nghệ Nhân Khe Nứt"
@@ -36929,7 +36913,6 @@ lore1 = "Tốc độ được trả lại"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "Bàn Chế Tạo Chạy"
-description = "Mỗi lần lấy đồ chế tạo từ Bàn Di Động khi đang chạy nhanh tích vài giây giáp của Tăng Giáp."
 lore1 = "Giáp giữ được mỗi món chế tạo"
 lore2 = "Thời gian giữ giáp dài nhất"
 
@@ -36952,8 +36935,6 @@ lore1 = "Số Ba lô được tìm"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "Ba Lô Dằn"
-description = "Ba lô đầy bạn mang theo đè nặng một cách hữu ích: khi cúi người cầm chùy hoặc giáo, mỗi chiếc cộng vào khả năng chống đẩy lùi của Khung Thân Nặng."
-lore1 = "Kháng đẩy lùi mỗi ba lô"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "Băng Quấn Tay"
@@ -37056,8 +37037,6 @@ lore1 = "Tầng thưởng ở đòn kế tiếp"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "Vùng Tuyệt Vọng"
-description = "Tầm của Vùng Chết tăng khi máu bạn giảm, như Adrenaline tăng sát thương của bạn."
-lore1 = "Tầm thêm khi máu thấp (khối)"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "Khung Thân Cuộn Chặt"
@@ -37106,7 +37085,6 @@ lore2 = "Thời gian vô hiệu hóa khiên"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "Rung Chuyển Rừng Cây"
-description = "Nện chùy xuống cạnh một cái cây làm nó rung rã ra. Khúc gỗ vỡ như bị chặt và rơi vào túi đồ, và lá rời rơi xuống theo."
 lore1 = "Số khúc gỗ đốn tối đa"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "Phát hiện hiển thị trong"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "Quét Chổi Bỏ Túi"
-description = "Ở dạng Bỏ Túi của Chuyển Đổi Khối Lượng, bạn quét cát và sỏi đáng ngờ nhanh hơn và Nhà Khảo Cổ có thể tung hai lần."
 lore1 = "Xác suất nét kép"
 lore2 = "Xác suất tung lần hai"
 
@@ -37152,13 +37129,8 @@ lore2 = "Phần sát thương của cú nện"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "Nện Gieo Hạt"
-description = "Cú nện chùy trên cỏ, đất hoặc đất cày làm nở rộ: cây trồng gần đó lớn lên, và hạt giống bạn mang gieo lên đất cày trống trong vòng đó."
-lore1 = "Tầm với (khối)"
-lore2 = "Giai đoạn lớn"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "Gieo Hạt Trên Không"
-description = "Khi bạn lơ lửng bằng Đổi Vận Tốc Cuối trên đất cày, hạt giống từ túi đồ rơi xuống và gieo bên dưới bạn."
 lore1 = "Hạt gieo mỗi giây"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "Số mũi tên tối đa"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "Kéo Cung Vững Vàng"
-description = "Trụ vững bằng Khung Thân Nặng giữ tay ngắm ổn định. Mức giảm tốc độ của Kéo Cung Nặng nhỏ lại khi bạn đứng yên."
 lore1 = "Giảm hình phạt"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "Giữ cúi người và nhảy khi cầm khối ở tay chính"
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "Đẩy Vào Tường"
-description = "Cú đẩy Vùng Chết dồn kẻ tấn công vào bức tường bạn xây khiến nó đập mạnh vào tường: nó chịu sát thương và bị làm chậm."
 lore1 = "Sát thương va đập"
 lore2 = "Chậm Chạp"
 
@@ -37335,7 +37305,6 @@ usage = "Đổi sang đồng hồ và nhấp chuột phải trước khi hết t
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "Phá Phù Phép"
-description = "Cú nện chùy trúng đích tắt phù phép cao nhất trên mỗi món giáp của quái một lúc. Ở cấp 3, hạ gục trong khoảng đó có thể rơi một trong số chúng dưới dạng sách."
 lore1 = "Phù phép bị gỡ trong"
 lore2 = "Xác suất ra sách"
 
@@ -37378,7 +37347,6 @@ lore2 = "Sát thương thêm với Lưu Huỳnh"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "Hầm Trú Động Đất"
-description = "Thế trụ của Hộ Vệ Địa Chấn cũng làm dịu vụ nổ và quả cầu lửa khi còn hiệu lực."
 lore1 = "Giảm sát thương vụ nổ"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "Thời gian Kháng Sát Thương"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "Nhảy Vào Yên"
-description = "Rơi xuống ngựa, lừa, la, lạc đà không bướu, strider hoặc lợn của bạn, bạn ngồi thẳng vào yên mà không nhận sát thương rơi. Thú cưỡi nhận một đợt Tốc Độ ngắn."
 lore1 = "Cấp Tốc độ của thú cưỡi"
 lore2 = "Thời gian Tốc độ của thú cưỡi"
 
@@ -37618,8 +37585,6 @@ lore2 = "Lượt nạp tích được mỗi"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "Người Lướt Qua Mây"
-description = "Trượt qua đám mây thuốc lưu lại do bạn ném sẽ hấp thụ hiệu ứng khi đi qua. Bạn giữ nó vài giây sau khi rời đám mây."
-lore1 = "Thời gian hiệu ứng thêm"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "Né Bình Thuốc"
@@ -37641,8 +37606,6 @@ lore1 = "Golem trong phạm vi, theo khối"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "Golem Đỡ Rơi"
-description = "Tiếp đất lên một golem Điều Khiển Golem của chính bạn sẽ kết thúc cú rơi ở đó. Bạn không nhận sát thương rơi và golem chịu một phần nhỏ."
-lore1 = "Cú rơi dài nhất, theo khối"
 lore2 = "Phần sát thương rơi golem chịu"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "Số quái mỗi lần trượt"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "Lăn Xương"
-description = "Cú rơi quá cao để Bất Khả Xâm Phạm lăn vẫn được lăn trên một khúc xương từ túi đồ, và khúc xương gánh bớt một phần cú rơi."
 lore1 = "Sát thương rơi được giảm"
 usage = "Cúi người khi tiếp đất"
 
@@ -37809,8 +37771,6 @@ lore2 = "Tỉ lệ mỗi phát"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "Người Gác Cổng"
-description = "Vào Thế Pháo Đài sẽ khiến Điều Khiển Redstone Từ Xa phát xung vào khối đã liên kết, nên cắm khiên có thể đóng sập cổng hoặc bật tín hiệu."
-lore1 = "Tầm với của điều khiển"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "Viên Gạch Trả Lại"
@@ -37853,8 +37813,6 @@ lore1 = "Số khối nung mỗi phút"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "Người Khuân Vữa"
-description = "Khi Đường Tiếp Tế không còn gì để nạp lại khối cuối cùng, con lừa, la hoặc lạc đà không bướu gần nhất đi tới để bạn lấy thêm đồ từ túi của nó. Con mang rương phản hồi trước."
-lore1 = "Tầm gọi"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "Sân Chuồng Chó"
@@ -37864,8 +37822,6 @@ lore2 = "Tốc độ khi đứng dậy"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "Dây Xích Phấn"
-description = "Thú cưng đang đứng trong vòng tròn Đường Phấn bạn vẽ ở yên bên trong và tấn công quái thù địch vượt qua đường."
-lore1 = "Vòng tròn rộng nhất, rộng bao nhiêu khối"
 usage = "Giữ Đũa Phấn có vòng tròn của bạn trên thanh nóng hoặc tay phụ"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "Số lần nạp mỗi phút"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "Phòng Chưng Cất Kín"
-description = "Bàn pha chế bên trong căn phòng do chính bạn xây, đủ tường, sàn và mái, pha nhanh hơn và thuốc của nó kéo dài hơn."
 lore1 = "Căn phòng rộng nhất"
 lore2 = "Pha chế nhanh hơn"
 
@@ -37918,8 +37873,6 @@ lore1 = "Sát thương"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "Mũi Tên Tín Hiệu"
-description = "Mũi tên trúng khối mục tiêu bạn đã đặt kích hoạt Điều Khiển Redstone Từ Xa của bạn, nên một phát bắn có thể mở cổng ở xa hoặc khởi động cỗ máy."
-lore1 = "Tầm với đến khối gắn"
 lore2 = "Số điều khiển kích hoạt mỗi lần trúng"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "Tầm nhìn"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "Viên Gạch Đã Nghiên Cứu"
-description = "Hạ gục bằng Ném Gạch một loài mới với Ghi Chép Thực Địa của bạn rơi thêm lượt chiến lợi phẩm."
-lore1 = "Số lần tung chiến lợi phẩm thêm"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "Tấm Đệm Nảy"
@@ -38085,7 +38036,6 @@ lore2 = "Sát thương thêm nhiều nhất"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "Khối Gia Cố"
-description = "Trong vài giây sau cú nện chùy trúng đích, khối bạn đặt được gia cố: vụ nổ và pít-tông không thể dịch chuyển chúng một lúc."
 lore1 = "Số khối gia cố"
 lore2 = "Gia cố trong"
 
@@ -38150,7 +38100,6 @@ lore1 = "Cháy trong"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "Pháo Đài Chống Ghast"
-description = "Khi Hộ Vệ Khỏi Ghast làm yếu quả cầu lửa nhắm vào bạn, các khối bạn đặt trong 2 giây tiếp theo chống nổ trong một lúc."
 lore1 = "Số khối được thiết lập"
 lore2 = "Chống nổ trong"
 
@@ -38307,13 +38256,9 @@ lore1 = "Số phù phép được mang"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "Giáp Chưa Viết"
-description = "Mỗi tầng Phá Giáp bạn đặt lên mục tiêu cũng làm yếu Bảo Vệ trên giáp của nó một cấp khi tầng còn hiệu lực. Đồ phù phép không còn là bức tường chặn rìu của bạn."
-lore1 = "Số cấp Bảo Vệ bị bỏ qua nhiều nhất"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "Cú Ném Liên Kết"
-description = "Liên Kết Linh Hồn một chiếc rìu phù phép bằng Rèn Bằng Linh Hồn, và rìu ném trượt sẽ bay về tay bạn sau một lát thay vì nằm lại chỗ rơi."
-lore1 = "Thời gian trở về"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "Người Đốn Thân Cây"
@@ -38324,8 +38269,6 @@ usage = "Cúi người và phá thân nấm đỏ thẫm hoặc nấm biến d�
 
 [adapt.mutated.signature.axes.nether.third]
 name = "Vỏ Cây Cháy Sém"
-description = "Khi bạn có hấp thụ Da Vỏ Cây, lửa không còn ăn mòn nó, và mức giảm của Hộ Vệ Khỏi Ghast lên quả cầu lửa và vụ nổ mạnh hơn."
-lore1 = "Hệ số giảm vụ nổ"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "Cung Đỏ"
@@ -38352,8 +38295,6 @@ lore2 = "Sát thương cú đập mỗi tầng"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "Tấm Chắn Vỏ Cây"
-description = "Khi bạn có tầng Da Vỏ Cây, đòn đỡ được ăn vào vỏ cây thay vì độ bền khiên, và vỏ cây đã dùng sửa khiên một chút."
-lore1 = "Số đòn đỡ mỗi tầng"
 lore2 = "Độ bền sửa mỗi tầng"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "Phần lực đẩy của Phát Bắn Lao"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "Đòn Đốn Hạ"
-description = "Đòn rìu lên con quái đang lơ lửng chấm dứt Bay Lên của nó và quật nó xuống, gây sát thương khi nó chạm đất."
 lore1 = "Sát thương cú đập"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "Số lần nảy nhiều nhất"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "Vỏ Cây Xương"
-description = "Khi không có xương trong túi đồ, Giáp Tủy Xương có thể tiêu một tầng Da Vỏ Cây thay vào đó và gánh một phần đòn nặng bằng nó."
 lore1 = "Phần cú đánh được đỡ"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "Nhấp chuột phải vào không trung hướng về khúc gỗ ở xa
 
 [adapt.mutated.signature.axes.rift.third]
 name = "Chớp Dịch Xẻ Đôi"
-description = "Đòn Kẻ Phá Khiên lên kẻ địch đang đỡ chớp nó lùi lại qua hư không, làm nó mất chỗ đứng."
 lore1 = "Số khối dịch chuyển ra sau"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "Trong vài giây sau khi ném rìu, đòn tay không của bạn 
 lore1 = "Khoảng thời gian sau cú ném"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "Nắm Đấm Vỏ Cây"
-description = "Mỗi tầng Da Vỏ Cây bạn mang làm nắm đấm cứng hơn, cộng thêm sát thương tay không."
 lore1 = "Sát thương mỗi tầng"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "Khoảng cách hất, theo khối"
 lore2 = "Thời gian chờ mỗi golem"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "Bộ Xương Được Huấn Luyện"
-description = "Golem xương cầm kiếm chiến đấu bằng kỹ năng kiếm của bạn: Lưỡi Kiếm Đẫm Máu gây chảy máu, Lưỡi Kiếm Tẩm Độc gây độc và Cắt Gân làm chậm."
 lore1 = "Phần các cấp thích nghi kiếm của bạn"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "Thời gian giữa các loạt"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "Ván Nhún Golem"
-description = "Golem của bạn được tính là khối slime với bạn: đáp lên nó để nảy lên lại mà không chịu sát thương rơi. Cú nện chùy từ cú nảy đó tính vòng cung là quãng rơi."
 lore1 = "Độ cao nảy mỗi khối đã rơi"
 lore2 = "Phần cú nảy được tính là rơi"
 
@@ -38796,7 +38729,6 @@ lore1 = "Dọn Đá Nether Nhanh Hơn"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "Golem Khai Quật"
-description = "Golem Kẻ Phá Vỡ có chổi quét trong rương nhà xử lý cát và sỏi đáng ngờ gần nó, tung thưởng Nhà Khảo Cổ của bạn một lần cho mỗi khối. Khối được để lại cho bạn quét."
 lore1 = "Phần cơ hội Nhà Khảo Cổ của bạn"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "Điểm kinh nghiệm giữ nhiều nhất"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "Giờ Ngủ Đông"
-description = "Mỗi Golem Ngủ Đông bạn mang tích thời gian nó ngủ vào Thời Gian Trong Chai bạn mang theo."
 lore1 = "Thời gian chai mỗi golem mỗi giờ"
 lore2 = "Thời gian tích trữ nhiều nhất"
 
@@ -38907,7 +38838,6 @@ lore1 = "Số golem giữ trong rương Ender"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "Đá Mài Của Golem"
-description = "Golem đồng ở nhà có đá mài trong tầm mài kiếm trong rương nhà, như Nghi Thức Đá Mài, nên kiếm dự phòng của bạn sẵn sàng khi bạn lấy."
 lore1 = "Giữ sắc trong"
 lore2 = "Thời gian mỗi thanh kiếm"
 lore3 = "Sát thương thêm mỗi đòn"
@@ -38934,7 +38864,6 @@ lore1 = "Cấp Chậm và Yếu tối đa"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "Dấu Che Chắn"
-description = "Khi Che Chắn đỡ một đòn thay đồng minh, bạn đánh dấu kẻ tấn công. Đòn kiếm của bạn lên nó gây nhiều hơn trong vài giây."
 lore1 = "Sát thương kiếm thêm lên mục tiêu bị dấu"
 lore2 = "Dấu kéo dài"
 
@@ -39007,8 +38936,6 @@ lore1 = "Mù Lòa"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "Cú Húc Rune"
-description = "Cú Húc Thành Lũy hạ các phù phép trên vũ khí của con quái bị đánh xuống một cấp trong thời gian ngắn."
-lore1 = "Bị suy yếu trong"
 lore2 = "Số phù phép bị hạ"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "Độ bền sửa trên khiên Tuyệt Tác"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "Sửa Bằng Nhựa Cây"
-description = "Đòn đỡ được có thể sửa khiên bằng sản vật nông trại: khi lượt sửa xảy ra, nó dùng bột xương hoặc hạt giống từ túi đồ và sửa nhiều hơn."
 lore1 = "Độ bền mỗi bột xương"
-lore2 = "Độ bền mỗi hạt giống"
 lore3 = "Tỉ lệ một đòn bị đỡ kích hoạt việc sửa"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "Độ bền khiên bị dùng"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Thợ Lắp Xích"
-description = "Mỗi món giáp xích bạn mặc giảm độ bền khiên mất đi khi đỡ đòn."
 lore1 = "Giảm hao mòn khiên mỗi món"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "Thức Uống Chung"
-description = "Che chắn cho đồng minh cũng chia sẻ hiệu ứng thuốc có lợi của bạn với họ một lúc."
 lore1 = "Chia sẻ trong"
 lore2 = "Chờ giữa các lần chia sẻ cho mỗi người chơi"
 usage = "Cúi người và đỡ đòn gần một đồng minh dưới 40% máu"
@@ -39092,11 +39015,9 @@ usage = "Cúi người và đỡ đòn gần một đồng minh dưới 40% máu
 name = "Kho Lương Chung"
 description = "Sát thương bạn kéo về khiên bằng Che Chắn được trả một phần bằng thức ăn, như Khiên Đói trả cho đòn của chính bạn, giúp khiên đỡ hao."
 lore1 = "Sát thương kéo về trả bằng thức ăn"
-usage = "Cúi người và đỡ đòn gần một đồng minh dưới 40% máu"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "Che Chắn Từ Xa"
-description = "Che Chắn với tới đồng minh qua khe nứt. Bạn có thể gánh một phần đòn cho đồng minh bị thương mà bạn nhìn thấy, xa hơn nhiều so với tầm thường."
 lore1 = "Tầm che chắn thêm, tính bằng khối"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "Cúi người khi đang đỡ đòn"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "Đỡ Cú Rơi"
-description = "Che Chắn cũng che cú rơi: đồng minh gần đó tiếp đất mạnh khi bạn đang đỡ được khiên của bạn gánh một phần cú rơi."
 lore1 = "Sát thương rơi đổ lên khiên"
 lore2 = "Tầm che chắn, tính bằng khối"
 
@@ -39177,7 +39097,6 @@ lore1 = "Giáp Thế Giới tăng thêm"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "Khiên Tổ Ong"
-description = "Đòn cận chiến bạn đỡ gửi ong gần đó tới kẻ tấn công. Chúng đốt một lần rồi bay về tổ mà không chết."
 lore1 = "Số ong được phái đi"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "Chờ mỗi thú cưng"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "Giọt Văng Thấm"
-description = "Thuốc văng do bạn pha vỡ trên khối bạn đặt thấm qua các khối nối liền bạn đã đặt. Mỗi khối cho hiệu ứng tới thứ đứng ở đó, nên một chai phủ được cả bức tường hay sàn bạn xây."
 lore1 = "Khối nối liền"
 lore2 = "Thời lượng hiệu ứng ở mỗi khối"
 
@@ -39382,7 +39300,6 @@ lore1 = "Sức hồi máu"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "Thuốc Gỉ Đồng"
-description = "Thuốc văng Phân Hủy Đóng Chai làm golem đồng gỉ thêm một giai đoạn để có thêm giáp, và thuốc văng Đào Nhanh Đóng Chai cạo nó lùi một giai đoạn để nhanh hơn. Giai đoạn giữ một lúc."
 lore1 = "Giai đoạn được giữ"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "Thuốc dài hơn"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "Thuốc Thợ Đào"
-description = "Uống thuốc Đào Nhanh do bạn pha khi cầm xẻng, Thợ Đào Hầm khoét theo mỗi lần đào mà không cần cúi người khi thuốc còn."
 lore1 = "Thời gian đục dài nhất"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "Thời lượng thêm từ đá đỏ của bạn"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "Viền Tẩm Thuốc"
-description = "Uống thuốc có hại do bạn pha khi cầm khiên, nó không chạm tới bạn. Thay vào đó các đòn đỡ được tiếp theo đặt hiệu ứng đó lên kẻ tấn công."
 lore1 = "Đòn chặn mỗi lần tẩm"
 lore2 = "Hiệu ứng lên kẻ tấn công"
 
@@ -39448,8 +39363,6 @@ lore1 = "Thời lượng thuốc"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "Thu Hồi Tẩm Thuốc"
-description = "Mũi tên bạn lấy lại bằng Thu Hồi Mũi Tên từ sinh vật đang chịu thuốc của bạn có thể quay về được tẩm thuốc đó."
-lore1 = "Tỉ lệ mũi tên thu hồi có tẩm thuốc"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "Chưng Cất Huyết"
@@ -39459,7 +39372,6 @@ lore2 = "Hồi máu thêm từ hút máu"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "Cồn Sự Sống"
-description = "Uống Sinh Mệnh Đóng Chai do bạn pha lên dây cót lại Nghi Thức Cuối, giảm phần thời gian hồi chiêu còn lại của nó."
 lore1 = "Giảm thời gian hồi"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "Thời lượng thuốc"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "Thuốc Bổ Trần Trụi"
-description = "Khi không mặc giáp, như cách Pháo Kính chiến đấu, thuốc do bạn pha kéo dài hơn trên bạn."
 lore1 = "Thuốc dài hơn"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "Chiến lợi phẩm từ lần hạ gục có vệt"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "Mồi Bẫy"
-description = "Thuốc lưu do bạn pha, ném lên một Bẫy Thợ Săn bạn đặt trong 10 phút vừa qua, sẽ thấm vào nó. Khi một quái vật sập bẫy, đám mây bùng ra quanh nó."
 lore1 = "Bề rộng vụ bùng, tính bằng khối"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "Thuốc Thủy Triều"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "Chai Mực"
-description = "Thuốc văng Mù hoặc Bóng Tối Đóng Chai do bạn pha rơi xuống nước lan như đám mây Màn Mực, rộng hơn vùng văng và làm mù mọi quái vật trong đó."
 lore1 = "Bề rộng thêm, tính bằng khối"
 lore2 = "Mù trong"
 
@@ -39650,12 +39559,10 @@ lore2 = "Lực hất"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "Sương Nảy"
-description = "Bạn và đồng minh tiếp đất trong đám mây thuốc lưu lại bạn ném nảy lên như Linh Hồn Cao Su và không chịu sát thương rơi ở đó."
 lore1 = "Lực nảy"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "Thuốc Nặng"
-description = "Uống thuốc do bạn pha khi cầm chùy hoặc giáo ở tay chính cho bạn khả năng chống đẩy lùi của Khung Thân Nặng một lúc, mà không bị chậm."
 lore1 = "Thế trụ kéo dài"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "Cúi người khi uống thuốc"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "Pha Trong Bóng Râm"
-description = "Bàn pha chế của bạn trong bóng tối nhận thưởng Thuốc Kéo Dài lớn hơn."
 lore1 = "Thưởng Bậc Thầy Chưng Cất lớn hơn"
-lore2 = "Mức sáng cao nhất được tính"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "Lọ Phù Phép"
@@ -39688,7 +39593,6 @@ lore1 = "Kinh nghiệm mất đi"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "Giọt Văng Tẩy Rửa"
-description = "Thuốc văng Hồi Máu hoặc Hồi Phục do bạn pha, ném vào vật phẩm bị nguyền trên mặt đất, có thể rửa sạch Lời Nguyền Biến Mất hoặc Ràng Buộc khỏi nó."
 lore1 = "Tỉ lệ mỗi lời nguyền"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "Giáp kéo dài"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "Nhát Đào May Mắn"
-description = "Khi May Mắn Thợ Săn còn trên bạn sau khi trúng đòn, phần thưởng hiếm của Nhà Khảo Cổ xuất hiện thường xuyên hơn."
 lore1 = "Tỉ lệ tìm thấy đồ hiếm"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "Tầm tìm kiếm"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "Bước Chân Đầu"
-description = "Tiếp đất ở quần xã bạn chưa từng ghé chịu ít sát thương rơi hơn, và cho bạn một đợt tốc độ."
 lore1 = "Sát thương rơi được loại bỏ"
 lore2 = "Đợt tốc độ kéo dài"
 
@@ -39816,7 +39718,6 @@ unseen = "Không biết bạn"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "Ghi Chú Đánh Úp"
-description = "Thưởng sát thương Ghi Chép Thực Địa của bạn cho một loài được tính nhiều hơn với các đòn mà sinh vật đó không hề thấy trước."
 lore1 = "Sát thương hạ gục tích lũy ở đòn không bị thấy"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "Tỉ lệ nguyên liệu"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "Dấu Lần Nhìn Đầu"
-description = "Lần đầu ghé thăm một quần xã hoặc công trình đánh dấu chỗ đó. Trong một lúc, bạn có thể quay về đó."
 lore1 = "Dấu kéo dài"
 lore2 = "Tầm quay về, tính bằng khối"
 usage = "Nhấp chuột phải bằng đồng hồ"
@@ -40011,7 +39911,6 @@ lore3 = "Khóa kéo dài"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "Pháo Sáng Của Xung"
-description = "Xung Bản Đồ với cung ở tay phụ cũng bắn một mũi tên pháo sáng cháy về phía công trình và để lại một đường đánh dấu chỉ tới nó. Tốn một mũi tên."
 lore1 = "Pháo sáng kéo dài"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "Hồi máu thêm của Thủy Triều Đỏ Thẫm"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "Tay Sai Của Người Hành Hương"
-description = "Mỗi loại công trình bạn tìm thấy lần đầu dựng một Tôi Tớ Xương miễn phí bên cạnh để cùng bạn tiến vào. Nó không cần xương."
 lore1 = "Tay sai kéo dài"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "Tỉ lệ trứng Sniffer"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Đất Bản Địa"
-description = "Xung Bản Đồ với cây non hoặc hạt giống ở tay phụ chỉ la bàn tới vùng đất gần nhất quanh bạn nơi cây đó mọc hoang."
 lore1 = "Tầm tìm kiếm, tính bằng khối"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "Tầm quanh điểm đáp"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "Trở Về Theo Tập Bản Đồ"
-description = "Khi Con Của Hư Không không tìm thấy chỗ an toàn gần đó, nó chớp bạn tới công trình gần nhất trong Tập bản đồ nhà thám hiểm thay vì điểm hồi sinh của thế giới."
 lore1 = "Tầm công trình, tính bằng khối"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "Sát thương rơi được loại bỏ"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "Lò Xo Bàn Mài"
-description = "Mài bỏ phù phép khỏi ủng tích chúng thành lượt lướt trên không, mỗi cấp bị gỡ một lượt. Lướt giữa không trung trước khi chúng tan biến."
 lore1 = "Số cú lao cất tối đa"
 lore2 = "Thời gian tan"
 usage = "Cúi người + vung tay giữa không trung"
@@ -40200,7 +40095,6 @@ lore2 = "Số cấp trả bằng máu tối đa"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "Tiếng Vang Đau Đớn"
-description = "Lượng máu Ý Chí Đau Đớn rút ra nạp vào sách phù phép trên tay chính của bạn."
 lore1 = "Nửa trái tim sát thương mỗi bước nạp"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "Cầm sách có từ 2 phù phép trở lên ở tay phụ và nhấp c
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "Bàn Phế Tích"
-description = "Bàn phù phép gần một công trình có thể đề nghị phù phép kho báu của nó: Lén Lút Nhanh cạnh thành phố cổ đại, Tốc Độ Linh Hồn cạnh pháo đài bastion, Bước Đi Băng Giá cạnh lều tuyết hoặc Sửa Chữa cạnh thành trì."
 lore1 = "Tỉ lệ ra kho báu mỗi lựa chọn"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "Sách mỗi món"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "Cuốn Sách Tìm Kiếm"
-description = "Sách kho báu như Sửa Chữa, Bước Đi Băng Giá hay Tốc Độ Linh Hồn biến la bàn thành kim chỉ tới công trình gần nhất chứa phù phép đó."
 lore1 = "Lần dùng la bàn mỗi sách"
 usage = "Nhấp sách lên la bàn, rồi dùng la bàn"
 one_compass = "Mỗi lần một la bàn"
-not_found = "Không có {structure} gần đây"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Bàn Xanh Tươi"
@@ -40284,7 +40175,6 @@ lore1 = "Số cấp Gai Nhọn tính tối đa"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "Cú Đấm Nguyền"
-description = "Lời nguyền bạn gỡ tại đá mài ở lại trên nắm đấm. Các cú đấm tiếp theo chuyển nó sang mục tiêu: Ràng Buộc giữ chân nó, Biến Mất che giấu nó và khiến nó quên mục tiêu."
 lore1 = "Cú đấm bị nguyền"
 lore2 = "Thời lượng"
 usage = "Cúi người khi lấy kết quả từ đá mài"
@@ -40334,7 +40224,6 @@ lore3 = "Sắc Bén từ cấp"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "Tri Thức Được Giữ"
-description = "Đòn bạn đỡ bằng khiên khi có sách phù phép ở tay chính nạp vào sách đó, như thể bạn nhặt được kinh nghiệm."
 lore1 = "Kinh nghiệm tính mỗi đòn chặn"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "Cúi người khi phù phép quần giáp"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "Học Trong Bóng Tối"
-description = "Kinh nghiệm bạn thu khi Hòa Vào Bóng Tối che giấu bạn nạp vào sách phù phép ở tay phụ với tốc độ cao hơn."
 lore1 = "Hệ số nạp khi ẩn"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "Bóng Gai"
-description = "Quái tìm thấy và đánh bạn khi bạn đang ẩn nấp chịu Gai của bạn với sức mạnh tăng thêm và bị mù trong chốc lát."
 lore1 = "Hệ số gai"
 lore2 = "Thời gian mù"
 
@@ -40447,8 +40334,6 @@ lore2 = "Số cấp vượt mức tối đa của bản gốc"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "Liên Kết Chịu Lửa"
-description = "Vật phẩm bạn đã Liên Kết Linh Hồn hoặc Rèn Bằng Linh Hồn rơi gần bạn không bao giờ cháy trong dung nham hay lửa."
-lore1 = "Vật phẩm được bảo vệ mỗi phút"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Học Từ Lửa Địa Ngục"
@@ -40553,7 +40438,6 @@ lore2 = "Thú cưng đáp lại"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "Cục Bùn"
-description = "Cục bùn hoặc đất sét từ Ném Cục Đất bám vào thứ nó trúng, làm chậm nó và cho bạn tầng Tập Trung Săn Mồi mà đòn cận chiến tiếp theo của bạn lên nó sẽ tiêu."
 lore1 = "Chậm"
 lore2 = "Tầng tập trung mỗi cục đất"
 
@@ -40599,8 +40483,6 @@ lore1 = "Khối đá thêm mỗi hố"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "Hố Có Khiên"
-description = "Đào giếng Kiến Tạo Địa Hình khi cầm khiên biến nó thành hố cá nhân. Phát bắn từ trên cao bị chặn như thể khiên của bạn đang giơ."
-lore1 = "Thời gian che chắn"
 usage = "Cầm khiên ở tay phụ khi đào giếng Kiến Tạo Địa Hình."
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -40615,7 +40497,6 @@ lore1 = "Phần kéo thiếu được bù"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "Hang Đáy Sông"
-description = "Giếng Kiến Tạo Địa Hình đào dưới nước đánh dấu rương và thùng chôn quanh giếng cho bạn, như Người Trục Vớt Biển Sâu đánh dấu chúng."
 lore1 = "Bán kính tìm kiếm"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -40667,10 +40548,7 @@ lore1 = "Cấp phù phép cao nhất"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "Lời Nguyền Bị Chôn"
-description = "Vật phẩm bị nguyền chôn trong hố bạn đào tự trồi lên lại đã được thanh tẩy sau một lúc."
-lore1 = "Bị chôn trong"
 lore2 = "Vật phẩm mỗi hố"
-usage = "Thả một vật phẩm bị nguyền vào cái hố bạn đào bằng xẻng trong 2 phút vừa qua và lấp lại."
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "Thợ Đào Titan"
@@ -40779,7 +40657,6 @@ lore1 = "Phần cơ hội tìm thấy cơ bản"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "Đất Dằn"
-description = "Khi không mang ngọc Ender, đòn chí tử tiêu đất từ rương Ender để chớp bạn thoát khỏi nó, như Da Hư Không làm với ngọc."
 lore1 = "Đất mỗi lần cứu"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -40893,7 +40770,6 @@ lore2 = "Tốc độ nạp sách"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Lối Phủ Rêu"
-description = "Bào Tử Nở Rộ cũng làm phong hóa các khối bạn đặt gần đó: đá cuội và gạch đá phủ rêu, và dây leo rủ xuống từ mặt dưới. Chỉ khối do bạn đặt bị thay đổi."
 lore1 = "Tầm phong hóa"
 lore2 = "Cơ hội dây leo"
 
@@ -40910,7 +40786,6 @@ lore1 = "Cơ hội thêm giai đoạn mỗi nhịp"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "Đám Mây Bào Tử"
-description = "Bào Tử Nở Rộ tạo ra khi cầm thuốc lưu lại ở tay phụ để lại đám mây thuốc đó lơ lửng trên vùng nở. Chai bị tiêu hao."
 lore1 = "Thời gian đám mây"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -40931,7 +40806,6 @@ usage = "Cúi người + dùng nấm đỏ thẫm hoặc nấm biến dị lên 
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "Lưỡi Kiếm Bầy Ong"
-description = "Với hoa ở tay phụ, ong quanh bạn theo mục tiêu của kiếm và đốt nó, và vết đốt mang độc của Lưỡi Kiếm Tẩm Độc."
 lore1 = "Số ong trong bầy"
 lore2 = "Phần thời gian độc của Lưỡi Kiếm Tẩm Độc"
 
@@ -40994,7 +40868,6 @@ lore1 = "Cung phòng thủ"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "Thợ Nướng Đồng Ruộng"
-description = "Đợt quét Trăng Mùa Gặt với bàn chế tạo ở tay phụ nướng ngay vụ thu hoạch: lúa mì thành bánh mì, khoai tây thành khoai tây nướng và củ dền thành súp (mỗi phần một bát). Từ cấp 2, Người Tiếp Tế cộng thêm một khẩu phần."
 lore1 = "Phần thu hoạch được nướng"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -41027,7 +40900,6 @@ lore2 = "Bán kính đường đi"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "Màn Che Bầy Ong"
-description = "Khi bạn cầm hoa, ong quanh bạn bu vào con quái nhắm vào bạn, làm nó mù để nó mất dấu bạn."
 lore1 = "Số ong được gửi"
 lore2 = "Mù"
 
@@ -41095,7 +40967,6 @@ lore2 = "Thời gian Nhanh Tay"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "Dấu Tổ Ong"
-description = "Khi bạn cầm hoa, ong quanh bạn tấn công con quái bạn vừa bắn, rồi quay về với bạn sau đó."
 lore1 = "Số ong được gửi"
 lore2 = "Thời gian đuổi"
 
@@ -41156,7 +41027,6 @@ lore1 = "Cơ hội ngọc mỗi cây"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "Phân Ủ Nấm Mồ"
-description = "Ủ Phân Dây Chuyền lấy thịt thối, xương và cầu Thu Hoạch Xương trên mặt đất quanh nó. Mỗi quả cầu làm lớn cây trồng trong tầm của nó."
 lore1 = "Giai đoạn mỗi cầu"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -41225,12 +41095,10 @@ lore1 = "Hồi Phục thêm mỗi lớp"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "Xé Thú Lớn"
-description = "Với Kẻ Săn Mồi Đỉnh Cao, mỗi lớp Nhát Bổ Xé Giáp trên ravager, warden, golem sắt hoặc thú lớn khác cộng vào sát thương của bạn lên nó."
 lore1 = "Sát thương mỗi tầng xé giáp"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "La Bàn Thú Lớn"
-description = "Toàn Tri báo ravager, warden hoặc vệ binh cổ đại hoang dã gần nhất cùng khoảng cách và phương hướng."
 lore1 = "Tầm tính bằng khối"
 readout = "{name}: {distance} khối {bearing}"
 
@@ -41265,7 +41133,6 @@ lore2 = "Trọng số máu golem đã mất"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "Tiếng Gọi Bầy Ong"
-description = "Với Sinh Trưởng Hoang Dã, trúng đòn khi cầm hoa sẽ gửi ong gần đó tới kẻ tấn công."
 lore1 = "Số ong gửi đi tối đa"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -41308,7 +41175,6 @@ lore1 = "Bán kính đám khói tính bằng khối"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "Hồi Phục Trong Bóng Tối"
-description = "Hồi Phục của Cuồng Huyết sau khi trúng đòn mạnh hơn một cấp và kéo dài hơn khi bạn tàng hình hoặc ở trong đám khói của Viên Khói."
 lore1 = "Hệ số thời gian Hồi Phục"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -41349,7 +41215,6 @@ lore1 = "Cơ hội chặn đòn từ phía trước"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "Hộ Vệ Ngà"
-description = "Với Kẻ Săn Mồi Đỉnh Cao, đỡ đòn ravager, warden, golem sắt hoặc thú lớn khác không bị đẩy lùi và ít làm mòn khiên hơn."
 lore1 = "Khiên mòn ít hơn"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -41364,7 +41229,6 @@ lore1 = "Vật phẩm được đổi mỗi lần giết"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "Chế Tạo May Mắn"
-description = "May Mắn Thợ Săn từ một đòn cũng nâng lượt tung Tuyệt Tác một lúc: trang bị bạn chế tạo ra thường có thêm cơ hội Tuyệt Tác thứ hai."
 lore1 = "Cơ hội kiệt tác thứ hai"
 lore2 = "Thời gian may mắn sau đòn đánh"
 
@@ -41459,7 +41323,6 @@ lore1 = "Cơ hội có sách"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "Cuốn Sách Chiến Tích"
-description = "Hạ gục gọn gàng thú lớn có thể để lại một sách phù phép dành cho loại con mồi đó: Tiêu Diệt cho wither và các trùm xác sống, Xuyên Giáp cho lính canh cổ đại, Sắc Bén cho số còn lại."
 lore1 = "Cơ hội có sách"
 lore2 = "Cấp sách"
 
@@ -41509,7 +41372,6 @@ lore1 = "Thời gian giữa các lần đặt lại chớp"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "Bẫy Ngọc"
-description = "Con quái mắc bẫy của bạn bị đánh dấu, nên ngọc Ender tiếp theo của bạn đưa nó tới nơi ngọc rơi."
 lore1 = "Thẻ kéo dài"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -41583,8 +41445,6 @@ lore1 = "Vật phẩm rơi đã gia công"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "Gỗ Than Hồng"
-description = "Bị động: khi bạn đang cháy, khúc gỗ và gỗ bạn phá bằng rìu ở tay chính có thể rơi ra thành than củi."
-lore1 = "Khúc gỗ hóa than"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "Dược Sư Piglin"
@@ -41629,7 +41489,6 @@ lore1 = "Cơ hội có thêm vật phẩm"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "Đôi Tay Lò Rèn"
-description = "Bị động: khi bạn đang cháy, quặng sắt, vàng và đồng bạn đào có thể rơi thành thỏi thay vì quặng thô. Ở cấp cao nhất, mảnh vỡ cổ đại rơi thành mảnh vụn netherite."
 lore1 = "Quặng được nung chảy"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -41693,7 +41552,6 @@ lore2 = "Cơ hội bắt lửa khi cắn"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "Chữ Tro"
-description = "Bị động: khi bạn giết một quái đang cháy lúc bạn đang cháy hoặc cầm vũ khí có Lửa Thiêu, nó có thể rơi sách phù phép chứa phù phép cao nhất trên trang bị nó mặc. Chỉ quái mặc trang bị phù phép mới được tính."
 lore1 = "Cơ hội có sách"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -41770,7 +41628,6 @@ lore1 = "Từ sát thương đầu lâu hút được"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "Bình Đầu Lâu"
-description = "Thuốc lưu lại ở tay phụ đi theo đầu lâu wither bạn ném bằng Vua Wither: nơi đầu lâu trúng, một đám mây cho hiệu ứng của nó tới mọi thứ bên trong trong vài giây. Hiệu ứng có hại chỉ tới người khác, hiệu ứng có lợi chỉ tới bạn."
 lore1 = "Bán kính đám mây"
 lore2 = "Từ thời lượng của thuốc"
 
@@ -41810,7 +41667,6 @@ lore2 = "Từ Hộ Vệ Khỏi Ghast của bạn"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "Nơi Trú Ghast"
-description = "Bị động: khi bạn giơ khiên, người chơi đứng sau bạn nhận ít sát thương hơn từ quả cầu lửa ghast và các vụ nổ khác."
 lore1 = "Từ Hộ Vệ Khỏi Ghast của bạn"
 lore2 = "Tầm che chắn"
 
@@ -41833,7 +41689,6 @@ lore2 = "Sức nổ"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "Wither Bị Giũ Bỏ"
-description = "Bị động: mỗi lần sát thương Wither lên bạn bị hủy, như bởi khả năng kháng Wither của Vua Wither, vài mũi tên kế tiếp của bạn được nạp. Mũi tên được nạp cho quái hoặc người chơi nó trúng Wither trong vài giây."
 lore1 = "Số mũi tên được nạp"
 lore2 = "Wither khi trúng"
 
@@ -41904,7 +41759,6 @@ lore2 = "Tầm thú cưng"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Lưỡi Cày Dung Nham"
-description = "Giơ khiên khi bạn sải bước trên dung nham với Kẻ Bước Qua Địa Ngục (di chuyển trên dung nham đẩy bạn đi trên đó) để đẩy một đợt sóng phía trước đốt cháy quái trước mặt bạn và hất chúng ra sau. Mỗi đợt sóng trúng tốn một điểm đói (nửa đùi gà)."
 lore1 = "Độ dài sóng"
 lore2 = "Thời gian cháy"
 
@@ -41936,12 +41790,10 @@ lore1 = "Chiều rộng lối đi"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "Cú Xung Phong Strider"
-description = "Bị động: khi bạn cưỡi strider, đòn giáo của bạn gây thêm sát thương càng nhiều khi strider chạy càng nhanh, cộng thêm sát thương lửa thưởng, và đốt cháy mục tiêu."
 lore1 = "Sát thương lửa mỗi đòn"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "Cổng Strider"
-description = "Bị động: khi một lần dịch chuyển, như cú nhảy Cổng Khe Nứt (vật phẩm cổng đưa bạn về chỗ đã gắn), đưa bạn đi trong lúc bạn cưỡi strider, strider được mang theo và bạn đáp lại trên yên của nó."
 lore1 = "Cú nhảy xa nhất được mang theo"
 
 [adapt.mutated.signature.pickaxe.architect.second]
@@ -41963,12 +41815,10 @@ lore1 = "Thời Gian Mỗi Quặng"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "Thuốc Tôi Luyện"
-description = "Uống bất kỳ thuốc nào, kể cả chai nước, khi tay kia cầm cúp đã hư, và cúp lấy lại một ít độ bền. Chỉ hoạt động khi bạn có Nhịp Sửa Chữa hoặc Cuốc Vĩnh Cửu (cúp của bạn không bao giờ hỏng và đào sẽ sửa nó)."
 lore1 = "Độ Bền Phục Hồi"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "Nung Rực Lửa"
-description = "Bị động: quặng sắt, vàng và đồng mà Mạch Quặng Mẹ nung chảy (những quặng này rơi thỏi khi đào bằng cuốc chim) có thể rơi thêm một thỏi khi bạn mang bột blaze. Một bột blaze cháy cho mỗi vài quặng đào theo cách này. Chạm Lụa sẽ tắt nó."
 lore1 = "Cơ Hội Thêm Thỏi"
 lore2 = "Quặng Mỗi Bột"
 
@@ -41990,13 +41840,10 @@ lore2 = "Điểm Quét Được Nhớ Trong"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "Cuốc Gắn Sách"
-description = "Bị động: mang theo sách phù phép Gia Tài hoặc Chạm Lụa, và quặng bạn đào bằng cuốc chim không có cả hai phù phép đó sẽ mượn nó. Sách không bao giờ bị tiêu hao."
-lore1 = "Cấp May Mắn Cao Nhất Được Mượn"
 usage = "Cúi người khi đào để có Chạm Lụa, hoặc đào bình thường để có Gia Tài"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "Giao Ước Sửa Chữa"
-description = "Bị động: khi Cuốc Vĩnh Cửu cứu cuốc chim có Sửa Chữa khỏi hỏng (nó dừng ở điểm độ bền cuối cùng), cầu kinh nghiệm quanh bạn bị hút về phía bạn, để Sửa Chữa có thể bắt đầu sửa nó."
 lore1 = "Bán Kính Hút"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -42012,8 +41859,6 @@ usage = "Đào khối dưới chân mà không cúi người"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Địa Chấn Mỏ"
-description = "Bị động: cứ vài khối đào lại nâng Kháng Cự từ việc đào của Cuốc Vĩnh Cửu một cấp. Mỗi cú nện chùy (đòn chùy khi đang rơi) rơi xuống khi nó đang có trên bạn cho bạn thêm độ cứng giáp trong vài giây, nhiều hơn theo mỗi cấp Kháng Cự đó. Nó cộng dồn lên thế trụ của Hộ Vệ Địa Chấn."
-lore1 = "Độ Cứng Mỗi Cấp Kháng Cự"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "Nổ Mạch"
@@ -42050,7 +41895,6 @@ lore1 = "Tôi Tớ Tồn Tại"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "Kẻ Trộm Mộ"
-description = "Bị động: đầu hoặc đầu lâu tự nhiên bạn đào bằng cuốc chim còn có thể rơi một quả cầu xương từ Thu Hoạch Xương. Nhặt nó trước khi biến mất để nhận vài hiệu ứng tăng cường ngẫu nhiên ngắn."
 lore1 = "Cơ Hội Cầu"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -42073,15 +41917,8 @@ name = "Nắm Đấm Mỏ Đá"
 description = "Bị động: mỗi khối đá hoặc đá phiến sâu bạn đào bằng cuốc chim tích một ít sát thương đấm thêm, tới một giới hạn, giữ vài giây sau khối cuối của bạn. Chuyển sang tay không và cú đấm kế tiếp cộng toàn bộ."
 lore1 = "Sát Thương Đấm Tích Tối Đa"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "Đôi Tay Vung Cuối"
-description = "Bị động: với Nắm Đấm Titan, khi Cuốc Vĩnh Cửu cứu cuốc chim của bạn khỏi hỏng (nó dừng ở điểm độ bền cuối cùng), đôi tay trần của bạn đào đá và đá phiến sâu bằng một phần tốc độ của cuốc chim đó trong một lúc."
-lore1 = "Đôi Tay Nhanh Kéo Dài"
-lore2 = "Phần Tốc Độ Của Cuốc Chim"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "Sạt Đá"
-description = "Bị động: với Nắm Đấm Titan, cú đấm tay không khi chạy nhanh lúc Kháng Cự từ việc đào của Cuốc Vĩnh Cửu đang có trên bạn (cứ vài khối đào lại nâng nó một cấp) tiêu Kháng Cự đó để ném mục tiêu ra xa bạn, xa hơn cho mỗi cấp đã tiêu."
 lore1 = "Khoảng Cách Ném Mỗi Cấp Kháng Cự"
 lore2 = "Số Cấp Kháng Cự Tiêu Tối Đa"
 
@@ -42133,7 +41970,6 @@ lore1 = "Lượt Chiến Lợi Phẩm Mỗi Spawner"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "Hố Bẫy"
-description = "Phá khối mà quái thù địch đang đứng bằng cuốc chim để thả nó xuống hố, bị làm chậm vài giây. Với Dấu Vết Kẻ Rình Rập, nó còn bắt đầu vệt máu của nó lên con quái (một vệt sáng chỉ mình bạn thấy) ở mọi mức máu."
 lore1 = "Bị Làm Chậm Trong"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -42148,7 +41984,6 @@ lore1 = "Số Vật Chứa Viền Tối Đa"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "Đòn Dập Lửa"
-description = "Bị động: khi bạn đứng trong nước hoặc mưa, đào một khối cạnh dung nham bằng cuốc chim biến dung nham chạm khối đó thành hắc diện thạch, hoặc đá cuội ở chỗ dung nham đang chảy, trước khi nó tới được bạn."
 lore1 = "Khối Dung Nham Dập Mỗi Khối"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -42177,7 +42012,6 @@ lore1 = "Phần Bán Kính Khảo Sát"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "Di Vật Đánh Bóng"
-description = "Bị động: với Vận May Nhà Thám Hiểm, mỗi đầu hoặc đầu lâu tự nhiên bạn đào bằng cuốc chim, loại mà Đánh Bóng Chiến Lợi Phẩm thưởng, còn rơi một loạt cầu kinh nghiệm thêm."
 lore1 = "Hệ Số Kinh Nghiệm"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -42190,8 +42024,6 @@ usage = "Nhấp chuột phải vào quặng bằng cúp"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "Lò Nung Than Hồng"
-description = "Bị động: khi một golem của bạn mang rune Than Hồng (Cường hóa Rune) ở gần, quặng sắt, vàng và đồng bạn đào bằng cúp được nung thành thỏi với cơ hội thêm một thỏi cao hơn, và các thỏi đi thẳng vào túi đồ. Chạm Lụa sẽ tắt nó."
-lore1 = "Tầm Golem Than Hồng"
 lore2 = "Hệ Số Cơ Hội Thêm Thỏi"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -42203,7 +42035,6 @@ usage = "Nhấp chuột phải vào quặng sắt hoặc quặng đồng bằng 
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "Cuốc Dự Phòng"
-description = "Bị động: khi Cuốc Vĩnh Cửu cứu cuốc chim của bạn khỏi hỏng (nó dừng ở điểm độ bền cuối cùng), golem đồng gần nhất của bạn hoặc golem có lõi Người Thu Gom mang cho bạn cuốc chim dự phòng tốt nhất từ rương nhà của nó."
 lore1 = "Tầm Golem"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -42269,8 +42100,6 @@ lore1 = "Cơ Hội Cứu Thanh Kiếm"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "Khắc Chiến Lợi Phẩm"
-description = "Bị động: mỗi đầu hoặc đầu lâu tự nhiên bạn đào bằng cuốc chim, loại mà Đánh Bóng Chiến Lợi Phẩm thưởng, được tính là lượt hạ gục cho thanh kiếm Lưỡi Kiếm Gia Truyền trên thanh nhanh của bạn (thanh kiếm được đặt tên ở đe, mạnh hơn sau mỗi vài lượt hạ gục)."
-lore1 = "Lượt Hạ Gục Cộng Mỗi Đầu"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "Lá Chắn Thợ Mỏ"
@@ -42285,8 +42114,6 @@ lore1 = "Khối Rơi Hứng Được Mỗi Phút"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "Vững Như Đá"
-description = "Bị động: khi Kháng Cự từ việc đào của Cuốc Vĩnh Cửu tích quá cấp đầu tiên của nó (cứ vài khối đào lại nâng nó một cấp), một đòn rìu vô hiệu hóa khiên đang giơ của bạn làm nó mất tác dụng trong thời gian ngắn hơn."
-lore1 = "Khiên Trở Lại Sớm Hơn"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "Mạch Thành Khối"
@@ -42309,11 +42136,6 @@ name = "Chó Săn Quặng"
 description = "Bị động: khi bạn đào quặng bằng cuốc chim, con sói đã thuần gần nhất của bạn chạy tới khối quặng cùng loại gần nhất khác gần đó rồi ngồi xuống, và quặng đó sáng lên với bạn trong vài giây, kể cả xuyên đá."
 lore1 = "Bán Kính Tìm Quặng"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "Llama Chở Đồ"
-description = "Bị động: khi túi đồ của bạn hết chỗ, vật phẩm rơi từ khối bạn đào bằng cuốc chim được chuyển tới cạnh llama đã thuần gần đó, nơi chúng chờ bạn mà không biến mất và chỉ bạn nhặt được."
-lore1 = "Tầm Llama"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "Sửa Theo Nhịp"
 description = "Bị động: mỗi lần Cuốc Vĩnh Cửu sửa cuốc chim của bạn khi bạn đào, thú cưng bị thương gần nhất của bạn được chữa lành một chút."
@@ -42327,7 +42149,6 @@ usage = "Cúi người đứng yên khi cầm khiên ở tay phụ"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "Phát Bắn Sau Cú Húc"
-description = "Mũi tên bắn ngay sau Cú Húc Thành Lũy bay như phát kéo đầy, và Đạn Nâng Bổng nhấc con quái bạn húc khi trúng."
 lore1 = "Khoảng Thời Gian Sau Cú Húc"
 lore2 = "Lực Nâng"
 
@@ -42383,8 +42204,6 @@ description = "Mũi tên bắn khi ngựa của bạn phi nước đại mang th
 lore1 = "Sát Thương Thêm Ở Tốc Độ Tối Đa"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "Vẹt Trinh Sát"
-description = "Khi vẹt rời vai bạn và ở gần, quái thù địch bạn không nhìn thấy được viền sáng khi bạn kéo cung."
 lore1 = "Tầm Viền"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -42395,7 +42214,6 @@ lore2 = "Sát Thương Mỗi Lần Nảy"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "Đóng Đinh Tại Chỗ"
-description = "Mũi tên trúng sinh vật bị Mũi Tên Bẫy của bạn ghim, đứng sát một khối bạn đặt, sẽ đóng chặt nó vào tường. Nó hoàn toàn không thể di chuyển trong chốc lát."
 lore1 = "Bị Đóng Đinh Trong"
 lore2 = "Cùng Mục Tiêu Lại Sau"
 
@@ -42414,7 +42232,6 @@ usage = "Kéo căng cung khi cầm thuốc ở tay phụ"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "Phát Bắn Vỡ Lọ"
-description = "Bắn hạ một bình thuốc văng giữa không trung, của bạn hay của phù thủy, nó vỡ tại chỗ đó với đám mây rộng hơn."
 lore1 = "Hệ Số Bán Kính Văng"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -42441,12 +42258,9 @@ lore2 = "Hệ Số Cơ Hội Sách Ở Tầm Xa"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "Phá Bảo Hộ"
-description = "Mũi tên Xuyên Thấu đi qua Bảo Vệ như thể giáp trơn trụi. Mỗi cấp Bảo Vệ mục tiêu mặc cộng thêm sát thương thay vì giảm đi."
-lore1 = "Sát Thương Mỗi Cấp Bảo Vệ"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "Phát Bắn Tung Lại"
-description = "Mũi tên kéo đầy trúng bàn phù phép xáo lại đề nghị cho bạn, như Đổi Lại Phù Phép, với cùng lượng lưu ly và cấp."
 lore1 = "Bàn Xa Bạn Nhất"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -42610,7 +42424,6 @@ usage = "Quan sát một sinh vật khi đang kéo cung"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "Phát Bắn Chổi"
-description = "Mũi tên bắn vào cát hoặc sỏi đáng ngờ quét nó ngay với các lượt tung của Nhà Khảo Cổ, và Phát Bắn Thu Hồi mang món tìm được về cho bạn."
 lore1 = "Cơ Hội Phát Hiện Hiếm"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -42633,18 +42446,14 @@ lore2 = "Sát Thương Thêm"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "Mũi Tên Bụi Gai"
-description = "Mũi tên cắm vào cỏ, đất hoặc đất cày trồng một bụi quả mọng ngọt tại đó, dùng một quả mọng ngọt từ túi đồ. Quái mắc vào bị làm chậm và gây đau như mọi bụi khác."
-lore1 = "Giai Đoạn Lớn Của Bụi"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "Mũi Tên Phấn Hoa"
-description = "Mũi tên nổ tung phấn hoa nơi nó rơi, làm lớn cây trồng quanh đó."
 lore1 = "Bán Kính Lớn"
 usage = "Bắn khi cầm hoa ở tay phụ"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "Thế Đứng Bù Nhìn"
-description = "Mũi tên bạn bắn khi đứng trên đất cày bay nhanh hơn, để bạn canh giữ cánh đồng của mình."
 lore1 = "Tốc Độ Mũi Tên Thêm"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -42660,7 +42469,6 @@ lore1 = "Mục Tiêu Cháy Trong"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "Phát Bắn Vàng"
-description = "Piglin đổi hàng với bạn như thể được trao thỏi vàng. Phát Bắn Thu Hồi mang kết quả về cho bạn."
 lore1 = "Thỏi Mỗi Phát"
 usage = "Bắn piglin khi cầm thỏi vàng ở tay phụ"
 
@@ -42693,7 +42501,6 @@ lore1 = "Bị Làm Chậm Trong"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "Phát Bắn Tung Hứng"
-description = "Mục tiêu bị Mũi Tên Bẫy của bạn nhấc lên phơi ra trước nhát chém khi rơi của bạn: đòn kiếm chí mạng lên nó, đòn nền của Lốc Xoáy Đỏ Thẫm, gây thêm sát thương."
 lore1 = "Sát Thương Thêm"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -42708,7 +42515,6 @@ lore1 = "Khiên Chuyển Từ Rương Ender Mỗi Lần Vỡ"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "Kho Tích Tên"
-description = "Mũi tên và đinh ba khiên của bạn chặn được hút vào rương Ender thay vì rơi xuống."
 lore1 = "Tầm Hút Theo Khối"
 lore2 = "Cấp Từ Đó Đinh Ba Cũng Bị Hút"
 
@@ -42884,8 +42690,6 @@ lore2 = "Tầm Golem Theo Khối"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "Đánh Dấu Quặng"
-description = "Đánh dấu một quặng bằng ngọc Ender thường, rồi ném nó để đào quặng từ xa và kéo vật phẩm rơi về bạn, được nung khi Tự Động Nung có hiệu lực với bạn."
-lore1 = "Quặng Đánh Dấu Xa Nhất (Khối)"
 usage = "Cúi người đánh vào quặng khi cầm ngọc ender, rồi ném."
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -42895,7 +42699,6 @@ lore1 = "Giữ Khi Đến"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "Neo Khe Nứt"
-description = "Khi Con Của Hư Không thả bạn khỏi Bay Lên lúc cầm chùy, cú rơi trở thành cú lao Nhịp Thiên Thạch, và tiếp đất nện mặt đất quanh bạn càng mạnh khi bạn rơi càng xa."
 lore1 = "Số Khối Rơi Tối Đa Được Tính"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -42945,9 +42748,6 @@ lore2 = "Crafter Làm Việc"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "Chìa Khóa Vớt Đồ"
-description = "Liên kết rương hoặc thùng chìm bằng Chìa Khóa Thánh Tích và mở nó từ mặt nước."
-lore1 = "Tầm Liên Kết Theo Khối"
-usage = "Cúi người + nhấp chuột trái vào nước bằng Chìa Khóa, nhìn vào rương."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Hàng Hóa Từ Xa"
@@ -43047,7 +42847,6 @@ lore1 = "Thời Gian Tàng Hình"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "Trốn Bằng Chorus"
-description = "Con Của Hư Không có thể tiêu quả chorus thay cho ngọc ender khi bạn không còn ngọc."
 lore1 = "Quả Chorus Mỗi Lần Cứu"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -43169,7 +42968,6 @@ usage = "Cầm khiên ở tay phụ và dùng Phản Lực Nước"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "Vệt Tia Nước"
-description = "Phản Lực Nước mang thuốc của bạn theo. Người chơi bạn lao qua nhận bản sao hiệu ứng có lợi từ thuốc bạn đã pha và uống, trong thời gian ngắn."
 lore1 = "Bản Sao Kéo Dài"
 lore2 = "Hiệu Ứng Được Chia Sẻ"
 
@@ -43230,7 +43028,6 @@ lore1 = "Cơ Hội Cá Thêm"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "Dây Câu Sâu"
-description = "Câu cá dưới Y 0, mẻ câu có thể mang lên sắt, vàng hoặc đồng thô, lưu ly, hoặc hiếm khi kim cương, và với Mạch Quặng Mẹ, quặng thô lên thành thỏi."
 lore1 = "Phần Quặng Trong Lượt Thưởng"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -43312,7 +43109,6 @@ lore1 = "Bị Giữ Trong"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "Lao Sấm Sét"
-description = "Dưới mưa, Lướt Trên Không kết thúc trong vòng 2 khối từ một con quái gọi sét Đòn Bão Tố xuống nó."
 lore1 = "Sát Thương Đòn Bão Tố"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -43367,7 +43163,6 @@ lore1 = "Cơ Hội Di Vật"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "Chuông Lặn"
-description = "Đứng trong vòng 3 khối quanh golem sắt đã liên kết với bạn dưới nước nạp lại không khí cho bạn, như thể Bình Oxy Hữu Cơ lấy nó từ golem."
 lore1 = "Bong Bóng Khí Nạp Mỗi Giây"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -43600,7 +43395,6 @@ lore2 = "Vòng tồn tại trong"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "Khói Tẩm Thuốc"
-description = "Viên Khói trộn một bình thuốc lưu lại vào đám khói. Quái bị mù bên trong cũng nhận hiệu ứng của nó. Mỗi lần ném một bình."
 lore1 = "Phần thời gian của bình thuốc"
 usage = "Cầm thuốc lưu ở tay kia."
 
@@ -43612,12 +43406,9 @@ usage = "Cầm thuốc súng ở tay phụ."
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "Khói Dịch Bệnh"
-description = "Độc hoặc Wither lan qua đám khói Viên Khói: một con quái bên trong mang nó truyền sang mọi con quái khác trong đám khói, mỗi viên một lần."
-lore1 = "Thời lượng hiệu ứng lan ra"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "Đòn Vồ"
-description = "Đòn tung ra khi bạn không bị thấy, trong 1 giây sau lướt trên không hoặc buông tường, giết ngay như Dấu Ấn Tử Thần cả với quái lớn hơn giới hạn máu của nó."
 lore1 = "Giới hạn máu của Dấu Ấn Tử Thần nâng lên"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "Phần vật liệu bạn nhận"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "Mẫu Bị Đánh Cắp"
-description = "Đòn không bị thấy lên pillager, vindicator hoặc piglin có thể lấy được mẫu vũ khí của nó. Lần chế tạo vũ khí đó tiếp theo của bạn hoàn lại một phần nguyên liệu."
 lore1 = "Cơ hội mỗi đòn không bị thấy"
 lore2 = "Phần vật liệu được trả lại"
 
@@ -43697,13 +43487,10 @@ lore2 = "Số vật phẩm tối đa mỗi lần kéo"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Cướp Khi Tràn Đồ"
-description = "Khi túi đồ đầy, Cướp Vật Phẩm gửi thứ nó lấy được tới golem Người Thu Gom gần nhất, nó mang về nhà. Chỉ khi bạn cúi người: vật phẩm rơi dưới chân golem, và Người Thu Gom đang làm việc mang chúng về nhà."
 lore1 = "Tầm với golem Thu Gom (khối)"
-usage = "Cúi người khi túi đồ đầy"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Cướp Trên Dung Nham"
-description = "Khi bạn cúi người, Cướp Vật Phẩm kéo vật phẩm rơi ra khỏi dung nham và lửa trước khi chúng cháy."
 lore1 = "Tầm với trên dung nham và lửa (khối)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "Tầm quặng (khối)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "Tiều Phu Lặng Lẽ"
-description = "Khi Hòa Vào Bóng Tối che giấu bạn, khúc gỗ bạn chặt bằng rìu không phá tấm màn che, và gỗ đổ không báo động ai."
-lore1 = "Khúc gỗ mỗi lần cúi"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "Khảo Sát Bóng Tối"
@@ -43809,12 +43594,10 @@ lore1 = "Số khối cúi người đi xa"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "Góc Khuất"
-description = "Lưỡi Kiếm Đao Phủ kết liễu sinh vật chưa nhìn thấy bạn ở tỉ lệ máu cao hơn."
 lore1 = "Cộng vào ngưỡng ít máu"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "Lưỡi Kiếm Gãy"
-description = "Khi kiếm vỡ hoặc rời tay trong trận đánh, nắm đấm của bạn sẵn sàng ngay: Chuỗi Liên Hoàn bắt đầu với sẵn tầng."
 lore1 = "Tầng liên hoàn ban đầu"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "Máu hồi lại (nửa trái tim)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "Gạt Đòn Bằng Gạch"
-description = "Đặt một khối giữa bạn và kẻ tấn công đúng lúc nó vung đòn sẽ đỡ đòn như một cú chặn và chuẩn bị Khoảnh Khắc Phản Kích."
-lore1 = "Khoảnh khắc đặt khối"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "Mũi Tên Phản Đòn"
@@ -43941,7 +43722,6 @@ lore2 = "Dầu còn trên kiếm"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "Đốt Ngón Được Mài"
-description = "Nghi Thức Đá Mài cũng mài khớp tay bạn: Nắm Đấm Thép đánh mạnh hơn chừng nào kiếm còn sắc."
 lore1 = "Sát thương cú đấm"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "Mặt đất cháy trong"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "Lao Qua Dung Nham"
-description = "Đòn Lao Tới qua dung nham đưa bạn băng qua bằng một sải bước dài cùng Kháng Lửa, và ủng của bạn chạm đất ở phía bên kia."
 lore1 = "Dung nham rộng nhất vượt được"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "Phần sát thương của cú đấm"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "Chữ Viết Chảy"
-description = "Khi một chuỗi Nhịp Kiếm kết thúc mà bạn không bị trúng đòn, các tầng của nó đổ vào sách phù phép ở tay phụ thành năng lượng Tiếng Vọng Tri Thức."
 lore1 = "Lượng nạp mỗi tầng"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "Cơ hội quay chiến lợi phẩm"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "Pháo Binh Llama"
-description = "Lạc đà không bướu của bạn nhổ nước bọt vào thứ bạn bắn hoặc thứ làm hại bạn. Nước bọt mang Phát Bắn Ghim của bạn, cộng Đạn Nâng Bổng ở cấp 3."
 lore1 = "Thời gian giữa các lần nhổ mỗi llama"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "Lần hạ gục xa nhất được tha về, tính bằng khối"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "Chó Săn Di Vật"
-description = "Sói đang rảnh đánh hơi cát và sỏi đáng ngờ gần đó, đào lên và mang cho bạn thứ mà Nhà Khảo Cổ lẽ ra tìm được."
 lore1 = "Bán kính đánh hơi"
 lore2 = "Thời gian giữa các lần đào"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "Tha Từ Dung Nham"
-description = "Sói đang rảnh lội vào dung nham lấy vật phẩm rơi và mang về, không bị nóng trong lúc làm. Vật phẩm chúng tới lấy không bị cháy."
 lore1 = "Tầm tha về"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "Kéo chậm kéo dài"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "Lễ Hiệp Thông Bị Nguyền"
-description = "Bị động: mỗi Lời Nguyền Trói Buộc hoặc Lời Nguyền Biến Mất trên giáp bạn mặc khiến Thủy Triều Đỏ Thẫm trừng phạt kẻ tấn công mạnh hơn. Quái hoặc người chơi đánh bạn mất thêm máu, mà bạn nhận lấy, và nhận thêm sát thương gai, nhiều hơn với mỗi lời nguyền."
-lore1 = "Hút thêm mỗi lời nguyền"
-lore2 = "Sát thương gai mỗi lời nguyền"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "Gai Phản Hồi"
@@ -44725,8 +44497,6 @@ lore1 = "Tầm tới quái bị cắn"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "Xương Cá"
-description = "Bị động: khi một đòn trúng bạn lúc bạn ở trong nước hoặc dưới mưa và bạn hết xương cho Bất Tử (nó dùng một khúc xương để hấp thụ một phần đòn nặng), một con cá tuyết hoặc cá hồi sống sẽ bị dùng thay và hấp thụ một phần đòn."
-lore1 = "Phần hấp thụ của một khúc xương mỗi con cá"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "Nỗi Đau Thủy Triều"
@@ -44756,7 +44526,6 @@ lore2 = "Độ rơi tích tối đa"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "Khe Nứt Bị Hút"
-description = "Bị động: lượng rút của Thủy Triều Đỏ Thẫm lấy máu từ kẻ làm hại bạn và trao cho bạn. Khi quái hoặc người chơi đánh bạn, nó cũng rút máu con quái bị giữ trong ngọc Khóa Dấu Ender bạn mang (cúi người + nhấp chuột trái vào quái bằng ngọc ender), nếu nó trong tầm."
 lore1 = "Số khối khoảng cách nó bị hút"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "Máu mất mỗi giây"
 lore2 = "Vệt kéo dài"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "Hút Từ Đất Linh Hồn"
-description = "Bị động: khi bạn đứng trên cát linh hồn hoặc đất linh hồn, sát thương bạn gây hồi cho bạn thêm một phần ngoài phần hồi của Thủy Triều Đỏ Thẫm (trả lại một phần mọi sát thương bạn gây ra dưới dạng máu), với giới hạn riêng mỗi giây."
 lore1 = "Thêm hồi máu từ hút"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "Sát thương trì hoãn được xóa mỗi lần hạ gục"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "Sọ Được Dựng Lên"
-description = "Tôi tớ xương dựng lên khi có sọ bộ xương wither ở tay phụ đội chiếc sọ, bị tiêu hao, và gây nhiều sát thương hơn, và từ cấp 3 đòn của nó cũng gây Wither."
 lore1 = "Sát thương thêm"
-lore2 = "Wither mỗi đòn"
-usage = "Cúi người + nhấp chuột phải bằng xương, sọ bộ xương wither ở tay phụ"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "Thợ Đào Xương"
@@ -44844,7 +44608,6 @@ usage = "Cúi người + nhấp chuột phải bằng xương, sách phù phép 
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "Tôi Tớ Rơi Xuống"
-description = "Tôi tớ xương dựng lên khi bạn đang rơi đáp xuống đất cách bạn vài khối phía trước. Nếu đòn cận chiến tiếp theo của bạn trong vài giây cũng trúng khi bạn đang rơi, quái thù địch quanh tôi tớ đó chịu một phần sát thương của nó."
 lore1 = "Phần đòn đánh của bạn"
 usage = "Cúi người + nhấp chuột phải bằng xương khi đang rơi"
 
@@ -44855,7 +44618,6 @@ lore1 = "Hiệu ứng tầm xa mang theo"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "Ngôi Mộ Ngọc Trai"
-description = "Tôi tớ xương dựng lên khi ngọc Ender của bạn còn trên không di chuyển tới nơi ngọc rơi thay vì ở dưới chân bạn."
 lore1 = "Số tôi tớ mỗi lần ném"
 usage = "Ném ngọc ender, rồi cúi người + nhấp chuột phải bằng xương trước khi nó rơi xuống"
 
@@ -44872,9 +44634,7 @@ lore1 = "Tầm tôi tớ tính từ bạn"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "Được Dựng Bằng Sắt"
-description = "Tôi tớ xương dựng lên khi bạn nhìn vào một golem của bạn với Gậy Móc của Thợ Chế Tác ở tay phụ xuất hiện cạnh golem đó và đứng canh ở đó thay vì đi theo bạn."
 lore1 = "Tầm golem"
-usage = "Cúi người + nhấp chuột phải bằng xương khi nhìn vào golem, Gậy Móc của Thợ Chế Tác ở tay phụ"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "Công Nhân Đồng Ruộng"
@@ -44883,9 +44643,7 @@ lore1 = "Tầm"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "Tôi Tớ Wither"
-description = "Tôi tớ xương dựng lên khi có sọ bộ xương wither ở tay phụ đội chiếc sọ, bị tiêu hao, và mỗi đòn của nó gây Wither vài giây."
 lore1 = "Wither mỗi đòn"
-usage = "Cúi người + nhấp chuột phải bằng xương, sọ bộ xương wither ở tay phụ"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "Tôi Tớ Im Lặng"
@@ -44899,9 +44657,6 @@ lore1 = "Tầng tước giáp mỗi mục tiêu"
 lore2 = "Hất văng khiên"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "Vỗ Tay Phá Khiên"
-description = "Vỗ Sóng Xung Kích đẩy sinh vật xuyên qua khiên đang giơ và vô hiệu khiên, như rìu."
-lore1 = "Khiên bị hạ trong"
 usage = "Cúi người và đấm vào không trung"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "Kháng Lửa trong"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "Cú Thọc Móc Túi"
-description = "Đòn kết liễu tước vũ khí từ một đòn mà con quái không lường trước có thể đưa vật phẩm bị đánh văng thẳng vào túi đồ của bạn."
-lore1 = "Cơ hội bỏ túi"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "Đòn Đánh Thần Kinh"
@@ -44981,7 +44734,6 @@ lore1 = "Trái tim lưu mỗi giây"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "Vỗ Tay Dịch Bệnh"
-description = "Vỗ Sóng Xung Kích lan Độc và Wither trên các sinh vật trong hình nón của nó sang mọi thứ khác trong đó."
 lore1 = "Phần thời gian được lan đi"
 usage = "Cúi người và đấm vào không trung"
 
@@ -45062,7 +44814,6 @@ lore2 = "Số mặt kín cần có, gồm cả mái"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "Thuốc Bổ Bị Đánh Cắp"
-description = "Cú đấm khi chạy nhanh giật một hiệu ứng có lợi khỏi mục tiêu và đặt lên bạn với thời gian còn lại. Thuốc Kéo Dài kéo dài mọi thứ bạn lấy."
 lore1 = "Thời gian lấy tối đa"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "Nhanh gấp mấy lần"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "Liều Gió Thổi"
-description = "Vỗ Sóng Xung Kích thổi đám mây thuốc lưu lại về phía trước dọc hình nón. Quái bị nó hất đi mang theo hiệu ứng của đám mây."
 lore1 = "Hiệu ứng được mang theo trong"
 usage = "Cúi người và đấm vào không trung"
 
@@ -45088,19 +44838,13 @@ lore1 = "Nhanh gấp mấy lần"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "Đòn Lột Phù Phép"
-description = "Khi đòn kết liễu của Combo Bất Đoạn đánh văng vật phẩm phù phép khỏi tay quái, phù phép cao nhất của nó có thể rời ra thành sách bên cạnh."
-lore1 = "Cơ hội"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "Hiểu Biết Hạ Đo Ván"
-description = "Cú đấm khi chạy nhanh giết quái mặc đồ phù phép rơi thêm lần nữa kinh nghiệm Hút Phép Bí Thuật của đồ đó dưới chân bạn."
-lore1 = "Hệ số kinh nghiệm"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "Nắm Giữ Chưa Viết"
-description = "Đạt nhiều tầng Combo Bất Đoạn, cú đấm tiếp theo nhấc phù phép cao nhất khỏi vũ khí đang cầm của mục tiêu một lúc. Nó đánh bạn bằng lưỡi kiếm trơn."
 lore1 = "Số tầng liên hoàn cần có"
-lore2 = "Bị gỡ trong"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "Vỗ Tay Khi Rơi"
@@ -45127,8 +44871,6 @@ lore2 = "Lần nảy khỏi tường"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "Bắt Mũi Tên"
-description = "Bắt mũi tên bay tới bằng tay không. Mũi tên vào túi đồ của bạn."
-lore1 = "Tầm bắt"
 usage = "Đấm vào mũi tên đang bay tới bằng tay không"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "Tầm với thêm tính bằng khối"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "Bắt Lấy Lưỡi Kiếm"
-description = "Khi đòn kết liễu của Combo Bất Đoạn đánh văng kiếm khỏi quái, nó có thể rơi vào tay chính trống của bạn. Đòn đầu tiên bằng nó là đòn Lưỡi Kiếm Đao Phủ, bất kể máu mục tiêu."
-lore1 = "Cơ hội bắt được"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "Từ Tay Sang Chuôi"
@@ -45228,7 +44968,6 @@ usage = "Đấm vào gốc cây bằng tay không"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "Rìu Bị Cướp"
-description = "Đòn kết liễu Combo Bất Đoạn đánh văng một chiếc rìu sẽ ném nó thẳng ngược về kẻ cầm như một đòn Rìu Ném."
 lore1 = "Sát thương"
 
 [adapt.mutated.signature.unarmed.axes.third]

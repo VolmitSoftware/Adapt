@@ -273,10 +273,10 @@
       }
     }
   },
-  "26.4": {
+  "26.4.1": {
     "dataPackFormat": 129,
     "fabricLoader": "0.20.1",
-    "fabricApi": "0.169.3+26.4",
+    "fabricApi": "0.170.0+26.4.1",
     "fabricModules": [
       "fabric-api-base",
       "fabric-command-api-v2",
@@ -292,21 +292,21 @@
       "fabric-transitive-access-wideners-v1"
     ],
     "overlays": ["versions/26.4"],
-    "forge": "26.4-67.0.0",
+    "forge": "26.4.1-68.0.1",
     "forgeRuntimeMappings": "official",
-    "forgeLoaderRange": "[67,68)",
-    "neoforge": "26.4.0.4-beta",
+    "forgeLoaderRange": "[68,69)",
+    "neoforge": "26.4.1.4-beta",
     "javaVersion": 25,
     "obfuscated": false,
     "recipeViewers": {
       "fabric": {
         "jei": [
-          "mezz.jei:jei-26.4-common-api:32.2.0.2"
+          "mezz.jei:jei-26.4.1-common-api:32.5.0.18"
         ]
       },
       "neoforge": {
         "jei": [
-          "mezz.jei:jei-26.4-common-api:32.2.0.2"
+          "mezz.jei:jei-26.4.1-common-api:32.5.0.18"
         ]
       }
     }

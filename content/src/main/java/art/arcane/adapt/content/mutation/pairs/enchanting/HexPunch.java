@@ -46,8 +46,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Enchanting leading Unarmed, third ability: a curse you lift at a grindstone while sneaking stays on your fist, and
- * your next punches turn it on the target: Binding roots it, Vanishing hides it and drops what it was after.
+ * Enchanting leading Unarmed, third ability: magic you grind off at a grindstone stays on your fist, and your next
+ * punches turn it on the target. Ground enchantments and a lifted Binding root it; a lifted Vanishing hides it and drops
+ * what it was after.
  */
 public final class HexPunch extends PairAbility<HexPunch.Config> {
   private static final String ROOT_SLOT = "root";
@@ -56,7 +57,7 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final Id INVISIBILITY = Id.minecraft("invisibility");
 
-  private final Map<UUID, Id> lifting = new ConcurrentHashMap<>();
+  private final Map<UUID, Lifting> lifting = new ConcurrentHashMap<>();
   private final Map<UUID, Hex> hexed = new ConcurrentHashMap<>();
 
   public HexPunch(MutationSlot slot) {
@@ -75,28 +76,34 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     if (e.kind() != InventoryKind.GRINDSTONE || getActiveLevel(player) <= 0) {
       return;
     }
+    ItemRef source = null;
     Id curse = null;
     for (ItemRef input : e.inputs()) {
-      curse = curse == null ? curseOf(input) : curse;
+      if (curse == null && curseOf(input) != null) {
+        curse = curseOf(input);
+        source = input.copy();
+      } else if (source == null && enchanted(input)) {
+        source = input.copy();
+      }
     }
-    if (curse == null) {
+    if (source == null) {
       lifting.remove(player.uuid());
     } else {
-      lifting.put(player.uuid(), curse);
+      lifting.put(player.uuid(), new Lifting(source, curse));
     }
   }
 
   /**
    * Curse Cleansing cancels the click it handles and takes the cursed item itself, so cancelled clicks are read too;
-   * any click only counts once the cursed input really left the grindstone next tick.
+   * any click only counts once the enchanted input really left the grindstone next tick.
    */
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(InventoryClickEvent e) {
     PlayerRef player = e.player();
-    Id curse = lifting.get(player.uuid());
+    Lifting pending = lifting.get(player.uuid());
     InventoryRef grindstone = player.openMenuInventory();
-    if (e.rawSlot() != 2 || e.viewKind() != InventoryKind.GRINDSTONE || !player.isSneaking() || curse == null
+    if (e.rawSlot() != 2 || e.viewKind() != InventoryKind.GRINDSTONE || pending == null
         || grindstone == null || getActiveLevel(player) <= 0) {
       return;
     }
@@ -109,8 +116,8 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     }
     for (int slot = 0; slot < 2; slot++) {
       ItemRef input = grindstone.item(slot);
-      if (curse.equals(curseOf(input))) {
-        Lift lift = new Lift(curse, grindstone, slot, input.copy(), taken);
+      if (!empty(input) && input.isSimilar(pending.source())) {
+        Lift lift = new Lift(pending.curse(), grindstone, slot, input.copy(), taken);
         AdaptApi.scheduler().runEntity(player, () -> lift(player, lift), 1L);
         return;
       }
@@ -125,7 +132,8 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     if (!empty(left) && left.isSimilar(lift.source()) && left.amount() >= lift.source().amount()) {
       return;
     }
-    if (lift.taken() != null && lift.curse().equals(curseOf(lift.taken())) && !stripTaken(player, lift.taken(), lift.curse())) {
+    if (lift.curse() != null && lift.taken() != null && lift.curse().equals(curseOf(lift.taken()))
+        && !stripTaken(player, lift.taken(), lift.curse())) {
       return;
     }
     fire(player, null, player.location(), false, lift);
@@ -156,7 +164,8 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     return clean;
   }
 
-  @Handle(priority = EventPriority.HIGH)
+  /** Reads the punch at MONITOR so a hit a protection or PvP plugin refuses spends no hex. */
+  @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     if (e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player) || !hexed.containsKey(player.uuid())
         || !player.inventory().mainHand().isEmpty() || !(e.entity() instanceof LivingRef)) {
@@ -170,8 +179,8 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     PlayerRef player = use.player();
     Lift lift = context(Lift.class);
     if (lift != null) {
-      Id curse = lift.curse();
-      lifting.remove(player.uuid(), curse);
+      Id curse = lift.curse() == null ? BINDING : lift.curse();
+      lifting.remove(player.uuid());
       hexed.put(player.uuid(), new Hex(curse, byLevel(getConfig().punchesByLevel, use.level())));
       EnchantingCues.layer(player, LayerSpec.of(EnchantingDeclarations.LAYER_HEX_FIST)
           .value(BINDING.equals(curse) ? 1 : 2));
@@ -182,7 +191,7 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     }
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     Hex hex = hexed.get(player.uuid());
-    if (e == null || hex == null || !(e.entity() instanceof LivingRef target)) {
+    if (e == null || hex == null || !(e.entity() instanceof LivingRef target) || !canDamageTarget(player, target)) {
       return Outcome.MISSED;
     }
     if (hex.punches() <= 1) {
@@ -220,6 +229,10 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
     return item == null || item.isEmpty() || item.type().isAir();
   }
 
+  private static boolean enchanted(@Nullable ItemRef item) {
+    return !empty(item) && (!item.enchantments().isEmpty() || !item.storedEnchantments().isEmpty());
+  }
+
   private static @Nullable Id curseOf(@Nullable ItemRef item) {
     if (empty(item)) {
       return null;
@@ -235,16 +248,20 @@ public final class HexPunch extends PairAbility<HexPunch.Config> {
   private record Hex(Id curse, int punches) {
   }
 
-  /** A sneaking take of a grindstone result over a cursed input, waiting for the grind to go through. */
-  private record Lift(Id curse, InventoryRef grindstone, int slot, ItemRef source, @Nullable ItemRef taken) {
+  /** The enchanted grindstone input a take would grind, and the curse it carries, if any. */
+  private record Lifting(ItemRef source, @Nullable Id curse) {
   }
 
-  @ConfigDescription("A curse lifted at a grindstone stays on your fist and your next punches turn it on the target.")
+  /** A take of a grindstone result over an enchanted input, waiting for the grind to go through. */
+  private record Lift(@Nullable Id curse, InventoryRef grindstone, int slot, ItemRef source, @Nullable ItemRef taken) {
+  }
+
+  @ConfigDescription("Magic ground off at a grindstone stays on your fist and your next punches turn it on the target.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Hexed punches one lifted curse gives at levels 1, 2 and 3.", impact = "Higher values hex more targets.")
-    int[] punchesByLevel = {3, 4, 5};
+    @ConfigDoc(value = "Hexed punches one grind gives at levels 1, 2 and 3.", impact = "Higher values hex more targets.")
+    int[] punchesByLevel = {5, 8, 12};
     @ConfigDoc(value = "Ticks each hex lasts at levels 1, 2 and 3.", impact = "Higher values hold targets longer.")
-    int[] ticksByLevel = {40, 60, 80};
+    int[] ticksByLevel = {60, 80, 120};
     @ConfigDoc(value = "Slowness amplifier Binding roots a target with.", impact = "Higher values hold targets more firmly.")
     int rootAmplifier = 6;
   }

@@ -40,18 +40,18 @@ class MasterworkOffersTest {
     bench.close();
   }
   @Test
-  void masterworkGearGainsTwoPowerAtTheFirstLevel() {
+  void masterworkGearGainsFourPowerAtTheFirstLevel() {
     bench.ability("enchanting", "crafting", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("enchanting", "crafting", AbilitySlot.SECOND, MasterworkOffers.class)).isNotNull();
 
-    assertThat(cost(masterworked())).isEqualTo(7);
+    assertThat(cost(masterworked())).isEqualTo(9);
   }
 
   @Test
-  void theTopLevelAddsSix() {
+  void theTopLevelAddsTwelve() {
     bench.ability("enchanting", "crafting", AbilitySlot.SECOND, 3);
 
-    assertThat(cost(masterworked())).isEqualTo(11);
+    assertThat(cost(masterworked())).isEqualTo(17);
   }
 
   @Test
@@ -68,8 +68,8 @@ class MasterworkOffersTest {
     PairCooldowns.set(offers, 60_000L);
     ItemRef gear = masterworked();
 
-    assertThat(cost(gear)).isEqualTo(7);
-    assertThat(cost(gear)).isEqualTo(7);
+    assertThat(cost(gear)).isEqualTo(9);
+    assertThat(cost(gear)).isEqualTo(9);
     assertThat(bench.ready(offers)).isTrue();
     enchant(gear);
     assertThat(bench.ready(offers)).isFalse();

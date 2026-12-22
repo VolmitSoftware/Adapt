@@ -62,6 +62,6 @@ public final class QuarryRest extends MeditationAbility<QuarryRest.Config> {
   @ConfigDescription("Meditating underground slowly repairs the pickaxes on your hotbar.")
   public static class Config extends MeditationAbility.Config {
     @ConfigDoc(value = "Durability each hotbar pickaxe gets back per second at levels 1, 2 and 3.", impact = "Higher values repair faster.")
-    int[] repairByLevel = {1, 2, 3};
+    int[] repairByLevel = {3, 6, 10};
   }
 }

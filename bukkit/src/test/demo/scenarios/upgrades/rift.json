@@ -1,306 +1,171 @@
 {
- "adapt:rift/upgrade/phase_step": {
-   "set": "arena",
-   "pre": [
-     "item replace entity {actor} hotbar.8 with minecraft:ender_pearl 1",
-     "execute at {actor} run fill ~-4 ~-1 ~-5 ~4 ~-1 ~3 minecraft:stone",
-     "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~5 ~3 minecraft:air",
-     "execute at {actor} run summon minecraft:cow ~ ~ ~-2.4 {NoAI:1b,PersistenceRequired:1b,Tags:[\"phaseCow\"],attributes:[{id:\"minecraft:knockback_resistance\",base:1d}]}",
-     "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"phaseStart\"]}"
-   ],
-   "prelude": [
-     {
-       "verb": "lookAt",
-       "offset": [
-         0.5,
-         0.8,
-         -1.9
-       ]
-     }
-   ],
-   "beats": [
-     {
-       "verb": "wait",
-       "ticks": 10
-     },
-     {
-       "verb": "press",
-       "hold": [
-         "sneak"
-       ],
-       "ticks": 30
-     },
-     {
-       "verb": "wait",
-       "ticks": 6
-     },
-     {
-       "verb": "click",
-       "key": "attack"
-     },
-     {
-       "verb": "wait",
-       "ticks": 4
-     },
-     {
-       "verb": "press",
-       "hold": [],
-       "off": [
-         "sneak"
-       ],
-       "ticks": 2
-     },
-     {
-       "verb": "look",
-       "yaw": 180,
-       "pitch": 0
-     },
-     {
-       "verb": "wait",
-       "ticks": 4
-     },
-     {
-       "verb": "keys",
-       "hold": [
-         "jump",
-         "forward"
-       ],
-       "ticks": 2
-     },
-     {
-       "verb": "wait",
-       "ticks": 2
-     },
-     {
-       "verb": "keys",
-       "hold": [
-         "jump",
-         "forward"
-       ],
-       "ticks": 2
-     },
-     {
-       "verb": "wait",
-       "ticks": 25
-     }
-   ],
-   "expect": {
-     "visual": "A sneak hit tags the cow and the next double jump swaps places with it."
-   },
-   "maxTicks": 300,
-   "level": 5,
-   "grants": [
-     "adapt unmutate all player={actor}",
-     "adapt set skill rift 30 player={actor}",
-     "adapt set skill blocking 30 player={actor}",
-     "adaptqa demo mutate {actor} rift blocking",
-     "adaptqa demo learn {actor} adapt:rift/upgrade/phase_step 5"
-   ],
-   "assert": [
-     {
-       "probe": "snapshot",
-       "path": [
-         "stats",
-         "rift.phase-step.tags"
-       ],
-       "op": "delta>=",
-       "value": 1,
-       "text": "the sneak hit tags the cow"
-     },
-     {
-       "probe": "snapshot",
-       "path": [
-         "stats",
-         "rift.phase-step.swaps"
-       ],
-       "op": "delta>=",
-       "value": 1,
-       "text": "the double jump swaps places with the tagged cow"
-     },
-     {
-       "probe": "command",
-       "op": "match",
-       "value": "Test passed",
-       "command": "execute at @e[type=minecraft:marker,tag=phaseStart,limit=1] if entity @e[type=minecraft:cow,tag=phaseCow,distance=..1.5]",
-       "text": "the tagged cow moved onto the player's starting position"
-     }
-   ]
- },
- "adapt:rift/upgrade/pocket_realm": {
-  "set": "arena",
-  "camera": {
-   "x": 8.5,
-   "y": 3.5,
-   "z": -1.5,
-   "yaw": 90,
-   "pitch": 14
+  "adapt:rift/upgrade/phase_step": {
+    "site": "meadow-flower",
+    "view": "lakeside",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [0.5, 0, 1.5, 180, 8],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill rift 30 player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adaptqa demo mutate {actor} rift blocking",
+      "adaptqa demo learn {actor} adapt:rift/upgrade/phase_step 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 8",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "adaptqa demo walkin phaseHusk -3.5 0 -6.0 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+    ],
+    "subject": {"target": "tag:phaseHusk"},
+    "interest": ["subject", {"target": "actor"}],
+    "camera": {"mode": "pan", "fit": 5, "angle": -70},
+    "control": {"expect": "absent"},
+    "prelude": [
+      {"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}
+    ],
+    "beats": [
+      {"verb": "look", "yaw": 186, "pitch": 9},
+      {"verb": "track", "target": "tag:phaseHusk", "ticks": 40, "lag": 3, "wait": false},
+      {"verb": "waitFor", "near": {"target": "tag:phaseHusk", "within": 3.4}, "timeout": 60},
+      {"verb": "press", "hold": ["sneak"], "ticks": 14},
+      {"verb": "spar", "target": "tag:phaseHusk", "swings": 1, "range": [2.2, 3.0], "trigger": 0, "timeout": 40},
+      {"verb": "idle", "ticks": 4},
+      {"verb": "tap", "key": "jump", "ticks": 2},
+      {"verb": "waitFor", "state": "airborne", "timeout": 8},
+      {"verb": "idle", "ticks": 3},
+      {"verb": "tap", "key": "jump", "ticks": 2},
+      {"verb": "mark", "name": "trigger"},
+      {"verb": "idle", "ticks": 4},
+      {"verb": "mark", "name": "result"},
+      {"verb": "idle", "ticks": 8},
+      {"verb": "track", "target": "tag:phaseHusk", "ticks": 10, "lag": 3},
+      {"verb": "idle", "ticks": 6},
+      {"verb": "mark", "name": "settled"}
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {"probe": "command", "command": "execute at {actor} positioned ~-2.5 ~-1 ~0.5 if entity @e[tag=phaseHusk,dx=5,dy=3,dz=5]", "op": "became", "pattern": "Test passed", "at": "result", "control": true, "text": "after the sneak hit, the double jump swaps the actor and the husk: the husk now stands behind the actor"}
+    ],
+    "expect": {"visual": "A husk walks up the lake shore; the actor crouches and strikes it, a violet outline settles on it, then a double jump swaps the two of them and the actor turns to face the husk now standing where they were."}
   },
-  "pre": [
-   "execute at {actor} run summon minecraft:item ~ ~0.2 ~-4 {Item:{id:\"minecraft:diamond\",count:3},PickupDelay:200s}",
-   "execute at {actor} run summon minecraft:item ~-3 ~0.2 ~-2 {Item:{id:\"minecraft:emerald\",count:3},PickupDelay:200s}",
-   "execute at {actor} run summon minecraft:item ~3 ~0.2 ~-2 {Item:{id:\"minecraft:gold_ingot\",count:2},PickupDelay:200s}",
-   "execute at {actor} run summon minecraft:item ~-1 ~0.2 ~-7 {Item:{id:\"minecraft:iron_ingot\",count:4},PickupDelay:200s}"
-  ],
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": -5
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "sneak"
+  "adapt:rift/upgrade/pocket_realm": {
+    "site": "meadow-flower",
+    "view": "home",
+    "shot": "pov",
+    "set": "arena",
+    "level": 5,
+    "start": [-1.5, 0, 2.5, 180, 39],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill rift 30 player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adaptqa demo mutate {actor} rift blocking",
+      "adaptqa demo learn {actor} adapt:rift/upgrade/pocket_realm 3"
     ],
-    "ticks": 150
-   },
-   {
-    "verb": "wait",
-    "ticks": 75
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 6
-   },
-   {
-    "verb": "window",
-    "action": "list"
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "window",
-    "action": "close"
-   },
-   {
-    "verb": "wait",
-    "ticks": 20
-   }
-  ],
-  "expect": {
-   "visual": "Sneaking pulls the scattered drops away, then a sneak punch opens the ender chest holding them."
+    "pre": [
+      "adapt give rift/tool/anchor amount=1 player={actor}",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "adapt give rift/tool/anchor amount=1 player={actor}",
+      "item replace entity {actor} hotbar.3 with minecraft:ender_pearl 8",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.5 with minecraft:torch 14"
+    ],
+    "subject": {"point": [-1.5, 0.5, 0.5]},
+    "interest": ["subject", {"point": [0.5, 0.5, -17.5]}],
+    "control": {"expect": "absent"},
+    "prelude": [
+      {"verb": "look", "yaw": 180, "pitch": 39, "style": "instant"},
+      {"verb": "slot", "index": 0},
+      {"verb": "click", "key": "use"},
+      {"verb": "wait", "ticks": 6},
+      {"verb": "command", "text": "execute as {actor} at @s run tp @s ~2 ~ ~-22 0 39"},
+      {"verb": "wait", "ticks": 4},
+      {"verb": "slot", "index": 2},
+      {"verb": "click", "key": "use"},
+      {"verb": "wait", "ticks": 6},
+      {"verb": "slot", "index": 1},
+      {"verb": "look", "yaw": 0, "pitch": 10, "style": "instant"}
+    ],
+    "beats": [
+      {"verb": "look", "yaw": 6, "pitch": 4},
+      {"verb": "lookAt", "offset": [0.5, 0.5, -17.5], "aimError": 1},
+      {"verb": "idle", "ticks": 4, "drift": 1},
+      {"verb": "click", "key": "use"},
+      {"verb": "idle", "ticks": 6},
+      {"verb": "window", "action": "click", "slot": 0},
+      {"verb": "mark", "name": "trigger"},
+      {"verb": "waitFor", "near": {"point": [-1.5, 0, 0.5], "within": 3}, "timeout": 26},
+      {"verb": "mark", "name": "result"},
+      {"verb": "idle", "ticks": 14, "drift": 1},
+      {"verb": "idle", "ticks": 8},
+      {"verb": "mark", "name": "settled"}
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {"probe": "snapshot", "path": ["location", "z"], "op": "delta>=", "value": 12, "at": "result", "control": true, "text": "choosing the home anchor in the anchor menu carries the actor twenty blocks back to it"}
+    ],
+    "expect": {"visual": "Twenty blocks up the meadow the actor right-clicks a Rift Anchor at their feet, picks the anchor by the hay heap in its menu, a tear opens in the grass and a second later they stand beside the home anchor."}
   },
-  "maxTicks": 250,
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill rift 30 player={actor}",
-   "adapt set skill blocking 30 player={actor}",
-   "adaptqa demo mutate {actor} rift blocking",
-   "adaptqa demo learn {actor} adapt:rift/upgrade/pocket_realm 5"
-  ],
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "rift.pocket-realm.items-pulled"
+  "adapt:rift/upgrade/voidborn": {
+    "site": "meadow-flower",
+    "view": "home",
+    "shot": "both",
+    "set": "kinetics-tower",
+    "level": 5,
+    "start": [0.5, 20, 0.5, 180, 30],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill rift 30 player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adaptqa demo mutate {actor} rift blocking",
+      "adaptqa demo learn {actor} adapt:rift/upgrade/voidborn 3"
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "sneaking pulls the distant drops"
-   },
-   {
-    "probe": "snapshot",
-    "path": [
-     "rift",
-     "enderChest",
-     "DIAMOND"
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 6",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "damage {actor} 9 minecraft:generic"
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "the pulled diamonds land in the ender chest"
-   },
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "rift.pocket-realm.opens"
+    "subject": {"target": "actor"},
+    "interest": ["subject", "hud"],
+    "camera": {"mode": "pan", "fit": 8, "angle": 0},
+    "control": {"expect": "absent"},
+    "hurt": "the landing from twenty blocks is the lethal damage Voidborn answers",
+    "downward": "stepping off a tower the actor looks down at the drop; the take looks back up at the tower after the save",
+    "prelude": [
+      {"verb": "look", "yaw": 180, "pitch": 30, "style": "instant"}
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "the sneak punch with an empty hand opens the ender chest"
-   }
-  ]
- },
- "adapt:rift/upgrade/voidborn": {
-  "set": "rift-escape",
-  "camera": {
-   "x": 0.5,
-   "y": 9.0,
-   "z": 12.0,
-   "yaw": 180,
-   "pitch": 28
-  },
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 1",
-   "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..12,limit=1,sort=nearest] {NoAI:1b}"
-  ],
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 45
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 15
-   },
-   {
-    "verb": "hit",
-    "amount": 16
-   },
-   {
-    "verb": "wait",
-    "ticks": 25
-   },
-   {
-    "verb": "hit",
-    "amount": 12
-   },
-   {
-    "verb": "wait",
-    "ticks": 50
-   }
-  ],
-  "expect": {
-   "visual": "A lethal hit spends a pearl and blinks the player to safety."
-  },
-  "maxTicks": 200,
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill rift 30 player={actor}",
-   "adapt set skill blocking 30 player={actor}",
-   "adaptqa demo mutate {actor} rift blocking",
-   "adaptqa demo learn {actor} adapt:rift/upgrade/voidborn 5"
-  ],
-  "povCapture": true,
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "rift.voidborn.escapes"
+    "beats": [
+      {"verb": "look", "yaw": 184, "pitch": 36},
+      {"verb": "approach", "to": [0.5, 20, -1.2], "stop": 0.2, "face": false},
+      {"verb": "waitFor", "state": "airborne", "timeout": 20},
+      {"verb": "look", "yaw": 178, "pitch": 62},
+      {"verb": "look", "yaw": 186, "pitch": 48},
+      {"verb": "waitFor", "sound": "minecraft:entity.enderman.teleport", "timeout": 40},
+      {"verb": "mark", "name": "trigger"},
+      {"verb": "idle", "ticks": 4},
+      {"verb": "mark", "name": "result"},
+      {"verb": "idle", "ticks": 4},
+      {"verb": "look", "yaw": 200, "pitch": -8},
+      {"verb": "idle", "ticks": 4},
+      {"verb": "mark", "name": "settled"}
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "the lethal hit spends a pearl and teleports the player to safety"
-   }
-  ]
- }
+    "maxTicks": 200,
+    "assert": [
+      {"probe": "command", "command": "adaptqa demo entity {actor} effects", "op": "became", "pattern": "minecraft:resistance", "at": "result", "control": true, "text": "the lethal landing becomes a blink to safe ground with Resistance"}
+    ],
+    "expect": {"visual": "On five and a half hearts the actor steps off a twenty-block stone tower; at the moment of impact they blink a few blocks aside in a violet flash, standing, and look back up at the tower."},
+    "povSubject": {
+      "point": [
+        0.5,
+        20.08,
+        -3.5
+      ]
+    }
+  }
 }

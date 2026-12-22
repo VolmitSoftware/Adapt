@@ -55,6 +55,9 @@ class HeritageTest {
   private static final Map<String, String> ITEMS_HANDLED_BY_UPGRADE = Map.of(
       "adapt:chronos/time_bottle", "adapt:chronos/upgrade/time_lord",
       "adapt:hunter/snare_line", "adapt:hunter/upgrade/stalkers_trail");
+  /** Signature recipes that check the real grid, each covered by its own test; the stand-in grid here is refused. */
+  private static final List<String> GRID_CHECKED_RECIPES = List.of("adapt:brewing-infused-gear-",
+      "adapt:brewing-mosaic-flask-", "adapt:crafting-felt-lining", "adapt:crafting-skull-mask");
 
   private record Mutated(FakePlayer player, AdaptPlayer profile) {
   }
@@ -178,7 +181,8 @@ class HeritageTest {
         }
       }
       if (adaptation instanceof Signature<?> signature) {
-        if (craft(holder(signature), unlock).isCancelled()) {
+        if (GRID_CHECKED_RECIPES.stream().noneMatch(unlock.key().toString()::startsWith)
+            && craft(holder(signature), unlock).isCancelled()) {
           failures.add(unlock.key() + " is dead for a player holding " + signature.getId().toString());
         }
       } else if (craft(UPGRADED.get(skill).player(), unlock).isCancelled()) {

@@ -1,19 +1,22 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
-import art.arcane.adapt.content.adaptation.architect.ArchitectWirelessRedstone;
-import art.arcane.adapt.content.item.BoundRedstoneTorch;
-import art.arcane.adapt.content.mutation.signature.SignatureBench;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
-import art.arcane.adapt.platform.item.ItemRef;
-import art.arcane.adapt.platform.value.BlockFace;
-import art.arcane.adapt.testkit.FakeProjectile;
-import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.world.RedstonePort;
+import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.engine.data.WorldDataPort;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.testkit.FakePlacements;
+import art.arcane.adapt.testkit.FakeProjectile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,72 +24,149 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Architect leading Ranged, third ability: Signal Arrow fires your remote from your target block. */
+/** Architect leading Ranged, third ability: Signal Arrow sends a Wireless Redstone pulse from a placed lever or button it hits. */
 class SignalArrowTest {
+  private static final int Y = SignatureBench.Y;
+
   @TempDir
   Path data;
 
   private ArchitectRig rig;
+  private final List<BlockRef> signals = new CopyOnWriteArrayList<>();
 
   @BeforeEach
   void start() {
     rig = new ArchitectRig(data, "ranged", SkillRanged.class);
+    AdaptPorts.install(WorldDataPort.class, new FakePlacements());
+    AdaptPorts.install(RedstonePort.class, new RedstonePort() {
+      @Override
+      public boolean available() {
+        return true;
+      }
+
+      @Override
+      public boolean pulse(BlockRef target, int power, int ticks) {
+        signals.add(target);
+        return true;
+      }
+    });
   }
 
   @AfterEach
   void stop() {
+    AdaptPorts.uninstall(RedstonePort.class);
     rig.close();
   }
 
-  @Test
-  void anArrowOnYourTargetBlockPulsesTheBoundLever() {
-    rig.learn(AbilitySlot.THIRD, 1, SignalArrow.class);
-    rig.adaptation("architect", ArchitectWirelessRedstone.class, 1);
-    BlockRef target = rig.place(0, SignatureBench.Y, 10, "target");
-    lever();
+  private BlockRef component(int z, String type, boolean placed) {
+    rig.bench.world.set(new BlockPos(0, Y, z), FakeBlockState.of(type).with("powered", "false").with("face", "floor"));
+    BlockRef block = rig.bench.world.blockAt(0, Y, z);
+    if (placed) {
+      XpProvenance.recordPlacement(block, null);
+    }
+    return block;
+  }
 
-    rig.bench.adapt.post(new ProjectileHitEvent(arrow(), null, target, BlockFace.NORTH));
+  private FakeProjectile shot(String type, EntityRef shooter) {
+    FakeProjectile shot = rig.bench.world.add(new FakeProjectile(Id.minecraft(type), new Loc(rig.bench.world, 0.5D, Y + 0.5D, 2.5D)));
+    shot.setShooter(shooter);
+    return shot;
+  }
+
+  private void hit(BlockRef block, FakeProjectile shot) {
+    rig.bench.adapt.post(new ProjectileHitEvent(shot, null, block, BlockFace.NORTH));
     rig.bench.advance(2);
+  }
 
-    assertThat(rig.bench.player.heardSounds()).isNotEmpty();
+  private void arrow(BlockRef block) {
+    hit(block, shot("arrow", rig.bench.player));
   }
 
   @Test
-  void someoneElsesTargetBlockSendsNothing() {
+  void anArrowOnAPlacedLeverSendsAPulseWithNoRemoteAndLeavesTheLeverAsItWas() {
     rig.learn(AbilitySlot.THIRD, 1, SignalArrow.class);
-    rig.adaptation("architect", ArchitectWirelessRedstone.class, 1);
-    BlockRef target = rig.block(0, SignatureBench.Y, 10, "target");
-    lever();
+    BlockRef lever = component(10, "lever", true);
 
-    rig.bench.adapt.post(new ProjectileHitEvent(arrow(), null, target, BlockFace.NORTH));
-    rig.bench.advance(2);
+    arrow(lever);
 
-    assertThat(rig.bench.player.heardSounds()).isEmpty();
+    assertThat(signals).extracting(BlockRef::pos).containsExactly(lever.pos());
+    assertThat(lever.state().property("powered")).isEqualTo("false");
   }
 
   @Test
-  void aRemoteInTheOffHandIsSentOnceSoTheSecondRemoteGetsItsTurn() {
-    Loc offHandLever = new Loc(rig.bench.world, 4, SignatureBench.Y, 4);
-    Loc packedLever = new Loc(rig.bench.world, -4, SignatureBench.Y, 4);
-    rig.bench.player.inventory().setOffHand(BoundRedstoneTorch.withData(offHandLever, BlockFace.UP));
-    rig.bench.player.inventory().setItem(3, BoundRedstoneTorch.withData(packedLever, BlockFace.UP));
+  void anArrowOnAPlacedStoneButtonSendsAPulse() {
+    rig.learn(AbilitySlot.THIRD, 1, SignalArrow.class);
+    BlockRef button = component(10, "stone_button", true);
 
-    List<ItemRef> remotes = Remotes.bound(rig.bench.player, 32D);
+    arrow(button);
 
-    assertThat(remotes).extracting(Remotes::target).containsExactly(offHandLever, packedLever);
+    assertThat(signals).extracting(BlockRef::pos).containsExactly(button.pos());
   }
 
-  private void lever() {
-    rig.bench.world.set(new BlockPos(4, SignatureBench.Y, 4), FakeBlockState.of("lever").with("powered", "false").with("face", "floor"));
-    rig.bench.player.inventory().setItem(3, BoundRedstoneTorch.withData(new Loc(rig.bench.world, 4, SignatureBench.Y, 4), BlockFace.UP));
+  @Test
+  void aLeverWithoutAPlacementStampSendsNothing() {
+    rig.learn(AbilitySlot.THIRD, 1, SignalArrow.class);
+    BlockRef lever = component(10, "lever", false);
+
+    arrow(lever);
+
+    assertThat(signals).isEmpty();
   }
 
-  private FakeProjectile arrow() {
-    FakeProjectile arrow = rig.bench.world.add(new FakeProjectile(Id.minecraft("arrow"), new Loc(rig.bench.world, 0.5D, SignatureBench.Y + 0.5D, 9.9D)));
-    arrow.setShooter(rig.bench.player);
-    return arrow;
+  @Test
+  void aLeverBeyondTheLevelReachSendsNothing() {
+    rig.learn(AbilitySlot.THIRD, 1, SignalArrow.class);
+    BlockRef lever = component(44, "lever", true);
+
+    arrow(lever);
+
+    assertThat(signals).isEmpty();
+  }
+
+  @Test
+  void aWoodenButtonIsLeftToVanilla() {
+    rig.learn(AbilitySlot.THIRD, 1, SignalArrow.class);
+    BlockRef button = component(10, "oak_button", true);
+
+    arrow(button);
+
+    assertThat(signals).isEmpty();
+  }
+
+  @Test
+  void aLeverTheProtectionDeniesSendsNothing() {
+    rig.learn(AbilitySlot.THIRD, 1, SignalArrow.class);
+    BlockRef lever = component(10, "lever", true);
+    rig.bench.platform.protection().deny(true);
+
+    arrow(lever);
+
+    assertThat(signals).isEmpty();
+  }
+
+  @Test
+  void aSnowballOrAMobsArrowDoesNothing() {
+    rig.learn(AbilitySlot.THIRD, 1, SignalArrow.class);
+    BlockRef lever = component(10, "lever", true);
+
+    hit(lever, shot("snowball", rig.bench.player));
+    hit(lever, shot("arrow", rig.zombie(3.5D, Y, 3.5D)));
+
+    assertThat(signals).isEmpty();
+  }
+
+  @Test
+  void aSecondHitInsideTheCooldownDoesNothing() {
+    rig.learn(AbilitySlot.THIRD, 1, SignalArrow.class);
+    BlockRef lever = component(10, "lever", true);
+
+    arrow(lever);
+    arrow(lever);
+
+    assertThat(signals).hasSize(1);
   }
 }

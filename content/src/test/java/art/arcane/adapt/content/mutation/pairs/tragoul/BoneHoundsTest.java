@@ -43,7 +43,7 @@ class BoneHoundsTest {
     BoneHounds hounds = bench.handler("tragoul", "hunter", AbilitySlot.SECOND, BoneHounds.class);
     StalkersTrail trail = bench.upgrade("hunter", StalkersTrail.class, 1);
     ServantTestRaise.ServantTestMob near = servants.servantAt(4.5D, 0.5D);
-    ServantTestRaise.ServantTestMob far = servants.servantAt(14.5D, 0.5D);
+    ServantTestRaise.ServantTestMob far = servants.servantAt(24.5D, 0.5D);
     FakeLiving prey = MutationKit.zombie(bench.world, 8.5D, SignatureBench.Y, 0.5D);
     bench.platform.host().track(prey);
     trail.wounds.mark(bench.player, prey, 200L, 32D, 16);
@@ -60,7 +60,7 @@ class BoneHoundsTest {
     bench.ability("tragoul", "hunter", AbilitySlot.SECOND, 3);
     BoneHounds hounds = bench.handler("tragoul", "hunter", AbilitySlot.SECOND, BoneHounds.class);
     StalkersTrail trail = bench.upgrade("hunter", StalkersTrail.class, 1);
-    ServantTestRaise.ServantTestMob far = servants.servantAt(14.5D, 0.5D);
+    ServantTestRaise.ServantTestMob far = servants.servantAt(24.5D, 0.5D);
     FakeLiving prey = MutationKit.zombie(bench.world, 8.5D, SignatureBench.Y, 0.5D);
     bench.platform.host().track(prey);
     trail.wounds.mark(bench.player, prey, 200L, 32D, 16);

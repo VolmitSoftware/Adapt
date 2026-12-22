@@ -43,7 +43,6 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -61,11 +60,13 @@ import art.arcane.adapt.platform.event.player.PlayerToggleFlightEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
@@ -80,6 +81,7 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
   private final Cooldowns sneakCarry = cooldowns();
   /** When a masterworked run last lost its sprint; the sneak that caused it may arrive a moment later. */
   private final Cooldowns sprintDrop = cooldowns();
+  private final Map<UUID, Long> heldUntil = playerState();
 
   public AgilityWindUp() {
     super(ID);
@@ -114,11 +116,13 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
   @Handle
   public void on(PlayerQuitEvent e) {
     clearAndRemoveState(e.player());
+    heldUntil.remove(e.player().uuid());
   }
 
   @Handle
   public void on(PlayerDeathEvent e) {
     clearAndRemoveState(e.player());
+    heldUntil.remove(e.player().uuid());
   }
 
   @ReceiveCancelledEvents
@@ -164,6 +168,9 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
         sprintDrop.mark(p.uuid());
         return;
       }
+      if (held(p.uuid())) {
+        return;
+      }
       clearAndRemoveState(p);
       return;
     }
@@ -181,6 +188,34 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
       return;
     }
     clearAndRemoveState(p);
+  }
+
+  /** Whether Wind Up's run has ramped to its top for the player. */
+  public boolean atTopSpeed(PlayerRef p) {
+    AgilityRunRamp.State state = runRamp.states.get(p.uuid());
+    double factor = getLevelPercent(getActiveLevel(p));
+    return state != null && factor > 0D && state.runningTicks >= Math.max(1D, getWindupTicks(factor));
+  }
+
+  /** Keeps the run bonus from resetting when sprint stops until {@code untilMillis}; it never raises it and 0 releases. */
+  public void holdRun(UUID player, long untilMillis) {
+    if (untilMillis <= 0L) {
+      heldUntil.remove(player);
+    } else {
+      heldUntil.put(player, untilMillis);
+    }
+  }
+
+  private boolean held(UUID player) {
+    Long until = heldUntil.get(player);
+    if (until == null) {
+      return false;
+    }
+    if (System.currentTimeMillis() < until) {
+      return true;
+    }
+    heldUntil.remove(player, until);
+    return false;
   }
 
   private boolean carried(PlayerRef p) {
@@ -220,7 +255,7 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
       return;
     }
     boolean carried = carried(p);
-    if (!sprinting && carried && AgilityRunRamp.eligible(p, true)) {
+    if (!sprinting && (carried || held(p.uuid())) && AgilityRunRamp.eligible(p, true)) {
       return;
     }
     if (!sprinting || !AgilityRunRamp.eligible(p, carried) || !hasActiveAdaptation(p)) {
@@ -282,25 +317,16 @@ public class AgilityWindUp extends SimpleAdaptation<AgilityWindUp.Config> {
   }
 
 
-  static void fullSpeedTrailFx(Adaptation<?> owner, PlayerRef p) {
-    Vec3 back = p.movement();
-    Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_FOOTFALL, FxArgs.builder().flag("spark", true).build()),
-        FxPriority.TRAIL, FxKind.AESTHETIC, p,
-        (FxEmitter fx) -> fx.particle(Particles.SOUL_FIRE_FLAME, 1, -back.x() * 0.3D, 0.05D, -back.z() * 0.3D, 0.02D, 0.01D));
-  }
-
   static void igniteFx(Adaptation<?> owner, PlayerRef p) {
     Vec3 back = p.movement();
-    Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_WIND_IGNITE, FxArgs.builder().vector("direction", back).build()),
-        FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-          Loc at = p.location();
-          Vec3 flat = back.withY(0D);
-          Vec3 behind = flat.lengthSquared() < 1.0E-6D ? Vec3.ZERO : flat.normalize().multiply(-1.2D);
-          Looks.tetherRig(owner, at.add(behind.x(), 0.05D, behind.z()), at.add(0D, 0.05D, 0D), 10, Rgb.of(0xFF8A3A),
-              FxKind.AESTHETIC, p);
-          fx.particle(Particles.FLAME, 3, 0, 0.1D, 0, 0.15D, 0.02D)
-              .chord(Sounds.ENTITY_BLAZE_SHOOT, 0.3F, 0.7F, Sounds.BLOCK_FIRE_AMBIENT, 0.4F, 1.4F);
-        });
+    BlockStateRef floor = p.world().blockAt(p.location()).relative(BlockFace.DOWN).state();
+    Vec3 flat = back.withY(0D);
+    Vec3 behind = flat.lengthSquared() < 1.0E-6D ? Vec3.ZERO : flat.normalize().multiply(-0.4D);
+    Fx.cue(owner, p, new FxCue(AgilityMotionIds.CUE_WIND_IGNITE, FxArgs.builder().vector("direction", back).id("floor", floor.type())
+            .build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
+        .particle(Particles.blockCrack(floor), 4, behind.x(), 0.05D, behind.z(), 0.15D, 0.05D)
+        .particle(Particles.CLOUD, 2, behind.x(), 0.1D, behind.z(), 0.1D, 0.02D)
+        .sound(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.35F, 1.5F));
   }
 
   static void chargeFx(Adaptation<?> owner, PlayerRef p, int bracket) {

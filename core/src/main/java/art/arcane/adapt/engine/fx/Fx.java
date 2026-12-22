@@ -5,7 +5,6 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.content.ContentComponent;
-import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -20,14 +19,9 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.WorldRef;
-import art.arcane.adapt.util.common.format.C;
-
-import java.util.EnumMap;
-import java.util.Map;
 
 public final class Fx {
   static final Rgb WHITE = new Rgb(255, 255, 255);
-  private static final Map<C, Rgb> SKILL_COLORS = buildSkillColors();
 
   private Fx() {
   }
@@ -165,15 +159,7 @@ public final class Fx {
     if (skill == null) {
       return WHITE;
     }
-    return colorOf(SkillHost.legacyColor(skill.getColor()));
-  }
-
-  static Rgb colorOf(C color) {
-    if (color == null) {
-      return WHITE;
-    }
-    Rgb resolved = SKILL_COLORS.get(color);
-    return resolved == null ? WHITE : resolved;
+    return skill.getColor();
   }
 
   private static FxEmitter emitter(boolean particles, boolean sounds, Rgb color, WorldRef world, double x, double y, double z, FxPriority priority) {
@@ -184,21 +170,5 @@ public final class Fx {
       return WorldEmitter.NO_OP;
     }
     return WorldEmitter.create(world, x, y, z, priority, FxViewers.DEFAULT_CULL_RADIUS, particles, sounds, color);
-  }
-
-  private static Map<C, Rgb> buildSkillColors() {
-    EnumMap<C, Rgb> colors = new EnumMap<>(C.class);
-    for (C candidate : C.values()) {
-      if (!candidate.isColor()) {
-        continue;
-      }
-      try {
-        int rgb = Integer.decode(candidate.hex()) & 0xFFFFFF;
-        colors.put(candidate, Rgb.of(rgb));
-      } catch (Throwable ignored) {
-        colors.put(candidate, WHITE);
-      }
-    }
-    return colors;
   }
 }

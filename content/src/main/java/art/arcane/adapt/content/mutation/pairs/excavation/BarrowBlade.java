@@ -143,7 +143,7 @@ public final class BarrowBlade extends PairAbility<BarrowBlade.Config> {
     @ConfigDoc(value = "Milliseconds between graves for one player.", impact = "Higher values space graves out.")
     long graveCooldownMillis = 20_000L;
     @ConfigDoc(value = "Chance a sword kill on a grave mob turns up a find at levels 1, 2 and 3.", impact = "Higher values pay out more often.")
-    double[] rollChanceByLevel = {0.3D, 0.5D, 0.7D};
+    double[] rollChanceByLevel = {0.45D, 0.75D, 1D};
     @ConfigDoc(value = "Damage the sharpened sword adds per hit at levels 1, 2 and 3.", impact = "Higher values make the edge stronger.")
     double[] sharpByLevel = {1D, 2D, 3D};
     @ConfigDoc(value = "Milliseconds the edge lasts at levels 1, 2 and 3.", impact = "Higher values keep the sword sharp longer.")

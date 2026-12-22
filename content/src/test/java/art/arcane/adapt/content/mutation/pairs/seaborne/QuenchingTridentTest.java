@@ -41,7 +41,7 @@ class QuenchingTridentTest {
     EntityDamageByEntityEvent hit = sea.tridentHit(sea.throwTrident(), zombie, 4D);
     sea.bench.advance(1);
 
-    assertThat(hit.damage()).isEqualTo(6D);
+    assertThat(hit.damage()).isEqualTo(7D);
     assertThat(zombie.fireTicks()).isZero();
     assertThat(neighbour.hasEffect(Id.minecraft("blindness"))).isTrue();
   }

@@ -36,6 +36,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -51,14 +52,19 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
 
 public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
   public static final Id ID = Id.adapt("unarmed/grapple");
+  private static final Set<BiPredicate<PlayerRef, BlockRef>> BLOCK_GRABS = ConcurrentHashMap.newKeySet();
   private final UnarmedShockwave landing = new UnarmedShockwave(this, (PlayerRef player, List<LivingRef> hits) -> {
   });
   private final UnarmedGrab grab = new UnarmedGrab(this, playerState(), playerState(), cooldowns(),
@@ -114,7 +120,7 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
     }
 
     PlayerRef p = attack.attacker();
-    if (ItemKinds.isTool(p.inventory().mainHand()) || ItemKinds.isTool(p.inventory().offHand())) {
+    if (!UnarmedHands.bare(p)) {
       return;
     }
 
@@ -161,6 +167,7 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
   }
 
   private void land(PlayerRef player, LivingRef target, boolean push) {
+    UnarmedGrab.landed(player, target);
     Fx.cue(this, target, FxCue.of(UnarmedDeclarations.cue("hurl_land")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx.particle(Particles.CLOUD, 3, 0, 0.08D, 0, 0.14D, 0.015D)
             .sound(Sounds.ENTITY_PLAYER_SMALL_FALL, 0.65F, 0.8F));
@@ -172,6 +179,42 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
         getConfig().masterworkLandingForce, getConfig().masterworkLandingUpwardForce, 0D, UnarmedShockwave.FULL_CIRCLE,
         candidateLimit, UnarmedShockwave.affectedLimit(candidateLimit, candidateLimit),
         0, Set.of(player.uuid(), target.uuid())));
+  }
+
+  /**
+   * Grapple's carrier hold on {@code target} for at most {@code ticks}, under its claim, boss and target rules;
+   * {@code allowSword} lets a sword stay in the main hand. False without Grapple.
+   */
+  public boolean grab(PlayerRef player, LivingRef target, int ticks, boolean allowSword) {
+    ItemRef main = player.inventory().mainHand();
+    if (ItemKinds.isTool(player.inventory().offHand()) || (ItemKinds.isTool(main) && !(allowSword && ItemKinds.isSword(main)))) {
+      return false;
+    }
+    return grab.grab(player, target, getActiveLevel(player), ticks * 50L);
+  }
+
+  /** The damage Grapple's landing deals at the player's level; 0 without Grapple. */
+  public double landingDamage(PlayerRef player) {
+    int level = getActiveLevel(player);
+    return level <= 0 ? 0D : getConfig().landingDamageBase + (getLevelPercent(level) * getConfig().landingDamageFactor);
+  }
+
+  /**
+   * Offers a grapple-key grab aimed at a block, with no creature in reach, to {@code grab}; the first listener that
+   * returns true takes it and owns what follows.
+   */
+  public static Subscription onBlockGrab(BiPredicate<PlayerRef, BlockRef> grab) {
+    BLOCK_GRABS.add(grab);
+    return () -> BLOCK_GRABS.remove(grab);
+  }
+
+  static boolean offerBlock(PlayerRef player, BlockRef block) {
+    for (BiPredicate<PlayerRef, BlockRef> listener : BLOCK_GRABS) {
+      if (listener.test(player, block)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   static void grabFx(Adaptation<?> owner, PlayerRef p, LivingRef victim) {
@@ -243,6 +286,10 @@ public class UnarmedGrapple extends SimpleAdaptation<UnarmedGrapple.Config> {
     double masterworkLandingUpwardForce = 0.3;
     @ConfigDoc(value = "Most enemies one masterwork landing shockwave pushes.", impact = "Lower values cap the shockwave in crowds; clamped to 16.")
     int masterworkLandingMaxTargets = 8;
+    @ConfigDoc(value = "Damage a hurled creature takes where Grapple lands it at level 1, as pairs deal it.", impact = "Higher values make landings hurt more.")
+    double landingDamageBase = 2;
+    @ConfigDoc(value = "Additional landing damage granted at max level.", impact = "Higher values make landings hurt more as levels increase.")
+    double landingDamageFactor = 4;
     @ConfigDoc(value = "Longest a hurl is followed for its landing, in ticks.", impact = "Higher values catch landings after longer flights.")
     int masterworkMaxFlightTicks = 60;
     @ConfigDoc(value = "Mastery Wrestler: Weakness amplifier on a grabbed player while held; 0 is Weakness I.", impact = "Higher values weaken held players more.")

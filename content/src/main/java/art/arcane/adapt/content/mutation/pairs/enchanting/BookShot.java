@@ -154,7 +154,7 @@ public final class BookShot extends PairAbility<BookShot.Config> {
     @ConfigDoc(value = "Enchantments the book lends at levels 1, 2 and 3.", impact = "Higher values lend more of the book.")
     int[] lentByLevel = {1, 2, 3};
     @ConfigDoc(value = "Highest level a lent enchantment works at, at levels 1, 2 and 3.", impact = "Higher values lend stronger enchantments.")
-    int[] levelCapByLevel = {1, 2, 10};
+    int[] levelCapByLevel = {2, 4, 10};
     @ConfigDoc(value = "Damage share each lent Power level adds, as vanilla Power counts it.", impact = "Higher values make lent Sharpness hit harder.")
     double powerPerLevel = 0.25D;
     @ConfigDoc(value = "Ticks a lent Flame sets the target burning.", impact = "Higher values burn longer.")

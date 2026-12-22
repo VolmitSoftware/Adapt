@@ -19,14 +19,6 @@ public final class BreakOrder {
   private BreakOrder() {
   }
 
-  /** Lowest first, nearest the origin's column first within a layer: a trunk cracking from the cut upward. */
-  public static <T> List<T> bottomUp(Collection<T> blocks, Function<T, BlockPos> position, BlockPos origin) {
-    List<T> ordered = new ArrayList<>(blocks);
-    ordered.sort(Comparator.comparingInt((T block) -> position.apply(block).y())
-        .thenComparingInt((T block) -> horizontal(position.apply(block), origin)));
-    return ordered;
-  }
-
   /** Nearest the origin first: rings spreading out from the struck block. */
   public static <T> List<T> outward(Collection<T> blocks, Function<T, BlockPos> position, BlockPos origin) {
     List<T> ordered = new ArrayList<>(blocks);
@@ -108,12 +100,6 @@ public final class BreakOrder {
     double second = useY ? at.y() - origin.y() : at.z() - origin.z();
     double theta = Math.atan2(second, first);
     return theta < 0D ? theta + Math.PI * 2D : theta;
-  }
-
-  private static int horizontal(BlockPos at, BlockPos origin) {
-    int dx = at.x() - origin.x();
-    int dz = at.z() - origin.z();
-    return dx * dx + dz * dz;
   }
 
   private static int distanceSquared(BlockPos at, BlockPos origin) {

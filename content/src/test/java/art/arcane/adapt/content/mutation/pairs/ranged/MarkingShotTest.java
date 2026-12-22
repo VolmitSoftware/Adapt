@@ -42,7 +42,7 @@ class MarkingShotTest {
   }
 
   @Test
-  void theNearestPetChasesTheMarkAndBitesHarderAtTheFirstLevel() {
+  void theTwoNearestPetsChaseTheMarkAndBitesHarderAtTheFirstLevel() {
     bench.ability("ranged", "taming", AbilitySlot.FIRST, 1);
     RangedMob near = RangedMob.pet(bench.platform, bench.player, 2D, 0D);
     RangedMob far = RangedMob.pet(bench.platform, bench.player, 6D, 0D);
@@ -51,9 +51,9 @@ class MarkingShotTest {
     bench.advance(1);
 
     assertThat(near.target()).isSameAs(zombie);
-    assertThat(far.target()).isNull();
+    assertThat(far.target()).isSameAs(zombie);
     assertThat(bite(near).damage()).isEqualTo(5D);
-    assertThat(bite(far).damage()).isEqualTo(4D);
+    assertThat(bite(far).damage()).isEqualTo(5D);
   }
 
   @Test

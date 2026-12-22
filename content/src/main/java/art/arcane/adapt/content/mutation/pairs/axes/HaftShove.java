@@ -120,7 +120,7 @@ public final class HaftShove extends PairAbility<HaftShove.Config> {
     @ConfigDoc(value = "Share of Shockwave Clap's shove at levels 1, 2 and 3.", impact = "Higher values throw side targets farther.")
     double[] shoveShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Chance the main target drops its weapon at levels 1, 2 and 3.", impact = "Higher values disarm more often.")
-    double[] disarmChanceByLevel = {0.10D, 0.15D, 0.20D};
+    double[] disarmChanceByLevel = {0.25D, 0.4D, 0.6D};
     @ConfigDoc(value = "Outward shove at full strength, in blocks per tick.", impact = "Higher values push harder.")
     double shove = 0.9D;
     @ConfigDoc(value = "Upward shove at full strength, in blocks per tick.", impact = "Higher values lift side targets more.")

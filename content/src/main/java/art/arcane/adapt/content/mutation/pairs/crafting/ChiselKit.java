@@ -140,7 +140,7 @@ public final class ChiselKit extends PairAbility<ChiselKit.Config> {
   @ConfigDescription("Flint and an iron nugget craft a chisel that chisels ore like Ore Chisel without wearing your pickaxe.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Uses a chisel lasts at levels 1, 2 and 3.", impact = "Higher values make chisels last longer.")
-    int[] usesByLevel = {8, 16, 24};
+    int[] usesByLevel = {16, 32, 64};
     @ConfigDoc(value = "Chance each use chips off a piece of the ore.", impact = "Higher values chip more ore.")
     double dropChance = 0.25D;
 

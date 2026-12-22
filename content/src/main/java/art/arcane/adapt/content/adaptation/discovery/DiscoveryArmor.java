@@ -34,13 +34,11 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
-import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -52,8 +50,8 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.value.Vec3;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
 import java.util.List;
@@ -73,6 +71,7 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
   private final Cooldowns updateThrottle = cooldowns();
   private final Map<UUID, Double> appliedArmor = playerState();
   private final WorldArmor armor = new WorldArmor(this, appliedArmor);
+  private final WorldArmorFx armorFx = new WorldArmorFx(this, playerState());
   private final Map<UUID, Long> bonusStatAt = playerState();
   private final Map<UUID, Boolean> legacyPurged = playerState();
   private final Map<UUID, Long> coverAt = playerState();
@@ -117,6 +116,7 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
   @Override
   public void unregister() {
     armor.clear();
+    armorFx.clear();
     bonusStatAt.clear();
     legacyPurged.clear();
     super.unregister();
@@ -198,8 +198,8 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
     }
 
     UUID playerId = player.uuid();
-    WorldArmor.Change change = mastery(player, Survivor.ID) ? armor.toward(player, survivorTarget(player))
-        : armor.update(player, getActiveLevel(player));
+    WorldArmor.Sample shell = armor.sample(player.location(), getActiveLevel(player));
+    WorldArmor.Change change = armor.toward(player, mastery(player, Survivor.ID) ? survivorTarget(player, shell.armor()) : shell.armor());
     double oldArmor = change.before();
     double lerpedArmor = change.after();
     if (lerpedArmor > 0D) {
@@ -211,23 +211,21 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
       bonusStatAt.remove(playerId);
     }
 
-    if (Math.round(lerpedArmor) != Math.round(oldArmor) && Math.round(lerpedArmor) > 0) {
-      cue(player.location(), new FxCue(DiscoveryDeclarations.CUE_WORLD_ARMOR, FxArgs.builder().number("armor", lerpedArmor).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> {
-        TradeLooks.frameRig(this, player.location().add(0D, 0.9D, 0D), Vec3.UP, TradeLooks.Frame.GEM, 0.95D, 0.5D, 0D, 10,
-            new Rgb(150, 170, 190), FxKind.AESTHETIC, player);
-        emitter.chord(Sounds.BLOCK_STONE_PLACE, 0.5F, 0.7F, Sounds.BLOCK_AMETHYST_BLOCK_STEP, 0.3F, 1.2F);
-      });
-    } else if (lerpedArmor > 6D && ThreadLocalRandom.current().nextInt(20) == 0) {
+    if (!armorFx.changed(player, lerpedArmor, shell.block()) && lerpedArmor > 6D && ThreadLocalRandom.current().nextInt(20) == 0) {
       cue(player, new FxCue(DiscoveryDeclarations.CUE_ARMOR_GLEAM, FxArgs.builder().number("armor", lerpedArmor).build()),
           FxPriority.AMBIENT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
               .particle(Particles.CRIT, 2, 0, 0, 0, 0.05D, 0.01D));
     }
   }
 
+  /** Unity Prime's World Armor: its changes show through this adaptation's gate, so only one stream of chips plays. */
+  public void showChange(PlayerRef player, double after, @Nullable Id block) {
+    armorFx.changed(player, after, block);
+  }
+
   /** Survivor: the cover's armor plus the extra, held at the last applied armor for the hold time after leaving cover. */
-  double survivorTarget(PlayerRef player) {
+  double survivorTarget(PlayerRef player, double cover) {
     long now = System.currentTimeMillis();
-    double cover = armor.armorAt(player.location(), getActiveLevel(player));
     if (cover > 0D) {
       coverAt.put(player.uuid(), now);
     }
@@ -255,6 +253,7 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
       PlayerRef player = AdaptApi.platform().host().player(playerId);
       if (player == null || !player.isOnline()) {
         armor.forget(playerId);
+        armorFx.forget(playerId);
         continue;
       }
 
@@ -276,6 +275,7 @@ public class DiscoveryArmor extends SimpleAdaptation<DiscoveryArmor.Config> {
 
   private void removeArmorModifier(PlayerRef player) {
     armor.remove(player);
+    armorFx.forget(player.uuid());
     bonusStatAt.remove(player.uuid());
   }
 

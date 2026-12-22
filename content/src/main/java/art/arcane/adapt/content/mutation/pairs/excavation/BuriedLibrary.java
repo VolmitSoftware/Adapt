@@ -56,7 +56,7 @@ public final class BuriedLibrary extends PairAbility<BuriedLibrary.Config> {
     if (getActiveLevel(player) <= 0) {
       return;
     }
-    double chance = getConfig().bookChance * (wet(player) ? 2D : 1D);
+    double chance = getConfig().bookChance * (Digging.wet(player) ? 2D : 1D);
     if (Finds.rolls(e, chance, "sand", "red_sand", "gravel", "mud", "clay")) {
       fire(player, null, e.block().center(), Mutations.farmed(e.block()), e.block().center());
     }
@@ -70,7 +70,8 @@ public final class BuriedLibrary extends PairAbility<BuriedLibrary.Config> {
     }
     ThreadLocalRandom random = ThreadLocalRandom.current();
     Id enchantment = Finds.pick(getConfig().enchantments);
-    int level = 1 + random.nextInt(Math.max(1, byLevel(getConfig().maxBookLevelByLevel, use.level())));
+    int cap = AdaptApi.platform().host().registries().enchantmentMaxLevel(enchantment);
+    int level = 1 + random.nextInt(Math.max(1, Math.min(cap, byLevel(getConfig().maxBookLevelByLevel, use.level()))));
     ItemRef book = AdaptApi.platform().host().items().create(ENCHANTED_BOOK, 1);
     book.setStoredEnchantment(enchantment, level);
     ExcavationFinds.surface(use.player(), at, book, null);
@@ -81,17 +82,12 @@ public final class BuriedLibrary extends PairAbility<BuriedLibrary.Config> {
     return Outcome.INSTANT;
   }
 
-  private static boolean wet(PlayerRef player) {
-    Loc at = player.location();
-    return player.isInWater() || player.world().isRainingAt(at.blockX(), at.blockY(), at.blockZ());
-  }
-
-  @ConfigDescription("Loose soft-ground digs can turn up an enchanted book, twice as often in water or rain.")
+  @ConfigDescription("Uncover enchanted books in loose soil, twice as often in water or rain. Higher ranks can roll stronger books, up to the natural limit of each enchantment.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a loose soft-ground dig turns up a book.", impact = "Higher values find more books.")
     double bookChance = 0.01D;
     @ConfigDoc(value = "Highest enchantment level a found book can carry at levels 1, 2 and 3.", impact = "Higher values find stronger books.")
-    int[] maxBookLevelByLevel = {1, 2, 3};
+    int[] maxBookLevelByLevel = {2, 3, 4};
     @ConfigDoc(value = "Enchantments a found book can carry.", impact = "Changes what books turn up.")
     List<String> enchantments = new ArrayList<>(List.of("efficiency", "unbreaking", "fortune", "protection",
         "sharpness", "power", "feather_falling", "respiration"));

@@ -110,7 +110,7 @@ public final class HuntedBlink extends PairAbility<HuntedBlink.Config> {
   @ConfigDescription("A hit that sets off Blood Frenzy makes Phase Step's blink ready again.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Shortest time between two rearms at levels 1, 2 and 3, in milliseconds.", impact = "Lower values rearm the blink more often.")
-    long[] intervalMillisByLevel = {12_000L, 9_000L, 6_000L};
+    long[] intervalMillisByLevel = {8000L, 6000L, 4000L};
     @ConfigDoc(value = "Ticks the readied blink shows at the screen edge where the client draws it.", impact = "Higher values keep the cue up longer.")
     int pipTicks = 40;
     @ConfigDoc(value = "Speed the frenzy burst keeps along the blink when the readied blink fires, in blocks per tick.", impact = "Higher values carry more of the burst through the blink.")

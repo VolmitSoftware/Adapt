@@ -64,9 +64,9 @@ class BlinkChargeTest {
   }
 
   @Test
-  void theFirstLevelCannotReachSixBlocksOut() {
+  void theFirstLevelCannotReachEightBlocksOut() {
     learn(1);
-    FakeLiving far = farZombie(6.6D);
+    FakeLiving far = farZombie(8.6D);
     zombie.remove();
     bench.player.setSprinting(true);
 

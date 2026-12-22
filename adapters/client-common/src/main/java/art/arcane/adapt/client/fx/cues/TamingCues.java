@@ -24,6 +24,13 @@ public final class TamingCues {
         pack(cues);
         lines(cues);
         TamingHitCues.register(cues);
+        TamingPairCues.register(cues);
+        TamingAgilityCues.register(cues);
+        TamingArchitectCues.register(cues);
+        TamingAxesCues.register(cues);
+        TamingBlockingCues.register(cues);
+        TamingGolemancyCues.register(cues);
+        TamingHerbalismCues.register(cues);
     }
 
     private static void bonds(CueSet cues) {
@@ -102,11 +109,6 @@ public final class TamingCues {
         cues.cue("vigor", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.point(k.brush("minecraft:heart"), k.at(0, 0.38, 0), new Vec3(0, 0.035, 0));
-            }
-        });
-        cues.cue("stable_bias", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:entity.horse.breathe", 0.4D, 1.2D);
             }
         });
         cues.cue("pack_might", 1, (CueKit k) -> {
@@ -197,25 +199,6 @@ public final class TamingCues {
                 k.sound("minecraft:entity.skeleton.step", 0.4D, 1.2D + (k.age() - 4) / 30.0D);
             }
         });
-        cues.cue("sharpen", 6, (CueKit k) -> {
-            if (k.at(0) || k.at(4)) {
-                Vec3 wheel = k.anchor().add(CueKit.flat(k.look()).multiply(0.6D));
-                Vec3 spoke = CueKit.side(k.look()).multiply(0.25D);
-                k.cone(k.brush("steel_spark").tint(STEEL), wheel.add(spoke), CueKit.side(k.look()).add(0.0D, 0.6D, 0.0D), 30.0D, 3, 0.15D, 0.3D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:block.grindstone.use", 0.7D, 1.2D);
-            }
-        });
-        cues.cue("growth", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.point(k.brush("minecraft:happy_villager"), k.at(0, 0.26, 0), new Vec3(0, 0.035, 0));
-            }
-        });
-        cues.cue("reap", 1, (CueKit k) -> {
-        });
-        cues.cue("stone_back", 1, (CueKit k) -> {
-        });
         cues.cue("ward_glyph", 10, (CueKit k) -> {
             int protection = Math.max(1, Math.min(16, k.integer("protection", 4)));
             double radius = 0.45D + protection * 0.025D;
@@ -242,24 +225,10 @@ public final class TamingCues {
                 k.sound("minecraft:block.fire.extinguish", 0.3D, 1.6D);
             }
         });
-        cues.cue("splash_leap", 10, (CueKit k) -> {
-            Vec3 to = target(k);
-            Vec3 along = to.subtract(k.anchor());
-            if (k.at(0)) {
-                k.cone(k.brush("dustwave"), k.anchor(), along.multiply(-1.0D), 35.0D, 6, 0.1D, 0.2D);
-                k.sound("minecraft:entity.wolf.ambient", 0.6D, 1.5D);
-            }
-            if (k.during(0, 5)) {
-                double t = k.age() / 5.0D;
-                k.point(k.brush("speedline").tint(BOND), k.anchor().add(along.multiply(t)).add(0.0D, Math.sin(t * Math.PI) * 1.0D, 0.0D), Vec3.ZERO);
-            }
-        });
     }
 
     private static void lines(CueSet cues) {
         cues.cue("stone_flecks", 1, (CueKit k) -> chime(k, "minecraft:block.stone.hit", 0.5D, 0.8D));
-        cues.cue("bubble_trail", 1, (CueKit k) -> chime(k, "minecraft:entity.dolphin.splash", 0.5D, 1.2D));
-        cues.cue("red_pulse", 1, (CueKit k) -> chime(k, "minecraft:entity.wolf.hurt", 0.4D, 0.8D));
         cues.cue("glyph_lift", 16, (CueKit k) -> {
             Vec3 span = UnarmedCues.offset(k);
             if (k.at(0)) {

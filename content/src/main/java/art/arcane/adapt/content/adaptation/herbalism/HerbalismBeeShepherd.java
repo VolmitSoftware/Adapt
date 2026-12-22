@@ -43,6 +43,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.mutation.pairs.BeeFlight;
+import art.arcane.adapt.content.mutation.pairs.SummonedBees;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -210,7 +211,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
       if (sent >= getConfig().masterworkSwarmBees) {
         break;
       }
-      if (entity instanceof MobRef bee && isBee(bee) && bee.isValid() && !bee.isDead()) {
+      if (entity instanceof MobRef bee && isWildBee(bee) && bee.isValid() && !bee.isDead()) {
         BeeFlight.fly(bee, mob::location, 1.4D, 1D, SWARM_TICKS);
         sent++;
       }
@@ -518,7 +519,7 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
     int fresh = 0;
     Vec3 target = center.add(0, 0.75, 0).position();
     for (EntityRef entity : p.nearbyEntities(radius, radius, radius)) {
-      if (!isBee(entity)) {
+      if (!isWildBee(entity)) {
         continue;
       }
       MobRef bee = (MobRef) entity;
@@ -550,6 +551,11 @@ public class HerbalismBeeShepherd extends SimpleAdaptation<HerbalismBeeShepherd.
 
   public static boolean isBee(EntityRef entity) {
     return entity instanceof MobRef && BEE.equals(entity.type());
+  }
+
+  /** A bee that lives in the world, not one an ability conjured for a moment. */
+  public static boolean isWildBee(EntityRef entity) {
+    return isBee(entity) && !SummonedBees.isSummoned(entity);
   }
 
   public static int growthAttemptsWithBees(int baseAttempts, int bees, int maxBonusBees, double bonusPerBee) {

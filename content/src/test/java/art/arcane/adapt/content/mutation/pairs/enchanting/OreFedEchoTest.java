@@ -40,7 +40,7 @@ class OreFedEchoTest {
     assertThat(bench.handler("enchanting", "pickaxe", AbilitySlot.FIRST, OreFedEcho.class)).isNotNull();
     bench.player.inventory().setOffHand(Moves.book("sharpness", 1));
 
-    mine("diamond_ore", 10, 3);
+    mine("diamond_ore", 10, 2);
     assertThat(level()).isEqualTo(1);
     mine("diamond_ore", 10, 1);
 

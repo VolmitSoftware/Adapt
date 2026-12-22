@@ -1,6 +1,8 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -14,23 +16,30 @@ import static art.arcane.adapt.client.fx.cues.TimeThreads.draw;
 final class ChronosPairHoldCues {
     private static final Rgb BLOOD = Rgb.of(0x8A0F14);
     private static final int TIDE = 0x8FE3F0;
+    static final int FROZEN_PREY_TICKS = 10;
+    static final int PACK_BITE_TICKS = 10;
+    static final int PRINT_EVERY = 8;
+    static final int PRINT_TICKS = 20;
+    private static final Id TEETH = Shells.texture("teeth");
+    private static final Id PAWS = Shells.texture("paws");
 
     private ChronosPairHoldCues() {
     }
 
     static void register(CueSet cues) {
         cues.cue("arrow_stop", 1, ChronosPairHoldCues::arrowStop);
-        cues.cue("frozen_prey", 1, ChronosPairHoldCues::frozenPrey);
+        cues.cue("frozen_prey", FROZEN_PREY_TICKS, ChronosPairHoldCues::frozenPrey);
         cues.cue("hanging_draw", 1, ChronosPairHoldCues::hangingDraw);
         cues.cue("held_bleed", 10, ChronosPairHoldCues::heldBleed);
         cues.cue("held_bleed_release", 1, ChronosPairHoldCues::heldBleedRelease);
         cues.cue("held_combo", 1, ChronosPairHoldCues::heldCombo);
         cues.cue("held_fireballs", 2, ChronosPairHoldCues::heldFireballs);
         cues.cue("lava_hover", 1, ChronosPairHoldCues::lavaHover);
+        cues.cue("pack_in_stasis", PACK_BITE_TICKS, ChronosPairHoldCues::packInStasis);
+        cues.cue("pack_in_stasis_free", 2400, ChronosPairHoldCues::packInStasisFree);
         cues.cue("pearl_stasis", 200, ChronosPairHoldCues::pearlStasis);
         cues.cue("seen_this_shot", 1, ChronosPairHoldCues::seenThisShot);
         cues.cue("shattered_stillness", 2, ChronosPairHoldCues::shatteredStillness);
-        cues.cue("stalled_graves", 4, ChronosPairHoldCues::stalledGraves);
         cues.cue("stopped_tide", 1, ChronosPairHoldCues::stoppedTide);
         cues.cue("suspended_smash", 1, ChronosPairHoldCues::suspendedSmash);
     }
@@ -42,11 +51,92 @@ final class ChronosPairHoldCues {
         k.sound("minecraft:block.amethyst_block.resonate", 0.45D, 1.6D);
     }
 
-    /** Two fine splinters of frost bite down at the pinned target. */
-    private static void frozenPrey(CueKit k) {
-        draw(k, k.anchor(), ICE, 0.52, 7, 0.07, -11,6,-2, -7,1,0, -8,2,2, -4,-8,4);
-        draw(k, k.anchor(), 0x88C9E0, 0.48, 9, 0.05, 8,3,1, 5,-2,4, 7,-1,3, 4,-6,1);
-        k.sound("minecraft:entity.illusioner.mirror_move", 0.4D, 1.4D);
+    /**
+     * Frozen Prey: each hit on the pinned mob puffs two grey smoke tongues out of the struck point, curling along the
+     * body to either side, and shakes a few sand grains loose from its middle.
+     */
+    static void frozenPrey(CueKit k) {
+        Vec3 hit = k.heading();
+        Vec3 side = CueKit.side(hit);
+        Vec3 start = k.anchor().subtract(hit.multiply(0.05D));
+        if (k.at(0)) {
+            k.sound("minecraft:block.wool.hit", 0.5D, 0.8D);
+            k.sound("minecraft:block.sand.step", 0.3D, 1.2D);
+        }
+        if (k.age() < FROZEN_PREY_TICKS) {
+            double alpha = 0.6D * k.envelope(2, 6);
+            double rise = 0.1D * k.age() / (FROZEN_PREY_TICKS - 1.0D);
+            smokeTongue(k, 0, start, side, hit, rise, SkillMaterial.STEALTH_SMOKE.packed(), alpha);
+            smokeTongue(k, 1, start, side.multiply(-1.0D), hit, rise, SkillMaterial.STEALTH_WOOL.packed(), alpha);
+        }
+        if (k.at(1)) {
+            Vec3 middle = k.anchor().add(0.0D, -0.1D * Math.max(0.5D, k.number("height", 1.95D)), 0.0D);
+            ChronosArt.sandFall(k, middle, 4, 0.15D);
+        }
+    }
+
+    /** One tongue of smoke from {@code start} along the body toward {@code side}, its tip bent back toward the striker. */
+    static Vec3[] tongueKnots(Vec3 side, Vec3 hit, double rise) {
+        return new Vec3[]{new Vec3(0.0D, rise, 0.0D), side.multiply(0.1D).add(0.0D, 0.05D + rise, 0.0D),
+                side.multiply(0.2D).add(0.0D, 0.12D + rise, 0.0D),
+                side.multiply(0.25D).add(0.0D, 0.15D + rise, 0.0D).subtract(hit.multiply(0.08D))};
+    }
+
+    private static void smokeTongue(CueKit k, int slot, Vec3 start, Vec3 side, Vec3 hit, double rise, int tint, double alpha) {
+        Vec3[] knots = tongueKnots(side, hit, rise);
+        double[] widths = {0.07D, 0.05D, 0.025D, 0.001D};
+        k.mesh(slot, WorldMeshes.ribbon(MeshArt.BAND, start, knots, widths).tint(tint).alpha(alpha));
+    }
+
+    /**
+     * Pack in Stasis: where the pet's jaws met the pinned mob, a warm-hide tooth mark closes on its flank facing the pet
+     * and spills a few grains of sand, with the pet's own bite noise.
+     */
+    static void packInStasis(CueKit k) {
+        double radius = Math.max(0.1D, k.number("radius", 0.3D));
+        Vec3 bite = k.heading();
+        Vec3 across = CueKit.side(bite);
+        double gap = 0.1D * Math.max(0.0D, 1.0D - k.age() / 2.0D);
+        double tall = 0.5D * radius;
+        double alpha = k.envelope(1, 6);
+        int hide = SkillMaterial.TAMING_HIDE.packed();
+        Vec3 upper = k.anchor().add(0.0D, gap * 0.5D + tall * 0.5D, 0.0D);
+        Vec3 lower = k.anchor().add(0.0D, -gap * 0.5D - tall * 0.5D, 0.0D);
+        k.mesh(0, jaw(upper, radius, tall, across).tint(hide).alpha(alpha));
+        k.mesh(1, jaw(lower, radius, tall, across).rows(1.0D, 0.0D).tint(hide).alpha(alpha));
+        if (k.at(0)) {
+            k.sound("minecraft:block.sand.break", 0.4D, 1.3D);
+            Id pet = k.id("pet", null);
+            String path = pet == null ? "" : pet.path();
+            if (path.equals("wolf")) {
+                k.sound("minecraft:entity.wolf.growl", 0.3D, 1.3D);
+            } else if (path.equals("cat")) {
+                k.sound("minecraft:entity.cat.hiss", 0.3D, 1.2D);
+            } else {
+                k.sound("minecraft:entity.fox.bite", 0.4D, 1.0D);
+            }
+        }
+        if (k.at(2)) {
+            ChronosArt.sandFall(k, k.anchor(), 4, 0.05D);
+        }
+    }
+
+    /** One jaw of teeth, upright at {@code centre} and square to the bite, {@code 2 * radius} wide. */
+    static WorldMeshes.Mesh jaw(Vec3 centre, double radius, double tall, Vec3 across) {
+        return WorldMeshes.card(TEETH, centre, new double[]{radius, radius}, new double[]{tall * 0.5D, -tall * 0.5D})
+                .across(across);
+    }
+
+    /** A pet moving freely through its owner's stopped field leaves faint sand paw prints behind it. */
+    static void packInStasisFree(CueKit k) {
+        Vec3 moving = CueKit.flat(k.motion());
+        if (moving.lengthSquared() <= 0.05D * 0.05D || !k.every(PRINT_EVERY)) {
+            return;
+        }
+        Vec3 heading = moving.normalize();
+        Vec3 floor = k.ground();
+        MeshArt.flat(k, PAWS, floor.subtract(heading.multiply(0.15D)), heading, 0.3D, 0.3D, PRINT_TICKS,
+                SkillMaterial.CHRONOS_SAND.packed(), 0.5D);
     }
 
     /** A bent bowstring springs past the grip and snaps back. */
@@ -142,19 +232,6 @@ final class ChronosPairHoldCues {
                         spoke.multiply(0.04D).add(0.0D, -0.05D, 0.0D));
             }
             k.sound("minecraft:block.amethyst_cluster.break", 0.6D, 0.6D);
-        }
-    }
-
-    /** A crooked root grabs the risen mob at the ankle. */
-    private static void stalledGraves(CueKit k) {
-        Vec3 ground = k.at(0.0D, -0.9D, 0.0D);
-        if (k.at(0)) {
-            k.cone(k.brush("adapt:dirt_clod"), ground, Vec3.UP, 35.0D, 8, 0.12D, 0.24D);
-            k.sound("minecraft:block.rooted_dirt.break", 0.7D, 0.8D);
-        }
-        if (k.at(3)) {
-            draw(k, ground, 0x986F53, 0.63, 9, 0.073, 8,0,4, 5,4,3, 4,2,5, -1,3,6, -4,8,3);
-            k.sound("minecraft:item.lodestone_compass.lock", 0.5D, 0.8D);
         }
     }
 

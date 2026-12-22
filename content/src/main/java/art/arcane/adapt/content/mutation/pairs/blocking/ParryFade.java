@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -9,6 +10,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
@@ -16,6 +18,7 @@ import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -29,10 +32,11 @@ import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Blocking leading Stealth, second ability: a parry leaves a shadow where you stood and slips you a step aside. The
@@ -49,6 +53,7 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().stepBlocksByLevel, level), 0), 1);
     statLore(v, Format.duration(byLevel(getConfig().decoyTicksByLevel, level) * 50D, 0), 2);
+    statLore(v, Format.pc(byLevel(getConfig().ambushShare, level), 0), 3);
   }
 
   @Override
@@ -123,6 +128,26 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
   private record Fade(UUID mob, long until) {
   }
 
+  @Handle(priority = EventPriority.HIGH)
+  public void ambush(EntityDamageByEntityEvent event) {
+    if (!(event.damager() instanceof PlayerRef player) || !(event.entity() instanceof MobRef target)
+        || AbilityDamage.dealing() || AbilityDamage.fixed(event) || event.damage() <= 0D) {
+      return;
+    }
+    Fade fade = fades.get(player.uuid());
+    if (fade == null || !fade.mob().equals(target.uuid()) || fade.until() < System.currentTimeMillis()
+        || getActiveDamageLevel(player, target) <= 0 || Mutations.farmed(player, target)
+        || TargetRules.claimed(target) || TargetRules.isBoss(target) || !TargetRules.harmable(this, player, target)
+        || !fades.remove(player.uuid(), fade)) {
+      return;
+    }
+    event.setDamage(event.damage() * (1D + byLevel(getConfig().ambushShare, getActiveLevel(player))));
+    Vec3 away = target.location().position().subtract(player.location().position()).withY(0D);
+    if (away.lengthSquared() > 1.0E-6D) {
+      target.setVelocity(away.normalize().multiply(0.8D).withY(0.25D));
+    }
+  }
+
   @ConfigDescription("A parry leaves a shadow where you stood and slips you aside; the attacker goes for the shadow.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks you slip aside at levels 1, 2 and 3.", impact = "Higher values put more room between you and the attacker.")
@@ -133,5 +158,7 @@ public final class ParryFade extends ShieldAbility<ParryFade.Config> {
     public Config() {
       cooldownMillisByLevel = new long[]{20_000L, 16_000L, 12_000L};
     }
+    @ConfigDoc(value = "Bonus on your first hit against a distracted attacker.", impact = "Higher values reward a faster follow-up.")
+    double[] ambushShare = {0.5D, 0.75D, 1D};
   }
 }

@@ -42,6 +42,14 @@ class SpottedPinTest {
   }
 
   @Test
+  void pinningTheSpotterHidesTheArcher() {
+    bench.ability("ranged", "stealth", AbilitySlot.THIRD, 3);
+    spot();
+    archery.hit(archery.loose(), zombie, 2D);
+    assertThat(bench.player.effect(Id.minecraft("invisibility")).durationTicks()).isEqualTo(80);
+  }
+
+  @Test
   void theNextArrowAtAMobThatSpottedYouPinsIt() {
     bench.ability("ranged", "stealth", AbilitySlot.THIRD, 1);
     spot();

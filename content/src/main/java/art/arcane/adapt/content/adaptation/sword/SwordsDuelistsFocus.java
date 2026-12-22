@@ -98,7 +98,7 @@ public class SwordsDuelistsFocus extends SimpleAdaptation<SwordsDuelistsFocus.Co
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
+    MeleeContext combat = SwordsHits.melee(this, e);
     if (combat != null && duel(combat.attacker(), combat.target())) {
       PlayerRef attacker = combat.attacker();
       e.setDamage(e.damage() * (1D + getBonusDamage(combat.level())));

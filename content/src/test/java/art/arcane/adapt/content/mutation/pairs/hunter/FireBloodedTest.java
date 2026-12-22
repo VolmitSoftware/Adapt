@@ -34,6 +34,17 @@ class FireBloodedTest {
   }
 
   @Test
+  void itIsEnoughForThePreyToBeBurning() {
+    hunter.learn(AbilitySlot.FIRST, 3);
+    hunter.bench.upgrade("hunter", BloodFrenzy.class, 1);
+    HunterMob zombie = hunter.zombie(0.5D, 2.5D);
+    zombie.setFireTicks(60);
+    hunter.hit(zombie, 3D);
+    assertThat(hunter.bench.player.hasEffect(HunterKit.REGENERATION)).isTrue();
+    assertThat(hunter.bench.player.fireTicks()).isNotPositive();
+  }
+
+  @Test
   void lavaSetsOffBloodFrenzysRegeneration() {
     hunter.learn(AbilitySlot.FIRST, 1);
     hunter.bench.upgrade("hunter", BloodFrenzy.class, 1);

@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -18,10 +17,12 @@ import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.content.adaptation.architect.TemporaryBlockJournal;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -40,6 +41,7 @@ import java.util.Set;
 
 /** TragOul leading Pickaxe, third ability: a Last Rites save underground seals you in stone for a moment. */
 public final class CaveIn extends RitesSaveAbility<CaveIn.Config> {
+  private static final Id ABSORPTION = Id.minecraft("absorption");
   private static final Id STONE = Id.minecraft("stone");
   private static final Id DEEPSLATE = Id.minecraft("deepslate");
   private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
@@ -59,6 +61,7 @@ public final class CaveIn extends RitesSaveAbility<CaveIn.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().sealTicksByLevel, level) * 50D, 1), 1);
+    statLore(v, byLevel(getConfig().wardByLevel, level), 2);
   }
 
   private static final int CRUMBLE_STAGE_TICKS = 4;
@@ -104,6 +107,11 @@ public final class CaveIn extends RitesSaveAbility<CaveIn.Config> {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().sealTicksByLevel, use.level());
+    int layers = byLevel(getConfig().wardByLevel, use.level());
+    EffectInstance held = player.effect(ABSORPTION);
+    if (layers > 0 && (held == null || held.amplifier() < layers - 1)) {
+      player.addEffect(EffectInstance.of(ABSORPTION, ticks + getConfig().wardTicks, layers - 1).withParticles(false));
+    }
     fallIn(shell);
     AdaptApi.scheduler().runAt(at, () -> crumble(player, shell, rock), ticks);
     TragoulCues.play(this, at.add(0, 1, 0), TragOulDeclarations.CUE_BURIAL,
@@ -220,9 +228,13 @@ public final class CaveIn extends RitesSaveAbility<CaveIn.Config> {
   private record Sealed(BlockRef block, BlockStateRef before) {
   }
 
-  @ConfigDescription("A Last Rites save underground closes stone around you for a moment, then the rock goes back.")
+  @ConfigDescription("Last Rites seals you in stone underground. Up to six temporary hearts protect you for another fifteen seconds after the seal breaks.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the stone stays closed at levels 1, 2 and 3.", impact = "Higher values keep you sealed away longer.")
     int[] sealTicksByLevel = {40, 60, 80};
+    @ConfigDoc(value = "Absorption levels granted by a successful seal at each rank.", impact = "Each level adds two temporary hearts.")
+    int[] wardByLevel = {1, 2, 3};
+    @ConfigDoc(value = "Ticks of absorption beyond the seal duration.", impact = "Higher values give longer protection after the rock falls away.")
+    int wardTicks = 300;
   }
 }

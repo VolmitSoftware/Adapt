@@ -81,9 +81,9 @@ public final class GolemStomp extends PairAbility<GolemStomp.Config> {
   @ConfigDescription("When your iron golems slam a mob, the ground heaves: the mob is thrown up and slowed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the slammed mob is slowed at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep mobs slow for longer.")
-    long[] slowMillisByLevel = {1_000L, 2_000L, 3_000L};
+    long[] slowMillisByLevel = {1500L, 2500L, 4000L};
     @ConfigDoc(value = "Time each golem waits between two stomps at levels 1, 2 and 3, in milliseconds.", impact = "Lower values let golems stomp more often.")
-    long[] golemCooldownMillisByLevel = {8_000L, 6_000L, 4_000L};
+    long[] golemCooldownMillisByLevel = {6500L, 5000L, 3500L};
     @ConfigDoc(value = "Upward speed given to the slammed mob.", impact = "Higher values throw mobs higher.")
     double lift = 0.6D;
     @ConfigDoc(value = "Slowness amplifier; 0 is Slowness I.", impact = "Higher values slow harder.")

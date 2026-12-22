@@ -18,9 +18,16 @@ final class PetMob extends FakeLiving implements MobRef {
   private Loc pathedTo;
   private MobGoalsRef goals;
   private PlayerRef killer;
+  private boolean pathless;
 
   PetMob(Id type, Loc at) {
     super(type, at);
+    setAttributeBase(Attributes.MAX_HEALTH, 20D);
+  }
+
+  @Override
+  public double maxHealth() {
+    return attributeValue(Attributes.MAX_HEALTH);
   }
 
   /** A tamed wolf of {@code owner} at full health, tracked by the host. */
@@ -36,7 +43,6 @@ final class PetMob extends FakeLiving implements MobRef {
   static PetMob animal(TestPlatform platform, Id type, double x, double z) {
     PetMob animal = platform.world().add(new PetMob(type, new Loc(platform.world(), x, 61D, z)));
     animal.trait(EntityTrait.ANIMAL);
-    animal.setAttributeBase(Attributes.MAX_HEALTH, 20D);
     animal.setHealth(20D);
     platform.host().track(animal);
     return animal;
@@ -44,6 +50,11 @@ final class PetMob extends FakeLiving implements MobRef {
 
   Loc pathedTo() {
     return pathedTo;
+  }
+
+  /** Finds no path anywhere from now on, as a mob shut in a pen does. */
+  void penIn() {
+    pathless = true;
   }
 
   /** Names {@code player} as this mob's killer, as the server does for its owner's pet kill or their own. */
@@ -77,6 +88,9 @@ final class PetMob extends FakeLiving implements MobRef {
 
   @Override
   public boolean pathTo(Loc destination, double speed) {
+    if (pathless) {
+      return false;
+    }
     pathedTo = destination;
     return true;
   }

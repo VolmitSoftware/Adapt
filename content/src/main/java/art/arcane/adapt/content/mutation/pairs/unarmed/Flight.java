@@ -11,6 +11,8 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Supplier;
+
 /** Follows a thrown creature tick by tick on its own thread, telling a watcher where it is in its flight. */
 final class Flight implements Runnable {
   private static final double MOVING_SQUARED = 0.01D;
@@ -41,6 +43,38 @@ final class Flight implements Runnable {
   static void follow(LivingRef target, int maxTicks, Watcher watcher) {
     Flight flight = new Flight(target, maxTicks, watcher);
     flight.handle = AdaptApi.scheduler().repeatEntity(target, flight, 1L, 1L, null);
+  }
+
+  /**
+   * Follows {@code body} in flight and bends its horizontal heading toward the point {@code target} gives each tick, by
+   * at most {@code turnRate} radians, keeping its speed and its fall. Stops at a wall, when the point is gone for good,
+   * after {@code maxTicks}, or when {@code watcher} says so; the watcher still sees every tick.
+   */
+  static void home(LivingRef body, Supplier<@Nullable Loc> target, double turnRate, int maxTicks, Watcher watcher) {
+    follow(body, maxTicks, (Flight flight) -> {
+      Loc point = target.get();
+      if (point != null && flight.wall() == null) {
+        flight.bend(point, turnRate);
+      }
+      return watcher.tick(flight) || flight.wall() != null;
+    });
+  }
+
+  private void bend(Loc point, double turnRate) {
+    Vec3 now = target.velocity();
+    double speed = Math.hypot(now.x(), now.z());
+    Loc at = target.location();
+    double dx = point.x() - at.x();
+    double dz = point.z() - at.z();
+    if (speed < 1.0E-3D || (dx * dx) + (dz * dz) < 1.0E-6D) {
+      return;
+    }
+    double heading = Math.atan2(now.z(), now.x());
+    double wanted = Math.atan2(dz, dx);
+    double delta = Math.atan2(Math.sin(wanted - heading), Math.cos(wanted - heading));
+    double turned = heading + Math.max(-turnRate, Math.min(turnRate, delta));
+    target.setVelocity(new Vec3(Math.cos(turned) * speed, now.y(), Math.sin(turned) * speed));
+    velocity = target.velocity();
   }
 
   @Override

@@ -1,0 +1,268 @@
+{
+  "level_up": {
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "observer",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [],
+    "hurt": "the zombie's blow is the tragoul experience that crosses the rank",
+    "pre": [
+      "gamerule locator_bar false",
+      "execute at {actor} run kill @e[type=minecraft:item,distance=..12]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo walkin rankZ 0.5 0 -2.4 minecraft:zombie",
+      "attribute @e[tag=rankZ,limit=1] minecraft:attack_damage base set 3"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 9
+      },
+      {
+        "verb": "approach",
+        "target": "tag:rankZ",
+        "stop": 2.2
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:rankZ",
+          "within": 4
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:rankZ",
+        "ticks": 4,
+        "lag": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 80
+    },
+    "levelUp": {
+      "skill": "adapt:tragoul",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta<",
+        "value": 0,
+        "at": "result",
+        "text": "the zombie's blow lands on the actor"
+      }
+    ],
+    "expect": {
+      "visual": "A zombie walks up out of the birches and trades blows with the actor; its hit carries Tragoul into rank 15 and the level-up plays round the actor as they look up from the fight."
+    }
+  },
+  "masterwork": {
+    "site": "meadow-birch",
+    "view": "home",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      6
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill tragoul 20 player={actor}",
+      "adaptqa proof masterwork {actor} tragoul off mw"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 12
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -0.5
+        ]
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:tragoul",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 12
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -0.5
+      ]
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "🗡 [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Tragoul"
+      }
+    ],
+    "length": "the Masterwork sits three pages deep in the menu (skills, Tragoul, Masterwork) and is armed then confirmed",
+    "expect": {
+      "visual": "Out in the birch meadow the actor opens the skills menu, picks Tragoul, arms Masterwork and confirms it; the page turns to Masterworked and the pointer goes up to the perk it grants."
+    }
+  }
+}

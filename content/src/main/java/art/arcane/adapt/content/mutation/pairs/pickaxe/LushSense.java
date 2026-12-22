@@ -63,7 +63,7 @@ public final class LushSense extends PairAbility<LushSense.Config> {
   @ConfigDescription("A Quarry Sense scan also outlines rooted dirt, azalea and spore blossoms.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the survey radius searched at levels 1, 2 and 3.", impact = "Higher values find lush caves farther away.")
-    double[] radiusShareByLevel = {0.5D, 0.75D, 1D};
+    double[] radiusShareByLevel = {0.75D, 1D, 1.25D};
     @ConfigDoc(value = "Full survey radius in blocks before the level share.", impact = "Higher values search farther but read more blocks.")
     int scanRadius = 24;
     @ConfigDoc(value = "Most lush markers outlined per scan.", impact = "Higher values show more at once.")

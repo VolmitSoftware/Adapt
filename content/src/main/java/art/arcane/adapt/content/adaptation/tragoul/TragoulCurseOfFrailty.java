@@ -52,9 +52,11 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,6 +70,9 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
   private static final Id WEAKNESS = Id.minecraft("weakness");
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final int MAX_ATTACKER_COOLDOWNS = 16_384;
+  private static final double MAX_OUTGOING_CUT = 0.9D;
+  private static final double MAX_INCOMING_BONUS = 1D;
+  private static final Map<UUID, Frailty> FRAILTIES = new ConcurrentHashMap<>();
   private final Map<UUID, Long> attackerCooldowns = new ConcurrentHashMap<>();
 
   public TragoulCurseOfFrailty() {
@@ -201,6 +206,68 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
     AdaptApi.scheduler().runEntity(player, () -> finishCurseOwnerOwned(player));
   }
 
+  /**
+   * Puts {@code source}'s Curse of Frailty on {@code target} for {@code ticks}: weakness, and slowness once their level
+   * unlocks it, at least the level 1 curse when they lack the adaptation. Protected targets are skipped and a player
+   * target needs PvP; no cooldown, XP or stat. Call from any thread.
+   */
+  public static void curse(LivingRef target, PlayerRef source, int ticks) {
+    curse(target, source, ticks, 0D, 0D);
+  }
+
+  /**
+   * As {@link #curse(LivingRef, PlayerRef, int)}; with a positive {@code outgoingCut} or {@code incomingBonus} the curse
+   * is those damage modifiers in place of its weakness and slowness: the target deals {@code outgoingCut} less (0.15 is
+   * 15%) and takes {@code incomingBonus} more from every source. A curse already on the target is refreshed to the
+   * stronger values and the later end; it never stacks. The caller passes the values a player target may get.
+   */
+  public static void curse(LivingRef target, PlayerRef source, int ticks, double outgoingCut, double incomingBonus) {
+    TragoulCurseOfFrailty frailty = AdaptApi.content().adaptation(ID).filter(TragoulCurseOfFrailty.class::isInstance)
+        .map(TragoulCurseOfFrailty.class::cast).orElse(null);
+    if (frailty == null || !frailty.isEnabled() || ticks <= 0 || target.uuid().equals(source.uuid())) {
+      return;
+    }
+    UUID sourceId = source.uuid();
+    AdaptApi.scheduler().runEntity(target, () -> {
+      if (!target.isValid() || target.isDead()) {
+        return;
+      }
+      TargetSnapshot snapshot = new TargetSnapshot(target.location(), target instanceof PlayerRef,
+          frailty.isProtectedTarget(sourceId, target));
+      AdaptApi.scheduler().runEntity(source, () -> frailty.authorizeCurseOwnerOwned(source, target, ticks, outgoingCut,
+          incomingBonus, snapshot));
+    });
+  }
+
+  private void authorizeCurseOwnerOwned(PlayerRef source, LivingRef target, int ticks, double outgoingCut,
+                                        double incomingBonus, TargetSnapshot snapshot) {
+    if (!source.isOnline() || snapshot.protectedTarget()
+        || !(snapshot.playerTarget() ? canPVP(source, snapshot.location()) : canPVE(source, snapshot.location()))) {
+      return;
+    }
+    double cut = clamp(outgoingCut, MAX_OUTGOING_CUT);
+    double bonus = clamp(incomingBonus, MAX_INCOMING_BONUS);
+    if (cut > 0D || bonus > 0D) {
+      AdaptApi.scheduler().runEntity(target, () -> {
+        if (target.isValid() && !target.isDead()) {
+          frail(target.uuid(), cut, bonus, System.currentTimeMillis() + (ticks * 50L));
+          playCurse(target, false, source);
+        }
+      });
+      return;
+    }
+    double levelPercent = getLevelPercent(Math.max(1, getActiveLevel(source)));
+    int weaknessAmplifier = levelPercent >= 0.8 ? 1 : 0;
+    boolean heavy = levelPercent >= getConfig().slownessUnlockPercent;
+    int slownessAmplifier = Math.max(0, Math.min(4, getConfig().slownessAmplifier));
+    AdaptApi.scheduler().runEntity(target, () -> {
+      if (target.isValid() && !target.isDead()) {
+        curse(target, ticks, weaknessAmplifier, heavy, slownessAmplifier);
+        playCurse(target, heavy, source);
+      }
+    });
+  }
+
   /** Puts the curse on the target; call on its thread. */
   static void curse(LivingRef target, int duration, int weaknessAmplifier, boolean heavy, int slownessAmplifier) {
     if (TragoulCues.registered()) {
@@ -295,10 +362,69 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
     return owner != null && playerId.equals(owner);
   }
 
-  /** Whether the target carries the curse, as the Frailty effect or the weakness it falls back to; call on its thread. */
+  /**
+   * Whether the target carries the curse, as the Frailty effect, the weakness it falls back to or its damage modifiers;
+   * call on its thread.
+   */
   static boolean cursed(LivingRef target) {
     return target.hasEffect(TragOulDeclarations.FRAILTY.id()) || target.hasEffect(TragOulDeclarations.HEAVY_FRAILTY.id())
-        || target.hasEffect(WEAKNESS);
+        || target.hasEffect(WEAKNESS) || frailty(target.uuid(), System.currentTimeMillis()) != null;
+  }
+
+  /** Scales damage dealt by and dealt to a target under the curse's damage modifiers. */
+  @Handle(priority = EventPriority.HIGH)
+  public void onFrailDamage(EntityDamageEvent e) {
+    if (FRAILTIES.isEmpty() || e.isCancelled()) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    double factor = 1D;
+    Frailty struck = frailty(e.entity().uuid(), now);
+    if (struck != null) {
+      factor *= 1D + struck.incomingBonus();
+    }
+    if (e instanceof EntityDamageByEntityEvent hit) {
+      LivingRef attacker = hit.damager() instanceof LivingRef living ? living
+          : hit.damager() instanceof ProjectileRef projectile && projectile.shooter() instanceof LivingRef shooter ? shooter
+          : null;
+      Frailty dealing = attacker == null ? null : frailty(attacker.uuid(), now);
+      if (dealing != null) {
+        factor *= 1D - dealing.outgoingCut();
+      }
+    }
+    if (factor != 1D) {
+      e.setDamage(e.damage() * factor);
+    }
+  }
+
+  private static void frail(UUID target, double outgoingCut, double incomingBonus, long until) {
+    if (FRAILTIES.size() >= MAX_ATTACKER_COOLDOWNS) {
+      long now = System.currentTimeMillis();
+      FRAILTIES.entrySet().removeIf((Map.Entry<UUID, Frailty> entry) -> entry.getValue().until() <= now);
+      if (FRAILTIES.size() >= MAX_ATTACKER_COOLDOWNS) {
+        return;
+      }
+    }
+    FRAILTIES.compute(target, (UUID ignored, Frailty current) -> current == null || current.until() <= System.currentTimeMillis()
+        ? new Frailty(outgoingCut, incomingBonus, until)
+        : new Frailty(Math.max(current.outgoingCut(), outgoingCut), Math.max(current.incomingBonus(), incomingBonus),
+            Math.max(current.until(), until)));
+  }
+
+  private static @Nullable Frailty frailty(UUID target, long now) {
+    Frailty frailty = FRAILTIES.get(target);
+    if (frailty == null) {
+      return null;
+    }
+    if (frailty.until() <= now) {
+      FRAILTIES.remove(target, frailty);
+      return null;
+    }
+    return frailty;
+  }
+
+  private static double clamp(double value, double max) {
+    return Double.isFinite(value) ? Math.max(0D, Math.min(max, value)) : 0D;
   }
 
   /**
@@ -355,12 +481,22 @@ public class TragoulCurseOfFrailty extends SimpleAdaptation<TragoulCurseOfFrailt
   public void onTick() {
     long now = System.currentTimeMillis();
     attackerCooldowns.entrySet().removeIf(i -> i.getValue() <= now);
+    FRAILTIES.entrySet().removeIf((Map.Entry<UUID, Frailty> entry) -> entry.getValue().until() <= now);
+  }
+
+  @Override
+  public void unregister() {
+    FRAILTIES.clear();
+    super.unregister();
   }
 
   private record TargetSnapshot(Loc location, boolean playerTarget, boolean protectedTarget) {
   }
 
   private record Spread(LivingRef entity, Loc location) {
+  }
+
+  private record Frailty(double outgoingCut, double incomingBonus, long until) {
   }
 
   @ConfigDescription("Enemies that strike you are cursed with weakness, and slowness at higher levels.")

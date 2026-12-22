@@ -2,7 +2,7 @@ package art.arcane.adapt.content.adaptation.excavation;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.item.ItemWear;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -18,6 +18,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 
 /**
  * A straight shaft dug down through soft ground, one block every few ticks, stopping above lava, open drops, hard
@@ -27,11 +28,19 @@ public final class ExcavationShaft {
   private static final Id LAVA = Id.minecraft("lava");
 
   private final Adaptation<?> owner;
+  private final BiPredicate<PlayerRef, BlockRef> soft;
   private final BiConsumer<PlayerRef, BlockRef> onDug;
 
   /** {@code onDug} runs on the player's thread for every block the shaft removes. */
   public ExcavationShaft(Adaptation<?> owner, BiConsumer<PlayerRef, BlockRef> onDug) {
+    this(owner, (PlayerRef player, BlockRef block) -> ExcavationBlocks.softFor(player, block.type()), onDug);
+  }
+
+  /** A shaft through the ground {@code soft} accepts. */
+  public ExcavationShaft(Adaptation<?> owner, BiPredicate<PlayerRef, BlockRef> soft,
+                         BiConsumer<PlayerRef, BlockRef> onDug) {
     this.owner = owner;
+    this.soft = soft;
     this.onDug = onDug;
   }
 
@@ -46,7 +55,7 @@ public final class ExcavationShaft {
         break;
       }
 
-      if (!ExcavationBlocks.isShovelable(current.type())) {
+      if (!soft.test(p, current)) {
         break;
       }
 
@@ -121,21 +130,21 @@ public final class ExcavationShaft {
       return false;
     }
 
-    if (!ExcavationBlocks.isShovelable(block.type())
+    if (!soft.test(player, block)
         || block.relative(BlockFace.DOWN).type().equals(LAVA)
         || !owner.canBlockBreak(player, location)) {
       return false;
     }
 
-    ItemRef hand = player.inventory().mainHand();
-    if (!ItemKinds.isShovel(hand)
+    ItemRef hand = ShovelInHand.resolve(player);
+    if (hand == null
         || !canApplyDurability(hand, durabilityCost)
         || !ProtectionProbes.attemptBlockBreakProbe(player, block)) {
       return false;
     }
 
     BlockStateRef data = block.state();
-    if (!block.breakNaturally(hand)) {
+    if (!ExcavationBatches.breakNaturally(player, block, hand)) {
       return false;
     }
 
@@ -167,8 +176,7 @@ public final class ExcavationShaft {
       return;
     }
 
-    hand.setDamage(currentDamage + cost);
-    p.inventory().setMainHand(hand);
+    ItemWear.setDamage(p, p.inventory().heldSlot(), currentDamage + cost);
   }
 
   public static int maxDurability(ItemRef hand) {

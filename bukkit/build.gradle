@@ -40,7 +40,7 @@ tasks.withType(JavaCompile).configureEach {
 
 version = providers.gradleProperty('adaptVersion').get()
 base.archivesName.set('Adapt')
-ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.4')
+ext.bukkitMinecraftRange = providers.gradleProperty('bukkitMinecraftRange').getOrElse('26.1.2-26.4.1')
 def apiVersion = '26.1'
 def main = 'art.arcane.adapt.Adapt'
 String paperDevBundleVersion = providers.gradleProperty('paperDevBundleVersion')
@@ -306,7 +306,7 @@ def spigotApiConfiguration = configurations.create('spigotApi') {
     transitive = false
 }
 dependencies {
-    spigotApi('org.spigotmc:spigot-api:26.4-R0.1-SNAPSHOT')
+    spigotApi('org.spigotmc:spigot-api:26.4.1-R0.1-SNAPSHOT')
 }
 
 tasks.named('test', Test) {
@@ -361,11 +361,11 @@ tasks.register('verifyPaper263Compatibility') {
 
 tasks.register('verifyPaper264Compatibility') {
     group = 'verification'
-    description = 'Compiles main and test sources with -PpaperDevBundleVersion=26.4.build.58-alpha.'
+    description = 'Compiles main and test sources with -PpaperDevBundleVersion=26.4.1.build.81-alpha.'
     dependsOn(tasks.named('compileJava'), tasks.named('compileTestJava'))
     doLast {
-        if (paperDevBundleVersion != '26.4.build.58-alpha') {
-            throw new GradleException('Run verifyPaper264Compatibility with -PpaperDevBundleVersion=26.4.build.58-alpha.')
+        if (paperDevBundleVersion != '26.4.1.build.81-alpha') {
+            throw new GradleException('Run verifyPaper264Compatibility with -PpaperDevBundleVersion=26.4.1.build.81-alpha.')
         }
     }
 }

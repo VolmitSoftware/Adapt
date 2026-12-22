@@ -35,6 +35,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
@@ -49,6 +50,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -67,6 +69,7 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
   public static final PlayerPreference<CommonPreferences.Toggle> FOOD_RESERVE = CommonPreferences.toggle("food-reserve", Text.key("adapt.chronos.preferences.chronosaberranttouch.food-reserve"), CommonPreferences.Toggle.OFF);
 
   private static final Id SLOWNESS = Id.minecraft("slowness");
+  private static final Id BONE_BLOCK = Id.minecraft("bone_block");
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, StackState> targetStacks = new ConcurrentHashMap<>();
 
@@ -240,11 +243,18 @@ public class ChronosAberrantTouch extends SimpleAdaptation<ChronosAberrantTouch.
     double width = target.width();
     FxArgs args = FxArgs.builder().text("bind", bind.name()).vector("direction", forward).number("width", width).build();
     Fx.cue(owner, target, new FxCue(ChronosCues.ROOT, args), FxPriority.COMBAT, FxKind.FUNCTIONAL, source, emitter -> {
+      boolean prey = bind == ChronosBind.ROOTED_PREY;
+      ParticleSpec thread = prey ? Particles.dust(SkillMaterial.CHRONOS_BRASS, 0.8F) : Particles.WAX_OFF;
       for (int i = 1; i <= 4; i++) {
         Vec3 point = bind.point(forward, width, bind.ticks() * i / 4.0);
-        emitter.particle(Particles.WAX_OFF, 1, point.x(), point.y(), point.z(), 0, .005);
+        emitter.particle(thread, 1, point.x(), point.y(), point.z(), 0, .005);
       }
-      emitter.sound(bind.sound, .38F, bind.pitch);
+      if (prey) {
+        Vec3 end = bind.point(forward, width, bind.ticks());
+        emitter.particle(ChronosCues.crack(BONE_BLOCK), 1, end.x(), end.y(), end.z(), 0, 0);
+        emitter.particle(Particles.dust(SkillMaterial.HUNTER_BLOOD, 0.6F), 2, end.x(), 0.05D, end.z(), 0.05D, 0);
+      }
+      emitter.sound(bind.sound, bind.volume, bind.pitch);
     });
   }
 

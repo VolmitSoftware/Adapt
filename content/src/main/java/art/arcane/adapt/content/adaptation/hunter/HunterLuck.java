@@ -30,12 +30,14 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -47,19 +49,25 @@ import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerFishEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
@@ -69,6 +77,18 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
   private static final Id LUCK_EFFECT = Id.minecraft("luck");
   private static final Id UNLUCK_EFFECT = Id.minecraft("unluck");
   private static final Rgb LUCK_GOLD = new Rgb(255, 215, 0);
+  private static final Id FISHING_ROD = Id.minecraft("fishing_rod");
+  private static final Id LUCK_OF_THE_SEA = Id.minecraft("luck_of_the_sea");
+  private static final Id FOX_SNIFF = Id.minecraft("entity.fox.sniff");
+  /** Catches only the vanilla treasure pool gives; a fishing rod counts only when enchanted, as junk rods never are. */
+  private static final Set<Id> TREASURE = Set.of(Id.minecraft("name_tag"), Id.minecraft("saddle"),
+      Id.minecraft("nautilus_shell"), Id.minecraft("enchanted_book"), Id.minecraft("bow"), FISHING_ROD);
+  private static final double FISH_WEIGHT = 85D;
+  private static final double FISH_QUALITY = -1D;
+  private static final double JUNK_WEIGHT = 10D;
+  private static final double JUNK_QUALITY = -2D;
+  private static final double TREASURE_WEIGHT = 5D;
+  private static final double TREASURE_QUALITY = 2D;
   private final Cooldowns fxCooldown = cooldowns();
   public final Map<UUID, Long> luckUntil = playerState();
   private final Map<UUID, Long> unluckUntil = playerState();
@@ -175,6 +195,65 @@ public class HunterLuck extends SimpleAdaptation<HunterLuck.Config> {
     }
     settleCost(charge.activationId());
     return true;
+  }
+
+  /**
+   * A treasure catch while Hunter's Luck is on: luck moves weight from the fish and junk pools to treasure, so the catch
+   * is credited to Hunter's Luck with the chance that the roll would not have been treasure without its bonus.
+   */
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerFishEvent e) {
+    if (e.isCancelled() || e.state() != PlayerFishEvent.State.CAUGHT_FISH || !(e.caught() instanceof ItemEntityRef caught)
+        || !treasure(caught.item())) {
+      return;
+    }
+    PlayerRef p = e.player();
+    AttributeMod bonus = p.modifier(Attributes.LUCK, AdaptAttributeService.get().modifierKey(getId().toString(), "luck"));
+    if (bonus == null || bonus.amount() <= 0D) {
+      return;
+    }
+    double attribute = p.attributeValue(Attributes.LUCK);
+    double luck = (Double.isNaN(attribute) ? bonus.amount() : attribute) + rodLuck(p);
+    if (ThreadLocalRandom.current().nextDouble() < luckShare(luck, bonus.amount())) {
+      luckyCatchFx(p, caught);
+    }
+  }
+
+  static boolean treasure(ItemRef item) {
+    return item != null && !item.isEmpty() && TREASURE.contains(item.type())
+        && (!FISHING_ROD.equals(item.type()) || !item.enchantments().isEmpty());
+  }
+
+  /** Luck of the Sea on the rod that cast, which the hook adds to the player's luck. */
+  private static int rodLuck(PlayerRef p) {
+    ItemRef main = p.inventory().mainHand();
+    ItemRef rod = main != null && FISHING_ROD.equals(main.type()) ? main : p.inventory().offHand();
+    return rod == null || rod.isEmpty() ? 0 : rod.enchantmentLevel(LUCK_OF_THE_SEA);
+  }
+
+  /** The chance a treasure catch at {@code luck} would not have been treasure without {@code bonus} of it. */
+  static double luckShare(double luck, double bonus) {
+    double with = treasureChance(luck);
+    return with <= 0D ? 0D : Math.max(0D, 1D - (treasureChance(luck - bonus) / with));
+  }
+
+  static double treasureChance(double luck) {
+    double treasure = poolWeight(TREASURE_WEIGHT, TREASURE_QUALITY, luck);
+    double total = treasure + poolWeight(JUNK_WEIGHT, JUNK_QUALITY, luck) + poolWeight(FISH_WEIGHT, FISH_QUALITY, luck);
+    return total <= 0D ? 0D : treasure / total;
+  }
+
+  private static double poolWeight(double weight, double quality, double luck) {
+    return Math.max(0D, Math.floor(weight + (quality * luck)));
+  }
+
+  /** A bone-white glint rides the lucky catch in, and the action bar names it. */
+  private void luckyCatchFx(PlayerRef p, ItemEntityRef caught) {
+    Fx.cue(this, caught, FxCue.of(HunterFidelity.CUE_LUCK_FIND), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx.dustBurst(SkillMaterial.HUNTER_BONE, 3, 0.15D, 0.8F).sound(FOX_SNIFF, 0.6F, 1.0F));
+    Id item = caught.item().type();
+    HudStatus.show(p, this, Text.key("adapt.hunter.luck.lucky_catch")
+        .withMarkup("item", "<lang:item." + item.namespace() + "." + item.path() + ">"));
   }
 
   @Handle(priority = EventPriority.MONITOR)

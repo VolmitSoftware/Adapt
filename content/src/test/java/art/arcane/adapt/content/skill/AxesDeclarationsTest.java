@@ -14,15 +14,15 @@ import art.arcane.adapt.api.declare.SoundDefinition;
 import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.motion.MotionAbility;
-import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import java.util.ArrayList;
 import java.util.List;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AxesDeclarationsTest {
@@ -36,29 +36,19 @@ class AxesDeclarationsTest {
     Recorder recorder = new Recorder();
     AxesDeclarations.declare(recorder);
     assertTrue(recorder.cues.size() > 40);
-    String coded = Files.readString(CODED) + Files.readString(CODED.resolveSibling("AxesHitCues.java"));
+    StringBuilder source = new StringBuilder(Files.readString(CODED)).append(Files.readString(CODED.resolveSibling("AxesHitCues.java")));
+    try (Stream<Path> pairs = Files.list(CODED.getParent())) {
+      for (Path file : pairs.filter((Path path) -> path.getFileName().toString().startsWith("AxesPairCues")).toList()) {
+        source.append(Files.readString(file));
+      }
+    }
+    String coded = source.toString();
     for (Id cue : recorder.cues) {
       Path file = CUES.resolve(cue.path() + ".json");
       String name = cue.path().substring(cue.path().indexOf('/') + 1);
-      assertTrue(Files.isRegularFile(file) || coded.contains("cues.cue(\"" + name + "\""),
+      assertTrue(Files.isRegularFile(file) || Pattern.compile("cues\\.(cue|hard|timed)\\(\"" + name + "\"").matcher(coded).find(),
           "missing cue definition " + cue);
     }
-  }
-
-  @Test
-  void declaresTheSapBottleItem() {
-    Recorder recorder = new Recorder();
-    AxesDeclarations.declare(recorder);
-    assertTrue(recorder.items.contains(AdaptIds.Items.SAP_BOTTLE));
-  }
-
-  @Test
-  void borrowedEdgeHitCueFollowsTheEnchantment() {
-    assertEquals(AxesDeclarations.CUE_EDGE_FIRE, AxesDeclarations.edgeHit(Id.minecraft("fire_aspect")));
-    assertEquals(AxesDeclarations.CUE_EDGE_HOLY, AxesDeclarations.edgeHit(Id.minecraft("smite")));
-    assertEquals(AxesDeclarations.CUE_EDGE_HOLY, AxesDeclarations.edgeHit(Id.minecraft("bane_of_arthropods")));
-    assertEquals(AxesDeclarations.CUE_EDGE_LOOT, AxesDeclarations.edgeHit(Id.minecraft("looting")));
-    assertEquals(AxesDeclarations.CUE_EDGE_SHARP, AxesDeclarations.edgeHit(Id.minecraft("sharpness")));
   }
 
   private static final class Recorder implements Declarations {

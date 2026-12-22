@@ -25,6 +25,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -41,11 +42,13 @@ import art.arcane.adapt.content.adaptation.discovery.upgraded.UnityPrime;
 import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerExpChangeEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Collections;
 import java.util.List;
@@ -55,7 +58,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
   public static final Id ID = Id.adapt("discovery/unity");
-  private final Cooldowns chimeThrottle = cooldowns();
+  static final long GLINT_GAP_MILLIS = 2500L;
+  private final Cooldowns glintThrottle = cooldowns();
 
   public DiscoveryUnity() {
     super(ID);
@@ -117,13 +121,7 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
     double distributed = ap.stat("discovery.unity.orbs-distributed");
     ap.addStat("discovery.unity.orbs-distributed", 1);
 
-    UUID id = p.uuid();
-    if (chimeThrottle.isReady(id, 300L)) {
-      chimeThrottle.mark(id);
-      cue(p.eyeLocation(), new FxCue(DiscoveryDeclarations.CUE_UNITY, FxArgs.builder().entity("viewer", p.uuid()).id("skill", skill.skill()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
-          .particle(Particles.WAX_ON, 2, 0, 0, 0, 0.1, 0.02)
-          .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.7F));
-    }
+    shareGlint(p, skill.skill());
 
     if (((long) distributed + 1L) % 1000L == 0L) {
       cue(p, new FxCue(DiscoveryDeclarations.CUE_UNITY_MILESTONE, FxArgs.builder().id("skill", skill.skill()).build()),
@@ -131,6 +129,21 @@ public class DiscoveryUnity extends SimpleAdaptation<DiscoveryUnity.Config> {
               .particle(Particles.REVERSE_PORTAL, 12, 0, 0, 0, 0.1, 0.05)
               .sound(Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.3F, 1.0F));
     }
+  }
+
+  /**
+   * A brass glint from the orb into the hand, its sparks in the colour of the skill fed; at most once every 2.5 seconds
+   * per player and never while a menu is open.
+   */
+  public void shareGlint(PlayerRef p, Id skill) {
+    UUID id = p.uuid();
+    if (p.hasOpenContainer() || !glintThrottle.isReady(id, GLINT_GAP_MILLIS)) {
+      return;
+    }
+    glintThrottle.mark(id);
+    Vec3 hand = FxAnchors.handOffset(p, Hand.MAIN_HAND);
+    cue(p, new FxCue(DiscoveryDeclarations.CUE_UNITY, FxArgs.builder().id("skill", skill).build()), FxPriority.AMBIENT,
+        FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter.particle(Particles.END_ROD, 1, hand.x(), hand.y(), hand.z(), 0D, 0D));
   }
 
   private double getXPGained(double factor, int amount) {

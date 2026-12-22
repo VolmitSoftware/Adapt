@@ -7,9 +7,6 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import org.junit.jupiter.api.Test;
 
-import java.nio.charset.StandardCharsets;
-
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -39,7 +36,7 @@ class FieldStatesTest {
     @Test
     void anchorStateRoundTripsKeysWithSeparators() {
         AnchorState state = new AnchorState(Id.adapt("chronos/time_bottle"), "world|1:2:3",
-            new FxCue(Id.adapt("chronos/clock"), ARGS), 120L, AnchorState.FOREVER, true, "");
+            new FxCue(Id.adapt("chronos/clock"), ARGS), 120L, AnchorState.FOREVER, true);
         AnchorState decoded = AnchorState.decode(state.encode());
         assertEquals(state, decoded);
         assertEquals(state.cue(), AnchorState.decodeCue(state.encodeCue()));
@@ -47,22 +44,11 @@ class FieldStatesTest {
 
     @Test
     void anchorExpiryAndArgs() {
-        AnchorState state = new AnchorState(Id.adapt("c"), "k", FxCue.of(Id.adapt("cue")), 10L, 50L, false, "");
+        AnchorState state = new AnchorState(Id.adapt("c"), "k", FxCue.of(Id.adapt("cue")), 10L, 50L, false);
         assertFalse(state.expired(49L));
         assertTrue(state.expired(50L));
         assertEquals(ARGS, state.withArgs(ARGS).cue().args());
         assertEquals(state, AnchorState.decode(state.encode()));
-    }
-
-    @Test
-    void anchorStateKeepsItsItem() {
-        byte[] item = "{id:\"minecraft:clock\",count:1}".getBytes(StandardCharsets.UTF_8);
-        AnchorState state = new AnchorState(Id.adapt("c"), "k#1", FxCue.of(Id.adapt("cue")), 10L, 50L, true,
-            AnchorState.encodeItem(item));
-        AnchorState decoded = AnchorState.decode(state.encode());
-        assertEquals(state, decoded);
-        assertArrayEquals(item, decoded.itemData());
-        assertNull(new AnchorState(Id.adapt("c"), "k", FxCue.of(Id.adapt("cue")), 1L, 2L, true, "").itemData());
     }
 
     @Test

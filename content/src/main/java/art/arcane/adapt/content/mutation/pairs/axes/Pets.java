@@ -1,17 +1,36 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import org.jetbrains.annotations.Nullable;
+
 /** The player's own tamed pets near a spot, read from a bounded box. */
 final class Pets {
   private Pets() {
+  }
+
+  /** A bite must come from a living pet whose owner can still fight this target here. */
+  static @Nullable PlayerRef biteOwner(EntityDamageByEntityEvent hit) {
+    if (hit.isCancelled() || hit.damage() <= 0D || hit.cause() != DamageCause.ENTITY_ATTACK
+        || AbilityDamage.dealing() || !(hit.damager() instanceof MobRef pet) || pet.tameOwner() == null) {
+      return null;
+    }
+    PlayerRef owner = AdaptApi.platform().host().player(pet.tameOwner());
+    return owner != null && owner.isOnline() && !owner.isDead() && AdaptApi.scheduler().owns(owner)
+        && owner.location().sameWorld(pet.location()) && TamePets.isOwnedPet(pet, owner.uuid()) ? owner : null;
   }
 
   /** The player's living pets within {@code radius} of {@code center}, nearest first, at most 16. */

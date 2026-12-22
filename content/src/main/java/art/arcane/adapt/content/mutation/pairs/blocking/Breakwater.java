@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -19,9 +20,11 @@ import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.PairAbsorption;
+import art.arcane.adapt.content.mutation.pairs.seaborne.SeaborneKit;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -36,14 +39,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Blocking leading Seaborne, first ability: while you are wet, tridents your shield stops fly back, Drowned throws
- * included, and hits you block add a Tidal Ward of absorption.
+ * Blocking leading Seaborne, first ability: while you are wet, hits your raised shield blocks build a tidal ward of
+ * absorption and call Storm Strike's lightning on the attacker on a cadence, and tridents it stops fly back.
  */
 public final class Breakwater extends ShieldAbility<Breakwater.Config> {
   private static final Id TRIDENT = Id.minecraft("trident");
   private final BlockingMirror mirror = new BlockingMirror(this, "breakwater-damage-factor",
       (PlayerRef defender, BlockingMirror.Reflection reflection) -> BlockingMirrorBlock.mirrorFlash(this, defender));
-  private final Map<UUID, Double> warded = playerState();
+  private final Map<UUID, Integer> blocks = playerState();
 
   public Breakwater(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("nautilus_shell"), Hook.BLOCK);
@@ -66,8 +69,14 @@ public final class Breakwater extends ShieldAbility<Breakwater.Config> {
   }
 
   @Override
+  public boolean quietVoice() {
+    return true;
+  }
+
+  @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.f(byLevel(getConfig().mostWardByLevel, level), 0), 1);
+    statLore(v, Format.f(byLevel(getConfig().capByLevel, level), 0), 1);
+    statLore(v, byLevel(getConfig().strikeEveryByLevel, level), 2);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -85,7 +94,7 @@ public final class Breakwater extends ShieldAbility<Breakwater.Config> {
 
   @Override
   protected void onBlocked(PlayerRef defender, @Nullable LivingRef attacker, EntityDamageByEntityEvent hit) {
-    if (SeaborneWet.isWet(defender)) {
+    if (attacker != null && SeaborneWet.isWet(defender)) {
       fire(defender, attacker, null, Mutations.farmed(defender, attacker));
     }
   }
@@ -93,27 +102,43 @@ public final class Breakwater extends ShieldAbility<Breakwater.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef p = use.player();
-    double most = byLevel(getConfig().mostWardByLevel, use.level());
-    double gained = warded.getOrDefault(p.uuid(), 0D);
-    if (p.absorption() <= 0D) {
-      gained = 0D;
+    LivingRef attacker = use.target();
+    Config c = getConfig();
+    int level = use.level();
+    double cap = byLevel(c.capByLevel, level);
+    double now = p.absorption();
+    if (now < cap) {
+      PairAbsorption.set(this, p, Math.min(cap, now + c.wardPerBlock));
     }
-    if (gained >= most) {
-      return Outcome.MISSED;
+    GuardFx.layer(p, LayerSpec.of(BlockingDeclarations.LAYER_WATER_FILM).value((int) Math.round(p.absorption() * 10D)));
+    boolean struck = false;
+    int every = Math.max(1, attacker instanceof PlayerRef ? Math.max(byLevel(c.strikeEveryByLevel, level), c.playerStrikeEvery)
+        : byLevel(c.strikeEveryByLevel, level));
+    int count = blocks.merge(p.uuid(), 1, Integer::sum);
+    SeaborneStormStrike storm = SeaborneKit.storm();
+    if (attacker != null && count >= every) {
+      blocks.remove(p.uuid());
+      struck = storm != null && storm.strike(p, attacker, 1D, SeaborneStormStrike.Flags.NONE);
     }
-    double step = Math.min(getConfig().wardPerBlock, most - gained);
-    warded.put(p.uuid(), gained + step);
-    PairAbsorption.set(this, p, p.absorption() + step);
-    GuardFx.layer(p, LayerSpec.of(BlockingDeclarations.LAYER_WATER_FILM).value((int) Math.round((gained + step) * 10D)));
-    cue(p.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_TIDAL_WARD, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback.particle(Particles.BUBBLE, 8, 0, 0.3D, 0.5D, 0.3D, 0.05D));
-    return Outcome.INSTANT;
+    boolean thunder = struck;
+    cue(p.location().add(0, 1D, 0), new FxCue(BlockingDeclarations.CUE_BREAKWATER, FxArgs.builder()
+            .vector("direction", p.location().direction()).flag("strike", thunder).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+          fallback.particle(Particles.BUBBLE, 8, 0, 0.3D, 0.5D, 0.3D, 0.05D);
+          fallback.sound(thunder ? Sounds.ENTITY_LIGHTNING_BOLT_THUNDER : Sounds.ENTITY_PLAYER_SPLASH, thunder ? 0.35F : 0.4F, thunder ? 1.6F : 1.3F);
+        });
+    return Outcome.QUIET;
   }
 
-  @ConfigDescription("While wet, blocked tridents fly back and blocked hits add absorption.")
+  @ConfigDescription("While wet, blocked hits build a tidal ward and call lightning on the attacker, and blocked tridents fly back.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Absorption each blocked hit adds while wet.", impact = "Higher values ward faster.")
     double wardPerBlock = 1D;
-    @ConfigDoc(value = "Most absorption gathered this way at levels 1, 2 and 3; it resets once your absorption is gone.", impact = "Higher values let the ward grow larger.")
-    double[] mostWardByLevel = {4D, 6D, 8D};
+    @ConfigDoc(value = "Most absorption the ward builds to at levels 1, 2 and 3; it refills while you are wet.", impact = "Higher values let the ward grow larger.")
+    double[] capByLevel = {6D, 10D, 14D};
+    @ConfigDoc(value = "Blocked hits between lightning strikes on the attacker at levels 1, 2 and 3.", impact = "Lower values call lightning more often.")
+    int[] strikeEveryByLevel = {3, 2, 1};
+    @ConfigDoc(value = "Fewest blocked hits between strikes when the attacker is a player.", impact = "Higher values strike players less often.")
+    int playerStrikeEvery = 3;
   }
 }

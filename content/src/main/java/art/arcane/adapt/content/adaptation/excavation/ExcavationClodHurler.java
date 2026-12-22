@@ -15,7 +15,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.projectile.Thrown;
@@ -59,9 +59,15 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
+import java.util.function.ToIntFunction;
 
 /**
  * Digging soft ground with a shovel while a hostile mob is in sight flings the dug block at the nearest one. The block's
@@ -83,6 +89,11 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
       Map.entry("mud", 1.0D), Map.entry("muddy_mangrove_roots", 1.0D),
       Map.entry("gravel", 1.15D), Map.entry("clay", 1.25D));
 
+  private static final Map<Object, ThrowHook> THROW_HOOKS = new ConcurrentHashMap<>();
+  private static final Map<Object, LaunchListener> LAUNCH_LISTENERS = new ConcurrentHashMap<>();
+  private static final Map<Id, ToIntFunction<PlayerRef>> EXTRA_TARGETS = new ConcurrentHashMap<>();
+  private static final Map<UUID, Yield> YIELDS = new ConcurrentHashMap<>();
+  private static final ThreadLocal<EntityRef[]> LAUNCHING = new ThreadLocal<>();
   private final Map<UUID, Aim> aims = playerState();
   private final Cooldowns cooldowns = cooldowns();
   private final AxeThrow throwing = new AxeThrow(this, cooldowns, new AxeThrow.Rules() {
@@ -115,6 +126,10 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
 
     @Override
     public void flingFx(PlayerRef owner, Loc spawn, EntityRef ball, BlockStateRef block, int flightTicks) {
+      EntityRef[] launching = LAUNCHING.get();
+      if (launching != null) {
+        launching[0] = ball;
+      }
       BlockFling.launchFx(ExcavationClodHurler.this, owner, spawn, ball, block, flightTicks);
     }
 
@@ -153,6 +168,117 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
 
   /** What a flung clod is made of and its flight, shared by every leg of a bounced clod. */
   private record Clod(Id block, BlockStateRef state, ItemRef look, ExcavationClods.Flight flight) {
+  }
+
+  private record Yield(BlockRef block, long tick, Consumer<Return> takeOver) {
+  }
+
+  /** Offered every natural shovel dig Clod Hurler would act on, and every clod it launches from one. */
+  public interface ThrowHook {
+    /**
+     * True takes the dig over: Clod Hurler throws nothing for it and the dug block drops once through the normal
+     * path. {@code target} is the hostile Clod Hurler would have thrown at, or null when none is in range.
+     */
+    default boolean claim(PlayerRef owner, BlockRef dug, @Nullable LivingRef target) {
+      return false;
+    }
+
+    /** Runs on the owner's thread right after a dug block left as a clod. */
+    default void thrown(PlayerRef owner, EntityRef clod) {
+    }
+  }
+
+  @FunctionalInterface
+  public interface LaunchListener {
+    /** Runs on the owner's thread right after the block dug at {@code source} left as a clod toward {@code target}. */
+    void launched(PlayerRef owner, EntityRef clod, BlockRef source, @Nullable LivingRef target);
+  }
+
+  /** A dug block's drops handed to the ability that yielded it, to bring back once with {@link #land}. */
+  public static final class Return {
+    private final PlayerRef owner;
+    private final List<ItemRef> items;
+    private final Loc from;
+    private boolean landed;
+
+    Return(PlayerRef owner, List<ItemRef> items, Loc from) {
+      this.owner = owner;
+      this.items = List.copyOf(items);
+      this.from = from;
+    }
+
+    public List<ItemRef> items() {
+      List<ItemRef> copies = new ArrayList<>(items.size());
+      for (ItemRef item : items) {
+        copies.add(item.copy());
+      }
+      return copies;
+    }
+
+    /** Where the block was dug. */
+    public Loc from() {
+      return from;
+    }
+
+    /**
+     * Brings the drops back from {@code impact} into the owner's inventory, flying there where sprites are drawn, with
+     * what does not fit at their feet; on the ground at {@code impact} when the owner is offline. Only the first call
+     * does anything.
+     */
+    public synchronized void land(Loc impact) {
+      if (landed) {
+        return;
+      }
+      landed = true;
+      for (ItemRef item : items) {
+        if (!owner.isOnline()) {
+          impact.world().dropItemNaturally(impact.position(), item);
+        } else if (!ExcavationFidelity.pocket(owner, item, impact, null)) {
+          for (ItemRef left : owner.inventory().addItem(item.copy())) {
+            owner.world().dropItemNaturally(owner.location().position(), left);
+          }
+        }
+      }
+    }
+  }
+
+  /** Hears every dig Clod Hurler acts on and every clod it launches until the subscription is cancelled. */
+  public static Subscription onThrow(ThrowHook hook) {
+    Object key = new Object();
+    THROW_HOOKS.put(key, hook);
+    return () -> THROW_HOOKS.remove(key, hook);
+  }
+
+  /** Hears every clod launched from a dug block until the subscription is cancelled. */
+  public static Subscription onLaunch(LaunchListener listener) {
+    Object key = new Object();
+    LAUNCH_LISTENERS.put(key, listener);
+    return () -> LAUNCH_LISTENERS.remove(key, listener);
+  }
+
+  /**
+   * Extra hostiles, after the first, that a dig's clod is copied toward: each copy is a display of the dug block that
+   * hits like the clod and drops nothing. Contributions add up; a second call for {@code source} replaces the first.
+   */
+  public static void contributeTargets(Id source, ToIntFunction<PlayerRef> extra) {
+    EXTRA_TARGETS.put(source, extra);
+  }
+
+  /**
+   * Claims the block {@code player} is digging this tick: Clod Hurler throws nothing for it, and its drops go to
+   * {@code takeOver} instead of the ground, to be brought back once through {@link Return#land}. Call it from a
+   * block break handler that runs before {@link EventPriority#MONITOR}.
+   */
+  public static void yield(PlayerRef player, BlockRef dug, Consumer<Return> takeOver) {
+    YIELDS.put(player.uuid(), new Yield(dug, player.ticksLived(), takeOver));
+  }
+
+  static int extraTargets(PlayerRef player) {
+    int total = 0;
+    for (ToIntFunction<PlayerRef> extra : EXTRA_TARGETS.values()) {
+      total += Math.max(0, extra.applyAsInt(player));
+    }
+    return total;
   }
 
   public ExcavationClodHurler() {
@@ -196,7 +322,12 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
   public void on(BlockBreakEvent e) {
     PlayerRef p = e.player();
     BlockRef block = e.block();
-    if (BonusBreaks.isActive(p) || !ItemKinds.isShovel(p.inventory().mainHand()) || !ExcavationBlocks.isShovelable(block.type())
+    Yield yielded = YIELDS.get(p.uuid());
+    if (yielded != null && yielded.tick() == p.ticksLived() && sameBlock(yielded.block(), block)) {
+      aims.remove(p.uuid());
+      return;
+    }
+    if (BonusBreaks.isActive(p) || ShovelInHand.resolve(p) == null || !ExcavationBlocks.isShovelable(block.type())
         || XpProvenance.isPlayerPlaced(block) || !preference(p, TRIGGER).allows(p.isSneaking())) {
       return;
     }
@@ -206,11 +337,16 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     }
     double f = getLevelPercent(level);
     Vec3 from = block.center().position();
-    LivingRef target = nearestQuarry(p, from, range(f), null);
+    LivingRef target = nearestQuarry(p, from, range(f), Set.of());
+    for (ThrowHook hook : THROW_HOOKS.values()) {
+      if (hook.claim(p, block, target)) {
+        return;
+      }
+    }
     if (target == null) {
       return;
     }
-    ItemRef shovel = p.inventory().mainHand();
+    ItemRef shovel = ShovelInHand.resolve(p);
     double damage = damage(heldDamage(p, shovel), heft(block.type()),
         from.distance(BlockFling.aimPoint(target, 0)), f, getConfig());
     aims.put(p.uuid(), new Aim(block, block.state(), target, damage, p.ticksLived()));
@@ -219,6 +355,12 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
   @Handle(priority = EventPriority.HIGH)
   public void on(BlockDropItemEvent e) {
     PlayerRef p = e.player();
+    Yield yielded = YIELDS.remove(p.uuid());
+    if (yielded != null && yielded.tick() == p.ticksLived() && sameBlock(yielded.block(), e.block())) {
+      aims.remove(p.uuid());
+      handOver(p, e, yielded);
+      return;
+    }
     Aim aim = aims.remove(p.uuid());
     if (aim == null || aim.tick() != p.ticksLived() || !sameBlock(aim.block(), e.block()) || e.items().size() != 1) {
       return;
@@ -236,25 +378,94 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     double distance = spawn.position().distance(BlockFling.aimPoint(target, 0));
     int ticks = BlockFling.flightTicks(distance, getConfig().throwSpeed);
     Vec3 velocity = BlockFling.launch(spawn.position(), BlockFling.aimPoint(target, ticks), ticks);
-    if (throwReal(p, aim, spawn, velocity, carried, ticks)) {
+    Thrown real = throwReal(p, aim, spawn, velocity, carried, ticks);
+    if (real != null) {
       e.items().remove(drop);
       addStat(p, "excavation.clod-hurler.thrown", 1);
+      EntityRef clod = real.entity();
+      if (clod != null) {
+        launched(p, clod, e.block(), target);
+      }
+      copies(p, aim, spawn, carried);
       return;
     }
     Clod clod = new Clod(carried.type(), aim.state(), lookOf(aim.state(), carried),
         new ExcavationClods.Flight(aim.damage()));
-    if (!fling(p, spawn, velocity, ticks, carried, true, clod)) {
+    EntityRef[] launching = new EntityRef[1];
+    LAUNCHING.set(launching);
+    boolean flung;
+    try {
+      flung = fling(p, spawn, velocity, ticks, carried, true, clod);
+    } finally {
+      LAUNCHING.remove();
+    }
+    if (!flung) {
       return;
     }
     e.items().remove(drop);
     addStat(p, "excavation.clod-hurler.thrown", 1);
+    if (launching[0] != null) {
+      launched(p, launching[0], e.block(), target);
+    }
+    copies(p, aim, spawn, carried);
   }
 
-  /** Throws the dug block as a registered thrown block; false where thrown entities are unavailable. */
-  private boolean throwReal(PlayerRef p, Aim aim, Loc spawn, Vec3 velocity, ItemRef carried, int ticks) {
+  private static void launched(PlayerRef p, EntityRef clod, BlockRef source, LivingRef target) {
+    for (ThrowHook hook : THROW_HOOKS.values()) {
+      hook.thrown(p, clod);
+    }
+    for (LaunchListener listener : LAUNCH_LISTENERS.values()) {
+      listener.launched(p, clod, source, target);
+    }
+  }
+
+  /** Display copies of a dig's clod toward the next nearest hostiles, as many as the contributed extra targets. */
+  private void copies(PlayerRef p, Aim aim, Loc spawn, ItemRef carried) {
+    int extra = extraTargets(p);
+    if (extra <= 0) {
+      return;
+    }
+    Set<UUID> taken = new HashSet<>();
+    taken.add(aim.target().uuid());
+    double range = range(getLevelPercent(getActiveLevel(p)));
+    for (int i = 0; i < extra; i++) {
+      LivingRef next = nearestQuarry(p, spawn.position(), range, taken);
+      if (next == null) {
+        return;
+      }
+      taken.add(next.uuid());
+      double distance = spawn.position().distance(BlockFling.aimPoint(next, 0));
+      int ticks = BlockFling.flightTicks(distance, getConfig().throwSpeed);
+      Vec3 velocity = BlockFling.launch(spawn.position(), BlockFling.aimPoint(next, ticks), ticks);
+      ItemRef look = lookOf(aim.state(), carried);
+      Clod copy = new Clod(carried.type(), aim.state(), look, new ExcavationClods.Flight(aim.damage()));
+      fling(p, spawn, velocity, ticks, look.copy(), false, copy);
+    }
+  }
+
+  private void handOver(PlayerRef p, BlockDropItemEvent e, Yield yielded) {
+    List<ItemRef> items = new ArrayList<>();
+    for (ItemEntityRef drop : e.items()) {
+      ItemRef item = drop.item().copy();
+      if (!item.isEmpty()) {
+        items.add(item);
+      }
+    }
+    e.items().clear();
+    Return handed = new Return(p, items, e.block().center());
+    try {
+      yielded.takeOver().accept(handed);
+    } catch (RuntimeException error) {
+      handed.land(handed.from());
+      throw error;
+    }
+  }
+
+  /** Throws the dug block as a registered thrown block; null where thrown entities are unavailable. */
+  private @Nullable Thrown throwReal(PlayerRef p, Aim aim, Loc spawn, Vec3 velocity, ItemRef carried, int ticks) {
     ThrownPort port = ThrownPort.current();
     if (!port.available()) {
-      return false;
+      return null;
     }
     Id block = carried.type();
     ExcavationClods.Flight flight = new ExcavationClods.Flight(aim.damage());
@@ -264,7 +475,7 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
         .onHit((ThrownHit hit) -> landed(p, hit, aim, carried, flight))
         .keeps(carried)
         .build();
-    return port.throwBlock(p, aim.state(), spawn, velocity, spec).isPresent();
+    return port.throwBlock(p, aim.state(), spawn, velocity, spec).orElse(null);
   }
 
   private void landed(PlayerRef owner, ThrownHit hit, Aim aim, ItemRef carried, ExcavationClods.Flight flight) {
@@ -325,7 +536,8 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     }
     BlockFling.hitFx(this, owner, target);
     if (masterworked(owner)) {
-      LivingRef next = nearestQuarry(owner, target.location().position(), getConfig().masterworkBounceRange, target);
+      LivingRef next = nearestQuarry(owner, target.location().position(), getConfig().masterworkBounceRange,
+          Set.of(target.uuid()));
       if (next != null) {
         flight.bounceUnpaid(next, dealt * getConfig().masterworkBounceShare);
       }
@@ -367,6 +579,7 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
   @Handle
   public void on(PlayerQuitEvent event) {
     aims.remove(event.player().uuid());
+    YIELDS.remove(event.player().uuid());
     throwing.quit(event.player());
   }
 
@@ -391,14 +604,40 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
         new ExcavationClods.Flight(damage)));
   }
 
-  private @Nullable LivingRef nearestQuarry(PlayerRef p, Vec3 from, double range, @Nullable LivingRef except) {
+  /**
+   * A conjured dirt clod on Clod Hurler's arc from {@code from} toward {@code target}: it carries no block and drops
+   * nothing, deals {@code damage} on a hit and then runs {@code onImpact}. False when the target is not a hostile in
+   * the player's world or the throw cap is full.
+   */
+  public boolean fling(PlayerRef p, Loc from, LivingRef target, double damage, Consumer<LivingRef> onImpact) {
+    BlockStateRef state = AdaptApi.platform().host().items().blockState(DIRT);
+    if (state == null || !p.isOnline() || !isQuarry(target) || !target.world().equals(p.world())) {
+      return false;
+    }
+    ItemRef dirt = AdaptApi.platform().host().items().create(DIRT);
+    double distance = from.position().distance(BlockFling.aimPoint(target, 0));
+    int ticks = BlockFling.flightTicks(distance, getConfig().throwSpeed);
+    Vec3 velocity = BlockFling.launch(from.position(), BlockFling.aimPoint(target, ticks), ticks);
+    AxeThrow.Fling fling = new AxeThrow.Fling(dirt, state, lookOf(state, dirt), velocity, damage, false, false,
+        ticks + getConfig().flightGraceTicks, (PlayerRef owner, LivingRef hit, Loc impact) -> {
+          if (!isQuarry(hit) || !owner.isOnline()) {
+            return;
+          }
+          AbilityDamage.deal(hit, damage, owner);
+          BlockFling.hitFx(this, owner, hit);
+          onImpact.accept(hit);
+        });
+    return throwing.fling(p, from, fling, getConfig().maxInFlight);
+  }
+
+  private @Nullable LivingRef nearestQuarry(PlayerRef p, Vec3 from, double range, Set<UUID> except) {
     Box box = new Box(from.x() - range, from.y() - range, from.z() - range, from.x() + range, from.y() + range,
         from.z() + range);
     LivingRef nearest = null;
     double best = range * range;
     for (EntityRef entity : p.world().entitiesIn(box, (EntityRef candidate) -> candidate instanceof LivingRef)) {
       LivingRef living = (LivingRef) entity;
-      if (except != null && living.uuid().equals(except.uuid())) {
+      if (except.contains(living.uuid())) {
         continue;
       }
       double distance = living.location().position().distanceSquared(from);
@@ -473,7 +712,7 @@ public class ExcavationClodHurler extends SimpleAdaptation<ExcavationClodHurler.
     return Math.min(config.maxDamage, raw);
   }
 
-  double damageMultiplier(double levelPercent) {
+  public double damageMultiplier(double levelPercent) {
     return getConfig().damageMultiplierBase + (levelPercent * getConfig().damageMultiplierFactor);
   }
 

@@ -5,6 +5,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
+import art.arcane.adapt.content.adaptation.sword.SwordHits;
 import art.arcane.adapt.content.adaptation.sword.SwordsBloodyBlade;
 import art.arcane.adapt.content.adaptation.sword.SwordsDuelistsFocus;
 import art.arcane.adapt.content.adaptation.sword.SwordsExecutionersEdge;
@@ -13,6 +14,7 @@ import art.arcane.adapt.content.adaptation.sword.SwordsMachete;
 import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
 import art.arcane.adapt.content.adaptation.sword.upgraded.DuelistsVerdict;
 import art.arcane.adapt.content.adaptation.sword.upgraded.TempestFlow;
+import art.arcane.adapt.content.adaptation.sword.upgraded.Witherblade;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
@@ -152,6 +154,27 @@ public final class SwordsKit {
   /** Whether {@code target} carries the Wither that Witherblade lays with its bleed. */
   public static boolean bleeding(LivingRef target) {
     return target.hasEffect(WITHER);
+  }
+
+  /**
+   * Runs the sword on-hit adaptations (Witherblade, Poisoned Blade, Bloody Blade, Fire Aspect, and for a melee-range hit
+   * Hamstring and the whetstone grinds) on {@code target} for a hit that was not a sword swing; {@code ranged} leaves
+   * out the ones that need a blade's contact. A hit that dealt no damage lays nothing.
+   */
+  public static void applyOnHit(PlayerRef attacker, LivingRef target, ItemRef sword, double damage, boolean ranged) {
+    if (damage > 0D) {
+      SwordHits.applyOnHit(attacker, target, sword, ranged);
+    }
+  }
+
+  /** Whether {@code target} still bleeds from a Witherblade bleed or a Serrated grind {@code player} started. */
+  public static boolean bleedingFrom(LivingRef target, PlayerRef player) {
+    Witherblade witherblade = enabled(PairAbility.owned(Witherblade.ID, Witherblade.class));
+    if (witherblade != null && witherblade.bleedingFrom(target, player)) {
+      return true;
+    }
+    TempestFlow flow = enabled(PairAbility.owned(TempestFlow.ID, TempestFlow.class));
+    return flow != null && flow.serratedFrom(target, player);
   }
 
   /** Whether a sword hit by the player now is a Lunge Strike: they have it and are sprinting. */

@@ -58,7 +58,10 @@ public final class PocketDisarm extends DisarmAbility<PocketDisarm.Config> {
     PlayerRef player = use.player();
     int amount = dropped.item().amount();
     List<ItemRef> left = player.enderChest().addItem(dropped.item().copy());
-    if (!left.isEmpty() && left.get(0).amount() >= amount) {
+    if (!left.isEmpty()) {
+      left = player.inventory().addItem(left.getFirst().copy());
+    }
+    if (!left.isEmpty() && left.getFirst().amount() >= amount) {
       return Outcome.MISSED;
     }
     cue(dropped.location(), FxCue.of(UnarmedDeclarations.cue("pocket_rift")), FxPriority.COMBAT, FxKind.AESTHETIC, player,
@@ -78,7 +81,7 @@ public final class PocketDisarm extends DisarmAbility<PocketDisarm.Config> {
         || (level >= getConfig().shieldLevel && BlockingShields.isShield(item));
   }
 
-  @ConfigDescription("What Disarm knocks out of a mob's hand drops into your ender chest.")
+  @ConfigDescription("Disarm sends eligible drops to your ender chest. If it is full, they go in your pack. Anything that will not fit stays on the ground.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Level from which shields go to the ender chest as well as weapons.", impact = "Lower values route shields sooner.")
     int shieldLevel = 2;

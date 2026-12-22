@@ -1,93 +1,163 @@
 {
   "adapt:axes/upgrade/timberfall": {
-    "set": "axes-tree",
+    "set": "arena",
     "level": 3,
-    "camera": {
-      "x": 7.3,
-      "y": 3.4,
-      "z": -3.3,
-      "yaw": 75,
-      "pitch": 3
-    },
+    "start": [
+      0.5,
+      0,
+      4.5,
+      182,
+      -4
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill axes 30 player={actor}",
-      "adapt set skill brewing 30 player={actor}",
-      "adaptqa demo mutate {actor} axes brewing",
+      "adapt set skill swords 30 player={actor}",
+      "adaptqa demo mutate {actor} axes swords",
       "adaptqa demo learn {actor} adapt:axes/upgrade/timberfall 3"
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-      "attribute {actor} minecraft:block_break_speed base set 64",
-      "execute at {actor} run kill @e[type=minecraft:chicken,distance=..64]",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe[minecraft:enchantments={\"minecraft:efficiency\":2}]",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 23",
       "execute at {actor} run kill @e[type=minecraft:item,distance=..64]",
-      "clear {actor} minecraft:oak_log"
+      "clear {actor} minecraft:oak_log",
+      "clear {actor} minecraft:oak_leaves",
+      "execute as {actor} at @s run fill ~-2 ~3 ~-8 ~2 ~4 ~-4 minecraft:oak_leaves[persistent=true]",
+      "execute as {actor} at @s run setblock ~-2 ~3 ~-8 minecraft:air",
+      "execute as {actor} at @s run setblock ~-2 ~3 ~-4 minecraft:air",
+      "execute as {actor} at @s run setblock ~2 ~3 ~-8 minecraft:air",
+      "execute as {actor} at @s run setblock ~2 ~3 ~-4 minecraft:air",
+      "execute as {actor} at @s run setblock ~-2 ~4 ~-8 minecraft:air",
+      "execute as {actor} at @s run setblock ~-2 ~4 ~-4 minecraft:air",
+      "execute as {actor} at @s run setblock ~2 ~4 ~-8 minecraft:air",
+      "execute as {actor} at @s run setblock ~2 ~4 ~-4 minecraft:air",
+      "execute as {actor} at @s run fill ~-1 ~5 ~-7 ~1 ~5 ~-5 minecraft:oak_leaves[persistent=true]",
+      "execute as {actor} at @s run fill ~0 ~6 ~-7 ~0 ~6 ~-5 minecraft:oak_leaves[persistent=true]",
+      "execute as {actor} at @s run fill ~-1 ~6 ~-6 ~1 ~6 ~-6 minecraft:oak_leaves[persistent=true]",
+      "execute as {actor} at @s run fill ~0 ~0 ~-6 ~0 ~4 ~-6 minecraft:oak_log"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.5,
-          -3.5
-        ]
+        "verb": "look",
+        "yaw": 181,
+        "pitch": 3,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 2
       }
     ],
     "beats": [
       {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -1.5
+        ],
+        "stop": 2.9,
+        "face": false
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "idle",
+        "ticks": 3,
+        "drift": 1
+      },
+      {
         "verb": "press",
         "hold": [
-          "sneak"
+          "sneak",
+          "attack"
         ],
-        "ticks": 80
+        "ticks": 22
       },
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "waitFor",
+        "sound": "minecraft:block.wood.break",
+        "timeout": 34
       },
       {
-        "verb": "click",
-        "key": "attack"
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": -12,
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "maxTicks": 200,
+    "maxTicks": 220,
     "expect": {
-      "visual": "One sneaking axe break on the base log fells the whole trunk and the canopy, and the drops go straight to the inventory."
+      "visual": "The actor walks up to an oak with a torch in hand, swaps to the axe, crouches and chops one trunk log at chest height. The chopped log breaks, the rest of the tree hangs over the gap for a moment and then every log and leaf is gone at once (on this server the felling shows no falling tree); the logs land in the hotbar and the actor looks up at the empty space where the crown was."
     },
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "axes.timberfall.logs-felled"
-        ],
-        "op": "delta>=",
-        "value": 5,
-        "text": "one break fells all five trunk logs"
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -3 0 -5 3 8 1 minecraft:oak_log",
+        "op": "became",
+        "pattern": "count=0 ",
+        "control": true,
+        "text": "one sneaking chop takes all five logs of the oak; a plain chop leaves four"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -3 0 -5 3 9 1 minecraft:oak_leaves",
+        "op": "became",
+        "pattern": "count=[0-2] ",
+        "control": true,
+        "text": "the canopy goes with the trunk; after a plain chop it stays"
       },
       {
         "probe": "command",
         "command": "clear {actor} minecraft:oak_log 0",
         "op": "match",
-        "value": "Found ([5-9]|[1-9][0-9]) matching",
+        "value": "Found [5-9] matching",
         "text": "the felled logs went straight into the inventory"
       }
-    ]
+    ],
+    "settle": 70
   },
   "adapt:axes/upgrade/sundering_cleave": {
-    "set": "axes-cleave",
+    "site": "forest",
+    "view": "home",
+    "shot": "observer",
+    "set": "arena",
     "level": 3,
-    "camera": {
-      "x": 4.8,
-      "y": 3.3,
-      "z": 3.3,
-      "yaw": 135,
-      "pitch": 22
-    },
+    "start": [0.5, 0, 1.5, 180, 6],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill axes 30 player={actor}",
@@ -97,69 +167,96 @@
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..16] run data merge entity @s {NoAI:1b}"
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
+      "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
+      "adaptqa demo walkin scleaveA -1.2 0 -1.6 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}],equipment:{chest:{id:\"minecraft:iron_chestplate\"},head:{id:\"minecraft:iron_helmet\"}}}",
+      "adaptqa demo walkin scleaveB 0.5 0 -1.9 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}],equipment:{chest:{id:\"minecraft:iron_chestplate\"},head:{id:\"minecraft:iron_helmet\"}}}",
+      "adaptqa demo walkin scleaveC 2.2 0 -1.6 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}],equipment:{chest:{id:\"minecraft:iron_chestplate\"},head:{id:\"minecraft:iron_helmet\"}}}"
     ],
+    "subject": {"target": "tag:scleaveB"},
+    "interest": ["subject", {"target": "tag:scleaveA"}, {"target": "tag:scleaveC"}],
+    "camera": {"mode": "pan", "fit": 3, "angle": -70},
+    "control": {"expect": "absent"},
     "prelude": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.0,
-          -1.5
-        ]
-      }
+      {"verb": "look", "yaw": 180, "pitch": 6, "style": "instant"}
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 20
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 7,
+        "ticks": 7,
+        "style": "pursuit"
       },
       {
-        "verb": "click",
-        "key": "attack"
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:scleaveB",
+          "within": 5
+        },
+        "timeout": 40
       },
       {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "spar",
+        "target": "tag:scleaveB",
+        "swings": 1,
+        "range": [
+          2.42,
+          3.05
+        ],
+        "timeout": 80
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 9
+      },
+      {
+        "verb": "track",
+        "target": "tag:scleaveB",
+        "ticks": 11,
+        "lag": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 175,
+        "pitch": 9,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "maxTicks": 150,
-    "expect": {
-      "visual": "One axe hit on the middle zombie strikes both flanking zombies and shreds the armor of all three."
-    },
+    "maxTicks": 200,
     "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "axes.sundering-cleave.targets-hit"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "one swing strikes both flanking zombies in the arc"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "axes.sundering-cleave.stacks-applied"
-        ],
-        "op": "delta>=",
-        "value": 3,
-        "text": "the struck zombie and both arc targets each take a shred stack"
-      }
-    ]
+      {"probe": "command", "command": "adaptqa demo entity @e[tag=scleaveC,limit=1] health", "op": "became", "pattern": "\"health\":(1[0-9]|[0-9])(\\.\\d+)?[,}]", "at": "result", "control": true, "text": "the husk at the right end of the line is struck by the swing aimed at the middle one"}
+    ],
+    "expect": {"visual": "Three iron-helmeted husks walk out of the forest in a loose line; one axe swing at the middle husk sweeps a wide steel band with an amber edge through all three and grey armour flakes spray off each."}
   },
   "adapt:axes/upgrade/worldsplitter": {
-    "set": "archery",
+    "site": "forest",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
     "level": 3,
-    "camera": {
-      "x": 8.5,
-      "y": 2.6,
-      "z": -6.0,
-      "yaw": 90,
-      "pitch": 7
-    },
+    "start": [0.5, 0, 3.5, 180, 6],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill axes 30 player={actor}",
@@ -169,70 +266,97 @@
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
-      "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run attribute @s minecraft:max_health base set 200",
-      "execute at {actor} as @e[type=minecraft:skeleton,distance=..24] run data merge entity @s {NoAI:1b,Health:200f}",
-      "execute at {actor} run summon minecraft:cow ~-2 ~ ~-12 {NoAI:1b,PersistenceRequired:1b}",
-      "execute at {actor} run summon minecraft:cow ~3 ~ ~-13 {NoAI:1b,PersistenceRequired:1b}"
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 9",
+      "item replace entity {actor} armor.chest with minecraft:leather_chestplate",
+      "adaptqa demo walkin splitA -1.5 0 -7.5 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}",
+      "adaptqa demo walkin splitB 0.5 0 -6.5 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}",
+      "adaptqa demo walkin splitC 2.5 0 -7.5 minecraft:husk {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
     ],
+    "subject": {"target": "tag:splitB"},
+    "interest": ["subject", {"target": "tag:splitA"}, {"target": "tag:splitC"}],
+    "camera": {"mode": "pan", "fit": 4, "angle": -60},
+    "control": {"expect": "absent"},
     "prelude": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          2.0,
-          -12.5
-        ]
-      }
+      {"verb": "look", "yaw": 180, "pitch": 6, "style": "instant"}
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 6,
+        "ticks": 15,
+        "style": "pursuit"
+      },
+      {
+        "verb": "track",
+        "target": "tag:splitB",
+        "ticks": 19
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:splitB",
+          "within": 10
+        },
+        "timeout": 10
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 100
+        "verb": "idle",
+        "ticks": 15
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 189,
+        "pitch": 11,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "maxTicks": 220,
-    "expect": {
-      "visual": "The axe is thrown twelve blocks, smashes the ground among the mobs, and flies back to the thrower."
-    },
+    "maxTicks": 200,
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "axes.worldsplitter.thrown"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the air swing throws the axe"
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=splitC,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1[0-9]|[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the husk beside the one the axe hit is hurt by the landing smash"
       },
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "axes.worldsplitter.hits"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the thrown axe hits the skeleton twelve blocks away"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "axes.worldsplitter.mobs-hit"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "the landing smash hits the skeleton and the cows around the impact"
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[tag=splitB,distance=4..18,limit=1]",
+        "op": "match",
+        "pattern": "Test passed",
+        "at": "trigger",
+        "text": "The axe leaves the hand at range, with the intended target at least 4 blocks away."
       }
-    ]
+    ],
+    "expect": {"visual": "Three husks come across the clearing together; the actor throws the axe at the middle one, it lands with a dust ring that throws all three back, then spins home to the hand through them."}
   }
 }

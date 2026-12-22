@@ -228,13 +228,13 @@ public class BlockingPhalanxCrafter extends SimpleAdaptation<BlockingPhalanxCraf
       cue(p, new FxCue(BlockingDeclarations.CUE_SHIELD_CRAFT, FxArgs.builder().flag("netherite", true).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
           .column(Particles.WAX_ON, 8, 1.6D)
           .burst(Particles.END_ROD, 6, 0.3D)
-          .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 0.7F, Sounds.ITEM_SHIELD_BLOCK, 0.7F, 0.8F, Sounds.BLOCK_BEACON_ACTIVATE, 0.3F, 1.3F));
+          .chord(Sounds.BLOCK_ANVIL_USE, 0.5F, 0.7F, Sounds.ITEM_SHIELD_BLOCK, 0.7F, 0.8F, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.6F, 0.9F));
       return;
     }
     cue(p, new FxCue(BlockingDeclarations.CUE_SHIELD_CRAFT, FxArgs.EMPTY), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
         .column(Particles.WAX_ON, 5, 1.4D)
         .burst(Particles.CRIT, 3, 0.25D)
-        .chord(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.2F, Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.5F, 1.0F));
+        .chord(Sounds.BLOCK_WOOD_PLACE, 0.5F, 1.1F, Sounds.BLOCK_WOOL_PLACE, 0.5F, 1.0F));
   }
 
   private void denyCue(PlayerRef p) {

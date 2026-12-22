@@ -41,6 +41,18 @@ class SofteningShotTest {
   }
 
   @Test
+  void aPunchOnTheWrongFoeDoesNotWasteTheUppercut() {
+    bench.ability("ranged", "unarmed", AbilitySlot.FIRST, 3);
+    FakeLiving other = MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 7.5D);
+    archery.hit(archery.loose(), zombie, 2D);
+    bench.player.holding(FakeItem.empty());
+    bench.kit.hit(bench.player, other, 2D, false);
+    bench.kit.hit(bench.player, zombie, 2D, false);
+    assertThat(zombie.velocity().y()).isGreaterThan(0.8D);
+    assertThat(other.velocity().y()).isZero();
+  }
+
+  @Test
   void anArrowHitSlowsAndWeakensAndPrimesAPunch() {
     bench.ability("ranged", "unarmed", AbilitySlot.FIRST, 1);
     bench.player.holding(FakeItem.empty());

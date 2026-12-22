@@ -1,18 +1,24 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.adaptation.pickaxe.upgraded.Earthshaker;
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.mutation.pairs.unarmed.PlacedBlocks;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.skill.SkillPickaxes;
-import art.arcane.adapt.testkit.FakeItem;
-import art.arcane.adapt.testkit.FakeLiving;
-import art.arcane.adapt.testkit.MutationKit;
+import art.arcane.adapt.engine.xp.XpProvenance;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.value.Id;
-import org.assertj.core.data.Offset;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,8 +28,9 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
-/** Pickaxes leading Blocking, first ability: Miner's Bulwark guards your back while you bore. */
+/** Pickaxes leading Blocking, first ability: Miner's Bulwark blocks mob hits for two seconds after each natural break. */
 class MinersBulwarkTest {
   @TempDir
   Path data;
@@ -34,13 +41,10 @@ class MinersBulwarkTest {
   @BeforeEach
   void start() {
     bench = new SignatureBench(data, List.of(SkillPickaxes.class, SkillBlocking.class));
-    bench.kit.mutate("pickaxe", "blocking");
     PickaxeKit.pickaxe(bench);
-    PickaxeKit.learn(bench, "pickaxe", Earthshaker.class, 1);
-    shield = FakeItem.tool("shield", 336).withDamage(10);
+    shield = FakeItem.tool("shield", 336);
     bench.player.inventory().setOffHand(shield);
-    bench.player.setSneaking(true);
-    bench.world.set(0, 60, 1, "stone").set(0, 61, 1, "stone");
+    bench.world.set(0, 60, 1, "stone").set(0, 61, 1, "stone").set(2, 60, 1, "stone");
   }
 
   @AfterEach
@@ -48,28 +52,163 @@ class MinersBulwarkTest {
     bench.close();
   }
 
-  @Test
-  void aBoredFaceMendsTheShieldAndAHitFromBehindIsPartlyCaught() {
-    bench.kit.learn("pickaxe", "blocking", AbilitySlot.FIRST, 1);
+  private void learn(int level) {
+    bench.ability("pickaxe", "blocking", AbilitySlot.FIRST, level);
+  }
 
+  private void mine() {
     PickaxeKit.mine(bench, bench.world.blockAt(0, 60, 1));
+  }
 
-    assertThat(bench.player.inventory().offHand().damage()).isEqualTo(9);
-    assertThat(hitFrom(-3D)).isCloseTo(6D, Offset.offset(1.0E-6D));
+  private EntityDamageByEntityEvent hit(FakeLiving from, double damage) {
+    return bench.adapt.post(new EntityDamageByEntityEvent(bench.player, from, from, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("mob_attack"), damage, false, FinalDamage.IDENTITY));
+  }
+
+  private FakeLiving zombieAt(double x, double z) {
+    return MutationKit.zombie(bench.world, x, SignatureBench.Y, z);
   }
 
   @Test
-  void aHitFromTheFrontIsNotCaught() {
-    bench.kit.learn("pickaxe", "blocking", AbilitySlot.FIRST, 3);
+  void aMobHitFromBehindWithinTwoSecondsOfANaturalBreakIsBlocked() {
+    learn(1);
+    mine();
 
-    PickaxeKit.mine(bench, bench.world.blockAt(0, 60, 1));
+    EntityDamageByEntityEvent hit = hit(zombieAt(0.5D, -2.5D), 6D);
 
-    assertThat(hitFrom(4D)).isEqualTo(10D);
+    assertThat(hit.isCancelled()).isTrue();
+    assertThat(shield.damage()).isEqualTo(6);
   }
 
-  private double hitFrom(double z) {
-    FakeLiving zombie = MutationKit.zombie(bench.world, 0.5D, 61D, 0.5D + z);
-    return bench.adapt.post(new EntityDamageByEntityEvent(bench.player, zombie, zombie, DamageCause.ENTITY_ATTACK,
-        Id.minecraft("mob_attack"), 10D, false, FinalDamage.IDENTITY)).damage();
+  @Test
+  void aHitBeforeAnyBreakIsNotBlocked() {
+    learn(1);
+
+    assertThat(hit(zombieAt(0.5D, -2.5D), 6D).isCancelled()).isFalse();
+    assertThat(shield.damage()).isZero();
+  }
+
+  @Test
+  void theWindowEndsAfterTwoSeconds() {
+    learn(1);
+    mine();
+    bench.advance(45);
+
+    assertThat(hit(zombieAt(0.5D, -2.5D), 6D).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aPlayerHitIsNotBlocked() {
+    learn(1);
+    mine();
+    FakePlayer rival = bench.platform.player("Rival", 0.5D, SignatureBench.Y, -2.5D);
+
+    EntityDamageByEntityEvent hit = bench.adapt.post(new EntityDamageByEntityEvent(bench.player, rival, rival,
+        DamageCause.ENTITY_ATTACK, Id.minecraft("player_attack"), 6D, false, FinalDamage.IDENTITY));
+
+    assertThat(hit.isCancelled()).isFalse();
+    assertThat(shield.damage()).isZero();
+  }
+
+  @Test
+  void theWindowEndsWhenTheMainHandLeavesThePickaxe() {
+    learn(1);
+    bench.player.inventory().setItem(1, FakeItem.tool("iron_sword", 250));
+    mine();
+
+    bench.adapt.post(new PlayerItemHeldEvent(bench.player, 0, 1));
+
+    assertThat(hit(zombieAt(0.5D, -2.5D), 6D).isCancelled()).isFalse();
+  }
+
+  @Test
+  void theWindowEndsWhenThePlayerAttacks() {
+    learn(1);
+    mine();
+    FakeLiving victim = zombieAt(0.5D, 3.5D);
+
+    bench.kit.hit(bench.player, victim, 2D, false);
+
+    assertThat(hit(zombieAt(0.5D, -2.5D), 6D).isCancelled()).isFalse();
+  }
+
+  @Test
+  void aPlacedBlockDoesNotOpenTheWindow() {
+    learn(1);
+    BlockRef placed = bench.world.blockAt(0, 60, 1);
+    PlacedBlocks marks = PlacedBlocks.install();
+    try {
+      XpProvenance.recordPlacement(placed, bench.player);
+      PickaxeKit.mine(bench, placed);
+    } finally {
+      marks.uninstall();
+    }
+
+    assertThat(hit(zombieAt(0.5D, -2.5D), 6D).isCancelled()).isFalse();
+  }
+
+  @Test
+  void anAxeBlowOnTheShieldDisablesIt() {
+    learn(1);
+    mine();
+    FakeLiving raider = zombieAt(0.5D, -2.5D);
+    raider.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("iron_axe", 250));
+
+    assertThat(hit(raider, 6D).isCancelled()).isTrue();
+
+    assertThat(bench.player.hasCooldown(BlockingShields.SHIELD)).isTrue();
+    assertThat(hit(zombieAt(1.5D, -2.5D), 6D).isCancelled()).isFalse();
+  }
+
+  @Test
+  void theFirstLevelCoversBackAndSidesOnly() {
+    learn(1);
+    mine();
+
+    assertThat(hit(zombieAt(3.5D, 0.5D), 4D).isCancelled()).isTrue();
+    assertThat(hit(zombieAt(3.5D, 3.5D), 4D).isCancelled()).isFalse();
+    assertThat(hit(zombieAt(0.5D, 3.5D), 4D).isCancelled()).isFalse();
+  }
+
+  @Test
+  void theSecondLevelCoversEveryDirection() {
+    learn(2);
+    mine();
+
+    assertThat(hit(zombieAt(3.5D, 3.5D), 4D).isCancelled()).isTrue();
+    assertThat(hit(zombieAt(0.5D, 3.5D), 4D).isCancelled()).isTrue();
+  }
+
+  @Test
+  void theThirdLevelCutsExplosionsAndWearsTheShield() {
+    learn(3);
+    mine();
+
+    EntityDamageEvent blast = bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.BLOCK_EXPLOSION,
+        Id.minecraft("explosion"), 10D, FinalDamage.IDENTITY));
+    bench.advance(1);
+
+    assertThat(blast.damage()).isCloseTo(2.5D, within(1.0E-9D));
+    assertThat(shield.damage()).isEqualTo(10);
+  }
+
+  @Test
+  void theSecondLevelLeavesExplosionsAlone() {
+    learn(2);
+    mine();
+
+    EntityDamageEvent blast = bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.BLOCK_EXPLOSION,
+        Id.minecraft("explosion"), 10D, FinalDamage.IDENTITY));
+
+    assertThat(blast.damage()).isCloseTo(10D, within(1.0E-9D));
+  }
+
+  @Test
+  void aShieldOnItsLastPointTakesNothing() {
+    learn(1);
+    shield.setDamage(shield.maxDamage() - 1);
+    mine();
+
+    assertThat(hit(zombieAt(0.5D, -2.5D), 6D).isCancelled()).isFalse();
   }
 }

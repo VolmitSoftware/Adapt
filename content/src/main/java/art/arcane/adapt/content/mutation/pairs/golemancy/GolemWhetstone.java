@@ -15,14 +15,12 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
-import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -35,11 +33,9 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
 /**
- * Golemancy leading Swords, third ability: copper golems at home with a grindstone in reach sharpen the swords in their
- * home chest, so your spare blades hit harder for a while once you pick them up.
+ * Golemancy leading Swords, third ability: standing by one of your copper golems at a grindstone with a sword in hand,
+ * the golem sharpens the blade, so it hits harder for a while after you head out.
  */
 public final class GolemWhetstone extends PairAbility<GolemWhetstone.Config> {
   private static final DataKey<Long> SHARP_UNTIL = DataKey.adapt("golem-whetstone", DataCodecs.LONG);
@@ -100,46 +96,36 @@ public final class GolemWhetstone extends PairAbility<GolemWhetstone.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
+    PlayerRef player = use.player();
+    ItemRef sword = player.inventory().mainHand();
     long now = System.currentTimeMillis();
-    long until = now + byLevel(getConfig().sharpMillisByLevel, use.level());
-    int sharpened = 0;
-    for (GolemHandle golem : Golems.near(use.player(), getConfig().radius, (GolemHandle h) -> h.body() == GolemBody.COPPER
+    if (sword == null || sword.isEmpty() || !ItemKinds.isSword(sword)) {
+      return Outcome.MISSED;
+    }
+    Long sharp = sword.data().get(SHARP_UNTIL);
+    if (sharp != null && now < sharp) {
+      return Outcome.MISSED;
+    }
+    for (GolemHandle golem : Golems.near(player, getConfig().ownerReach, (GolemHandle h) -> h.body() == GolemBody.COPPER
         && golems.ready(h.id(), now))) {
-      InventoryRef chest = Golems.homeChest(golem);
-      BlockRef wheel = chest == null || !atHome(golem) ? null : grindstone(golem.entity().location());
+      BlockRef wheel = grindstone(golem.entity().location());
       if (wheel == null) {
         continue;
       }
-      List<ItemRef> contents = chest.contents();
-      for (int slot = 0; slot < contents.size(); slot++) {
-        ItemRef item = contents.get(slot);
-        Long sharp = item == null || item.isEmpty() ? null : item.data().get(SHARP_UNTIL);
-        if (item != null && !item.isEmpty() && ItemKinds.isSword(item) && (sharp == null || sharp < now)) {
-          item.data().set(SHARP_UNTIL, until);
-          chest.setItem(slot, item);
-          golems.start(golem.id(), now, getConfig().golemCooldownMillis);
-          sharpened++;
-          MobRef body = golem.entity();
-          if (GolemHands.hold(body, item, WORK_TICKS)) {
-            body.lookAt(wheel.center());
-            cue(wheel.center().add(0, 0.6D, 0), FxCue.of(GolemancyDeclarations.CUE_WHET), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(),
-                (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
-          } else {
-            fx(body.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, use.player()).burst(Particles.CRIT, 6, 0.3D);
-          }
-          break;
-        }
+      sword.data().set(SHARP_UNTIL, now + byLevel(getConfig().sharpMillisByLevel, use.level()));
+      player.inventory().setMainHand(sword);
+      golems.start(golem.id(), now, getConfig().golemCooldownMillis);
+      MobRef body = golem.entity();
+      if (GolemHands.hold(body, sword.copy(), WORK_TICKS)) {
+        body.lookAt(wheel.center());
+        cue(wheel.center().add(0, 0.6D, 0), FxCue.of(GolemancyDeclarations.CUE_WHET), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+            (FxEmitter emitter) -> emitter.burst(Particles.CRIT, 6, 0.3D));
+      } else {
+        fx(body.location().add(0, 1, 0), FxPriority.AMBIENT, FxKind.AESTHETIC, player).burst(Particles.CRIT, 6, 0.3D);
       }
+      return Outcome.INSTANT;
     }
-    return sharpened > 0 ? Outcome.INSTANT : Outcome.MISSED;
-  }
-
-  private boolean atHome(GolemHandle golem) {
-    GolemAnchor chest = golem.state().homeChest();
-    Loc at = golem.entity().location();
-    double dx = at.x() - chest.x();
-    double dz = at.z() - chest.z();
-    return dx * dx + dz * dz <= getConfig().homeReach * getConfig().homeReach;
+    return Outcome.MISSED;
   }
 
   private @Nullable BlockRef grindstone(Loc at) {
@@ -158,19 +144,17 @@ public final class GolemWhetstone extends PairAbility<GolemWhetstone.Config> {
     return null;
   }
 
-  @ConfigDescription("Copper golems at home beside a grindstone sharpen the swords in their home chest.")
+  @ConfigDescription("Your copper golems beside a grindstone sharpen the sword in your hand while you stand by them.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long a sharpened sword stays sharp at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep blades sharp longer.")
-    long[] sharpMillisByLevel = {1_200_000L, 1_800_000L, 2_400_000L};
+    long[] sharpMillisByLevel = {1_800_000L, 2_700_000L, 3_600_000L};
     @ConfigDoc(value = "Time each golem waits between two swords, in milliseconds.", impact = "Lower values sharpen faster.")
     long golemCooldownMillis = 60_000L;
     @ConfigDoc(value = "Extra damage a sharp sword deals per hit.", impact = "Higher values make sharp blades hit harder.")
     double bonusDamage = 1.5D;
-    @ConfigDoc(value = "Blocks from its home chest a golem counts as at home.", impact = "Higher values count golems farther out.")
-    double homeReach = 6D;
     @ConfigDoc(value = "Blocks from the golem a grindstone may stand.", impact = "Higher values accept grindstones farther away.")
     int grindstoneReach = 3;
-    @ConfigDoc(value = "Blocks from you within which golems sharpen.", impact = "Higher values reach farther homes.")
-    double radius = 96D;
+    @ConfigDoc(value = "Blocks from you a copper golem may stand to sharpen the sword in your hand.", impact = "Higher values let golems farther away sharpen.")
+    double ownerReach = 4D;
   }
 }

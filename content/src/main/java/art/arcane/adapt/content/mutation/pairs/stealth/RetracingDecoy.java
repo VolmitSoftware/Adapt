@@ -165,7 +165,7 @@ public final class RetracingDecoy extends PairAbility<RetracingDecoy.Config> {
   @ConfigDescription("Your decoy walks back along the path you took in the last few seconds.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How much of your recent path the decoy replays at levels 1, 2 and 3, in milliseconds.", impact = "Higher values lead hunters farther away.")
-    long[] replayMillisByLevel = {2_000L, 3_000L, 4_000L};
+    long[] replayMillisByLevel = {3000L, 4500L, 6000L};
     @ConfigDoc(value = "Time between two recorded points of your path, in milliseconds.", impact = "Lower values follow your path more closely but keep more points.")
     long sampleMillis = 250L;
     @ConfigDoc(value = "Ticks the decoy spends on each recorded point.", impact = "Lower values make the decoy walk faster.")

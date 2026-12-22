@@ -157,7 +157,7 @@ public final class OssuaryRepair extends PairAbility<OssuaryRepair.Config> {
   @ConfigDescription("Bones around a damaged armor piece mend it at the table, and mended pieces strengthen Marrow Armor.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Durability each bone restores at levels 1, 2 and 3.", impact = "Higher values mend more per bone.")
-    int[] repairPerBoneByLevel = {8, 12, 16};
+    int[] repairPerBoneByLevel = {12, 20, 32};
     @ConfigDoc(value = "Marrow Armor bonus written on a mended piece at levels 1, 2 and 3.", impact = "Higher values make mended pieces absorb more.")
     double[] marrowByLevel = {0.05D, 0.1D, 0.15D};
     @ConfigDoc(value = "Share of a hit one full point of bonus takes off, standing in for Marrow Armor's own absorb.", impact = "Higher values make the bonus count for more.")

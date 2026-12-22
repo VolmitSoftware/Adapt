@@ -13,6 +13,7 @@ import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -81,6 +82,22 @@ class GolemKillCreditTest {
 
       assertThat(GolemKillCredit.isGolemKill(victim)).isFalse();
       verify(golem, never()).data();
+    }
+  }
+
+  @Test
+  void killerNamesTheGolemBehindTheHitOrItsProjectile() {
+    MobRef golem = GolemTestEntities.golem(GolemBody.FROST);
+    GolemHandle handle = mock(GolemHandle.class);
+    ProjectileRef snowball = mock(ProjectileRef.class);
+    when(snowball.shooter()).thenReturn(golem);
+    try (MockedStatic<GolemancyRuntime> runtime = mockStatic(GolemancyRuntime.class)) {
+      runtime.when(() -> GolemancyRuntime.handle(golem)).thenReturn(Optional.of(handle));
+
+      assertThat(GolemKillCredit.killer(killedBy(golem))).isSameAs(handle);
+      assertThat(GolemKillCredit.killer(killedBy(snowball))).isSameAs(handle);
+      assertThat(GolemKillCredit.killer(killedBy(GolemTestEntities.entity(PlayerRef.class, Id.minecraft("player"))))).isNull();
+      assertThat(GolemKillCredit.killer(null)).isNull();
     }
   }
 

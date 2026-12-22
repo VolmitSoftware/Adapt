@@ -39,6 +39,12 @@ final class HunterMob extends FakeLiving implements MobRef {
     return animal;
   }
 
+  @Override
+  public double maxHealth() {
+    double max = attributeValue(Attributes.MAX_HEALTH);
+    return max > 0D ? max : super.maxHealth();
+  }
+
   Loc pathedTo() {
     return pathedTo;
   }

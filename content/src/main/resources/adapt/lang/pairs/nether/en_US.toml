@@ -1,23 +1,38 @@
 # Abilities of the mutations nether leads: [mutated.signature.nether.<partner>.<first|second|third>]
 
 [mutated.signature.nether.architect.first]
-name = "Brickfired Quarry"
-description = "Passive: when you mine netherrack, basalt or blackstone, the block can drop already dressed: netherrack as nether bricks, basalt as polished basalt and blackstone as polished blackstone bricks."
-lore1 = "Drops dressed"
+name = "Lava Casting"
+description = "Passive: when an Architect build lays basalt or blackstone you have run out of, it is cast from a lava bucket you carry. One bucket lays many blocks, and the block you hold as the pattern is never spent."
+lore1 = "Blocks per lava bucket"
 
 [mutated.signature.nether.axes.second]
-name = "Ember Lumber"
-description = "Passive: while you are on fire, logs and wood you break with an axe in your main hand can drop as charcoal instead."
-lore1 = "Logs charred"
+name = "Hellfire Axe"
+description = "Passive: where your thrown axe smashes down, the ground burns for a few seconds and sears whatever stands in it. Creatures it passes on the way back are seared too."
+usage = "Left-click the air with an axe to throw it with Worldsplitter"
+lore1 = "Burning ground radius"
+lore2 = "Damage per second in the fire"
+lore3 = "Burning ground time"
+lore4 = "Sear time on the way back"
 
 [mutated.signature.nether.brewing.third]
-name = "Piglin Apothecary"
-description = "Passive: when a piglin near you finishes a barter, it can add a ghast tear, magma cream or blaze powder to what it hands over."
-lore1 = "Ingredient chance per barter"
+name = "Burning Draught"
+description = "Passive: drinking a potion within 5 seconds of hitting or being hit sends a ring of fire out from you. Hostile creatures in it take damage, are thrown back and sear for 3 seconds. Players in it are only thrown back."
+lore1 = "Ring radius"
+lore2 = "Damage to hostile creatures"
+lore3 = "Cooldown"
+
+
+[mutated.signature.nether.brewing.first]
+name = "Sulphur Pool"
+description = "Passive: every splash or lingering potion you throw leaves a patch of soul fire. Hostile creatures that walk into a harmful one are dosed once more and seared while they stand in it. Allies who walk into a helpful one get Fire Resistance and the potion's lasting effects once. A new throw puts the old patch out."
+lore1 = "Patch radius"
+lore2 = "Sear damage per second"
+lore3 = "Patch time"
+
 
 [mutated.signature.nether.crafting.first]
 name = "Brick Mason"
-description = "Passive: netherrack you mine drops as a nether brick instead. From level 2, basalt drops as polished basalt, and at level 3, blackstone drops as polished blackstone."
+description = "Mine netherrack for nether bricks. Higher ranks polish basalt and blackstone. Sneak while mining to keep the raw blocks."
 lore1 = "Stone types worked"
 
 [mutated.signature.nether.crafting.second]
@@ -37,9 +52,11 @@ description = "Passive: Nether stone you break (netherrack, basalt, blackstone a
 lore1 = "Average breaks per find"
 
 [mutated.signature.nether.enchanting.third]
-name = "Bartered Lore"
-description = "Passive: when a piglin near you finishes a barter, it can add an enchanted book of Soul Speed or Fire Protection at a random level."
-lore1 = "Book chance per barter"
+name = "Soulbrand"
+description = "Passive: a creature you kill with an enchanted weapon bursts in soul fire, hurting those around it by your weapon's enchantment levels."
+lore1 = "Burst radius"
+lore2 = "Most burst damage"
+lore3 = "Kill window after a hit"
 
 [mutated.signature.nether.excavation.second]
 name = "Ash Treasure"
@@ -47,13 +64,15 @@ description = "Passive: Nether stone you break (netherrack, basalt, blackstone a
 lore1 = "Find chance per break"
 
 [mutated.signature.nether.hunter.second]
-name = "Lucky Barter"
-description = "Passive: when a piglin near you finishes a barter, it can hand over one of its item stacks a second time."
-lore1 = "Extra item chance"
+name = "Firebrand Quarry"
+description = "Passive: creatures you set on fire are marked as your prey. You see them through walls, rain cannot save them, and your hits on them land harder."
+lore1 = "Mark time"
+lore2 = "Bonus damage"
+lore3 = "Bonus damage on players"
 
 [mutated.signature.nether.pickaxe.first]
 name = "Forge Hands"
-description = "Passive: while you are on fire, iron, gold and copper ore you mine can drop ingots instead of raw ore. At the top level, ancient debris drops as netherite scrap."
+description = "Smelt ore as you mine in the Nether, near heat, while burning or with Fire Resistance. Rank III also refines ancient debris."
 lore1 = "Ore smelted"
 
 [mutated.signature.nether.pickaxe.third]
@@ -75,26 +94,28 @@ lore1 = "Of Magma Skin's bonus damage"
 lore2 = "Scald burn time"
 
 [mutated.signature.nether.agility.first]
-name = "Blaze Stride"
-description = "Passive: while you are on fire or standing on a magma block, you sprint faster. Each fire, lava or magma hit that is cancelled before it hurts you, such as by Hellwalker's fire immunity, adds a point of armor, up to a cap, until a few seconds pass without one."
-lore1 = "Sprint speed while hot"
-lore2 = "Most bonus armor points"
+name = "Cinder Wake"
+description = "Passive: after a second of sprinting, your path burns behind you. Anything that runs into the wake is seared and slowed for a moment."
+lore1 = "Time each wake point burns"
+lore2 = "Sear damage per second"
 
 [mutated.signature.nether.stealth.first]
 name = "Smoldering Veil"
-description = "Passive: while fire, lava or magma is burning you, you leave a smoke cloud where you stand every few seconds. Mobs inside a cloud lose track of you and cannot target you until it clears."
+description = "Crouch in the Nether or under Fire Resistance to drop smoke and lose nearby pursuers. Fire damage also triggers the cloud."
 lore1 = "Time between clouds"
 lore2 = "Cloud time"
 
 [mutated.signature.nether.axes.first]
-name = "Burning Cleave"
-description = "Passive: while you are on fire, each axe hit also sets a few other mobs in front of you burning, never players or passive animals. If the target you hit is already burning, it also gains an extra shred stack (lowers its armor), building up with repeated hits and fading a few seconds later."
-lore1 = "Mobs set alight"
-lore2 = "Armor shred on burning targets"
+name = "Brand Cleave"
+description = "Passive: creatures your Cleave reaches are seared by hellfire for a few seconds, and burning targets take an extra armor shred."
+usage = "Hit a creature with an axe while you have Sundering Cleave"
+lore1 = "Sear damage per second"
+lore2 = "Sear time"
+lore3 = "Extra shred stacks on burning targets"
 
 [mutated.signature.nether.swords.first]
 name = "Ember Bleed"
-description = "Passive: while you are on fire, a sword hit makes the target bleed (takes small damage in quick pulses) for a moment. Each pulse sets it burning and can feed you a little food and Regeneration. A new bleed can start only every few seconds."
+description = "While burning, open a bleed with a critical sword strike. Its pulses ignite the target and can feed you. A jump critical keeps its normal damage."
 lore1 = "Burn per pulse"
 lore2 = "Feed chance per pulse"
 
@@ -106,8 +127,9 @@ lore2 = "Most stacks"
 
 [mutated.signature.nether.golemancy.first]
 name = "Hellforge"
-description = "Passive: while you are on fire, your golems near you take no fire, lava or magma damage, and their hits deal bonus damage and set the target burning."
-lore1 = "Golem range"
+description = "Passive: your golems cannot be hurt by fire, lava or magma, walk on lava, and shrug off most of a blast."
+lore1 = "Blast and fireball damage cut"
+lore2 = "Follow range"
 
 [mutated.signature.nether.taming.first]
 name = "Hounds of Hell"
@@ -116,23 +138,29 @@ lore1 = "Pet range"
 lore2 = "Bite ignite chance"
 
 [mutated.signature.nether.enchanting.first]
-name = "Ash Lettering"
-description = "Passive: when you kill a burning mob while you are on fire or hold a Fire Aspect weapon, it can drop an enchanted book holding the highest enchantment on the gear it wore. Only mobs wearing enchanted gear count."
-lore1 = "Book chance"
+name = "Soul Kindling"
+description = "Passive: Fire Aspect and Flame burn with soul fire for you: stronger, and even fire-proof monsters burn. Monsters that die burning drop more experience."
+lore1 = "Sear damage per second"
+lore2 = "Experience from burned kills"
+lore3 = "Share of its health you must deal"
 
 [mutated.signature.nether.enchanting.second]
 name = "Kindled Blade"
-description = "Passive: a melee hit with a Fire Aspect weapon while you are not on fire deals bonus damage, and your melee hits keep that bonus for a few seconds after."
-lore1 = "Bonus damage window"
+description = "Sneak and swap hands with an enchanted weapon to burn 3 levels: for a few seconds it hits harder for each enchantment level and sears."
+usage = "Sneak and press swap-hands with an enchanted weapon"
+lore1 = "Burst time"
+lore2 = "Most bonus damage per hit"
+lore3 = "Cooldown"
+lore4 = "Bonus against players"
 
 [mutated.signature.nether.ranged.first]
 name = "Burning Quiver"
-description = "Passive: while you are on fire, arrows you shoot fly burning and set the mob or player they hit burning. From level 2, each such hit also gives you a little food and Regeneration, at most once every few seconds."
+description = "In the Nether, while burning or with Fire Resistance, loose flaming arrows. From rank II, hitting wild prey also feeds you."
 lore1 = "Target burn time"
 
 [mutated.signature.nether.tragoul.second]
 name = "Burning Siphon"
-description = "Passive: while you are on fire, damage you deal to a mob or player heals you for a share of it, up to a limit each second. This heals on top of Crimson Tide's own healing."
+description = "Draw health from your attacks with Soul Siphon while in the Nether, under Fire Resistance or burning."
 lore1 = "More than Soul Siphon heals"
 
 [mutated.signature.nether.unarmed.first]
@@ -143,15 +171,17 @@ lore2 = "Fire damage per charge"
 
 [mutated.signature.nether.unarmed.second]
 name = "Burning Grip"
-description = "While you are on fire, a mob or player you grab with your bare hands catches fire and takes fire damage every second you keep hold of it, for a few seconds at most."
+description = "Grapple a creature in the Nether, under Fire Resistance or while burning. Your grip sets it alight and sears it every second you hold on."
 usage = "While on fire, sneak and punch with no tool in either hand; keep sneaking to hold on"
 lore1 = "Fire damage per second held"
 
 [mutated.signature.nether.agility.second]
-name = "Skull Launch"
-description = "A wither skull you throw with Wither King in midair while looking steeply down bursts under you instead of flying and flings you forward the way you face. Your fall distance resets with the launch."
-usage = "In midair, look down and right-click with a wither skeleton skull"
-lore1 = "Launch distance"
+name = "Brimstone Dash"
+description = "Passive: an Air Dash that runs into a creature bursts on it, hurting everything close and setting it burning. Bursts need a few seconds between them."
+usage = "Sprint, jump and left-click the air to Air Dash into a creature"
+lore1 = "Burst damage at the centre"
+lore2 = "Burn time"
+lore3 = "Time between bursts"
 
 [mutated.signature.nether.excavation.first]
 name = "Blasting Skull"
@@ -159,10 +189,12 @@ description = "Passive: when a wither skull you throw with Wither King hits a bl
 lore1 = "Pocket depth"
 
 [mutated.signature.nether.hunter.first]
-name = "Trailing Skull"
-description = "Passive: a wither skull you throw with Wither King homes in on the last mob you left at half health or lower, if it is close enough. Mobs your skulls kill can drop trophies such as bones, leather or gunpowder, and some drop their head."
-lore1 = "Seek range"
-lore2 = "Trophy chance"
+name = "Hunting Skull"
+description = "Press swap-hands to send a wither skull after the creature you are trailing. It follows the blood trail and counts as a precise kill."
+usage = "Swap-hands while trailing a wounded creature"
+lore1 = "Range"
+lore2 = "Cooldown"
+lore3 = "Skull damage"
 
 [mutated.signature.nether.discovery.third]
 name = "Skull Seek"
@@ -194,15 +226,19 @@ lore1 = "Of skull damage drunk"
 
 [mutated.signature.nether.brewing.second]
 name = "Skull Flask"
-description = "A lingering potion in your off hand rides on the wither skulls you throw with Wither King: where the skull hits, a cloud gives its effects to everything inside for a few seconds. Harmful effects reach only others, helpful ones only you."
+description = "Sneak and right-click with a splash or lingering potion to throw it as a wither skull. It flies far, hits and blasts where it lands, and leaves a cloud of the potion at full strength. Harmful effects reach only what you may hurt, helpful ones only you and your allies, and Harming and Healing still turn on the undead."
+usage = "Sneak-right-click with a splash or lingering potion"
 lore1 = "Cloud radius"
-lore2 = "Of the potion's duration"
+lore2 = "Cloud time"
+lore3 = "Cooldown"
+
 
 [mutated.signature.nether.chronos.first]
 name = "Withering Hour"
-description = "Passive: where a wither skull you throw with Wither King hits, it leaves a field that lasts a few seconds. Mobs inside are slowed hard and get Wither, and arrows that fly into it stop in midair. Players are not affected."
-lore1 = "Field time"
-lore2 = "Field radius"
+description = "Passive: monsters in your Frozen Moment field are withered, their wither and fire stop running out, they cannot heal, and they burn a little more each second. Enemy players there only get Wither I and keep healing."
+usage = "Throw an amethyst shard to open a Frozen Moment field"
+lore1 = "Extra sear per second"
+lore2 = "Wither level"
 
 [mutated.signature.nether.excavation.third]
 name = "Crater Salvage"
@@ -210,21 +246,24 @@ description = "Passive: when a ghast fireball explodes near you, the blocks it d
 lore1 = "Salvage radius"
 
 [mutated.signature.nether.hunter.third]
-name = "Blast Adrenaline"
-description = "Passive: when a ghast fireball or other explosion hurts you, for a few seconds your hits deal bonus damage as if you were badly wounded. If your health is already that low, it adds nothing."
-lore1 = "Health the damage bonus assumes"
-lore2 = "Bonus damage time"
+name = "Kindled Ramp"
+description = "Passive: when you kill a target you had built up Apex Predator on, your stacks jump to the nearest burning monster."
+lore1 = "Jump range"
+lore2 = "Stacks kept"
 
 [mutated.signature.nether.stealth.third]
 name = "Ash Cover"
-description = "Passive: when a ghast fireball hits you and you survive, ghasts and blazes stop targeting you and cannot target you again for a few seconds."
+description = "Stay crouched when a ghast or blaze spots you to disappear in a cloud of ash. Surviving a ghast fireball also hides you from both."
 lore1 = "Hidden for"
 
 [mutated.signature.nether.axes.third]
-name = "Ghast Splitter"
-description = "Your axe swing destroys a ghast fireball close to you in midair, so it never explodes."
-usage = "Swing an axe at a nearby ghast fireball"
-lore1 = "Split range"
+name = "Splitting Heat"
+description = "Passive: swing your axe at an arrow, fireball or wither skull coming at you to chop it apart. It bursts ahead of you as embers that burn what they hit."
+usage = "Swing an axe at an arrow, fireball or wither skull flying at you"
+lore1 = "Catch range"
+lore2 = "Ember damage against the shot's own"
+lore3 = "Sear time"
+lore4 = "Time between catches"
 
 [mutated.signature.nether.taming.third]
 name = "Blast Cover"
@@ -233,19 +272,24 @@ lore1 = "Pet range"
 lore2 = "Of your Ghast Ward"
 
 [mutated.signature.nether.blocking.second]
-name = "Ghast Shelter"
-description = "Passive: while you raise your shield, players standing behind you take less damage from ghast fireballs and other explosions."
-lore1 = "Of your Ghast Ward"
-lore2 = "Cover range"
+name = "Molten Wall"
+description = "Your planted shield wall glows hot. Monsters pressing it burn, fireballs and wither skulls die against it, and each one caught feeds a burst when you take the wall back."
+usage = "Plant a Living Wall, then pick it up"
+lore1 = "Sear damage per second to monsters at the wall"
+lore2 = "Burst damage per caught shot"
+lore3 = "Most burst damage"
+lore4 = "Burst radius"
 
 [mutated.signature.nether.chronos.second]
-name = "Caught Fireball"
-description = "Passive: a ghast fireball about to hit you stops in midair for a moment instead, then flies on unless you punch it back first."
-lore1 = "Frozen for"
+name = "Quickened Flame"
+description = "Passive: hitting a burning creature spends a little bottled time to make the rest of its burn land at once, stronger. Once per target every few seconds."
+usage = "Hit a burning creature while you carry Time in a Bottle"
+lore1 = "Burn multiplier"
+lore2 = "Most damage per burst"
 
 [mutated.signature.nether.kinetics.second]
 name = "Ghast Launch"
-description = "Passive: a ghast fireball or explosion that hurts you throws you the way you are looking instead of knocking you back. The landing after it does no fall damage, up to a set height."
+description = "Crouch and jump with your mace to launch along your aim. Blasts can launch you too. Your next landing is cushioned."
 lore1 = "Launch distance"
 lore2 = "Safe fall height"
 
@@ -257,7 +301,7 @@ lore2 = "Blast strength"
 
 [mutated.signature.nether.ranged.third]
 name = "Shrugged Wither"
-description = "Passive: each time Wither damage on you is cancelled, such as by Wither King's Wither resistance, your next few arrows are charged. A charged arrow gives the mob or player it hits Wither for a few seconds."
+description = "Kill a wild monster or withstand Wither to coat your next arrows with Wither I. A fresh kill refills spent charges."
 lore1 = "Arrows charged"
 lore2 = "Wither on hit"
 
@@ -267,42 +311,54 @@ description = "Passive: while you move through water with magma blocks or lava c
 lore1 = "Health per pulse"
 
 [mutated.signature.nether.golemancy.second]
-name = "Ember Mending"
-description = "Passive: sometimes when fire, lava or magma hurts you, or you hit a burning target in melee, your golems near you regain some health."
-lore1 = "Health per golem"
-lore2 = "Golem range"
+name = "Skull Battery"
+description = "Passive: some of your golems hurl wither skulls at whatever they are fighting, every few seconds."
+lore1 = "Golems throwing"
+lore2 = "Seconds between throws"
+lore3 = "Skull damage"
+lore4 = "Target range"
 
 [mutated.signature.nether.herbalism.third]
 name = "Leech Feast"
-description = "Passive: sometimes when fire, lava or magma hurts you, or you hit a burning target in melee, you gain a hunger point or two (half a drumstick each)."
+description = "Blaze Leech sends a heat wave through nearby hostile creatures, searing them for three seconds even at full hunger. When hungry, you also gain extra food from Herbalist’s Hippo."
 lore1 = "Of Herbalist's Hippo's food bonus"
+lore2 = "Wave radius (blocks)"
+lore3 = "Damage at the centre"
 
 [mutated.signature.nether.blocking.third]
-name = "Heat Tempered"
-description = "Passive: when a fiery hit lands while your shield is raised (a fireball, a burning arrow or attacker, or a Fire Aspect weapon), you gain a little food and Regeneration, and your shield regains some durability."
-lore1 = "Shield durability per block"
+name = "Scorched Rim"
+description = "Passive: whatever hits your raised shield in melee is seared and weakened for a few seconds, and your shield repairs faster from it."
+lore1 = "Sear damage per second"
+lore2 = "Sear time"
+lore3 = "Weakness time"
+lore4 = "Tempered Aegis repair from a seared attacker"
 
 [mutated.signature.nether.crafting.third]
 name = "Smelted Wounds"
-description = "Passive: sometimes when fire, lava or magma hurts you, or you hit a burning target in melee, a few raw iron, gold or copper in your inventory smelt into ingots."
+description = "Blaze Leech smelts carried raw iron, gold or copper. Each ingot in the batch adds two temporary hearts, up to six. Stronger absorption stays in place."
 lore1 = "Ores smelted each time"
+lore2 = "Absorption duration (seconds)"
 
 [mutated.signature.nether.chronos.third]
-name = "Slow Burn"
-description = "Passive: part of each fire, lava or magma hit on you is delayed and dealt to you a little at a time over the next seconds. Sometimes when fire hurts you or you hit a burning target in melee, some of what you still owe is cleared."
-lore1 = "Fire damage deferred"
+name = "Borrowed Heat"
+description = "Passive: the damage Second Chance lets you owe is paid by burning enemies near you instead. Needs burning enemies in range; otherwise you pay as usual."
+lore1 = "Payer range"
+lore2 = "Damage the payer takes"
 
 [mutated.signature.nether.tragoul.third]
 name = "Hellfire Burial"
-description = "Passive: when a mob dies from fire, burning or lava within a few blocks of you, it adds blood to your blood reservoir (Crimson Tide's store of overhealing, spent by TragOul abilities before your health)."
+description = "Nearby fire deaths fill your blood reservoir. The latest death leaves a pyre that weakens surrounding hostiles and sears any that stand in it."
 lore1 = "Hearts per mob"
 lore2 = "Reach in blocks"
+lore3 = "Pyre lifetime (seconds)"
 
 [mutated.signature.nether.golemancy.third]
-name = "Wither Recruit"
-description = "Passive: a wither skeleton you kill can rise again as your servant for a while, holding a stone sword. It attacks the mobs you hit and never targets players, and you can have only one at a time."
-lore1 = "Rise chance"
-lore2 = "Serves for"
+name = "Furnace Heart"
+description = "Passive: when one of your golems would be destroyed, it erupts in fire and gets back up with some of its health."
+lore1 = "Eruption damage"
+lore2 = "Health it returns with"
+lore3 = "Each golem, once per"
+lore4 = "Eruption radius"
 
 [mutated.signature.nether.herbalism.first]
 name = "Fungal Diet"
@@ -310,14 +366,15 @@ description = "Passive: each Nether plant you eat with Crimson Feast gives you e
 lore1 = "Fire Resistance per plant"
 
 [mutated.signature.nether.agility.third]
-name = "Fungus Runner"
-description = "Passive: after you eat a Nether plant with Crimson Feast, for a while sprinting costs no hunger, and you sprint faster on netherrack, basalt, soul sand and soul soil."
-lore1 = "Time after each plant meal"
-lore2 = "Speed on Nether stone"
+name = "Thermals"
+description = "Passive: while you are in the air above lava, fire, magma or a lit campfire, your mid-air jumps come back and you fall slowly."
+lore1 = "Blocks above the heat"
+lore2 = "Time between refills"
+lore3 = "Gravity taken away"
 
 [mutated.signature.nether.rift.second]
 name = "Warped Step"
-description = "A warped fungus you eat with Crimson Feast blinks you forward the way you face, to the farthest safe spot on solid ground before a wall."
+description = "Eat warped roots or warped fungus with Crimson Feast to blink toward the farthest clear landing ahead. Sneak to use it even when full."
 lore1 = "Blink distance"
 
 [mutated.signature.nether.taming.second]
@@ -327,10 +384,13 @@ lore1 = "Pets carried"
 lore2 = "Pet range"
 
 [mutated.signature.nether.blocking.first]
-name = "Lava Plow"
-description = "Raise your shield while you stride across lava with Hellwalker (moving on lava pushes you across it) to push a wave ahead of you that sets mobs in front of you burning and throws them back. Each wave that hits costs a hunger point (half a drumstick)."
-lore1 = "Wave length"
-lore2 = "Burn time"
+name = "Heat Sink"
+description = "Hits your shield blocks fill it with heat. Press swap-hands while blocking to vent it all as a cone of fire."
+usage = "Swap-hands while blocking"
+lore1 = "Most heat stored"
+lore2 = "Vent cone length"
+lore3 = "Least share of the heat each target takes"
+lore4 = "Time between vents"
 
 [mutated.signature.nether.kinetics.first]
 name = "Lava Skater"
@@ -340,7 +400,7 @@ lore2 = "Bounce height"
 
 [mutated.signature.nether.rift.first]
 name = "Ashen Return"
-description = "Passive: when lava hurts you after a fall into it, or would leave your health low, and you carry an ender pearl, the pearl is used and you blink back to the last solid block you stood on, with the fire put out."
+description = "A fall into lava or a dangerous burn sends you back to your last safe footing for one plain pearl. The landing must still be clear, solid and open to you."
 lore1 = "Blinks below health (half hearts)"
 
 [mutated.signature.nether.herbalism.second]
@@ -349,21 +409,26 @@ description = "Passive: while you ride a strider and carry warped fungus, the st
 lore1 = "Burst time"
 
 [mutated.signature.nether.architect.second]
-name = "Soul Road"
-description = "Passive: sprinting on soul sand or soul soil that a player placed gives you a burst of speed, so a road you lay through the Nether becomes a fast lane."
-lore1 = "Soul road speed multiplier"
+name = "Hellroad"
+description = "Run a chalk fill on a line guide with a pickaxe in your off hand: the netherrack along the line is cleared into a tunnel. Ores and debris stay, glowing, and blocks beside lava or water stay so the tunnel never floods. Nothing drops."
+usage = "Sneak-right-click with the chalk wand, pickaxe in the off hand"
+lore1 = "Tunnel length"
+lore2 = "Tunnel width x height"
+lore3 = "Cooldown"
 
 [mutated.signature.nether.architect.third]
-name = "Strider Paver"
-description = "Passive: while you ride a strider over lava, the lava just ahead of and beside it turns to basalt, leaving a path others can walk across. The path cannot be mined and melts back into lava after a while."
-lore1 = "Path width"
+name = "Cooling Field"
+description = "Draw a chalk box over lava and run a chalk fill with an empty off hand: the lava inside cools into basalt. Hold blackstone or basalt to choose the stone; it is not spent."
+usage = "Sneak-right-click with the chalk wand, off hand empty or holding the stone to lay"
+lore1 = "Largest box"
+lore2 = "Cooldown"
 
 [mutated.signature.nether.kinetics.third]
 name = "Strider Charge"
-description = "Passive: while you ride a strider, your spear hits deal extra damage the faster the strider moves, plus bonus fire damage, and set the target burning."
+description = "Sprint with a spear in the Nether or under Fire Resistance to ignite your target. Lava strides work at any speed, and a strider adds its momentum."
 lore1 = "Fire damage per hit"
 
 [mutated.signature.nether.rift.third]
 name = "Strider Gate"
-description = "Passive: when a teleport, such as a Rift Gate jump (a gate item that returns you to a bound spot), moves you while you ride a strider, the strider is taken along and you land back in its saddle."
+description = "Take your strider through a Rift Gate or along on a pearl jump. It follows a successful landing with room for both of you."
 lore1 = "Longest carried jump"

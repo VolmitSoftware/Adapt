@@ -1,0 +1,277 @@
+{
+  "level_up": {
+    "site": "meadow-flower",
+    "view": "home",
+    "shot": "observer",
+    "set": "arena",
+    "grants": [],
+    "start": [
+      0.5,
+      0,
+      4.5,
+      180,
+      6
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 8",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          1.5
+        ],
+        "stop": 0.4
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.6,
+          -9.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 4,
+        "drift": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "projectile",
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6,
+        "drift": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": -10
+      },
+      {
+        "verb": "idle",
+        "ticks": 4,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 170,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 85
+    },
+    "levelUp": {
+      "skill": "adapt:rift",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "rift"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "text": "the XP for the pearl teleport carries Rift from under the rank 15 line to over it"
+      }
+    ],
+    "expect": {
+      "visual": "The actor throws an ender pearl up the meadow and lands where it falls; that teleport crosses into Rift rank 15 and the level-up plays round the actor, who glances up at the burst."
+    }
+  },
+  "masterwork": {
+    "site": "meadow-flower",
+    "view": "home",
+    "set": "arena",
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill rift 20 player={actor}",
+      "adaptqa proof masterwork {actor} rift off mw"
+    ],
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 8",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 13
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:rift",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "point",
+        "x": 140,
+        "y": 271,
+        "ticks": 5
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        -0.5,
+        0.72,
+        -2.5
+      ]
+    },
+    "settle": 160,
+    "length": "the Masterwork sits three pages deep in the menu (skills, Rift, Masterwork) and is armed then confirmed",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "❍ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Rift"
+      }
+    ],
+    "expect": {
+      "visual": "The actor opens the skills menu, picks Rift, arms Masterwork and confirms it; the page turns to Masterworked with the stars lit and the pointer rises to the Riftwalker perk."
+    }
+  }
+}

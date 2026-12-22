@@ -33,13 +33,12 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -47,8 +46,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -57,7 +54,6 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
   public static final Id ID = Id.adapt("hunter/regen");
   private static final Id HUNGER = Id.minecraft("hunger");
   private static final Id POISON = Id.minecraft("poison");
-  private static final Rgb REGEN_GREEN = new Rgb(120, 230, 120);
   private final Cooldowns fxCooldown = cooldowns();
 
   public HunterRegen() {
@@ -197,14 +193,9 @@ public class HunterRegen extends SimpleAdaptation<HunterRegen.Config> {
       return;
     }
     fxCooldown.mark(p.uuid());
-    Loc loc = p.location().add(0, 1.0D, 0);
-    cue(loc, FxCue.of(HunterFidelity.CUE_REGEN), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
-        (FxEmitter emitter) -> {
-          Looks.gatherRig(this, p.location(), 0.9D, 1.6D, 10, REGEN_GREEN, FxKind.AESTHETIC, p);
-          emitter.particle(Particles.HEART, 4, 0, 0.3D, 0, 0.4D, 0)
-              .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.5F, 1.6F, Sounds.ENTITY_PLAYER_LEVELUP, 0.2F, 1.8F);
-        });
-
+    cue(p, FxCue.of(HunterFidelity.CUE_REGEN), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
+        .dustHelix(SkillMaterial.HUNTER_BLOOD, 0.45D, 1.0D, 3, 0D, 0.8F)
+        .sound(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.25F, 0.7F));
   }
 
   private void starveFx(PlayerRef p) {

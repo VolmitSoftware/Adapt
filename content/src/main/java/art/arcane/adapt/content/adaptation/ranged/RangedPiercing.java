@@ -33,6 +33,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -47,7 +49,6 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
@@ -57,7 +58,8 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
   public static final Id ID = Id.adapt("ranged/piercing");
   private static final ProjectileMemo<Integer> PIERCE_HITS = ProjectileMemo.create();
   private static final ProjectileMemo<Boolean> PIERCE_INITIALIZED = ProjectileMemo.create();
-  private static final Rgb WHITE = new Rgb(255, 255, 255);
+  private static final ProjectileMemo<Vec3> PIERCE_EXIT = ProjectileMemo.create();
+  private static final ParticleSpec MARK = Particles.dust(SkillMaterial.RANGED_FLETCHING, 0.5F);
 
   public RangedPiercing() {
     super(ID);
@@ -133,14 +135,13 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
     }
 
     Trickshot.hit(player, arrow, target, mastery(player, Trickshot.ID));
+    markPierce(player, target, arrow, hits);
     if (hits > 1) {
       AdaptApi.scheduler().runEntity(player, () -> rewardPiercingHitOwned(player, hits));
-      emitPierceSpark(player, target, arrow, hits);
     }
     if (hits >= 3) {
       cue(target, new FxCue(RangedFidelity.CUE_PIERCE_STREAK, FxArgs.builder().integer("hits", hits).build()),
           FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-              .column(Particles.ENCHANT, 8, 1.5D)
               .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.5F));
     }
   }
@@ -177,31 +178,36 @@ public class RangedPiercing extends SimpleAdaptation<RangedPiercing.Config> {
     }
   }
 
-  private void emitPierceSpark(PlayerRef player, LivingRef target, ProjectileRef arrow, int hits) {
+  /**
+   * Marks where the arrow went into and out of {@code target} on the sides it crossed, and from the second body on
+   * sends where it left the body before, so the shaft between the two can be drawn.
+   */
+  private void markPierce(PlayerRef player, LivingRef target, ProjectileRef arrow, int hits) {
     Loc center = target.location().add(0, target.height() * 0.5D, 0);
     Vec3 velocity = arrow.velocity();
-    float pitch = 1.0F + (Math.min(hits, 5) * 0.12F);
-    if (velocity.lengthSquared() > 1.0E-6D) {
-      Vec3 offset = velocity.normalize().multiply(0.6D);
-      Loc entry = center.add(offset.multiply(-1D));
-      Loc exit = center.add(offset);
-      cue(entry, new FxCue(RangedFidelity.CUE_PIERCING, FxArgs.builder()
-              .vector("exit", exit.position())
-              .integer("hits", hits)
-              .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> {
-        GearRigs.streak(this, entry, exit.position(), GearRigs.STEEL, 0.07D, 6, FxKind.AESTHETIC, player, GearRigs.FALLBACK);
-        emitter.dustBurst(WHITE, 3, 0.2D, 0.4F)
-            .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch);
-      });
-      return;
+    Vec3 dir = velocity.lengthSquared() > 1.0E-6D ? velocity.normalize()
+        : center.position().subtract(player.eyeLocation().position()).normalize();
+    Vec3 offset = dir.multiply(target.width() * 0.5D + 0.02D);
+    Loc entry = center.add(offset.multiply(-1D));
+    Vec3 exit = center.position().add(offset);
+    Vec3 from = hits > 1 ? PIERCE_EXIT.get(arrow) : null;
+    PIERCE_EXIT.set(arrow, exit);
+    FxArgs.Builder args = FxArgs.builder().vector("exit", exit).integer("hits", hits);
+    if (from != null) {
+      args.vector("from", from);
     }
-    cue(center, new FxCue(RangedFidelity.CUE_PIERCING, FxArgs.builder()
-            .vector("exit", center.add(0D, 0.6D, 0D).position())
-            .integer("hits", hits)
-            .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-        .burst(Particles.CRIT, 6, 0.25D)
-        .dustBurst(WHITE, 4, 0.2D, 0.4F)
-        .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch));
+    float pitch = 1.0F + (Math.min(hits, 5) * 0.12F);
+    cue(entry, new FxCue(RangedFidelity.CUE_PIERCING, args.build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> {
+          if (from != null) {
+            GearRigs.streak(this, entry.withPosition(from), entry.position(), GearRigs.STEEL,
+                0.04D, 8, FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+          }
+          Vec3 through = exit.subtract(entry.position());
+          emitter.particle(MARK, 1, 0D, 0D, 0D, 0D, 0D)
+              .particle(MARK, 1, through.x(), through.y(), through.z(), 0D, 0D)
+              .sound(Sounds.ENTITY_ARROW_HIT, 0.8F, pitch);
+        });
   }
 
 

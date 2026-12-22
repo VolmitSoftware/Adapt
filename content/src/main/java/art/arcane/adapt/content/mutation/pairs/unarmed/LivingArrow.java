@@ -142,7 +142,7 @@ public final class LivingArrow extends HurlAbility<LivingArrow.Config> {
     int maxFlightTicks = 40;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{6_000L, 6_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{6000L, 5000L, 4000L};
     }
   }
 }

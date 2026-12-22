@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -39,7 +40,7 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -49,9 +50,10 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.fx.ParticleSpec;
+import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -60,6 +62,8 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
   public static final Id ID = Id.adapt("hunter/speed");
   private static final Id HUNGER = Id.minecraft("hunger");
   private static final Id POISON = Id.minecraft("poison");
+  static final Id PUSH_OFF = Id.minecraft("entity.goat.long_jump");
+  static final Id PUSH_OFF_STEP = Id.minecraft("block.rooted_dirt.step");
   private final HunterSpeedBurst speedBursts;
 
   public HunterSpeed() {
@@ -193,29 +197,36 @@ public class HunterSpeed extends SimpleAdaptation<HunterSpeed.Config> {
   }
 
   static void startedFx(Adaptation<?> owner, PlayerRef ref) {
-    Vec3 back = ref.location().direction().multiply(-1);
-    Loc waist = ref.location().add(0, 0.6D, 0);
-    Looks.tether(owner, waist, waist.add(back.multiply(1.4D)), 8, new Rgb(235, 238, 242), FxKind.AESTHETIC, ref);
-    Fx.now(owner, ref.location().add(0, 0.5D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, ref)
-        .chord(Sounds.ENTITY_ENDER_DRAGON_FLAP, 0.5F, 1.5F, Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.4F);
+    Vec3 back = ref.location().direction().multiply(-0.3D);
+    FxEmitter emitter = Fx.now(owner, ref.location(), FxPriority.TRANSITION, FxKind.AESTHETIC, ref);
+    ParticleSpec crack = groundCrack(ref);
+    if (crack != null) {
+      emitter.particle(crack, 5, back.x(), 0.05D, back.z(), 0.2D, 0D);
+    }
+    emitter.chord(PUSH_OFF, 0.4F, 1.2F, PUSH_OFF_STEP, 0.6F, 0.9F);
   }
 
   static void trailFx(Adaptation<?> owner, PlayerRef ref, Vec3 horizontal) {
-    Fx.now(owner, ref.location().add(0, 0.1D, 0), FxPriority.TRAIL, FxKind.AESTHETIC, ref)
-        .particle(Particles.CLOUD, 1, -horizontal.x() * 0.4D, 0D, -horizontal.z() * 0.4D, 0.1D, 0D);
-
+    ParticleSpec crack = groundCrack(ref);
+    if (crack != null) {
+      Fx.now(owner, ref.location(), FxPriority.TRAIL, FxKind.AESTHETIC, ref).particle(crack, 1, 0D, 0.05D, 0D, 0.1D, 0D);
+    }
   }
 
   static void brakedFx(Adaptation<?> owner, PlayerRef ref) {
-    Fx.now(owner, ref.location(), FxPriority.TRAIL, FxKind.AESTHETIC, ref)
-        .burst(Particles.CLOUD, 4, 0.2D)
-        .sound(Sounds.BLOCK_SAND_STEP, 0.3F, 0.8F);
+    FxEmitter emitter = Fx.now(owner, ref.location(), FxPriority.TRAIL, FxKind.AESTHETIC, ref);
+    ParticleSpec crack = groundCrack(ref);
+    if (crack != null) {
+      emitter.particle(crack, 4, 0D, 0.05D, 0D, 0.2D, 0D);
+    }
+    emitter.sound(Sounds.BLOCK_SAND_STEP, 0.3F, 0.8F);
   }
 
-  static void endedFx(Adaptation<?> owner, PlayerRef ref) {
-    Fx.now(owner, ref.location().add(0, 1.0D, 0), FxPriority.TRANSITION, FxKind.AESTHETIC, ref)
-        .burst(Particles.SMOKE, 3, 0.2D)
-        .sound(Sounds.BLOCK_NOTE_BLOCK_HAT, 0.2F, 0.6F);
+  /** Crack particles of the block the player stands on, or null over air. */
+  private static @Nullable ParticleSpec groundCrack(PlayerRef ref) {
+    Id block = GearRigs.ground(ref.location(), null);
+    BlockStateRef state = block == null ? null : AdaptApi.platform().host().items().blockState(block);
+    return state == null ? null : Particles.blockCrack(state);
   }
 
   private VelocityBurst.Profile burstProfile() {

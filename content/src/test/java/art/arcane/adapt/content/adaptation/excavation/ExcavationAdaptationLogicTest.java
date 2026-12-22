@@ -37,6 +37,16 @@ import static org.mockito.Mockito.when;
 
 class ExcavationAdaptationLogicTest {
   @Test
+  void seismicPingCueLastsItsTravelAndTheLastCrackAndCracksTheFaceTowardTheDigger() {
+    assertThat(ExcavationSeismicPing.pingTicks(8D, 0.8D)).isEqualTo(10 + ExcavationSeismicPing.PING_TAIL_TICKS);
+    art.arcane.adapt.platform.value.Vec3 center = new art.arcane.adapt.platform.value.Vec3(0.5D, 0.5D, 0.5D);
+    assertThat(ExcavationSeismicPing.dugFace(center, new art.arcane.adapt.platform.value.Vec3(-3D, 1.6D, 0.8D)))
+        .isEqualTo(new art.arcane.adapt.platform.value.Vec3(-1D, 0D, 0D));
+    assertThat(ExcavationSeismicPing.dugFace(center, new art.arcane.adapt.platform.value.Vec3(0.6D, 3D, 0.4D)))
+        .isEqualTo(new art.arcane.adapt.platform.value.Vec3(0D, 1D, 0D));
+  }
+
+  @Test
   void omniToolCapacityAppliesToTheCombinedComponents() {
     assertThat(ExcavationOmniTool.fitsCapacity(1, 1, 2)).isTrue();
     assertThat(ExcavationOmniTool.fitsCapacity(2, 2, 4)).isTrue();

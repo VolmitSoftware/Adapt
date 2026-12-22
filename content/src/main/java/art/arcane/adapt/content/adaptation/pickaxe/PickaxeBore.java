@@ -31,6 +31,7 @@ public final class PickaxeBore {
   private static final int WAVE_TICKS = 6;
   private static final int[] PAIR = {0, 1};
   private static final int[] TRIPLE = {-1, 0, 1};
+  private static final float STEEP_PITCH = 60F;
 
   private PickaxeBore() {
   }
@@ -44,7 +45,7 @@ public final class PickaxeBore {
     Loc location = player.location();
     BlockFace facing = facing(location.yaw());
     float pitch = location.pitch();
-    boolean steep = pitch > 60F || pitch < -60F;
+    boolean steep = pitch > STEEP_PITCH || pitch < -STEEP_PITCH;
     int fx = facing.dx();
     int fz = facing.dz();
     boolean widthOnX = fz != 0;
@@ -165,6 +166,18 @@ public final class PickaxeBore {
     }
     int n = Math.max(1, targets.size());
     return new BlockPos((int) Math.round((double) x / n), (int) Math.round((double) y / n), (int) Math.round((double) z / n));
+  }
+
+  /** The direction a bore travels from {@code view}: down or up past a 60 degree pitch, else the horizontal facing. */
+  public static BlockFace travel(Loc view) {
+    float pitch = view.pitch();
+    if (pitch > STEEP_PITCH) {
+      return BlockFace.DOWN;
+    }
+    if (pitch < -STEEP_PITCH) {
+      return BlockFace.UP;
+    }
+    return facing(view.yaw());
   }
 
   public static BlockFace facing(float yaw) {

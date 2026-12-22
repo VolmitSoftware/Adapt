@@ -43,6 +43,50 @@ public final class ArchitectChalkFill {
   }
 
   /**
+   * The path widened to a road {@code width} blocks across: each cell plus the cells to its left and right of the
+   * horizontal direction of travel through it, on the cell's own height, so a road follows hills and turns. Widths of
+   * 1 or less give the path back; an even width leans right.
+   */
+  public static List<Point> widen(List<Point> path, int width) {
+    if (width <= 1 || path.isEmpty()) {
+      return List.copyOf(path);
+    }
+    int left = (width - 1) / 2;
+    int right = width - 1 - left;
+    Set<Point> road = new LinkedHashSet<>();
+    for (int index = 0; index < path.size(); index++) {
+      Point cell = path.get(index);
+      Point before = path.get(Math.max(0, index - 1));
+      Point after = path.get(Math.min(path.size() - 1, index + 1));
+      int dx = Integer.signum(after.x() - before.x());
+      int dz = Integer.signum(after.z() - before.z());
+      if (dx == 0 && dz == 0) {
+        dx = 1;
+      }
+      int nx = -dz;
+      int nz = dx;
+      road.add(cell);
+      boolean diagonal = nx != 0 && nz != 0;
+      for (int step = 1; step <= Math.max(left, right); step++) {
+        for (int side : new int[]{step <= left ? 1 : 0, step <= right ? -1 : 0}) {
+          if (side == 0) {
+            continue;
+          }
+          int ox = nx * step * side;
+          int oz = nz * step * side;
+          road.add(new Point(cell.x() + ox, cell.y(), cell.z() + oz));
+          if (diagonal) {
+            // diagonal offsets alone leave a checkerboard; the two orthogonal neighbours close it
+            road.add(new Point(cell.x() + ox, cell.y(), cell.z() + oz - (nz * side)));
+            road.add(new Point(cell.x() + ox - (nx * side), cell.y(), cell.z() + oz));
+          }
+        }
+      }
+    }
+    return List.copyOf(road);
+  }
+
+  /**
    * The blocks to lay, in build order. An outline follows the path, or the shell of a sphere and the edges of a box; a
    * disc fills a circle out from its center, and a sphere or box solid from the bottom up; a wall stacks the outline
    * {@code height} layers along the guide plane's normal, upwards for flat guides and towards {@code towards} (+1 or

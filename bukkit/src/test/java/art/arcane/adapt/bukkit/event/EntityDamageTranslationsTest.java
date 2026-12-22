@@ -1,5 +1,6 @@
 package art.arcane.adapt.bukkit.event;
 
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -9,6 +10,7 @@ import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.bukkit.damage.DamageSource;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.inventory.ItemStack;
@@ -73,6 +75,27 @@ class EntityDamageTranslationsTest {
     assertThat(finalSeen.get()).isCloseTo(2.5D, within(1.0e-9));
     assertThat(event.getDamage()).isCloseTo(2.5D, within(1.0e-9));
     assertThat(event.isCancelled()).isFalse();
+  }
+
+  /** Lava Snatch claims a dropped item from its damage event, so lava and fire on an item entity must reach the bus. */
+  @Test
+  void lavaOnADroppedItemIsPostedAndCancellationIsWrittenBack() {
+    Item drop = mock(Item.class);
+    org.bukkit.event.entity.EntityDamageEvent event = new org.bukkit.event.entity.EntityDamageEvent(drop,
+        org.bukkit.event.entity.EntityDamageEvent.DamageCause.LAVA, mock(DamageSource.class), 4.0D);
+    AtomicReference<EntityDamageEvent> seen = new AtomicReference<>();
+    bus.register(this, EntityDamageEvent.class, EventPriority.HIGH, core -> {
+      seen.set(core);
+      core.setCancelled(true);
+    });
+
+    assertThat(EntityTranslations.DAMAGE.target(event)).isEqualTo(EntityDamageEvent.class);
+    EntityTranslations.DAMAGE.bridge(event, core -> bus.post(core, EventPriority.HIGH));
+
+    assertThat(seen.get()).isNotNull();
+    assertThat(seen.get().cause()).isEqualTo(DamageCause.LAVA);
+    assertThat(seen.get().entity()).isSameAs(refs.wrap(drop, EntityRef.class));
+    assertThat(event.isCancelled()).isTrue();
   }
 
   @Test

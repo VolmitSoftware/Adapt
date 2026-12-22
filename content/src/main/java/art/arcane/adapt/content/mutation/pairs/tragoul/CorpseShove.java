@@ -91,7 +91,7 @@ public final class CorpseShove extends PairAbility<CorpseShove.Config> {
   @ConfigDescription("Corpse Explosion throws the mobs it hits outward from the corpse.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks each mob is thrown at levels 1, 2 and 3.", impact = "Higher values throw mobs further.")
-    double[] blocksByLevel = {2D, 3D, 4D};
+    double[] blocksByLevel = {3D, 4D, 6D};
     @ConfigDoc(value = "Horizontal speed given for each block of throw.", impact = "Higher values throw harder for the same distance setting.")
     double speedPerBlock = 0.3D;
     @ConfigDoc(value = "Upward speed given with the throw.", impact = "Higher values lift mobs off the ground more.")

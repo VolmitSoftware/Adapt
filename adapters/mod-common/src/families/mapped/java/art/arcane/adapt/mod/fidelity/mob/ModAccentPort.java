@@ -117,7 +117,7 @@ public final class ModAccentPort implements AccentPort {
         FxFrame frame = new FxFrame.ClientState(ClientStates.ENTITY_SWING, FxArgs.builder()
             .integer(ClientStates.ENTITY, living.getId()).number(ClientStates.FACTOR, factor)
             .number(ClientStates.TICKS, ticks).build());
-        WorldUiViewers.send(entity.location(), WorldUiViewers.RANGE, frame, FxPriority.AMBIENT);
+        WorldUiViewers.send(entity, WorldUiViewers.RANGE, frame, FxPriority.AMBIENT);
         return true;
     }
 

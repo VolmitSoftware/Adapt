@@ -9,7 +9,7 @@ enum KineticStrokes {
     PAW_PUSH(2, 2, 6, .054), PAW_SLIDE(3, 1, 6, .039), DUG_IN(2, 1, 7, .072),
     HOOF_KICK(2, 1, 6, .079),
     LEAF_SPRING(2, 0, 8, .085), BUCKLE(3, 1, 6, .09), IRON_HEEL(2, 1, 11, .07),
-    FALL(1, 0, 10, .11), PUNCTURE(2, 1, 7, .044), TRACK(3, 1, 8, .045),
+    PUNCTURE(2, 1, 7, .044), TRACK(3, 1, 8, .045),
     STANDARD(1, 0, 12, .09), PIN(2, 2, 10, .038), INK(1, 0, 16, .2),
     SAND(3, 2, 6, .1), FURROW(3, 1, 9, .062), SCALD(2, 2, 7, .105),
     UNDERTOW(2, 1, 9, .11), BREAKER(3, 1, 7, .067), MARROW(3, 1, 6, .065),
@@ -75,7 +75,6 @@ enum KineticStrokes {
             case LEAF_SPRING -> new Vec3(.48 * x, .09 + spring * (.8 - .52 * bow) * (1 - .29 * n), .23 * side + .16 * bow * run);
             case BUCKLE -> new Vec3((n - 1) * (.18 + .5 * run) + .14 * Math.abs(x + .2), .06 + .36 * lift * (1 - Math.abs(x)), .54 * x + .1 * n);
             case IRON_HEEL -> new Vec3(side * (.22 + .12 * Math.abs(x)), .035 + .57 * u * (1 - run), .32 * x - .09 * n);
-            case FALL -> new Vec3(.32 * wave * (1 - t), .12 + (2.46 - .81 * u) * (1 - run), .15 * x + .26 * bow);
             case PUNCTURE -> new Vec3(.36 * side * (1 - u), .06 + (1 - run) * (.85 + .55 * u), -.35 * u * u);
             case TRACK -> new Vec3(.12 * (n - 1) + .15 * u - .12 * bow, .44 * (1 - u * run) - .22 * run, -.26 - .08 * bow);
             case STANDARD -> new Vec3(.32 * wave * u, .14 + (1.25 + .32 * u) * run - .65 * u, -.84 * u * run);

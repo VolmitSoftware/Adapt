@@ -59,11 +59,15 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Config> {
   private static final Rgb SENSE_GLOW = new Rgb(236, 226, 200);
@@ -81,6 +85,9 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
   private final Cooldowns pulseThrottle = cooldowns();
   private final Cooldowns cueThrottle = cooldowns();
   private final StructureSense sense = new StructureSense();
+  private final StructureSense lookups = new StructureSense();
+  private final StructureSense nearest = new StructureSense();
+  private final Map<UUID, NearestQuery> nearestQueries = new ConcurrentHashMap<>();
   private final Map<UUID, Box> targetBounds = playerState();
   private long nextPlayerTick;
   private final Map<UUID, StructureTarget> targets = playerState();
@@ -135,13 +142,23 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
 
   @Override
   public boolean hasTickDemand() {
-    return requiresMaintenance(super.hasTickDemand(), !targets.isEmpty() || sense.hasSweeps() || sense.hasWork());
+    return requiresMaintenance(super.hasTickDemand(), !targets.isEmpty() || sense.hasSweeps() || sense.hasWork()
+        || lookupWork());
+  }
+
+  private boolean lookupWork() {
+    return lookups.hasSweeps() || lookups.hasWork() || nearest.hasSweeps() || nearest.hasWork()
+        || !nearestQueries.isEmpty() || GeneratedStructureSearch.SHARED.hasWork();
   }
 
   @Override
   public void onTick() {
     sense.tick();
-    setInterval(sense.hasWork() ? 50 : 2000);
+    lookups.tick();
+    nearest.tick();
+    GeneratedStructureSearch.SHARED.tick();
+    finishNearestQueries();
+    setInterval(sense.hasWork() || lookupWork() ? 50 : 2000);
     long now = System.currentTimeMillis();
     if (now < nextPlayerTick) {
       return;
@@ -260,6 +277,63 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
       targetBounds.put(playerId, candidate.bounds());
       showTarget(player, origin, target, range, replaced && !refreshed);
     }
+  }
+
+  /**
+   * Runs Sixth Sense's structure lookup from any point within {@code range} blocks (at most 500); each supported
+   * structure found reaches {@code found} on the player's thread. Gives no XP and shows nothing. A new lookup for the
+   * same player replaces the running one. False when nothing can be searched.
+   */
+  public boolean sense(PlayerRef player, Loc origin, double range, Consumer<StructureSense.Sensed> found) {
+    if (origin.world() == null || !(range > 0D)) {
+      return false;
+    }
+    lookups.begin(player, origin, Math.min(HARD_MAX_RANGE, range), DiscoveryStructures.SENSED, found);
+    setInterval(50);
+    return true;
+  }
+
+  /**
+   * Runs Sixth Sense's lookup from {@code origin} at the player's own detection range and reports the nearest supported
+   * structure, or null, on the player's thread once the lookup ends. Gives no XP. A new call for the same player
+   * replaces the running one, which reports null.
+   */
+  public void nearestStructure(PlayerRef player, Loc origin, Consumer<@Nullable LocatedStructure> found) {
+    WorldRef world = origin.world();
+    NearestQuery previous = nearestQueries.remove(player.uuid());
+    if (previous != null) {
+      previous.report(player, null);
+    }
+    if (world == null) {
+      AdaptApi.scheduler().runEntity(player, () -> found.accept(null));
+      return;
+    }
+    int level = Math.max(0, getActiveLevel(player));
+    double range = detectionRange(getLevelPercent(level), getConfig().detectionRangeBase, getConfig().detectionRangeFactor,
+        getConfig().maxDetectionRange);
+    NearestQuery query = new NearestQuery(origin, world.uid(), found);
+    nearestQueries.put(player.uuid(), query);
+    nearest.begin(player, origin, range, DiscoveryStructures.SENSED, query::offer);
+    setInterval(50);
+  }
+
+  private void finishNearestQueries() {
+    for (Map.Entry<UUID, NearestQuery> entry : List.copyOf(nearestQueries.entrySet())) {
+      UUID playerId = entry.getKey();
+      NearestQuery query = entry.getValue();
+      if (nearest.running(playerId, query.worldId()) || !nearestQueries.remove(playerId, query)) {
+        continue;
+      }
+      PlayerRef player = AdaptApi.platform().host().player(playerId);
+      if (player != null) {
+        query.report(player, query.best());
+      }
+    }
+  }
+
+  /** The structure Sixth Sense currently shows the player, or null. */
+  public @Nullable StructureTarget target(PlayerRef player) {
+    return targets.get(player.uuid());
   }
 
   private long playerPulseInterval(PlayerRef player) {
@@ -423,6 +497,9 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent event) {
     UUID playerId = event.player().uuid();
+    lookups.cancel(playerId);
+    nearest.cancel(playerId);
+    nearestQueries.remove(playerId);
     pulseThrottle.clear(playerId);
     cueThrottle.clear(playerId);
     clearTarget(event.player());
@@ -459,6 +536,9 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
       }
     }
     sense.close();
+    lookups.close();
+    nearest.close();
+    nearestQueries.clear();
     targetBounds.clear();
     targets.clear();
     MarkViews.clearChannel(getId().toString());
@@ -559,6 +639,44 @@ public class DiscoverySixthSense extends SimpleAdaptation<DiscoverySixthSense.Co
       costFactor = 0.5;
       maxLevel = 5;
       initialCost = 1;
+    }
+  }
+
+  /** A structure a lookup found, with its horizontal distance from where the lookup started. */
+  public record LocatedStructure(UUID worldId, double x, double z, Id structure, String name, Box bounds, double distance) {
+  }
+
+  private static final class NearestQuery {
+    private final Loc origin;
+    private final UUID worldId;
+    private final Consumer<@Nullable LocatedStructure> found;
+    private final AtomicReference<LocatedStructure> best = new AtomicReference<>();
+
+    private NearestQuery(Loc origin, UUID worldId, Consumer<@Nullable LocatedStructure> found) {
+      this.origin = origin;
+      this.worldId = worldId;
+      this.found = found;
+    }
+
+    private UUID worldId() {
+      return worldId;
+    }
+
+    private @Nullable LocatedStructure best() {
+      return best.get();
+    }
+
+    private void offer(StructureSense.Sensed sensed) {
+      double dx = sensed.x() - origin.x();
+      double dz = sensed.z() - origin.z();
+      LocatedStructure candidate = new LocatedStructure(sensed.worldId(), sensed.x(), sensed.z(), sensed.structure(),
+          sensed.name(), sensed.bounds(), Math.sqrt(dx * dx + dz * dz));
+      best.accumulateAndGet(candidate, (LocatedStructure current, LocatedStructure offered) ->
+          current == null || offered.distance() < current.distance() ? offered : current);
+    }
+
+    private void report(PlayerRef player, @Nullable LocatedStructure result) {
+      AdaptApi.scheduler().runEntity(player, () -> found.accept(result));
     }
   }
 

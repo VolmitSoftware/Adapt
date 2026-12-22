@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, utimesSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { botRoute, bukkitJarRange, findArtifacts, isModJar, packMeta, serverJavaMajor, shellProfile } from './version-profile.mjs'
@@ -27,7 +27,9 @@ test('fixture pack.mcmeta uses pack_format before format 82 and the ranged form 
   assert.deepEqual(JSON.parse(packMeta('1.20.1')).pack, { description: 'Adapt gameplay fixture dimensions', pack_format: 15 })
   assert.deepEqual(JSON.parse(packMeta('1.21.1')).pack, { description: 'Adapt gameplay fixture dimensions', pack_format: 48 })
   assert.equal(packMeta('26.3', { '26.3': { dataPackFormat: 121 } }), '{"pack":{"description":"Adapt gameplay fixture dimensions","min_format":121,"max_format":121}}')
-  assert.throws(() => packMeta('26.4', {}), /No data pack format/)
+  const targets = JSON.parse(readFileSync(new URL('../../../../gradle/targets.json', import.meta.url), 'utf8'))
+  assert.equal(JSON.parse(packMeta('26.4.1', targets)).pack.max_format, 129)
+  assert.throws(() => packMeta('26.4', targets), /No data pack format/)
 })
 
 test('jar names select the right artifact for each platform and version', () => {

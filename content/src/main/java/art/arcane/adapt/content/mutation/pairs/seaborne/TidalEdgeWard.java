@@ -69,6 +69,6 @@ public final class TidalEdgeWard extends PairAbility<TidalEdgeWard.Config> {
   @ConfigDescription("While you are wet, each sword kill puts absorption back into your Tidal Ward, even mid-fight.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Absorption points added per kill at levels 1, 2 and 3; 2 points are a heart.", impact = "Higher values refill the ward faster.")
-    double[] wardByLevel = {2D, 3D, 4D};
+    double[] wardByLevel = {3D, 5D, 7D};
   }
 }

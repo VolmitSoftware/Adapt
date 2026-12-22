@@ -1,0 +1,286 @@
+{
+  "level_up": {
+    "site": "meadow-flower",
+    "view": "home",
+    "shot": "observer",
+    "set": "arena",
+    "grants": [],
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin ceremonyFoe 0.5 0 -6.05 minecraft:zombie {Health:5f,attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 100
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 39
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:ceremonyFoe",
+          "within": 6
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "spar",
+        "target": "tag:ceremonyFoe",
+        "swings": 1,
+        "range": [
+          2.0,
+          2.8
+        ],
+        "trigger": 1,
+        "timeout": 60
+      },
+      {
+        "verb": "idle",
+        "ticks": 15
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 166,
+        "pitch": 21,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "levelUp": {
+      "skill": "adapt:stealth",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} unless entity @e[tag=ceremonyFoe,distance=..16]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "one crouched swing finishes the limping zombie"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "stealth"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "at": "result",
+        "text": "the XP for that crouched kill carries Stealth from under the rank 15 line to over it"
+      }
+    ],
+    "expect": {
+      "visual": "Crouched in the flower meadow the actor waits for a limping zombie and kills it with one swing; the kill crosses into Stealth rank 15 and the level-up plays round them while they glance up at it."
+    }
+  },
+  "masterwork": {
+    "site": "meadow-flower",
+    "view": "home",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill stealth 20 player={actor}",
+      "adaptqa proof masterwork {actor} stealth off mw"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 12
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:stealth",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        0.5,
+        1.62,
+        -1.5
+      ]
+    },
+    "settle": 110,
+    "length": "the Masterwork sits three pages deep in the menu (skills, Stealth, Masterwork) and is armed then confirmed",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "☯ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Stealth"
+      }
+    ],
+    "expect": {
+      "visual": "Standing in the flower meadow, the actor opens the skills menu, picks Stealth, arms Masterwork and confirms it; the page turns to Masterworked under the Masterworked Stealth toast and the pointer moves up to the perk it grants."
+    }
+  }
+}

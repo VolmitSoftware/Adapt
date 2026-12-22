@@ -129,7 +129,7 @@ public final class RiftFetch extends PairAbility<RiftFetch.Config> {
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Most items one shot sends to the ender chest at levels 1, 2 and 3.", impact = "Higher values store more per shot.")
-    int[] itemsByLevel = {8, 16, 32};
+    int[] itemsByLevel = {16, 32, 64};
     @ConfigDoc(value = "Blocks around the impact searched for items.", impact = "Higher values reach wider piles.")
     double radius = 4D;
     @ConfigDoc(value = "Ticks after the impact before the leftovers go to the ender chest, so Fetch Shot takes its share first.", impact = "Higher values wait longer.")

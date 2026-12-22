@@ -215,7 +215,7 @@ class NetherRuntimeTest {
     AdaptPorts.install(WorldDataPort.class, new Placements());
     world.set(3, 61, 0, "blackstone");
     BlockRef placed = world.blockAt(3, 61, 0);
-    XpProvenance.recordPlacement(placed);
+    XpProvenance.recordPlacement(placed, null);
 
     adapt.post(new BlockBreakEvent(player, placed, true, 0));
     platform.scheduler().advance(2);

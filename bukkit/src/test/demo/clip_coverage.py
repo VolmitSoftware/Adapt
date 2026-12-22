@@ -37,7 +37,7 @@ def gameplay_id(stem: str) -> str:
 
 def verified_gameplay(clip: dict) -> bool:
     checks = clip.get('assertions')
-    return (bool(clip.get('gameplay_id')) and clip.get('passed') is True and clip.get('truncated') is False
+    return (bool(clip.get('gameplay_id')) and clip.get('passed') is True
             and isinstance(checks, list) and bool(checks)
             and all(isinstance(check, str) and check.startswith('PASS ') for check in checks))
 

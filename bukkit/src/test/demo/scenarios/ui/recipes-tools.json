@@ -1,40 +1,128 @@
 {
+  "site": "workshop",
+  "view": "home",
   "set": "arena",
   "level": 0,
-  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}", "adapt set skill swords 0 player={actor}", "adapt set skill swords 30 player={actor}", "adaptqa demo mutate {actor} axes swords"],
-  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
-  "expect": {"visual": "The Bladed Reaver page shows its Tools shelf with the Whetstone, which opens Tempest Flow; its Recipes section lists three Whetstone recipes and the shaped recipe changes as each one is picked."},
-  "maxTicks": 800,
-  "beats": [
-    {"verb": "wait", "ticks": 15},
-    {"verb": "keybind", "name": "key.adapt.open_skills"},
-    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
-    {"verb": "wait", "ticks": 8},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "widget": "tool:adapt:swords/tool/whetstone", "timeout": 60},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "tool:adapt:swords/tool/whetstone", "ticks": 12},
-    {"verb": "wait", "ticks": 40},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "widget": "recipes", "timeout": 60},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "point", "widget": "recipe:detail:in:1", "ticks": 12},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "recipe:detail:out", "ticks": 10},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "recipe-cell:1", "ticks": 10},
-    {"verb": "wait", "ticks": 10},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "wait", "ticks": 35},
-    {"verb": "point", "widget": "recipe-cell:2", "ticks": 8},
-    {"verb": "wait", "ticks": 10},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "wait", "ticks": 50}
+  "start": [
+    0.5,
+    0,
+    0.5,
+    180,
+    8
   ],
+  "grants": [
+    "adapt unmutate all player={actor}",
+    "adapt clear knowledge player={actor}",
+    "adapt set skill axes 0 player={actor}",
+    "adapt set skill axes 30 player={actor}",
+    "adapt set skill swords 0 player={actor}",
+    "adapt set skill swords 30 player={actor}",
+    "adaptqa demo mutate {actor} axes swords"
+  ],
+  "pre": [
+    "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+    "item replace entity {actor} hotbar.1 with minecraft:iron_axe",
+    "item replace entity {actor} hotbar.2 with minecraft:flint 6",
+    "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32"
+  ],
+  "prelude": [
+    {
+      "verb": "slot",
+      "index": 0
+    },
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 8,
+      "style": "instant"
+    }
+  ],
+  "beats": [
+    {
+      "verb": "look",
+      "yaw": 188,
+      "pitch": 11
+    },
+    {
+      "verb": "keybind",
+      "name": "key.adapt.open_skills"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-skills",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "skill:adapt:axes",
+      "ticks": 12
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "widget": "tool:adapt:swords/tool/whetstone",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "tool:adapt:swords/tool/whetstone",
+      "ticks": 10
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "widget": "recipes",
+      "timeout": 60
+    },
+    {
+      "verb": "mark",
+      "name": "result"
+    },
+    {
+      "verb": "point",
+      "widget": "recipe:detail:in:1",
+      "ticks": 10
+    },
+    {
+      "verb": "point",
+      "widget": "recipe:detail:out",
+      "ticks": 11
+    },
+    {
+      "verb": "mark",
+      "name": "settled"
+    }
+  ],
+  "maxTicks": 400,
   "assert": [
-    {"probe": "ui", "path": ["state", "adaptation"], "op": "after==", "value": "adapt:swords/upgrade/tempest_flow", "text": "the Whetstone tool opened the Tempest Flow page"},
-    {"probe": "ui", "widget": "recipe:detail", "text": "the recipe diagram is drawn on the page"}
-  ]
+    {
+      "probe": "ui",
+      "path": [
+        "state",
+        "adaptation"
+      ],
+      "op": "became",
+      "value": "adapt:swords/upgrade/tempest_flow",
+      "at": "result",
+      "text": "the Whetstone tool opens the Tempest Flow page it belongs to"
+    },
+    {
+      "probe": "ui",
+      "widget": "recipe:detail",
+      "text": "the Whetstone recipe diagram is drawn on that page"
+    }
+  ],
+  "expect": {
+    "visual": "At the workshop the actor opens Bladed Reaver, finds the Whetstone on its Tools shelf and clicks it: the Tempest Flow page opens on the Whetstone's crafting grid, and the pointer runs from an ingredient to the finished Whetstone."
+  }
 }

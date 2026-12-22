@@ -36,6 +36,7 @@ import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
 import art.arcane.adapt.platform.entity.display.TextDisplayRef;
+import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Loc;
@@ -154,6 +155,30 @@ class RevealServiceTest extends AdaptTestBase {
     service.shutdown();
 
     verify(label).remove();
+  }
+
+  @Test
+  void aCrookThatLandsInTheSelectedSlotRevealsWithoutASlotSwitch() {
+    RevealService service = new RevealService(RevealSettings::defaults);
+    GolemHandle golem = golem(new AtomicReference<>(5D));
+    when(registry.loadedOf(OWNER)).thenReturn(List.of(golem));
+
+    service.on(new PlayerInventorySlotChangeEvent(viewer, 36, 0, mock(ItemRef.class), mock(ItemRef.class)));
+
+    assertThat(service.isArmed(OWNER)).isTrue();
+    assertThat(spawned).hasSize(1);
+    displays.verify(() -> HiddenDisplays.show(viewer, spawned.getFirst()));
+  }
+
+  @Test
+  void aCrookThatLandsInTheOffHandRevealsAndOneInTheBackpackDoesNot() {
+    RevealService service = new RevealService(RevealSettings::defaults);
+
+    service.on(new PlayerInventorySlotChangeEvent(viewer, 20, 20, mock(ItemRef.class), mock(ItemRef.class)));
+    assertThat(service.isArmed(OWNER)).isFalse();
+
+    service.on(new PlayerInventorySlotChangeEvent(viewer, 45, 40, mock(ItemRef.class), mock(ItemRef.class)));
+    assertThat(service.isArmed(OWNER)).isTrue();
   }
 
   @Test

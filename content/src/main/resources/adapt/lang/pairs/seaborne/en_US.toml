@@ -2,19 +2,22 @@
 
 [mutated.signature.seaborne.axes.first]
 name = "Breaching Trident"
-description = "Thrown trident hits strip armor as Sunder does and keep a raised shield down, as Shield Splitter does."
-lore1 = "Most shred stacks"
+description = "Throw a trident to strip armor and disable a raised shield. Your next axe hit spends the cracks for extra damage and launches the target with a Heavy Blow."
+lore1 = "Most Sunder stacks"
 lore2 = "Armor removed per stack"
 lore3 = "Shield disabled"
+lore4 = "Axe damage per stack spent"
 
 [mutated.signature.seaborne.discovery.third]
-name = "Studied Waters"
-description = "Thrown tridents deal more of your Field Notes bonus against drowned, guardians and other water mobs."
-lore1 = "Kill bonus against water mobs"
+name = "Taught Tines"
+description = "Thrown tridents deal your Field Notes bonus several times over against every species you have studied, and your first throw at one each fight is a critical hit."
+usage = "Throw the trident at a creature you have Field Notes for"
+lore1 = "Field Notes bonus multiplier"
+lore2 = "First throw critical"
 
 [mutated.signature.seaborne.herbalism.third]
 name = "Air Pockets"
-description = "Breaking seagrass or kelp underwater gives back air, as Organic Oxygen Tank would."
+description = "Cut wild kelp or seagrass underwater to recover air and gain Water Breathing. Rank III refills ten bubbles and gives you fifteen seconds to explore."
 lore1 = "Air bubbles per plant"
 
 [mutated.signature.seaborne.nether.first]
@@ -30,7 +33,7 @@ lore1 = "Damage healed"
 
 [mutated.signature.seaborne.crafting.second]
 name = "Tide Mending"
-description = "A thrown trident that hits comes back with some durability restored, using a prismarine shard from your inventory."
+description = "Every damaging throw can use a prismarine shard to repair your trident. Shards wait for a full repair's worth of wear unless you crouch at impact."
 lore1 = "Durability per shard"
 
 [mutated.signature.seaborne.pickaxe.third]
@@ -40,10 +43,11 @@ lore1 = "Drop returns after"
 
 [mutated.signature.seaborne.brewing.second]
 name = "Tipped Trident"
-description = "Dip your trident in a potion you brewed yourself. Its next few hits give the target a short dose of it."
-usage = "Hold a brewed potion in your off hand and throw the trident"
-lore1 = "Coated hits"
-lore2 = "Dose per hit"
+description = "Throw your trident with a potion you brewed in your off hand to coat it. Its next hits, across many throws, splash that potion around what they strike."
+usage = "Hold a brewed potion in your off hand and throw"
+lore1 = "Hits one coat lasts"
+lore2 = "Splash radius in blocks"
+lore3 = "Wait before instant effects hit a player again"
 
 [mutated.signature.seaborne.chronos.first]
 name = "Echo Trident"
@@ -88,12 +92,12 @@ lore2 = "Bleed lasts"
 
 [mutated.signature.seaborne.excavation.third]
 name = "Trident Spade"
-description = "A thrown trident that hits sand, gravel, clay or mud digs a short hole and brings the drops back with it."
+description = "Throw a trident into sand, gravel, clay or mud to bring the drops back. Crouch at impact for a cross at rank II or a three-by-three pit at rank III."
 lore1 = "Blocks dug down"
 
 [mutated.signature.seaborne.hunter.first]
 name = "Trident Harpoon"
-description = "Your thrown trident hooks what it hits: as it recalls, the creature is dragged toward you. In water it is also marked with a glowing blood trail."
+description = "Your thrown trident hooks what it hits: as it recalls, the creature is dragged toward you. In water it also leaves a blood trail only you can see."
 lore1 = "Blocks dragged"
 
 [mutated.signature.seaborne.unarmed.first]
@@ -102,16 +106,20 @@ description = "A Hydro Jet that ends at a creature with your hands empty lands a
 lore1 = "Extra punch damage"
 
 [mutated.signature.seaborne.blocking.first]
-name = "Ram Jet"
-description = "Hydro Jet becomes a ram: the first mob in your path takes Bulwark Bash damage and is shoved and slowed."
-usage = "Hold a shield in your off hand and use Hydro Jet"
-lore1 = "Ram damage"
+name = "Trident Guard"
+description = "With a shield in your off hand, drawing your trident blocks like a raised shield. Each hit you block loads the throw with more damage and a lightning strike."
+usage = "Shield in the off hand, hold right-click with the trident to guard, release to throw"
+lore1 = "Most charges"
+lore2 = "Throw damage per charge"
+lore3 = "Charges last after the draw"
 
 [mutated.signature.seaborne.brewing.third]
-name = "Jet Wake"
-description = "A Hydro Jet carries your brews with it. Players you jet past get a copy of the beneficial effects from potions you brewed and drank, for a short while."
-lore1 = "Copies last"
-lore2 = "Effects shared"
+name = "Cloudburst"
+description = "A splash potion you brewed bursts into a raincloud. You and your allies in it count as standing in rain, and the potion falls again on what stands inside."
+usage = "Throw a splash potion you brewed"
+lore1 = "Cloud radius in blocks"
+lore2 = "Cloud stays"
+lore3 = "Cooldown"
 
 [mutated.signature.seaborne.kinetics.first]
 name = "Jet Lance"
@@ -130,11 +138,12 @@ lore1 = "Share of a sword hit"
 lore2 = "Targets cut per jet"
 
 [mutated.signature.seaborne.agility.first]
-name = "Surface Breach"
-description = "A Hydro Jet that bursts through the surface keeps flying, grants Air Dash charges, and rolls your landing."
-usage = "Left-click in the air to spend an Air Dash charge"
-lore1 = "Mid-air dashes"
-lore2 = "Safe fall height (blocks)"
+name = "Storm Dash"
+description = "Air Dashes and slides call lightning on the creatures you pass, wet or dry."
+usage = "Air Dash or slide past creatures"
+lore1 = "Storm Strike damage per bolt"
+lore2 = "Creatures struck per move"
+lore3 = "Time before a creature can be struck again"
 
 [mutated.signature.seaborne.excavation.first]
 name = "Seabed Bore"
@@ -148,10 +157,12 @@ usage = "Sneak in lava"
 lore1 = "Share of the jet's push"
 
 [mutated.signature.seaborne.discovery.first]
-name = "Charted Catch"
-description = "Some catches come up as a sea chart naming the nearest structure you have not visited yet. Explorer's Luck pays when you get there."
-lore1 = "Chart chance"
-chart = "Sea Chart"
+name = "Sonar Trident"
+description = "Where your thrown trident lands, every creature nearby glows for you through walls, and chests and spawners show Keen Eye's outline. Other players show only when hit or close and in plain view."
+usage = "Throw the trident into the area to scout"
+lore1 = "Reveal radius (blocks)"
+lore2 = "Outline time"
+lore3 = "Cooldown"
 
 [mutated.signature.seaborne.herbalism.second]
 name = "Chummed Water"
@@ -160,7 +171,7 @@ lore1 = "Bonus catch chance multiplier"
 
 [mutated.signature.seaborne.nether.third]
 name = "Lava Fishing"
-description = "With Fire Resistance on you, a bobber left in lava and reeled in can bring up quartz, magma cream, blaze rods and other Nether loot."
+description = "Fish lava in the Nether, or use Fire Resistance elsewhere. Let the bobber settle for two seconds before reeling in quartz, magma cream, blaze rods or other Nether loot."
 lore1 = "Catch chance"
 
 [mutated.signature.seaborne.crafting.first]
@@ -170,14 +181,15 @@ lore1 = "Extra fish chance"
 
 [mutated.signature.seaborne.pickaxe.first]
 name = "Deep Line"
-description = "Fishing below Y 0, catches can bring up raw iron, gold or copper, lapis, or rarely a diamond, and with Motherlode the raw ores come up as ingots."
+description = "Fish in natural water below Y 48 to haul up metal, lapis or an occasional diamond. Every catch brings ore at rank III. Autosmelt refines it on the line."
 lore1 = "Ore share of bonus rolls"
 
 [mutated.signature.seaborne.architect.third]
-name = "Built Pond"
-description = "Fishing in water closed in on all sides by blocks you placed rolls bonus catches more often."
-lore1 = "Bonus catch chance"
-lore2 = "Smallest pond (water blocks)"
+name = "Pier Driver"
+description = "Builder's Wand placements aimed at water drive a column of your block from the seabed up to the surface at every point of the preview."
+usage = "Aim the Builder's Wand at water and place as usual"
+lore1 = "Columns per placement"
+lore2 = "Tallest column (blocks)"
 
 [mutated.signature.seaborne.enchanting.first]
 name = "Deep Tome"
@@ -210,13 +222,16 @@ lore1 = "Treasure chance"
 
 [mutated.signature.seaborne.hunter.third]
 name = "Bitten Luck"
-description = "For a while after a creature hits you, your Luck doubles, Deep Fortune's included."
+description = "Hunt a wild monster or survive a hit to double your Luck for the next catch. You get a point to double even if you started at zero."
 lore1 = "Luck doubled for"
 
 [mutated.signature.seaborne.taming.third]
 name = "Ship's Cat"
-description = "A cat you own near you while you fish brings you a catch of its own now and then."
+description = "A pet about to drop below 40% health escapes the hit in a burst of ink. Your pack strikes blinded monsters harder. A cat near your fishing spot also brings a catch of its own."
 lore1 = "Cat range (blocks)"
+lore2 = "Ink duration"
+lore3 = "Pack damage bonus"
+lore4 = "Rescue cooldown per pet"
 
 [mutated.signature.seaborne.taming.first]
 name = "Pod Leader"
@@ -224,16 +239,19 @@ description = "Feed a dolphin raw cod or salmon and it joins you as a pet for a 
 lore1 = "Dolphin follows you for"
 
 [mutated.signature.seaborne.axes.second]
-name = "Storm Slam"
-description = "An Axe Ground Smash in rain or water calls Storm Strike lightning on some of the mobs it throws."
-lore1 = "Mobs struck"
+name = "Timber Tide"
+description = "A thrown trident that strikes a natural tree trunk fells the tree as your axe would, and the logs come back to you."
+usage = "Keep an axe on your hotbar and throw the trident at a trunk"
+lore1 = "Most logs felled"
+lore2 = "Cooldown"
 
 [mutated.signature.seaborne.golemancy.first]
 name = "Storm Charge"
-description = "Storm Strike lightning arcs to copper golems bound to you nearby and sets off Static Overdrive without hurting them."
-lore1 = "Golems charged"
-lore2 = "Reach from you (blocks)"
-lore3 = "Speed lasts"
+description = "Hits your bound golems land on hostile mobs call your Storm Strike bolt on them, wet or dry, and each bolt charges the golem. Copper golems strike on every hit."
+lore1 = "Golem hits per bolt"
+lore2 = "Share of Storm Strike damage"
+lore3 = "Charge lasts"
+lore4 = "Charged golem attack bonus"
 
 [mutated.signature.seaborne.tragoul.third]
 name = "Thunder Pyre"
@@ -242,28 +260,38 @@ lore1 = "Blast radius multiplier"
 
 [mutated.signature.seaborne.unarmed.second]
 name = "Thunder Knuckle"
-description = "The fourth of four quick bare-handed punches in rain or water calls Storm Strike's lightning, even when Storm Strike is waiting."
+description = "Finish a chain of punches to call Storm Strike even on dry ground. In rain or water the bolt hits harder."
 lore1 = "Punches in a chain"
+lore2 = "Extra lightning damage while wet"
 
 [mutated.signature.seaborne.chronos.second]
 name = "Frozen Bolt"
-description = "Storm Strike's lightning holds what it hits in a small Stasis Field for a moment, so the mob hangs in place for your next throw."
+description = "A thrown trident hit freezes the creature in a Stasis Field. While you are wet, hostile mobs around it freeze too. Players are slowed instead."
 lore1 = "Held for"
+lore2 = "Wet freeze radius (blocks)"
 
 [mutated.signature.seaborne.agility.third]
-name = "Thunder Dash"
-description = "In rain, an Air Dash that ends within 2 blocks of a mob calls Storm Strike's lightning down on it."
-lore1 = "Storm Strike damage"
+name = "Sky Current"
+description = "Sneak in mid-air after an Agility move to jet along your look, a few times per jump. A jet out of the water throws you up into the same chain."
+usage = "Sneak in mid-air, away from walls, after an Agility move"
+lore1 = "Air jets per jump"
+lore2 = "Share of your water jet's push"
+lore3 = "Breach height (blocks)"
+lore4 = "Time after a move to start"
 
 [mutated.signature.seaborne.taming.second]
 name = "Storm Pack"
-description = "In rain, every few bites of your pets call Storm Strike's lightning on what they bite."
+description = "Your pets call lightning on the creatures they bite, even on dry ground. In rain they need one fewer bite for each bolt."
 lore1 = "Bites per bolt"
 
 [mutated.signature.seaborne.golemancy.third]
-name = "Ward Wall"
-description = "When a golem bound to you is struck in melee beside you while you are wet, your Tidal Ward gains absorption, even during its pause after damage."
-lore1 = "Hearts per hit"
+name = "Bosun's Heave"
+description = "Your iron golem hurls you along your look in a Riptide spin, wet or dry, and the landing hits what is around you with your trident's damage. You take no fall damage from the throw."
+usage = "Sneak and right click your iron golem with a trident in your main hand"
+lore1 = "Throw distance (blocks)"
+lore2 = "Extra distance while wet"
+lore3 = "Landing damage (share of trident)"
+lore4 = "Cooldown"
 
 [mutated.signature.seaborne.tragoul.second]
 name = "Cursed Ink"
@@ -272,13 +300,15 @@ lore1 = "Weakness and Slowness last"
 
 [mutated.signature.seaborne.unarmed.third]
 name = "Tide Meditation"
-description = "Meditation in water or rain also fills your Tidal Ward, and the ward holds more while you meditate."
+description = "Meditate in water or rain to fill your Tidal Ward and store up to four extra hearts. Carry them onto dry land for up to thirty seconds."
 lore1 = "Extra ward hearts"
 
 [mutated.signature.seaborne.blocking.second]
-name = "Ward Shell"
-description = "Tidal Ward holds more absorption while a shield rests in your off hand. The extra builds while you stand in the rain behind it."
-lore1 = "Extra ward hearts"
+name = "Spray Shield"
+description = "Each hit you block soaks you for a few seconds: your ward builds, you heal and your hits call lightning as if you stood in rain."
+usage = "Block a hit from a mob or a player"
+lore1 = "Soak per blocked hit"
+lore2 = "Regeneration levels below the sea's"
 
 [mutated.signature.seaborne.swords.second]
 name = "Tidal Edge Ward"
@@ -296,23 +326,31 @@ description = "Ink Veil's cloud also hides you: monsters it blinds lose track of
 lore1 = "Cannot target you for"
 
 [mutated.signature.seaborne.axes.third]
-name = "Mangrove Diver"
-description = "Turtle Miner's underwater speed also works for an axe on logs, roots and mangrove, and wood you cut underwater floats straight into your inventory."
-lore1 = "Underwater slowdown cancelled"
+name = "Storm Hatchet"
+description = "Thrown axes hit like your trident: Maelstrom's damage bonus, Storm Strike lightning on mobs wet or dry, and a burst of the Sunder stacks your trident left. At level 3 a burst of three stacks forks a bolt to nearby hostiles."
+lore1 = "Axe damage per stack spent"
+lore2 = "Hostiles the fork strikes"
 
 [mutated.signature.seaborne.discovery.second]
-name = "Sunken Relics"
-description = "A sunken chest or barrel you open for the first time can hold a pottery sherd or an armor trim template."
-lore1 = "Relic chance"
+name = "Tide of Knowledge"
+description = "Experience you collect fills your Tidal Ward, wet or dry, even mid-fight. With enough levels your ward holds more, and it does not drain while you keep collecting."
+usage = "Collect experience orbs"
+lore1 = "Ward points per experience point"
+lore2 = "Ward cap bonus"
+lore3 = "Levels needed for the bonus"
 
 [mutated.signature.seaborne.golemancy.second]
-name = "Diving Bell"
-description = "Standing within 3 blocks of an iron golem bound to you underwater refills your air, as if Organic Oxygen Tank drew it from the golem."
-lore1 = "Air bubbles refilled per second"
+name = "Riptide Muster"
+description = "When your thrown trident hits a creature, your golems nearby surge to it in a rush of water, land beside it with a shove and attack it."
+usage = "Throw your trident at a creature"
+lore1 = "Golem call range (blocks)"
+lore2 = "Surge takes"
+lore3 = "Shove ring radius (blocks)"
+lore4 = "Cooldown"
 
 [mutated.signature.seaborne.crafting.third]
 name = "Salvager's Kit"
-description = "Damaged tools and armor in a sunken chest you open for the first time come out partly repaired, as Tinkerer would fix them."
+description = "Restore every worn tool and piece of armor in a sunken chest the first time you open it. Rank III brings the entire haul back to full durability."
 lore1 = "Durability restored"
 
 [mutated.signature.seaborne.pickaxe.second]
@@ -321,35 +359,50 @@ description = "Deep Core's speed on deepslate also counts under water, stacked w
 lore1 = "Underwater deepslate speed bonus"
 
 [mutated.signature.seaborne.architect.first]
-name = "Wet Masonry"
-description = "While you are wet, every slab, stair, fence, wall, pane or lantern you place comes waterlogged, and it keeps working for a while after you dry off."
-lore1 = "Lasts after drying"
+name = "Floodgate"
+description = "Sneak and use an empty bucket inside a Chalk Line rectangle to pump the water out of it, walling the open edges with the block in your off hand. Use a water bucket to flood it instead."
+usage = "Mark a rectangle with Chalk Line, then sneak and use a bucket inside it"
+lore1 = "Largest rectangle"
+lore2 = "Deepest water (blocks)"
+lore3 = "Cooldown after a job"
+too_big = "That rectangle is larger than Floodgate can pump."
+no_block = "Hold a block in your off hand to wall the open edges."
+nothing = "No water to move inside the rectangle."
 
 [mutated.signature.seaborne.architect.second]
-name = "Reef Breaker"
-description = "Underwater, Turtle Miner mines prismarine, sea lanterns and other ocean monument blocks much faster. From level 2 they drop as themselves."
-lore1 = "Mining speed"
-lore2 = "Whole drops"
+name = "Mason's Trident"
+description = "Throw your trident with a building block in your off hand: where it hits, a square of that block is placed on the face."
+usage = "Hold blocks in the off hand and throw the trident at a wall or floor"
+lore1 = "Square laid"
+lore2 = "Time between squares"
 
 [mutated.signature.seaborne.blocking.third]
-name = "Prow Guard"
-description = "While you sprint-swim with a shield in your off hand, drowned tridents, other mob projectiles and guardian beams that come at you from ahead are blocked by it."
-lore1 = "Front arc"
+name = "Lightning Rod"
+description = "Hits you block call lightning on the attacker, and arrows you block call it on the archer."
+usage = "Block a hit or a shot"
+lore1 = "Blocked melee hits between strikes"
+lore2 = "Archer range in blocks"
+lore3 = "Time before an archer is struck again"
+lore4 = "Perfect Guard always strikes"
 
 [mutated.signature.seaborne.brewing.first]
 name = "Rain Dilution"
-description = "While you are wet, harmful effects on you wear off faster, and helpful effects from potions you brewed and drank gain time for each second you stay wet."
+description = "While you are wet, harmful effects on you run down faster, and at the top level effects from mobs and the world wash off at once. Effects from potions you brewed and drank gain time, stop running down from level 2, and at the top level rise one level after a long soak."
 lore1 = "Wear speed of harmful effects"
 lore2 = "Brew time gained per wet second"
+lore3 = "Wet time before your brews rise a level"
 
 [mutated.signature.seaborne.chronos.third]
-name = "Breath Bank"
-description = "While you sprint-swim with a full air bar, the time goes into a Time in a Bottle you carry as stored time."
-lore1 = "Full-air seconds per stored second"
+name = "Undertow Hour"
+description = "Double-tap sneak on land, or jet in water, to dash away and leave a field where creatures crawl and arrows hang in the air."
+usage = "Double-tap sneak on land; jet as usual in water"
+lore1 = "Land dash (blocks)"
+lore2 = "Field radius (blocks)"
+lore3 = "Field lasts"
 
 [mutated.signature.seaborne.enchanting.third]
 name = "Brine Mend"
-description = "Brine Skin's healing in water also mends your gear with Mending, a little durability for each heart it gives back."
+description = "With Brine Skin, each heart you regenerate in water repairs Mending gear in both hands and, at higher ranks, your armor too."
 lore1 = "Durability per heart"
 
 [mutated.signature.seaborne.kinetics.second]
@@ -363,7 +416,10 @@ description = "While you are wet, a plain arrow that hits a target has an extra 
 lore1 = "Arrow Recovery chance while wet"
 
 [mutated.signature.seaborne.agility.second]
-name = "Current Wind"
-description = "Sprint swimming builds your Wind Up as land sprinting does. You climb out of the water already at speed, and the buildup waits a few seconds for you to start running."
-lore1 = "Most stored, share of full boost"
-lore2 = "Time to start running"
+name = "Javelin Run"
+description = "A trident thrown at full sprint or right after an Agility move flies faster, hits harder and, at the top level, pierces. A kill with it gives back an Air Dash."
+usage = "Throw a trident at full sprint or within moments of an Agility move"
+lore1 = "Extra throw damage"
+lore2 = "Throw speed multiplier"
+lore3 = "Creatures pierced"
+lore4 = "Time after a move to throw"

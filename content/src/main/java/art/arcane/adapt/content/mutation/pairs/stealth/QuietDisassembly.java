@@ -88,7 +88,7 @@ public final class QuietDisassembly extends PairAbility<QuietDisassembly.Config>
   @ConfigDescription("An unseen hit can take apart a mob's weapon and give you part of its materials.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance an unseen hit takes the weapon apart at levels 1, 2 and 3.", impact = "Higher values disarm more often.")
-    double[] chanceByLevel = {0.3D, 0.5D, 0.7D};
+    double[] chanceByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Share of the weapon's materials you get at levels 1, 2 and 3.", impact = "Higher values give more materials.")
     double[] yieldByLevel = {0.25D, 0.4D, 0.5D};
   }

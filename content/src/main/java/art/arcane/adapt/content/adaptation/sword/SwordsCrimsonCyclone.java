@@ -21,6 +21,9 @@ package art.arcane.adapt.content.adaptation.sword;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.content.AdaptationDamageTargets;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -35,13 +38,13 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -55,6 +58,8 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -66,6 +71,8 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
   private static final Rgb CRIMSON = Rgb.of(0x9E1414);
   private final Cooldowns cooldowns = cooldowns();
   private final SwordCyclone cyclone = new SwordCyclone(this);
+  private static final List<BiConsumer<PlayerRef, Double>> RELEASE_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<CycloneListener> CYCLONE_LISTENERS = new CopyOnWriteArrayList<>();
 
   public SwordsCrimsonCyclone() {
     super(ID);
@@ -110,7 +117,7 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
+    MeleeContext combat = SwordsHits.melee(this, e);
     if (combat == null) {
       return;
     }
@@ -144,13 +151,78 @@ public class SwordsCrimsonCyclone extends SimpleAdaptation<SwordsCrimsonCyclone.
     Bladedance.surge(this, p);
 
     e.setDamage(e.damage() + damage);
-    int candidateLimit = getCandidateLimit();
     double radius = masterworked(p) ? getRadius(level) * Math.max(1D, getConfig().masterworkRadiusMultiplier) : getRadius(level);
-    cyclone.release(new SwordCyclone.Strike(p, primaryTarget, level, radius, damage, candidateLimit,
+    Loc center = primaryTarget.location();
+    cyclone.release(strike(p, primaryTarget, level, radius, damage, targetFxLimit), this::finishCyclone);
+    for (BiConsumer<PlayerRef, Double> listener : RELEASE_LISTENERS) {
+      listener.accept(p, radius);
+    }
+    for (CycloneListener listener : CYCLONE_LISTENERS) {
+      listener.fired(p, center, damage);
+    }
+  }
+
+  /** Reports each Crimson Cyclone a falling crit releases, with its radius, on the player's thread. */
+  public static Subscription onRelease(BiConsumer<PlayerRef, Double> released) {
+    RELEASE_LISTENERS.add(released);
+    return () -> RELEASE_LISTENERS.remove(released);
+  }
+
+  /** Reports each Crimson Cyclone a falling crit releases, with its center and damage, on the player's thread. */
+  public static Subscription onCyclone(CycloneListener listener) {
+    CYCLONE_LISTENERS.add(listener);
+    return () -> CYCLONE_LISTENERS.remove(listener);
+  }
+
+  public interface CycloneListener {
+    void fired(PlayerRef player, Loc center, double damage);
+  }
+
+  /**
+   * Releases the bleeding slash on the creature nearest {@code center} within Crimson Cyclone's radius, at the
+   * player's level and target caps, with no cooldown, hunger or durability, no skill XP and no listener calls. False
+   * without Crimson Cyclone or with no creature the player may harm in reach.
+   */
+  public boolean releaseAt(PlayerRef player, Loc center) {
+    int level = getActiveLevel(player);
+    if (level <= 0) {
+      return false;
+    }
+    double radius = getRadius(level);
+    boolean ignorePassive = getConfig().ignorePassiveMobs || preferenceEnabled(player, SwordPreferences.IGNORE_PASSIVE);
+    LivingRef primary = null;
+    double nearest = Double.MAX_VALUE;
+    for (EntityRef entity : center.world().nearbyEntities(center.position(), radius, radius, radius)) {
+      if (!(entity instanceof LivingRef living) || living.uuid().equals(player.uuid()) || living.isDead()
+          || !AdaptationDamageTargets.allows(living, ignorePassive) || !canDamageTarget(player, living)) {
+        continue;
+      }
+      double distance = living.location().distanceSquared(center);
+      if (distance < nearest) {
+        nearest = distance;
+        primary = living;
+      }
+    }
+    if (primary == null) {
+      return false;
+    }
+    double damage = getBaseDamage(level);
+    LivingRef struck = primary;
+    AdaptApi.scheduler().runEntity(struck, () -> AbilityDamage.deal(struck, damage, player));
+    int targetFxLimit = preferenceEnabled(player, SwordPreferences.VISUALS) ? getTargetFxLimit() : 0;
+    cyclone.release(strike(player, struck, level, radius, damage, targetFxLimit), (PlayerRef owner, List<LivingRef> hits) ->
+        addStat(owner, "swords.crimson-cyclone.mobs-hit", hits.size()));
+    return true;
+  }
+
+  private SwordCyclone.Strike strike(PlayerRef p, LivingRef primary, int level, double radius, double damage,
+                                     int targetFxLimit) {
+    int candidateLimit = getCandidateLimit();
+    return new SwordCyclone.Strike(p, primary, level, radius, damage, candidateLimit,
         SwordCyclone.affectedLimit(getConfig().maxAffectedPerActivation, candidateLimit), targetFxLimit,
         getConfig().ignorePassiveMobs || preferenceEnabled(p, SwordPreferences.IGNORE_PASSIVE),
         getConfig().ignorePassiveMobs, getBleedDamagePerProc(level), getBleedTicks(level),
-        getConfig().showBleedParticles), this::finishCyclone);
+        getConfig().showBleedParticles);
   }
 
   private void finishCyclone(PlayerRef player, List<LivingRef> hit) {

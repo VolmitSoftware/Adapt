@@ -15,16 +15,6 @@ class BreakOrderTest {
   private static final Function<BlockPos, BlockPos> SELF = (BlockPos pos) -> pos;
 
   @Test
-  void aTrunkCracksFromTheCutUpward() {
-    BlockPos origin = new BlockPos(0, 64, 0);
-    List<BlockPos> trunk = List.of(new BlockPos(0, 68, 0), new BlockPos(1, 66, 0), new BlockPos(0, 65, 0),
-        new BlockPos(0, 66, 0), new BlockPos(0, 67, 0));
-    List<BlockPos> ordered = BreakOrder.bottomUp(trunk, SELF, origin);
-    assertThat(ordered).containsExactly(new BlockPos(0, 65, 0), new BlockPos(0, 66, 0), new BlockPos(1, 66, 0),
-        new BlockPos(0, 67, 0), new BlockPos(0, 68, 0));
-  }
-
-  @Test
   void leavesBreakInRingsAwayFromTheStruckBlock() {
     BlockPos origin = new BlockPos(0, 70, 0);
     List<BlockPos> leaves = List.of(new BlockPos(3, 70, 0), new BlockPos(1, 70, 0), new BlockPos(0, 70, 2));

@@ -86,6 +86,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 import art.arcane.adapt.content.fx.TradeLooks;
@@ -241,6 +242,25 @@ public class CraftingBackpacks extends SimpleAdaptation<CraftingBackpacks.Config
     String id = BackpackItem.identityOf(backpack);
     return id != null && AdaptApi.content().adaptation(ID).orElse(null) instanceof CraftingBackpacks backpacks
         && backpacks.opened(id);
+  }
+
+  /**
+   * Views of the closed Backpacks the player carries in the inventory and the chest slot. Reads and writes go to the
+   * pack itself; a view only takes, so a slot can be cleared or lowered but never filled.
+   */
+  public static List<InventoryRef> carried(PlayerRef player) {
+    return new ArrayList<>(CarriedSupply.packs(player));
+  }
+
+  /** Removes up to {@code most} items of type {@code item} from the carried Backpacks and returns how many were taken. */
+  public static int pull(PlayerRef player, Id item, int most) {
+    return CarriedSupply.fromPacks(player, (ItemRef stack) -> stack.type().equals(item), most, null);
+  }
+
+  /** Removes one item {@code accepts} takes from a carried Backpack and returns it; null when none is carried. */
+  public static @Nullable ItemRef takeOne(PlayerRef player, Predicate<ItemRef> accepts) {
+    List<ItemRef> taken = new ArrayList<>(1);
+    return CarriedSupply.fromPacks(player, accepts, 1, taken) > 0 ? taken.getFirst() : null;
   }
 
   private boolean opened(String id) {

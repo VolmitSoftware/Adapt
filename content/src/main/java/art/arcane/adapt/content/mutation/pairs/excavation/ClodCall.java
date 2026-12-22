@@ -66,9 +66,9 @@ public final class ClodCall extends PairAbility<ClodCall.Config> {
   @ConfigDescription("Clod hits mark the mob for your pets, who go for it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the hit mob stays marked at levels 1, 2 and 3.", impact = "Higher values keep the mark up longer.")
-    int[] markTicksByLevel = {60, 80, 100};
+    int[] markTicksByLevel = {120, 180, 240};
     @ConfigDoc(value = "Pets that answer the mark at levels 1, 2 and 3.", impact = "Higher values send more of your pack.")
-    int[] petsByLevel = {1, 2, 3};
+    int[] petsByLevel = {2, 3, 5};
     @ConfigDoc(value = "Blocks around you to look for pets.", impact = "Higher values call pets from farther away.")
     double petRadius = 24D;
   }

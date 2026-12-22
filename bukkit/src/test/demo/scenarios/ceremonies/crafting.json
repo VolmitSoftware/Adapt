@@ -1,0 +1,315 @@
+{
+  "level_up": {
+    "site": "workshop",
+    "view": "home",
+    "shot": "observer",
+    "set": "crafting-bench",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} hotbar.0 with minecraft:oak_log 1",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 5
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 21,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 260,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 70
+    },
+    "levelUp": {
+      "skill": "adapt:crafting",
+      "level": 15,
+      "short": 1.0
+    },
+    "length": "opening the bench, two grid clicks and the take come before the planks land",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} container.* minecraft:oak_planks",
+        "op": "became",
+        "pattern": "Test passed",
+        "text": "the log goes into the grid and comes out as planks"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "crafting"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "text": "the XP for that craft carries Crafting from under the rank 15 line to over it"
+      }
+    ],
+    "expect": {
+      "visual": "On the workshop deck the actor crafts a log into planks at the bench and closes it; that craft crosses into Crafting rank 15 and the level-up plays round them while they glance at it."
+    }
+  },
+  "masterwork": {
+    "site": "workshop",
+    "view": "home",
+    "set": "crafting-bench",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill crafting 20 player={actor}",
+      "adaptqa proof masterwork {actor} crafting off mw"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} hotbar.0 with minecraft:oak_log 4",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 12
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.2,
+        "face": [
+          0.5,
+          1.0,
+          -0.5
+        ]
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:crafting",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "x": 134,
+        "y": 116,
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "x": 133,
+        "y": 269,
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "point",
+        "x": 140,
+        "y": 271,
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 260,
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "hud"
+    ],
+    "length": "the Masterwork sits three pages deep in the menu (skills, Crafting, Masterwork) and is armed then confirmed",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "⌂ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Crafting"
+      }
+    ],
+    "expect": {
+      "visual": "At the workshop bench the actor opens the skills menu, picks Crafting, arms Masterwork and confirms it; the page turns to Masterworked as the stars fill and the pointer rises to the perk it grants."
+    }
+  }
+}

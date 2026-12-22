@@ -46,19 +46,19 @@ class FishFertilizerTest {
   }
 
   @Test
-  void eachFishFillsTwoLayersAtTheFirstLevel() {
+  void eachFishFillsFourLayersAtTheFirstLevel() {
     bench.ability("herbalism", "seaborne", AbilitySlot.SECOND, 1);
     bench.upgrade("herbalism", HarvestMoon.class, 1);
     bench.player.inventory().addItem(new FakeItem(COD, 2));
 
     BlockRef composter = compost();
 
-    assertThat(composter.state().property("level")).isEqualTo("4");
+    assertThat(composter.state().property("level")).isEqualTo("8");
     assertThat(bench.player.inventory().contains(COD, 1)).isFalse();
   }
 
   @Test
-  void theTopLevelFillsFourLayersAFishAndStopsWhenFull() {
+  void theTopLevelFillsEightLayersAFishAndStopsWhenFull() {
     bench.ability("herbalism", "seaborne", AbilitySlot.SECOND, 3);
     bench.upgrade("herbalism", HarvestMoon.class, 1);
     bench.player.inventory().addItem(new FakeItem(COD, 5));
@@ -66,7 +66,7 @@ class FishFertilizerTest {
     BlockRef composter = compost();
 
     assertThat(composter.state().property("level")).isEqualTo("8");
-    assertThat(bench.player.inventory().contains(COD, 3)).isTrue();
+    assertThat(bench.player.inventory().contains(COD, 4)).isTrue();
   }
 
   @Test
@@ -94,6 +94,28 @@ class FishFertilizerTest {
         UseResult.DEFAULT));
 
     assertThat(bench.player.inventory().contains(COD, 2)).isTrue();
+  }
+
+  @Test
+  void aFishFliesIntoTheBinAndTheCueNamesItAndTheNewLevel() {
+    bench.ability("herbalism", "seaborne", AbilitySlot.SECOND, 1);
+    bench.upgrade("herbalism", HarvestMoon.class, 1);
+    bench.player.inventory().addItem(new FakeItem(COD, 2));
+
+    try (HerbalismFlightLog flights = new HerbalismFlightLog(); HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      compost();
+
+      assertThat(flights.all()).singleElement().satisfies((HerbalismFlightLog.Flight flight) -> {
+        assertThat(flight.item().type()).isEqualTo(COD);
+        assertThat(flight.item().amount()).isEqualTo(1);
+        assertThat(flight.to().y()).isEqualTo(61D + 15D / 16D);
+      });
+      assertThat(spy.named("fish_compost")).singleElement().satisfies((HerbalismCueSpy.Sent sent) -> {
+        assertThat(sent.args().id("fish", null)).isEqualTo(COD);
+        assertThat(sent.args().integer("layers", -1)).isEqualTo(8);
+      });
+      assertThat(spy.sent("compost_fill")).isFalse();
+    }
   }
 
   private BlockRef compost() {

@@ -25,8 +25,8 @@ import java.util.Set;
 
 /** A TragOul pair bench with Crimson Tide's Thorns at hand and hits on the player. */
 final class ThornsHitsBench {
-  private static final Set<Id> TRAGOUL_CUE = Set.of(Id.minecraft("entity.vex.hurt"), Id.minecraft("block.sculk.spread"),
-      Id.minecraft("block.sculk.charge"), Id.minecraft("block.pointed_dripstone.drip_lava"));
+  private static final Set<Id> TRAGOUL_CUE = Set.of(Id.minecraft("entity.player.hurt"), Id.minecraft("block.sculk.spread"),
+      Id.minecraft("entity.player.hurt_sweet_berry_bush"), Id.minecraft("block.pointed_dripstone.drip_lava"));
   final SignatureBench bench;
   final String partner;
 

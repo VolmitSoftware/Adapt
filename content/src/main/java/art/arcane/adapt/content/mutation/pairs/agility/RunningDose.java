@@ -1,58 +1,112 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.viewer.ClientStatePort;
+import art.arcane.adapt.content.adaptation.brewing.PotionOrigin;
+import art.arcane.adapt.content.adaptation.brewing.PotionRecord;
+import art.arcane.adapt.content.adaptation.chronos.ChronosEffectStretch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.pairs.RunningUse;
+import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.api.viewer.ClientStatePort;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
-import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * Agility leading Brewing, first ability: a potion drunk while sprinting keeps you sprinting, one drunk at Slipstream's
- * top speed lasts longer, and from level 2 a leaping brew drunk mid sprint banks an extra mid-air charge.
+ * Agility leading Brewing, first ability: while you sprint or slide on the ground, effects that came from potions run
+ * down at a fraction of the normal rate, and drinking a potion does not stop the sprint. Beacon, conduit and adaptation
+ * effects are never held back.
  */
 public final class RunningDose extends PairAbility<RunningDose.Config> {
-  private static final int KEEP_SPRINT_TICKS = 40;
-  private static final Id CUE_DOSE = Id.adapt("agility/running_dose");
+  private static final Id CUE = Id.adapt("agility/running_dose");
   private static final Id POTION = Id.minecraft("potion");
-  private static final Id JUMP_BOOST = Id.minecraft("jump_boost");
-  private final Map<UUID, Long> bankedAt = playerState();
-  private final Map<UUID, Boolean> banked = playerState();
-  private final Map<UUID, Boolean> wasOnGround = playerState();
-  private final Map<UUID, Boolean> topAtStart = playerState();
+  private static final int PASS_TICKS = 20;
+  private static final long PASS_MILLIS = PASS_TICKS * 50L;
+  private static final int KEEP_SPRINT_TICKS = 40;
   private final RunningUse runs = new RunningUse(playerState());
+  private final Map<UUID, Boolean> drinking = playerState();
 
   public RunningDose(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("potion"));
+    setInterval(PASS_MILLIS);
+  }
+
+  @Override
+  public boolean quietVoice() {
+    return true;
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.pc(byLevel(getConfig().longerByLevel, level), 0), 1);
-    statLore(v, Format.duration(byLevel(getConfig().bankTicksByLevel, level) * 50L, 0), 2);
+    double rate = byLevel(getConfig().rateByLevel, level);
+    statLore(v, Format.f(1D / rate, 1) + "x", 1);
+    statLore(v, Format.pc(rate, 0), 2);
+  }
+
+  @Override
+  public void onTick() {
+    for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = data.player();
+      if (player != null && player.isOnline()) {
+        AdaptApi.scheduler().runEntity(player, () -> hold(player));
+      }
+    }
+  }
+
+  /** Whether {@code player} is running on the ground under their own power: not in water, a cart or a boat. */
+  private static boolean running(PlayerRef player) {
+    return (player.isSprinting() || AgilityMoves.sliding(player)) && player.isOnGround() && player.vehicle() == null
+        && !player.isInWater();
+  }
+
+  private void hold(PlayerRef player) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || !running(player)) {
+      return;
+    }
+    int back = (int) Math.round((1D - byLevel(getConfig().rateByLevel, level)) * PASS_TICKS);
+    int held = 0;
+    for (EffectInstance effect : List.copyOf(player.effects())) {
+      PotionRecord.Entry given = PotionRecord.given(player, effect.type());
+      if (effect.isInfinite() || Brews.instant(effect.type()) || given == null || effect.amplifier() > given.amplifier()
+          || !PotionOrigin.fromPotion(player, effect.type())) {
+        continue;
+      }
+      ChronosEffectStretch.restore(player, Brews.withDuration(effect, effect.durationTicks() + back));
+      held++;
+    }
+    if (held > 0) {
+      fire(player, null, player.location(), false, new Held(held));
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -61,18 +115,13 @@ public final class RunningDose extends PairAbility<RunningDose.Config> {
     if (getActiveLevel(player) <= 0) {
       return;
     }
-    if (player.isSprinting() && potion(e)) {
-      ClientStatePort.current().keepSprint(player, KEEP_SPRINT_TICKS);
-    }
     runs.mark(e, RunningDose::potion);
     InteractAction action = e.action();
-    if ((action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK) && potion(e)) {
-      topAtStart.put(player.uuid(), AgilityMoves.atTopSpeed(player));
+    if ((action == InteractAction.RIGHT_CLICK_AIR || action == InteractAction.RIGHT_CLICK_BLOCK) && potion(e)
+        && player.isSprinting()) {
+      drinking.put(player.uuid(), true);
+      ClientStatePort.current().keepSprint(player, KEEP_SPRINT_TICKS);
     }
-  }
-
-  private static boolean potion(PlayerInteractEvent e) {
-    return e.item() != null && POTION.equals(e.item().type());
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -82,69 +131,37 @@ public final class RunningDose extends PairAbility<RunningDose.Config> {
       return;
     }
     boolean started = runs.take(player) != null;
-    boolean topThen = Boolean.TRUE.equals(topAtStart.remove(player.uuid()));
-    if (started || player.isSprinting()) {
-      // The drink stops the sprint and with it Slipstream's run, so top speed is read from when the drink began.
-      Drink before = new Drink(new ArrayList<>(player.effects()), (started && topThen) || AgilityMoves.atTopSpeed(player));
-      AdaptApi.scheduler().runEntity(player, () -> fire(player, null, player.location(), false, before), 1L);
+    if (drinking.remove(player.uuid()) != null || started) {
+      AdaptApi.scheduler().runEntity(player, () -> player.setSprinting(true), 1L);
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerMoveEvent e) {
-    PlayerRef player = e.player();
-    boolean ground = player.isOnGround();
-    Boolean before = wasOnGround.put(player.uuid(), ground);
-    if (banked.isEmpty() || ground || before == null || !before || banked.remove(player.uuid()) == null) {
-      return;
-    }
-    int charges = AgilityMoves.airCharges(player);
-    if (charges > 0) {
-      AgilityMoves.skyrunner().setCharges(player, charges + 1, charges);
-    }
+  private static boolean potion(PlayerInteractEvent e) {
+    return e.item() != null && POTION.equals(e.item().type());
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    PlayerRef player = use.player();
-    Drink drink = context(Drink.class);
-    List<EffectInstance> before = drink == null ? List.of() : drink.before();
-    player.setSprinting(true);
-    boolean top = drink != null && drink.top();
-    int lengthened = 0;
-    for (EffectInstance effect : player.effects()) {
-      if (!top || effect.isInfinite() || before.contains(effect)) {
-        continue;
-      }
-      int ticks = (int) Math.round(effect.durationTicks() * (1D + byLevel(getConfig().longerByLevel, use.level())));
-      player.addEffect(EffectInstance.of(effect.type(), ticks, effect.amplifier()));
-      lengthened++;
-    }
-    long now = AgilityMoves.now();
-    long bankTicks = byLevel(getConfig().bankTicksByLevel, use.level());
-    if (bankTicks > 0L && player.hasEffect(JUMP_BOOST)
-        && now - bankedAt.getOrDefault(player.uuid(), Long.MIN_VALUE / 2) >= bankTicks
-        && AgilityMoves.level(AgilityMoves.skyrunner(), player) > 0) {
-      bankedAt.put(player.uuid(), now);
-      banked.put(player.uuid(), true);
-      lengthened++;
-    }
-    if (lengthened == 0) {
+    Held held = context(Held.class);
+    if (held == null) {
       return Outcome.MISSED;
     }
-    cue(player, AgilityMoves.cue(CUE_DOSE, this), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx.burst(Particles.WITCH, 6, 0.3D));
-    return Outcome.INSTANT;
+    PlayerRef player = use.player();
+    Vec3 run = player.velocity().withY(0D);
+    FxCue cue = new FxCue(CUE, FxArgs.builder().integer("held", held.count())
+        .number("dx", run.x()).number("dz", run.z()).build());
+    cue(player.location(), cue, FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .burst(Particles.WITCH, 3, 0.3D));
+    return Outcome.QUIET;
   }
 
-  /** The effects a player had before the drink, and whether it was drunk at Slipstream's top speed. */
-  private record Drink(List<EffectInstance> before, boolean top) {
+  /** How many potion effects one pass held back. */
+  private record Held(int count) {
   }
 
-  @ConfigDescription("Potions drunk at top run speed last longer, and leaping brews bank an extra air charge.")
+  @ConfigDescription("While you sprint or slide, potion effects run down at a fraction of the normal rate.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "How much longer a potion drunk at top speed lasts at levels 1, 2 and 3, as a share.", impact = "Higher values stretch your brews further.")
-    double[] longerByLevel = {0.2D, 0.35D, 0.5D};
-    @ConfigDoc(value = "Ticks between banked air charges at levels 1, 2 and 3; 0 turns the bank off.", impact = "Lower values bank charges more often.")
-    long[] bankTicksByLevel = {0L, 600L, 400L};
+    @ConfigDoc(value = "Share of the normal rate potion effects run down at while you run, at levels 1, 2 and 3.", impact = "Lower values make potions last longer while you run.")
+    double[] rateByLevel = {0.5D, 0.35D, 0.2D};
   }
 }

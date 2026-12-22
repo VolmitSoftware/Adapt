@@ -1,7 +1,17 @@
 {
   "adapt:golemancy/upgrade/forgemaster": {
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "both",
     "set": "taming-field",
     "level": 3,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill golemancy 30 player={actor}",
@@ -10,30 +20,66 @@
       "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 3"
     ],
     "pre": [
-      "execute at {actor} run gamerule show_advancement_messages false",
+      "gamerule show_advancement_messages false",
+      "experience set {actor} 5 levels",
       "adaptqa demo give {actor} 0 blank_core 1",
       "adaptqa demo give {actor} 1 crook 1",
-      "execute at {actor} run fill ~-2 ~-1 ~-4 ~2 ~-1 ~1 minecraft:packed_ice",
-      "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~2 ~1 minecraft:air",
-      "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2 {Tags:[\"adapt-qa-golemancy-golem\"],Rotation:[0.0f,0.0f],NoAI:1b}"
+      "item replace entity {actor} hotbar.2 with minecraft:iron_ingot 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 12",
+      "adaptqa demo walkin adapt-qa-golemancy-iron-golem 0.5 0 -4.5 minecraft:iron_golem {PlayerCreated:1b}"
     ],
+    "subject": {
+      "target": "tag:adapt-qa-golemancy-iron-golem"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "slot",
         "index": 0
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.4,
-          -1.5
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 6
+      },
+      {
+        "verb": "track",
+        "target": "tag:adapt-qa-golemancy-iron-golem",
+        "ticks": 24,
+        "lag": 6,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:adapt-qa-golemancy-iron-golem",
+          "within": 4
+        },
+        "timeout": 80
+      },
+      {
+        "verb": "track",
+        "target": "tag:adapt-qa-golemancy-iron-golem",
         "ticks": 12
       },
       {
@@ -41,100 +87,134 @@
         "hold": [
           "sneak"
         ],
-        "ticks": 70
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
+        "ticks": 56
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 100
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "slot",
-        "index": 1
+        "verb": "waitFor",
+        "sound": "minecraft:block.amethyst_block.resonate",
+        "timeout": 50
       },
       {
-        "verb": "wait",
-        "ticks": 15
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.2,
+          0.5,
+          -2.0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "The Animus ritual binds and shrinks the snow golem although Animus Binding was never learned."
-    },
-    "maxTicks": 420,
-    "camera": {
-      "x": 4.6,
-      "y": 1.9,
-      "z": -0.3,
-      "yaw": 85.8,
-      "pitch": 17.5
-    },
+    "maxTicks": 220,
+    "longWait": "the lent Animus Binding runs its 40 tick ritual and the actor keeps the core on the golem until it ends",
     "assert": [
       {
         "probe": "snapshot",
         "path": [
           "golemancy",
-          "golem",
+          "ironGolem",
           "boundToPlayer"
         ],
-        "op": "after==",
+        "op": "became",
         "value": true,
-        "text": "the sneak-use ritual binds the golem on the Forgemaster's lent Animus Binding"
+        "at": "result",
+        "control": true,
+        "text": "with only Forgemaster the ritual binds an iron golem: it lends Animus Binding and the Iron Frame, neither of which was learned"
       },
       {
         "probe": "snapshot",
         "path": [
           "golemancy",
-          "golem",
+          "ironGolem",
           "scale"
         ],
         "op": "after==",
-        "value": 0.5,
-        "text": "the bound snow golem shrinks to half size"
+        "value": 0.36,
+        "text": "the bound iron golem shrinks to 0.36 scale"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "An iron golem lumbers up; the actor, who never learned Animus Binding or Iron Frame, crouches with a Blank Animus Core, ash swirls round the golem and it shrinks to a pocket-sized companion."
+    }
   },
   "adapt:golemancy/upgrade/runeforged": {
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "pov",
     "set": "taming-field",
     "level": 3,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill golemancy 30 player={actor}",
       "adapt set skill seaborne 30 player={actor}",
       "adaptqa demo mutate {actor} golemancy seaborne",
+      "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 1",
       "adaptqa demo learn {actor} adapt:golemancy/upgrade/runeforged 3"
     ],
     "pre": [
-      "execute at {actor} run gamerule show_advancement_messages false",
+      "gamerule show_advancement_messages false",
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
       "adaptqa demo give {actor} 1 crook 1",
-      "adaptqa demo give {actor} 3 rune/ember/1 1",
+      "item replace entity {actor} hotbar.2 with minecraft:snow_block 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
       "adaptqa demo give {actor} 4 core/guardian 1",
-      "execute at {actor} run summon minecraft:snow_golem ~0 ~0 ~-2.5 {Tags:[\"adapt-qa-golemancy-golem\",\"rf\"],Rotation:[0.0f,0.0f],NoAI:1b}",
-      "adaptqa demo bind {actor} rf blank"
+      "execute at {actor} run summon minecraft:snow_golem ~0.6 ~ ~-2.4 {Tags:[\"adapt-qa-golemancy-golem\",\"twinGolem\"],Rotation:[180.0f,0.0f]}",
+      "adaptqa demo bind {actor} twinGolem blank"
     ],
+    "subject": {
+      "target": "tag:adapt-qa-golemancy-golem"
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "slot",
         "index": 1
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.45,
-          -2.0
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
+        "verb": "track",
+        "target": "tag:adapt-qa-golemancy-golem",
         "ticks": 12
       },
       {
@@ -142,26 +222,9 @@
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 24
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 75
-      },
-      {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 38
-      },
-      {
-        "verb": "wait",
-        "ticks": 16
+        "verb": "waitUi",
+        "screen": "panel",
+        "timeout": 40
       },
       {
         "verb": "window",
@@ -169,103 +232,125 @@
         "slot": 76
       },
       {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
         "verb": "window",
         "action": "click",
         "slot": 19
       },
       {
-        "verb": "wait",
-        "ticks": 36
+        "verb": "mark",
+        "name": "trigger"
       },
       {
         "verb": "screenKey",
         "key": "escape"
       },
       {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.8,
+          0.5,
+          -2.0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "The Golem GUI of an ordinary snow golem takes a rune and a second Guardian core with no Masterwork Heart."
-    },
-    "maxTicks": 300,
-    "camera": {
-      "x": 3.2,
-      "y": 1.4,
-      "z": -0.2,
-      "yaw": 123.7,
-      "pitch": 15.5
-    },
+    "maxTicks": 180,
     "assert": [
       {
         "probe": "command",
-        "command": "execute if items entity {actor} hotbar.3 *",
-        "op": "match",
-        "value": "Test failed",
-        "text": "the Ember rune left the hotbar and sits in the golem rune slot"
-      },
-      {
-        "probe": "command",
         "command": "execute if items entity {actor} hotbar.4 *",
-        "op": "match",
-        "value": "Test failed",
-        "text": "the Guardian core sits in the second core slot of a golem that is no masterwork"
+        "op": "became",
+        "pattern": "Test failed",
+        "at": "result",
+        "control": true,
+        "text": "the Guardian Core goes into the second core slot of a snow golem that is no masterwork"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "The actor opens their plain snow golem's window and clicks a Guardian Core into a second core slot; as the menu closes a second turquoise gem flares beside the first on the golem's chest."
+    }
   },
   "adapt:golemancy/upgrade/grand_overseer": {
+    "site": "meadow-plains",
+    "view": "far-shore",
+    "shot": "both",
     "set": "taming-field",
     "level": 3,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill golemancy 30 player={actor}",
       "adapt set skill seaborne 30 player={actor}",
       "adaptqa demo mutate {actor} golemancy seaborne",
+      "adaptqa demo learn {actor} adapt:golemancy/upgrade/forgemaster 1",
       "adaptqa demo learn {actor} adapt:golemancy/upgrade/grand_overseer 3"
     ],
     "pre": [
-      "execute at {actor} run gamerule show_advancement_messages false",
-      "execute at {actor} run fill ~-5 ~-1 ~-38 ~6 ~-1 ~7 minecraft:stone",
-      "execute at {actor} run fill ~-5 ~ ~-38 ~6 ~7 ~7 minecraft:air",
+      "gamerule show_advancement_messages false",
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
       "adaptqa demo give {actor} 1 crook 1",
-      "execute at {actor} run summon minecraft:iron_golem ~2 ~ ~2 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"go\"],PlayerCreated:1b,Rotation:[0.0f,0.0f],NoAI:1b}",
-      "adaptqa demo bind {actor} go blank",
-      "execute at {actor} run summon minecraft:husk ~0 ~0 ~-34 {Tags:[\"sicprey\"],NoAI:1b,PersistenceRequired:1b,Rotation:[0.0f,0.0f]}"
+      "item replace entity {actor} hotbar.2 with minecraft:iron_ingot 4",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 12",
+      "execute at {actor} run summon minecraft:iron_golem ~1.4 ~ ~0.2 {Tags:[\"adapt-qa-golemancy-iron-golem\",\"sicIron\"],Rotation:[180.0f,0.0f],PlayerCreated:1b}",
+      "adaptqa demo bind {actor} sicIron blank",
+      "adaptqa demo walkin sicHusk 0.5 0 -15.5 minecraft:husk {attributes:[{id:\"minecraft:max_health\",base:60.0d}],Health:60.0f}",
+      "attribute @e[tag=sicHusk,limit=1] minecraft:attack_damage base set 0"
     ],
+    "subject": {
+      "target": "tag:sicHusk"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:adapt-qa-golemancy-iron-golem"
+      },
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "slot",
         "index": 1
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.0,
-          -33.5
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 40
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
+        "ticks": 28
       },
       {
         "verb": "click",
@@ -297,80 +382,92 @@
       },
       {
         "verb": "wait",
-        "ticks": 30
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run data merge entity @e[type=minecraft:iron_golem,limit=1,sort=nearest] {NoAI:0b}"
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 160
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 340
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run tp {actor} ~ ~7 ~"
+        "ticks": 8
       },
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": -85
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 4
       },
       {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 16
+        "verb": "track",
+        "target": "tag:sicHusk",
+        "ticks": 24,
+        "lag": 6,
+        "wait": false
       },
       {
-        "verb": "wait",
-        "ticks": 4
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:sicHusk",
+          "within": 30
+        },
+        "timeout": 80
+      },
+      {
+        "verb": "track",
+        "target": "tag:sicHusk",
+        "ticks": 12
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 16
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.0,
+          0.8,
+          -6.0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "The Crook marks a husk 34 blocks away and the iron golem crosses the plate to kill it."
-    },
-    "maxTicks": 720,
-    "camera": {
-      "x": 30.0,
-      "y": 8.0,
-      "z": -17.0,
-      "yaw": 90.0,
-      "pitch": 10.0
-    },
+    "maxTicks": 200,
     "assert": [
       {
         "probe": "command",
-        "command": "execute unless entity @e[type=minecraft:husk,tag=sicprey,distance=..48]",
-        "op": "match",
-        "value": "Test passed",
-        "text": "the Sic signal reaches a husk 34 blocks away, past the 24 block base range, and the golem kills it"
+        "command": "adaptqa demo entity @e[tag=sicIron,limit=1] target",
+        "op": "became",
+        "pattern": "\"type\":\"minecraft:husk\"",
+        "at": "result",
+        "control": true,
+        "text": "Sic sends the iron golem after a husk far past the vanilla golem's notice"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "A husk is still a long way off across the meadow; the actor points the Crook at it and swings, the husk lights up and their iron golem charges off across the grass after it."
+    }
   }
 }

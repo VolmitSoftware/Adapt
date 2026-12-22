@@ -85,7 +85,7 @@ public final class PackBrace extends PairAbility<PackBrace.Config> {
   @ConfigDescription("Quake Guard's brace after a smash also goes to your pets nearby.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Reach to your pets at levels 1, 2 and 3, in blocks.", impact = "Higher values brace pets farther away.")
-    double[] radiusByLevel = {6D, 8D, 10D};
+    double[] radiusByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Share of the brace your pets get at levels 1, 2 and 3.", impact = "Higher values make braced pets as steady as you.")
     double[] shareByLevel = {0.5D, 0.75D, 1D};
   }

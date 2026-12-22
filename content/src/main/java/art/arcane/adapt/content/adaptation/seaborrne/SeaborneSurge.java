@@ -1,12 +1,19 @@
 package art.arcane.adapt.content.adaptation.seaborrne;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+
 /** Tidecaller's velocity surge: direction, wall check and launch velocity. */
 public final class SeaborneSurge {
+  private static final List<Consumer<PlayerRef>> LISTENERS = new CopyOnWriteArrayList<>();
+
   private SeaborneSurge() {
   }
 
@@ -55,5 +62,18 @@ public final class SeaborneSurge {
         player.setSwimming(true);
       }
     }, 1);
+  }
+
+  /** Calls {@code listener} each time a Tidecaller or Maelstrom surge has moved the player. */
+  public static Subscription onSurge(Consumer<PlayerRef> listener) {
+    LISTENERS.add(listener);
+    return () -> LISTENERS.remove(listener);
+  }
+
+  /** Tells surge listeners the player's surge has moved them. */
+  public static void surged(PlayerRef player) {
+    for (Consumer<PlayerRef> listener : LISTENERS) {
+      listener.accept(player);
+    }
   }
 }

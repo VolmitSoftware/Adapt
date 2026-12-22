@@ -61,8 +61,10 @@ class ContentIdCoverageTest {
       Map.entry("content/mutation/pairs/kinetics/MountedLunge.java#lunge", "enchantment read only from a spear; without spears the jab never comes"),
       Map.entry("content/mutation/pairs/kinetics/BrewedImpact.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"),
       Map.entry("content/mutation/pairs/kinetics/BrewedImpact.java#density", "enchantment read only from a mace in a Bukkit smash, which runs on 26.x"),
-      Map.entry("content/mutation/pairs/kinetics/CoiledFrame.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"),
-      Map.entry("content/mutation/pairs/kinetics/ShadowDrop.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"));
+      Map.entry("content/mutation/pairs/kinetics/BroughtToBay.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"),
+      Map.entry("content/mutation/pairs/kinetics/ShadowDrop.java#mace_smash", "compared with damage types on Bukkit only, which runs on 26.x"),
+      Map.entry("content/adaptation/golemancy/GolemGuardianCore.java#copper_grate", "checked with isBlock; iron bars stand in where copper grates are missing"),
+      Map.entry("content/mutation/pairs/crafting/FittedTack.java#item.armor.equip_wolf", "played only when wolf armor is fitted; without wolf armor it never plays"));
 
   @Test
   void everyIdCoreNamesIsHandledOn1_20_1() throws IOException {

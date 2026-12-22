@@ -61,7 +61,7 @@ class TrackingLanceTest {
   @Test
   void aTrailBeyondReachLeavesTheLanceOnTheNearestMob() {
     bench.ability("tragoul", "hunter", AbilitySlot.FIRST, 1);
-    FakeLiving prey = trailed(22.5D);
+    FakeLiving prey = trailed(30.5D);
 
     LanceTestKit.kill(bench, MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D), 2D);
 
@@ -72,7 +72,7 @@ class TrackingLanceTest {
   @Test
   void theTopLevelChasesTheTrailFurther() {
     bench.ability("tragoul", "hunter", AbilitySlot.FIRST, 3);
-    FakeLiving prey = trailed(22.5D);
+    FakeLiving prey = trailed(30.5D);
 
     LanceTestKit.kill(bench, MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D), 2D);
 

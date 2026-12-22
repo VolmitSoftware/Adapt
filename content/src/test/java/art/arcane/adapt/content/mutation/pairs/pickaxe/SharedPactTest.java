@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
@@ -45,6 +47,18 @@ class SharedPactTest {
 
     assertThat(wear().isCancelled()).isTrue();
     assertThat(sword.damage()).isEqualTo(99);
+  }
+
+  @Test
+  void theSavedSwordGetsItsOwnPactCueOnThePlayer() {
+    bench.kit.learn("pickaxe", "swords", AbilitySlot.SECOND, 3);
+    List<AdaptEffectEvent> pacts = PickaxeKit.sent(bench, PickaxesDeclarations.CUE_SHARED_PACT);
+    List<AdaptEffectEvent> bands = PickaxeKit.sent(bench, PickaxesDeclarations.CUE_PACT_BAND);
+
+    wear();
+
+    assertThat(pacts).singleElement().satisfies((AdaptEffectEvent pact) -> assertThat(pact.entity()).isSameAs(bench.player));
+    assertThat(bands).isEmpty();
   }
 
   @Test

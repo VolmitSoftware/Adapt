@@ -8,17 +8,17 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
-import art.arcane.adapt.content.adaptation.excavation.upgraded.Landshaper;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
-import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -27,18 +27,20 @@ import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Excavation leading Seaborne, third ability: a Burrow dug under water marks the chests and barrels buried around the
- * shaft for a while, as Deep Salvager marks them.
+ * Excavation leading Seaborne, third ability: a shovel dig under water marks the natural chests, barrels and
+ * suspicious sand or gravel buried around it for a while, as Deep Salvager marks them.
  */
 public final class RiverbedBurrow extends PairAbility<RiverbedBurrow.Config> {
   private static final Rgb CHEST_GLOW = new Rgb(120, 210, 230);
-  private static final Id WATER = Id.minecraft("water");
+  private final Map<UUID, Long> lastScan = new ConcurrentHashMap<>();
 
   public RiverbedBurrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("barrel"));
-    requires(Landshaper.ID);
   }
 
   @Override
@@ -49,23 +51,32 @@ public final class RiverbedBurrow extends PairAbility<RiverbedBurrow.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0) {
+    BlockRef dug = e.block();
+    if (!Digging.shovelDig(e) || !(player.isInWater() || DryDig.wet(dug)) || getActiveLevel(player) <= 0) {
       return;
     }
-    BlockRef start = Burrows.sunk(e);
-    if (start != null && (player.isInWater() || WATER.equals(start.relative(BlockFace.UP).type()))) {
-      Burrows.afterDig(player, start, (Burrows.Shaft shaft) -> fire(player, null, start.location(), false, shaft));
+    long now = System.currentTimeMillis();
+    Long last = lastScan.get(player.uuid());
+    if (last != null && now - last < getConfig().scanGapMillis) {
+      return;
     }
+    lastScan.put(player.uuid(), now);
+    fire(player, null, dug.location(), false, dug);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    lastScan.remove(e.player().uuid());
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    Burrows.Shaft shaft = context(Burrows.Shaft.class);
+    BlockRef dug = context(BlockRef.class);
     PlayerRef player = use.player();
-    if (shaft == null || !player.world().uid().equals(shaft.world())) {
+    if (dug == null || !player.world().uid().equals(dug.world().uid())) {
       return Outcome.MISSED;
     }
-    List<BlockRef> found = containers(player.world(), shaft, byLevel(getConfig().radiusByLevel, use.level()));
+    List<BlockRef> found = finds(player.world(), dug, byLevel(getConfig().radiusByLevel, use.level()));
     if (found.isEmpty()) {
       return Outcome.MISSED;
     }
@@ -85,40 +96,50 @@ public final class RiverbedBurrow extends PairAbility<RiverbedBurrow.Config> {
     return Outcome.INSTANT;
   }
 
-  /** Chests and barrels within {@code radius} of the shaft, nearest chunks first, at most the configured count. */
-  private List<BlockRef> containers(WorldRef world, Burrows.Shaft shaft, double radius) {
-    List<BlockRef> found = new ArrayList<>();
-    Loc center = new Loc(world, shaft.x() + 0.5D, (shaft.topY() + shaft.bottomY()) / 2D, shaft.z() + 0.5D);
-    int minX = (int) Math.floor((shaft.x() - radius) / 16D);
-    int maxX = (int) Math.floor((shaft.x() + radius) / 16D);
-    int minZ = (int) Math.floor((shaft.z() - radius) / 16D);
-    int maxZ = (int) Math.floor((shaft.z() + radius) / 16D);
+  /**
+   * Natural chests and barrels within {@code radius} of the dug block, then suspicious sand and gravel, at most the
+   * configured count. Player-placed blocks are never marked, so it cannot find someone's hidden storage.
+   */
+  private List<BlockRef> finds(WorldRef world, BlockRef dug, double radius) {
+    List<BlockRef> containers = new ArrayList<>();
+    List<BlockRef> suspicious = new ArrayList<>();
+    Loc center = dug.center();
+    int minX = (int) Math.floor((dug.x() - radius) / 16D);
+    int maxX = (int) Math.floor((dug.x() + radius) / 16D);
+    int minZ = (int) Math.floor((dug.z() - radius) / 16D);
+    int maxZ = (int) Math.floor((dug.z() + radius) / 16D);
     for (int cx = minX; cx <= maxX; cx++) {
       for (int cz = minZ; cz <= maxZ; cz++) {
         if (!world.isChunkLoaded(cx, cz)) {
           continue;
         }
         for (BlockRef block : world.blockEntities(cx, cz)) {
-          if (found.size() >= getConfig().maxMarks) {
-            return found;
+          boolean container = Digging.is(block.type(), "chest", "trapped_chest", "barrel");
+          if ((!container && !Digging.is(block.type(), "suspicious_sand", "suspicious_gravel"))
+              || block.center().distance(center) > radius || Mutations.farmed(block)) {
+            continue;
           }
-          if (Digging.is(block.type(), "chest", "trapped_chest", "barrel")
-              && block.center().distance(center) <= radius) {
-            found.add(block);
-          }
+          (container ? containers : suspicious).add(block);
         }
       }
     }
-    return found;
+    containers.addAll(suspicious);
+    return containers.size() > getConfig().maxMarks ? containers.subList(0, getConfig().maxMarks) : containers;
   }
 
-  @ConfigDescription("A Burrow dug under water marks the chests and barrels buried around the shaft.")
+  @ConfigDescription("A shovel dig under water marks the natural chests, barrels and suspicious sand around it.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Blocks around the shaft searched at levels 1, 2 and 3.", impact = "Higher values find more distant caches.")
+    @ConfigDoc(value = "Blocks around the dig searched at levels 1, 2 and 3.", impact = "Higher values find more distant caches.")
     double[] radiusByLevel = {8D, 12D, 16D};
-    @ConfigDoc(value = "Most containers marked by one shaft.", impact = "Higher values mark more at a small cost.")
+    @ConfigDoc(value = "Most blocks marked by one dig.", impact = "Higher values mark more at a small cost.")
     int maxMarks = 8;
     @ConfigDoc(value = "Ticks the marks stay up.", impact = "Higher values keep the caches lit longer.")
     int markTicks = 200;
+    @ConfigDoc(value = "Milliseconds between two searches by one player, found or not.", impact = "Lower values search more often at a small cost.")
+    long scanGapMillis = 2000L;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{12_000L, 8000L, 5000L};
+    }
   }
 }

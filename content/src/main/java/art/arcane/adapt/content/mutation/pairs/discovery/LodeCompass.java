@@ -158,7 +158,7 @@ public final class LodeCompass extends PairAbility<LodeCompass.Config> {
     int lineTicks = 80;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{60_000L, 45_000L, 30_000L};
+      cooldownMillisByLevel = new long[]{30_000L, 18_000L, 10_000L};
     }
   }
 }

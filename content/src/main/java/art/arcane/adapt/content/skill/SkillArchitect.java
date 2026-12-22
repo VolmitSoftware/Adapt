@@ -33,6 +33,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -104,7 +105,7 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
     super(ID);
     xpNote(Text.key("adapt.xp_guide.architect.throw"));
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x55FFFF));
+    setColor(SkillMaterial.ARCHITECT.primary());
     setInterval(3100);
     setIcon(Id.minecraft("iron_bars"));
     registerAdvancement(AdaptAdvancement.builder()
@@ -216,8 +217,8 @@ public class SkillArchitect extends SimpleSkill<SkillArchitect.Config> {
             List.of(ArchitectFoundation.ID, ArchitectScaffolder.ID, ArchitectSteadyHands.ID), Set.of(ArchitectFoundation.ID, ArchitectScaffolder.ID, ArchitectSteadyHands.ID))
         .toolUpgrade(WreckingHand.ID, WreckingHand::new,
             List.of(ArchitectDemolition.ID, ArchitectGlass.ID, ArchitectSmartShape.ID), Set.of(ArchitectDemolition.ID, ArchitectGlass.ID, ArchitectSmartShape.ID))
-        .sounds(SoundPalette.of(Id.minecraft("block.scaffolding.place"), Id.minecraft("block.wood.place"),
-            Id.minecraft("block.stone.place"), Id.minecraft("block.scaffolding.step")))
+        .sounds(SoundPalette.of(Id.minecraft("block.polished_deepslate.place"), Id.minecraft("block.stone.place"),
+            Id.minecraft("block.packed_mud.place"), Id.minecraft("block.scaffolding.step")))
         .tint(Rgb.of(0xf6ecd0))
         // Smart Shape, Stonecutter Savant, Chalk Line and Wireless Redstone.
         .build());

@@ -68,8 +68,33 @@ public final class ArchitectSets implements DemoSetProvider {
         DemoGeometry.fill(world, Material.OAK_PLANKS, x - 1, y, z + PLANK_WALL_Z, x + 1, y + PLANK_WALL_TOP, z + PLANK_WALL_Z);
     }
 
+    /**
+     * The plate gets a stone-brick block. On a site the same volume is a rock outcrop at the foot of a rise: stone,
+     * andesite and mossy cobble picked block by block, the back half of the upper course turning to dirt under the turf,
+     * and a turf top worn to coarse dirt in places, so the actor stands on a knoll the slope behind it carries on from.
+     */
     private static void buildLedge(World world, int x, int y, int z) {
-        DemoGeometry.fill(world, Material.STONE_BRICKS, x - LEDGE_HALF_WIDTH, y, z, x + LEDGE_HALF_WIDTH, y + LEDGE_HEIGHT - 1, z + LEDGE_DEPTH);
+        if (!AgilitySets.natural(world)) {
+            DemoGeometry.fill(world, Material.STONE_BRICKS, x - LEDGE_HALF_WIDTH, y, z, x + LEDGE_HALF_WIDTH, y + LEDGE_HEIGHT - 1, z + LEDGE_DEPTH);
+            return;
+        }
+        for (int dx = -LEDGE_HALF_WIDTH; dx <= LEDGE_HALF_WIDTH; dx++) {
+            for (int dz = 0; dz <= LEDGE_DEPTH; dz++) {
+                for (int dy = 0; dy < LEDGE_HEIGHT; dy++) {
+                    int mix = Math.floorMod(dx * 7 + dz * 13 + dy * 5 + (dx * dz) * 3, 9);
+                    Material rock = mix < 4 ? Material.STONE : mix < 6 ? Material.ANDESITE : mix < 8 ? Material.COBBLESTONE : Material.MOSSY_COBBLESTONE;
+                    Material cell;
+                    if (dy == LEDGE_HEIGHT - 1) {
+                        cell = mix == 2 || mix == 7 ? Material.COARSE_DIRT : Material.GRASS_BLOCK;
+                    } else if (dy == LEDGE_HEIGHT - 2 && dz >= 2) {
+                        cell = Material.DIRT;
+                    } else {
+                        cell = rock;
+                    }
+                    world.getBlockAt(x + dx, y + dy, z + dz).setType(cell, false);
+                }
+            }
+        }
     }
 
     private static void buildElevatorShaft(World world, int x, int y, int z) {

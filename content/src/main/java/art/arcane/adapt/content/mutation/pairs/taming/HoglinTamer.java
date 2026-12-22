@@ -154,7 +154,7 @@ public final class HoglinTamer extends PairAbility<HoglinTamer.Config> {
   @ConfigDescription("Crimson fungus bonds hoglins to you; they follow and fight for you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance one fungus bonds the hoglin at levels 1, 2 and 3.", impact = "Higher values bond sooner.")
-    double[] chanceByLevel = {0.2D, 0.35D, 0.5D};
+    double[] chanceByLevel = {0.45D, 0.7D, 1D};
     @ConfigDoc(value = "Most bonded hoglins near you at levels 1, 2 and 3.", impact = "Higher values allow a bigger herd.")
     int[] maxByLevel = {1, 2, 3};
     @ConfigDoc(value = "Radius in which your bonded hoglins are counted, in blocks.", impact = "Higher values count farther hoglins.")

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -12,6 +13,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hold.Hold;
 import art.arcane.adapt.api.hold.HoldPort;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -20,9 +22,14 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedGrab;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.SeismicThrow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -31,11 +38,16 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Chronos leading Unarmed, second ability: a recall takes the mob you hold in Seismic Throw's grab back with you. */
+/**
+ * Chronos leading Unarmed, second ability: a Second Chance rewind takes the mob you hold back with you, or, on a rewind
+ * you chose, the enemy you punched bare-handed just before. The death save only brings a held mob, so it never drags
+ * your attacker to safety.
+ */
 public final class RecallGrip extends RecallKit<RecallGrip.Config> {
   private static final Id CUE = Id.adapt("chronos/recall_grip");
 
   private final Map<UUID, LivingRef> carried = new ConcurrentHashMap<>();
+  private final Map<UUID, Punch> punches = new ConcurrentHashMap<>();
 
   public RecallGrip(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("lead"));
@@ -46,25 +58,59 @@ public final class RecallGrip extends RecallKit<RecallGrip.Config> {
     statLore(v, Format.f(byLevel(getConfig().sizeByLevel, level), 1), 1);
   }
 
+  private record Punch(LivingRef target, long at) {
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageByEntityEvent e) {
+    if (e.isCancelled() || e.cause() != DamageCause.ENTITY_ATTACK || !(e.damager() instanceof PlayerRef player)
+        || !(e.entity() instanceof LivingRef target) || target instanceof PlayerRef || !target.has(EntityTrait.ENEMY)
+        || ItemKinds.isItem(player.inventory().mainHand()) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    punches.put(player.uuid(), new Punch(target, System.currentTimeMillis()));
+  }
+
   @Override
   protected void cast(PlayerRef player, Recall recall) {
+    double size = byLevel(getConfig().sizeByLevel, getActiveLevel(player));
+    Punch punch = punches.remove(player.uuid());
     HoldPort holds = HoldPort.current();
     if (holds.available()) {
-      double size = byLevel(getConfig().sizeByLevel, getActiveLevel(player));
-      holds.of(player).ifPresent((Hold hold) -> keepIfItFits(player, hold, size, recall));
-      return;
+      Hold hold = holds.of(player).orElse(null);
+      if (hold != null && hold.target().isPresent()) {
+        keepIfItFits(player, hold, size, recall);
+        return;
+      }
     }
     SeismicThrow grapple = owned(SeismicThrow.ID, SeismicThrow.class);
     UnarmedGrab.Grab grab = grapple == null ? null : grapple.grab.grabs.get(player.uuid());
-    if (grab == null || System.currentTimeMillis() - grab.grabbedAtMillis > grapple.grab.grabTimeoutMillis.getAsLong()) {
+    if (grab != null && System.currentTimeMillis() - grab.grabbedAtMillis <= grapple.grab.grabTimeoutMillis.getAsLong()) {
+      LivingRef target = grab.target;
+      if (target.isValid() && !target.isDead() && target.location().sameWorld(player.location()) && fitsSize(player, target, size)) {
+        carried.put(player.uuid(), target);
+        return;
+      }
+    }
+    if (recall.deathSave() || punch == null || System.currentTimeMillis() - punch.at() > getConfig().punchMemoryMillis) {
       return;
     }
-    LivingRef target = grab.target;
-    double size = byLevel(getConfig().sizeByLevel, getActiveLevel(player));
-    if (target.isValid() && !target.isDead() && target.location().sameWorld(player.location())
-        && target.height() <= player.height() * size && target.width() <= player.width() * size) {
+    LivingRef target = punch.target();
+    if (fitsPunched(player, target, size, recall)) {
       carried.put(player.uuid(), target);
+      departCue(player, target, recall);
     }
+  }
+
+  private static boolean fitsSize(PlayerRef player, LivingRef target, double size) {
+    return target.height() <= player.height() * size && target.width() <= player.width() * size;
+  }
+
+  private boolean fitsPunched(PlayerRef player, LivingRef target, double size, Recall recall) {
+    return target.isValid() && !target.isDead() && target.location().sameWorld(player.location())
+        && fitsSize(player, target, size) && !target.has(EntityTrait.BOSS)
+        && !isProtectedFriendlyOwned(player.uuid(), target) && !Minions.isMinion(target)
+        && canPVE(player, target.location()) && canPVE(player, recall.mark());
   }
 
   /**
@@ -72,14 +118,14 @@ public final class RecallGrip extends RecallKit<RecallGrip.Config> {
    * too big for the level is let go where it was.
    */
   private void keepIfItFits(PlayerRef player, Hold hold, double size, Recall recall) {
-    if (hold.target().isEmpty()) {
-      return;
-    }
-    if (!(hold.target().get() instanceof LivingRef target) || target.height() > player.height() * size
-        || target.width() > player.width() * size) {
+    if (!(hold.target().get() instanceof LivingRef target) || !fitsSize(player, target, size)) {
       hold.drop();
       return;
     }
+    departCue(player, target, recall);
+  }
+
+  private void departCue(PlayerRef player, LivingRef target, Recall recall) {
     Loc held = target.location();
     FxArgs path = held.sameWorld(recall.mark()) ? ChronosCues.path(held, recall.mark()) : FxArgs.EMPTY;
     cue(target, new FxCue(CUE, path), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
@@ -97,6 +143,7 @@ public final class RecallGrip extends RecallKit<RecallGrip.Config> {
   @Override
   protected void forget(UUID player) {
     carried.remove(player);
+    punches.remove(player);
   }
 
   @Override
@@ -122,8 +169,10 @@ public final class RecallGrip extends RecallKit<RecallGrip.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A Second Chance rewind takes the mob you hold in Seismic Throw's grab back with you.")
+  @ConfigDescription("A Second Chance rewind takes the mob you hold, or on a manual rewind the enemy you just punched, back with you.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "How long after a bare-hand hit on an enemy a manual rewind still takes it along, in milliseconds.", impact = "Higher values let older hits count.")
+    long punchMemoryMillis = 3_000L;
     @ConfigDoc(value = "Largest mob that comes along, as a multiple of your height and width, at levels 1, 2 and 3.", impact = "Higher values let bigger mobs ride the recall.")
     double[] sizeByLevel = {1D, 1.5D, 2D};
   }

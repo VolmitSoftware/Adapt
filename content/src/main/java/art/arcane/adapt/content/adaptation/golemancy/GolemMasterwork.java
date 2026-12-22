@@ -25,8 +25,12 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -52,7 +56,6 @@ import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -65,10 +68,9 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
   private static final int HEART_COST_LORE = 7;
   private static final long MILLIS_PER_TICK = 50L;
   private static final double MAX_TIER_THREE_BOOST = 4D;
-  private static final Rgb AURA_COLOR = Rgb.of(0xFFC83D);
-  private static final double AURA_RADIUS = 0.6D;
-  private static final int AURA_GLINTS = 2;
-  private static final float AURA_SIZE = 0.8F;
+  private static final Id GOLEM_REPAIR = Id.minecraft("entity.iron_golem.repair");
+  private static final Id COPPER_PLACE = Id.minecraft("block.copper.place");
+  private static final Id CHAIN_PLACE = Id.minecraft("block.chain.place");
   private static final List<PlayerPreference<?>> PREFERENCES = List.of(CommonPreferences.ENABLED, GolemancyPreferences.AURA);
 
   private final GolemStatSource healthStats = new HealthStats();
@@ -181,16 +183,34 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
     if (handle.isRetired() || handle.isDormant() || !golem.isValid() || !handle.state().masterwork()) {
       return;
     }
-    auraFx(AdaptApi.platform().host().player(handle.owner()), golem);
+    auraFx(golem);
   }
 
-  void auraFx(PlayerRef owner, MobRef golem) {
-    if (LayerPort.current().showing(golem, GolemancyDeclarations.LAYER_FILIGREE)
-        || LayerPort.current().show(golem, LayerSpec.of(GolemancyDeclarations.LAYER_FILIGREE).tint(AURA_COLOR))) {
-      return;
+  /** The filigree plate a masterwork wears on its chest. */
+  void auraFx(MobRef golem) {
+    LayerPort layers = LayerPort.current();
+    if (!layers.showing(golem, GolemancyDeclarations.LAYER_FILIGREE)) {
+      layers.show(golem, LayerSpec.of(GolemancyDeclarations.LAYER_FILIGREE));
     }
-    fx(golem.location().add(0D, golem.height() * 0.6D, 0D), FxPriority.AMBIENT, FxKind.AESTHETIC, owner)
-        .dustBurst(AURA_COLOR, AURA_GLINTS, AURA_RADIUS, AURA_SIZE);
+  }
+
+  /** A copper ring closes on the new masterwork's chest and its heart flares. */
+  void masterworkSet(MobRef golem, PlayerRef cause) {
+    double height = golem.height();
+    cue(golem.location(), new FxCue(GolemancyDeclarations.CUE_MASTERWORK_SET, FxArgs.builder().number("height", height).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause, (FxEmitter fx) -> fx
+            .ring(Particles.WAX_ON, 0.5D, 6, height * 0.55D)
+            .particle(Particles.GLOW, 2, 0D, height * 0.55D, 0D, 0.1D, 0D)
+            .chord(GOLEM_REPAIR, 0.8F, 1.1F, COPPER_PLACE, 0.7F, 0.9F));
+  }
+
+  /** The second core gem lights high on the golem's chest. */
+  void coresSet(MobRef golem, PlayerRef cause) {
+    double height = golem.height();
+    cue(golem.location(), new FxCue(GolemancyDeclarations.CUE_CORE_SET, FxArgs.builder().number("height", height).build()),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, cause, (FxEmitter fx) -> fx
+            .particle(Particles.GLOW, 3, 0D, height * 0.6D, 0D, 0.08D, 0D)
+            .chord(COPPER_PLACE, 0.6F, 1.3F, CHAIN_PLACE, 0.4F, 1.6F));
   }
 
   static GolemMastery.Perks perks(Config config, int level) {
@@ -253,6 +273,16 @@ public class GolemMasterwork extends SimpleAdaptation<GolemMasterwork.Config> {
     @Override
     public boolean coreUnlocked(UUID owner, GolemCoreType core) {
       return GolemMasterwork.this.coreUnlocked(owner, core);
+    }
+
+    @Override
+    public void masterworkSet(MobRef golem, PlayerRef cause) {
+      GolemMasterwork.this.masterworkSet(golem, cause);
+    }
+
+    @Override
+    public void coresSet(MobRef golem, PlayerRef cause) {
+      GolemMasterwork.this.coresSet(golem, cause);
     }
   }
 

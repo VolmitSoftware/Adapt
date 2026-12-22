@@ -1,6 +1,6 @@
 {
   "skill": "adapt:blocking",
-  "color": "#7BA0D3",
+  "color": "#5A6470",
   "swaps": [
     {
       "vanilla": "minecraft:crit",
@@ -18,7 +18,7 @@
     {
       "vanilla": "minecraft:wax_on",
       "particle": "adapt:ward_glyph",
-      "tint": "#F2B15A"
+      "tint": "#8FB8E0"
     },
     {
       "vanilla": "minecraft:enchant",

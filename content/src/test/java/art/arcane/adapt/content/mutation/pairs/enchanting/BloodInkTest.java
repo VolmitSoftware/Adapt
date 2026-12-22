@@ -35,12 +35,12 @@ class BloodInkTest {
   private static final Id SHARPNESS = Id.minecraft("sharpness");
 
   @Test
-  void twentyFourSwordKillsRaiseTheBookAtTheFirstLevel() {
+  void twelveSwordKillsRaiseTheBookAtTheFirstLevel() {
     bench.ability("enchanting", "swords", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("enchanting", "swords", AbilitySlot.FIRST, BloodInk.class)).isNotNull();
     arm(FakeItem.tool("iron_sword", 250));
 
-    kill(23);
+    kill(11);
     assertThat(level()).isEqualTo(1);
     kill(1);
 
@@ -48,11 +48,11 @@ class BloodInkTest {
   }
 
   @Test
-  void theTopLevelNeedsEight() {
+  void theTopLevelNeedsSix() {
     bench.ability("enchanting", "swords", AbilitySlot.FIRST, 3);
     arm(FakeItem.tool("iron_sword", 250));
 
-    kill(8);
+    kill(6);
 
     assertThat(level()).isEqualTo(2);
   }

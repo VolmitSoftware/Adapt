@@ -81,6 +81,6 @@ public final class NetherTrophies extends PairAbility<NetherTrophies.Config> {
   @ConfigDescription("Clean kills of blazes, ghasts and wither skeletons can drop a blaze rod, ghast tear or wither skull.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance of the extra rare drop at levels 1, 2 and 3.", impact = "Higher values drop rare loot more often.")
-    double[] chanceByLevel = {0.1D, 0.2D, 0.3D};
+    double[] chanceByLevel = {0.15D, 0.25D, 0.4D};
   }
 }

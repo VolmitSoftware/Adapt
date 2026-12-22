@@ -30,8 +30,9 @@ import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Hunter leading Enchanting, second ability: a clean kill of big game can leave an enchanted book made for that kind
- * of quarry: Smite for the undead, Bane of Arthropods for spiders, Impaling for sea beasts, Sharpness otherwise.
+ * Hunter leading Enchanting, second ability: a clean kill of big or elite game can leave an enchanted book made for
+ * that kind of quarry: Smite for the undead, Bane of Arthropods for spiders, Impaling for sea beasts, Sharpness
+ * otherwise. Elite game rolls at a share of the chance and caps the book level, so nether runs do not outpace a table.
  */
 public final class TrophyTome extends PairAbility<TrophyTome.Config> {
   private static final Set<String> ARTHROPODS = Set.of("spider", "cave_spider", "silverfish", "endermite", "bee");
@@ -61,8 +62,8 @@ public final class TrophyTome extends PairAbility<TrophyTome.Config> {
   public void on(EntityDeathEvent e) {
     PlayerRef killer = e.killer();
     LivingRef victim = e.entity();
-    if (killer != null && getActiveLevel(killer) > 0 && HunterBigGameHunter.isLargeQuarry(victim)
-        && HunterKit.cleanKill(e, killer)) {
+    if (killer != null && getActiveLevel(killer) > 0 && HunterBigGameHunter.isHuntedGame(victim)
+        && !victim.has(EntityTrait.GOLEM) && HunterKit.cleanKill(e, killer)) {
       fire(killer, victim, null, Mutations.farmed(killer, victim), e);
     }
   }
@@ -70,11 +71,17 @@ public final class TrophyTome extends PairAbility<TrophyTome.Config> {
   @Override
   public Outcome run(BlockUse use) {
     EntityDeathEvent e = context(EntityDeathEvent.class);
-    if (e == null || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
+    if (e == null) {
       return Outcome.MISSED;
     }
+    boolean big = HunterBigGameHunter.isLargeQuarry(e.entity());
+    double chance = byLevel(getConfig().chanceByLevel, use.level()) * (big ? 1D : getConfig().eliteChanceShare);
+    if (ThreadLocalRandom.current().nextDouble() >= chance) {
+      return Outcome.MISSED;
+    }
+    int bookLevel = big ? bookLevel(use.level()) : Math.min(getConfig().eliteMaxBookLevel, bookLevel(use.level()));
     ItemRef book = AdaptApi.platform().host().items().create(Id.minecraft("enchanted_book"));
-    book.setStoredEnchantment(enchantment(e.entity()), bookLevel(use.level()));
+    book.setStoredEnchantment(enchantment(e.entity()), bookLevel);
     e.drops().add(book);
     cue(e.entity().location().add(0D, e.entity().height() * 0.5D, 0D), FxCue.of(HunterPairCues.TROPHY_TOME), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
         (FxEmitter emitter) -> {
@@ -93,9 +100,13 @@ public final class TrophyTome extends PairAbility<TrophyTome.Config> {
     return SEA.contains(type) ? Id.minecraft("impaling") : Id.minecraft("sharpness");
   }
 
-  @ConfigDescription("Clean kills of big game can leave an enchanted book made for that kind of quarry.")
+  @ConfigDescription("Clean kills of big or elite game can leave an enchanted book made for that kind of quarry.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Chance of the book at levels 1, 2 and 3.", impact = "Higher values leave more books.")
-    double[] chanceByLevel = {0.2D, 0.35D, 0.5D};
+    @ConfigDoc(value = "Chance of the book from big game at levels 1, 2 and 3.", impact = "Higher values leave more books.")
+    double[] chanceByLevel = {0.35D, 0.6D, 0.85D};
+    @ConfigDoc(value = "Share of that chance an elite kill, such as a hoglin or ghast, rolls at.", impact = "Higher values leave more books from elite game.")
+    double eliteChanceShare = 0.5D;
+    @ConfigDoc(value = "Highest book level an elite kill leaves.", impact = "Higher values let elite game leave stronger books.")
+    int eliteMaxBookLevel = 2;
   }
 }

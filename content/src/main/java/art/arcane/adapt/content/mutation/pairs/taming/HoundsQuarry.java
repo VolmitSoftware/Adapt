@@ -113,7 +113,7 @@ public final class HoundsQuarry extends PairAbility<HoundsQuarry.Config> {
       death.drops().add(HunterTrophies.trophyDrop(victim.type(), trail.getTrophyAmount(trailLevel)));
       dropped = true;
     }
-    ItemRef head = outcome.head() ? HunterTrophies.headDrop(victim.type()) : null;
+    ItemRef head = outcome.head() ? HunterTrophies.headDrop(victim.type(), !Mutations.farmed(use.player(), victim)) : null;
     if (head != null) {
       death.drops().add(head);
       dropped = true;
@@ -135,7 +135,7 @@ public final class HoundsQuarry extends PairAbility<HoundsQuarry.Config> {
   @ConfigDescription("Pet bites start your blood trail on badly wounded mobs, and pet kills can roll your trophies.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health share at or below which a pet's bite starts the blood trail, at levels 1, 2 and 3.", impact = "Higher values start the trail on lighter wounds.")
-    double[] woundShareByLevel = {0.4D, 0.5D, 0.5D};
+    double[] woundShareByLevel = {0.5D, 0.6D, 0.75D};
     @ConfigDoc(value = "Chance a pet's kill rolls your trophies as a precise kill, at levels 1, 2 and 3.", impact = "Higher values roll trophies on more pet kills.")
     double[] trophyRollByLevel = {0.33D, 0.66D, 1D};
   }

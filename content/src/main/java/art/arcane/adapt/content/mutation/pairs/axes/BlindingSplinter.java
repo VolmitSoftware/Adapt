@@ -1,7 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
@@ -10,21 +12,26 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.content.mutation.pairs.Unaware;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -47,6 +54,21 @@ public final class BlindingSplinter extends PairAbility<BlindingSplinter.Config>
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().blindMillisByLevel, level), 0), 1);
+    statLore(v, Format.pc(byLevel(getConfig().rearBonus, level), 0), 2);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void blindside(EntityDamageByEntityEvent e) {
+    Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);
+    if (hit == null || e.isCancelled() || AbilityDamage.dealing() || !Unaware.rear(hit.attacker(), hit.target())
+        || !TargetRules.harmable(this, hit.attacker(), hit.target()) || Mutations.farmed(hit.attacker(), hit.target())) {
+      return;
+    }
+    e.setDamage(e.damage() * (1D + byLevel(getConfig().rearBonus, hit.level())));
+    int cap = AxesKit.sunderCap(hit.attacker());
+    if (cap > 0 && !(hit.target() instanceof PlayerRef) && !TargetRules.claimed(hit.target())) {
+      AxesKit.addSunder(hit.attacker(), hit.target(), cap);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -121,6 +143,9 @@ public final class BlindingSplinter extends PairAbility<BlindingSplinter.Config>
     int meldTicks = 60;
     @ConfigDoc(value = "Most mobs remembered as having spotted someone at once.", impact = "Lower values bound memory in big fights.")
     int maxTracked = 256;
+
+    @ConfigDoc(value = "Extra melee damage from behind at each level.", impact = "Higher values reward flanking.")
+    double[] rearBonus = {0.3D, 0.5D, 0.7D};
 
     public Config() {
       cooldownMillisByLevel = new long[]{30_000L, 24_000L, 18_000L};

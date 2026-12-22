@@ -19,6 +19,9 @@
 package art.arcane.adapt.content.adaptation.blocking;
 
 import art.arcane.adapt.api.fx.BrushPath;
+import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.api.fx.SkillMaterial;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -71,6 +74,7 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
   public static final Id ID = Id.adapt("blocking/bastion_stance");
   private static final int BRACED_TILT_TICKS = 10;
   private static final Id IRON_BLOCK = Id.minecraft("iron_block");
+  private static final Id SLATE = Id.minecraft("polished_deepslate");
   private static final double IMPACT_FX_THRESHOLD = 0.4D;
   private static final int HARD_PARRY_TICKS = 4;
   private final Map<UUID, Boolean> activeSessions = playerState();
@@ -83,7 +87,7 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
 
     @Override
     public double amount(PlayerRef p, int level) {
-      return isBastionStance(p, level) ? braceAmount(getKnockbackReduction(level)) : 0;
+      return BlockingBastionStance.this.holds(p, level) ? braceAmount(getKnockbackReduction(level)) : 0;
     }
   });
 
@@ -192,17 +196,20 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
   }
 
   private void softenPuff(PlayerRef defender) {
-    Vec3 look = defender.eyeLocation().direction();
-    Loc shield = defender.eyeLocation().add(look.x() * 0.5D, look.y() * 0.5D, look.z() * 0.5D);
-    cue(shield, new FxCue(BlockingDeclarations.CUE_SOFTEN, FxArgs.builder().vector("direction", look).build()), FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fallback) -> fallback
-        .particle(Particles.CLOUD, 5, 0, 0, 0, 0.1D, 0.02D)
-        .sound(Sounds.ITEM_SHIELD_BLOCK, 0.75F, 0.75F));
+    Vec3 level = GuardFx.level(defender);
+    Vec3 shield = GuardFx.shieldOffset(defender);
+    GuardFx.cue(this, (EntityRef) defender, BlockingDeclarations.CUE_SOFTEN, FxArgs.builder().vector("direction", level).build(),
+        FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fallback) -> fallback
+            .particle(GuardFx.crack(SLATE), 4, shield.x(), shield.y(), shield.z(), 0.15D, 0.02D)
+            .sound(Sounds.ITEM_SHIELD_BLOCK, 0.75F, 0.75F));
+    GuardFx.packDrop(this, defender.location().add(shield.x(), shield.y(), shield.z()), defender, PackLook.FRAGMENT,
+        SkillMaterial.BLOCKING_SLATE, 2, 0.12D, level, shield.y(), 8);
   }
 
   /** A braced player's client skips the hurt camera tilt, so the hit reads as taken on the shield. */
   @Handle(priority = EventPriority.LOWEST)
   public void on(EntityDamageEvent e) {
-    if (e.entity() instanceof PlayerRef p && isBastionStance(p, getActiveLevel(p))) {
+    if (e.entity() instanceof PlayerRef p && holds(p, getActiveLevel(p))) {
       ClientStatePort.current().suppressHurtTilt(p, BRACED_TILT_TICKS);
     }
   }
@@ -211,7 +218,7 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
   public void on(PlayerVelocityEvent e) {
     PlayerRef p = e.player();
     int level = getActiveLevel(p);
-    if (!isBastionStance(p, level)) {
+    if (!holds(p, level)) {
       return;
     }
 
@@ -282,11 +289,13 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
     return dampedHorizontal / damping > IMPACT_FX_THRESHOLD;
   }
 
-  private boolean isBastionStance(PlayerRef p) {
-    return isBastionStance(p, getActiveLevel(p));
+  /** Whether the player holds Bastion Stance now, with the sneak-stance preference and a held shield. */
+  public boolean isBastionStance(PlayerRef p) {
+    return holds(p, getActiveLevel(p));
   }
 
-  private boolean isBastionStance(PlayerRef p, int level) {
+  /** Whether the player holds Bastion Stance at {@code level}, with the sneak-stance preference and a held shield. */
+  public boolean holds(PlayerRef p, int level) {
     return level > 0 && (p.isBlocking() || ShieldLine.sneakStance(this, p)) && (!preferenceEnabled(p, BlockingPreferences.SNEAK_STANCE) || p.isSneaking())
         && BlockingShields.held(this, p);
   }
@@ -313,7 +322,7 @@ public class BlockingBastionStance extends SimpleAdaptation<BlockingBastionStanc
       }
       withPlayerThread(p, () -> {
         int level = getActiveLevel(p);
-        if (level <= 0 || !isBastionStance(p, level)) {
+        if (level <= 0 || !holds(p, level)) {
           setStorage(p, "bastionSessionCount", 0);
           activeSessions.remove(playerId);
         }

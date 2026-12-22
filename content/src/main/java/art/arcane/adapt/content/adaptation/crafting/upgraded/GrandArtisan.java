@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationCue;
@@ -32,6 +33,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import org.jetbrains.annotations.Nullable;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
@@ -60,6 +66,13 @@ public class GrandArtisan extends SkillUpgrade<GrandArtisan.Config> {
   private static final int GEAR_SLOT = 1;
   private static final int MATERIAL_SLOT = 2;
   private static final int RESULT_SLOT = 3;
+
+  private static final List<ReforgeBranch> BRANCHES = new CopyOnWriteArrayList<>();
+  private static final Map<Id, SmithingTemplateHandler> TEMPLATES = new ConcurrentHashMap<>();
+  private static final List<Predicate<ItemRef>> NO_REFUND = new CopyOnWriteArrayList<>();
+  private static final List<BiConsumer<PlayerRef, ItemRef>> REFORGE_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<ReforgeBias> BIASES = new CopyOnWriteArrayList<>();
+  private static final List<RollKind> ROLLS = new CopyOnWriteArrayList<>();
 
   private final Map<UUID, Reforge> previews = playerState();
 
@@ -102,6 +115,80 @@ public class GrandArtisan extends SkillUpgrade<GrandArtisan.Config> {
     return Math.max(0, getConfig().reforgeLevelsBase - ((level - 1) * getConfig().reforgeLevelsPerLevel));
   }
 
+  /** A pair's answer to a reforge with one of its own addition items in the material slot. */
+  @FunctionalInterface
+  public interface ReforgeBranch {
+    /** The reforged piece, or null when {@code addition} is not this branch's item. */
+    @Nullable ItemRef result(PlayerRef p, ItemRef base, ItemRef addition);
+  }
+
+  /** A pair's answer to a non-vanilla item in the smithing template slot. */
+  @FunctionalInterface
+  public interface SmithingTemplateHandler {
+    /** The result, or null when {@code template} is not this handler's item or the inputs do not fit it. */
+    @Nullable ItemRef result(PlayerRef p, ItemRef template, ItemRef base, ItemRef addition);
+  }
+
+  /** Leans the rolls a reforge offers. */
+  public interface ReforgeBias {
+    /** How the reforge of {@code gear} leans for the reforger holding {@code extra} in the off hand; null to leave it. */
+    @Nullable CraftingMasterwork.Bias bias(PlayerRef player, ItemRef gear, ItemRef extra);
+
+    /** The reforge this bias leaned was taken. */
+    void reforged(PlayerRef player, ItemRef extra);
+  }
+
+  /** A reforge roll offered in place of one normal roll when it accepts the reforger. */
+  public interface RollKind {
+    boolean offered(PlayerRef reforger, ItemRef gear);
+
+    /** The rolled piece, stamped in its own roll data. */
+    ItemRef apply(ItemRef gear);
+  }
+
+  /** Lets {@code branch} answer reforges with its own addition items, at the reforge's price. */
+  public static Subscription addReforgeBranch(ReforgeBranch branch) {
+    return add(BRANCHES, branch);
+  }
+
+  /** Lets {@code handler} answer the smithing template slot for {@code source}'s items; a later call for the same source replaces it. */
+  public static void addTemplate(Id source, SmithingTemplateHandler handler) {
+    TEMPLATES.put(source, handler);
+  }
+
+  /** Crafts whose result matches never get Grand Artisan's ingredient refund. */
+  public static Subscription noRefund(Predicate<ItemRef> result) {
+    return add(NO_REFUND, result);
+  }
+
+  /** Whether a registered pair refuses the ingredient refund for {@code result}. */
+  public static boolean refundRefused(ItemRef result) {
+    for (Predicate<ItemRef> refused : NO_REFUND) {
+      if (refused.test(result)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Called with the reforger and the new piece after a reforge result is taken. */
+  public static Subscription onReforge(BiConsumer<PlayerRef, ItemRef> listener) {
+    return add(REFORGE_LISTENERS, listener);
+  }
+
+  public static Subscription reforgeBias(ReforgeBias bias) {
+    return add(BIASES, bias);
+  }
+
+  public static Subscription registerRoll(RollKind kind) {
+    return add(ROLLS, kind);
+  }
+
+  private static <T> Subscription add(List<T> hooks, T hook) {
+    hooks.add(hook);
+    return () -> hooks.remove(hook);
+  }
+
   @Handle(priority = EventPriority.HIGH)
   public void on(PrepareResultEvent e) {
     PlayerRef p = e.player();
@@ -109,26 +196,83 @@ public class GrandArtisan extends SkillUpgrade<GrandArtisan.Config> {
     if (e.kind() != InventoryKind.SMITHING || e.inputs().size() <= MATERIAL_SLOT) {
       return;
     }
+    ItemRef template = e.inputs().get(TEMPLATE_SLOT);
     ItemRef gear = e.inputs().get(GEAR_SLOT);
     ItemRef material = e.inputs().get(MATERIAL_SLOT);
     int level = getActiveLevel(p);
     CraftingMasterwork masterwork = masterwork();
-    if (level <= 0 || masterwork == null || !empty(e.inputs().get(TEMPLATE_SLOT)) || empty(gear) || gear.amount() != 1
-        || empty(material) || !reforgeMaterial(gear.type(), material.type())) {
+    if (level <= 0 || masterwork == null || empty(gear) || gear.amount() != 1 || empty(material)) {
+      return;
+    }
+    int cost = reforgeLevels(level);
+    if (!empty(template)) {
+      ItemRef made = templateResult(p, template, gear, material);
+      if (made != null) {
+        offer(e, p, new Reforge(template.copy(), gear.copy(), material.type(), List.of(made), cost, List.of(), null));
+      }
+      return;
+    }
+    if (!reforgeMaterial(gear.type(), material.type())) {
+      ItemRef branched = branchResult(p, gear, material);
+      if (branched != null) {
+        offer(e, p, new Reforge(null, gear.copy(), material.type(), List.of(branched), cost, List.of(), null));
+      }
       return;
     }
     CraftingMasterwork.ReforgeLock lock = level >= getConfig().lockLevel ? preference(p, LOCK)
         : CraftingMasterwork.ReforgeLock.NONE;
+    ItemRef extra = p.inventory().offHand();
+    CraftingMasterwork.Bias bias = CraftingMasterwork.Bias.NONE;
+    List<ReforgeBias> leaning = new ArrayList<>();
+    for (ReforgeBias candidate : BIASES) {
+      CraftingMasterwork.Bias leaned = candidate.bias(p, gear, extra);
+      if (leaned != null) {
+        bias = bias.and(leaned);
+        leaning.add(candidate);
+      }
+    }
     Random rolls = new Random(CraftingMasterwork.reforgeSeed(gear));
     List<ItemRef> offered = new ArrayList<>();
     for (int choice = 0; choice < choices(level); choice++) {
-      ItemRef reforged = masterwork.reforge(p, gear, lock, rolls::nextDouble);
+      ItemRef reforged = masterwork.reforge(p, gear, lock, rolls::nextDouble, bias);
       if (reforged == null) {
         return;
       }
       offered.add(reforged);
     }
-    int cost = reforgeLevels(level);
+    int replaced = offered.size() - 1;
+    for (RollKind kind : ROLLS) {
+      if (replaced >= 0 && kind.offered(p, gear)) {
+        offered.set(replaced--, kind.apply(gear.copy()));
+      }
+    }
+    offer(e, p, new Reforge(null, gear.copy(), material.type(), List.copyOf(offered), cost, List.copyOf(leaning),
+        leaning.isEmpty() ? null : extra.copy()));
+  }
+
+  private static @Nullable ItemRef templateResult(PlayerRef p, ItemRef template, ItemRef gear, ItemRef material) {
+    for (SmithingTemplateHandler handler : TEMPLATES.values()) {
+      ItemRef made = handler.result(p, template, gear, material);
+      if (made != null && !made.isEmpty()) {
+        return made;
+      }
+    }
+    return null;
+  }
+
+  private static @Nullable ItemRef branchResult(PlayerRef p, ItemRef gear, ItemRef material) {
+    for (ReforgeBranch branch : BRANCHES) {
+      ItemRef made = branch.result(p, gear, material);
+      if (made != null && !made.isEmpty()) {
+        return made;
+      }
+    }
+    return null;
+  }
+
+  private void offer(PrepareResultEvent e, PlayerRef p, Reforge reforge) {
+    List<ItemRef> offered = reforge.offered();
+    int cost = reforge.cost();
     ItemRef preview = offered.getFirst().copy();
     List<String> lore = new ArrayList<>(preview.lore());
     for (int choice = 0; choice < offered.size(); choice++) {
@@ -137,7 +281,7 @@ public class GrandArtisan extends SkillUpgrade<GrandArtisan.Config> {
     lore.add(TextFormat.YELLOW + levelsText(cost));
     preview.setLore(lore);
     e.setResult(preview);
-    previews.put(p.uuid(), new Reforge(gear.copy(), material.type(), List.copyOf(offered), cost));
+    previews.put(p.uuid(), reforge);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
@@ -159,13 +303,24 @@ public class GrandArtisan extends SkillUpgrade<GrandArtisan.Config> {
       return;
     }
     ItemRef material = top.item(MATERIAL_SLOT);
+    ItemRef template = top.item(TEMPLATE_SLOT);
     ItemRef nothing = AdaptApi.platform().host().items().empty();
+    if (reforge.template() != null) {
+      top.setItem(TEMPLATE_SLOT, template.amount() > 1 ? template.copyWithAmount(template.amount() - 1) : nothing);
+    }
     top.setItem(GEAR_SLOT, nothing);
     top.setItem(MATERIAL_SLOT, material.amount() > 1 ? material.copyWithAmount(material.amount() - 1) : nothing);
     top.setItem(RESULT_SLOT, nothing);
     previews.remove(p.uuid());
-    for (ItemRef leftover : p.inventory().addItem(reforge.offered().get(choice).copy())) {
+    ItemRef taken = reforge.offered().get(choice).copy();
+    for (ItemRef leftover : p.inventory().addItem(taken.copy())) {
       p.world().dropItemNaturally(p.location().position(), leftover);
+    }
+    for (ReforgeBias bias : reforge.leaning()) {
+      bias.reforged(p, reforge.extra());
+    }
+    for (BiConsumer<PlayerRef, ItemRef> listener : REFORGE_LISTENERS) {
+      listener.accept(p, taken);
     }
     addStat(p, "crafting.grand-artisan.reforges", 1);
     cue(p, MutationCue.WORK);
@@ -228,11 +383,15 @@ public class GrandArtisan extends SkillUpgrade<GrandArtisan.Config> {
     return false;
   }
 
-  private record Reforge(ItemRef gear, Id material, List<ItemRef> offered, int cost) {
+  /** An offered smithing result: a reforge, a pair branch, or a pair template ({@code template} set). */
+  private record Reforge(@Nullable ItemRef template, ItemRef gear, Id material, List<ItemRef> offered, int cost,
+                         List<ReforgeBias> leaning, @Nullable ItemRef extra) {
     boolean matches(InventoryRef top) {
+      ItemRef slot = top.item(TEMPLATE_SLOT);
       ItemRef held = top.item(GEAR_SLOT);
       ItemRef base = top.item(MATERIAL_SLOT);
-      return empty(top.item(TEMPLATE_SLOT)) && !empty(held) && held.amount() == 1 && held.isSimilar(gear)
+      boolean templateHeld = template == null ? empty(slot) : !empty(slot) && slot.isSimilar(template);
+      return templateHeld && !empty(held) && held.amount() == 1 && held.isSimilar(gear)
           && !empty(base) && base.type().equals(material);
     }
   }

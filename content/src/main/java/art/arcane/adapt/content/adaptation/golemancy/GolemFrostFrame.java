@@ -43,6 +43,7 @@ import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.golem.GolemBody;
+import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemGroupPerks;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
@@ -57,8 +58,11 @@ import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.ai.AdaptGoal;
+import art.arcane.adapt.platform.entity.ai.GoalFlag;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -74,10 +78,12 @@ import art.arcane.adapt.platform.world.BlockRef;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.DoubleSupplier;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
@@ -94,6 +100,11 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
   private static final long MIN_APEX_PULSE_MILLIS = 250L;
   private static final double MAX_APEX_SLOW_RADIUS = 16D;
 
+  private static final Id RANGED_ATTACK = Id.minecraft("ranged_attack");
+  private static final double SNOW_GOLEM_HEALTH = 4D;
+  private static final Map<Id, Variant> VARIANTS = new ConcurrentHashMap<>();
+  private static final int VARIANT_MELEE_PRIORITY = 1;
+
   private final GolemStatSource frameStats = new FrameStats();
   private final Map<UUID, FrostFrameRules.FrostbiteState> frostbites = new ConcurrentHashMap<>();
   private final Set<UUID> throwingExtra = ConcurrentHashMap.newKeySet();
@@ -105,6 +116,58 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     setIcon(Id.minecraft("snow_block"));
     setInterval(SWEEP_INTERVAL_MILLIS);
     pulseOwners(() -> getConfig().masterworkApexPulseMillis, this::apexAura);
+  }
+
+  /** A kind of frost-frame golem that changes health, melee, weather immunity, its snowball goal, its cores and its drops. */
+  public interface Variant {
+    boolean matches(MobRef golem);
+
+    /** Maximum health at the owner's Frost Frame level; replaces the frame's own health bonus. */
+    double health(int level);
+
+    /** Attack damage added to the golem at the owner's Frost Frame level; 0 adds none. */
+    default double melee(int level) {
+      return 0D;
+    }
+
+    /** True when the golem takes no melting or rain damage. */
+    boolean heatImmune();
+
+    /** False removes the snowball attack goal and cancels any snowball the golem would still launch. */
+    boolean ranged();
+
+    /** The cores this golem may carry. */
+    Set<GolemCoreType> cores();
+
+    /** What the golem drops on death in place of the vanilla drops. */
+    List<ItemRef> drops();
+  }
+
+  /** Registers a frost-frame variant under {@code key}; a second call under the same key replaces it. */
+  public static void variant(Id key, Variant variant) {
+    VARIANTS.put(Objects.requireNonNull(key), Objects.requireNonNull(variant));
+  }
+
+  public static void removeVariant(Id key) {
+    VARIANTS.remove(key);
+  }
+
+  /** The registered variant that claims {@code golem}. */
+  public static Optional<Variant> variantOf(MobRef golem) {
+    if (golem == null || VARIANTS.isEmpty()) {
+      return Optional.empty();
+    }
+    for (Variant variant : VARIANTS.values()) {
+      if (variant.matches(golem)) {
+        return Optional.of(variant);
+      }
+    }
+    return Optional.empty();
+  }
+
+  /** False when {@code golem} is a variant that does not take {@code core}. */
+  public static boolean allowsCore(MobRef golem, GolemCoreType core) {
+    return variantOf(golem).map((Variant variant) -> variant.cores().contains(core)).orElse(true);
   }
 
   @Override
@@ -164,6 +227,16 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
     if (!SNOWBALL.equals(snowball.type()) || !(snowball.shooter() instanceof MobRef golem) || !SNOW_GOLEM.equals(golem.type())) {
       return;
     }
+    Variant claimed = variantOf(golem).filter((Variant variant) -> !variant.ranged()).orElse(null);
+    if (claimed != null) {
+      e.setCancelled(true);
+      golem.goals().removeAll(RANGED_ATTACK);
+      if (!golem.goals().has(VariantMelee.KEY)) {
+        golem.goals().add(VARIANT_MELEE_PRIORITY,
+            new VariantMelee(golem, () -> claimed.melee(GolemancyRuntime.handle(golem).map(this::ownerLevel).orElse(0))));
+      }
+      return;
+    }
     Optional<GolemHandle> handle = GolemancyRuntime.handle(golem);
     int level = handle.isEmpty() ? 0 : ownerLevel(handle.get());
     if (level < 1) {
@@ -198,6 +271,10 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
   public void on(EntityDamageEvent e) {
     DamageCause cause = e.cause();
     if ((cause != DamageCause.DROWNING && cause != DamageCause.MELTING) || !(e.entity() instanceof MobRef golem) || !SNOW_GOLEM.equals(golem.type())) {
+      return;
+    }
+    if (variantOf(golem).filter(Variant::heatImmune).isPresent()) {
+      e.setCancelled(true);
       return;
     }
     Optional<GolemHandle> handle = GolemancyRuntime.handle(golem);
@@ -296,6 +373,16 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
   static List<GolemStatDelta> frameStats(Config config, GolemBody body, int level) {
     double bonus = body == GolemBody.FROST ? FrostFrameRules.atLevel(config.healthBonusByLevel, level) : 0D;
     return bonus > 0D ? List.of(GolemStatDelta.add(GolemStat.MAX_HEALTH, bonus)) : List.of();
+  }
+
+  static List<GolemStatDelta> variantStats(Variant variant, int level) {
+    List<GolemStatDelta> deltas = new ArrayList<>(2);
+    deltas.add(GolemStatDelta.add(GolemStat.MAX_HEALTH, variant.health(level) - SNOW_GOLEM_HEALTH));
+    double melee = variant.melee(level);
+    if (melee > 0D) {
+      deltas.add(GolemStatDelta.add(GolemStat.ATTACK_DAMAGE, melee));
+    }
+    return deltas;
   }
 
   private Optional<SnowballHit> snowballHit(EntityDamageByEntityEvent e) {
@@ -435,7 +522,12 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
 
     @Override
     public List<GolemStatDelta> deltas(GolemHandle handle) {
-      return handle.body() == GolemBody.FROST ? frameStats(getConfig(), GolemBody.FROST, ownerLevel(handle)) : List.of();
+      if (handle.body() != GolemBody.FROST) {
+        return List.of();
+      }
+      int level = ownerLevel(handle);
+      Variant variant = variantOf(handle.entity()).orElse(null);
+      return variant == null ? frameStats(getConfig(), GolemBody.FROST, level) : variantStats(variant, level);
     }
   }
 
@@ -479,6 +571,61 @@ public class GolemFrostFrame extends SimpleAdaptation<GolemFrostFrame.Config> {
       initialCost = 2;
       baseCost = 3;
       requires = new ArrayList<>(List.of("adapt:golem/animus_binding@1"));
+    }
+  }
+  /** The melee a variant without snowballs swings instead: walks to its target and hits it for the variant's melee damage. */
+  static final class VariantMelee implements AdaptGoal {
+    static final Id KEY = Id.adapt("golemancy/frost_variant_melee");
+    private static final double REACH = 2D;
+    private static final double SPEED = 1.1D;
+    private static final long SWING_MILLIS = 1_000L;
+
+    private final MobRef golem;
+    private final DoubleSupplier damage;
+    private long nextSwing;
+
+    VariantMelee(MobRef golem, DoubleSupplier damage) {
+      this.golem = golem;
+      this.damage = damage;
+    }
+
+    @Override
+    public Id key() {
+      return KEY;
+    }
+
+    @Override
+    public Set<GoalFlag> flags() {
+      return Set.of(GoalFlag.MOVE, GoalFlag.LOOK);
+    }
+
+    @Override
+    public boolean shouldActivate() {
+      LivingRef target = golem.target();
+      return golem.isValid() && target != null && target.isValid() && !target.isDead() && target.location().sameWorld(golem.location());
+    }
+
+    @Override
+    public void tick() {
+      LivingRef target = golem.target();
+      if (target == null) {
+        return;
+      }
+      if (golem.location().distanceSquared(target.location()) > REACH * REACH) {
+        golem.pathTo(target.location(), SPEED);
+        return;
+      }
+      long now = System.currentTimeMillis();
+      double hit = damage.getAsDouble();
+      if (now >= nextSwing && hit > 0D) {
+        nextSwing = now + SWING_MILLIS;
+        target.damage(hit, golem);
+      }
+    }
+
+    @Override
+    public void stop() {
+      golem.stopPathing();
     }
   }
 }

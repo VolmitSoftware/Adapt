@@ -144,7 +144,7 @@ public final class QuiverRift extends PairAbility<QuiverRift.Config> {
   @ConfigDescription("Sneaking pulls your stuck and dropped arrows to you; a bow with no arrows draws from your ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Arrow pull radius in blocks at levels 1, 2 and 3.", impact = "Higher values gather arrows from farther away; 16 is the most a pulse reaches.")
-    double[] radiusByLevel = {6D, 10D, 16D};
+    double[] radiusByLevel = {8D, 12D, 20D};
     @ConfigDoc(value = "Most arrows one pulse pulls.", impact = "Higher values clear a volley faster.")
     int maxArrowsPerPulse = 16;
     @ConfigDoc(value = "Arrows taken from the ender chest when you draw with none on you.", impact = "Higher values refill more at once.")

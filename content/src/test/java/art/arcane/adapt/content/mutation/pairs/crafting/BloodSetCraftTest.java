@@ -124,7 +124,22 @@ class BloodSetCraftTest {
   }
 
   @Test
-  void aCancelledCraftReturnsOnlyTheOffhandGlobe() {
+  void aCancelledCraftReturnsTheGlobeToItsSlot() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    craft.bench.player.inventory().setItem(12, Globes.create(false));
+
+    craft.craft(FakeItem.tool("iron_pickaxe", 250), Id.minecraft("iron_pickaxe"),
+        CraftingBench.item("iron_ingot"), CraftingBench.item("stick")).setCancelled(true);
+    craft.bench.advance(1);
+
+    assertThat(Globes.blood(craft.bench.player.inventory().item(12))).isFalse();
+    assertThat(craft.bench.player.inventory().item(12).amount()).isEqualTo(1);
+    assertThat(craft.bench.count(Id.minecraft("iron_ingot"))).isZero();
+    assertThat(craft.bench.count(Id.minecraft("stick"))).isZero();
+  }
+
+  @Test
+  void aCancelledCraftReturnsTheOffHandGlobe() {
     craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
     craft.bench.player.inventory().setOffHand(Globes.create(false));
 
@@ -133,8 +148,80 @@ class BloodSetCraftTest {
     craft.bench.advance(1);
 
     assertThat(Globes.blood(craft.bench.player.inventory().offHand())).isFalse();
-    assertThat(craft.bench.count(Id.minecraft("iron_ingot"))).isZero();
-    assertThat(craft.bench.count(Id.minecraft("stick"))).isZero();
+  }
+
+  @Test
+  void aBloodGlobeInTheInventoryMakesTheTopLevelIronPickaxeMasterwork() {
+    craft.ability(AbilitySlot.FIRST, 3, BloodSetCraft.class);
+    craft.learn("crafting", "crafting/masterwork", 1, CraftingMasterwork.class);
+    craft.bench.player.inventory().setItem(12, Globes.create(true));
+
+    ItemRef made = pickaxe();
+
+    assertThat(Forging.isMasterwork(made)).isTrue();
+    assertThat(craft.bench.player.inventory().item(12).isEmpty()).isTrue();
+  }
+
+  @Test
+  void aBoneGlobeFromTheCompactorInTheInventoryHandsBackOneOfEachInputOnADiamondChestplate() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    craft.bench.player.inventory().setItem(12, Globes.create(false));
+
+    craft.take(FakeItem.tool("diamond_chestplate", 528), Id.minecraft("diamond_chestplate"),
+        CraftingBench.item("diamond"), CraftingBench.item("diamond"), CraftingBench.item("diamond"),
+        CraftingBench.item("diamond"), CraftingBench.item("diamond"), CraftingBench.item("diamond"),
+        CraftingBench.item("diamond"), CraftingBench.item("diamond"));
+
+    assertThat(craft.bench.count(Id.minecraft("diamond"))).isEqualTo(1);
+    assertThat(craft.bench.player.inventory().item(12).isEmpty()).isTrue();
+  }
+
+  @Test
+  void aWoodenPickaxeLeavesAnInventoryGlobeAlone() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    craft.bench.player.inventory().setItem(12, Globes.create(false));
+
+    craft.take(FakeItem.tool("wooden_pickaxe", 59), Id.minecraft("wooden_pickaxe"), CraftingBench.item("oak_planks"),
+        CraftingBench.item("oak_planks"), CraftingBench.item("oak_planks"), CraftingBench.item("stick"),
+        CraftingBench.item("stick"));
+
+    assertThat(craft.bench.count(Id.minecraft("oak_planks"))).isZero();
+    assertThat(Globes.blood(craft.bench.player.inventory().item(12))).isFalse();
+  }
+
+  @Test
+  void anOffHandGlobeIsStillSpentOnAStoneSword() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    craft.bench.player.inventory().setOffHand(Globes.create(false));
+
+    craft.take(FakeItem.tool("stone_sword", 131), Id.minecraft("stone_sword"), CraftingBench.item("cobblestone"),
+        CraftingBench.item("cobblestone"), CraftingBench.item("stick"));
+
+    assertThat(craft.bench.count(Id.minecraft("cobblestone"))).isEqualTo(1);
+    assertThat(craft.bench.player.inventory().offHand().isEmpty()).isTrue();
+  }
+
+  @Test
+  void theOffHandGlobeIsSpentBeforeAnInventoryGlobe() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    craft.bench.player.inventory().setOffHand(Globes.create(false));
+    craft.bench.player.inventory().setItem(12, Globes.create(false));
+
+    pickaxe();
+
+    assertThat(craft.bench.player.inventory().offHand().isEmpty()).isTrue();
+    assertThat(Globes.blood(craft.bench.player.inventory().item(12))).isFalse();
+  }
+
+  @Test
+  void aMissedRollKeepsTheGlobe() {
+    craft.ability(AbilitySlot.FIRST, 1, BloodSetCraft.class);
+    craft.bench.player.inventory().setItem(12, Globes.create(true));
+
+    ItemRef made = pickaxe();
+
+    assertThat(Forging.isMasterwork(made)).isFalse();
+    assertThat(Globes.blood(craft.bench.player.inventory().item(12))).isTrue();
   }
 
   @Test

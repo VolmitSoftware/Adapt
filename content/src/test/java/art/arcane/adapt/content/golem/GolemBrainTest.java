@@ -360,6 +360,26 @@ class GolemBrainTest extends AdaptTestBase {
   }
 
   @Test
+  void heldNavigationIssuesNoPathsUntilReleased() {
+    owner(at(10, 64, 0));
+    GolemBrain brain = brain(golem(GolemBody.IRON, at(0, 64, 0)), GolemBody.IRON);
+    brain.start();
+
+    brain.holdNavigation(true);
+    controller.calls.clear();
+    platform.runDelayed();
+
+    assertThat(brain.navigationHeld()).isTrue();
+    assertThat(controller.calls).noneMatch(call -> call.startsWith("move:"));
+
+    brain.holdNavigation(false);
+    platform.runDelayed();
+
+    assertThat(brain.navigationHeld()).isFalse();
+    assertThat(controller.calls).contains("move:10.5,64.0,0.5");
+  }
+
+  @Test
   void followTeleportKeepsPassengersSuchAsLabelsMounted() {
     owner(at(40, 64, 0));
     MobRef golem = golem(GolemBody.IRON, at(0, 64, 0));

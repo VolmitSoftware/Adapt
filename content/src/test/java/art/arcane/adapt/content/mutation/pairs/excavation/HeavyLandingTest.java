@@ -58,14 +58,14 @@ class HeavyLandingTest {
   }
 
   @Test
-  void aLaunchedMobTakesAQuarterMoreFallDamage() {
+  void aLaunchedMobTakesHalfAgainAsMuchFallDamage() {
     FakeLiving zombie = learn(1);
 
     Ground.sneakUseAir(bench);
     bench.advance(4);
 
     assertThat(zombie.damageTaken()).isPositive();
-    assertThat(fall(zombie, 4D).damage()).isCloseTo(5D, within(1.0E-9D));
+    assertThat(fall(zombie, 4D).damage()).isCloseTo(6D, within(1.0E-9D));
     assertThat(fall(zombie, 4D).damage()).isEqualTo(4D);
   }
 
@@ -76,7 +76,7 @@ class HeavyLandingTest {
     Ground.sneakUseDeniedBlock(bench, UseResult.DEFAULT);
     bench.advance(4);
 
-    assertThat(fall(zombie, 4D).damage()).isCloseTo(5D, within(1.0E-9D));
+    assertThat(fall(zombie, 4D).damage()).isCloseTo(6D, within(1.0E-9D));
   }
 
   @Test

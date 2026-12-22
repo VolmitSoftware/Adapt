@@ -59,6 +59,6 @@ public final class FungalDiet extends FeastAbility<FungalDiet.Config> {
   @ConfigDescription("Nether plants you eat get Herbalist's Hippo's bonus and a short Fire Resistance anywhere.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Fire Resistance each plant gives, in ticks, at levels 1, 2 and 3.", impact = "Higher values protect you longer.")
-    int[] fireResistTicksByLevel = {100, 160, 200};
+    int[] fireResistTicksByLevel = {400, 800, 1200};
   }
 }

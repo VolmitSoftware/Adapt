@@ -39,6 +39,7 @@ class PackHudPortTest {
 
   private final AtomicLong clock = new AtomicLong(10_000L);
   private final AtomicReference<HudPlacement> placement = new AtomicReference<>(HudPlacement.HOTBAR);
+  private final Set<UUID> hidden = new HashSet<>();
   private PageTone tone = PageTone.LIGHT;
   private final RecordingHudPort platform = new RecordingHudPort();
   private final List<String> sent = new ArrayList<>();
@@ -54,7 +55,7 @@ class PackHudPortTest {
 
   @BeforeEach
   void setUp() {
-    port = new PackHudPort(platform, (PlayerRef player) -> book.contains(player.uuid()), placement::get,
+    port = new PackHudPort(platform, (PlayerRef player) -> book.contains(player.uuid()), (PlayerRef viewer) -> hidden.contains(viewer.uuid()) ? HudPlacement.OFF : placement.get(),
         (PlayerRef player) -> tone, (String spriteId) -> null, (String legacy) -> "<green>" + legacy.substring(2), (int level) -> "Lv " + level, clock::get,
         (PlayerRef player, Runnable task, int delayTicks, Runnable retired) -> scheduled.add(new Scheduled(delayTicks, task)),
         (PlayerRef player, String markup) -> sent.add(player.uuid() == VIEWER_ID ? markup : "other " + markup));
@@ -170,6 +171,19 @@ class PackHudPortTest {
     assertThat(platform.calls()).containsExactly("publish adapt:notice");
     assertThat(port.status(viewer, "adapt:status:x", HudStatusSpec.toggle("s", ICON, "", true))).isFalse();
     assertThat(sent).isEmpty();
+  }
+
+  @Test
+  void aPackViewerWhoHidesTheWidgetsGetsThePlainTextWhileOthersKeepThem() {
+    book.add(OTHER_ID);
+    hidden.add(VIEWER_ID);
+
+    port.publish(viewer, NOTICE);
+    port.publish(other, NOTICE);
+
+    assertThat(platform.calls()).containsExactly("publish adapt:notice");
+    assertThat(port.viewing(viewer)).isFalse();
+    assertThat(port.viewing(other)).isTrue();
   }
 
   @Test

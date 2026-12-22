@@ -6,7 +6,7 @@
       "class": "MirrorGuard",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/blocking/upgraded/MirrorGuard.java",
       "fuses": ["adapt:blocking/perfect_guard", "adapt:blocking/mirror_block", "adapt:blocking/counter_guard"],
-      "triggers": ["PlayerInteractEvent", "EntityDamageByEntityEvent"]
+      "triggers": ["PlayerInteractEvent", "EntityDamageByEntityEvent", "PlayerQuitEvent"]
     },
     {
       "name": "adapt:blocking/upgrade/living_wall",

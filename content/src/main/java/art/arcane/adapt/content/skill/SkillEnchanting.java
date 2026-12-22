@@ -33,6 +33,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
@@ -90,7 +91,7 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
   public SkillEnchanting() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFF55FF));
+    setColor(SkillMaterial.ENCHANTING.primary());
     setInterval(3909);
     setIcon(Id.minecraft("knowledge_book"));
     registerAdaptation(EnchantingQuickEnchant.ID, EnchantingQuickEnchant::new);
@@ -117,8 +118,8 @@ public class SkillEnchanting extends SimpleSkill<SkillEnchanting.Config> {
             List.of(EnchantingOfferReroll.ID, EnchantingRuneSight.ID, EnchantingBookshelfAttunement.ID), Set.of())
         .upgrade(Soulforged.ID, Soulforged::new,
             List.of(EnchantingSoulLink.ID, EnchantingEchoOfKnowledge.ID, EnchantingCurseCleansing.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("enchant.thorns.hit"), Id.minecraft("item.book.put"),
-            Id.minecraft("block.amethyst_block.place"), Id.minecraft("block.candle.ambient")))
+        .sounds(SoundPalette.of(Id.minecraft("item.ink_sac.use"), Id.minecraft("item.book.put"),
+            Id.minecraft("block.chiseled_bookshelf.insert"), Id.minecraft("block.candle.ambient")))
         .tint(Rgb.of(0xffa8d8))
         .build());
     registerAdvancement(AdaptAdvancement.builder()

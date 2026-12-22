@@ -15,6 +15,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.BlockOwners;
 import art.arcane.adapt.content.item.ItemVariants;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.StandWarp;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -140,7 +141,7 @@ public final class ColdSteep extends PairAbility<ColdSteep.Config> {
   @ConfigDescription("Your stands touching water brew faster, and their potions last longer drunk wet.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Brew speed of a stand touching water at levels 1, 2 and 3, as a multiple.", impact = "Higher values finish brews sooner.")
-    double[] speedByLevel = {1.25D, 1.5D, 2D};
+    double[] speedByLevel = {1.5D, 2D, 3D};
     @ConfigDoc(value = "How much longer its potions last when drunk in water, at levels 1, 2 and 3.", impact = "Higher values reward drinking wet.")
     double[] wetLongerByLevel = {0.15D, 0.3D, 0.5D};
   }

@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -11,7 +10,6 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArchaeologist;
@@ -20,30 +18,28 @@ import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Predicate;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Taming leading Discovery, second ability: an idle wolf of yours sniffs out suspicious sand and gravel nearby, digs it
- * up and brings you what Archaeologist would have found.
+ * Taming leading Discovery, second ability: an idle wolf of yours sniffs out suspicious sand and gravel nearby, even
+ * buried, paws at the spot above it and brings you an Archaeologist find. The relic stays in place for your brush, and
+ * each relic pays one companion find, whichever companion reached it.
  */
-public final class RelicHound extends PairAbility<RelicHound.Config> {
+public final class RelicHound extends WolfErrandAbility<RelicHound.Config> {
   private static final Set<Id> SUSPICIOUS = Set.of(Id.minecraft("suspicious_sand"), Id.minecraft("suspicious_gravel"));
-  private final WolfErrands errands = new WolfErrands();
   private final Map<UUID, Long> dugAt = playerState();
+  private final Map<String, Long> tried = new ConcurrentHashMap<>();
 
   public RelicHound(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("suspicious_sand"));
@@ -63,34 +59,9 @@ public final class RelicHound extends PairAbility<RelicHound.Config> {
   }
 
   @Override
-  protected boolean usesLearnerBoundTicking() {
-    return true;
-  }
-
-  @Override
   public void unregister() {
-    errands.clear();
+    tried.clear();
     super.unregister();
-  }
-
-  @Override
-  public void onTick() {
-    for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
-      PlayerRef player = data.player();
-      if (player != null) {
-        AdaptApi.scheduler().runEntity(player, () -> fire(player, null, player.location(), false));
-      }
-    }
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(ChunkEntitiesEvent e) {
-    errands.on(e);
-  }
-
-  @Handle
-  public void on(PlayerQuitEvent e) {
-    errands.abort(e.player().uuid());
   }
 
   @Override
@@ -103,48 +74,61 @@ public final class RelicHound extends PairAbility<RelicHound.Config> {
         || errands.running(player.uuid()) > 0) {
       return Outcome.MISSED;
     }
-    MobRef wolf = errands.idleWolf(player, getConfig().wolfRadius, player.location(), (MobRef candidate) -> true);
-    BlockRef spot = wolf == null ? null : nearestBlock(wolf.location(), (int) byLevel(getConfig().radiusByLevel, use.level()),
-        SUSPICIOUS::contains);
-    if (spot == null || !canBlockBreak(player, spot.location())) {
+    MobRef wolf = availableWolf(player, getConfig().wolfRadius, player.location(), (MobRef candidate) -> true);
+    Find find = wolf == null ? null : find(player, wolf.location(), (int) byLevel(getConfig().radiusByLevel, use.level()), now);
+    if (find == null) {
       return Outcome.MISSED;
     }
-    dugAt.put(player.uuid(), now);
-    Loc at = spot.location().add(0.5D, 1D, 0.5D);
-    errands.send(player, wolf, at, null, getConfig().walkSpeed, getConfig().tripMillis, (MobRef digger) -> dig(player, spot));
+    Loc at = find.digSpot().location().add(0.5D, 0D, 0.5D);
+    if (!errands.send(player, wolf, at, null, getConfig().walkSpeed, getConfig().tripMillis,
+        (MobRef digger) -> dig(player, find.relic(), find.digSpot()))) {
+      return Outcome.MISSED;
+    }
+    tried.put(key(find.relic()), now);
     return Outcome.INSTANT;
   }
 
-  private @Nullable WolfErrands.Load dig(PlayerRef player, BlockRef spot) {
-    Id type = spot.type();
-    if (!SUSPICIOUS.contains(type)) {
+  private @Nullable WolfErrands.Load dig(PlayerRef player, BlockRef relic, BlockRef digSpot) {
+    Id type = relic.type();
+    if (!SUSPICIOUS.contains(type) || DiscoveryArchaeologist.companionFound(relic)) {
       return null;
     }
-    spot.setType(Id.minecraft(type.path().equals("suspicious_sand") ? "sand" : "gravel"), false);
+    DiscoveryArchaeologist.markCompanionFound(relic);
+    dugAt.put(player.uuid(), System.currentTimeMillis());
     ItemRef find = DiscoveryArchaeologist.rollReward(ThreadLocalRandom.current().nextDouble() < getConfig().rareChance);
-    GuardFx.cue(this, spot.location().add(0.5D, 1D, 0.5D), TamingDeclarations.CUE_DIG, FxArgs.builder().id("block", type).build(),
+    GuardFx.cue(this, digSpot.location().add(0.5D, 0D, 0.5D), TamingDeclarations.CUE_DIG, FxArgs.builder().id("block", type).build(),
         FxPriority.GAMEPLAY, player, (FxEmitter emitter) -> emitter.burst(Particles.POOF, 6, 0.3D));
-    return WolfErrands.stack(find, WolfErrands.toOwner());
+    return WolfErrands.stack(find, WolfErrands.toInventory());
   }
 
-  /** A block of {@code kinds} with air above it within {@code radius} of {@code center}, at most a few layers down; or null. */
-  private static @Nullable BlockRef nearestBlock(Loc center, int radius, Predicate<Id> kinds) {
-    BlockRef nearest = null;
+  /**
+   * The nearest suspicious block within {@code radius} of the wolf, from the sniff depth below its feet to one above,
+   * that no companion has worked, was not tried lately, the player may break, and has a dig spot the wolf can reach;
+   * or null.
+   */
+  private @Nullable Find find(PlayerRef player, Loc wolf, int radius, long now) {
+    tried.values().removeIf((Long at) -> now - at >= getConfig().triedMillis);
+    Find nearest = null;
     double nearestSquared = Double.MAX_VALUE;
-    int cx = center.blockX();
-    int cy = center.blockY();
-    int cz = center.blockZ();
-    for (int dy = -3; dy <= 1; dy++) {
+    int cx = wolf.blockX();
+    int cy = wolf.blockY();
+    int cz = wolf.blockZ();
+    for (int dy = -getConfig().sniffDepth; dy <= 1; dy++) {
       for (int dx = -radius; dx <= radius; dx++) {
         for (int dz = -radius; dz <= radius; dz++) {
-          BlockRef block = center.world().blockAt(cx + dx, cy + dy, cz + dz);
-          if (!kinds.test(block.type()) || !center.world().blockAt(cx + dx, cy + dy + 1, cz + dz).isPassable()) {
+          double distanceSquared = (dx * dx) + (dy * dy) + (dz * dz);
+          if (distanceSquared >= nearestSquared) {
             continue;
           }
-          double distanceSquared = (dx * dx) + (dy * dy) + (dz * dz);
-          if (distanceSquared < nearestSquared) {
+          BlockRef relic = wolf.world().blockAt(cx + dx, cy + dy, cz + dz);
+          if (!SUSPICIOUS.contains(relic.type()) || DiscoveryArchaeologist.companionFound(relic)
+              || tried.containsKey(key(relic))) {
+            continue;
+          }
+          BlockRef spot = digSpot(relic, cy);
+          if (spot != null && canBlockBreak(player, relic.location())) {
             nearestSquared = distanceSquared;
-            nearest = block;
+            nearest = new Find(relic, spot);
           }
         }
       }
@@ -152,10 +136,44 @@ public final class RelicHound extends PairAbility<RelicHound.Config> {
     return nearest;
   }
 
-  @ConfigDescription("Idle wolves dig up suspicious sand and gravel near you and bring the finds.")
+  /**
+   * The first passable block straight above {@code relic}, when it opens at the wolf's level: within two blocks of
+   * {@code wolfY}, with headroom, and open all the way up to the wolf's head; null for a sealed pocket or a cavity.
+   */
+  private static @Nullable BlockRef digSpot(BlockRef relic, int wolfY) {
+    BlockRef spot = relic.relative(0, 1, 0);
+    while (spot.isSolid()) {
+      if (spot.y() >= wolfY + 2) {
+        return null;
+      }
+      spot = spot.relative(0, 1, 0);
+    }
+    if (spot.y() < wolfY - 2 || spot.y() > wolfY + 2 || !spot.relative(0, 1, 0).isPassable()) {
+      return null;
+    }
+    for (int y = spot.y() + 2; y <= wolfY + 1; y++) {
+      if (!spot.relative(0, y - spot.y(), 0).isPassable()) {
+        return null;
+      }
+    }
+    return spot;
+  }
+
+  private static String key(BlockRef block) {
+    return block.world().uid() + ":" + block.x() + "," + block.y() + "," + block.z();
+  }
+
+  private record Find(BlockRef relic, BlockRef digSpot) {
+  }
+
+  @ConfigDescription("Stand a wolf up empty-handed to search for buried relics immediately. Idle wolves also search on their own and leave the relic for your brush.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Radius around the wolf searched for suspicious blocks at levels 1, 2 and 3, in blocks.", impact = "Higher values find relics farther away.")
     double[] radiusByLevel = {8D, 12D, 16D};
+    @ConfigDoc(value = "How many blocks below a wolf's feet it sniffs for buried relics.", impact = "Higher values find relics buried deeper.")
+    int sniffDepth = 6;
+    @ConfigDoc(value = "How long a relic a wolf was sent for is skipped afterwards, in milliseconds.", impact = "Lower values send wolves back to a relic they could not reach sooner.")
+    long triedMillis = 300_000L;
     @ConfigDoc(value = "Time between two digs at levels 1, 2 and 3, in milliseconds.", impact = "Lower values dig more often.")
     long[] digMillisByLevel = {60_000L, 45_000L, 30_000L};
     @ConfigDoc(value = "Chance a find is one of Archaeologist's rare rewards.", impact = "Higher values bring better finds.")

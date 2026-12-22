@@ -74,6 +74,6 @@ public final class BottledRecovery extends PairAbility<BottledRecovery.Config> {
   @ConfigDescription("A chrono bottle used on your pet spends stored time healing it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Stored seconds spent per point of health at levels 1, 2 and 3.", impact = "Lower values heal more per bottle.")
-    double[] secondsPerHealthByLevel = {5D, 4D, 3D};
+    double[] secondsPerHealthByLevel = {4D, 3D, 2D};
   }
 }

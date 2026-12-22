@@ -49,7 +49,7 @@ class ArrowSlitTest {
     EntityDamageByEntityEvent hit = rig.bench.adapt.post(new EntityDamageByEntityEvent(zombie, arrow, rig.bench.player,
         DamageCause.PROJECTILE, Id.minecraft("arrow"), 10D, false, FinalDamage.IDENTITY));
 
-    assertThat(hit.damage()).isEqualTo(11.5D);
+    assertThat(hit.damage()).isEqualTo(12D);
   }
 
   @Test

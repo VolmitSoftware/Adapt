@@ -74,7 +74,7 @@ final class MasteryFlourishes {
       entry("rift/blinkstrider", path(Wake.VEIL, 14, -16,4,1, -11,10,5, -10,10,5, 11,14,-4, 10,14,-4, 15,21,3)),
       entry("rift/last_door", path(Wake.INK, 23, -12,1,4, -11,14,3, -8,23,1, 3,26,-4, 12,20,-2, 9,11,4, 4,9,6)),
       entry("seaborne/deepdiver", path(Wake.SPRAY, 22, 15,20,-4, 11,10,-2, 8,3,3, -3,1,6, -12,4,1, -14,9,-2, -10,13,3)),
-      entry("seaborne/stormlord", path(Wake.SPRAY, 16, -13,24,3, -4,19,7, -6,14,8, 6,12,9, 9,3,4, 16,6,-3)),
+      entry("seaborne/stormlord", path(Wake.STORM, 16, -13,24,3, -4,19,7, -6,14,8, 6,12,9, 9,3,4, 16,6,-3)),
       entry("seaborne/tideguard", path(Wake.SPRAY, 20, -16,2,2, -10,4,5, -4,11,8, 6,15,7, 13,12,3, 11,8,4, 6,10,5)),
       entry("stealth/knife_work", path(Wake.GLINT, 10, 8,6,-5, 11,8,0, 9,13,6, -8,18,8)),
       entry("stealth/nightcloak", path(Wake.VEIL, 24, -12,1,-6, -15,14,-3, -8,19,2, 1,22,4, 9,17,5, 13,9,1, 11,2,-3)),

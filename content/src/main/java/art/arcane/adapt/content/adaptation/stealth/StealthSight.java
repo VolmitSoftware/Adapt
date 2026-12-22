@@ -21,6 +21,7 @@ package art.arcane.adapt.content.adaptation.stealth;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -32,7 +33,6 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.content.adaptation.GlowLayers;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
-import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -77,11 +77,6 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   private static final int MAX_INVISIBLE_MOB_INSPECTIONS = 32;
   private static final double MAX_SIGHT_RANGE = 160D;
   private static final Id NIGHT_VISION_EFFECT = Id.minecraft("night_vision");
-
-  /** The sight effect: the registered dark sight, a gamma lift with no swirls, where it exists; else night vision. */
-  private static Id sightEffect() {
-    return UnarmedFx.registered() ? AdaptIds.Effects.DARK_SIGHT : NIGHT_VISION_EFFECT;
-  }
   private static final Id BLINDNESS_EFFECT = Id.minecraft("blindness");
   private static final Id INVISIBILITY_EFFECT = Id.minecraft("invisibility");
 
@@ -89,6 +84,10 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   private final Map<UUID, Long> sneaking = playerState();
   private final Map<UUID, Boolean> appliedNightVision = playerState();
   private final Map<UUID, Boolean> nightVisionMutation = playerState();
+  /** The generation of the pending hold or release timer; a newer sneak toggle makes an older timer do nothing. */
+  private final Map<UUID, Long> visionTimers = playerState();
+  /** Players whose current sneak has been held long enough for night vision. */
+  private final Map<UUID, Boolean> visionHeld = playerState();
   private final Map<UUID, Long> lastTrackedAt = playerState();
   private final Map<UUID, Long> pendingTracking = playerState();
   private final ConcurrentLinkedQueue<UUID> trackingQueue = new ConcurrentLinkedQueue<>();
@@ -130,7 +129,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
       long generation = trackingSequence.incrementAndGet();
       sneaking.put(p.uuid(), generation);
       lastTrackedAt.put(p.uuid(), System.nanoTime());
-      applyNightVisionIfNeeded(p, p.uuid());
+      holdVision(p, p.uuid());
       enqueueTracking(p.uuid(), generation);
     }
   }
@@ -162,15 +161,51 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
         lastTrackedAt.put(id, System.nanoTime());
         enqueueTracking(id, generation);
         removeBlindnessOwned(p);
-        applyNightVisionIfNeeded(p, id);
+        holdVision(p, id);
         return;
       }
 
       accrueSneakingTicks(p, id, System.nanoTime());
       clearTrackingState(id);
       clearSightGlowsOwned(p);
-      clearNightVisionIfApplied(p, id);
+      releaseVision(p, id);
     });
+  }
+
+  /**
+   * Sneak start: night vision comes in once sneak has been held for {@code sneakHoldTicks}; a vision kept through a
+   * short release stays without a change.
+   */
+  private void holdVision(PlayerRef player, UUID id) {
+    long timer = trackingSequence.incrementAndGet();
+    visionTimers.put(id, timer);
+    if (appliedNightVision.containsKey(id)) {
+      visionHeld.put(id, true);
+      return;
+    }
+    visionHeld.remove(id);
+    AdaptApi.scheduler().runEntity(player, () -> {
+      if (visionTimers.remove(id, timer) && player.isSneaking() && hasActiveAdaptation(player)) {
+        visionHeld.put(id, true);
+        applyNightVisionIfNeeded(player, id);
+      }
+    }, Math.max(0, getConfig().sneakHoldTicks));
+  }
+
+  /** Sneak release: night vision ends after {@code releaseGraceTicks} unless sneak starts again first. */
+  private void releaseVision(PlayerRef player, UUID id) {
+    long timer = trackingSequence.incrementAndGet();
+    visionTimers.put(id, timer);
+    visionHeld.remove(id);
+    if (!appliedNightVision.containsKey(id)) {
+      visionTimers.remove(id, timer);
+      return;
+    }
+    AdaptApi.scheduler().runEntity(player, () -> {
+      if (visionTimers.remove(id, timer) && !player.isSneaking()) {
+        clearNightVisionIfApplied(player, id);
+      }
+    }, Math.max(0, getConfig().releaseGraceTicks));
   }
 
   @Handle(priority = EventPriority.LOWEST)
@@ -189,7 +224,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityPotionEffectEvent e) {
     if (!(e.entity() instanceof PlayerRef player)
-        || !e.modifiedType().equals(sightEffect())) {
+        || !e.modifiedType().equals(NIGHT_VISION_EFFECT)) {
       return;
     }
     UUID playerId = player.uuid();
@@ -334,7 +369,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
     if (!preferenceEnabled(player, NIGHT_VISION)) {
       return;
     }
-    if (player.hasEffect(sightEffect())) {
+    if (player.hasEffect(NIGHT_VISION_EFFECT)) {
       appliedNightVision.remove(id);
       return;
     }
@@ -353,10 +388,13 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
       return;
     }
     if (!appliedNightVision.containsKey(id)) {
+      if (visionHeld.containsKey(id)) {
+        applyNightVisionIfNeeded(player, id);
+      }
       return;
     }
 
-    EffectInstance current = player.effect(sightEffect());
+    EffectInstance current = player.effect(NIGHT_VISION_EFFECT);
     if (current == null) {
       appliedNightVision.remove(id);
       applyNightVisionIfNeeded(player, id);
@@ -376,6 +414,8 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   }
 
   private boolean clearNightVisionIfApplied(PlayerRef player, UUID id) {
+    visionTimers.remove(id);
+    visionHeld.remove(id);
     boolean applied = appliedNightVision.remove(id) != null;
     return clearManagedNightVisionOwned(player, id, applied);
   }
@@ -385,13 +425,13 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
       return false;
     }
 
-    EffectInstance current = player.effect(sightEffect());
+    EffectInstance current = player.effect(NIGHT_VISION_EFFECT);
     if (current == null || !isManagedNightVision(current)) {
       return false;
     }
     nightVisionMutation.put(id, true);
     try {
-      player.removeEffect(sightEffect());
+      player.removeEffect(NIGHT_VISION_EFFECT);
     } finally {
       nightVisionMutation.remove(id);
     }
@@ -408,7 +448,7 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
   }
 
   private EffectInstance managedNightVision() {
-    return EffectInstance.of(sightEffect(), 1000, 0).withParticles(false).withIcon(false);
+    return EffectInstance.of(NIGHT_VISION_EFFECT, 1000, 0).withParticles(false).withIcon(false);
   }
 
   private boolean isManagedNightVision(EffectInstance effect) {
@@ -638,6 +678,8 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
     sneaking.clear();
     appliedNightVision.clear();
     nightVisionMutation.clear();
+    visionTimers.clear();
+    visionHeld.clear();
     lastTrackedAt.clear();
     pendingTracking.clear();
     trackingQueue.clear();
@@ -661,6 +703,11 @@ public class StealthSight extends SimpleAdaptation<StealthSight.Config> {
       maxLevel = 1;
       initialCost = 2;
     }
+
+    @ConfigDoc(value = "How long sneak must be held before night vision comes in, in ticks.", impact = "Higher values ignore longer sneak taps.")
+    public int sneakHoldTicks = 10;
+    @ConfigDoc(value = "How long night vision stays after sneak is released, in ticks; sneaking again within it keeps the vision.", impact = "Higher values keep the vision through longer releases.")
+    public int releaseGraceTicks = 30;
   }
 
 }

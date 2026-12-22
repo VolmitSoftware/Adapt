@@ -1,6 +1,8 @@
 package art.arcane.adapt.client.fx;
 
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.client.ui.UiCamera;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.fx.ParticleSpec;
@@ -59,6 +61,10 @@ public final class CueKit {
             return false;
         }
 
+        /** Lifts the held item back into place when {@code entityId} is this client's own player; nothing by default. */
+        default void raiseHeldItem(int entityId) {
+        }
+
         /**
          * Whether {@code particle} is a sprite laid in the world along its spawn velocity; a fallback particle is not,
          * and would fly off along it.
@@ -86,7 +92,128 @@ public final class CueKit {
         /** Plays a world mesh under {@code key} for {@code ticks} by itself. Nothing by default. */
         default void play(Object key, int ticks, IntFunction<WorldMeshes.Mesh> frames) {
         }
+
+        /** This client's camera, or null outside a world. */
+        default Camera camera() {
+            return null;
+        }
+
+        /** Whether the entity with this uuid is this client's own player; false by default. */
+        default boolean self(UUID entity) {
+            return false;
+        }
+
+        /** Whether the entity's main arm is its right; true by default and for an entity this client does not have. */
+        default boolean rightHanded(int entityId) {
+            return true;
+        }
+
+        /** Body yaw of the entity in Minecraft degrees, its yaw when it has no body, or NaN when it is not on this client. */
+        default double bodyYaw(int entityId) {
+            return Double.NaN;
+        }
+
+        /** Type of the entity the entity rides, or null when it rides nothing or is not on this client. */
+        default Id vehicleType(int entityId) {
+            return null;
+        }
+
+        /**
+         * Top of the collision box of the block at a cell, as a height above the cell's floor (1 for a full block, 0.5
+         * for a bottom slab), or NaN when the block has no collision. NaN by default.
+         */
+        default double collisionTop(int x, int y, int z) {
+            return Double.NaN;
+        }
+
+        /** The fluid in a cell, or null when it holds none. Null by default. */
+        default Fluid fluid(int x, int y, int z) {
+            return null;
+        }
+
+        /** An item crack particle of item {@code type}, or null when this client has no such item. Null by default. */
+        default ParticleSpec item(Id type) {
+            return null;
+        }
+
+        /** Where the entity's main-hand blade is now, or null when it is not a living entity on this client. */
+        default Blade blade(int entityId) {
+            return null;
+        }
+
+        /** Where the main-hand blade of the entity with this uuid is now, or null when this client does not see it. */
+        default Blade blade(UUID entity) {
+            return null;
+        }
     }
+
+    /** This client's camera: where it is and looks, the screen it draws to and whether it is the player's own eyes. */
+    public record Camera(UiCamera view, int width, int height, boolean firstPerson) {
+        public Camera {
+            Objects.requireNonNull(view, "view");
+        }
+
+        public Vec3 position() {
+            return new Vec3(view.x(), view.y(), view.z());
+        }
+
+        /** Unit vector the camera looks along. */
+        public Vec3 forward() {
+            double yaw = Math.toRadians(view.yaw());
+            double pitch = Math.toRadians(view.pitch());
+            return new Vec3(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+        }
+
+        /** Unit vector to the right of the screen, always level. */
+        public Vec3 right() {
+            double yaw = Math.toRadians(view.yaw());
+            return new Vec3(-Math.cos(yaw), 0.0D, -Math.sin(yaw));
+        }
+
+        /** Unit vector to the top of the screen. */
+        public Vec3 up() {
+            return right().cross(forward()).normalize();
+        }
+    }
+
+    /** A fluid in one block: its source id ({@code minecraft:lava}, never the flowing form) and its height in the block. */
+    public record Fluid(Id type, double height) {
+        public Fluid {
+            Objects.requireNonNull(type, "type");
+        }
+    }
+
+    /**
+     * A held blade: hilt and tip of the main-hand item, the other hand's grip ({@code null} in first person, where no
+     * off hand is drawn) and whether the points are in the viewer's own first-person view.
+     */
+    public record Blade(Vec3 hilt, Vec3 tip, Vec3 offHand, boolean firstPerson) {
+        public Blade {
+            Objects.requireNonNull(hilt, "hilt");
+            Objects.requireNonNull(tip, "tip");
+        }
+    }
+
+    /** Vector argument a server sets to the true point of contact: the hit on a target, a block face or the feet. */
+    public static final String CONTACT = "contact";
+    /** How far within the camera {@link #nearCamera(Vec3)} starts to fade. */
+    public static final double NEAR_CAMERA = 1.5D;
+    /** How far a floor mark sits above the face it lies on, so it never fights the block for depth. */
+    public static final double GROUND_LIFT = 0.02D;
+    /** How many blocks up and down a ground search looks from its point. */
+    public static final int GROUND_REACH = 3;
+    /** How far ahead of the first-person camera {@link #handView} sits. */
+    public static final double VIEW_FORWARD = 1.3D;
+    /** How far toward a hand's side of the screen {@link #handView} sits. */
+    public static final double VIEW_SIDE = 0.5D;
+    /** How far below the camera {@link #handView} sits. */
+    public static final double VIEW_DROP = 0.5D;
+    private static final double TOOL_HEIGHT = 1.1D;
+    private static final double TOOL_SIDE = 0.3D;
+    private static final double TOOL_FORWARD = 0.55D;
+    private static final double TOOL_TILT = Math.toRadians(35.0D);
+    /** How far above a point a surface may still count as under it, for anchors sunk a little into the block. */
+    private static final double GROUND_TOLERANCE = 0.5D;
 
     static final Sink WORLD = new Sink() {
         @Override
@@ -135,6 +262,11 @@ public final class CueKit {
         }
 
         @Override
+        public void raiseHeldItem(int entityId) {
+            ClientFx.raiseHeldItem(entityId);
+        }
+
+        @Override
         public boolean oriented(Id particle) {
             SpriteDefinitions.Definition definition = SpriteDefinitions.definition(particle);
             return definition != null && SpriteDefinitions.oriented(definition.motion());
@@ -158,6 +290,56 @@ public final class CueKit {
         @Override
         public void play(Object key, int ticks, IntFunction<WorldMeshes.Mesh> frames) {
             WorldMeshes.play(key, ticks, frames);
+        }
+
+        @Override
+        public Camera camera() {
+            return ClientFx.camera();
+        }
+
+        @Override
+        public boolean self(UUID entity) {
+            return ClientFx.self(entity);
+        }
+
+        @Override
+        public boolean rightHanded(int entityId) {
+            return ClientFx.rightHanded(entityId);
+        }
+
+        @Override
+        public double bodyYaw(int entityId) {
+            return ClientFx.bodyYaw(entityId);
+        }
+
+        @Override
+        public Id vehicleType(int entityId) {
+            return ClientFx.vehicleType(entityId);
+        }
+
+        @Override
+        public double collisionTop(int x, int y, int z) {
+            return ClientFx.collisionTop(x, y, z);
+        }
+
+        @Override
+        public Fluid fluid(int x, int y, int z) {
+            return ClientFx.fluid(x, y, z);
+        }
+
+        @Override
+        public ParticleSpec item(Id type) {
+            return ClientFx.itemParticle(type);
+        }
+
+        @Override
+        public Blade blade(int entityId) {
+            return ClientFx.blade(entityId);
+        }
+
+        @Override
+        public Blade blade(UUID entity) {
+            return ClientFx.blade(entity);
         }
     };
 
@@ -343,6 +525,14 @@ public final class CueKit {
         return sink.firstPersonActor(entityId, anchor);
     }
 
+    /**
+     * On the followed player's own client, lifts the held item straight back after the click that fired the cue hit
+     * nothing and sank it out of view. Other clients draw no first-person hand, so nothing changes for them.
+     */
+    public void raiseHeldItem() {
+        sink.raiseHeldItem(entityId);
+    }
+
     /** Velocity of the followed entity in blocks per tick; zero without one. */
     public Vec3 motion() {
         Vec3 motion = entityId < 0 ? null : sink.motion(entityId);
@@ -377,6 +567,226 @@ public final class CueKit {
     }
 
     /**
+     * The true point of contact the server measured and sent as vector argument {@link #CONTACT} (the hit on a target,
+     * a block face, the feet), else the anchor. The client adds no offset of its own.
+     */
+    public Vec3 contact() {
+        return args.vector(CONTACT, anchor);
+    }
+
+    /** The top face of the block under the anchor, lifted by {@link #GROUND_LIFT}; the anchor itself over open air. */
+    public Vec3 ground() {
+        Vec3 ground = groundAt(anchor);
+        return ground == null ? anchor : ground;
+    }
+
+    /**
+     * The top face of the block under {@code at}, lifted by {@link #GROUND_LIFT}, searching {@link #GROUND_REACH} blocks
+     * up and down: the highest open face at or a little above the point, else the lowest one over it, so a point sunk
+     * into the ground comes up to its face and a roof overhead is ignored. Null when no face is in reach.
+     */
+    public Vec3 groundAt(Vec3 at) {
+        return groundAt(at, GROUND_REACH);
+    }
+
+    /** As {@link #groundAt(Vec3)}, searching {@code reach} blocks up and down, for a field wider than the usual reach. */
+    public Vec3 groundAt(Vec3 at, int reach) {
+        int x = floor(at.x());
+        int y = floor(at.y());
+        int z = floor(at.z());
+        double below = Double.NaN;
+        double above = Double.NaN;
+        for (int cell = y - reach; cell <= y + reach; cell++) {
+            double top = sink.collisionTop(x, cell, z);
+            if (Double.isNaN(top) || !Double.isNaN(sink.collisionTop(x, cell + 1, z))) {
+                continue;
+            }
+            double surface = cell + top;
+            if (surface <= at.y() + GROUND_TOLERANCE) {
+                below = surface;
+            } else if (Double.isNaN(above)) {
+                above = surface;
+            }
+        }
+        double surface = Double.isNaN(below) ? above : below;
+        return Double.isNaN(surface) ? null : new Vec3(at.x(), surface + GROUND_LIFT, at.z());
+    }
+
+    /** {@link #nearCamera(Vec3, double)} over {@link #NEAR_CAMERA}. */
+    public double nearCamera(Vec3 at) {
+        return nearCamera(at, NEAR_CAMERA);
+    }
+
+    /** This client's camera, or null outside a world. */
+    public Camera camera() {
+        return sink.camera();
+    }
+
+    /**
+     * A 0 to 1 strength for anything drawn at {@code at}: 1 from {@code radius} away from this client's camera
+     * outward, falling to 0 a third of the way in, and 1 without a camera. Multiply alpha and counts by it.
+     */
+    public double nearCamera(Vec3 at, double radius) {
+        Camera camera = sink.camera();
+        if (camera == null || radius <= 0.0D) {
+            return 1.0D;
+        }
+        double inner = radius / 3.0D;
+        double distance = at.subtract(camera.position()).length();
+        return Math.max(0.0D, Math.min(1.0D, (distance - inner) / (radius - inner)));
+    }
+
+    /** Whether {@code at} shows in the middle third of this client's screen, across and up, in front of the camera. */
+    public boolean inCentreThird(Vec3 at) {
+        Camera camera = sink.camera();
+        if (camera == null) {
+            return false;
+        }
+        Vec3 offset = at.subtract(camera.position());
+        double depth = offset.dot(camera.forward());
+        if (depth <= EPSILON) {
+            return false;
+        }
+        double tall = depth * Math.tan(Math.toRadians(Math.max(1.0D, Math.min(179.0D, camera.view().fov())) / 2.0D));
+        double wide = tall * camera.width() / Math.max(1, camera.height());
+        return Math.abs(offset.dot(camera.up())) < tall / 3.0D && Math.abs(offset.dot(camera.right())) < wide / 3.0D;
+    }
+
+    /**
+     * The first-person rule for a part drawn at {@code at}: for the actor seeing through their own eyes, 0 inside the
+     * centre third of the screen and {@link #nearCamera(Vec3)} elsewhere; 1 for every other viewer.
+     */
+    public double firstPersonFade(Vec3 at) {
+        if (!firstPersonActor()) {
+            return 1.0D;
+        }
+        return inCentreThird(at) ? 0.0D : nearCamera(at);
+    }
+
+    /** Whether entity argument {@code name} is this client's own player. */
+    public boolean isSelf(String name) {
+        UUID uuid = args.entity(name, null);
+        return uuid != null && sink.self(uuid);
+    }
+
+    /** Whether entity argument {@code name} is this client's own player and the camera is in first person. */
+    public boolean firstPersonSelf(String name) {
+        Camera camera = sink.camera();
+        return camera != null && camera.firstPerson() && isSelf(name);
+    }
+
+    /**
+     * Level unit vector from the followed entity toward its main hand, or with {@code false} its off hand, square to
+     * its level look; from its synced main arm, right-handed without an entity.
+     */
+    public Vec3 handSide(boolean mainHand) {
+        boolean right = (entityId < 0 || sink.rightHanded(entityId)) == mainHand;
+        Vec3 side = side(facing());
+        return right ? side : side.multiply(-1.0D);
+    }
+
+    /** The hand-side point the server's {@link FxAnchors#hand} gives: over the anchor, toward that hand and ahead. */
+    public Vec3 handPoint(boolean mainHand) {
+        return anchor.add(0.0D, FxAnchors.HAND_HEIGHT, 0.0D).add(handSide(mainHand).multiply(FxAnchors.HAND_SIDE))
+                .add(facing().multiply(FxAnchors.HAND_FORWARD));
+    }
+
+    /**
+     * Where a shield held in that hand sits, the point the server's {@link FxAnchors#shield} gives: over the anchor,
+     * toward that hand and ahead. A shield is usually in the off hand: {@code shieldPoint(false)}.
+     */
+    public Vec3 shieldPoint(boolean mainHand) {
+        return anchor.add(0.0D, FxAnchors.SHIELD_HEIGHT, 0.0D).add(handSide(mainHand).multiply(FxAnchors.SHIELD_SIDE))
+                .add(facing().multiply(FxAnchors.SHIELD_FORWARD));
+    }
+
+    /**
+     * Where that hand shows on a first-person screen: {@link #VIEW_FORWARD} ahead of the camera, {@link #VIEW_SIDE}
+     * toward the hand's side of the screen from the synced main arm, and {@link #VIEW_DROP} down. Outside the centre
+     * third, so a view-space accent may sit there. Null without a camera.
+     */
+    public Vec3 handView(boolean mainHand) {
+        Camera camera = sink.camera();
+        if (camera == null) {
+            return null;
+        }
+        boolean right = (entityId < 0 || sink.rightHanded(entityId)) == mainHand;
+        return camera.position().add(camera.forward().multiply(VIEW_FORWARD))
+                .add(camera.right().multiply(right ? VIEW_SIDE : -VIEW_SIDE)).add(camera.up().multiply(-VIEW_DROP));
+    }
+
+    /** Head of the tool in the main hand: 1.1 over the anchor, 0.3 to the main-hand side and 0.55 along the level look. */
+    public Vec3 toolHead() {
+        return anchor.add(0.0D, TOOL_HEIGHT, 0.0D).add(handSide(true).multiply(TOOL_SIDE)).add(facing().multiply(TOOL_FORWARD));
+    }
+
+    /** Unit axis of the held tool's head: out to the main-hand side, tilted 35 degrees up. */
+    public Vec3 toolAxis() {
+        return handSide(true).multiply(Math.cos(TOOL_TILT)).add(0.0D, Math.sin(TOOL_TILT), 0.0D).normalize();
+    }
+
+    /** Body yaw of the followed entity in Minecraft degrees (0 faces south, 90 west), else the yaw of {@link #look()}. */
+    public double bodyYaw() {
+        double yaw = entityId < 0 ? Double.NaN : sink.bodyYaw(entityId);
+        if (!Double.isNaN(yaw)) {
+            return yaw;
+        }
+        Vec3 facing = facing();
+        return Math.toDegrees(Math.atan2(-facing.x(), facing.z()));
+    }
+
+    /** Type of what the followed entity rides, or null. */
+    public Id vehicleType() {
+        return entityId < 0 ? null : sink.vehicleType(entityId);
+    }
+
+    /** The source id of the fluid in the block holding {@code at}, or null. */
+    public Id fluid(Vec3 at) {
+        Fluid fluid = sink.fluid(floor(at.x()), floor(at.y()), floor(at.z()));
+        return fluid == null ? null : fluid.type();
+    }
+
+    /**
+     * The top of {@code fluid} over the anchor, lifted by {@link #GROUND_LIFT}: from the anchor's block up at most
+     * {@code maxUp} blocks, the first block of that fluid with open air above. Null when there is none in reach.
+     */
+    public Vec3 surface(Id fluid, int maxUp) {
+        int x = floor(anchor.x());
+        int y = floor(anchor.y());
+        int z = floor(anchor.z());
+        for (int cell = y; cell <= y + Math.max(0, maxUp); cell++) {
+            Fluid here = sink.fluid(x, cell, z);
+            if (here == null || !here.type().equals(fluid)) {
+                continue;
+            }
+            if (sink.fluid(x, cell + 1, z) == null && Double.isNaN(sink.collisionTop(x, cell + 1, z))) {
+                return new Vec3(anchor.x(), cell + here.height() + GROUND_LIFT, anchor.z());
+            }
+        }
+        return null;
+    }
+
+    /** The followed entity's main-hand blade now, or null without one. */
+    public Blade blade() {
+        return entityId < 0 ? null : sink.blade(entityId);
+    }
+
+    /** The main-hand blade of the entity named by argument {@code name}, or null when this client does not see it. */
+    public Blade blade(String name) {
+        UUID uuid = args.entity(name, null);
+        return uuid == null ? null : sink.blade(uuid);
+    }
+
+    /** Level unit look of the cue, from {@link #look()}; south when it looks straight up or down. */
+    private Vec3 facing() {
+        return unit(flat(look()), FORWARD);
+    }
+
+    private static int floor(double value) {
+        return (int) Math.floor(value);
+    }
+
+    /**
      * A brush for {@code particle}, drawing {@code minecraft:poof} on a client that lacks it. A sprite that takes the
      * skill tint starts in the cue skill's colour; {@link Brush#tint} replaces it.
      */
@@ -398,6 +808,12 @@ public final class CueKit {
     public Brush block(Id type) {
         return new Brush(new ParticleSpec(Id.minecraft("block"), new ParticleData.Block(new BlockType(type == null
                 ? Id.minecraft("stone") : type))), false);
+    }
+
+    /** Crack particles of item {@code type}, or of the block with that id when this client has no such item. */
+    public Brush item(Id type) {
+        ParticleSpec spec = sink.item(type);
+        return spec == null ? block(type) : new Brush(spec, false);
     }
 
     /** Coloured dust of {@code size}. */

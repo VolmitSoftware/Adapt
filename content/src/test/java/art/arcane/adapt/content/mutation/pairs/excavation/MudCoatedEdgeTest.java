@@ -66,21 +66,21 @@ class MudCoatedEdgeTest {
   }
 
   @Test
-  void aMudDigCoatsTheSwordForThreeHits() {
+  void aMudDigCoatsTheSwordForFiveHits() {
     learn(1);
     Ground.dig(bench, 0, 60, 3, "mud");
     bench.player.holding(FakeItem.tool("iron_sword", 250));
     List<FakeLiving> targets = new ArrayList<>();
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 6; i++) {
       FakeLiving zombie = MutationKit.zombie(bench.world, 2.5D + i, 61D, 0.5D);
       bench.kit.hit(bench.player, zombie, 1D, false);
       targets.add(zombie);
     }
 
-    for (int i = 0; i < 3; i++) {
-      assertThat(targets.get(i).effect(Id.minecraft("poison")).durationTicks()).isEqualTo(40);
+    for (int i = 0; i < 5; i++) {
+      assertThat(targets.get(i).effect(Id.minecraft("poison")).durationTicks()).isEqualTo(60);
     }
-    assertThat(targets.get(3).effect(Id.minecraft("poison"))).isNull();
+    assertThat(targets.get(5).effect(Id.minecraft("poison"))).isNull();
   }
 
   @Test

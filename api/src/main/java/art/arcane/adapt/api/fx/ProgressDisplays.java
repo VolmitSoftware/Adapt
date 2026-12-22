@@ -1,10 +1,13 @@
 package art.arcane.adapt.api.fx;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.platform.entity.display.Billboard;
 import art.arcane.adapt.platform.entity.display.Brightness;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Quat;
@@ -21,6 +24,13 @@ final class ProgressDisplays {
   private static final Vec3 CENTRE = new Vec3(0.5, 0.5, 0.5);
   private static final double GONE = 0.001;
   private static final Id LIGHT = Id.minecraft("ochre_froglight");
+  private static final Id WITHERBOUND = Id.adapt("nether/witherbound");
+  private static final List<Vec3> STORM_SPARKS = List.of(new Vec3(0.04, -0.06, 0.02), new Vec3(-0.03, -0.08, -0.03));
+  /** Glass tiles laid round the rank seal on clients without the pack. */
+  static final int SEAL_TILES = 10;
+  private static final double SEAL_TILE_HEIGHT = 0.05;
+  /** How far ahead of the player their own Masterwork plays, so it fills their view instead of crossing the camera. */
+  static final double MASTERWORK_AHEAD = 4.5;
   private static final Glass[] HUES = {
       new Glass("red", 4D),
       new Glass("orange", 27D),
@@ -47,25 +57,116 @@ final class ProgressDisplays {
     Id partner = pair == null ? null : pair.partner();
     List<ProgressMagic.Flight> flights = mastery == null
         ? magic.flights(skill, level, partner) : ProgressMagic.mastery(skill, mastery);
-    show(owner, player, at, color, flights, magic.brush(skill), magic.brush(partner), true);
-    show(owner, player, at, color, flights, magic.brush(skill), magic.brush(partner), false);
+    Shade own = shade(skill, color, magic, mastery);
+    Shade gold = partner == null ? new Shade(Rgb.of(ProgressMagic.GOLD), Rgb.of(ProgressMagic.IVORY))
+        : shade(partner, null, magic, null);
+    boolean sealed = magic == ProgressMagic.LEVEL_UP
+        && (WITHERBOUND.equals(mastery) || skill != null && SkillMaterial.find(skill).isPresent());
+    Look look = new Look(own, gold, flights, magic.brush(skill), magic.brush(partner), sealed);
+    if (magic == ProgressMagic.MASTERWORK && player != null) {
+      Predicate<PlayerRef> actor = (PlayerRef viewer) -> viewer.uuid().equals(player.uuid());
+      Loc ahead = ahead(at);
+      show(owner, player, at, look, true, actor.negate());
+      show(owner, player, at, look, false, actor.negate());
+      show(owner, player, ahead, look, true, actor);
+      show(owner, player, ahead, look, false, actor);
+      return;
+    }
+    show(owner, player, at, look, true, (PlayerRef viewer) -> true);
+    show(owner, player, at, look, false, (PlayerRef viewer) -> true);
   }
 
-  private static void show(ContentComponent owner, PlayerRef player, Loc at, Rgb color,
-                           List<ProgressMagic.Flight> flights, PackLook brush, PackLook answer, boolean pack) {
-    Predicate<PlayerRef> audience = pack ? PackLook::viewer : PackLook::plainViewer;
+  /** Where the player's own Masterwork plays: {@link #MASTERWORK_AHEAD} blocks along their level look. */
+  static Loc ahead(Loc at) {
+    double yaw = Math.toRadians(at.yaw());
+    return at.add(-Math.sin(yaw) * MASTERWORK_AHEAD, 0, Math.cos(yaw) * MASTERWORK_AHEAD);
+  }
+
+  /** One tile of the rank seal at {@code tick}: glass laid flat on the ring, tangent to it, gone outside the seal's life. */
+  static Transform sealTile(int index, int tick, boolean pack) {
+    double strength = ProgressMagic.sealStrength(tick);
+    double radius = ProgressMagic.sealRadius(tick);
+    double angle = Math.PI * 2 * index / SEAL_TILES;
+    Vec3 middle = new Vec3(Math.cos(angle) * radius, 0.03 + SEAL_TILE_HEIGHT * 0.5, Math.sin(angle) * radius);
+    Vec3 x = new Vec3(-Math.sin(angle), 0, Math.cos(angle));
+    Quat turn = DisplayRig.basis(x, Vec3.UP, x.cross(Vec3.UP));
+    double length = Math.max(GONE, strength * 2 * Math.PI * radius / SEAL_TILES * 0.82);
+    Vec3 size = new Vec3(length, Math.max(GONE, SEAL_TILE_HEIGHT * strength), Math.max(GONE, ProgressMagic.SEAL_BAND * strength));
+    return pack ? new Transform(middle, turn, size, Quat.IDENTITY) : DisplayRig.pinned(middle, turn, size, CENTRE);
+  }
+
+  /** The pack's ring laid at the feet, as wide as the seal at {@code tick}. */
+  static Transform sealRing(int tick) {
+    double strength = ProgressMagic.sealStrength(tick);
+    double across = Math.max(GONE, 2 * ProgressMagic.sealRadius(tick) * Math.min(1, strength * 4));
+    return new Transform(new Vec3(0, 0.03, 0), Quat.IDENTITY, new Vec3(across, 1, across), Quat.IDENTITY);
+  }
+
+  /**
+   * The stroke and core colours of a flight. Rank and Masterwork strokes take the skill's {@link SkillMaterial} with a
+   * lit core, Witherbound draws in nether crust with a soul core, and every other stroke keeps {@code palette} (gold
+   * without one) with the ivory core.
+   */
+  static Shade shade(Id skill, Rgb palette, ProgressMagic magic, Id mastery) {
+    if (WITHERBOUND.equals(mastery)) {
+      return new Shade(SkillMaterial.NETHER_CRUST, SkillMaterial.NETHER_SOUL);
+    }
+    boolean wake = magic == ProgressMagic.LEVEL_UP || magic == ProgressMagic.MASTERWORK;
+    SkillMaterial material = wake && skill != null ? SkillMaterial.find(skill).orElse(null) : null;
+    if (material != null) {
+      Rgb body = material.primary();
+      return new Shade(body, Rgb.of(ProgressMagic.lit(body.packed())));
+    }
+    return new Shade(palette == null ? Rgb.of(ProgressMagic.GOLD) : palette, Rgb.of(ProgressMagic.IVORY));
+  }
+
+  /** The two electric sparks a STORM stroke throws where it ends, relative to the anchor; none for other wakes. */
+  static List<Vec3> stormSparks(ProgressMagic.Flight flight) {
+    if (flight.wake() != ProgressMagic.Wake.STORM) {
+      return List.of();
+    }
+    Vec3 end = flight.point(flight.end());
+    return STORM_SPARKS.stream().map(end::add).toList();
+  }
+
+  private static void show(ContentComponent owner, PlayerRef player, Loc at, Look look, boolean pack, Predicate<PlayerRef> who) {
+    Shade own = look.own();
+    Shade gold = look.gold();
+    List<ProgressMagic.Flight> flights = look.flights();
+    PackLook brush = look.brush();
+    PackLook answer = look.answer();
+    Predicate<PlayerRef> tier = pack ? PackLook::viewer : PackLook::plainViewer;
+    Predicate<PlayerRef> audience = tier.and(who);
     if (!DisplayRig.anyViewer(at, REACH, audience)) {
       return;
     }
-    int ticks = flights.stream().mapToInt(ProgressMagic.Flight::end).max().orElseThrow() + 10;
+    int ticks = Math.max(look.sealed() ? ProgressMagic.SEAL_TICKS : 0,
+        flights.stream().mapToInt(ProgressMagic.Flight::end).max().orElseThrow() + 10);
     DisplayRig rig = DisplayRig.open(owner, at, REACH, ticks + 20, FxKind.AESTHETIC, player, audience);
     if (rig == null) {
       return;
     }
     RigTimeline timeline = RigTimeline.on(rig).length(ticks);
+    if (look.sealed()) {
+      Rgb tint = own.stroke();
+      if (pack) {
+        ItemRef ring = PackLook.EDGE_RING.item(tint, 0);
+        if (ring != null) {
+          timeline.motion(rig.item(ring, sealRing(0), Billboard.FIXED, LIT), ProgressDisplays::sealRing);
+        }
+      } else {
+        Id block = glass(tint);
+        for (int i = 0; i < SEAL_TILES; i++) {
+          int index = i;
+          RigTimeline.Pose pose = tick -> sealTile(index, tick, false);
+          timeline.motion(rig.block(block, pose.at(0), LIT), pose);
+        }
+      }
+    }
     for (ProgressMagic.Flight flight : flights) {
       PackLook tip = flight.gold() && answer != PackLook.STAR ? answer : brush;
-      Rgb tint = flight.gold() || color == null ? Rgb.of(ProgressMagic.GOLD) : color;
+      Shade shade = flight.gold() ? gold : own;
+      Rgb tint = shade.stroke();
       Id block = glass(tint);
       for (int i = 0; i < ProgressMagic.TRAIL_TICKS; i++) {
         int lag = i;
@@ -76,9 +177,13 @@ final class ProgressDisplays {
       for (int i = 0; i < ProgressMagic.SPARKS; i++) {
         int index = i;
         RigTimeline.Pose pose = tick -> light(flight.spark(index, tick), pack);
-        Rgb shine = i % 2 == 0 ? Rgb.of(ProgressMagic.IVORY) : tint;
+        Rgb shine = i % 2 == 0 ? shade.core() : tint;
         timeline.motion(pack ? rig.item((i == 0 ? tip : PackLook.STAR).item(shine, 0), pose.at(0), Billboard.CENTER, LIT)
             : rig.block(i % 2 == 0 ? LIGHT : block, pose.at(0), LIT), pose);
+      }
+      List<Vec3> sparks = stormSparks(flight);
+      if (!sparks.isEmpty()) {
+        timeline.at(flight.end(), () -> spark(at, sparks, audience));
       }
     }
     timeline.start();
@@ -143,6 +248,31 @@ final class ProgressDisplays {
       }
     }
     return Id.minecraft(best.name() + "_stained_glass");
+  }
+
+  private static void spark(Loc at, List<Vec3> sparks, Predicate<PlayerRef> audience) {
+    WorldRef world = at.world();
+    if (world == null || !world.isLoaded()) {
+      return;
+    }
+    double reachSquared = REACH * REACH;
+    for (PlayerRef viewer : world.players()) {
+      Loc stands = viewer.location();
+      if (stands == null || stands.distanceSquared(at) > reachSquared || !audience.test(viewer)) {
+        continue;
+      }
+      for (Vec3 spark : sparks) {
+        AdaptApi.platform().fx().particle(viewer, Particles.ELECTRIC_SPARK, at.x() + spark.x(), at.y() + spark.y(),
+            at.z() + spark.z(), 1, 0, 0, 0, 0, false);
+      }
+    }
+  }
+
+  record Shade(Rgb stroke, Rgb core) {
+  }
+
+  /** Everything one rig of a flourish draws: the two shades, the strokes, their tips and whether a rank seal lies under them. */
+  private record Look(Shade own, Shade gold, List<ProgressMagic.Flight> flights, PackLook brush, PackLook answer, boolean sealed) {
   }
 
   private record Glass(String name, double hue) {

@@ -1,6 +1,9 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.FxAnchors;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -14,13 +17,24 @@ public final class BlockingCues {
     static final Rgb ASH = new Rgb(90, 86, 82);
     static final Rgb BLOOD = new Rgb(176, 24, 24);
     static final Rgb RIFT = new Rgb(170, 90, 230);
-    static final Rgb ENCHANT = new Rgb(176, 124, 255);
     static final Rgb SAP = new Rgb(120, 190, 70);
-    static final Rgb WATER = new Rgb(92, 170, 230);
-    static final Rgb INK = new Rgb(34, 30, 52);
     static final Rgb POLLEN = new Rgb(250, 214, 80);
     static final Rgb CHRONO = new Rgb(232, 200, 120);
     static final Rgb STONE = new Rgb(150, 146, 138);
+    static final int GLASS = SkillMaterial.BLOCKING_GLASS.packed();
+    static final int SLATE = SkillMaterial.BLOCKING_SLATE.packed();
+    static final Id EDGE_RING = Shells.texture("edge_ring");
+    static final Id SLATE_BLOCK = Id.minecraft("polished_deepslate");
+    static final Id GLASS_BLOCK = Id.minecraft("light_blue_stained_glass");
+    /** The parry face's radius, and the rim annulus round it. */
+    static final double FACE_RADIUS = 0.42D;
+    static final double RIM_INNER = 0.38D;
+    static final double RIM_OUTER = 0.44D;
+    /** How far the parry's glass ring spreads from the rim. */
+    static final double RING_OUTER = 0.66D;
+    static final int PARRY_TICKS = 12;
+    static final int WARD_GONE = 10;
+    private static final Id LINE = Shells.texture("line");
 
     private BlockingCues() {
     }
@@ -31,20 +45,24 @@ public final class BlockingCues {
         shields(cues);
         walls(cues);
         BlockingHitCues.register(cues);
+        BlockingPairCues.register(cues);
+        BlockingPairCuesB.register(cues);
+        BlockingNetherCues.register(cues);
+        BlockingGolemancyCues.register(cues);
+        BlockingCraftingCues.register(cues);
+        BlockingExcavationCues.register(cues);
+        BlockingPickaxeCues.register(cues);
+        BlockingDiscoveryCues.register(cues);
+        BlockingEnchantingCues.register(cues);
+        BlockingHunterCues.register(cues);
+        BlockingKineticsCues.register(cues);
+        BlockingRangedCues.register(cues);
+        BlockingSeaborneCues.register(cues);
     }
 
     private static void guards(CueSet cues) {
-        cues.cue("parry", 8, (CueKit k) -> {
-            Vec3 facing = shieldFacing(k);
-            Vec3 shield = k.vector("dir", null) != null ? k.anchor() : shield(k, facing);
-            GearMeshes.targe(k, 0, GearMeshes.WHITE, shield, facing, 0.45D, 0, 8);
-            GearMeshes.glint(k, 2, 0xFFFFFF, shield.add(facing.multiply(0.1D)), 0.5D, 0, 5);
-            if (k.at(0)) {
-                k.scatter(k.brush("guard_spark").tint(GUARD), shield, 5, 0.3D, 0.08D);
-                k.sound("minecraft:item.shield.block", 1.0D, 1.6D);
-                k.sound("minecraft:block.bell.use", 0.6D, 1.9D);
-            }
-        });
+        cues.cue("parry", PARRY_TICKS, BlockingCues::parry);
+        cues.cue("mirror_guard", 8, BlockingCues::mirrorGuard);
         cues.cue("deflect", 10, (CueKit k) -> {
             if (k.flag("trail")) {
                 Vec3 motion = k.motion();
@@ -103,37 +121,6 @@ public final class BlockingCues {
                 k.sound("minecraft:block.bell.use", 0.4D, 1.4D);
             }
         });
-        cues.cue("punch", 10, (CueKit k) -> {
-            if (k.flag("uppercut")) {
-                Vec3 fist = k.at(0.0D, 0.4D, 0.0D);
-                GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xE0D8C8, k.anchor(), 0.2D, 1.3D, 0, 8);
-                if (k.at(0)) {
-                    k.cone(k.brush("guard_spark"), fist, Vec3.UP, 20.0D, 8, 0.25D, 0.45D);
-
-                    k.sound("minecraft:entity.iron_golem.attack", 1.0D, 0.8D);
-                }
-                Vec3 target = k.entity("target");
-                if (target != null && k.during(1, 6)) {
-                    k.point(k.brush("speedline"), target.add(0.0D, 0.3D, 0.0D), new Vec3(0.0D, -0.1D, 0.0D));
-                }
-                return;
-            }
-            Vec3 to = target(k);
-            int pips = Math.max(1, (int) k.number("pips", 1));
-            if (k.during(0, 4)) {
-                for (int pip = 0; pip < pips; pip++) {
-                    double t = Math.min(1.0D, (k.age() + pip * 0.4D) / 4.0D);
-                    Vec3 along = to.subtract(k.anchor());
-                    k.point(k.brush("guard_spark").tint(GUARD), k.anchor().add(along.multiply(t)).add(0.0D, Math.sin(t * Math.PI) * 0.5D, 0.0D),
-                            Vec3.ZERO);
-                }
-            }
-            if (k.at(5)) {
-                k.point(k.brush("impact_ring"), to, Vec3.ZERO);
-                k.scatter(k.brush("guard_spark").tint(GUARD), to, 6 + pips, 0.2D, 0.15D);
-                k.sound("minecraft:entity.iron_golem.attack", 0.9D, 1.0D);
-            }
-        });
         cues.cue("slash", 8, (CueKit k) -> {
             Vec3 forward = direction(k);
             Vec3 cutSide = CueKit.side(forward);
@@ -154,18 +141,6 @@ public final class BlockingCues {
             }
             GearMeshes.shock(k, 0, GearMeshes.SHOCK, BLOOD.packed() | 0x202020, k.at(0.0D, -1.0D, 0.0D), 0.3D, 1.8D, 1, 9);
         });
-        cues.cue("afterimage", 10, (CueKit k) -> {
-            double solid = Math.max(0.2D, Math.min(1.0D, k.number("solid", 0.5D)));
-            Vec3 shoulder = k.at(0.0D, 1.4D, 0.0D);
-            Vec3 facing = CueKit.flat(k.look()).lengthSquared() > 1.0E-6D ? CueKit.flat(k.look()).normalize() : new Vec3(0.0D, 0.0D, 1.0D);
-            GearMeshes.slash(k, 0, 0xC8CDFF, shoulder.add(0.0D, -0.3D, 0.0D), GearMeshes.lean(facing, 30.0D), facing, 0.95D, 70.0D, 100.0D, 0, 7);
-            if (k.at(0) && solid < 0.3D) {
-                k.point(k.brush("afterimage").tint(new Rgb(200, 205, 255)), shoulder, Vec3.ZERO);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.player.attack.nodamage", 0.4D, 1.6D);
-            }
-        });
         cues.cue("freeze", 200, (CueKit k) -> {
             double strength = k.envelope(4, 10);
             if (k.every(5) && k.count(1, strength) > 0) {
@@ -185,21 +160,6 @@ public final class BlockingCues {
             }
             if (k.at(0)) {
                 k.sound("minecraft:entity.arrow.shoot", 0.4D, 0.6D);
-            }
-        });
-        cues.cue("read_arc", 40, (CueKit k) -> {
-            Vec3 motion = k.motion();
-            if (motion.lengthSquared() < 1.0E-4D) {
-                return;
-            }
-            Vec3 at = k.anchor();
-            Vec3 velocity = motion;
-            double strength = 0.6D * GearMeshes.life(k, 3, 6);
-            for (int step = 0; step < 12; step++) {
-                Vec3 next = at.add(velocity.multiply(2.0D));
-                velocity = velocity.multiply(0.98D).add(0.0D, -0.1D, 0.0D);
-                GearMeshes.strand(k, step, GearMeshes.STRAND, GUARD.packed(), at, next, 0.035D, strength * (1.0D - step / 14.0D), step * 0.5D);
-                at = next;
             }
         });
         cues.cue("stun", 10, BlockingHitCues::wallSlam);
@@ -254,31 +214,7 @@ public final class BlockingCues {
                 }
             }
         });
-        cues.cue("glint_flow", 14, (CueKit k) -> {
-            Vec3 to = target(k);
-            Vec3 along = to.subtract(k.anchor());
-            if (k.during(0, 9)) {
-                double t = k.age() / 9.0D;
-                GearMeshes.swirl(k, 0, GearMeshes.STRAND, ENCHANT.packed(), k.anchor().add(along.multiply(t * 0.8D)), along, 0.22D,
-                        Math.min(0.6D, along.length() * 0.2D), k.age() * 0.5D, Math.sin(Math.PI * t));
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:block.enchantment_table.use", 0.7D, 1.4D);
-            }
-            GearMeshes.glint(k, 1, ENCHANT.packed(), to, 0.5D, 9, 5);
-            if (k.at(9)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.5D, 1.6D);
-            }
-        });
         cues.cue("rift_tear", 14, BlockingCues::riftTear);
-        cues.cue("ink", 10, (CueKit k) -> {
-            double radius = k.number("radius", 2.0D);
-            GearMeshes.shock(k, 0, GearMeshes.VEIL, INK.packed() | 0x101010, k.at(0.0D, -0.9D, 0.0D), 0.3D, radius, 0, 10);
-            if (k.at(0)) {
-                k.scatter(k.brush("ink").tint(INK), k.anchor(), 10, 0.3D, 0.08D + radius * 0.03D);
-                k.sound("minecraft:entity.glow_squid.squirt", 0.8D, 0.8D);
-            }
-        });
     }
 
     private static void shields(CueSet cues) {
@@ -286,22 +222,6 @@ public final class BlockingCues {
                 Vec3 shield, Vec3 facing) -> {
             if (kit.during(1, 6)) {
                 kit.point(kit.brush("ember").tint(FORGE), shield.add(kit.gauss(0.2D), -0.3D, kit.gauss(0.2D)), new Vec3(0.0D, 0.04D, 0.0D));
-            }
-        }));
-        cues.cue("temper_glyph", 14, (CueKit k) -> rim(k, "glyph", ENCHANT, "minecraft:block.enchantment_table.use", 0.6D, 1.2D,
-                (CueKit kit, Vec3 shield, Vec3 facing) -> {
-            if (kit.during(2, 10)) {
-                double t = (kit.age() - 2) / 8.0D;
-                GearMeshes.face(kit, 3, GearMeshes.STRAND, ENCHANT.packed(), shield.add(facing.multiply(0.6D - 0.5D * t)), facing, 0.15D, 0.45D - 0.2D * t,
-                        kit.age() * 0.3D, Math.sin(Math.PI * t));
-            }
-            GearMeshes.slash(kit, 4, FORGE.packed(), shield, facing, Vec3.UP, 0.45D, 160.0D, 30.0D, 10, 4);
-        }));
-        cues.cue("drench", 12, (CueKit k) -> rim(k, "tide_glint", WATER, "minecraft:entity.generic.splash", 0.4D, 1.4D,
-                (CueKit kit, Vec3 shield, Vec3 facing) -> {
-            if (kit.during(1, 9) && kit.every(2)) {
-                Vec3 edge = shield.add(CueKit.side(facing).multiply(kit.gauss(0.3D))).add(0.0D, -0.4D, 0.0D);
-                kit.point(kit.brush("minecraft:dripping_water"), edge, Vec3.ZERO);
             }
         }));
         cues.cue("sap", 12, (CueKit k) -> rim(k, "sprout", SAP, "minecraft:block.honey_block.slide", 0.5D, 1.3D,
@@ -313,20 +233,6 @@ public final class BlockingCues {
                 kit.point(kit.dust(SAP, 0.8F), shield.add(side.multiply(-0.4D + t * 0.8D)).add(0.0D, 0.3D - t * 0.6D, 0.0D), Vec3.ZERO);
             }
         }));
-        cues.cue("chain_links", 8, (CueKit k) -> {
-            Vec3 facing = shieldFacing(k);
-            Vec3 shield = shield(k, facing);
-            int pieces = Math.max(1, (int) k.number("pieces", 2.0D));
-            if (k.during(0, 3)) {
-                double angle = -80.0D + k.age() * 55.0D;
-                Vec3 link = shield.add(CueKit.side(facing).multiply(Math.cos(Math.toRadians(angle)) * 0.45D))
-                        .add(0.0D, Math.sin(Math.toRadians(angle)) * 0.45D, 0.0D);
-                k.scatter(k.brush("steel_spark").tint(STEEL), link, Math.min(3, pieces), 0.03D, 0.02D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:item.armor.equip_chain", 0.8D, 1.2D);
-            }
-        });
         cues.cue("resolve", 8, (CueKit k) -> {
             Vec3 facing = direction(k);
             Vec3 shield = k.anchor().add(facing.multiply(0.5D));
@@ -345,54 +251,6 @@ public final class BlockingCues {
                 k.sound("minecraft:block.amethyst_block.chime", 0.3D, k.number("pitch", 1.0D));
             }
             GearMeshes.slash(k, 0, STEEL.packed(), k.anchor(), CueKit.side(facing), facing, 0.5D, 30.0D + stacks * 15.0D, 40.0D, 3, 5);
-        });
-        cues.cue("ash_gutter", 6, (CueKit k) -> {
-            Vec3 facing = direction(k);
-            Vec3 shield = k.anchor().add(facing.multiply(0.5D));
-            GearMeshes.slash(k, 0, FORGE.packed(), shield, facing, Vec3.UP, 0.42D, 160.0D, -30.0D, 0, 6);
-            if (k.at(0)) {
-                k.scatter(k.brush("ember").tint(FORGE), shield, 3, 0.3D, 0.04D);
-                k.sound("minecraft:block.fire.extinguish", 0.3D, 1.6D);
-            }
-        });
-        cues.cue("stone_flecks", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.stone.step", 0.5D, 0.7D);
-            }
-        });
-        cues.cue("tonic_swirl", 12, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.brewing_stand.brew", 0.6D, 1.3D);
-            }
-            if (k.at(11)) {
-                k.sound("minecraft:entity.generic.drink", 0.4D, 1.4D);
-            }
-        });
-        cues.cue("spring", 8, (CueKit k) -> {
-            if (k.flag("struck")) {
-                if (k.at(0)) {
-                    k.cone(k.brush("minecraft:item_slime"), k.anchor(), k.look().multiply(-1.0D), 40.0D, 6, 0.1D, 0.2D);
-                    k.sound("minecraft:entity.slime.squish", 0.7D, 1.2D);
-                }
-                return;
-            }
-            Vec3 facing = shieldFacing(k);
-            Vec3 shield = shield(k, facing);
-            double flex = Math.sin(k.age() * Math.PI / 2.0D) * 0.12D;
-            GearMeshes.face(k, 0, GearMeshes.WARD, 0x8CDC78, shield.add(facing.multiply(flex)), facing, 0.0D, 0.42D, 0.0D, GearMeshes.life(k, 1, 4));
-            if (k.at(0)) {
-                k.sound("minecraft:block.piston.extend", 0.6D, 1.6D);
-            }
-        });
-        cues.cue("rune_knock", 9, (CueKit k) -> {
-            int count = Math.max(2, (int) k.number("count", 3.0D));
-            if (k.at(0)) {
-                k.cone(k.brush("glyph").tint(ENCHANT), k.anchor(), Vec3.UP, 70.0D, count, 0.08D, 0.16D);
-                k.sound("minecraft:block.enchantment_table.use", 0.6D, 0.7D);
-            }
-            if (k.at(8)) {
-                k.sound("minecraft:block.amethyst_cluster.break", 0.4D, 0.8D);
-            }
         });
         cues.cue("multi_armor", 6, (CueKit k) -> {
             Vec3 back = k.at(0.0D, 1.3D, 0.0D).subtract(CueKit.flat(k.look()).multiply(0.3D));
@@ -431,18 +289,6 @@ public final class BlockingCues {
     }
 
     private static void walls(CueSet cues) {
-        cues.cue("rampart", 14, (CueKit k) -> {
-            Id block = k.id("block", null);
-            int count = Math.max(1, (int) k.number("count", 3));
-            if (k.during(0, 6) && k.every(2)) {
-                k.cone(k.block(block), k.anchor(), Vec3.UP, 30.0D, 4 + count, 0.1D, 0.25D);
-                k.sound("minecraft:block.rooted_dirt.place", 0.6D, 0.7D + k.age() * 0.05D);
-            }
-            GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0x9A7A55, k.anchor(), 0.4D, 1.4D, 8, 6);
-            if (k.at(8)) {
-                k.sound("minecraft:block.gravel.place", 0.8D, 0.7D);
-            }
-        });
         cues.cue("ward_wall", 20, (CueKit k) -> {
             Vec3 facing = CueKit.flat(k.vector("facing", k.look()));
             Vec3 side = CueKit.side(facing.lengthSquared() > 1.0E-6D ? facing : new Vec3(0.0D, 0.0D, 1.0D));
@@ -500,6 +346,193 @@ public final class BlockingCues {
             GearMeshes.wall(k, 2, GearMeshes.WARD, WARD.packed(), k.anchor(), behind, reach * 0.6D, 140.0D, 0.0D, 1.3D * strength,
                     0.25D * strength, k.age() * 0.008D);
         });
+    }
+
+    /**
+     * A timed parry. Everyone else sees a blue-glass ward flare on the defender's raised shield inside a thin slate rim;
+     * the defender in first person sees only a glint and sparks at the shield's place low on the left of the screen.
+     */
+    static void parry(CueKit k) {
+        if (k.at(0)) {
+            k.sound("minecraft:item.shield.block", 1.0D, 1.6D);
+            k.sound("minecraft:block.bell.use", 0.6D, 1.9D);
+        }
+        if (k.firstPersonActor()) {
+            Vec3 hand = handPoint(k);
+            GearMeshes.glint(k, 2, GLASS, hand, 0.25D, 0, 4);
+            if (k.at(0)) {
+                k.scatter(k.brush("guard_spark").tint(SkillMaterial.BLOCKING_GLASS), hand, 4, 0.08D, 0.03D);
+            }
+            return;
+        }
+        Vec3 facing = guardFacing(k);
+        Vec3 point = shieldPoint(k, facing);
+        GearMeshes.face(k, 0, GearMeshes.WARD, GLASS, point.add(facing.multiply(0.08D)), facing, 0.0D, FACE_RADIUS, 0.0D,
+                wardFlare(k.age(), Math.max(1, k.integer("hitstop", 1))));
+        double rim = k.age() <= 5 ? 0.9D : Math.max(0.0D, 0.9D * (8 - k.age()) / 3.0D);
+        if (rim > 0.0D) {
+            k.mesh(1, WorldMeshes.disc(EDGE_RING, point.add(facing.multiply(0.09D)), RIM_INNER, RIM_OUTER).axis(facing).segments(32)
+                    .tint(SLATE).alpha(rim));
+        }
+        double ring = GearMeshes.window(k, 1, 5);
+        if (ring >= 0.0D) {
+            double outer = RIM_OUTER + ring * (RING_OUTER - RIM_OUTER);
+            k.mesh(2, WorldMeshes.disc(EDGE_RING, point.add(facing.multiply(0.1D)), outer - 0.04D, outer).axis(facing).segments(32)
+                    .tint(GLASS).alpha(0.8D * (1.0D - ring)));
+        }
+        if (k.age() >= 5) {
+            Vec3 rimFoot = point.add(0.0D, -RIM_INNER, 0.0D);
+            Vec3 floor = k.groundAt(rimFoot);
+            double floorY = floor == null ? rimFoot.y() - 0.8D : floor.y();
+            TradeArt.chipsOut(k, 3, rimFoot, facing, GLASS_BLOCK, TradeArt.Chips.settle(3, 0.04D, 0.04D, floorY).size(0.06D, 0.08D),
+                    k.age() - 5, PARRY_TICKS - 5);
+        }
+        if (k.at(0)) {
+            k.scatter(k.brush("guard_spark").tint(SkillMaterial.BLOCKING_SLATE), point, 5, 0.1D, 0.05D);
+        }
+    }
+
+    /** The parry face's strength: up over ticks 0 and 1, held for {@code hold} ticks, gone by tick 10. */
+    static double wardFlare(int age, int hold) {
+        if (age < 2) {
+            return (age + 1) / 2.0D;
+        }
+        int held = 1 + hold;
+        if (age <= held) {
+            return 1.0D;
+        }
+        return held >= WARD_GONE ? 0.0D : Math.max(0.0D, (WARD_GONE - age) / (double) (WARD_GONE - held));
+    }
+
+    /**
+     * Mirror Guard's return, on top of the parry flash: a light sweep crosses the shield face like a mirror; a melee
+     * return also runs a glass strand to the attacker and breaks glass bits off it on the tick the damage lands.
+     */
+    static void mirrorGuard(CueKit k) {
+        boolean shot = k.flag("shot");
+        boolean melee = k.flag("melee");
+        boolean firstPerson = k.firstPersonActor();
+        Vec3 facing = guardFacing(k);
+        Vec3 point = firstPerson ? handPoint(k) : shieldPoint(k, facing);
+        double scale = firstPerson ? 0.6D : 1.0D;
+        int start = shot ? 0 : 1;
+        double share = GearMeshes.window(k, start, 3);
+        if (share >= 0.0D) {
+            double radius = FACE_RADIUS * scale;
+            double offset = (-1.0D + 2.0D * share) * radius * 0.85D;
+            double half = Math.sqrt(Math.max(0.0D, radius * radius - offset * offset));
+            Vec3 at = point.add(facing.multiply(0.1D)).add(CueKit.side(facing).multiply(offset));
+            k.mesh(0, WorldMeshes.card(LINE, at, new double[]{0.03D * scale, 0.03D * scale}, new double[]{half, -half})
+                    .across(CueKit.side(facing)).tint(0xFFFFFF).alpha(0.6D));
+        }
+        if (shot) {
+            if (k.at(0)) {
+                k.sound("minecraft:block.glass.hit", 0.6D, 1.4D);
+            }
+            return;
+        }
+        Vec3 contact = k.vector(CueKit.CONTACT, null);
+        if (!melee || contact == null) {
+            return;
+        }
+        Vec3 from = point;
+        if (firstPerson && contact.subtract(point).length() > CueKit.NEAR_CAMERA) {
+            from = point.add(contact.subtract(point).normalize().multiply(CueKit.NEAR_CAMERA));
+        }
+        GearMeshes.streak(k, 1, GearMeshes.STRAND, GLASS, from, contact, 0.05D, 1, 2);
+        if (k.age() >= 2) {
+            Vec3 floor = k.groundAt(contact);
+            double floorY = floor == null ? contact.y() - 0.9D : floor.y();
+            TradeArt.chipsOut(k, 2, contact, null, GLASS_BLOCK, TradeArt.Chips.settle(3, 0.05D, 0.05D, floorY).size(0.06D, 0.08D),
+                    k.age() - 2, 8);
+        }
+        if (k.at(1)) {
+            k.sound("minecraft:block.glass.hit", 0.6D, 1.4D);
+        }
+        if (k.at(2)) {
+            k.sound(Id.minecraft("entity.player.attack.crit"), contact, 0.6D, 1.2D);
+        }
+    }
+
+    /**
+     * Which way a raised shield faces, always level: vector {@code dir}, else toward entity {@code attacker}, else the
+     * followed entity's look with its pitch dropped.
+     */
+    static Vec3 guardFacing(CueKit k) {
+        Vec3 dir = k.vector("dir", null);
+        if (dir != null && CueKit.flat(dir).lengthSquared() > 1.0E-6D) {
+            return CueKit.flat(dir).normalize();
+        }
+        Vec3 attacker = k.entity("attacker");
+        if (attacker != null && CueKit.flat(attacker.subtract(k.anchor())).lengthSquared() > 1.0E-6D) {
+            return CueKit.flat(attacker.subtract(k.anchor())).normalize();
+        }
+        return unitLevel(k.look(), new Vec3(0.0D, 0.0D, 1.0D));
+    }
+
+    /**
+     * The raised shield's face for a body anchored at its feet and facing {@code facing}: shield height up, ahead, and to
+     * the off-hand side from the synced main arm. Pitch never moves it.
+     */
+    static Vec3 shieldPoint(CueKit k, Vec3 facing) {
+        Vec3 looking = unitLevel(k.look(), new Vec3(0.0D, 0.0D, 1.0D));
+        double offHand = k.handSide(false).dot(CueKit.side(looking)) >= 0.0D ? 1.0D : -1.0D;
+        return k.anchor().add(0.0D, FxAnchors.SHIELD_HEIGHT, 0.0D).add(facing.multiply(FxAnchors.SHIELD_FORWARD))
+                .add(CueKit.side(facing).multiply(offHand * FxAnchors.SHIELD_SIDE));
+    }
+
+    /** Where the off-hand shield shows on a first-person screen, low and to that side; the shield point without a camera. */
+    static Vec3 handPoint(CueKit k) {
+        Vec3 view = k.handView(false);
+        return view == null ? shieldPoint(k, guardFacing(k)) : view;
+    }
+
+    /** The hand point dropped a little, for a part on the shield that stays up for most of a cue. */
+    static Vec3 lowHand(CueKit k) {
+        return handPoint(k).add(0.0D, -0.15D, 0.0D);
+    }
+
+    /** The hand point for the first-person actor, the shield point for everyone else. */
+    static Vec3 guardPoint(CueKit k, Vec3 facing) {
+        return k.firstPersonActor() ? handPoint(k) : shieldPoint(k, facing);
+    }
+
+    /** The raised shield face of another body standing at {@code feet} and facing {@code facing}, right-handed. */
+    static Vec3 shieldOf(Vec3 feet, Vec3 facing) {
+        return feet.add(0.0D, FxAnchors.SHIELD_HEIGHT, 0.0D).add(facing.multiply(FxAnchors.SHIELD_FORWARD))
+                .add(CueKit.side(facing).multiply(-FxAnchors.SHIELD_SIDE));
+    }
+
+    /** Where a pressed patch sits and how large it is this tick. */
+    record Press(Vec3 at, double size) {
+    }
+
+    /**
+     * A patch pressed up into the shield's lower rim below {@code face}: it rises 0.25 blocks into place over three
+     * ticks, then shrinks into the rim over the next two. Null once it is gone.
+     */
+    static Press rimPress(CueKit k, Vec3 face, double scale) {
+        int age = k.age();
+        if (age > 5) {
+            return null;
+        }
+        Vec3 rim = face.add(0.0D, -RIM_OUTER * scale, 0.0D);
+        double rise = Shells.ease(Math.min(1.0D, (age + 1) / 3.0D));
+        double size = age <= 3 ? scale : scale * Math.max(0.0D, (5 - age) / 2.0D);
+        return new Press(rim.add(0.0D, -0.25D * (1.0D - rise), 0.0D), size);
+    }
+
+    /** A seam closing round the shield rim from the top, {@code progress} of the way round. */
+    static WorldMeshes.Mesh seam(Vec3 face, Vec3 facing, double scale, double progress) {
+        double top = Math.PI / 2.0D;
+        return WorldMeshes.disc(EDGE_RING, face, RIM_INNER * scale, RIM_OUTER * scale).axis(facing).segments(32)
+                .sweep(top, top + Math.PI * 2.0D * Math.max(0.02D, progress));
+    }
+
+    /** {@code vector} laid level and made unit, else {@code fallback}. */
+    static Vec3 unitLevel(Vec3 vector, Vec3 fallback) {
+        Vec3 level = vector == null ? Vec3.ZERO : CueKit.flat(vector);
+        return level.lengthSquared() < 1.0E-6D ? fallback : level.normalize();
     }
 
     /** A rift tear: opening at the anchor, a trail to vector {@code to}, a burst, or a mouth swallowing an item. */
@@ -571,11 +604,6 @@ public final class BlockingCues {
         Vec3 dir = k.vector("dir", null);
         Vec3 facing = dir != null && dir.lengthSquared() > 1.0E-6D ? dir : k.look();
         return facing.normalize();
-    }
-
-    /** The shield face in front of a player anchored at the feet. */
-    private static Vec3 shield(CueKit k, Vec3 facing) {
-        return k.at(0.0D, 1.2D, 0.0D).add(CueKit.flat(facing).multiply(0.5D));
     }
 
     /** The end of a tether: entity or vector argument {@code to}, else the anchor. */

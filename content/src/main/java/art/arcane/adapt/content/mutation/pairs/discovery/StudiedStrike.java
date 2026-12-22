@@ -109,7 +109,7 @@ public final class StudiedStrike extends PairAbility<StudiedStrike.Config> {
     cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(DiscoveryDeclarations.CUE_STUDY_STRIKE,
             FxArgs.builder().vector("direction", use.player().location().direction()).build()), FxPriority.COMBAT,
         FxKind.AESTHETIC, use.player(), (FxEmitter fallback) -> fallback
-            .particle(Particles.CRIT, 12, 0, 0, 0, 0.3D, 0.1D));
+            .particle(Particles.CRIT, 6, 0, 0, 0, 0.3D, 0.1D));
     return Outcome.INSTANT;
   }
 
@@ -135,14 +135,14 @@ public final class StudiedStrike extends PairAbility<StudiedStrike.Config> {
     @ConfigDoc(value = "Ticks the crosshair stays on a studied creature for a client with the mod.", impact = "Higher values keep the mark longer.")
     int crosshairTicks = 200;
     @ConfigDoc(value = "How long you study a creature at levels 1, 2 and 3, in milliseconds.", impact = "Lower values ready the blow faster.")
-    long[] studyMillisByLevel = {3000L, 2500L, 2000L};
+    long[] studyMillisByLevel = {2000L, 1500L, 1000L};
     @ConfigDoc(value = "Finishing bonus without Duelist's Verdict, as a share of the hit.", impact = "Higher values make the studied hit stronger.")
     double finishingBonus = 0.35D;
     @ConfigDoc(value = "Farthest a creature can be studied from, in blocks.", impact = "Higher values study from farther away.")
     double gazeRange = 16D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{18_000L, 13_000L, 8000L};
     }
   }
 }

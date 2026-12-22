@@ -5,12 +5,15 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -22,9 +25,11 @@ import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCurseCleansing;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingScripts;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingSoulVault;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingTomeRebinding;
 import art.arcane.adapt.content.adaptation.enchanting.SoulDropsEvent;
+import art.arcane.adapt.content.fx.PackScene;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
@@ -48,10 +53,12 @@ import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -61,7 +68,6 @@ import java.util.UUID;
  * player carrying the item has this upgrade.
  */
 public class Soulforged extends SkillUpgrade<Soulforged.Config> {
-  private static final Rgb SOUL_GOLD = new Rgb(250, 214, 90);
   public static final Id ID = Id.adapt("enchanting/upgrade/soulforged");
 
   private final EnchantingSoulVault vault = new EnchantingSoulVault(this, new EnchantingSoulVault.Feedback() {
@@ -89,6 +95,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
   });
 
   private static final Id ENCHANTING_TABLE = Id.minecraft("enchanting_table");
+  private static final int GLOW_PACK_TICKS = 10;
 
   public Soulforged() {
     super(ID);
@@ -114,6 +121,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
   public void unregister() {
     vault.clear();
     EnchantingAscension.unhook();
+    EnchantingScripts.unhook();
     super.unregister();
   }
 
@@ -171,11 +179,11 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
     List<ItemRef> drops = e.drops();
     for (int index = 0; index < drops.size(); index++) {
       ItemRef drop = drops.get(index);
-      if (EnchantingAscension.hasAscension(drop)) {
-        ItemRef dormant = drop.copy();
-        if (EnchantingAscension.settle(dormant, false)) {
-          drops.set(index, dormant);
-        }
+      ItemRef dormant = drop.copy();
+      boolean slept = EnchantingAscension.hasAscension(drop) && EnchantingAscension.settle(dormant, false);
+      slept |= EnchantingScripts.sleep(dormant);
+      if (slept) {
+        drops.set(index, dormant);
       }
     }
   }
@@ -184,11 +192,11 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
   public void on(PlayerDropItemEvent e) {
     ItemEntityRef dropped = e.itemDrop();
     ItemRef item = dropped.item();
-    if (EnchantingAscension.hasAscension(item)) {
-      ItemRef dormant = item.copy();
-      if (EnchantingAscension.settle(dormant, false)) {
-        dropped.setItem(dormant);
-      }
+    ItemRef dormant = item.copy();
+    boolean slept = EnchantingAscension.hasAscension(item) && EnchantingAscension.settle(dormant, false);
+    slept |= EnchantingScripts.sleep(dormant);
+    if (slept) {
+      dropped.setItem(dormant);
     }
   }
 
@@ -197,6 +205,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
     InventoryRef top = e.player().openMenuInventory();
     if (top != null) {
       settle(top, 0);
+      EnchantingScripts.sleep(top);
     }
   }
 
@@ -207,9 +216,9 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
       return;
     }
     ItemRef settled = result.copy();
-    boolean changed = e.kind() == InventoryKind.GRINDSTONE
-        ? EnchantingAscension.strip(settled)
-        : EnchantingAscension.clampForeign(settled);
+    boolean grindstone = e.kind() == InventoryKind.GRINDSTONE;
+    boolean changed = grindstone ? EnchantingAscension.strip(settled) : EnchantingAscension.clampForeign(settled);
+    changed |= grindstone ? EnchantingScripts.strip(settled) : EnchantingScripts.sleep(settled);
     if (changed) {
       e.setResult(settled);
     }
@@ -234,25 +243,29 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerExpChangeEvent e) {
-    PlayerRef p = e.player();
-    if (e.amount() <= 0) {
+    charge(e.player(), e.amount());
+  }
+
+  /** Charges the player's linked gear with {@code points} of collected experience, as picking up orbs does. */
+  public void charge(PlayerRef player, int points) {
+    if (points <= 0) {
       return;
     }
 
-    int level = getActiveLevel(p);
+    int level = getActiveLevel(player);
     if (level <= 0) {
       return;
     }
 
-    int slot = vault.linkedSlot(p);
+    int slot = vault.linkedSlot(player);
     if (slot < 0) {
       return;
     }
 
-    ItemRef linked = p.inventory().item(slot);
+    ItemRef linked = player.inventory().item(slot);
     int curses = EnchantingCurseCleansing.hasStrippableCurse(linked) ? EnchantingCurseCleansing.countCurses(linked) : 0;
     ItemRef grown = curses > 0 ? EnchantingCurseCleansing.stripCurses(linked) : linked.copy();
-    int gain = Math.max(1, (int) Math.round(e.amount() * getChargeRate(level)));
+    int gain = Math.max(1, (int) Math.round(points * getChargeRate(level)));
     EnchantingEchoes.Charge charge = EnchantingEchoes.charge(grown, gain, Math.max(1, getConfig().chargeThreshold));
     if (!charge.changed() && curses <= 0) {
       return;
@@ -261,16 +274,36 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
     if (charge.upgraded() != null) {
       EnchantingAscension.markGrown(grown, charge.upgraded());
     }
-    p.inventory().setItem(slot, grown);
+    player.inventory().setItem(slot, grown);
     if (curses > 0) {
-      shed(p, curses);
+      shed(player, curses);
     }
     if (charge.upgraded() != null) {
-      addStat(p, "enchanting.soulforged.levels-grown", 1);
-      EnchantingEchoes.announce(p, charge.upgraded());
-      cue(p, MutationCue.BOON);
-      glow(p);
+      addStat(player, "enchanting.soulforged.levels-grown", 1);
+      EnchantingEchoes.announce(player, charge.upgraded());
+      cue(player, MutationCue.BOON);
+      glow(player);
     }
+  }
+
+  /**
+   * Ascends {@code enchantment} on {@code item} in place when it sits at its vanilla maximum, is on the ascendable list,
+   * has no script entry and the item is under the ascension cap for {@code holder}'s level. Costs nothing and needs no
+   * link; the caller pays and writes the item back.
+   */
+  public boolean ascendCapped(PlayerRef holder, ItemRef item, Id enchantment) {
+    int level = getConfig().ascension ? getActiveLevel(holder) : 0;
+    if (level <= 0 || item == null || item.isEmpty() || !getConfig().ascendable.contains(enchantment.toString())) {
+      return false;
+    }
+    int max = AdaptApi.platform().host().registries().enchantmentMaxLevel(enchantment);
+    Set<Id> done = EnchantingAscension.ascended(item);
+    if (max <= 1 || item.enchantmentLevel(enchantment) != max || done.contains(enchantment)
+        || done.size() >= getAscensions(level) || EnchantingScripts.scripted(item).contains(enchantment)) {
+      return false;
+    }
+    EnchantingAscension.ascend(item, enchantment);
+    return true;
   }
 
   private boolean ascend(PlayerRef p, BlockRef block, int level) {
@@ -314,6 +347,7 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
   void settleInventory(PlayerRef p) {
     int level = getConfig().ascension ? getActiveLevel(p) : 0;
     settle(p.inventory(), level > 0 ? getAscensions(level) : 0);
+    EnchantingScripts.settle(p);
   }
 
   /** Puts every ascended item in {@code inventory} to sleep, for when nothing is left to keep it awake. */
@@ -342,13 +376,20 @@ public class Soulforged extends SkillUpgrade<Soulforged.Config> {
             .particle(Particles.END_ROD, 4, 0, 0.3D, 0, 0.2D, 0.03D));
   }
 
+  /** A small ink curl round the held item the upgrade just acted on; the plain ring stays at the hand too. */
   private void glow(PlayerRef p) {
-    EnchantingCues.play(this, p.location().add(0D, 1.0D, 0D), EnchantingDeclarations.CUE_SOULFORGED_AWAKE, FxArgs.EMPTY,
-        FxPriority.TRANSITION, p, (FxEmitter fx) -> {
-          TradeLooks.glyphsRig(this, p.location().add(0D, 0.1D, 0D), 0.7D, 0.55D, 1.1D, true, 12, SOUL_GOLD,
-              FxKind.AESTHETIC, p);
-          fx.particle(Particles.ENCHANT, 4, 0, 0.6D, 0, 0.4D, 0.05D);
+    Loc hand = FxAnchors.hand(p, Hand.MAIN_HAND);
+    EnchantingCues.play(this, hand, EnchantingDeclarations.CUE_SOULFORGED_AWAKE, FxArgs.EMPTY, FxPriority.TRANSITION, p,
+        (FxEmitter fx) -> {
+          TradeLooks.glyphsRig(this, hand, 0.3D, 0.25D, 0.2D, false, 10, SkillMaterial.ENCHANTING_INK, FxKind.AESTHETIC, p);
+          fx.particle(Particles.ENCHANT, 4, 0, 0, 0, 0.15D, 0.03D);
         });
+    PackScene ring = PackScene.open(this, hand, 48D, GLOW_PACK_TICKS + 12, FxKind.AESTHETIC, p, 1D);
+    if (ring != null) {
+      ring.part(PackLook.GLYPH_RING, SkillMaterial.ENCHANTING_INK, Vec3.ZERO, new Vec3(0.6D, 0.6D, 0.6D), Quat.IDENTITY, 0D);
+      ring.show();
+      ring.later(GLOW_PACK_TICKS, () -> ring.end(4, 1D));
+    }
   }
 
   int getSaveCost(int level) {

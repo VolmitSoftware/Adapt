@@ -55,7 +55,7 @@ class HotRicochetTest {
     FakeProjectile bounced = flying(arrow);
     assertThat(bounced.velocity().z()).isLessThan(0D);
     archery.hit(bounced, zombie, 3D);
-    assertThat(zombie.fireTicks()).isEqualTo(40);
+    assertThat(zombie.fireTicks()).isEqualTo(80);
   }
 
   @Test
@@ -67,7 +67,7 @@ class HotRicochetTest {
     archery.hitBlock(arrow, WALL, BlockFace.NORTH);
     archery.hit(flying(arrow), zombie, 3D);
 
-    assertThat(zombie.fireTicks()).isEqualTo(80);
+    assertThat(zombie.fireTicks()).isEqualTo(160);
   }
 
   @Test

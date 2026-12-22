@@ -18,6 +18,8 @@ import art.arcane.adapt.api.mutation.SkillPair;
 import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.DarkMode;
+import art.arcane.adapt.engine.preference.HudLines;
+import art.arcane.adapt.engine.preference.PlayerSetting;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillRegistry;
@@ -45,9 +47,15 @@ public final class CatalogViews {
     long revision = registry.getCatalogRevision();
     String locale = AdaptLanguage.locale(viewer);
     List<SkillView> skills = LanguageAudience.call(viewer, () -> skills(registry, mutations, keptApart));
-    List<PreferenceView> preferences = LanguageAudience.call(viewer, () -> List.of(
-        personalPreference("", AestheticEffects.PREFERENCE, AestheticEffects.policy(), AestheticEffects.editable()),
-        personalPreference("", DarkMode.PREFERENCE, DarkMode.SETTING.policy(), DarkMode.SETTING.editable())));
+    List<PreferenceView> preferences = LanguageAudience.call(viewer, () -> {
+      List<PreferenceView> personal = new ArrayList<>();
+      personal.add(personalPreference("", AestheticEffects.PREFERENCE, AestheticEffects.policy(), AestheticEffects.editable()));
+      for (PlayerSetting<CommonPreferences.Toggle> line : HudLines.settings()) {
+        personal.add(personalPreference("", line.preference(), line.policy(), line.editable()));
+      }
+      personal.add(personalPreference("", DarkMode.PREFERENCE, DarkMode.SETTING.policy(), DarkMode.SETTING.editable()));
+      return List.copyOf(personal);
+    });
     MasterworkView masterwork = LanguageAudience.call(viewer, () -> masterwork(registry));
     return new CatalogView(revision, locale, skills, preferences, masterwork);
   }

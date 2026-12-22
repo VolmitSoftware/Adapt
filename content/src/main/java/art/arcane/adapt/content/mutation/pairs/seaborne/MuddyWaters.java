@@ -94,6 +94,6 @@ public final class MuddyWaters extends PairAbility<MuddyWaters.Config> {
   @ConfigDescription("Fishing in water with a sand, clay, gravel or mud bottom can hook Treasure Hunter's loot instead of a fish.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a catch over a soft bottom is treasure at levels 1, 2 and 3.", impact = "Higher values hook treasure more often.")
-    double[] chanceByLevel = {0.05D, 0.08D, 0.12D};
+    double[] chanceByLevel = {0.1D, 0.16D, 0.25D};
   }
 }

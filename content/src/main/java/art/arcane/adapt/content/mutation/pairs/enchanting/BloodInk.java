@@ -12,8 +12,10 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -58,7 +60,7 @@ public final class BloodInk extends PairAbility<BloodInk.Config> {
     if (!EnchantingPairKit.charge(player, Hand.OFF_HAND, Math.max(1, gain))) {
       return Outcome.MISSED;
     }
-    EnchantingPairKit.feedBook(this, e.entity().location().add(0, 1D, 0), player, Hand.OFF_HAND, AdaptParticles.BLOOD_MOTE, AdaptParticles.BLOOD_MOTE, null,
+    EnchantingPairKit.feedBook(this, EnchantingDeclarations.CUE_FEED, e.entity().location().add(0, 1D, 0), player, Hand.OFF_HAND, AdaptParticles.BLOOD_MOTE, AdaptParticles.BLOOD_MOTE, null, EnchantingCues.FEED_LIFT, EnchantingPairKit.NO_EXTRA,
         (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 3, 0, 0, 0, 0.2D, 0.02D));
     return Outcome.INSTANT;
   }
@@ -66,6 +68,6 @@ public final class BloodInk extends PairAbility<BloodInk.Config> {
   @ConfigDescription("Sword kills charge the enchanted book in your off hand by the victim's maximum health.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the victim's maximum health added as charge at levels 1, 2 and 3; 120 charge raises one enchantment a level.", impact = "Higher values fill books faster.")
-    double[] shareByLevel = {0.25D, 0.5D, 0.75D};
+    double[] shareByLevel = {0.5D, 0.75D, 1D};
   }
 }

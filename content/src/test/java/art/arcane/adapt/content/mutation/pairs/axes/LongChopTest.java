@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.platform.entity.Hand;
@@ -10,13 +11,16 @@ import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.Clicks;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeLiving;
+import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -38,6 +42,17 @@ class LongChopTest {
   @AfterEach
   void stop() {
     axes.close();
+  }
+
+  @Test
+  void cleaveReachesThroughOpenSpaceOnly() {
+    axes.bench.ability("axes", "rift", AbilitySlot.SECOND, 3);
+    axes.learn("axes", SunderingCleave.ID, SunderingCleave.class, 3);
+    assertThat(AxesKit.cleaveRadius(axes.bench.player)).isEqualTo(9D);
+    FakeLiving first = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 2.5D);
+    FakeLiving rear = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 8.5D);
+    axes.bench.kit.hit(axes.bench.player, first, 9D, false);
+    assertThat(rear.damageTaken()).isPositive();
   }
 
   @Test

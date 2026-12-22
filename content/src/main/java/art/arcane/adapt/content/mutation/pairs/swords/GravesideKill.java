@@ -120,7 +120,7 @@ public final class GravesideKill extends PairAbility<GravesideKill.Config> {
   @ConfigDescription("A sword kill on soft ground can open a grave that a shovel digs for a treasure roll.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a sword kill on soft ground opens a grave, at levels 1, 2 and 3.", impact = "Higher values open more graves.")
-    double[] chanceByLevel = {0.20D, 0.35D, 0.50D};
+    double[] chanceByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "How long a grave stays open for your shovel, in milliseconds.", impact = "Higher values give more time to dig.")
     long graveMillis = 30_000L;
   }

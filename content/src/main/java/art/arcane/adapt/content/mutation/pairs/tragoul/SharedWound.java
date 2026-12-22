@@ -102,6 +102,6 @@ public final class SharedWound extends PairAbility<SharedWound.Config> {
   @ConfigDescription("Mobs that share a sword hit through Globe of Pain bleed as Bloody Blade bleeds.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most sharing mobs that bleed, at levels 1, 2 and 3.", impact = "Higher values spread the bleed through bigger crowds.")
-    int[] mobsByLevel = {1, 2, 3};
+    int[] mobsByLevel = {2, 3, 5};
   }
 }

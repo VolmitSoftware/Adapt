@@ -468,13 +468,28 @@ public abstract class AdaptScreen extends KitScreen {
             case FAILURE -> Snackbar.Tone.FAILURE;
             case INFO -> Snackbar.Tone.INFO;
         };
-        snackbar.show(tone, text);
         String answered = pendingAction;
+        Snackbar.Herald look = answered != null && kind == FeedbackKind.SUCCESS ? herald(answered) : null;
+        if (look != null) {
+            snackbar.herald(tone, text, look);
+        } else {
+            snackbar.show(tone, text);
+        }
         pendingAction = null;
         if (answered != null) {
             answered(answered, kind);
         }
         refreshNow();
+    }
+
+    /** How a successful answer to the request named {@code action} is heralded over the book, or null for the slip alone. */
+    protected Snackbar.Herald herald(String action) {
+        return null;
+    }
+
+    @Override
+    protected void paintOver(UiFrame over) {
+        snackbar.paintHerald(over, frame.bounds());
     }
 
     /** Called when the request named {@code action} got its answer, before the page refreshes. */

@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.taming.TamingBeastRecall;
 import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.platform.entity.Hand;
@@ -14,6 +17,7 @@ import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,6 +29,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** Crafting leading Taming, third ability: Pet Collar marks pets for a far recall. */
 class PetCollarTest {
@@ -36,6 +41,7 @@ class PetCollarTest {
   @BeforeEach
   void start() {
     craft = new CraftingBench(data, SkillTaming.class, "taming");
+    floor();
   }
 
   @AfterEach
@@ -123,6 +129,80 @@ class PetCollarTest {
     craft.bench.advance(1);
 
     assertThat(wolf.location().distanceSquared(craft.bench.player.location())).isLessThan(4D);
+  }
+
+  @Test
+  void aCalledPetLandsAheadOfThePlayerFacingThem() {
+    FakeLiving wolf = collaredFarAway();
+    List<AdaptEffectEvent> calls = craft.cues(CraftingPairCues.COLLAR_CALL);
+    craft.bench.advance(4);
+
+    recallClick();
+    craft.bench.advance(1);
+
+    Loc player = craft.bench.player.location();
+    assertThat(wolf.location().distance(player)).isBetween(1D, 2.1D);
+    assertThat(wolf.location().blockX() == player.blockX() && wolf.location().blockZ() == player.blockZ()).isFalse();
+    Vec3 toPlayer = player.position().subtract(wolf.location().position());
+    assertThat(wolf.location().direction().x() * toPlayer.x() + wolf.location().direction().z() * toPlayer.z()).isPositive();
+    assertThat(calls).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.args().id("ground", null)).isEqualTo(Id.minecraft("stone"));
+      assertThat(event.args().number("neck", 0D)).isCloseTo(wolf.height() * 0.8D, within(1.0E-9D));
+    });
+  }
+
+  @Test
+  void twoCalledPetsLandOnDifferentBlocks() {
+    PetCollar collar = craft.ability(AbilitySlot.THIRD, 3, PetCollar.class);
+    craft.learn("taming", "tame/beast_recall", 1, TamingBeastRecall.class);
+    FakeLiving first = tracked();
+    FakeLiving second = tracked();
+    put(collar, first);
+    craft.bench.advance(4);
+    put(collar, second);
+    first.teleport(new Loc(craft.bench.world, 40D, 61D, 40D), TeleportCause.PLUGIN);
+    second.teleport(new Loc(craft.bench.world, -40D, 61D, -40D), TeleportCause.PLUGIN);
+    craft.bench.player.holding(collar.collar());
+    craft.bench.player.setSneaking(true);
+    craft.bench.advance(4);
+
+    recallClick();
+    craft.bench.advance(1);
+
+    assertThat(first.location().distance(craft.bench.player.location())).isLessThan(2.5D);
+    assertThat(second.location().distance(craft.bench.player.location())).isLessThan(2.5D);
+    assertThat(first.location().blockX() == second.location().blockX() && first.location().blockZ() == second.location().blockZ())
+        .isFalse();
+  }
+
+  private FakeLiving tracked() {
+    FakeLiving wolf = pet(craft.bench.player.uuid());
+    craft.bench.platform.host().track(wolf);
+    return wolf;
+  }
+
+  @Test
+  void withNoSafeGroundThePetStaysWhereItIs() {
+    FakeLiving wolf = collaredFarAway();
+    for (int x = -4; x <= 4; x++) {
+      for (int z = -4; z <= 4; z++) {
+        craft.bench.world.set(x, SignatureBench.Y - 1, z, "air");
+      }
+    }
+    craft.bench.advance(4);
+
+    recallClick();
+    craft.bench.advance(1);
+
+    assertThat(wolf.location().distanceSquared(craft.bench.player.location())).isGreaterThan(100D);
+  }
+
+  private void floor() {
+    for (int x = -4; x <= 4; x++) {
+      for (int z = -4; z <= 4; z++) {
+        craft.bench.world.set(x, SignatureBench.Y - 1, z, "stone");
+      }
+    }
   }
 
   /** A sneaking collar click from a stack of two, the pet then sent far off. */

@@ -4,6 +4,8 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,29 +14,26 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.xp.XpProvenance;
-import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
-import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
+import art.arcane.adapt.content.mutation.pairs.CropGrowth;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
-import art.arcane.adapt.platform.world.BlockStateRef;
-import art.arcane.adapt.platform.world.WorldRef;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.content.skill.SwordsDeclarations;
 
 /** Swords leading Herbalism, third ability: a sword kill on grass or farmland grows the crops around the body a stage. */
 public final class FedFurrows extends PairAbility<FedFurrows.Config> {
   private static final Id GRASS_BLOCK = Id.minecraft("grass_block");
   private static final Id FARMLAND = Id.minecraft("farmland");
+
+  private final CropGrowth.Reserve reserve = new CropGrowth.Reserve(playerState());
 
   public FedFurrows(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("hay_block"));
@@ -57,12 +56,24 @@ public final class FedFurrows extends PairAbility<FedFurrows.Config> {
       return;
     }
     LivingRef victim = e.entity();
+    if (e.platformCancelled() || victim instanceof PlayerRef || Mutations.farmed(killer, victim)) {
+      return;
+    }
     BlockRef feet = victim.world().blockAt(victim.location());
     Id ground = feet.relative(BlockFace.DOWN).type();
     if (!GRASS_BLOCK.equals(ground) && !FARMLAND.equals(ground) && !FARMLAND.equals(feet.type())) {
+      reserve.save(killer, byLevel(getConfig().storedByLevel, getActiveLevel(killer)));
       return;
     }
-    fire(killer, null, victim.location(), Mutations.farmed(killer, victim));
+    fire(killer, null, victim.location(), false);
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void plant(PlayerInteractEvent event) {
+    PlayerRef player = event.player();
+    if (getActiveLevel(player) > 0) {
+      reserve.spend(event, () -> fire(player, null, event.clickedBlock().center(), false, event));
+    }
   }
 
   @Override
@@ -72,24 +83,13 @@ public final class FedFurrows extends PairAbility<FedFurrows.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    WorldRef world = center.world();
     int radius = (int) Math.round(byLevel(getConfig().radiusByLevel, use.level()));
-    int cx = center.blockX();
-    int cy = center.blockY();
-    int cz = center.blockZ();
-    int grown = 0;
-    for (int x = cx - radius; x <= cx + radius && grown < getConfig().maxCrops; x++) {
-      for (int z = cz - radius; z <= cz + radius && grown < getConfig().maxCrops; z++) {
-        for (int y = cy - 1; y <= cy + 1; y++) {
-          BlockRef block = world.blockAt(x, y, z);
-          if (HerbalismGrowables.isCrop(block.type()) && grow(player, block)) {
-            grown++;
-            break;
-          }
-        }
-      }
-    }
+    boolean stored = context(PlayerInteractEvent.class) != null;
+    int grown = CropGrowth.spread(this, player, center, radius, getConfig().maxCrops, stored ? use.level() : 1);
     if (grown <= 0) {
+      if (!stored) {
+        reserve.save(player, byLevel(getConfig().storedByLevel, use.level()));
+      }
       return Outcome.MISSED;
     }
     int sprouted = grown;
@@ -98,18 +98,10 @@ public final class FedFurrows extends PairAbility<FedFurrows.Config> {
     return Outcome.INSTANT;
   }
 
-  private boolean grow(PlayerRef player, BlockRef block) {
-    BlockStateRef state = block.state();
-    if (state.age() < 0 || state.age() >= state.maxAge() || !HerbalismGrowthPulses.mayGrow(this, player, block)) {
-      return false;
-    }
-    block.setState(state.with("age", Integer.toString(state.age() + 1)), true);
-    XpProvenance.recordBonemeal(block);
-    return true;
-  }
-
-  @ConfigDescription("A sword kill on grass or farmland grows the crops around the body one stage.")
+  @ConfigDescription("Sword kills on grass or farmland feed the surrounding crops. When no crops grow, store the pulse. Sneak and right-click a crop to spend it on the field.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Growth pulses saved from wild kills away from crops at each rank.", impact = "Higher values let a longer hunt feed the field.")
+    int[] storedByLevel = {3, 5, 8};
     @ConfigDoc(value = "Radius around the body in which crops grow, in blocks, at levels 1, 2 and 3.", impact = "Higher values grow a wider field.")
     double[] radiusByLevel = {3D, 4D, 5D};
     @ConfigDoc(value = "Most crops one kill grows.", impact = "Higher values let a kill in a big field grow more.")

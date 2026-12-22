@@ -46,7 +46,7 @@ class BlazeHeirloomTest {
     bench.kit.hit(bench.player, zombie, 4D, false);
 
     assertThat(bench.player.inventory().mainHand().data().get(BlazeHeirloom.BLAZE_KILLS_KEY)).isEqualTo(1);
-    assertThat(zombie.fireTicks()).isEqualTo(40);
+    assertThat(zombie.fireTicks()).isEqualTo(60);
   }
 
   @Test
@@ -57,7 +57,7 @@ class BlazeHeirloomTest {
 
     bench.kit.hit(bench.player, zombie, 4D, false);
 
-    assertThat(zombie.fireTicks()).isEqualTo(80);
+    assertThat(zombie.fireTicks()).isEqualTo(140);
   }
 
   @Test

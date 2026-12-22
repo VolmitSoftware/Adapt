@@ -21,8 +21,8 @@ package art.arcane.adapt.content.adaptation.agility;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.viewer.LayerPort;
-import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
@@ -40,7 +40,6 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.AttributeOperation;
@@ -53,8 +52,9 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.Map;
 import java.util.Queue;
@@ -63,18 +63,19 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import java.util.concurrent.ThreadLocalRandom;
 public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
   public static final Id ID = Id.adapt("agility/armor_up");
   private static final int DECAY_BATCH_SIZE = 128;
   private static final String SLOT_PLATING = "plating";
-  private static final Id PLATE = Id.minecraft("iron_block");
+  private static final float[] BRACKET_PITCH = {0.8F, 1.0F, 1.2F};
   static final UUID LEGACY_MODIFIER = UUID.nameUUIDFromBytes("adapt-armor-up".getBytes());
   static final Id LEGACY_MODIFIER_KEY = Id.parse("adapt:armor-up");
   private static final Id LEGACY_UUID_MODIFIER_KEY = Id.minecraft(LEGACY_MODIFIER.toString());
   private final Map<UUID, RuntimeState> states = playerState();
   private final Queue<UUID> decayQueue = new ConcurrentLinkedQueue<>();
   private final Set<UUID> queuedDecay = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, Map<Id, Double>> capBonuses = playerState();
+  private final Map<UUID, Long> drainHeldUntil = playerState();
 
   public AgilityArmorUp() {
     super(ID);
@@ -184,6 +185,71 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
     return getConfig().decaySecondsBase + (factor * getConfig().decaySecondsMaxLevelBonus);
   }
 
+  /** Raises the player's plating cap by {@code plating} armor points for {@code source}; 0 removes it. */
+  public void capBonus(UUID player, Id source, double plating) {
+    if (plating == 0D) {
+      Map<Id, Double> held = capBonuses.get(player);
+      if (held != null) {
+        held.remove(source);
+        if (held.isEmpty()) {
+          capBonuses.remove(player);
+        }
+      }
+      return;
+    }
+    capBonuses.computeIfAbsent(player, (UUID ignored) -> new ConcurrentHashMap<>()).put(source, plating);
+  }
+
+  /** Pauses the plating drain until {@code untilMillis}. */
+  public void holdDrain(UUID player, long untilMillis) {
+    drainHeldUntil.put(player, untilMillis);
+  }
+
+  /**
+   * Adds {@code points} armor of plating at once, up to the cap plus {@code capBonus}; the plating then drains as
+   * usual. Returns the armor added, 0 without Armor-Up.
+   */
+  public double add(PlayerRef player, double points, double capBonus) {
+    int level = getActiveLevel(player);
+    double perPlating = getWindupArmor(getLevelPercent(level)) * 10D;
+    if (level <= 0 || points <= 0D || perPlating <= 0D) {
+      return 0D;
+    }
+    UUID id = player.uuid();
+    RuntimeState state = states.computeIfAbsent(id, (UUID ignored) -> new RuntimeState());
+    double cap = platingCap(id, perPlating) + (Math.max(0D, capBonus) / perPlating);
+    double before = state.plating;
+    state.plating = Math.max(before, Math.min(cap, before + (points / perPlating)));
+    AdaptAttributeService.get().apply(player, getId().toString(), SLOT_PLATING, Attributes.ARMOR,
+        perPlating * state.plating, AttributeOperation.ADD_VALUE);
+    return (state.plating - before) * perPlating;
+  }
+
+  /** The highest plating share the player builds to: 1 plus every cap bonus. */
+  private double platingCap(UUID player, double perPlating) {
+    Map<Id, Double> held = capBonuses.get(player);
+    if (held == null || perPlating <= 0D) {
+      return 1D;
+    }
+    double extra = 0D;
+    for (double value : held.values()) {
+      extra += value;
+    }
+    return Math.max(1D, 1D + (extra / perPlating));
+  }
+
+  private boolean drainHeld(UUID player) {
+    Long until = drainHeldUntil.get(player);
+    if (until == null) {
+      return false;
+    }
+    if (System.currentTimeMillis() < until) {
+      return true;
+    }
+    drainHeldUntil.remove(player, until);
+    return false;
+  }
+
   private void updatePlayer(PlayerRef p, Boolean sprintingOverride, Boolean sneakingOverride) {
     if (p == null || !p.isOnline()) {
       return;
@@ -246,8 +312,9 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
     state.decaying = false;
     state.heldUntil = 0L;
     double ticksToMax = Math.max(1D, getWindupTicks(factor));
-    state.plating = Math.min(1.0D, state.plating + (elapsedTicks / ticksToMax));
-    emitPlatingFeedback(p, state, state.plating);
+    double cap = platingCap(p.uuid(), getWindupArmor(factor) * 10D);
+    state.plating = Math.max(state.plating, Math.min(cap, state.plating + (elapsedTicks / ticksToMax)));
+    emitPlatingFeedback(p, state, Math.min(1D, state.plating));
     double armorInc = getWindupArmor(factor) * state.plating;
     AdaptAttributeService.get().apply(p, getId().toString(), SLOT_PLATING, Attributes.ARMOR, armorInc * 10, AttributeOperation.ADD_VALUE);
     if (elapsedTicks > 0D) {
@@ -260,7 +327,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       AdaptAttributeService.get().remove(p, getId().toString(), SLOT_PLATING, Attributes.ARMOR);
       return;
     }
-    if (holdsAirborne(p)) {
+    if (holdsAirborne(p) || drainHeld(p.uuid())) {
       return;
     }
     if (!state.decaying && state.heldUntil == 0L) {
@@ -284,7 +351,6 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
 
     double armorInc = getWindupArmor(factor) * state.plating;
     AdaptAttributeService.get().apply(p, getId().toString(), SLOT_PLATING, Attributes.ARMOR, armorInc * 10, AttributeOperation.ADD_VALUE);
-    emitDecayShimmer(p);
   }
 
   /** Masterworked plating stays put through a jump, wall kick or dash; flight, gliding and swimming still drain it. */
@@ -293,77 +359,53 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
   }
 
   private void completeDecay(PlayerRef p, RuntimeState state) {
+    int straps = Math.max(1, state.lastBracket);
     state.plating = 0D;
     state.decaying = false;
     state.lastBracket = 0;
     state.fullyArmored = false;
+    endStraps(state);
     AdaptAttributeService.get().remove(p, getId().toString(), SLOT_PLATING, Attributes.ARMOR);
-    LayerPort.current().hide(p, AgilityMotionIds.LAYER_WIND_PLATES);
-    Loc shedAt = p.location();
-    cue(shedAt, new FxCue(AgilityMotionIds.CUE_PLATES_SHED, FxArgs.builder().vector("direction", p.movement())
-            .build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-          MotionRigs.plating(this, shedAt, PLATE, true, 12, FxKind.AESTHETIC, p);
-          fx.sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.5F);
-        });
+    cue(p.location(), new FxCue(AgilityMotionIds.CUE_PLATES_SHED, FxArgs.builder().vector("direction", p.movement())
+            .integer("bracket", straps).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> fx.sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.3F, 0.5F));
   }
 
+  /**
+   * Each new bracket straps on one more leather band: the straps cue is released and attached again with the new count.
+   * Without a client to draw them, the bracket's sound comes with a small kick of floor grit at the heels.
+   */
   private void emitPlatingFeedback(PlayerRef p, RuntimeState state, double progress) {
-    if (progress >= 1.0D && !LayerPort.current().available() && (ThreadLocalRandom.current().nextDouble() < 0.2)) {
-      fx(p.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p).particle(Particles.END_ROD, 1, 0, 0.1D, 0, 0.05D, 0);
-    }
-
-    int bracket = (int) Math.floor(progress / 0.25D);
-    if (bracket <= state.lastBracket) {
+    int bracket = Math.min(4, (int) Math.floor(progress / 0.25D));
+    if (bracket <= state.lastBracket || bracket < 1) {
       return;
     }
-
     state.lastBracket = bracket;
-    if (progress >= 1.0D) {
+    if (bracket == 4) {
       if (state.fullyArmored) {
         return;
       }
-
       state.fullyArmored = true;
-      if (LayerPort.current().show(p, LayerSpec.of(AgilityMotionIds.LAYER_WIND_PLATES).value(4))) {
-        sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.4F, 1.0F, FxKind.FUNCTIONAL, p);
-        return;
-      }
-      Loc at = p.location();
-      cue(p, new FxCue(AgilityMotionIds.CUE_PLATES_SHED, FxArgs.builder().flag("don", true).build()), FxPriority.GAMEPLAY,
-          FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
-            MotionRigs.plating(this, at, PLATE, false, 16, FxKind.FUNCTIONAL, p);
-            fx.chord(Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.6F, Sounds.ITEM_ARMOR_EQUIP_NETHERITE, 0.4F, 1.0F);
-          });
-      return;
     }
-
-    if (bracket < 1) {
-      return;
+    endStraps(state);
+    state.straps = Fx.attachForClients(this, p, new FxCue(AgilityMotionIds.CUE_WIND_STRAPS, FxArgs.builder().integer("bracket", bracket)
+        .build()), FxKind.AESTHETIC, p);
+    if (bracket == 4) {
+      sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_ELYTRA, 0.4F, 1.1F, FxKind.FUNCTIONAL, p);
+    } else {
+      sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.4F, BRACKET_PITCH[bracket - 1], FxKind.FUNCTIONAL, p);
     }
-
-    float pitch = switch (bracket) {
-      case 1 -> 0.8F;
-      case 2 -> 1.0F;
-      default -> 1.3F;
-    };
-    if (LayerPort.current().show(p, LayerSpec.of(AgilityMotionIds.LAYER_WIND_PLATES).value(bracket))) {
-      sfx(p.location(), Sounds.ITEM_ARMOR_EQUIP_IRON, 0.4F, pitch, FxKind.FUNCTIONAL, p);
-      return;
+    if (!state.straps.active()) {
+      BlockStateRef floor = p.world().blockAt(p.location()).relative(BlockFace.DOWN).state();
+      fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p).particle(Particles.blockCrack(floor), 2, 0D, 0.05D, 0D, 0.15D, 0.05D);
     }
-    Loc at = p.location();
-    cue(p, new FxCue(AgilityMotionIds.CUE_PLATES_SHED, FxArgs.builder().flag("don", true).integer("bracket", bracket).build()),
-        FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> {
-          MotionRigs.plating(this, at, PLATE, false, 10, FxKind.FUNCTIONAL, p);
-          fx.sound(Sounds.ITEM_ARMOR_EQUIP_IRON, 0.4F, pitch);
-        });
   }
 
-  private void emitDecayShimmer(PlayerRef p) {
-    if (LayerPort.current().available() || !(ThreadLocalRandom.current().nextDouble() < 0.1)) {
-      return;
+  private static void endStraps(RuntimeState state) {
+    if (state.straps != null) {
+      state.straps.end();
+      state.straps = null;
     }
-
-    fx(p.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, p).particle(Particles.END_ROD, 1, 0, 0.1D, 0, 0.02D, 0);
   }
 
   private void clearAndRemoveState(PlayerRef p) {
@@ -371,8 +413,9 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
       return;
     }
 
-    if (states.remove(p.uuid()) != null) {
-      LayerPort.current().hide(p, AgilityMotionIds.LAYER_WIND_PLATES);
+    RuntimeState state = states.remove(p.uuid());
+    if (state != null) {
+      endStraps(state);
     }
     if (queuedDecay.remove(p.uuid())) {
       decayQueue.remove(p.uuid());
@@ -448,6 +491,7 @@ public class AgilityArmorUp extends SimpleAdaptation<AgilityArmorUp.Config> {
     private volatile boolean decaying;
     private double decayPerTick;
     private long heldUntil;
+    private FxAttach straps;
   }
 
 }

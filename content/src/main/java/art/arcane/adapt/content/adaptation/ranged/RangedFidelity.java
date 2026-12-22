@@ -4,6 +4,13 @@ import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.client.AdaptClientApi;
 import art.arcane.adapt.api.client.ClientFeature;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.projectile.BoltPort;
@@ -26,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
 
 /** Ranged's cue, kernel, binding, layer and style ids, and the port calls its abilities share on a modded server. */
@@ -48,13 +56,9 @@ public final class RangedFidelity {
   public static final Id CUE_STORMSHOT = cue("stormshot");
   public static final Id CUE_HUNTERS_WEB = cue("hunters_web");
   public static final Id CUE_RECOIL_HOP = cue("recoil_hop");
-  public static final Id CUE_KICK_SHOT = cue("kick_shot");
   public static final Id CUE_CLEAVING_SHOT = cue("cleaving_shot");
   public static final Id CUE_DISENCHANTING_SHOT = cue("disenchanting_shot");
-  public static final Id CUE_LADDER_ARROW = cue("ladder_arrow");
   public static final Id CUE_PAVISE_ARCHER = cue("pavise_archer");
-  public static final Id CUE_POLLEN_ARROW = cue("pollen_arrow");
-  public static final Id CUE_SHATTERING_SHOT = cue("shattering_shot");
   public static final Id CUE_AIR_DRAW = cue("air_draw");
   public static final Id CUE_REPLAYED_SHOT = cue("replayed_shot");
   public static final Id CUE_ARROW_PEARL = cue("arrow_pearl");
@@ -77,28 +81,36 @@ public final class RangedFidelity {
   public static final Id CUE_WEB_ROT = cue("web_rot");
   public static final Id CUE_WEB_BIND = cue("web_bind");
   public static final Id CUE_WEB_CUT = cue("web_cut");
+  public static final Id CUE_RICOCHET_BOLT_BOUNCE = cue("ricochet_bolt_bounce");
+  public static final Id CUE_AIR_DRAW_REFILL = cue("air_draw_refill");
+  public static final Id CUE_AIR_DRAW_HOVER = cue("air_draw_hover");
+  public static final Id CUE_SPOTTER_SIGHT = cue("spotter_sight");
 
   public static final Id KERNEL_LUNGE_SHOT = Id.adapt("ranged/lunge_shot");
   public static final Id KERNEL_RECOIL_HOP = Id.adapt("ranged/recoil_hop");
-  public static final Id KERNEL_KICK_SHOT = Id.adapt("ranged/kick_shot");
   public static final Id KERNEL_AIR_DRAW = Id.adapt("ranged/air_draw");
+  public static final Id KERNEL_RUNNING_RELEASE = Id.adapt("ranged/running_release");
 
-  public static final Id LAYER_LODGED_ARROW = LayerLook.declare(layer("lodged_arrow"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id LAYER_LODGED_ARROW = LayerLook.declare(layer("lodged_arrow"), LayerLook.NONE);
   public static final Id LAYER_PIN_TETHER = LayerLook.declare(layer("pin_tether"), LayerLook.tint(Id.minecraft("cobweb"), 0xE0FFFFFF));
   public static final Id LAYER_TIP_ITEM = LayerLook.declare(layer("tip_item"), LayerLook.item(LayerLook.Anchor.HAND));
-  public static final Id LAYER_LIMP = LayerLook.declare(layer("limp"), LayerLook.crack(LayerLook.Anchor.FEET));
-  public static final Id LAYER_SUNDER = LayerLook.declare(layer("sunder"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id LAYER_LIMP = LayerLook.declare(layer("limp"), LayerLook.NONE);
+  public static final Id LAYER_SUNDER = LayerLook.declare(layer("sunder"), LayerLook.ARMOR_CRACK);
   public static final Id LAYER_FRAILTY = LayerLook.declare(layer("frailty"), LayerLook.tint(Id.minecraft("soul_sand"), 0xB0302830));
-  public static final Id LAYER_PET_INTENT = LayerLook.declare(layer("pet_intent"), LayerLook.aura(0xB01818));
+  public static final Id LAYER_PET_INTENT = LayerLook.declare(layer("pet_intent"), LayerLook.NONE);
 
   public static final Id STYLE_ECHO_BOLT = Id.adapt("ranged/echo_bolt");
   public static final Id STYLE_BONE_BOLT = Id.adapt("ranged/bone_bolt");
   public static final Id STYLE_FLAME_BOLT = Id.adapt("ranged/flame_bolt");
 
   public static final Id SOUND_HEAVY_THUNK = AdaptIds.Sounds.RANGED_HEAVY_THUNK;
-  public static final Id SOUND_RECOVER = AdaptIds.Sounds.RANGED_RECOVER;
 
-  public static final FlyInSpec RETURN_FLIGHT = new FlyInSpec(1, 10, 0.8D, SOUND_RECOVER);
+  /** A fetched or returned item spinning on its way into the hand. */
+  public static final FlyInSpec RETURN_FLIGHT = new FlyInSpec(1, 10, 0.8D, Sounds.ENTITY_ITEM_PICKUP);
+  /** A recovered arrow flying back tip first along its arc. */
+  public static final FlyInSpec ARROW_RETURN_FLIGHT = RETURN_FLIGHT.turning(FlyInSpec.Orientation.NOSE_FIRST);
+  /** How far from a fallback emitter's anchor a plain viewer may stand and still be sent its particles. */
+  static final double PLAIN_REACH = 64D;
 
   private RangedFidelity() {
   }
@@ -109,6 +121,25 @@ public final class RangedFidelity {
 
   private static Id layer(String name) {
     return Id.adapt("ranged/" + name);
+  }
+
+  /**
+   * Runs {@code draw} on an emitter at {@code at} sent to one nearby player whose client draws no cues, once per such
+   * player: the plain share of an effect whose cue viewers already see it drawn.
+   */
+  public static void plain(ContentComponent owner, Loc at, FxPriority priority, FxKind kind, @Nullable PlayerRef cause,
+                           Consumer<FxEmitter> draw) {
+    FxEmitter emitter = null;
+    for (PlayerRef viewer : at.world().players()) {
+      Loc stands = viewer.location();
+      if (stands == null || stands.distanceSquared(at) > PLAIN_REACH * PLAIN_REACH || !DisplayRig.fallbackViewer(viewer)) {
+        continue;
+      }
+      if (emitter == null) {
+        emitter = Fx.now(owner, at, priority, kind, cause);
+      }
+      draw.accept(emitter.only(viewer));
+    }
   }
 
   /** Draws the item flying from {@code from} to {@code to}; false where no client draws it. */

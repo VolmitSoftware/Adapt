@@ -15,6 +15,7 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,6 +40,12 @@ public final class TragoulNova {
   public static final DataKey<Long> NOVA_KEY = DataKey.adapt("tragoul_nova_stamp", DataCodecs.LONG);
   /** Chain generation of the nova that stamped {@link #NOVA_KEY}; absent for a first-generation nova. */
   private static final DataKey<Integer> NOVA_DEPTH_KEY = DataKey.adapt("tragoul_nova_depth", DataCodecs.INT);
+  /** Damage factor a dying mob's own nova bursts at; several stamps multiply. */
+  public static final DataKey<Double> SCALE_KEY = DataKey.adapt("tragoul_nova_scale", DataCodecs.DOUBLE);
+  /** Set on a dying mob whose own nova another ability has taken over; it never bursts. */
+  public static final DataKey<Boolean> HELD_KEY = DataKey.adapt("tragoul_nova_held", DataCodecs.BOOLEAN);
+  /** Blocks added to a dying mob's own nova radius; several stamps add up. */
+  public static final DataKey<Double> RADIUS_BONUS_KEY = DataKey.adapt("tragoul_nova_radius_bonus", DataCodecs.DOUBLE);
 
   private final Adaptation<?> adaptation;
   private final Settings settings;
@@ -63,6 +70,35 @@ public final class TragoulNova {
     default int chainDepth(PlayerRef owner) {
       return 0;
     }
+
+    /** The plague {@code corpse} carries for {@code owner}, read before it detonates; none by default. */
+    default Affliction affliction(LivingRef corpse, PlayerRef owner) {
+      return Affliction.NONE;
+    }
+
+    /** Runs on the corpse's thread once its nova will burst, before any target is picked. */
+    default void beforeBurst(PlayerRef owner, LivingRef corpse) {
+    }
+
+    /** Runs on the owner's thread as each nova is queued; {@code echo} as given to {@link #requestAt}. */
+    default void planned(PlayerRef owner, Loc at, double radius, double damage, boolean echo) {
+    }
+
+    /** Damage added to one target, on the target's thread, past {@link #damage}; {@code corpse} is null for a spot burst. */
+    default double extraDamage(PlayerRef owner, @Nullable LivingRef corpse, LivingRef target) {
+      return 0D;
+    }
+
+    /** Runs on the owner's thread with the mobs a nova from {@code corpse} damaged; null for a spot burst. */
+    default void struck(PlayerRef owner, @Nullable LivingRef corpse, List<LivingRef> hits) {
+    }
+  }
+
+  /** The plague a detonating corpse carried, which veins its blood splash. */
+  public enum Affliction {
+    NONE,
+    POISON,
+    WITHER
   }
 
   /** {@code onDetonated} runs on the owner's thread with the mobs a nova damaged. */
@@ -79,11 +115,32 @@ public final class TragoulNova {
     }
     NovaSourceSnapshot source = captureSourceOwned(owner, victim);
     if (source != null) {
+      settings.beforeBurst(owner, victim);
       AdaptApi.scheduler().runEntity(owner, () -> prepareNovaOwnerOwned(owner, source, servant));
     }
   }
 
+  /**
+   * Bursts a nova at {@code at} with a set {@code radius}, at most {@link #MAX_RADIUS}, and {@code damage}, under the
+   * same target cap, protection checks and per-mob chain lockout as a corpse's. Call on the owner's thread.
+   */
+  public void requestAt(PlayerRef owner, Loc at, double radius, double damage, boolean echo) {
+    requestAt(owner, at, radius, damage, echo, true);
+  }
+
+  /** As above; with {@code paid} false the burst grants the owner nothing: {@code onDetonated} is not told of its hits. */
+  public void requestAt(PlayerRef owner, Loc at, double radius, double damage, boolean echo, boolean paid) {
+    if (owner == null || at == null || !owner.isOnline() || adaptation.getActiveLevel(owner) <= 0 || !(damage > 0D)
+        || !(radius > 0D) || !adaptation.canPVE(owner, at)) {
+      return;
+    }
+    plan(owner, at, Math.min(MAX_RADIUS, radius), damage, false, 1, Affliction.NONE, null, echo, paid);
+  }
+
   private NovaSourceSnapshot captureSourceOwned(PlayerRef owner, LivingRef victim) {
+    if (Boolean.TRUE.equals(victim.data().get(HELD_KEY))) {
+      return null;
+    }
     long now = System.currentTimeMillis();
     Long novaStamp = victim.data().get(NOVA_KEY);
     int depth = 0;
@@ -98,8 +155,12 @@ public final class TragoulNova {
     double attributeMaxHealth = victim.attributeValue(Attributes.MAX_HEALTH);
     double maxHealth = Double.isNaN(attributeMaxHealth) ? 20D : attributeMaxHealth;
     ProtectionSnapshot protection = captureProtectionOwned(victim);
-    return new NovaSourceSnapshot(victim.location(), maxHealth,
-        victim instanceof PlayerRef, protection.protectedFriendly(), protection.tameOwnerId(), depth);
+    Double scale = victim.data().get(SCALE_KEY);
+    Double radiusBonus = victim.data().get(RADIUS_BONUS_KEY);
+    return new NovaSourceSnapshot(victim, victim.location(), maxHealth,
+        victim instanceof PlayerRef, protection.protectedFriendly(), protection.tameOwnerId(), depth,
+        settings.affliction(victim, owner), scale == null ? 1D : Math.max(0D, scale),
+        radiusBonus == null ? 0D : Math.max(0D, radiusBonus));
   }
 
   /** Whether a suppressed corpse stamped by a generation {@code depth} nova may detonate under a cap of {@code maxDepth}. */
@@ -125,13 +186,21 @@ public final class TragoulNova {
         source.tameOwnerId(), source.location())) {
       return;
     }
-    double radius = settings.radius(level);
-    double damage = settings.damage(level, source.maxHealth());
+    double radius = Math.min(MAX_RADIUS, settings.radius(level) + source.radiusBonus());
+    double damage = settings.damage(level, source.maxHealth()) * source.scale();
+    if (damage > 0D) {
+      plan(owner, source.location(), radius, damage, servant, source.depth() + 1, source.affliction(), source.corpse(),
+          false, true);
+    }
+  }
+
+  private void plan(PlayerRef owner, Loc at, double radius, double damage, boolean servant, int generation,
+                    Affliction affliction, @Nullable LivingRef corpse, boolean echo, boolean paid) {
     int maxTargets = Math.min(HARD_MAX_NOVA_TARGETS, Math.max(1, settings.maxTargets()));
     int candidateLimit = Math.min(HARD_MAX_NOVA_CANDIDATES, maxTargets * 2);
-    NovaPlan plan = new NovaPlan(owner, source.location(), radius, damage, maxTargets, candidateLimit, servant,
-        source.depth() + 1);
-    enqueueNova(plan);
+    enqueueNova(new NovaPlan(owner, at, radius, damage, maxTargets, candidateLimit, servant, generation, affliction,
+        corpse, paid));
+    settings.planned(owner, at, radius, damage, echo);
   }
 
   private void enqueueNova(NovaPlan plan) {
@@ -167,7 +236,7 @@ public final class TragoulNova {
   }
 
   private void collectCandidatesOwned(NovaPlan plan) {
-    TragoulCorpseExplosion.novaFx(adaptation, plan.source(), plan.radius(), plan.servant(), plan.owner());
+    TragoulCorpseExplosion.novaFx(adaptation, plan.source(), plan.radius(), plan.servant(), plan.affliction(), plan.owner());
     List<LivingRef> candidates = new ArrayList<>(plan.candidateLimit());
     Loc source = plan.source();
     double radius = plan.radius();
@@ -264,7 +333,9 @@ public final class TragoulNova {
     double healthBefore = enemy.health() + enemy.absorption();
     enemy.data().set(NOVA_KEY, now);
     stampDepth(enemy, application.plan().generation() > 1 ? application.plan().generation() : null);
-    AbilityDamage.deal(enemy, application.plan().damage(), application.plan().owner());
+    double damage = application.plan().damage()
+        + Math.max(0D, settings.extraDamage(application.plan().owner(), application.plan().corpse(), enemy));
+    AbilityDamage.deal(enemy, damage, application.plan().owner());
     double healthAfter = enemy.isDead() ? 0D : enemy.health() + enemy.absorption();
     boolean successful = healthAfter < healthBefore;
     if (!successful) {
@@ -279,7 +350,7 @@ public final class TragoulNova {
       return;
     }
 
-    TragoulCorpseExplosion.novaHitFx(adaptation, enemy, application.plan().owner());
+    TragoulCorpseExplosion.novaHitFx(adaptation, enemy, application.plan().source(), application.plan().owner());
     application.hit(enemy);
   }
 
@@ -290,7 +361,10 @@ public final class TragoulNova {
     if (!owner.isOnline() || adaptation.getActiveLevel(owner) <= 0 || hits.isEmpty()) {
       return;
     }
-    onDetonated.accept(owner, hits);
+    if (plan.paid()) {
+      onDetonated.accept(owner, hits);
+    }
+    settings.struck(owner, plan.corpse(), hits);
   }
 
   private static void stampDepth(LivingRef enemy, Integer depth) {
@@ -312,8 +386,9 @@ public final class TragoulNova {
   private record ProtectionSnapshot(boolean protectedFriendly, UUID tameOwnerId) {
   }
 
-  private record NovaSourceSnapshot(Loc location, double maxHealth, boolean player,
-                                    boolean protectedFriendly, UUID tameOwnerId, int depth) {
+  private record NovaSourceSnapshot(LivingRef corpse, Loc location, double maxHealth, boolean player,
+                                    boolean protectedFriendly, UUID tameOwnerId, int depth, Affliction affliction,
+                                    double scale, double radiusBonus) {
   }
 
   private record NovaTargetSnapshot(LivingRef entity, Loc location, boolean protectedFriendly,
@@ -321,7 +396,8 @@ public final class TragoulNova {
   }
 
   private record NovaPlan(PlayerRef owner, Loc source, double radius, double damage,
-                          int maxTargets, int candidateLimit, boolean servant, int generation) {
+                          int maxTargets, int candidateLimit, boolean servant, int generation,
+                          Affliction affliction, @Nullable LivingRef corpse, boolean paid) {
   }
 
   private final class NovaBatch {

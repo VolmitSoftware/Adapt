@@ -270,7 +270,7 @@ class GolemMasterworkTest extends AdaptTestBase {
     when(owner.player()).thenReturn(player);
     when(player.uuid()).thenReturn(OWNER);
     doReturn(List.of(owner)).when(learned).learnedCandidates(anyLong());
-    doNothing().when(learned).auraFx(any(), any(MobRef.class));
+    doNothing().when(learned).auraFx(any(MobRef.class));
     GolemHandle shining = handle(true, false);
     GolemHandle plain = handle(false, false);
     GolemHandle sleeping = handle(true, true);
@@ -281,12 +281,12 @@ class GolemMasterworkTest extends AdaptTestBase {
     learned.onTick();
 
     MobRef shiningEntity = shining.entity();
-    verify(learned, times(1)).auraFx(any(), any(MobRef.class));
-    verify(learned).auraFx(any(), eq(shiningEntity));
+    verify(learned, times(1)).auraFx(any(MobRef.class));
+    verify(learned).auraFx(eq(shiningEntity));
 
     doReturn(0).when(learned).ownerLevel(OWNER);
     learned.onTick();
-    verify(learned, times(1)).auraFx(any(), any(MobRef.class));
+    verify(learned, times(1)).auraFx(any(MobRef.class));
   }
 
   @Test
@@ -297,7 +297,7 @@ class GolemMasterworkTest extends AdaptTestBase {
     when(owner.player()).thenReturn(player);
     when(player.uuid()).thenReturn(OWNER);
     doReturn(List.of(owner)).when(learned).learnedCandidates(anyLong());
-    lenient().doNothing().when(learned).auraFx(any(), any(MobRef.class));
+    lenient().doNothing().when(learned).auraFx(any(MobRef.class));
     doReturn(false).when(learned).showsAura(owner);
     GolemHandle shining = handle(true, false);
     GolemRegistry registry = mock(GolemRegistry.class);
@@ -306,7 +306,7 @@ class GolemMasterworkTest extends AdaptTestBase {
 
     learned.onTick();
 
-    verify(learned, never()).auraFx(any(), any(MobRef.class));
+    verify(learned, never()).auraFx(any(MobRef.class));
   }
 
   @Test

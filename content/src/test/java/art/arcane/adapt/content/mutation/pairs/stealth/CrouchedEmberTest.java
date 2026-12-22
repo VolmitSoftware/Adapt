@@ -36,7 +36,7 @@ class CrouchedEmberTest {
   }
 
   @Test
-  void aCrouchedKillGivesFiveSecondsOfFireResistanceAtTheFirstLevel() {
+  void aCrouchedKillGivesTwelveSecondsOfFireResistanceAtTheFirstLevel() {
     bench.ability("stealth", "nether", AbilitySlot.THIRD, 1);
     assertThat(bench.handler("stealth", "nether", AbilitySlot.THIRD, CrouchedEmber.class)).isNotNull();
     bench.player.setSneaking(true);
@@ -45,17 +45,17 @@ class CrouchedEmberTest {
 
     EffectInstance effect = bench.player.effect(FIRE_RESISTANCE);
     assertThat(effect).isNotNull();
-    assertThat(effect.durationTicks()).isEqualTo(100);
+    assertThat(effect.durationTicks()).isEqualTo(240);
   }
 
   @Test
-  void theTopLevelGivesFifteenSeconds() {
+  void theTopLevelGivesFortySeconds() {
     bench.ability("stealth", "nether", AbilitySlot.THIRD, 3);
     bench.player.setSneaking(true);
 
     kill();
 
-    assertThat(bench.player.effect(FIRE_RESISTANCE).durationTicks()).isEqualTo(300);
+    assertThat(bench.player.effect(FIRE_RESISTANCE).durationTicks()).isEqualTo(800);
   }
 
   @Test

@@ -20,6 +20,8 @@ import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -30,7 +32,6 @@ import art.arcane.adapt.platform.value.Id;
 
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Chronos leading Swords, third ability: an Hourglass Guard save arms a riposte at once, and that riposte also
@@ -40,7 +41,8 @@ public final class LastSecondParry extends GuardSave<LastSecondParry.Config> {
   private static final Id CUE = Id.adapt("chronos/last_second_parry");
   private static final String HUD_KEY = "riposte";
 
-  private final Map<UUID, Long> armedUntil = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> armedUntil = playerState();
+  private final Map<UUID, Long> guardReady = playerState();
 
   public LastSecondParry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("golden_sword"));
@@ -50,6 +52,21 @@ public final class LastSecondParry extends GuardSave<LastSecondParry.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().windowMillisByLevel, level), 1), 1);
     statLore(v, Format.pc(getConfig().riposteBonus + getConfig().executionBonus, 0), 2);
+  }
+
+  /** Saving a life always arms a counter. Routine shield blocks have their own recovery window. */
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void onShieldBlock(EntityDamageByEntityEvent hit) {
+    if (!(hit.entity() instanceof PlayerRef player) || hit.cause() != DamageCause.ENTITY_ATTACK
+        || !(hit.damager() instanceof LivingRef foe) || !foe.has(EntityTrait.MONSTER)
+        || hit.blockedDamage() <= 0D || !ItemKinds.isSword(player.inventory().mainHand())
+        || getActiveLevel(player) <= 0) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    if (guardReady.getOrDefault(player.uuid(), 0L) <= now && fire(player, foe, player.location(), false, hit)) {
+      guardReady.put(player.uuid(), now + Math.max(0L, getConfig().blockRecoveryMillis));
+    }
   }
 
   @Override
@@ -83,7 +100,7 @@ public final class LastSecondParry extends GuardSave<LastSecondParry.Config> {
       armedUntil.remove(attacker.uuid(), until);
       return;
     }
-    if (!ItemKinds.isSword(attacker.inventory().mainHand())) {
+    if (!ItemKinds.isSword(attacker.inventory().mainHand()) || getActiveLevel(attacker) <= 0) {
       return;
     }
     armedUntil.remove(attacker.uuid(), until);
@@ -99,12 +116,15 @@ public final class LastSecondParry extends GuardSave<LastSecondParry.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     armedUntil.remove(e.player().uuid());
+    guardReady.remove(e.player().uuid());
   }
 
-  @ConfigDescription("An Hourglass Guard save arms a riposte that also carries Executioner's Edge's bonus.")
+  @ConfigDescription("An Hourglass Guard save or a shield block against a monster arms your next sword hit with Riposte and Executioner damage. Shield counters recover in eight seconds.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "How long the riposte stays armed after a save at levels 1, 2 and 3, in milliseconds.", impact = "Higher values leave more time to strike back.")
-    long[] windowMillisByLevel = {1000L, 1500L, 2000L};
+    @ConfigDoc(value = "Milliseconds between sword counters earned by blocking a monster.", impact = "Higher values space out shield counters. Hourglass Guard always arms a counter.")
+    long blockRecoveryMillis = 8_000L;
+    @ConfigDoc(value = "How long the riposte stays armed after a save or block at levels 1, 2 and 3, in milliseconds.", impact = "Higher values leave more time to strike back.")
+    long[] windowMillisByLevel = {2000L, 3000L, 4000L};
     @ConfigDoc(value = "Extra damage share of the riposte, as Riposte Window gives.", impact = "Higher values make the riposte hit harder.")
     double riposteBonus = 0.4D;
     @ConfigDoc(value = "Further damage share of the riposte, as Executioner's Edge gives.", impact = "Higher values make the riposte hit harder.")

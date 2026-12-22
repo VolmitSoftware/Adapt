@@ -50,6 +50,7 @@ import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.AttributeMod;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -71,6 +72,7 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
   public static final DataKey<Double> BONUS_KEY = DataKey.adapt("heirloom_edge_bonus", DataCodecs.DOUBLE);
   /** Masterwork: the species this blade has banked a first-kill bonus for. */
   private static final DataKey<List<String>> SPECIES_KEY = DataKey.adapt("heirloom_edge_species", DataCodecs.STRING_LIST);
+  private static final DataKey<Double> PARTIAL_KEY = DataKey.adapt("heirloom_edge_partial", DataCodecs.DOUBLE);
   private static final DataKey<String> LORE_KEY = DataKey.adapt("heirloom_edge_lore", DataCodecs.STRING);
   private static final Id MODIFIER_KEY = Id.adapt("heirloom_edge_damage");
 
@@ -152,28 +154,63 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
 
   /** Banks one kill; when masterworked, the first kill of {@code species} on this blade banks a full step at once. */
   public void bankKill(PlayerRef p, @Nullable Id species) {
+    bankKill(p, species, 1D);
+  }
+
+  /**
+   * Banks {@code share} of a kill (0 to 1) on the held heirloom; shares add up across calls and every whole kill counts
+   * as one. The masterwork first-kill step for {@code species} applies whatever the share.
+   */
+  public void bankKill(PlayerRef p, @Nullable Id species, double share) {
     if (!p.isOnline()) {
       return;
     }
-
     int level = getActiveLevel(p);
-    if (level <= 0) {
-      return;
-    }
-
     ItemRef hand = p.inventory().mainHand();
-    if (!ItemKinds.isSword(hand) || !preference(p, SwordPreferences.SWORDS).accepts(hand.type())) {
+    if (level <= 0 || !heirloom(p, hand)) {
       return;
     }
+    bank(p, level, hand, species, share);
+    p.inventory().setMainHand(hand);
+  }
 
+  /**
+   * Counts a kill of {@code victim} toward {@code sword}'s Heirloom Edge under its own rules, wherever the sword is,
+   * and rewrites its lore. The caller writes {@code sword} back to its slot. False without Heirloom Edge or when the
+   * sword is no heirloom.
+   */
+  public static boolean creditKill(PlayerRef player, ItemRef sword, LivingRef victim) {
+    SwordsHeirloomEdge edge = AdaptApi.content().adaptation(ID).filter(SwordsHeirloomEdge.class::isInstance)
+        .map(SwordsHeirloomEdge.class::cast).orElse(null);
+    if (edge == null) {
+      return false;
+    }
+    int level = edge.getActiveLevel(player);
+    if (level <= 0 || !edge.heirloom(player, sword)) {
+      return false;
+    }
+    edge.bank(player, level, sword, victim.type(), 1D);
+    return true;
+  }
+
+  private boolean heirloom(PlayerRef p, ItemRef sword) {
+    return ItemKinds.isSword(sword) && preference(p, SwordPreferences.SWORDS).accepts(sword.type())
+        && sword.data().has(FLAG_KEY);
+  }
+
+  private void bank(PlayerRef p, int level, ItemRef hand, @Nullable Id species, double share) {
     DataHolder data = hand.data();
-    if (!data.has(FLAG_KEY)) {
-      return;
+    double partial = data.getOrDefault(PARTIAL_KEY, 0D) + Math.max(0D, Math.min(1D, share));
+    int whole = (int) Math.floor(partial + 1.0E-9D);
+    partial = Math.max(0D, partial - whole);
+    if (partial > 1.0E-9D) {
+      data.set(PARTIAL_KEY, partial);
+    } else {
+      data.remove(PARTIAL_KEY);
     }
-
     int perBank = Math.max(1, getConfig().killsPerBank);
     double cap = getBonusCap(level);
-    int kills = data.getOrDefault(KILLS_KEY, 0) + 1;
+    int kills = data.getOrDefault(KILLS_KEY, 0) + whole;
     double bonus = data.getOrDefault(BONUS_KEY, 0D);
     boolean banked = false;
     List<String> seen = null;
@@ -202,7 +239,6 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
     data.set(BONUS_KEY, bonus);
     applyHeirloomModifier(hand, bonus);
     applyHeirloomLore(hand, kills, bonus, seen);
-    p.inventory().setMainHand(hand);
 
     if (banked) {
       addStat(p, "swords.heirloom-edge.banks", 1);
@@ -224,6 +260,12 @@ public class SwordsHeirloomEdge extends SimpleAdaptation<SwordsHeirloomEdge.Conf
 
     item.setAttributeModifier(Attributes.ATTACK_DAMAGE,
         new AttributeMod(MODIFIER_KEY, bonus, AttributeOperation.ADD_VALUE), EquipmentSlot.MAIN_HAND);
+  }
+
+  /** Rewrites the blade's heirloom component or lore line from the kills and bonus banked in its data. */
+  public static void refreshLore(ItemRef item) {
+    DataHolder data = item.data();
+    applyHeirloomLore(item, data.getOrDefault(KILLS_KEY, 0), data.getOrDefault(BONUS_KEY, 0D), null);
   }
 
   /**

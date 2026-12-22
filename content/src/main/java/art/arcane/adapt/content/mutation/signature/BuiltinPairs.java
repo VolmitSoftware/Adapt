@@ -1,6 +1,24 @@
 package art.arcane.adapt.content.mutation.signature;
 
 import art.arcane.adapt.api.addon.ContentRegistrar;
+import art.arcane.adapt.api.viewer.Concealment;
+import art.arcane.adapt.content.adaptation.crafting.CraftOutput;
+import art.arcane.adapt.content.adaptation.crafting.CrafterHeld;
+import art.arcane.adapt.content.adaptation.crafting.HeldItems;
+import art.arcane.adapt.content.adaptation.excavation.ExcavationBatches;
+import art.arcane.adapt.content.mutation.pairs.ActivityClock;
+import art.arcane.adapt.content.mutation.pairs.Burial;
+import art.arcane.adapt.content.mutation.pairs.ChunkTickets;
+import art.arcane.adapt.content.mutation.pairs.CombatTag;
+import art.arcane.adapt.content.mutation.pairs.FallGuard;
+import art.arcane.adapt.content.mutation.pairs.KillRules;
+import art.arcane.adapt.content.mutation.pairs.MaceSmash;
+import art.arcane.adapt.content.mutation.pairs.MobGoals;
+import art.arcane.adapt.content.mutation.pairs.MutationStore;
+import art.arcane.adapt.content.mutation.pairs.NetherBurn;
+import art.arcane.adapt.content.mutation.pairs.ProjectileReturn;
+import art.arcane.adapt.content.mutation.pairs.Roots;
+import art.arcane.adapt.content.mutation.pairs.TemporaryTerrain;
 import art.arcane.adapt.content.mutation.pairs.agility.AgilityPairs;
 import art.arcane.adapt.content.mutation.pairs.architect.ArchitectPairs;
 import art.arcane.adapt.content.mutation.pairs.axes.AxesPairs;
@@ -35,6 +53,7 @@ public final class BuiltinPairs {
   }
 
   public static void register(ContentRegistrar registrar) {
+    helpers(registrar);
     AgilityPairs.register(registrar);
     ArchitectPairs.register(registrar);
     AxesPairs.register(registrar);
@@ -59,5 +78,26 @@ public final class BuiltinPairs {
     TamingPairs.register(registrar);
     TragoulPairs.register(registrar);
     UnarmedPairs.register(registrar);
+  }
+
+  private static void helpers(ContentRegistrar registrar) {
+    CombatTag.register(registrar);
+    KillRules.register(registrar);
+    ActivityClock.register(registrar);
+    MutationStore.register(registrar);
+    ChunkTickets.register(registrar);
+    TemporaryTerrain.register(registrar);
+    Burial.register(registrar);
+    Roots.register(registrar);
+    NetherBurn.register(registrar);
+    MobGoals.register(registrar);
+    Concealment.register(registrar);
+    FallGuard.register(registrar);
+    MaceSmash.register(registrar);
+    ProjectileReturn.register(registrar);
+    CraftOutput.register(registrar);
+    CrafterHeld.register(registrar);
+    HeldItems.register(registrar);
+    ExcavationBatches.register(registrar);
   }
 }

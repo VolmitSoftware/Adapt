@@ -85,7 +85,7 @@ public final class PearlYank extends PairAbility<PearlYank.Config> {
     double[] reachByLevel = {16D, 24D, 32D};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{15_000L, 10_000L, 6000L};
     }
   }
 }

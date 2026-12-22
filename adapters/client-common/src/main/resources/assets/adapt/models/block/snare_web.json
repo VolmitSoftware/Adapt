@@ -2,6 +2,6 @@
   "parent": "minecraft:block/cross",
   "render_type": "minecraft:cutout",
   "textures": {
-    "cross": "minecraft:block/cobweb"
+    "cross": "adapt:block/snare_bramble"
   }
 }

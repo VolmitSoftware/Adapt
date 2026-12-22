@@ -40,7 +40,7 @@ class PactVintageTest {
   }
 
   @Test
-  void aBloodPactRegenerationLastsAQuarterLonger() {
+  void aBloodPactRegenerationLastsHalfAgainLonger() {
     bench.ability("brewing", "tragoul", AbilitySlot.THIRD, 1);
     bench.handler("brewing", "tragoul", AbilitySlot.THIRD, PactVintage.class);
     int ticks = pact().getEffectDurationTicks(1);
@@ -48,18 +48,18 @@ class PactVintageTest {
     grant(EffectInstance.of(BrewTestKit.REGENERATION, ticks, 0));
     bench.advance(2);
 
-    assertThat(bench.player.effect(BrewTestKit.REGENERATION).durationTicks()).isEqualTo((int) Math.round(ticks * 1.25D));
+    assertThat(bench.player.effect(BrewTestKit.REGENERATION).durationTicks()).isEqualTo((int) Math.round(ticks * 1.5D));
   }
 
   @Test
-  void theTopLevelStretchesSeventyFivePercent() {
+  void theTopLevelDoublesTheDuration() {
     bench.ability("brewing", "tragoul", AbilitySlot.THIRD, 3);
     int ticks = pact().getEffectDurationTicks(1);
 
     grant(EffectInstance.of(BrewTestKit.RESISTANCE, ticks, 0));
     bench.advance(2);
 
-    assertThat(bench.player.effect(BrewTestKit.RESISTANCE).durationTicks()).isEqualTo((int) Math.round(ticks * 1.75D));
+    assertThat(bench.player.effect(BrewTestKit.RESISTANCE).durationTicks()).isEqualTo((int) Math.round(ticks * 2D));
   }
 
   @Test

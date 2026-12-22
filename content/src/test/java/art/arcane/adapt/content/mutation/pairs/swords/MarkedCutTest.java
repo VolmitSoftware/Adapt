@@ -52,14 +52,14 @@ class MarkedCutTest {
   }
 
   @Test
-  void theLockRunsOutAfterFourSecondsAtTheFirstLevel() {
+  void theLockRunsOutAfterSixSecondsAtTheFirstLevel() {
     Trueflight trueflight = learn(1);
     TargetingMob zombie = TargetingMob.monster(bench, 1.5D, 0.5D);
     bench.kit.hit(bench.player, zombie, 2D, false);
     shoot();
 
     assertThat(trueflight.locks.get(bench.player.uuid()).expiresAt() - System.currentTimeMillis())
-        .isBetween(3_000L, 4_000L);
+        .isBetween(5_000L, 6_000L);
   }
 
   @Test

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryStructures;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -95,5 +96,26 @@ class SeekersEyeTest {
     bench.player.setSneaking(sneaking);
     bench.adapt.post(new PlayerInteractEvent(bench.player, action, Hand.MAIN_HAND, bench.player.inventory().mainHand(),
         null, null, null, UseResult.DENY, UseResult.DEFAULT));
+  }
+
+  @Test
+  void theEyeFliesItsFlightThenHangsAtTheEndForItsHangTime() {
+    bench.ability("discovery", "rift", AbilitySlot.FIRST, 1);
+    SeekersEye seeker = bench.handler("discovery", "rift", AbilitySlot.FIRST, SeekersEye.class);
+    List<AdaptEffectEvent> hangs = DiscoveryBench.cues(bench, "seeker_hang");
+    int flight = SeekersEye.flightTicks(Math.sqrt(12D * 12D + 4D), 0.8D);
+
+    choose();
+    click(InteractAction.RIGHT_CLICK_AIR, false);
+    bench.advance(flight - 1);
+    int early = hangs.size();
+    bench.advance(2);
+
+    assertThat(early).isZero();
+    assertThat(hangs).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.args().integer("ticks", 0)).isEqualTo(seeker.getConfig().eyeHangTicks);
+      assertThat(event.args().id("item", null)).isEqualTo(EYE);
+    });
+    assertThat(SeekersEye.flightTicks(12D, 0.8D)).isEqualTo(15);
   }
 }

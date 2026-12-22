@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 import java.util.function.ObjDoubleConsumer;
 
 /**
@@ -21,11 +22,18 @@ public final class SwordBleed {
 
   private final Adaptation<?> owner;
   private final ObjDoubleConsumer<PlayerRef> onDamage;
+  private final BooleanSupplier live;
 
   /** {@code onDamage} runs on the source's thread with the health each pulse removed. */
   public SwordBleed(Adaptation<?> owner, ObjDoubleConsumer<PlayerRef> onDamage) {
+    this(owner, onDamage, () -> true);
+  }
+
+  /** As above; the bleed stops before its next pulse once {@code live} answers false. */
+  public SwordBleed(Adaptation<?> owner, ObjDoubleConsumer<PlayerRef> onDamage, BooleanSupplier live) {
     this.owner = owner;
     this.onDamage = onDamage;
+    this.live = live;
   }
 
   /** Pulses that cover {@code durationMillis}, at least one. */
@@ -49,7 +57,7 @@ public final class SwordBleed {
 
   private void run(Pulse pulse) {
     LivingRef target = pulse.target();
-    if (pulse.remaining() <= 0 || !target.isValid() || target.isDead()) {
+    if (pulse.remaining() <= 0 || !live.getAsBoolean() || !target.isValid() || target.isDead()) {
       return;
     }
 
@@ -77,7 +85,7 @@ public final class SwordBleed {
 
   private void apply(Pulse pulse) {
     LivingRef target = pulse.target();
-    if (!target.isValid() || target.isDead()) {
+    if (!live.getAsBoolean() || !target.isValid() || target.isDead()) {
       return;
     }
 

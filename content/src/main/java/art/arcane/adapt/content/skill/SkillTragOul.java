@@ -32,6 +32,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
@@ -97,7 +98,7 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
   public SkillTragOul() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x55FFFF));
+    setColor(SkillMaterial.TRAGOUL.primary());
     setInterval(2755);
     setIcon(Id.minecraft("crimson_roots"));
     registerAdaptation(TragoulThorns.ID, TragoulThorns::new);
@@ -121,8 +122,8 @@ public class SkillTragOul extends SimpleSkill<SkillTragOul.Config> {
         .upgrade(PlagueNova.ID, PlagueNova::new,
             List.of(TragoulCorpseExplosion.ID, TragoulPlagueBearer.ID, TragoulLance.ID), Set.of())
         .upgrade(Deathless.ID, Deathless::new, List.of(TragoulLastRites.ID, TragoulMarrowArmor.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("entity.vex.hurt"), Id.minecraft("block.sculk.spread"),
-            Id.minecraft("block.sculk.charge"), Id.minecraft("block.pointed_dripstone.drip_lava")))
+        .sounds(SoundPalette.of(Id.minecraft("entity.player.hurt"), Id.minecraft("block.sculk.spread"),
+            Id.minecraft("entity.player.hurt_sweet_berry_bush"), Id.minecraft("block.pointed_dripstone.drip_lava")))
         .tint(Rgb.of(0xc8282c))
         .build());
     registerAdvancement(AdaptAdvancement.builder()

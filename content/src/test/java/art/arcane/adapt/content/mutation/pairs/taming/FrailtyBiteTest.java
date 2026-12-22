@@ -31,6 +31,20 @@ class FrailtyBiteTest {
   }
 
   @Test
+  void theFirstBiteCursesAndTheNextRestoresTheInjuredPet() {
+    pets.learn(3);
+    pets.original("tragoul", TragoulCurseOfFrailty.class, 1);
+    PetMob target = pets.enemy("zombie", 3.5D, 0.5D);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    wolf.setHealth(5D);
+
+    pets.bite(wolf, target, 2D);
+    assertThat(wolf.health()).isEqualTo(5D);
+    pets.bite(wolf, target, 2D);
+    assertThat(wolf.health()).isEqualTo(9D);
+  }
+
+  @Test
   void aBiteWeakensTheTarget() {
     pets.learn(1);
     pets.original("tragoul", TragoulCurseOfFrailty.class, 1);

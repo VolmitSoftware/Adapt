@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
@@ -12,20 +13,42 @@ import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Item work shared by Quick-Click Enchant, Infusion Transfer, Tome Rebinding and Arcane Hand. */
 public final class EnchantingBooks {
   public static final Id BOOK = Id.minecraft("book");
   public static final Id ENCHANTED_BOOK = Id.minecraft("enchanted_book");
+  private static final Map<Id, ApplyRule> APPLY_RULES = new ConcurrentHashMap<>();
 
   private EnchantingBooks() {
+  }
+
+  /** Widens Arcane Hand's apply check for a player. Both answers default to vanilla's. */
+  public interface ApplyRule {
+    /** True to admit {@code enchantment} onto {@code item} although vanilla refuses it. */
+    default boolean allows(PlayerRef player, ItemRef item, Id enchantment) {
+      return false;
+    }
+
+    /** True to let {@code enchantment} join {@code item} beside {@code present} although the two conflict. */
+    default boolean ignoresConflict(PlayerRef player, ItemRef item, Id present, Id enchantment) {
+      return false;
+    }
+  }
+
+  /** Registers {@code rule} under {@code source}, replacing that source's earlier rule. */
+  public static Subscription allowApply(Id source, ApplyRule rule) {
+    APPLY_RULES.put(source, rule);
+    return () -> APPLY_RULES.remove(source, rule);
   }
 
   /** {@code merged} is the item's enchantments after the book; {@code leftover} is what stays on the book. */
@@ -48,7 +71,7 @@ public final class EnchantingBooks {
   }
 
   public static Merge merge(ItemRef item, Map<Id, Integer> bookEnchants) {
-    return merge(item, bookEnchants, false);
+    return merge(null, item, bookEnchants, false);
   }
 
   /**
@@ -56,7 +79,15 @@ public final class EnchantingBooks {
    * as an anvil combines them, up to the enchantment's maximum.
    */
   public static Merge merge(ItemRef item, Map<Id, Integer> bookEnchants, boolean raiseMatching) {
-    ItemOps items = AdaptApi.platform().host().items();
+    return merge(null, item, bookEnchants, raiseMatching);
+  }
+
+  /** As {@link #merge(ItemRef, Map)}, also admitting what the {@link #allowApply} rules allow {@code player}. */
+  public static Merge merge(PlayerRef player, ItemRef item, Map<Id, Integer> bookEnchants) {
+    return merge(player, item, bookEnchants, false);
+  }
+
+  private static Merge merge(@Nullable PlayerRef player, ItemRef item, Map<Id, Integer> bookEnchants, boolean raiseMatching) {
     Map<Id, Integer> itemEnchants = new LinkedHashMap<>(item.enchantments());
     Map<Id, Integer> leftover = new LinkedHashMap<>(bookEnchants);
     Map<Id, Integer> merged = new LinkedHashMap<>(itemEnchants);
@@ -74,7 +105,7 @@ public final class EnchantingBooks {
         }
         continue;
       }
-      if (itemEnchants.containsKey(enchant) || !items.canEnchant(enchant, item) || conflictsWithAny(merged.keySet(), enchant)) {
+      if (itemEnchants.containsKey(enchant) || !admits(player, item, enchant) || blocked(player, item, merged.keySet(), enchant)) {
         continue;
       }
       int level = leftover.remove(enchant);
@@ -83,6 +114,43 @@ public final class EnchantingBooks {
       added.put(enchant, level);
     }
     return new Merge(itemEnchants, merged, added, leftover, power);
+  }
+
+  private static boolean admits(@Nullable PlayerRef player, ItemRef item, Id enchant) {
+    if (AdaptApi.platform().host().items().canEnchant(enchant, item)) {
+      return true;
+    }
+    if (player != null) {
+      for (ApplyRule rule : APPLY_RULES.values()) {
+        if (rule.allows(player, item, enchant)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private static boolean blocked(@Nullable PlayerRef player, ItemRef item, Collection<Id> present, Id enchant) {
+    ItemOps items = AdaptApi.platform().host().items();
+    for (Id existing : present) {
+      if ((items.enchantmentsConflict(existing, enchant) || items.enchantmentsConflict(enchant, existing))
+          && !conflictLifted(player, item, existing, enchant)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean conflictLifted(@Nullable PlayerRef player, ItemRef item, Id existing, Id enchant) {
+    if (player == null || existing.equals(enchant)) {
+      return false;
+    }
+    for (ApplyRule rule : APPLY_RULES.values()) {
+      if (rule.ignoresConflict(player, item, existing, enchant) || rule.ignoresConflict(player, item, enchant, existing)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public static void writeEnchantments(ItemRef item, Map<Id, Integer> enchants) {

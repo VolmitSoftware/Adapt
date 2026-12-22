@@ -68,7 +68,7 @@ class QuietHoursTest {
   }
 
   @Test
-  void meditatingTakesHalfASecondMoreOffTheRewindCooldownAtTheFirstLevel() {
+  void meditatingTakesASecondMoreOffTheRewindCooldownAtTheFirstLevel() {
     QuietHours hours = learn(1);
     ChronosHourglassGuard.DEATH_SAVE.activate(bench.player, System.currentTimeMillis(), 60_000L);
     moves.meditate();
@@ -76,11 +76,11 @@ class QuietHoursTest {
 
     hours.onTick();
 
-    assertThat(before - cooldownLeft()).isBetween(480L, 600L);
+    assertThat(before - cooldownLeft()).isBetween(980L, 1100L);
   }
 
   @Test
-  void theTopLevelTakesAndAHalfSecondsMore() {
+  void theTopLevelTakesTwoSecondsMore() {
     QuietHours hours = learn(3);
     ChronosHourglassGuard.DEATH_SAVE.activate(bench.player, System.currentTimeMillis(), 60_000L);
     moves.meditate();
@@ -88,7 +88,7 @@ class QuietHoursTest {
 
     hours.onTick();
 
-    assertThat(before - cooldownLeft()).isBetween(1480L, 1600L);
+    assertThat(before - cooldownLeft()).isBetween(1980L, 2100L);
   }
 
   @Test

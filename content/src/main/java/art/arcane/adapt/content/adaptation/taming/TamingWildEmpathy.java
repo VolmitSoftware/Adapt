@@ -231,6 +231,15 @@ public class TamingWildEmpathy extends SimpleAdaptation<TamingWildEmpathy.Config
     return PACIFIABLE_NEUTRALS.contains(entity.type());
   }
 
+  /** The chance Wild Empathy tames a {@code species} on a feeding by {@code player}; 0 when it cannot help. */
+  public double tameChance(PlayerRef player, Id species) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || !TAME_FOODS.containsKey(species) || !preferenceEnabled(player, TamingPreferences.TAMING)) {
+      return 0D;
+    }
+    return getTamingOdds(level);
+  }
+
   public boolean isTameFood(Id type, Id material) {
     Set<Id> foods = TAME_FOODS.get(type);
     return foods != null && foods.contains(material);

@@ -1,25 +1,39 @@
 {
-  "set": "discovery-pasture",
-  "level": 0,
-  "grants": ["adapt set skill discovery 30 player={actor}", "adaptqa demo learn {actor} adapt:discovery/insight 5"],
+  "site": "meadow-plains", "view": "south-field",
+  "set": "taming-field", "level": 0,
+  "start": [0.5, 0, 0.5, 180, 8],
+  "grants": [
+    "adapt set skill discovery 30 player={actor}",
+    "adaptqa demo learn {actor} adapt:discovery/insight 5"
+  ],
   "pre": [
-    "execute at {actor} run tp {actor} ~ ~ ~2.5 180 0",
-    "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
-    "execute at {actor} run data merge entity @e[type=minecraft:pig,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+    "item replace entity {actor} weapon.mainhand with minecraft:wheat 12",
+    "item replace entity {actor} hotbar.1 with minecraft:lead 2",
+    "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
+    "item replace entity {actor} hotbar.3 with minecraft:bread 5",
+    "adaptqa demo walkin insightCow -0.8 0 -3.2 minecraft:cow",
+    "adaptqa demo walkin insightPig 2.2 0 -3.0 minecraft:pig"
   ],
-  "prelude": [{"verb": "look", "yaw": 0, "pitch": 5}],
-  "expect": {"visual": "Aiming at the cow and then the pig opens the native Insight plate over each head with its details, and it folds away when the crosshair leaves."},
-  "maxTicks": 360,
+  "subject": {"target": "tag:insightCow"},
+  "interest": ["subject", {"target": "tag:insightPig"}],
+  "prelude": [{"verb": "slot", "index": 0}, {"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}],
   "beats": [
-    {"verb": "wait", "ticks": 20},
-    {"verb": "lookAt", "offset": [-1.0, 0.7, -1.8], "ticks": 20},
-    {"verb": "wait", "ticks": 80},
-    {"verb": "lookAt", "offset": [2.0, 0.45, -1.8], "ticks": 20},
-    {"verb": "wait", "ticks": 80},
-    {"verb": "lookAt", "offset": [-1.0, 0.7, -1.8], "ticks": 20},
-    {"verb": "wait", "ticks": 40}
+    {"verb": "look", "yaw": 172, "pitch": 9},
+    {"verb": "waitFor", "near": {"target": "tag:insightCow", "within": 4.5}, "timeout": 60},
+    {"verb": "track", "target": "tag:insightCow", "ticks": 26, "offset": [0, 0.3, 0]},
+    {"verb": "waitFor", "crosshair": "entity", "timeout": 15},
+    {"verb": "mark", "name": "trigger"},
+    {"verb": "idle", "ticks": 14},
+    {"verb": "mark", "name": "result"},
+    {"verb": "idle", "ticks": 6},
+    {"verb": "track", "target": "tag:insightPig", "ticks": 12, "offset": [0, 0.2, 0]},
+    {"verb": "idle", "ticks": 4},
+    {"verb": "mark", "name": "settled"}
   ],
+  "maxTicks": 300,
   "assert": [
-    {"probe": "ui", "path": ["insight", "plate", "w"], "op": "after>=", "value": 1, "text": "the Insight plate is drawn over the creature in the crosshair"}
-  ]
+    {"probe": "ui", "path": ["insight", "plate", "w"], "op": "after>=", "value": 1, "at": "result", "text": "the Insight plate is drawn over the cow in the crosshair"},
+    {"probe": "ui", "path": ["insight", "target"], "op": "changed", "at": "settled", "text": "the plate follows the crosshair from the cow to the pig"}
+  ],
+  "expect": {"visual": "On the plains a cow and a pig wander up to the actor; as the crosshair lands on the cow an Insight plate unfolds over it with its health and stats, and when the actor turns to the pig the plate moves over to the pig."}
 }

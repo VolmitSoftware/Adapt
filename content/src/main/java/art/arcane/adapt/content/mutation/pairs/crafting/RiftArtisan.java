@@ -76,6 +76,6 @@ public final class RiftArtisan extends PairAbility<RiftArtisan.Config> {
   @ConfigDescription("Rift Gate eyes, Reliquary Portkeys and eyes of ender you craft can come out as a pair.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance of the pair at levels 1, 2 and 3.", impact = "Higher values double rift crafts more often.")
-    double[] chanceByLevel = {0.15D, 0.25D, 0.35D};
+    double[] chanceByLevel = {0.4D, 0.65D, 1D};
   }
 }

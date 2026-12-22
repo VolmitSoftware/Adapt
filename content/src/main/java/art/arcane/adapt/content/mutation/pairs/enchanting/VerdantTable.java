@@ -85,7 +85,7 @@ public final class VerdantTable extends PairAbility<VerdantTable.Config> {
     @ConfigDoc(value = "Plants that make up one bookshelf.", impact = "Lower values need a smaller garden.")
     int plantsPerShelf = 2;
     @ConfigDoc(value = "Most bookshelves the garden counts as at levels 1, 2 and 3.", impact = "Higher values allow better offers.")
-    int[] maximumShelvesByLevel = {8, 12, 15};
+    int[] maximumShelvesByLevel = {10, 13, 15};
     @ConfigDoc(value = "Blocks around the table searched for plants.", impact = "Higher values count a wider garden.")
     int radius = 3;
   }

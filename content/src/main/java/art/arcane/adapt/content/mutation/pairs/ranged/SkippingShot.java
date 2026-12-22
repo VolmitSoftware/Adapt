@@ -185,7 +185,7 @@ public final class SkippingShot extends PairAbility<SkippingShot.Config> {
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Skips per arrow at levels 1, 2 and 3.", impact = "Higher values skip farther.")
-    int[] skipsByLevel = {1, 2, 3};
+    int[] skipsByLevel = {2, 3, 5};
     @ConfigDoc(value = "Steepest shot that still skims, as the share of its speed that goes up or down.", impact = "Higher values let steeper shots skip.")
     double shallowness = 0.35D;
     @ConfigDoc(value = "Speed an arrow gains per skip.", impact = "Higher values make each skip faster.")

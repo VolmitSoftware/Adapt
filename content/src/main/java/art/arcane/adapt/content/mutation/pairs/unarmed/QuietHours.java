@@ -72,6 +72,6 @@ public final class QuietHours extends MeditationAbility<QuietHours.Config> {
   @ConfigDescription("While you Meditate, the death-save cooldown of Hourglass Guard or Second Chance runs faster.")
   public static class Config extends MeditationAbility.Config {
     @ConfigDoc(value = "How many times as fast the cooldown runs at levels 1, 2 and 3.", impact = "Higher values wind the clock back sooner.")
-    double[] speedByLevel = {1.5D, 2D, 2.5D};
+    double[] speedByLevel = {2D, 2.5D, 3D};
   }
 }

@@ -26,15 +26,19 @@ import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * TragOul leading Herbalism, second ability: servants standing idle on farmland harvest the ripe crops around them
@@ -82,6 +86,7 @@ public final class FieldHands extends PairAbility<FieldHands.Config> {
       return;
     }
     List<Harvest> harvests = new ArrayList<>();
+    Set<BlockPos> picked = new HashSet<>();
     int reach = (int) Math.round(byLevel(getConfig().reachByLevel, level));
     for (MobRef servant : pack.servants(player.uuid())) {
       if (harvests.size() >= getConfig().maxServants) {
@@ -91,12 +96,16 @@ public final class FieldHands extends PairAbility<FieldHands.Config> {
         continue;
       }
       Loc at = servant.location();
+      if (!at.sameWorld(player.location()) || !AdaptApi.scheduler().owns(at)) {
+        continue;
+      }
       BlockRef feet = at.world().blockAt(at);
       if (!FARMLAND.equals(feet.type()) && !FARMLAND.equals(feet.relative(0, -1, 0).type())) {
         continue;
       }
-      BlockRef crop = ripe(player, at.world(), at, reach);
+      BlockRef crop = ripe(player, at.world(), at, reach, picked);
       if (crop != null) {
+        picked.add(crop.pos());
         harvests.add(new Harvest(servant, crop));
       }
     }
@@ -153,14 +162,28 @@ public final class FieldHands extends PairAbility<FieldHands.Config> {
     }
   }
 
-  private @Nullable BlockRef ripe(PlayerRef player, WorldRef world, Loc at, int reach) {
-    for (int dx = -reach; dx <= reach; dx++) {
-      for (int dz = -reach; dz <= reach; dz++) {
-        for (int dy = -1; dy <= 1; dy++) {
-          BlockRef block = world.blockAt(at.blockX() + dx, at.blockY() + dy, at.blockZ() + dz);
-          if (HerbalismGrowables.isCrop(block.type()) && HerbalismHarvest.isMature(block)
-              && !Mutations.farmedHarvest(block) && HerbalismGrowthPulses.mayGrow(this, player, block)) {
-            return block;
+  private @Nullable BlockRef ripe(PlayerRef player, WorldRef world, Loc at, int reach, Set<BlockPos> picked) {
+    // Walk the perimeter of each square once, starting at the servant's feet.
+    for (int radius = 0; radius <= reach; radius++) {
+      for (int dx = -radius; dx <= radius; dx++) {
+        int step = Math.abs(dx) == radius ? 1 : 2 * radius;
+        for (int dz = -radius; dz <= radius; dz += step) {
+          int x = at.blockX() + dx;
+          int z = at.blockZ() + dz;
+          if (!world.isChunkLoaded(x >> 4, z >> 4) || !AdaptApi.scheduler().owns(at.add(dx, 0D, dz))) {
+            continue;
+          }
+          for (int dy = -1; dy <= 1; dy++) {
+            int y = at.blockY() + dy;
+            if (y < world.minHeight() || y >= world.maxHeight()) {
+              continue;
+            }
+            BlockRef block = world.blockAt(x, y, z);
+            if (HerbalismGrowables.isCrop(block.type()) && HerbalismHarvest.isMature(block)
+                && !picked.contains(block.pos()) && !Mutations.farmedHarvest(block)
+                && canBlockBreak(player, block.location()) && HerbalismGrowthPulses.mayGrow(this, player, block)) {
+              return block;
+            }
           }
         }
       }
@@ -174,10 +197,10 @@ public final class FieldHands extends PairAbility<FieldHands.Config> {
   private record Crew(List<Harvest> harvests) {
   }
 
-  @ConfigDescription("Idle servants on farmland harvest and replant the ripe crops around them.")
+  @ConfigDescription("Idle servants on farmland divide the work, harvesting and replanting separate ripe crops within 6 to 12 blocks.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks around a servant it reaches for crops at levels 1, 2 and 3.", impact = "Higher values tend more of the field.")
-    double[] reachByLevel = {4D, 6D, 8D};
+    double[] reachByLevel = {6D, 9D, 12D};
     @ConfigDoc(value = "Most servants that harvest in one pulse.", impact = "Lower values cap the work each pulse.")
     int maxServants = 4;
     @ConfigDoc(value = "Ticks the ability stays active after it fires before its cue may play again.", impact = "Higher values play the cue less often.")

@@ -46,7 +46,7 @@ class VoidGrindTest {
   }
 
   @Test
-  void aDroppedEnchantedSwordIsGroundToHalfTheGrindstoneExperience() {
+  void aDroppedEnchantedSwordIsGroundToThreeQuartersOfTheGrindstoneExperience() {
     learn(1);
     assertThat(bench.handler("rift", "enchanting", AbilitySlot.THIRD, VoidGrind.class)).isNotNull();
     bench.player.setSneaking(true);
@@ -54,11 +54,11 @@ class VoidGrindTest {
     ItemEntityRef drop = spawn(sword);
 
     assertThat(drop.isValid()).isFalse();
-    assertThat(bench.player.totalExperience()).isEqualTo((int) Math.round(VoidGrind.grindstoneExperience(sword) * 0.5D));
+    assertThat(bench.player.totalExperience()).isEqualTo((int) Math.round(VoidGrind.grindstoneExperience(sword) * 0.75D));
   }
 
   @Test
-  void armingTheMagnetGrindsGearAlreadyLyingAtTheTopLevelForTheFullExperience() {
+  void armingTheMagnetGrindsGearAlreadyLyingAtTheTopLevelForExtraExperience() {
     learn(3);
     FakeItem sword = sword();
     ItemEntityRef drop = bench.world.dropItem(new Vec3(2.5D, SignatureBench.Y, 0.5D), sword);
@@ -68,7 +68,7 @@ class VoidGrindTest {
     bench.advance(1);
 
     assertThat(drop.isValid()).isFalse();
-    assertThat(bench.player.totalExperience()).isEqualTo(VoidGrind.grindstoneExperience(sword));
+    assertThat(bench.player.totalExperience()).isEqualTo((int) Math.round(VoidGrind.grindstoneExperience(sword) * 1.25D));
   }
 
   @Test

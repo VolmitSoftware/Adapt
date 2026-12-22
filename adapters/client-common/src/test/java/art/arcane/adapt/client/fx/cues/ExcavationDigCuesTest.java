@@ -144,37 +144,6 @@ class ExcavationDigCuesTest {
     }
 
     @Test
-    void heldGravelHangsStillThinsOutThenDropsOnce() {
-        int ticks = 40;
-        FxArgs args = FxArgs.builder().integer("ticks", ticks).integer("blocks", 2).build();
-        int[] hung = new int[ticks];
-        for (int age = 0; age < ticks; age++) {
-            Recorder sink = new Recorder();
-            ExcavationDigCues.heldGravel(kit(sink, age, ExcavationDigCues.HOLD_TICKS + 1, false, -1, args));
-            hung[age] = count(sink, "held_grit");
-            for (Drawn drawn : sink.drawn) {
-                assertEquals(Vec3.ZERO, drawn.velocity());
-                assertTrue(drawn.at().y() < ANCHOR.y() - 0.5D);
-            }
-        }
-        assertTrue(hung[0] < hung[10]);
-        assertTrue(hung[30] < hung[10]);
-
-        Recorder drop = new Recorder();
-        ExcavationDigCues.heldGravel(kit(drop, ticks, ExcavationDigCues.HOLD_TICKS + 1, false, -1, args));
-        assertFalse(drop.drawn.isEmpty());
-        for (Drawn drawn : drop.drawn) {
-            assertTrue(drawn.velocity().y() < 0.0D);
-        }
-
-        Recorder after = new Recorder();
-        for (int age = ticks + 1; age < ticks + 30; age++) {
-            ExcavationDigCues.heldGravel(kit(after, age, ExcavationDigCues.HOLD_TICKS + 1, false, -1, args));
-        }
-        assertTrue(after.drawn.isEmpty());
-    }
-
-    @Test
     void dryDigBubblesStayOnThePocketAndEndWithIt() {
         int ticks = 60;
         FxArgs args = FxArgs.builder().integer("ticks", ticks).build();

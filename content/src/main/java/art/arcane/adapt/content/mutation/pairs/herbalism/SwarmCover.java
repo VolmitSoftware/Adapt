@@ -17,8 +17,8 @@ import art.arcane.adapt.content.adaptation.herbalism.HerbalismBeeShepherd;
 import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.BeeFlight;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.SummonedBees;
 import art.arcane.adapt.platform.entity.EffectInstance;
-import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,10 +26,13 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.List;
 
 /**
- * Herbalism leading Stealth, first ability: while you hold a flower, the bees around you swarm a mob that targets you,
- * blinding it so it loses you.
+ * Herbalism leading Stealth, first ability: when a mob targets you while you sneak, bees rise from the plants around
+ * you and swarm it, blinding it so it loses you. Wild bees nearby answer first.
  */
 public final class SwarmCover extends PairAbility<SwarmCover.Config> {
   private static final int SWARM_TICKS = 40;
@@ -47,8 +50,8 @@ public final class SwarmCover extends PairAbility<SwarmCover.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityTargetEvent e) {
-    if (!(e.target() instanceof PlayerRef player) || !(e.entity() instanceof MobRef mob) || getActiveLevel(player) <= 0
-        || HerbalismBeeShepherd.isBee(mob) || !HerbalismParts.holdsFlower(player)) {
+    if (e.isCancelled() || !(e.target() instanceof PlayerRef player) || !(e.entity() instanceof MobRef mob) || getActiveLevel(player) <= 0
+        || HerbalismBeeShepherd.isBee(mob) || !player.isSneaking()) {
       return;
     }
     fire(player, mob, mob.location(), false, e);
@@ -62,20 +65,18 @@ public final class SwarmCover extends PairAbility<SwarmCover.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    int wanted = byLevel(getConfig().beesByLevel, use.level());
-    int sent = 0;
-    double reach = getConfig().beeReach;
-    for (EntityRef entity : player.nearbyEntities(reach, reach, reach)) {
-      if (sent >= wanted) {
-        break;
-      }
-      if (entity instanceof MobRef bee && HerbalismBeeShepherd.isBee(bee) && bee.isValid() && !bee.isDead()) {
-        BeeFlight.fly(bee, mob::location, 1.4D, 1D, SWARM_TICKS);
-        sent++;
-      }
-    }
-    if (sent <= 0) {
+    BlockRef plant = HerbalismParts.plantNear(player.location(), getConfig().plantReach, player);
+    if (plant == null) {
       return Outcome.MISSED;
+    }
+    List<MobRef> bees = SummonedBees.muster(player, plant, getConfig().beeReach,
+        byLevel(getConfig().beesByLevel, use.level()), SWARM_TICKS + 20);
+    if (bees.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    HerbalismBees.rise(this, player, plant, bees, true, SWARM_TICKS + 20);
+    for (MobRef bee : bees) {
+      BeeFlight.fly(bee, mob::location, 1.4D, 1D, SWARM_TICKS);
     }
     int ticks = (int) (byLevel(getConfig().blindMillisByLevel, use.level()) / 50L);
     mob.addEffect(EffectInstance.of(BLINDNESS, ticks, 0));
@@ -88,17 +89,19 @@ public final class SwarmCover extends PairAbility<SwarmCover.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Holding a flower, nearby bees swarm a mob that targets you and blind it.")
+  @ConfigDescription("Sneaking, bees rise from the plants around you and blind a mob that targets you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Bees sent at levels 1, 2 and 3.", impact = "Higher values send a thicker swarm.")
-    int[] beesByLevel = {1, 2, 3};
+    int[] beesByLevel = {1, 2, 4};
     @ConfigDoc(value = "How long the mob stays blind at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep it lost longer.")
     long[] blindMillisByLevel = {1_000L, 2_000L, 3_000L};
-    @ConfigDoc(value = "How far from you bees answer, in blocks.", impact = "Higher values call bees from farther away.")
+    @ConfigDoc(value = "How far from you wild bees answer, in blocks.", impact = "Higher values call bees from farther away.")
     double beeReach = 10D;
+    @ConfigDoc(value = "How far from your feet a plant can raise bees, in blocks.", impact = "Higher values find a plant in sparser ground.")
+    double plantReach = 3D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{15_000L, 11_000L, 8000L};
     }
   }
 }

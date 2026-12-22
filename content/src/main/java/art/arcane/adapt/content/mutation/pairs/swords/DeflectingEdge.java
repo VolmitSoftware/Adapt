@@ -9,6 +9,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -115,6 +116,7 @@ public final class DeflectingEdge extends PairAbility<DeflectingEdge.Config> {
     cue(projectile.location(), new FxCue(SwordsPairCues.DEFLECTING_EDGE, FxArgs.builder().vector("direction", aim).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
         .particle(Particles.SWEEP_ATTACK, 1, 0, 0, 0, 0D, 0D)
         .particle(Particles.CRIT, 8, 0.2D, 0.2D, 0.2D, 0.2D, 0D));
+    HudStatus.cooldown(player, this, cooldownMillis(use.level()));
     return Outcome.INSTANT;
   }
 

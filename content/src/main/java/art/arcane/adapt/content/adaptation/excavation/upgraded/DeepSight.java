@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Map;
 import java.util.UUID;
@@ -92,7 +93,7 @@ public class DeepSight extends SkillUpgrade<DeepSight.Config> {
     BlockScan request = ExcavationOreScan.request(e.block().location(),
         new ExcavationOreScan.Limits(getScanRadius(level), getConfig().denseScanRadius, checks, getHighlights(level)),
         (Id type) -> true,
-        (BlockScan.Result result) -> completeScan(p, result));
+        (BlockScan.Result result) -> completeScan(p, result, getMarkerDurationTicks()));
     cooldowns.mark(p.uuid(), cooldownMillis);
     ExcavationFidelity.cue(this, e.block().center(), "sonar", FxArgs.builder().number("radius", getScanRadius(level))
             .number("speed", ExcavationFidelity.SONAR_BLOCKS_PER_TICK).build(), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
@@ -101,7 +102,26 @@ public class DeepSight extends SkillUpgrade<DeepSight.Config> {
     activeScans.put(p.uuid(), request.submit(this, p.uuid()));
   }
 
-  private void completeScan(PlayerRef p, BlockScan.Result result) {
+  /**
+   * Deep Sight's bounded ore scan from {@code origin}, its markers shown to {@code owner} alone for {@code ticks}; no
+   * cooldown. Nothing while one of the owner's scans is still running.
+   */
+  public void scan(PlayerRef owner, Loc origin, int radius, int ticks) {
+    if (activeScans.containsKey(owner.uuid())) {
+      return;
+    }
+    int level = Math.max(1, getActiveLevel(owner));
+    int checks = Math.min(MAX_BLOCK_CHECKS, Math.max(1, getConfig().maxBlockChecks));
+    int durationTicks = Math.max(1, ticks);
+    BlockScan request = ExcavationOreScan.request(origin,
+        new ExcavationOreScan.Limits(Math.min(MAX_SCAN_RADIUS, Math.max(1, radius)), getConfig().denseScanRadius, checks,
+            getHighlights(level)),
+        (Id type) -> true,
+        (BlockScan.Result result) -> completeScan(owner, result, durationTicks));
+    activeScans.put(owner.uuid(), request.submit(this, owner.uuid()));
+  }
+
+  private void completeScan(PlayerRef p, BlockScan.Result result, int durationTicks) {
     UUID playerId = p.uuid();
     if (!result.scan().equals(activeScans.get(playerId))) {
       return;
@@ -113,7 +133,6 @@ public class DeepSight extends SkillUpgrade<DeepSight.Config> {
       }
 
       float viewRange = (float) Math.max(0.5D, Math.min(2D, getConfig().displayViewRange));
-      int durationTicks = getMarkerDurationTicks();
       for (BlockScan.Match match : result.matches()) {
         addStat(p, "excavation.deep-sight.ores-revealed", 1);
         markers.show(p, result.world(), match, new ExcavationOreMarkers.Style(

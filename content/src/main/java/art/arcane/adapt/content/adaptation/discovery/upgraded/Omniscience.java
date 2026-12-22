@@ -4,9 +4,11 @@ import art.arcane.adapt.api.internal.MenuPrompts;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -19,6 +21,7 @@ import art.arcane.adapt.content.adaptation.discovery.DiscoverySixthSense;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryStructures;
 import art.arcane.adapt.content.adaptation.discovery.FirstVisits;
 import art.arcane.adapt.content.adaptation.discovery.InsightLens;
+import art.arcane.adapt.content.adaptation.discovery.InsightReadout;
 import art.arcane.adapt.content.adaptation.discovery.InsightTier;
 import art.arcane.adapt.content.adaptation.discovery.KeenEyeScan;
 import art.arcane.adapt.content.adaptation.discovery.StructureSense;
@@ -39,12 +42,18 @@ import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 
 /**
@@ -66,11 +75,15 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
   private static final int PAPER_PER_SEARCH = 1;
   private static final Id PAPER = Id.minecraft("paper");
   private static final List<StructureAction> STRUCTURE_ACTIONS = new CopyOnWriteArrayList<>();
+  private static final List<BiFunction<PlayerRef, LivingRef, @Nullable String>> CREATURE_LINES = new CopyOnWriteArrayList<>();
+  private static final List<BiConsumer<PlayerRef, LivingRef>> READS = new CopyOnWriteArrayList<>();
   private final ExplorersAtlas atlas;
   private final StructureSense sense = new StructureSense();
   private final StructureSense searches = new StructureSense();
   private final Map<UUID, DiscoverySixthSense.StructureTarget> structures = playerState();
   private final Map<UUID, UUID> focus = playerState();
+  private final Map<UUID, Focus> current = playerState();
+  private final Map<UUID, List<BlockRef>> visible = playerState();
   private final Map<UUID, AtlasRecord> records = playerState();
   private final Map<UUID, Search> searching = playerState();
   private final Map<UUID, String> covers = playerState();
@@ -175,6 +188,8 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     searches.close();
     structures.clear();
     focus.clear();
+    current.clear();
+    visible.clear();
     records.clear();
     searching.clear();
     covers.clear();
@@ -223,15 +238,27 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     LivingRef creature = InsightLens.lookTarget(player, player.eyeLocation(), range);
     if (creature != null && !(creature instanceof PlayerRef other && !AdaptApi.platform().viewers().canSee(player, other))) {
       parts.add(InsightLens.actionBar(player, creature, InsightTier.of(getLevelPercent(level), true)));
+      parts.addAll(creatureLines(player, creature));
       UUID previous = focus.put(player.uuid(), creature.uuid());
       if (!creature.uuid().equals(previous)) {
         cue(player, MutationCue.WORK);
       }
+      Focus held = current.get(player.uuid());
+      if (held == null || !held.target().uuid().equals(creature.uuid())) {
+        current.put(player.uuid(), new Focus(creature, AdaptApi.clock().millis()));
+      }
+      for (BiConsumer<PlayerRef, LivingRef> read : READS) {
+        read.accept(player, creature);
+      }
+    } else {
+      current.remove(player.uuid());
     }
 
     int chests = 0;
     int spawners = 0;
-    for (BlockRef block : KeenEyeScan.scan(player, range, getConfig().viewConeCos, KeenEyeScan.HARD_MAX_HIGHLIGHTS, (Id type) -> true)) {
+    List<BlockRef> seen = KeenEyeScan.scan(player, range, getConfig().viewConeCos, KeenEyeScan.HARD_MAX_HIGHLIGHTS, (Id type) -> true);
+    visible.put(player.uuid(), List.copyOf(seen));
+    for (BlockRef block : seen) {
       boolean spawner = KeenEyeScan.isSpawner(block.type());
       if (spawner) {
         spawners++;
@@ -254,6 +281,183 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     }
     parts.addAll(pinTexts(player, level));
     return String.join(SEPARATOR, parts);
+  }
+
+  private static List<String> creatureLines(PlayerRef player, LivingRef creature) {
+    List<String> lines = new ArrayList<>(1);
+    for (BiFunction<PlayerRef, LivingRef, @Nullable String> provider : CREATURE_LINES) {
+      String line = provider.apply(player, creature);
+      if (line != null && !line.isEmpty()) {
+        lines.add(line);
+      }
+    }
+    for (Text line : InsightReadout.linesFor(player, creature)) {
+      lines.add(line.resolve(player));
+    }
+    return lines;
+  }
+
+  /** Adds text after the creature readout for the creature the player looks at; return null to add none. */
+  public static Subscription creatureLine(BiFunction<PlayerRef, LivingRef, @Nullable String> line) {
+    CREATURE_LINES.add(line);
+    return () -> CREATURE_LINES.remove(line);
+  }
+
+  /** Called on each readout with the creature the player looks at; the caller keeps any dwell timer. */
+  public static Subscription onRead(BiConsumer<PlayerRef, LivingRef> focused) {
+    READS.add(focused);
+    return () -> READS.remove(focused);
+  }
+
+  /** The creature the readout is on and when it first landed on it, or null when the player looks at none. */
+  public @Nullable Focus focus(PlayerRef player) {
+    return current.get(player.uuid());
+  }
+
+  /** The chests and spawners the last readout outlined for the player. */
+  public List<BlockRef> visibleContainers(PlayerRef player) {
+    List<BlockRef> seen = visible.get(player.uuid());
+    return seen == null ? List.of() : seen;
+  }
+
+  /** The structure Omniscience, or else Sixth Sense, currently points the player at; null when neither does. */
+  public @Nullable Structure tracked(PlayerRef player) {
+    DiscoverySixthSense.StructureTarget target = structures.get(player.uuid());
+    if (target == null) {
+      for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+        if (adaptation instanceof DiscoverySixthSense sixthSense) {
+          target = sixthSense.target(player);
+          break;
+        }
+      }
+    }
+    return target == null ? null : new Structure("sensed:" + target.worldId() + ":" + (long) Math.floor(target.x()) + ":"
+        + (long) Math.floor(target.z()), target.name(), target.worldId(), target.x(), 0D, target.z());
+  }
+
+  /** The player's pinned Atlas entries within their pin allowance, as points in loaded worlds. */
+  public List<Loc> pinned(PlayerRef player) {
+    AtlasRecord record = record(player);
+    return record == null ? List.of() : locations(record.pinned(pinsAllowed(getActiveLevel(player))));
+  }
+
+  /** The pins, waypoints and the active search find, as points in loaded worlds. */
+  List<Loc> destinations(PlayerRef player) {
+    AtlasRecord record = record(player);
+    if (record == null) {
+      return List.of();
+    }
+    List<AtlasRecord.Place> places = new ArrayList<>(record.pinned(pinsAllowed(getActiveLevel(player))));
+    for (AtlasRecord.Place waypoint : record.waypoints) {
+      if (!places.contains(waypoint)) {
+        places.add(waypoint);
+      }
+    }
+    if (record.lead != null && !places.contains(record.lead)) {
+      places.add(record.lead);
+    }
+    return locations(places);
+  }
+
+  private static List<Loc> locations(List<AtlasRecord.Place> places) {
+    List<Loc> locations = new ArrayList<>(places.size());
+    for (AtlasRecord.Place place : places) {
+      Loc at = AtlasRecord.at(place, place.x, place.y, place.z);
+      if (at != null) {
+        locations.add(at);
+      }
+    }
+    return locations;
+  }
+
+  /**
+   * Adds a named point at {@code at} to the player's Atlas and pins it, within their waypoint and pin allowances.
+   * False when either is full or the player has no Atlas.
+   */
+  public boolean pinPoint(PlayerRef player, Loc at, Text label) {
+    AtlasRecord record = record(player);
+    int level = getActiveLevel(player);
+    String name = waypointName(label.resolve(player));
+    if (record == null || level <= 0 || at.world() == null || name.isEmpty()
+        || record.pinned(Integer.MAX_VALUE).size() >= pinsAllowed(level)
+        || record.addWaypoint(name, at, waypointsAllowed(level)) != AtlasRecord.Change.DONE) {
+      return false;
+    }
+    AtlasRecord.Place added = record.waypoints.get(record.waypoints.size() - 1);
+    if (record.togglePin(added.id, pinsAllowed(level)) != AtlasRecord.Change.DONE) {
+      record.removeWaypoint(added.id);
+      return false;
+    }
+    save(player, record);
+    return true;
+  }
+
+  /** Where the player first stood in a recorded structure, or the spot of a waypoint; null otherwise. */
+  public @Nullable Loc firstStood(PlayerRef player, String placeId) {
+    AtlasRecord record = record(player);
+    return record == null ? null : record.firstStood(placeId);
+  }
+
+  /**
+   * The block entities within {@code radius} of {@code center} in loaded chunks that pass {@code accept}, nearest first.
+   * Each chunk is read on its own region thread and at most {@code blockBudget} block entities are looked at;
+   * {@code done} runs on the center's thread.
+   */
+  public static void findContainers(Loc center, int radius, int blockBudget, Predicate<BlockRef> accept,
+                                    Consumer<List<BlockRef>> done) {
+    WorldRef world = center.world();
+    if (world == null || radius <= 0 || blockBudget <= 0) {
+      AdaptApi.scheduler().runAt(center, () -> done.accept(List.of()));
+      return;
+    }
+    int chunkRadius = Math.max(1, (radius + 15) >> 4);
+    int baseX = center.blockX() >> 4;
+    int baseZ = center.blockZ() >> 4;
+    double rangeSq = (double) radius * radius;
+    int width = chunkRadius * 2 + 1;
+    AtomicInteger left = new AtomicInteger(width * width);
+    AtomicInteger budget = new AtomicInteger(blockBudget);
+    List<BlockRef> found = new CopyOnWriteArrayList<>();
+    Runnable finish = () -> {
+      if (left.decrementAndGet() == 0) {
+        AdaptApi.scheduler().runAt(center, () -> {
+          List<BlockRef> sorted = new ArrayList<>(found);
+          sorted.sort(Comparator.comparingDouble((BlockRef block) -> block.location().add(0.5D, 0.5D, 0.5D).distanceSquared(center)));
+          done.accept(sorted);
+        });
+      }
+    };
+    for (int dx = -chunkRadius; dx <= chunkRadius; dx++) {
+      for (int dz = -chunkRadius; dz <= chunkRadius; dz++) {
+        int chunkX = baseX + dx;
+        int chunkZ = baseZ + dz;
+        Loc corner = new Loc(world, chunkX << 4, center.y(), chunkZ << 4);
+        boolean queued = AdaptApi.scheduler().runAt(corner, () -> {
+          try {
+            if (!world.isChunkLoaded(chunkX, chunkZ)) {
+              return;
+            }
+            for (BlockRef block : world.blockEntities(chunkX, chunkZ)) {
+              if (budget.getAndDecrement() <= 0) {
+                return;
+              }
+              if (block.location().add(0.5D, 0.5D, 0.5D).distanceSquared(center) <= rangeSq && accept.test(block)) {
+                found.add(block);
+              }
+            }
+          } finally {
+            finish.run();
+          }
+        });
+        if (!queued) {
+          finish.run();
+        }
+      }
+    }
+  }
+
+  /** The creature a readout is on and when it first landed on it, in milliseconds. */
+  public record Focus(LivingRef target, long sinceMillis) {
   }
 
   /** The pinned entries and the last search find in this world, each with a private direction line. */
@@ -619,6 +823,8 @@ public class Omniscience extends SkillUpgrade<Omniscience.Config> {
     searches.cancel(playerId);
     structures.remove(playerId);
     focus.remove(playerId);
+    current.remove(playerId);
+    visible.remove(playerId);
     records.remove(playerId);
     searching.remove(playerId);
     covers.remove(playerId);

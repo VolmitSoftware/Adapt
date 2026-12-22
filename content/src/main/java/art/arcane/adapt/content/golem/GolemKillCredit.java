@@ -23,6 +23,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import org.jetbrains.annotations.Nullable;
 
 public final class GolemKillCredit {
   private GolemKillCredit() {
@@ -39,6 +40,16 @@ public final class GolemKillCredit {
       return true;
     }
     return !(AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(source)) && GolemState.has(source);
+  }
+
+  /** The bound golem whose hit or projectile dealt the victim's last damage, or null. */
+  public static @Nullable GolemHandle killer(LivingRef victim) {
+    LastDamage lastDamage = victim == null ? null : victim.lastDamage();
+    EntityRef source = lastDamage == null ? null : sourceOf(lastDamage.damager());
+    if (source == null || GolemBody.of(source).isEmpty()) {
+      return null;
+    }
+    return GolemancyRuntime.handle(source).orElse(null);
   }
 
   private static EntityRef sourceOf(EntityRef damager) {

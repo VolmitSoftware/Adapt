@@ -27,7 +27,7 @@ class ItemLookPackTest {
     private static final byte[] ICON = PngImages.encode(16, 16, new int[16 * 16]);
     private static final byte[] LARGE = PngImages.encode(32, 32, new int[32 * 32]);
     private static final String WAND = "example:item/wand";
-    private static final String MODERN = "26.4";
+    private static final String MODERN = "26.4.1";
     private static final String LEGACY = "1.21.1";
 
     @Test

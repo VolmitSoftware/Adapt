@@ -193,7 +193,7 @@ public final class BlinkJab extends PairAbility<BlinkJab.Config> {
     double minFacing = 0.7D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{7000L, 5500L, 4000L};
     }
   }
 }

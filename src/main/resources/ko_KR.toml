@@ -9522,10 +9522,6 @@ description = ["models 설정에서 사용자 지정 모델 조회를 활성화�
 label = "자동 그라데이션"
 description = ["core.automaticGradients 섹션의 자동 그라데이션 설정을 제어합니다."]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "습득/습득 해제 버튼 지연 틱"
-description = ["core.learnUnlearnButtonDelayTicks 섹션에서 사용하는 지속 시간 또는 타이밍입니다."]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "최대 레시피 목록 안전 한도"
 description = ["core.maxRecipeListPrecaution 섹션에 적용되는 최대 한도입니다."]
@@ -34944,7 +34940,6 @@ lore2 = "속도 유지 시간"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "후렴 과수원"
-description = "다 자란 작물을 수확할 때마다 근처 후렴화가 강제 성장으로 한 단계 자랍니다. 후렴과는 무작위 장소 대신 바라보는 곳으로 보내 줍니다."
 lore1 = "후렴과 범위(블록)"
 lore2 = "수확당 꽃"
 
@@ -36530,7 +36525,6 @@ lore3 = "최대 폭발 횟수"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "불러오는 손아귀"
-description = "지진 던지기로 몹을 붙잡은 채 두 번째 기회로 되감으면 몹도 함께 데려갑니다. 크리퍼를 몇 초 전 있던 곳으로 끌고 가서 던지세요."
 lore1 = "붙잡을 수 있는 최대 몹(내 크기의 배수)"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "시계를 든 채 웅크리기 + 좌클릭, 또는 웅크리기 + 허�
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "화살 정지"
-description = "근처의 적 화살, 삼지창, 화염구를 얼립니다. 다시 움직이면 폭풍 사격의 관통과 사냥꾼의 거미줄 올가미를 실은 내 공격이 되어 쏜 이에게 되날아갑니다."
 lore1 = "정지 반경(블록)"
 lore2 = "정지 시간"
 usage = "시계를 든 채 웅크리기 + 허공 우클릭."
@@ -36614,7 +36607,6 @@ lore2 = "동시에 흡수하는 몹 수"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "우려낸 폭탄"
-description = "얼어붙은 순간 장을 물약에 담급니다. 해로운 효과는 붙잡힌 몹에게, 이로운 효과는 안에 있는 나에게 유지됩니다."
 lore1 = "포션 강도"
 usage = "보조 손에 양조한 물약을 든 채 얼어붙은 순간 던지기."
 
@@ -36658,8 +36650,6 @@ usage = "도끼를 든 채 떨어진 아이템을 웅크리기 + 우클릭"
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "투척 해체"
-description = "떨어진 아이템들 사이에 떨어진 투척 도끼가 그것들을 분해하고, 재료는 떨어진 자리에 남습니다."
-lore1 = "투척당 분해되는 떨어진 묶음"
 lore2 = "돌려받는 주 재료"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "해체로 마법이 부여된 아이템을 분해하면 마법 �
 lore1 = "책이 나올 확률"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "해부된 장비"
-description = "몹이 떨어뜨린 장비를 해체로 분해하면 그 종류의 필드 노트에 처치로 반영됩니다."
-lore1 = "조각당 처치 수"
 lore2 = "종별 일일 한도"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "구출당 소모되는 보너스"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "피의 세트 제작"
-description = "보조 손에 보관한 구체는 다음 도구나 방어구 제작에 쓰입니다. 피 구체는 걸작을 범위 최상단에서 굴리게 하며 레벨 3에서는 확정이고, 뼈 구체는 모든 재료를 하나씩 돌려줍니다."
 lore1 = "피 구슬: 범위 상위 비율"
 usage = "뼈 수확 피 구슬 위에서 웅크려 보관"
 
@@ -36908,9 +36894,7 @@ condition = "경험치 레벨 소모, 한 번에 하나씩 제작"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "걸어 다니는 작업장"
-description = "골렘이 거점 상자에서 96블록 안에 있는 동안, 그 상자에 보관된 작업대를 휴대용 작업대의 허기 소모 없이 엽니다. 처음에는 제작대, 레벨 2부터 석재 절단기, 베틀, 지도 제작대, 레벨 3에서 모루와 숫돌. 상자에서 가장 높은 등급의 작업대를 엽니다."
 lore1 = "열 수 있는 작업대 종류"
-usage = "빈손으로 내 골렘을 웅크리기 + 우클릭"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "균열 장인"
@@ -36929,7 +36913,6 @@ lore1 = "돌려주는 속도"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "달리는 작업대"
-description = "달리는 중 휴대용 작업대에서 꺼낸 제작품마다 방어구 강화 방어력이 몇 초씩 쌓입니다."
 lore1 = "제작당 유지되는 방어"
 lore2 = "방어 유지 최장 시간"
 
@@ -36952,8 +36935,6 @@ lore1 = "뒤지는 배낭"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "바닥짐 배낭"
-description = "지닌 가득 찬 배낭이 쓸모 있게 무게를 더합니다. 철퇴나 창을 들고 웅크리는 동안 배낭마다 무거운 골격의 밀치기 저항이 늘어납니다."
-lore1 = "배낭당 밀치기 저항"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "손 붕대"
@@ -37056,8 +37037,6 @@ lore1 = "다음 공격의 추가 중첩"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "절박한 구역"
-description = "아드레날린이 피해를 키우듯, 체력이 줄수록 사각지대의 범위가 넓어집니다."
-lore1 = "체력이 낮을 때 추가 사거리(블록)"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "감긴 골격"
@@ -37106,7 +37085,6 @@ lore2 = "방패 무력화 시간"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "벌목 지진"
-description = "나무 옆에서 철퇴로 내려찍으면 나무가 흔들려 무너집니다. 원목은 벤 것처럼 부서져 인벤토리로 들어가고, 떨어진 잎도 함께 떨어집니다."
 lore1 = "벌목하는 최대 원목"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "발견물 표시 시간"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "포켓 붓질"
-description = "질량 전환의 주머니 형태에서는 수상한 모래와 자갈을 더 빨리 솔질하고 고고학자가 두 번 판정할 수 있습니다."
 lore1 = "두 번 붓질 확률"
 lore2 = "두 번째 굴림 확률"
 
@@ -37152,13 +37129,8 @@ lore2 = "내려찍기 피해 비율"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "씨뿌리는 내려찍기"
-description = "잔디, 흙, 농지 위의 철퇴 내려찍기가 꽃을 피웁니다. 근처 작물이 자라고, 지닌 씨앗이 그 고리 안의 빈 농지에 심어집니다."
-lore1 = "사거리(블록)"
-lore2 = "성장 단계"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "공중 파종"
-description = "종단 전환으로 농지 위에 떠 있는 동안 인벤토리의 씨앗이 떨어져 아래에 심어집니다."
 lore1 = "초당 심는 씨앗"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "최대 화살 수"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "버티는 시위"
-description = "무거운 골격으로 버티면 조준이 안정됩니다. 가만히 있는 동안 강한 당김의 속도 감소가 줄어듭니다."
 lore1 = "페널티 감소"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "주로 사용하는 손에 블록을 든 채 웅크리기 유지하며 
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "벽 밀치기"
-description = "사각지대 밀치기로 공격자를 내가 지은 벽에 처박으면 벽에 세게 부딪혀 피해를 입고 느려집니다."
 lore1 = "충돌 피해"
 lore2 = "구속"
 
@@ -37335,7 +37305,6 @@ usage = "시간이 끝나기 전에 시계로 바꿔 우클릭"
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "마법 부수기"
-description = "맞힌 철퇴 내려찍기가 몹의 방어구 각 부위의 가장 높은 마법 부여를 잠시 끕니다. 레벨 3에서는 그동안 처치하면 그중 하나를 책으로 떨어뜨릴 수 있습니다."
 lore1 = "마법 부여가 사라지는 시간"
 lore2 = "책 확률"
 
@@ -37378,7 +37347,6 @@ lore2 = "유황으로 인한 추가 피해"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "지진 피난처"
-description = "지진 방어 자세가 지속되는 동안 폭발과 화염구 피해도 줄입니다."
 lore1 = "폭발 피해 감소"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "저항 지속 시간"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "안장 낙하"
-description = "내 말, 당나귀, 노새, 라마, 스트라이더, 돼지 위로 떨어지면 낙하 피해 없이 곧장 안장에 앉습니다. 탈것은 잠시 신속을 얻습니다."
 lore1 = "탈것 신속 레벨"
 lore2 = "탈것 신속 지속 시간"
 
@@ -37618,8 +37585,6 @@ lore2 = "충전을 저장하는 간격"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "구름 스침"
-description = "내가 던진 잔류형 물약 구름을 미끄러져 통과하면 그 효과를 흡수합니다. 구름을 벗어난 뒤에도 몇 초 동안 유지됩니다."
-lore1 = "추가 효과 시간"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "병 회피"
@@ -37641,8 +37606,6 @@ lore1 = "골렘 범위 (블록)"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "골렘 받아내기"
-description = "내 골렘술 골렘 위에 착지하면 낙하가 거기서 끝납니다. 나는 낙하 피해를 받지 않고 골렘이 그 일부를 받습니다."
-lore1 = "최대 낙하 높이 (블록)"
 lore2 = "골렘이 입는 낙하 피해 비율"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "미끄러짐당 몹 수"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "뼈 구르기"
-description = "닿을 수 없는 자의 구르기로는 너무 긴 낙하도 인벤토리의 뼈 하나로 구르며, 뼈가 낙하 피해 일부를 덜어 줍니다."
 lore1 = "덜어 주는 낙하 피해"
 usage = "착지할 때 웅크리기"
 
@@ -37809,8 +37771,6 @@ lore2 = "사격당 확률"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "문지기"
-description = "보루 자세를 취하면 레드스톤 리모컨이 연결된 블록에 신호를 보내므로, 방패를 세우면 문을 쾅 닫거나 신호를 켤 수 있습니다."
-lore1 = "리모컨 도달 거리"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "돌려주는 벽돌"
@@ -37853,8 +37813,6 @@ lore1 = "분당 굽는 블록 수"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "짐꾼"
-description = "공급 라인이 마지막 블록을 채울 것이 없으면 가장 가까운 당나귀, 노새, 라마가 걸어와 짐에서 보충할 수 있게 합니다. 상자를 단 동물이 먼저 옵니다."
-lore1 = "부르는 거리"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "개집 마당"
@@ -37864,8 +37822,6 @@ lore2 = "일어설 때의 신속"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "분필 목줄"
-description = "내가 그린 분필 선 원 안에 서 있는 애완동물은 원 안에 머무르며 선을 넘는 적대적 몹을 공격합니다."
-lore1 = "최대 원 (지름 블록 수)"
 usage = "원을 그린 분필 지팡이를 핫바나 보조 손에 두세요"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "분당 보충 횟수"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "밀폐된 증류실"
-description = "벽, 바닥, 지붕까지 직접 지은 방 안의 양조기는 더 빨리 양조하고 물약도 더 오래갑니다."
 lore1 = "최대 방 크기"
 lore2 = "양조 속도 증가"
 
@@ -37918,8 +37873,6 @@ lore1 = "피해"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "신호 화살"
-description = "설치한 과녁 블록에 화살이 맞으면 레드스톤 리모컨이 작동해, 한 발로 먼 문을 열거나 장치를 가동할 수 있습니다."
-lore1 = "결속된 블록까지의 거리"
 lore2 = "명중당 작동하는 리모컨 수"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "시야 거리"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "연구한 벽돌 던지기"
-description = "필드 노트에 새로운 종류를 벽돌 던지기로 처치하면 전리품을 추가로 더 떨어뜨립니다."
-lore1 = "추가 전리품 굴림"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "바운스 패드"
@@ -38085,7 +38036,6 @@ lore2 = "최대 추가 피해"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "보강 블록"
-description = "철퇴 내려찍기를 맞힌 뒤 몇 초 동안 설치하는 블록이 보강되어, 한동안 폭발과 피스톤이 움직이지 못합니다."
 lore1 = "보강되는 블록 수"
 lore2 = "보강 지속 시간"
 
@@ -38150,7 +38100,6 @@ lore1 = "불타는 시간"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "가스트 방벽"
-description = "가스트 방어가 나를 노린 화염구를 약화시키면, 2초 안에 설치한 블록이 한동안 폭발에 견딥니다."
 lore1 = "설정되는 블록 수"
 lore2 = "폭발에 견디는 시간"
 
@@ -38307,13 +38256,9 @@ lore1 = "실리는 마법 수"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "쓰이지 않은 방어구"
-description = "대상에게 쌓은 분쇄 중첩마다 중첩이 지속되는 동안 방어구의 보호가 한 단계씩 약해집니다. 마법이 부여된 장비가 더 이상 도끼를 막는 벽이 되지 못합니다."
-lore1 = "무시하는 최대 보호 레벨"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "연결 투척"
-description = "마법이 부여된 도끼를 영혼 단조의 영혼 링크로 연결하면, 빗나간 투척 도끼가 떨어진 곳에 남지 않고 잠시 뒤 손으로 돌아옵니다."
-lore1 = "돌아오는 시간"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "줄기 벌목"
@@ -38324,8 +38269,6 @@ usage = "웅크린 채 도끼로 진홍빛 또는 뒤틀린 자루 부수기"
 
 [adapt.mutated.signature.axes.nether.third]
 name = "그을린 껍질"
-description = "나무껍질 가죽 흡수를 지닌 동안 불에 타도 깎이지 않고, 화염구와 폭발에 대한 가스트 방어의 감소가 더 강해집니다."
-lore1 = "폭발 감소 배율"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "붉은 호"
@@ -38352,8 +38295,6 @@ lore2 = "중첩당 강타 피해"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "껍질 방패"
-description = "나무껍질 가죽 중첩이 있는 동안 막은 타격이 방패 내구도 대신 껍질을 깎고, 쓰인 껍질이 방패를 조금 수리합니다."
-lore1 = "중첩당 막은 공격 수"
 lore2 = "중첩당 수리되는 내구도"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "돌진 사격 밀어내기 대비 비율"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "쓰러뜨리는 일격"
-description = "떠 있는 몹을 도끼로 치면 공중 부양이 끝나며 내리꽂혀, 착지할 때 피해를 입습니다."
 lore1 = "내리꽂기 피해"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "최대 튕김 횟수"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "뼈 껍질"
-description = "인벤토리에 뼈가 없으면 골수 갑옷이 대신 나무껍질 가죽 중첩 하나를 써서 강한 타격의 일부를 받아 냅니다."
 lore1 = "받아내는 타격 비율"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "도끼를 든 채 먼 원목을 향해 허공 우클릭"
 
 [adapt.mutated.signature.axes.rift.third]
 name = "가르는 점멸"
-description = "막고 있는 적에게 방패 쪼개기 타격을 맞히면 공허를 통해 뒤로 점멸시켜 발판을 무너뜨립니다."
 lore1 = "뒤로 순간이동하는 블록 수"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "도끼를 던진 뒤 몇 초 동안 맨손 타격이 도끼 타�
 lore1 = "투척 후 허용 시간"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "껍질 주먹"
-description = "지닌 나무껍질 가죽 중첩마다 주먹이 단단해져 맨손 피해가 늘어납니다."
 lore1 = "중첩당 피해"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "날리는 거리 (블록)"
 lore2 = "골렘당 대기"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "훈련받은 해골"
-description = "검을 든 뼈 골렘이 내 검 기술로 싸웁니다. 피묻은 칼날은 출혈을, 독검은 독을, 햄스트링은 둔화를 겁니다."
 lore1 = "내 검 적응 레벨 대비 비율"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "일제 사격 간격"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "골렘 도약판"
-description = "내 골렘이 나에게 점액 블록처럼 작동합니다. 위에 착지하면 낙하 피해 없이 튀어 오르고, 그 튐에서 한 철퇴 내려찍기는 궤적을 낙하로 셉니다."
 lore1 = "떨어진 블록당 튕기는 높이"
 lore2 = "낙하로 셈하는 튕김 비율"
 
@@ -38796,7 +38729,6 @@ lore1 = "더 빠른 네더 암석 제거"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "발굴 현장 골렘"
-description = "거점 상자에 솔이 있는 파괴자 골렘이 근처의 수상한 모래와 자갈을 다루며, 하나마다 내 고고학자 보너스를 한 번 판정합니다. 블록은 내가 솔질하도록 남겨 둡니다."
 lore1 = "내 고고학자 확률 대비 비율"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "담는 최대 경험치 점수"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "휴면의 시간"
-description = "지닌 휴면 골렘마다 잠든 시간을 지닌 시간을 담은 병에 저장합니다."
 lore1 = "시간당 골렘 하나의 병 시간"
 lore2 = "쌓이는 최대 시간"
 
@@ -38907,7 +38838,6 @@ lore1 = "엔더 상자에 담는 골렘"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "골렘 숫돌"
-description = "숫돌이 닿는 거점에 있는 구리 골렘이 숫돌 의식처럼 거점 상자의 검을 벼려, 예비 칼날을 집어 들 때 준비되어 있습니다."
 lore1 = "날카로움이 유지되는 시간"
 lore2 = "검당 시간"
 lore3 = "타격당 추가 피해"
@@ -38934,7 +38864,6 @@ lore1 = "구속과 나약함의 최대 레벨"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "대신 막기 표식"
-description = "대신 막기로 아군의 타격을 받으면 공격자를 표시합니다. 몇 초 동안 그 대상에 대한 검 타격이 더 큰 피해를 줍니다."
 lore1 = "표시된 대상에 대한 검 추가 피해"
 lore2 = "표식 지속 시간"
 
@@ -39007,8 +38936,6 @@ lore1 = "실명"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "룬 강타"
-description = "방벽 강타가 맞은 몹의 무기 마법 부여를 잠시 한 단계 낮춥니다."
-lore1 = "약화 지속 시간"
 lore2 = "레벨이 내려가는 마법 부여 수"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "걸작 방패에서 수리되는 내구도"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "수액 수선"
-description = "막은 타격이 농장의 힘으로 방패를 수리할 수 있습니다. 수리가 발동하면 인벤토리의 뼛가루나 씨앗을 먹고 더 많이 수리합니다."
 lore1 = "뼛가루당 내구도"
-lore2 = "씨앗당 내구도"
 lore3 = "막은 타격이 수리를 굴릴 확률"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "소모되는 방패 내구도 비율"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "사슬 맞춤"
-description = "입은 사슬 방어구 한 점마다 막은 타격으로 방패가 잃는 내구도가 줄어듭니다."
 lore1 = "부위당 방패 마모 감소"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "나누는 물약"
-description = "아군을 대신 막아 주면 한동안 나의 이로운 물약 효과도 나눠 줍니다."
 lore1 = "공유 시간"
 lore2 = "같은 플레이어에게 다시 공유하기까지의 대기"
 usage = "체력 40% 미만인 아군 근처에서 웅크려 막기"
@@ -39092,11 +39015,9 @@ usage = "체력 40% 미만인 아군 근처에서 웅크려 막기"
 name = "나누는 식량 창고"
 description = "대신 막기로 방패에 끌어온 피해를 굶주린 방패가 내 피해를 치르듯 일부 음식으로 치러 방패를 아낍니다."
 lore1 = "허기로 지불되는 대신 받은 피해"
-usage = "체력 40% 미만인 아군 근처에서 웅크려 막기"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "먼 거리 대신 막기"
-description = "대신 막기가 균열을 통해 아군에게 닿습니다. 일반 범위를 훨씬 넘어서도 보이는 다친 아군의 타격 일부를 대신 받을 수 있습니다."
 lore1 = "추가 보호 범위(블록 수)"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "막는 중에 웅크리기"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "낙하 받아내기"
-description = "대신 막기가 낙하도 막아 줍니다. 내가 막는 동안 근처 아군이 세게 착지하면 낙하 피해 일부를 내 방패가 받습니다."
 lore1 = "방패가 대신 받는 낙하 피해"
 lore2 = "보호 범위(블록 수)"
 
@@ -39177,7 +39097,6 @@ lore1 = "세계의 갑옷 증가량"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "벌집 방어"
-description = "막은 근접 타격이 근처 꿀벌을 공격자에게 보냅니다. 꿀벌은 한 번 쏘고 죽지 않은 채 집으로 날아갑니다."
 lore1 = "보내는 꿀벌 수"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "애완동물당 대기 시간"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "스며드는 물약"
-description = "내가 설치한 블록에서 깨진 직접 양조한 투척용 물약이 이어진 설치 블록으로 스며듭니다. 각 블록이 그 위에 선 것에 효과를 주어, 한 병으로 지은 벽이나 바닥 전체를 덮습니다."
 lore1 = "연결되는 블록 수"
 lore2 = "각 블록에서의 효과 지속 시간"
 
@@ -39382,7 +39300,6 @@ lore1 = "치유 강도"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "녹청 양조"
-description = "병에 담긴 부패 투척용 물약은 구리 골렘의 녹청을 한 단계 진행시켜 방어구를 늘리고, 병에 담긴 성급함 투척용 물약은 한 단계 벗겨 속도를 늘립니다. 단계는 한동안 유지됩니다."
 lore1 = "단계 유지 시간"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "포션 지속 시간 증가"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "땅 파는 자의 물약"
-description = "삽을 든 채 직접 양조한 성급함 물약을 마시면 지속되는 동안 웅크리지 않아도 파기마다 굴착꾼이 작동합니다."
 lore1 = "최대 굴착 시간"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "내 레드스톤으로 늘어나는 시간"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "도포된 테두리"
-description = "방패를 든 채 직접 양조한 해로운 물약을 마시면 나에게는 닿지 않습니다. 대신 다음에 막는 타격들이 그 효과를 공격자에게 겁니다."
 lore1 = "도포 1회당 막은 공격 수"
 lore2 = "공격자에게 걸리는 효과"
 
@@ -39448,8 +39363,6 @@ lore1 = "물약 지속 시간"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "효과가 부여된 회수"
-description = "내 물약이 걸린 생물에게서 화살 회수로 되찾은 화살이 그 물약이 묻은 채 돌아올 수 있습니다."
-lore1 = "회수한 화살에 효과가 부여될 확률"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "핏빛 증류"
@@ -39459,7 +39372,6 @@ lore2 = "추가 생명력 흡수 회복량"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "생명의 팅크"
-description = "직접 양조한 병에 담긴 생명을 마시면 마지막 의식을 되감아 남은 재사용 대기시간을 줄입니다."
 lore1 = "단축되는 재사용 대기시간"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "물약 지속 시간"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "맨몸 토닉"
-description = "유리 대포처럼 방어구를 입지 않으면 직접 양조한 물약이 나에게 더 오래갑니다."
 lore1 = "양조 효과 연장"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "추적한 처치의 전리품"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "올가미 미끼"
-description = "10분 안에 설치한 사냥꾼의 올가미에 직접 양조한 잔류형 물약을 던지면 올가미에 스며듭니다. 몬스터가 올가미를 밟으면 그 주위로 구름이 터져 나옵니다."
 lore1 = "폭발 너비(블록 수)"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "조수 물약"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "먹물 병"
-description = "물에 떨어진 직접 양조한 실명이나 병에 담긴 어둠 투척용 물약이 잉크 장막 구름처럼 투척 범위보다 넓게 퍼져 그 안의 모든 몬스터를 실명시킵니다."
 lore1 = "추가 너비(블록 수)"
 lore2 = "실명 시간"
 
@@ -39650,12 +39559,10 @@ lore2 = "날려 보내는 세기"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "튀어 오르는 안개"
-description = "내가 던진 잔류형 구름 안에 착지한 나와 아군은 고무 영혼처럼 튀고 그곳에서 낙하 피해를 받지 않습니다."
 lore1 = "튕김 세기"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "묵직한 물약"
-description = "주 손에 철퇴나 창을 든 채 직접 양조한 물약을 마시면 한동안 둔화 없이 무거운 골격의 밀치기 저항을 얻습니다."
 lore1 = "버티기 지속 시간"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "물약을 마시는 동안 웅크리기"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "그늘 양조"
-description = "어둠 속에 있는 내 양조기는 잔류 양조 보너스가 더 큽니다."
 lore1 = "더 커지는 증류의 대가 보너스"
-lore2 = "유효한 최대 밝기 레벨"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "마법의 약병"
@@ -39688,7 +39593,6 @@ lore1 = "손실되는 경험치"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "정화 물약"
-description = "직접 양조한 치유나 재생 투척용 물약을 땅의 저주받은 아이템에 던지면 소멸 저주나 귀속 저주를 씻어 낼 수 있습니다."
 lore1 = "저주당 확률"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "방어구 지속 시간"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "행운의 발굴"
-description = "맞은 뒤 사냥꾼의 행운이 걸려 있는 동안 고고학자의 희귀 보상이 더 자주 나옵니다."
 lore1 = "희귀 발견 확률"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "탐색 범위"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "첫 발걸음"
-description = "한 번도 가 보지 않은 바이옴에 착지하면 낙하 피해가 줄고 순간 가속을 얻습니다."
 lore1 = "없어지는 낙하 피해"
 lore2 = "속도 증가 지속 시간"
 
@@ -39816,7 +39718,6 @@ unseen = "나를 모름"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "사각 기록"
-description = "생물이 전혀 예상하지 못한 타격에는 그 종류에 대한 필드 노트 피해 보너스가 더 크게 적용됩니다."
 lore1 = "들키지 않은 공격의 누적 처치 피해"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "재료 확률"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "첫 방문 표식"
-description = "바이옴이나 구조물에 처음 방문하면 그 자리가 표시됩니다. 한동안 그곳으로 돌아갈 수 있습니다."
 lore1 = "표식 지속 시간"
 lore2 = "복귀 범위(블록 수)"
 usage = "시계 우클릭"
@@ -40011,7 +39911,6 @@ lore3 = "고정 지속 시간"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "파동 신호탄"
-description = "보조 손에 활을 들고 지도 제작자의 파동을 보내면 구조물 쪽으로 불타는 신호 화살도 쏘고 그곳을 가리키는 표시선을 남깁니다. 화살 하나를 씁니다."
 lore1 = "신호탄 지속 시간"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "추가 핏빛 조류 회복"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "순례자의 시종"
-description = "처음 발견한 구조물 종류마다 뼈 없이 공짜 해골 하수인이 옆에서 일어나 함께 들어갑니다."
 lore1 = "시종 지속 시간"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "스니퍼 알 확률"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "자생지"
-description = "보조 손에 묘목이나 씨앗을 들고 지도 제작자의 파동을 보내면 나침반이 그 식물이 자생하는 가장 가까운 땅을 가리킵니다."
 lore1 = "탐색 범위(블록 수)"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "착지 지점 주변 범위"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "지도책 소환"
-description = "공허에서 태어난 자가 근처에서 안전한 곳을 찾지 못하면 월드 스폰 대신 탐험가의 지도책에 있는 가장 가까운 구조물로 점멸시킵니다."
 lore1 = "구조물 범위(블록 수)"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "없어지는 낙하 피해"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "숫돌 스프링"
-description = "숫돌로 장화의 마법 부여를 갈아 내면 제거한 레벨당 하나씩 공중 대시로 저장됩니다. 사라지기 전에 공중에서 대시하세요."
 lore1 = "저장 가능한 최대 대시 수"
 lore2 = "사라지기까지의 시간"
 usage = "공중에서 웅크리기 + 휘두르기"
@@ -40200,7 +40095,6 @@ lore2 = "체력으로 지불하는 최대 레벨"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "고통의 메아리"
-description = "고통의 의지가 빨아들인 체력이 주 손의 마법이 부여된 책을 충전합니다."
 lore1 = "충전 1단계당 가한 반 하트"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "보조 손에 마법 부여 2개 이상인 책을 들고 도끼로 원�
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "폐허의 마법 부여대"
-description = "구조물 근처의 마법 부여대가 그곳의 보물 마법 부여를 제안할 수 있습니다. 고대 도시는 신속한 잠행, 보루 잔해는 영혼 가속, 이글루는 차가운 걸음, 요새는 수선."
 lore1 = "제안당 보물 확률"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "한 점당 책 수"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "탐색 서적"
-description = "수선, 차가운 걸음, 영혼 가속 같은 보물 책이 나침반을 그 마법 부여를 품은 가장 가까운 구조물을 가리키는 도구로 바꿉니다."
 lore1 = "책 한 권당 나침반 사용 횟수"
 usage = "책을 나침반에 클릭한 뒤 나침반 사용"
 one_compass = "나침반은 한 번에 하나만"
-not_found = "근처에 {structure} 없음"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "푸른 마법 부여대"
@@ -40284,7 +40175,6 @@ lore1 = "계산되는 최대 가시 레벨"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "저주 주먹"
-description = "숫돌에서 벗겨 낸 저주가 주먹에 남습니다. 다음 주먹들이 그 저주를 대상에게 돌립니다. 귀속은 묶고, 소멸은 숨기고 대상을 잊게 합니다."
 lore1 = "저주 주먹 횟수"
 lore2 = "지속 시간"
 usage = "숫돌 결과물을 꺼낼 때 웅크리기"
@@ -40334,7 +40224,6 @@ lore3 = "날카로움 적용 레벨"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "들고 있는 지식"
-description = "주 손에 마법이 부여된 책을 든 채 방패로 막은 타격이 경험치를 주운 것처럼 그 책을 충전합니다."
 lore1 = "막은 공격당 계산되는 경험치"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "레깅스에 마법을 부여할 때 웅크리기"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "숨은 연구"
-description = "그림자 융화로 숨어 있는 동안 모은 경험치가 보조 손의 마법이 부여된 책을 더 빠르게 충전합니다."
 lore1 = "은신 중 충전 배율"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "가시 돋친 그림자"
-description = "숨어 있는 동안 나를 찾아 때린 몹은 더 강해진 가시를 받고 잠시 실명합니다."
 lore1 = "가시 배율"
 lore2 = "실명 지속 시간"
 
@@ -40447,8 +40334,6 @@ lore2 = "바닐라 최대치를 넘는 레벨"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "내화 결속"
-description = "영혼 링크나 영혼 단조를 한 아이템이 근처에 떨어지면 용암이나 불에 절대 타지 않습니다."
-lore1 = "분당 보호되는 아이템 수"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "지옥불 연구"
@@ -40553,7 +40438,6 @@ lore2 = "응답하는 애완동물"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "진흙 덩어리"
-description = "흙덩이 투척의 진흙이나 점토 흙덩이가 맞은 것에 달라붙어 느리게 하고, 그 대상에 대한 다음 근접 타격이 소모할 포식자의 집중 중첩을 줍니다."
 lore1 = "속도 감소"
 lore2 = "흙덩이당 집중 중첩"
 
@@ -40599,8 +40483,6 @@ lore1 = "구덩이당 추가 돌 블록"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "방패 참호"
-description = "방패를 들고 지형 조형가 갱도를 파면 참호가 됩니다. 위에서 오는 사격은 방패를 든 것처럼 막힙니다."
-lore1 = "엄폐 지속시간"
 usage = "지형 조형가 갱도를 팔 때 보조 손에 방패 들기."
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -40615,7 +40497,6 @@ lore1 = "보충되는 모자란 당김"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "강바닥 굴"
-description = "물속에서 지형 조형가 갱도를 파면 심해 인양꾼처럼 갱도 주변에 묻힌 상자와 통을 표시합니다."
 lore1 = "탐색 반경"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -40667,10 +40548,7 @@ lore1 = "최고 마법 부여 레벨"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "묻힌 저주"
-description = "직접 판 구덩이에 묻은 저주받은 아이템이 얼마 뒤 정화된 채 다시 올라옵니다."
-lore1 = "묻혀 있는 시간"
 lore2 = "구덩이당 아이템"
-usage = "2분 안에 삽으로 판 구멍에 저주받은 아이템을 떨어뜨리고 메우기."
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "타이탄 굴착"
@@ -40779,7 +40657,6 @@ lore1 = "기본 발견 확률의 비율"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "흙 평형추"
-description = "엔더 진주가 없을 때 치명적인 타격을 받으면 공허 피부가 진주로 하듯 엔더 상자의 흙을 써서 점멸해 피합니다."
 lore1 = "구제당 흙"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -40893,7 +40770,6 @@ lore2 = "책 충전 속도"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "덩굴 손질"
-description = "포자 개화가 근처에 설치한 블록도 풍화시킵니다. 조약돌과 석재 벽돌에 이끼가 끼고 아랫면에 덩굴이 늘어집니다. 직접 설치한 블록만 바뀝니다."
 lore1 = "풍화가 닿는 거리"
 lore2 = "덩굴 확률"
 
@@ -40910,7 +40786,6 @@ lore1 = "맥동당 추가 성장 확률"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "포자 구름"
-description = "보조 손에 잔류형 물약을 들고 일으킨 포자 개화가 개화한 땅 위에 그 물약 구름을 남깁니다. 병은 소모됩니다."
 lore1 = "구름 시간"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -40931,7 +40806,6 @@ usage = "웅크린 채 네더랙에 진홍빛 균이나 뒤틀린 균 사용."
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "벌떼 칼날"
-description = "보조 손에 꽃을 들면 주변 꿀벌이 검의 대상을 따라가 쏘고, 쏘기에 독검의 독이 실립니다."
 lore1 = "무리의 꿀벌"
 lore2 = "독검 독 시간의 비율"
 
@@ -40994,7 +40868,6 @@ lore1 = "방어 호"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "현장 제빵사"
-description = "보조 손에 제작대를 든 채 수확의 달로 쓸어 담으면 수확물을 그 자리에서 굽습니다. 밀은 빵으로, 감자는 구운 감자로, 비트는 수프로(각각 그릇 하나). 레벨 2부터는 보급 담당자가 한 몫을 더합니다."
 lore1 = "구워지는 수확물"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -41027,7 +40900,6 @@ lore2 = "길 반경"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "벌떼 엄폐"
-description = "꽃을 든 동안 주변 꿀벌이 나를 노리는 몹에게 몰려가 실명시켜 나를 놓치게 합니다."
 lore1 = "보내는 꿀벌"
 lore2 = "실명"
 
@@ -41095,7 +40967,6 @@ lore2 = "성급함 시간"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "벌집 표식"
-description = "꽃을 든 동안 주변 꿀벌이 방금 쏜 몹을 공격하고, 이후 나에게 돌아옵니다."
 lore1 = "보내는 꿀벌"
 lore2 = "추격 시간"
 
@@ -41156,7 +41027,6 @@ lore1 = "식물당 진주 확률"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "무덤 퇴비"
-description = "퇴비 연쇄가 주변 땅의 썩은 살점, 뼈, 뼈 수확 구체를 가져갑니다. 구체마다 닿는 범위의 작물을 키웁니다."
 lore1 = "구슬당 단계"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -41225,12 +41095,10 @@ lore1 = "층당 추가되는 재생"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "대형 사냥감 쪼개기"
-description = "최상위 포식자가 있으면 파괴수, 워든, 철 골렘 같은 대형 사냥감에 쌓인 분쇄 가르기 층마다 그 대상에 대한 피해가 늘어납니다."
 lore1 = "방어구 깎기 중첩당 피해"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "대형 사냥감 나침반"
-description = "전지가 가장 가까운 야생 파괴수, 워든, 엘더 가디언을 거리와 방향과 함께 알려 줍니다."
 lore1 = "닿는 거리(블록)"
 readout = "{name}: {bearing} {distance}블록"
 
@@ -41265,7 +41133,6 @@ lore2 = "골렘이 잃은 체력의 비중"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "꿀벌 떼 부르기"
-description = "야생 성장이 있으면 꽃을 든 채 맞을 때 근처 꿀벌이 공격자에게 날아갑니다."
 lore1 = "보내는 꿀벌의 최대 수"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -41308,7 +41175,6 @@ lore1 = "구름 반경(블록)"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "그림자 치유"
-description = "투명하거나 연기 도주 구름 안에 있는 동안 맞은 뒤 피의 광란의 재생이 한 단계 강하고 더 오래갑니다."
 lore1 = "재생 지속시간 배수"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -41349,7 +41215,6 @@ lore1 = "정면 공격을 막을 확률"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "엄니 방어"
-description = "최상위 포식자가 있으면 파괴수, 워든, 철 골렘 같은 대형 사냥감을 막을 때 밀치기를 받지 않고 방패가 덜 닳습니다."
 lore1 = "방패 마모 감소"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -41364,7 +41229,6 @@ lore1 = "처치당 변환되는 드롭"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "행운의 제작"
-description = "맞아서 얻은 사냥꾼의 행운이 한동안 걸작 판정도 높입니다. 걸작 없이 제작된 장비가 걸작 기회를 한 번 더 얻습니다."
 lore1 = "두 번째 걸작 확률"
 lore2 = "피격 후 행운 시간"
 
@@ -41459,7 +41323,6 @@ lore1 = "책 확률"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "전리품 서적"
-description = "대형 사냥감을 깔끔하게 처치하면 그 사냥감에 맞는 마법이 부여된 책을 남길 수 있습니다. 위더와 언데드 보스는 강타, 엘더 가디언은 찌르기, 나머지는 날카로움."
 lore1 = "책 확률"
 lore2 = "책 레벨"
 
@@ -41509,7 +41372,6 @@ lore1 = "점멸 초기화 사이의 시간"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "진주 덫"
-description = "덫에 걸린 몹에 표식이 붙어, 다음 엔더 진주가 그 몹을 진주가 떨어진 곳으로 옮깁니다."
 lore1 = "표식 지속 시간"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -41583,8 +41445,6 @@ lore1 = "다듬어져 떨어질 확률"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "잉걸불 벌목"
-description = "패시브: 불타는 동안 주 손의 도끼로 부순 원목과 나무가 대신 숯으로 떨어질 수 있습니다."
-lore1 = "숯이 되는 원목"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "피글린 약제사"
@@ -41629,7 +41489,6 @@ lore1 = "추가 아이템 확률"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "대장장이의 손"
-description = "패시브: 불타는 동안 캐는 철, 금, 구리 광석이 원석 대신 주괴로 떨어질 수 있습니다. 최고 레벨에서는 고대 잔해가 네더라이트 파편으로 떨어집니다."
 lore1 = "제련되는 광석"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -41693,7 +41552,6 @@ lore2 = "물어서 불붙일 확률"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "재의 글씨"
-description = "패시브: 불타는 동안이나 발화 무기를 든 채 불타는 몹을 처치하면, 그 몹이 입은 장비에 있던 가장 높은 마법 부여가 담긴 마법이 부여된 책이 떨어질 수 있습니다. 마법이 부여된 장비를 입은 몹만 해당됩니다."
 lore1 = "책 확률"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -41770,7 +41628,6 @@ lore1 = "해골 피해 중 흡수하는 비율"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "해골 플라스크"
-description = "보조 손의 잔류형 물약이 위더의 왕으로 던진 위더 해골에 실립니다. 해골이 맞은 곳에서 구름이 몇 초 동안 안의 모두에게 효과를 줍니다. 해로운 효과는 다른 이에게만, 이로운 효과는 나에게만 닿습니다."
 lore1 = "구름 반경"
 lore2 = "물약 지속시간 대비"
 
@@ -41810,7 +41667,6 @@ lore2 = "가스트 방어 대비"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "가스트 대피소"
-description = "패시브: 방패를 든 동안 내 뒤에 선 플레이어가 가스트 화염구와 다른 폭발에서 받는 피해가 줄어듭니다."
 lore1 = "가스트 방어 대비"
 lore2 = "엄폐 범위"
 
@@ -41833,7 +41689,6 @@ lore2 = "폭발 위력"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "떨쳐낸 시듦"
-description = "패시브: 내게 걸린 시듦 피해가 취소될 때마다(위더의 왕의 시듦 저항 등), 다음 화살 몇 발이 충전됩니다. 충전된 화살은 맞은 몹이나 플레이어에게 몇 초 동안 시듦을 줍니다."
 lore1 = "충전되는 화살"
 lore2 = "적중 시 시듦"
 
@@ -41904,7 +41759,6 @@ lore2 = "애완동물 범위"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "용암 쟁기"
-description = "지옥 보행자(용암 위를 움직이면 밀려 건너감)로 용암을 가로지르는 동안 방패를 들면 앞으로 파도를 밀어내 앞의 몹을 불태우고 밀쳐 냅니다. 적중한 파도마다 허기 점수 1(닭다리 반 개)을 소모합니다."
 lore1 = "파도 길이"
 lore2 = "불타는 시간"
 
@@ -41936,12 +41790,10 @@ lore1 = "길 너비"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "스트라이더 돌격"
-description = "패시브: 스트라이더를 타고 있는 동안, 창 공격이 스트라이더가 빠를수록 더 큰 추가 피해와 화염 추가 피해를 주며 대상을 불태웁니다."
 lore1 = "타격당 화염 피해"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "스트라이더 관문"
-description = "패시브: 균열 게이트(묶어 둔 자리로 돌려보내는 관문 아이템) 이동 같은 순간이동이 스트라이더를 타고 있는 나를 움직이면, 스트라이더도 함께 가고 나는 다시 그 안장 위에 착지합니다."
 lore1 = "운반되는 최장 이동"
 
 [adapt.mutated.signature.pickaxe.architect.second]
@@ -41963,12 +41815,10 @@ lore1 = "광석당 시간"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "단련의 한 모금"
-description = "다른 손에 손상된 곡괭이를 든 채 물병을 포함한 어떤 물약이든 마시면 곡괭이의 내구도가 조금 회복됩니다. 수리 리듬이나 영원한 곡괭이(곡괭이가 부서지지 않고 채굴로 수리됨)를 들고 있을 때만 작동합니다."
 lore1 = "회복되는 내구도"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "타오르는 제련"
-description = "패시브: 대광맥이 제련하는 철 광석, 금 광석, 구리 광석(곡괭이로 캐면 주괴를 떨어뜨림)은 블레이즈 가루를 지니고 있으면 주괴가 하나 더 나올 수 있습니다. 이렇게 캔 광석 몇 개마다 블레이즈 가루 하나가 탑니다. 섬세한 손길이 있으면 꺼집니다."
 lore1 = "추가 주괴 확률"
 lore2 = "가루당 광석 수"
 
@@ -41990,13 +41840,10 @@ lore2 = "탐지한 자리를 기억하는 시간"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "책에 묶인 곡괭이"
-description = "패시브: 행운이나 섬세한 손길이 부여된 책을 지니면, 둘 다 없는 곡괭이로 캔 광석이 그 마법 부여를 빌립니다. 책은 소모되지 않습니다."
-lore1 = "빌려주는 최대 행운 레벨"
 usage = "섬세한 손길은 웅크린 채 캐기, 행운은 그냥 캐기"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "수선의 맹약"
-description = "패시브: 영원한 곡괭이가 수선이 부여된 곡괭이가 부서지는 것을 막았을 때(내구도 마지막 1에서 멈춤), 주변의 경험치 구슬이 나에게 끌려와 수선이 곡괭이를 고치기 시작할 수 있습니다."
 lore1 = "끌어당기는 반경"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -42012,8 +41859,6 @@ usage = "웅크리지 않고 발밑 블록 캐기"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "채석 진동"
-description = "패시브: 블록 몇 개를 캘 때마다 영원한 곡괭이의 채굴 저항이 한 단계 상승합니다. 그 저항이 걸려 있는 동안 철퇴 강타(낙하 중 철퇴 공격)가 적중하면 몇 초 동안 방어구 강도가 추가되며, 저항 단계마다 더 커집니다. 지진 방어의 버티기에도 중첩됩니다."
-lore1 = "저항 단계당 강도"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "광맥 폭발"
@@ -42050,7 +41895,6 @@ lore1 = "하수인 지속 시간"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "무덤 도굴꾼"
-description = "패시브: 곡괭이로 캔 자연 생성된 머리나 해골이 뼈 수확의 뼈 구체도 떨어뜨릴 수 있습니다. 사라지기 전에 주우면 짧은 무작위 강화를 얻습니다."
 lore1 = "구체 확률"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -42073,15 +41917,8 @@ name = "채석 주먹"
 description = "패시브: 곡괭이로 돌이나 심층암 블록을 캘 때마다 주먹 추가 피해가 조금 쌓이며, 한도가 있고 마지막 블록 이후 몇 초 동안 유지됩니다. 빈손으로 바꾸면 다음 타격에 전부 더해집니다."
 lore1 = "쌓이는 최대 주먹 피해"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "마지막 맨손"
-description = "패시브: 거인의 주먹을 든 채 영원한 곡괭이가 곡괭이가 부서지는 것을 막았을 때(내구도 마지막 1에서 멈춤), 맨손으로 한동안 그 곡괭이 속도의 일부로 돌과 심층암을 캘 수 있습니다."
-lore1 = "빠른 맨손이 이어지는 시간"
-lore2 = "곡괭이 속도 대비 비율"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "산사태 돌진"
-description = "패시브: 거인의 주먹을 든 채 영원한 곡괭이의 채굴 저항이 걸려 있는 동안(블록 몇 개를 캘 때마다 한 단계 상승) 빈손으로 달리며 때리면 그 저항을 소모해 대상을 나에게서 멀리 던집니다. 소모한 단계마다 더 멀리 날아갑니다."
 lore1 = "저항 단계당 던지는 거리"
 lore2 = "소모하는 최대 저항 단계"
 
@@ -42133,7 +41970,6 @@ lore1 = "생성기당 트로피 추첨 횟수"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "함정 구덩이"
-description = "적대적 몹이 서 있는 블록을 곡괭이로 부수면 구덩이에 빠뜨려 몇 초 동안 느리게 만듭니다. 추적자의 흔적이 있으면 체력과 상관없이 그 몹에게 핏자국(나만 볼 수 있는 빛나는 자국)도 시작됩니다."
 lore1 = "느려지는 시간"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -42148,7 +41984,6 @@ lore1 = "윤곽이 표시되는 최대 보관함 수"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "담금질 일격"
-description = "패시브: 물이나 비 속에 서 있는 동안 곡괭이로 용암 옆의 블록을 캐면, 그 블록에 닿은 용암이 나에게 닿기 전에 흑요석으로 변합니다. 흐르는 용암은 조약돌이 됩니다."
 lore1 = "블록당 식히는 용암 블록 수"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -42177,7 +42012,6 @@ lore1 = "측량 반경 비율"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "연마된 유물"
-description = "패시브: 탐험가의 행운이 있으면, 곡괭이로 캔 자연 생성된 머리나 해골(트로피 연마가 보상하는 종류)이 추가 경험치 구슬도 한꺼번에 떨어뜨립니다."
 lore1 = "경험치 배수"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -42190,8 +42024,6 @@ usage = "곡괭이로 광석 우클릭"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "잉걸불 제련"
-description = "패시브: 잉걸불 룬(룬 강화)을 가진 내 골렘이 가까이 있는 동안, 곡괭이로 캔 철 광석, 금 광석, 구리 광석이 주괴로 제련되며 추가 주괴가 나올 확률도 높아지고, 주괴는 바로 인벤토리로 들어갑니다. 섬세한 손길이 있으면 꺼집니다."
-lore1 = "잉걸불 골렘 범위"
 lore2 = "추가 주괴 확률 배수"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -42203,7 +42035,6 @@ usage = "곡괭이로 철 광석이나 구리 광석 우클릭"
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "예비 곡괭이"
-description = "패시브: 영원한 곡괭이가 곡괭이가 부서지는 것을 막았을 때(내구도 마지막 1에서 멈춤), 가장 가까운 구리 골렘이나 채집가 핵을 가진 골렘이 집 상자에서 가장 좋은 예비 곡괭이를 가져다줍니다."
 lore1 = "골렘 범위"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -42269,8 +42100,6 @@ lore1 = "검을 지킬 확률"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "트로피 눈금"
-description = "패시브: 곡괭이로 캔 자연 생성된 머리나 해골(트로피 연마가 보상하는 종류) 하나가 핫바의 가보의 칼날(모루에서 이름을 붙이면 몇 번 처치할 때마다 강해지는 검)의 처치 횟수로 셉니다."
-lore1 = "머리 하나당 더해지는 처치 수"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "광부의 보루"
@@ -42285,8 +42114,6 @@ lore1 = "1분당 받아내는 낙하 블록 수"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "돌의 안정"
-description = "패시브: 영원한 곡괭이의 채굴 저항이 첫 단계를 넘어 쌓여 있는 동안(블록 몇 개를 캘 때마다 한 단계 상승), 든 방패를 무력화하는 도끼 공격이 방패를 쓰지 못하게 하는 시간이 더 짧아집니다."
-lore1 = "방패가 돌아오는 시간 단축"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "광맥 블록화"
@@ -42309,11 +42136,6 @@ name = "광석 사냥개"
 description = "패시브: 곡괭이로 광석을 캐면 가장 가까운 길들인 늑대가 근처에 있는 같은 광석의 가장 가까운 다른 블록으로 달려가 앉으며, 그 광석이 몇 초 동안 암석 너머로도 나에게만 빛납니다."
 lore1 = "광석 탐색 반경"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "짐 라마"
-description = "패시브: 인벤토리에 자리가 없으면 곡괭이로 캔 블록의 드롭이 근처의 길들인 라마 옆으로 옮겨져, 사라지지 않고 기다리며 나만 주울 수 있습니다."
-lore1 = "라마 범위"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "리듬 치유"
 description = "패시브: 영원한 곡괭이가 채굴 중 곡괭이를 수리할 때마다, 가장 가까운 다친 애완동물이 조금 회복됩니다."
@@ -42327,7 +42149,6 @@ usage = "보조 손에 방패를 든 채 웅크리고 가만히 있기"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "강타 사격"
-description = "방벽 강타 직후 쏜 화살은 완전히 당긴 사격으로 날고, 맞으면 부유탄이 강타한 몹을 띄웁니다."
 lore1 = "강타 후 유예 시간"
 lore2 = "띄우는 세기"
 
@@ -42383,8 +42204,6 @@ description = "내 말이 질주하는 동안 쏜 화살이 그 속도 일부를
 lore1 = "최고 속도에서의 추가 피해"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "감시 앵무새"
-description = "앵무새가 어깨에서 내려와 가까이 있으면 활을 당기는 동안 보이지 않는 적대적 몹의 윤곽이 표시됩니다."
 lore1 = "윤곽 범위"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -42395,7 +42214,6 @@ lore2 = "튕김당 피해"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "못 박기"
-description = "올가미 화살로 고정한 생물이 내가 설치한 블록에 붙어 서 있을 때 화살을 맞히면 벽에 못 박힙니다. 잠시 전혀 움직이지 못합니다."
 lore1 = "못 박힌 시간"
 lore2 = "같은 대상에게 다시 쓰기까지"
 
@@ -42414,7 +42232,6 @@ usage = "보조 손에 물약을 든 채 활을 끝까지 당기기"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "파쇄 사격"
-description = "내 것이든 마녀의 것이든 공중의 투척용 물약을 쏘아 맞히면 그 자리에서 더 넓은 구름으로 터집니다."
 lore1 = "퍼짐 반경 배수"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -42441,12 +42258,9 @@ lore2 = "먼 거리에서의 책 확률 배수"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "수호 파괴자"
-description = "관통 화살이 보호를 맨 방어구처럼 통과합니다. 대상이 입은 보호 레벨마다 피해가 줄지 않고 오히려 늘어납니다."
-lore1 = "보호 레벨당 피해"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "재굴림 사격"
-description = "완전히 당긴 화살이 마법 부여대에 맞으면 제안 다시 굴리기처럼 같은 청금석과 레벨로 제안을 섞어 줍니다."
 lore1 = "나에게서 가장 먼 부여대"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -42610,7 +42424,6 @@ usage = "활을 당긴 채 생물 살펴보기"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "솔질 사격"
-description = "수상한 모래나 자갈에 맞은 화살이 고고학자 판정으로 즉시 솔질을 끝내고, 회수 사격이 발견물을 가져다줍니다."
 lore1 = "희귀 발견물 확률"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -42633,18 +42446,14 @@ lore2 = "추가 피해"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "가시덤불 화살"
-description = "잔디, 흙, 농지에 박힌 화살이 인벤토리의 달콤한 열매 하나를 써서 그 자리에 열매 덤불을 심습니다. 걸린 몹은 여느 덤불처럼 느려지고 다칩니다."
-lore1 = "덤불 성장 단계"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "꽃가루 화살"
-description = "화살이 떨어진 곳에서 꽃가루로 터져 주변 작물을 키웁니다."
 lore1 = "성장 반경"
 usage = "보조 손에 꽃을 든 채 쏘기"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "허수아비 자세"
-description = "농지 위에 서서 쏜 화살이 더 빠르게 날아, 내 밭을 지킬 수 있습니다."
 lore1 = "추가 화살 속도"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -42660,7 +42469,6 @@ lore1 = "대상이 타는 시간"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "황금 사격"
-description = "피글린이 금괴를 받은 것처럼 나와 물물교환합니다. 회수 사격이 결과물을 가져다줍니다."
 lore1 = "발사당 금괴 수"
 usage = "보조 손에 금 주괴를 든 채 피글린 쏘기"
 
@@ -42693,7 +42501,6 @@ lore1 = "느려지는 시간"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "저글링 사격"
-description = "올가미 화살로 떠오른 대상은 낙하 베기에 무방비합니다. 그 대상에 대한 검 치명타, 즉 진홍빛 회오리의 바탕이 되는 일격이 추가 피해를 줍니다."
 lore1 = "추가 피해"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -42708,7 +42515,6 @@ lore1 = "부서질 때마다 엔더 상자에서 옮기는 방패 수"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "화살 비축"
-description = "방패로 막은 화살과 삼지창이 떨어지지 않고 엔더 상자로 끌려 들어갑니다."
 lore1 = "끌어당기는 범위(블록)"
 lore2 = "삼지창도 끌어당기는 레벨"
 
@@ -42884,8 +42690,6 @@ lore2 = "골렘이 닿는 범위(블록)"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "광석 표식 고정"
-description = "일반 엔더 진주로 광석에 표식을 붙인 뒤 던지면 멀리서 광석을 캐고 드롭을 끌어오며, 자동 제련이 작동하면 제련됩니다."
-lore1 = "표식 가능한 가장 먼 광석(블록)"
 usage = "엔더 진주를 든 채 웅크려 광석을 때린 뒤 던지기."
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -42895,7 +42699,6 @@ lore1 = "도착 시 속박 시간"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "닻 균열"
-description = "철퇴를 든 채 공허에서 태어난 자가 공중 부양을 풀어 떨어뜨리면 낙하가 유성 가속 급강하가 되고, 착지는 더 멀리 떨어질수록 주변 땅을 세게 내리칩니다."
 lore1 = "계산되는 최대 낙하 블록 수"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -42945,9 +42748,6 @@ lore2 = "작동하는 제작기 수"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "인양 포트키"
-description = "가라앉은 상자나 통을 유물 포트키로 연결해 수면에서 엽니다."
-lore1 = "연결 도달 범위(블록)"
-usage = "상자를 바라보며 포트키로 물을 웅크리기 + 좌클릭."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "원격 화물"
@@ -43047,7 +42847,6 @@ lore1 = "투명화 지속 시간"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "후렴 탈출"
-description = "엔더 진주가 없을 때 공허에서 태어난 자가 대신 후렴과를 쓸 수 있습니다."
 lore1 = "구출당 후렴과"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -43169,7 +42968,6 @@ usage = "보조 손에 방패를 든 채 하이드로 제트 사용"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "제트 항적"
-description = "하이드로 제트가 양조 효과를 함께 싣고 갑니다. 제트로 스쳐 지나간 플레이어가 잠시 내가 양조해 마신 이로운 물약 효과의 사본을 받습니다."
 lore1 = "복사본이 지속되는 시간"
 lore2 = "나누는 효과 수"
 
@@ -43230,7 +43028,6 @@ lore1 = "추가 물고기 확률"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "깊은 낚싯줄"
-description = "Y 0 아래에서 낚시하면 철, 금, 구리 원석, 청금석, 드물게 다이아몬드가 올라오며, 대광맥이 있으면 원석이 주괴로 올라옵니다."
 lore1 = "보너스 추첨 중 광석 비율"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -43312,7 +43109,6 @@ lore1 = "붙잡는 시간"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "천둥 돌진"
-description = "빗속에서 몹과 2블록 안에서 끝나는 에어 대시가 그 몹에게 폭풍의 일격 번개를 내리칩니다."
 lore1 = "폭풍의 일격 피해"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -43367,7 +43163,6 @@ lore1 = "유물 확률"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "잠수종"
-description = "물속에서 나와 결속한 철 골렘 3블록 안에 서 있으면 유기 산소 탱크가 골렘에게서 끌어오듯 공기가 다시 찹니다."
 lore1 = "초당 채워지는 공기 방울"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -43600,7 +43395,6 @@ lore2 = "고리가 서 있는 시간"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "독을 탄 연기"
-description = "연막탄이 잔류형 물약을 구름에 섞습니다. 안에서 실명한 몹은 그 효과도 받습니다. 투척마다 물약 하나."
 lore1 = "포션 시간의 비율"
 usage = "다른 손에 잔류형 물약 들기."
 
@@ -43612,12 +43406,9 @@ usage = "보조 손에 화약 들기."
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "역병 연기"
-description = "독이나 시듦이 연막탄 구름을 통해 퍼집니다. 그것에 걸린 안의 몹 하나가 구름 속 다른 모든 몹에게 옮기며, 연막탄마다 한 번입니다."
-lore1 = "퍼지는 효과 지속 시간"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "덮치기 일격"
-description = "공중 대시나 벽에서 손을 뗀 뒤 1초 안에 보이지 않은 채 맞힌 타격이, 체력 한도보다 큰 몹도 죽음의 표식처럼 즉시 처치합니다."
 lore1 = "죽음의 표식 체력 한도가 올라가는 값"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "얻는 재료의 비율"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "훔친 도안"
-description = "약탈자, 변명자, 피글린에게 보이지 않는 타격을 넣으면 무기의 본을 뜰 수 있습니다. 다음에 그 무기를 제작하면 재료 일부를 돌려받습니다."
 lore1 = "보이지 않는 공격당 확률"
 lore2 = "돌려받는 재료의 비율"
 
@@ -43697,13 +43487,10 @@ lore2 = "한 번에 끌어당기는 최대 드롭"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "넘치는 낚아채기"
-description = "인벤토리가 가득 차면 아이템 낚아채기가 잡은 것을 가장 가까운 채집가 골렘에게 보내고, 골렘이 거점으로 가져갑니다. 웅크리는 동안만: 아이템은 골렘 발밑에 떨어지고, 일하는 채집가가 집으로 가져갑니다."
 lore1 = "채집가 골렘 범위(블록)"
-usage = "인벤토리가 가득 찬 상태로 웅크리기"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "용암 낚아채기"
-description = "웅크리는 동안 아이템 낚아채기가 용암과 불 속의 드롭을 타기 전에 끌어냅니다."
 lore1 = "용암과 불 위의 범위(블록)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "광석 범위(블록)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "조용한 나무꾼"
-description = "그림자 융화로 숨어 있는 동안 도끼로 벤 원목이 은신을 깨지 않고, 쓰러지는 나무도 누구에게도 들키지 않습니다."
-lore1 = "웅크림당 통나무"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "그림자 탐사"
@@ -43809,12 +43594,10 @@ lore1 = "웅크리며 떨어질 블록"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "사각"
-description = "처형자의 칼날이 나를 보지 못한 생물은 더 높은 체력 비율에서도 처치합니다."
 lore1 = "체력 기준에 더해지는 값"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "부러진 칼날"
-description = "싸움 중 검이 부러지거나 손에서 떨어지면 주먹이 준비된 채 올라갑니다. 콤보 체인이 중첩이 쌓인 채 시작합니다."
 lore1 = "시작 콤보 중첩"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "회복되는 체력(하트 반 칸)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "벽돌 쳐내기"
-description = "공격자가 휘두르는 순간 나와 공격자 사이에 블록을 놓으면 블록이 타격을 받아 막고 반격 기회가 준비됩니다."
-lore1 = "설치 가능 시간"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "화살 반격"
@@ -43941,7 +43722,6 @@ lore2 = "검에 기름이 남는 시간"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "벼린 주먹"
-description = "숫돌 의식이 주먹도 벼립니다. 검이 날카로운 동안 강철 주먹이 더 세게 때립니다."
 lore1 = "펀치 피해"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "땅이 타는 시간"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "용암 돌진"
-description = "용암 위의 돌진 베기가 화염 저항과 함께 긴 보폭으로 건너게 해 주고, 장화가 반대편에 닿습니다."
 lore1 = "건널 수 있는 최대 용암 너비"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "펀치 피해의 비율"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "흐르는 글"
-description = "맞지 않은 채 칼날의 흐름이 끝나면 그 중첩이 지식의 메아리 충전으로 보조 손의 마법이 부여된 책에 흘러듭니다."
 lore1 = "중첩당 충전"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "전리품 추첨 확률"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "라마 포병"
-description = "라마가 내가 쏜 것이나 나를 다치게 한 것에 침을 뱉습니다. 침에 고정 사격이, 레벨 3에서는 부유탄도 실립니다."
 lore1 = "라마당 침 뱉는 간격"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "가져오는 가장 먼 처치(블록)"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "유물 사냥개"
-description = "대기 중인 늑대가 근처의 수상한 모래와 자갈을 냄새로 찾아 파내고, 고고학자가 찾았을 것을 가져옵니다."
 lore1 = "냄새 맡는 반경"
 lore2 = "파는 간격"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "용암 가져오기"
-description = "대기 중인 늑대가 떨어진 아이템을 찾아 용암에 들어가 가져오며, 그동안 열기에서 안전합니다. 늑대가 가지러 간 아이템은 타지 않습니다."
 lore1 = "가져오기 범위"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "늘어지는 시간"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "저주받은 영성체"
-description = "패시브: 입은 방어구의 귀속 저주나 소실 저주 하나마다 핏빛 조류가 공격자를 더 세게 벌합니다. 당신을 때린 몹이나 플레이어는 추가 체력을 잃고 그것은 당신의 것이 되며, 저주 하나마다 추가 가시 피해도 받습니다."
-lore1 = "저주당 추가 흡수"
-lore2 = "저주당 가시 피해"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "가시 돌려주기"
@@ -44725,8 +44497,6 @@ lore1 = "물린 몹까지의 범위"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "생선 뼈"
-description = "패시브: 물속이나 비 속에서 불사에 쓸 뼈(뼈 하나를 써서 강한 공격의 일부를 흡수)가 떨어졌을 때 공격을 받으면 대신 생대구나 생연어 하나가 쓰여 공격의 일부를 흡수합니다."
-lore1 = "생선당 뼈 하나의 흡수 비율"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "조수의 고통"
@@ -44756,7 +44526,6 @@ lore2 = "저장되는 최대 낙하"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "균열 흡수"
-description = "패시브: 핏빛 조류의 흡수가 나를 다치게 한 상대의 체력을 빼앗아 나에게 줍니다. 몹이나 플레이어가 나를 때리면, 지닌 엔더 표식 고정 진주(엔더 진주로 몹을 웅크리기 + 좌클릭)에 붙잡힌 몹이 범위 안에 있을 때 그 몹에게서도 빼앗습니다."
 lore1 = "체력을 빼앗는 거리(블록)"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "초당 잃는 체력"
 lore2 = "자국이 남는 시간"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "영혼 흙 흡수"
-description = "패시브: 영혼 모래나 영혼 흙 위에 서 있는 동안 가한 피해가 핏빛 조류의 회복(가한 모든 피해의 일부를 체력으로 돌려줌)에 더해 추가 비율로 당신을 회복시키며, 초당 한도는 따로 있습니다."
 lore1 = "흡수 회복 증가"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "처치당 지워지는 지연 피해"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "해골 소환"
-description = "보조 손에 위더 스켈레톤 해골을 들고 일으킨 해골 하수인이 해골을 소모해 쓰고 더 큰 피해를 주며, 레벨 3부터는 타격에 시듦도 겁니다."
 lore1 = "추가 피해"
-lore2 = "공격 시 시듦"
-usage = "보조 손에 위더 스켈레톤 해골을 들고 뼈로 웅크리기 + 우클릭"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "뼈 광부"
@@ -44844,7 +44608,6 @@ usage = "보조 손에 마법이 부여된 책을 들고 뼈로 웅크리기 + �
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "낙하하는 하수인"
-description = "낙하 중에 일으킨 해골 하수인은 내 몇 블록 앞 땅에 착지합니다. 몇 초 안의 다음 근접 타격도 낙하 중에 맞으면 그 하수인 주변 적대적 몹이 피해 일부를 받습니다."
 lore1 = "당신의 일격의 비율"
 usage = "떨어지는 중에 뼈로 웅크리기 + 우클릭"
 
@@ -44855,7 +44618,6 @@ lore1 = "부여되는 원거리 효과"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "진주 무덤"
-description = "엔더 진주가 아직 공중에 있을 때 일으킨 해골 하수인은 내 발치에 머물지 않고 진주가 떨어진 곳으로 이동합니다."
 lore1 = "던질 때마다 하수인"
 usage = "엔더 진주를 던진 뒤 떨어지기 전에 뼈로 웅크리기 + 우클릭"
 
@@ -44872,9 +44634,7 @@ lore1 = "당신에게서 하수인 범위"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "철에서 일어난 자"
-description = "보조 손에 장인의 지팡이를 들고 내 골렘을 바라보며 일으킨 해골 하수인은 그 골렘 옆에 나타나 나를 따라오지 않고 그곳을 지킵니다."
 lore1 = "골렘 범위"
-usage = "보조 손에 장인의 지팡이를 들고 골렘을 바라보며 뼈로 웅크리기 + 우클릭"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "밭일꾼"
@@ -44883,9 +44643,7 @@ lore1 = "범위"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "위더 하수인"
-description = "보조 손에 위더 스켈레톤 해골을 들고 일으킨 해골 하수인이 해골을 소모해 쓰고, 타격마다 몇 초 동안 시듦을 겁니다."
 lore1 = "공격당 시듦"
-usage = "보조 손에 위더 스켈레톤 해골을 들고 뼈로 웅크리기 + 우클릭"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "조용한 하수인"
@@ -44899,9 +44657,6 @@ lore1 = "대상당 방어구를 깎는 중첩"
 lore2 = "방패 쓰러뜨림"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "방패 깨는 박수"
-description = "충격파 박수가 든 방패째 생물을 밀어내고, 도끼처럼 방패를 쓸 수 없게 만듭니다."
-lore1 = "방패가 내려가는 시간"
 usage = "웅크린 채 허공 때리기"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "화염 저항 시간"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "소매치기 잽"
-description = "몹이 예상하지 못한 타격으로 마무리 무장 해제를 하면 떨어진 아이템이 곧장 인벤토리로 들어올 수 있습니다."
-lore1 = "주머니에 넣을 확률"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "신경 타격"
@@ -44981,7 +44734,6 @@ lore1 = "초당 저장되는 하트"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "역병 박수"
-description = "충격파 박수가 원뿔 안 생물의 독과 시듦을 그 안의 다른 모든 것에 퍼뜨립니다."
 lore1 = "퍼지는 시간의 비율"
 usage = "웅크린 채 허공 때리기"
 
@@ -45062,7 +44814,6 @@ lore2 = "필요한 막힌 면(지붕 포함)"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "훔친 토닉"
-description = "달리기 주먹이 대상의 이로운 효과 하나를 뜯어 남은 시간째 나에게 옮깁니다. 잔류 양조가 빼앗은 효과를 늘려 줍니다."
 lore1 = "빼앗는 최대 시간"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "속도 배수"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "돌풍 투약"
-description = "충격파 박수가 잔류형 물약 구름을 원뿔을 따라 앞으로 날려 보냅니다. 날아간 몹은 구름의 효과를 지닌 채 날아갑니다."
 lore1 = "효과를 옮기는 시간"
 usage = "웅크린 채 허공 때리기"
 
@@ -45088,19 +44838,13 @@ lore1 = "속도 배수"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "벗겨내는 일격"
-description = "끊기지 않는 연타의 마무리 일격이 몹의 손에서 마법 아이템을 떨어뜨리면 가장 높은 마법 부여가 그 옆에 책으로 떨어질 수 있습니다."
-lore1 = "확률"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "녹아웃 지식"
-description = "마법 장비를 걸친 몹을 달리기 주먹으로 처치하면 그 장비에 대한 비술 흡수 경험치를 발밑에 한 번 더 떨어뜨립니다."
-lore1 = "경험치 배수"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "쓰이지 않은 손아귀"
-description = "끊기지 않는 연타 중첩을 높이 쌓으면 다음 주먹이 대상이 든 무기의 가장 높은 마법 부여를 잠시 떼어 냅니다. 대상은 평범한 칼날로 싸우게 됩니다."
 lore1 = "필요한 콤보 중첩"
-lore2 = "제거되어 있는 시간"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "낙하 박수"
@@ -45127,8 +44871,6 @@ lore2 = "벽 튕김"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "화살 잡기"
-description = "날아오는 화살을 맨손으로 잡습니다. 화살은 인벤토리로 들어갑니다."
-lore1 = "잡는 범위"
 usage = "빈손으로 날아오는 화살 때리기"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "추가 범위(블록)"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "칼날 받아내기"
-description = "끊기지 않는 연타의 마무리 일격이 몹의 검을 떨어뜨리면 비어 있는 주로 사용하는 손에 들어올 수 있습니다. 그 검의 첫 타격은 대상의 체력에 상관없이 처형자의 칼날 일격입니다."
-lore1 = "받아낼 확률"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "손에서 칼자루로"
@@ -45228,7 +44968,6 @@ usage = "빈손으로 나무 밑동 때리기"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "훔친 손도끼"
-description = "끊기지 않는 연타 마무리 일격으로 떨어뜨린 도끼가 투척 도끼 타격처럼 곧장 휘두르던 자에게 날아갑니다."
 lore1 = "피해"
 
 [adapt.mutated.signature.unarmed.axes.third]

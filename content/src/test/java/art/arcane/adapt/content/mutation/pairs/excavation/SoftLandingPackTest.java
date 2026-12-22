@@ -66,13 +66,23 @@ class SoftLandingPackTest {
   }
 
   @Test
+  void aDogOnRockIsProtectedWithoutSoftFall() {
+    learn(1);
+    DigMob dog = DigMob.pet(bench.platform, bench.player, 2.5D, 0.5D);
+    bench.world.set(2, 60, 0, "stone");
+    assertThat(fall(dog).damage()).isEqualTo(5D);
+    DigMob far = DigMob.pet(bench.platform, bench.player, 50.5D, 0.5D);
+    assertThat(fall(far).damage()).isEqualTo(10D);
+  }
+
+  @Test
   void aPetLandingOnDirtSharesYourSoftFallCut() {
     Ground.setUp(bench, "taming", AbilitySlot.THIRD, 3,
         Map.of(art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall.class, 5));
     DigMob dog = DigMob.pet(bench.platform, bench.player, 2.5D, 0.5D);
     bench.world.set(2, 60, 0, "dirt");
 
-    assertThat(fall(dog).damage()).isLessThan(10D);
+    assertThat(fall(dog).isCancelled()).isTrue();
   }
 
   @Test

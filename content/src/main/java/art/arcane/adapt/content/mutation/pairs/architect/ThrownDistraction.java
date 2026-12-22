@@ -162,14 +162,14 @@ public final class ThrownDistraction extends PairAbility<ThrownDistraction.Confi
   @ConfigDescription("A Brickbat landing on empty ground lures nearby hostiles to the spot.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How far the noise lures hostiles at levels 1, 2 and 3, in blocks.", impact = "Higher values pull mobs from farther.")
-    double[] lureByLevel = {6D, 8D, 10D};
+    double[] lureByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Most hostiles one throw lures.", impact = "Higher values move more mobs at more cost.")
     int maxLured = 8;
     @ConfigDoc(value = "Ticks a lured hostile spends walking to the noise and looking around it, where mobs take custom goals.", impact = "Higher values keep mobs searching longer.")
     int investigateTicks = 160;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{8000L, 5000L, 3000L};
     }
   }
 }

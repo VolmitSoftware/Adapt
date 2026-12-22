@@ -12,11 +12,13 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
+import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -29,6 +31,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
@@ -41,7 +44,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Nether leading Ranged, third ability: when Wither Resistance stops Wither on you, your next arrows carry Wither I. */
+/** Nether leading Ranged, third ability: when Wither hurts you or your resistance stops it, your next arrows carry Wither I. */
 public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
   private static final Id WITHER = Id.minecraft("wither");
   private final Map<UUID, Charge> charges = new ConcurrentHashMap<>();
@@ -60,7 +63,7 @@ public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(EntityDamageEvent e) {
-    if (e.isCancelled() && e.cause() == DamageCause.WITHER && e.entity() instanceof PlayerRef player
+    if (e.cause() == DamageCause.WITHER && e.entity() instanceof PlayerRef player
         && getActiveLevel(player) > 0) {
       fire(player, null, player.location(), false);
     }
@@ -101,7 +104,7 @@ public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
   public void on(EntityDamageByEntityEvent e) {
     if (withering.isEmpty() || !withering.remove(e.damager().uuid()) || !(e.entity() instanceof LivingRef target)
         || !(e.damager() instanceof ProjectileRef arrow) || !(arrow.shooter() instanceof PlayerRef shooter)
-        || !canDamageTarget(shooter, target)) {
+        || e.isCancelled() || e.finalDamage() <= 0D || !canDamageTarget(shooter, target)) {
       return;
     }
     target.addEffect(EffectInstance.of(WITHER, getConfig().witherTicks, 0));
@@ -144,6 +147,16 @@ public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void hunt(EntityDeathEvent e) {
+    PlayerRef hunter = e.killer();
+    if (hunter != null && !e.platformCancelled() && !GolemKillCredit.isGolemKill(e.entity())
+        && (e.entity().has(EntityTrait.MONSTER) || e.entity().has(EntityTrait.ENEMY))
+        && getActiveLevel(hunter) > 0 && !Mutations.farmed(hunter, e.entity())) {
+      fire(hunter, null, hunter.location(), false);
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
@@ -163,7 +176,7 @@ public final class ShruggedWither extends PairAbility<ShruggedWither.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Shrugging off Wither charges your next arrows with Wither I.")
+  @ConfigDescription("Kill a wild monster or withstand Wither to coat your next arrows with Wither I. A fresh kill refills spent charges.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Arrows charged each time, at levels 1, 2 and 3.", impact = "Higher values wither more targets.")
     int[] arrowsByLevel = {1, 2, 3};

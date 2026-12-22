@@ -6,6 +6,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -39,6 +40,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiPredicate;
 
 /**
  * Discovery leading Ranged, first ability: a creature you study with Insight stays locked for a while, and your next
@@ -46,6 +49,7 @@ import java.util.UUID;
  */
 public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
   private static final Rgb LOCK = new Rgb(200, 50, 40);
+  private static final List<BiPredicate<PlayerRef, LivingRef>> SEE_THROUGH = new CopyOnWriteArrayList<>();
 
   private final GazeTimer gaze = new GazeTimer();
   private final Map<UUID, Lock> locks = playerState();
@@ -81,7 +85,8 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
 
   private void study(PlayerRef player) {
     int level = getActiveLevel(player);
-    GazeTimer.Gaze look = level <= 0 ? null : gaze.look(player, reach(level));
+    GazeTimer.Gaze look = level <= 0 ? null : gaze.lookThrough(player, reach(level),
+        (LivingRef creature) -> glowing(player, creature));
     long now = System.currentTimeMillis();
     if (look == null || look.target() instanceof PlayerRef || look.heldMillis(now) < gazeMillis(level)) {
       return;
@@ -91,6 +96,27 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
         && !MarkViews.entity(getId().toString(), "lock", player, look.target(), LOCK, (int) (lockMillis(level) / 50L))) {
       TradeLooks.ping(this, look.target().location(), 1.0D, 0.6D, 16, LOCK, FxKind.FUNCTIONAL, player);
     }
+  }
+
+  /**
+   * Lets the study accept a creature the predicate marks as glowing for the player without line of sight; players
+   * are never accepted this way.
+   */
+  public static Subscription seeThrough(BiPredicate<PlayerRef, LivingRef> glowing) {
+    SEE_THROUGH.add(glowing);
+    return () -> SEE_THROUGH.remove(glowing);
+  }
+
+  private static boolean glowing(PlayerRef player, LivingRef creature) {
+    if (creature instanceof PlayerRef) {
+      return false;
+    }
+    for (BiPredicate<PlayerRef, LivingRef> glow : SEE_THROUGH) {
+      if (glow.test(player, creature)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -226,11 +252,11 @@ public final class StudiedTarget extends PairAbility<StudiedTarget.Config> {
     @ConfigDoc(value = "How fast the seeking arrow turns toward the target where it flies as a bolt, in degrees per tick.", impact = "Higher values curve harder.")
     double homingDegreesPerTick = 12D;
     @ConfigDoc(value = "How long you study a creature at levels 1, 2 and 3, in milliseconds.", impact = "Lower values lock faster.")
-    long[] gazeMillisByLevel = {1500L, 1250L, 1000L};
+    long[] gazeMillisByLevel = {1000L, 750L, 500L};
     @ConfigDoc(value = "Farthest a creature can be locked from at levels 1, 2 and 3, in blocks.", impact = "Higher values lock from farther away.")
     double[] reachByLevel = {24D, 36D, 48D};
     @ConfigDoc(value = "How long a lock waits for the shot at levels 1, 2 and 3, in milliseconds.", impact = "Higher values allow slower shots.")
-    long[] lockMillisByLevel = {5000L, 8000L, 10_000L};
+    long[] lockMillisByLevel = {8000L, 12_000L, 16_000L};
     @ConfigDoc(value = "The level from which the arrow seeks a locked creature behind cover.", impact = "Lower values let arrows curve around cover sooner.")
     int throughCoverLevel = 3;
     @ConfigDoc(value = "Longest a seeking arrow steers, in milliseconds.", impact = "Higher values let arrows chase longer.")

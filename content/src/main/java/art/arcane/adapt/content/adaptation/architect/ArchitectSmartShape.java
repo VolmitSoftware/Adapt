@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
@@ -281,7 +282,7 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
    * One rotation step: facing blocks spin around Y, signs step 22.5 degrees, pillars cycle their axes. The state is
    * unchanged and the option count zero when the block cannot turn.
    */
-  static Rotation rotateData(BlockStateRef data) {
+  public static Rotation rotateData(BlockStateRef data) {
     String facing = data.property(FACING);
     if (facing != null) {
       List<String> yawFaces = yawFaces(supportedValues(data, FACING, ALL_FACES));
@@ -378,7 +379,34 @@ public class ArchitectSmartShape extends SimpleAdaptation<ArchitectSmartShape.Co
     return null;
   }
 
-  record Rotation(BlockStateRef state, int options) {
+  /** A turned state and how many orientations the block offers, 0 when it cannot turn. */
+  public record Rotation(BlockStateRef state, int options) {
+  }
+
+  /**
+   * The {@code stair} state a walker going along {@code travel} climbs when {@code ascending} (facing the travel's
+   * cardinal direction) or descends (facing back against it); the plain state when the travel is vertical.
+   */
+  public static BlockStateRef stairFacing(Id stair, Vec3 travel, boolean ascending) {
+    BlockStateRef state = AdaptApi.platform().host().items().blockState(stair);
+    String face = cardinal(travel);
+    if (state == null || face == null) {
+      return state;
+    }
+    return state.with(FACING, ascending ? face : YAW_ORDER.get((YAW_ORDER.indexOf(face) + 2) % YAW_ORDER.size()));
+  }
+
+  /** The cardinal face a horizontal heading points at, in YAW_ORDER; null for a vertical one. */
+  static String cardinal(Vec3 heading) {
+    double x = heading.x();
+    double z = heading.z();
+    if (Math.abs(x) < 1.0E-6D && Math.abs(z) < 1.0E-6D) {
+      return null;
+    }
+    if (Math.abs(x) > Math.abs(z)) {
+      return x > 0D ? "east" : "west";
+    }
+    return z > 0D ? "south" : "north";
   }
 
   @ConfigDescription("Sneak-left-click a block with an empty hand to rotate its orientation.")

@@ -36,17 +36,17 @@ class VeinExperienceTest {
   }
 
   @Test
-  void aChainedOreDropsAQuarterMoreExperience() {
+  void aChainedOreDropsHalfAgainAsMuchExperience() {
     bench.kit.learn("pickaxe", "enchanting", AbilitySlot.THIRD, 1);
 
-    assertThat(PickaxeKit.veinBreak(bench, bench.world.blockAt(3, 60, 3), 4).experience()).isEqualTo(5);
+    assertThat(PickaxeKit.veinBreak(bench, bench.world.blockAt(3, 60, 3), 4).experience()).isEqualTo(6);
   }
 
   @Test
-  void theTopLevelAddsThreeQuarters() {
+  void theTopLevelDoublesExperience() {
     bench.kit.learn("pickaxe", "enchanting", AbilitySlot.THIRD, 3);
 
-    assertThat(PickaxeKit.veinBreak(bench, bench.world.blockAt(3, 60, 3), 4).experience()).isEqualTo(7);
+    assertThat(PickaxeKit.veinBreak(bench, bench.world.blockAt(3, 60, 3), 4).experience()).isEqualTo(8);
   }
 
   @Test

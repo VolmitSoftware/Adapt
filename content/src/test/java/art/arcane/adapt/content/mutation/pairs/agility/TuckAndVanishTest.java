@@ -1,20 +1,23 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
 import art.arcane.adapt.content.adaptation.stealth.StealthShadowDecoy;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.value.Id;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -100,6 +103,30 @@ class TuckAndVanishTest {
     AgilityParents.fall(bench, 40F);
 
     assertThat(bench.player.hasEffect(INVISIBILITY)).isFalse();
+  }
+
+  @Test
+  void aRealSlideShakesNearbyPursuersAndBlocksReacquisitionForOneSecond() {
+    bench.ability("agility", "stealth", AbilitySlot.THIRD, 3);
+    AgilityParents.learn(bench, "agility", Slipstream.class, 1);
+    AgilityMob near = AgilityMob.at(bench, "zombie", 5D, 0.5D);
+    AgilityMob far = AgilityMob.at(bench, "zombie", 14D, 0.5D);
+    near.setTarget(bench.player);
+    far.setTarget(bench.player);
+    AgilityParents.slide(bench);
+    assertThat(bench.player.effect(INVISIBILITY).durationTicks()).isEqualTo(60);
+    assertThat(near.target()).isNull();
+    assertThat(far.target()).isSameAs(bench.player);
+    assertThat(reacquire(near)).isFalse();
+    assertThat(reacquire(far)).isTrue();
+    bench.advance(20);
+    assertThat(reacquire(near)).isTrue();
+  }
+
+  private boolean reacquire(AgilityMob mob) {
+    EntityTargetEvent event = new EntityTargetEvent(mob, bench.player, EntityTargetEvent.Reason.CLOSEST_PLAYER);
+    bench.handler("agility", "stealth", AbilitySlot.THIRD, TuckAndVanish.class).on(event);
+    return !event.isCancelled();
   }
 
   private void learn(int level) {

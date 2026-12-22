@@ -3,12 +3,12 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -83,9 +83,9 @@ public final class SilentPack extends PairAbility<SilentPack.Config> {
     }
     double share = byLevel(getConfig().biteShareByLevel, use.level());
     e.setDamage(e.damage() * (1D + ((getConfig().assassinateMultiplier - 1D) * share)));
-    cue(e.entity().location().add(0, 1, 0), new FxCue(StealthDeclarations.cue("assassinate"), FxArgs.builder()
-        .vector("direction", use.player().eyeLocation().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
-        (FxEmitter fx) -> fx.burst(Particles.CRIT, 2, 0.08D));
+    cue(e.entity().location().add(0, 1, 0), FxCue.of(StealthDeclarations.cue("silent_pack_bite")), FxPriority.COMBAT,
+        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx.burst(Particles.CRIT, 2, 0.08D)
+            .sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.42F, 0.72F));
     if (bitten.size() > getConfig().maxRememberedBites) {
       bitten.clear();
     }
@@ -118,7 +118,7 @@ public final class SilentPack extends PairAbility<SilentPack.Config> {
   @ConfigDescription("While you are hidden your pets near you are hidden too, and their first bite is an Assassinate.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Reach in blocks of the pets that share your cover at levels 1, 2 and 3.", impact = "Higher values hide pets farther from you.")
-    double[] petRadiusByLevel = {4D, 6D, 8D};
+    double[] petRadiusByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Share of Assassinate's multiplier a pet's first bite gets at levels 1, 2 and 3.", impact = "Higher values make the opening bite hit harder.")
     double[] biteShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Assassinate's damage multiplier the bites borrow.", impact = "Higher values make every opening bite hit harder.")

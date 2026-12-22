@@ -297,7 +297,7 @@ class HudLayoutCodecTest {
         assertEquals(HudDefaults.placement(HudWidgetKind.ABILITIES), abilities.placement());
         HudOptions.Abilities options = (HudOptions.Abilities) abilities.options();
         assertEquals(20, options.iconSize());
-        assertEquals(GlyphArrangement.ROW, options.arrangement());
+        assertEquals(GlyphArrangement.BAR, options.arrangement());
         assertTrue(options.showNames());
         assertEquals(List.of("agility"), ((HudOptions.Skills) profile.widget("skills").options()).pinned());
         assertEquals(HudProfile.DEFAULT_PROTECT, profile.protect());

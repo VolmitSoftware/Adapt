@@ -155,4 +155,87 @@ class BlockGapTranslationsTest {
     assertThat(seen.get().entity()).isSameAs(refs.wrap(golem, EntityRef.class));
     assertThat(event.isCancelled()).isTrue();
   }
+
+  @Test
+  void aDoorBreakReachesBlockChangeAndDoorListenersAndACancelFromEitherCancelsIt() {
+    org.bukkit.entity.Zombie zombie = mock(org.bukkit.entity.Zombie.class);
+    Block door = mock(Block.class);
+    List<String> seen = new ArrayList<>();
+    AtomicReference<String> canceller = new AtomicReference<>("change");
+    bus.register(this, art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent.class, EventPriority.HIGH, core -> {
+      seen.add("change");
+      if (canceller.get().equals("change")) {
+        core.setCancelled(true);
+      }
+    });
+    bus.register(this, art.arcane.adapt.platform.event.entity.EntityBreakDoorEvent.class, EventPriority.HIGH, false, core -> {
+      seen.add(core.isCancelled() ? "door cancelled" : "door");
+      assertThat(core.entity()).isSameAs(refs.wrap(zombie, art.arcane.adapt.platform.entity.LivingRef.class));
+      assertThat(core.door()).isSameAs(refs.wrap(door, BlockRef.class));
+      if (canceller.get().equals("door")) {
+        core.setCancelled(true);
+      }
+    });
+
+    org.bukkit.event.entity.EntityBreakDoorEvent byChange = new org.bukkit.event.entity.EntityBreakDoorEvent(zombie, door,
+        data());
+    BlockGapTranslations.CHANGE_BLOCK.bridge(byChange, core -> bus.post(core, EventPriority.HIGH));
+    assertThat(seen).containsExactly("change", "door cancelled");
+    assertThat(byChange.isCancelled()).isTrue();
+
+    seen.clear();
+    canceller.set("door");
+    org.bukkit.event.entity.EntityBreakDoorEvent byDoor = new org.bukkit.event.entity.EntityBreakDoorEvent(zombie, door,
+        data());
+    BlockGapTranslations.CHANGE_BLOCK.bridge(byDoor, core -> bus.post(core, EventPriority.HIGH));
+    assertThat(seen).containsExactly("change", "door");
+    assertThat(byDoor.isCancelled()).isTrue();
+  }
+
+  @Test
+  void theBridgeRunsADoorBreakForEitherAudienceAndPostsOnlyWhatIsListenedFor() {
+    org.bukkit.plugin.Plugin adapt = mock(org.bukkit.plugin.Plugin.class);
+    when(adapt.isEnabled()).thenReturn(true);
+    BukkitEventBridge bridge = new BukkitEventBridge(adapt, bus, List.of(BlockGapTranslations.CHANGE_BLOCK));
+    bridge.start();
+    try {
+      List<String> seen = new ArrayList<>();
+      Object doorOwner = new Object();
+      bus.register(doorOwner, art.arcane.adapt.platform.event.entity.EntityBreakDoorEvent.class, EventPriority.HIGH,
+          core -> seen.add("door"));
+      fire(doorBreak());
+      assertThat(seen).containsExactly("door");
+
+      seen.clear();
+      bus.unregisterAll(doorOwner);
+      bus.register(this, art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent.class, EventPriority.MONITOR,
+          core -> seen.add("change"));
+      fire(doorBreak());
+      assertThat(seen).containsExactly("change");
+    } finally {
+      bridge.stop();
+    }
+  }
+
+  private org.bukkit.event.entity.EntityBreakDoorEvent doorBreak() {
+    return new org.bukkit.event.entity.EntityBreakDoorEvent(mock(org.bukkit.entity.Zombie.class), mock(Block.class),
+        data());
+  }
+
+  /** The change event hands out a copy of its block data. */
+  private static BlockData data() {
+    BlockData data = mock(BlockData.class);
+    when(data.clone()).thenReturn(data);
+    return data;
+  }
+
+  private static void fire(org.bukkit.event.Event event) {
+    for (org.bukkit.plugin.RegisteredListener listener : event.getHandlers().getRegisteredListeners()) {
+      try {
+        listener.callEvent(event);
+      } catch (org.bukkit.event.EventException failure) {
+        throw new IllegalStateException(failure);
+      }
+    }
+  }
 }

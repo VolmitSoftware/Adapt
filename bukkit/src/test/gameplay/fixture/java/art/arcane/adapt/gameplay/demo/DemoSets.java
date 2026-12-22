@@ -73,6 +73,11 @@ public final class DemoSets {
         return set;
     }
 
+    /** Every registered set name, sorted. */
+    public static List<String> names() {
+        return List.copyOf(index().keySet());
+    }
+
     private static Map<String, DemoSet> index() {
         Map<String, DemoSet> sets = new TreeMap<>();
         Map<String, String> owners = new HashMap<>();

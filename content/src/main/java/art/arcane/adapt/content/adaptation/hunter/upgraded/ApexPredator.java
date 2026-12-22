@@ -11,6 +11,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -26,6 +27,7 @@ import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -40,7 +42,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.ToIntBiFunction;
 
 /**
  * Predator Focus and Big Game Hunter fused: repeated hits on one target ramp your damage, large and boss mobs ramp
@@ -51,6 +56,14 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
 
   private static final Rgb APEX_RED = new Rgb(190, 40, 40);
   private static final DataKey<Byte> ROLLED_KEY = DataKey.adapt("hunter-quarry-rolled", DataCodecs.BYTE);
+  private static final List<ToIntBiFunction<PlayerRef, EntityRef>> STEP_BONUSES = new CopyOnWriteArrayList<>();
+  private static final List<ToIntBiFunction<PlayerRef, EntityDamageByEntityEvent>> HIT_LIMITS = new CopyOnWriteArrayList<>();
+  private static final List<StackListener> STACK_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<ProjectileRule> PROJECTILE_RULES = new CopyOnWriteArrayList<>();
+  private static final List<RampHook> RAMP_HOOKS = new CopyOnWriteArrayList<>();
+  private static final List<RampRules> RAMP_RULES = new CopyOnWriteArrayList<>();
+  private static final Map<Id, ToIntBiFunction<PlayerRef, LivingRef>> RAMP_SCALES = new ConcurrentHashMap<>();
+  private static final Map<Id, RampPolicy> RESET_POLICIES = new ConcurrentHashMap<>();
   public final HunterRamp ramps = new HunterRamp(playerState());
   private final Map<UUID, Set<UUID>> quarries = playerState();
   private final TrackersCompass compass;
@@ -75,24 +88,62 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    AttackContext attack = resolveAttackContext(e);
-    if (attack == null || !HunterRamp.ramps(e)) {
+    if (!HunterRamp.ramps(e)) {
       return;
     }
-
-    PlayerRef p = attack.attacker();
-    EntityRef target = attack.target();
-    int level = attack.level();
-    if (level >= getConfig().quarryLevel && !(target instanceof PlayerRef) && TrackersCompass.special(target)) {
-      markQuarry(p, target);
+    AttackContext attack = resolveAttackContext(e);
+    if (attack != null) {
+      PlayerRef p = attack.attacker();
+      EntityRef target = attack.target();
+      if (attack.level() >= getConfig().quarryLevel && !(target instanceof PlayerRef) && TrackersCompass.special(target)) {
+        markQuarry(p, target);
+      }
+      ramped(e, p, target, attack.level(), getPerStackBonus(attack.level()), getConfig().decayMillis);
+    } else if (!PROJECTILE_RULES.isEmpty()) {
+      projectile(e);
     }
-    int cap = getRampCap(level);
-    long now = System.currentTimeMillis();
-    int stacks = ramps.hit(p.uuid(), target.uuid(), cap, stacksPerHit(target), getConfig().decayMillis, now);
-    HudStatus.duration(p.uuid(), this, now, getConfig().decayMillis, stacks, cap);
-    HunterRamp.reticle(p, target, stacks, cap, getConfig().decayMillis);
+  }
 
-    double multiplier = HunterRamp.damageMultiplier(stacks, getPerStackBonus(level));
+  /** A projectile hit by the player builds and uses the same ramp at the rules' share of the per-stack bonus. */
+  private void projectile(EntityDamageByEntityEvent e) {
+    ProjectileContext shot = resolveProjectileContext(e);
+    if (shot == null) {
+      return;
+    }
+    PlayerRef p = shot.attacker();
+    double share = 0D;
+    long decay = getConfig().decayMillis;
+    for (ProjectileRule rule : PROJECTILE_RULES) {
+      if (rule.passive(p, shot.projectile(), shot.target())) {
+        return;
+      }
+      double ruleShare = rule.share(p, shot.projectile(), shot.level());
+      if (ruleShare > 0D) {
+        share = Math.max(share, ruleShare);
+        decay = Math.max(decay, rule.decayMillis(p));
+      }
+    }
+    if (share > 0D) {
+      ramped(e, p, shot.target(), shot.level(), getPerStackBonus(shot.level()) * share, decay);
+    }
+  }
+
+  private void ramped(EntityDamageByEntityEvent e, PlayerRef p, EntityRef target, int level, double perStackBonus,
+                      long baseDecay) {
+    int baseCap = getRampCap(level);
+    int cap = baseCap + capBonus(p, target);
+    long decay = decayMillis(p, target, baseDecay);
+    long now = System.currentTimeMillis();
+    int stacks = rampHit(p, target, cap, step(p, target), decay, now);
+    HudStatus.duration(p.uuid(), this, now, decay, stacks, cap);
+    HunterRamp.reticle(p, target, stacks, cap, decay);
+    if (target instanceof LivingRef living) {
+      for (StackListener listener : STACK_LISTENERS) {
+        listener.stacked(p, living, stacks);
+      }
+    }
+
+    double multiplier = multiplier(e, p, target, stacks, baseCap, perStackBonus);
     if (multiplier <= 1.0D) {
       return;
     }
@@ -106,6 +157,103 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
           .dustBurst(APEX_RED, 10, 0.35D, 1.3F)
           .particle(Particles.CRIT, 6, 0, 0.25D, 0, 0.3D, 0.0D));
     }
+  }
+
+  /** One ramped hit, with reset policies and ramp hooks consulted when the ramp would start over on a new target. */
+  private int rampHit(PlayerRef p, EntityRef target, int cap, int step, long decay, long now) {
+    UUID id = p.uuid();
+    boolean fresh = ramps.stacks(id, target.uuid(), decay, now) <= 0;
+    if (fresh && (!RESET_POLICIES.isEmpty() || !RAMP_HOOKS.isEmpty())) {
+      int kept = carried(p, target, decay, now);
+      if (kept > 0) {
+        ramps.set(id, target.uuid(), Math.min(cap, kept), now);
+        fresh = false;
+      }
+    }
+    int stacks = ramps.hit(id, target.uuid(), cap, step, decay, now);
+    if (fresh && !RAMP_HOOKS.isEmpty() && target instanceof LivingRef living) {
+      for (RampHook hook : RAMP_HOOKS) {
+        stacks = Math.max(stacks, Math.min(cap, hook.start(p, living, stacks)));
+      }
+      ramps.set(id, target.uuid(), stacks, now);
+    }
+    return stacks;
+  }
+
+  /** The stacks a target change keeps from the previous target, 0 when the ramp starts over. */
+  private int carried(PlayerRef p, EntityRef target, long decay, long now) {
+    UUID previous = ramps.target(p.uuid(), decay, now);
+    if (previous == null || previous.equals(target.uuid())) {
+      return 0;
+    }
+    int held = ramps.stacks(p.uuid(), previous, decay, now);
+    if (held <= 0) {
+      return 0;
+    }
+    int kept = 0;
+    for (RampPolicy policy : RESET_POLICIES.values()) {
+      kept = Math.max(kept, Math.min(held, policy.onTargetChange(p, target, held)));
+    }
+    if (kept < held && target instanceof LivingRef to
+        && AdaptApi.platform().host().entity(previous) instanceof LivingRef from) {
+      for (RampHook hook : RAMP_HOOKS) {
+        if (hook.carry(p, from, to)) {
+          return held;
+        }
+      }
+    }
+    return kept;
+  }
+
+  private int step(PlayerRef p, EntityRef target) {
+    int scale = 1;
+    if (target instanceof LivingRef living) {
+      for (ToIntBiFunction<PlayerRef, LivingRef> rampScale : RAMP_SCALES.values()) {
+        scale = Math.max(scale, rampScale.applyAsInt(p, living));
+      }
+    }
+    int step = stacksPerHit(target) * scale;
+    for (ToIntBiFunction<PlayerRef, EntityRef> bonus : STEP_BONUSES) {
+      step += Math.max(0, bonus.applyAsInt(p, target));
+    }
+    return step;
+  }
+
+  private int capBonus(PlayerRef p, EntityRef target) {
+    if (target instanceof PlayerRef) {
+      return 0;
+    }
+    int bonus = 0;
+    for (RampRules rules : RAMP_RULES) {
+      bonus += Math.max(0, rules.capBonus(p, target));
+    }
+    return bonus;
+  }
+
+  private long decayMillis(PlayerRef p, EntityRef target, long base) {
+    long decay = base;
+    for (RampPolicy policy : RESET_POLICIES.values()) {
+      decay = Math.max(decay, policy.idleMillis(p, base));
+    }
+    for (RampRules rules : RAMP_RULES) {
+      decay += Math.max(0L, rules.decayBonusMillis(p, target));
+    }
+    return decay;
+  }
+
+  /** The damage multiplier for {@code stacks}, with stacks past {@code baseCap} worth the rules' overcap share. */
+  private double multiplier(EntityDamageByEntityEvent e, PlayerRef p, EntityRef target, int stacks, int baseCap,
+                            double perStackBonus) {
+    int used = stacks;
+    for (ToIntBiFunction<PlayerRef, EntityDamageByEntityEvent> limit : HIT_LIMITS) {
+      used = Math.min(used, Math.max(1, limit.applyAsInt(p, e)));
+    }
+    int normal = Math.min(used, baseCap);
+    double share = 0D;
+    for (RampRules rules : RAMP_RULES) {
+      share = Math.max(share, rules.overcapShare(p, target));
+    }
+    return HunterRamp.damageMultiplier(normal, perStackBonus) + (used - normal) * Math.max(0D, perStackBonus) * share;
   }
 
   @Handle(priority = EventPriority.HIGH)
@@ -212,6 +360,141 @@ public class ApexPredator extends SkillUpgrade<ApexPredator.Config> {
         System.currentTimeMillis());
     reticle(owner, target, stacks);
     return stacks;
+  }
+
+  /** Adds {@code stacks} to the player's ramp on {@code target}, switching to it, capped; the new count, 0 without this. */
+  public int grant(PlayerRef player, LivingRef target, int stacks) {
+    int level = getActiveLevel(player);
+    if (level <= 0) {
+      return 0;
+    }
+    long now = System.currentTimeMillis();
+    int granted = Math.min(getRampCap(level), ramps.stacks(player.uuid(), target.uuid(), getConfig().decayMillis, now)
+        + Math.max(0, stacks));
+    ramps.set(player.uuid(), target.uuid(), granted, now);
+    reticle(player, target, granted);
+    return granted;
+  }
+
+  /** Sets the player's ramp on {@code target} to {@code stacks}, up to the cap, and draws the reticle; 0 without this. */
+  public int seedStacks(PlayerRef p, LivingRef target, int stacks) {
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return 0;
+    }
+    int seeded = Math.min(getRampCap(level), Math.max(0, stacks));
+    ramps.set(p.uuid(), target.uuid(), seeded, System.currentTimeMillis());
+    reticle(p, target, seeded);
+    return seeded;
+  }
+
+  /** Puts the player's ramp on {@code target} at its top step. */
+  public void setRampMax(PlayerRef player, LivingRef target) {
+    int level = getActiveLevel(player);
+    if (level > 0) {
+      seedStacks(player, target, getRampCap(level));
+    }
+  }
+
+  /** For {@code ticks} the ramp neither lapses nor resets on the first hit on another target; adds no stacks. */
+  public void hold(PlayerRef player, int ticks) {
+    ramps.hold(player.uuid(), System.currentTimeMillis() + Math.max(0, ticks) * 50L);
+  }
+
+  /** The player's stacks on {@code target} do not decay before {@code untilMillis}. */
+  public void holdDecay(UUID player, UUID target, long untilMillis) {
+    ramps.holdDecay(player, target, untilMillis);
+  }
+
+  /** Extra stacks each ramped hit adds, summed over providers; providers return 0 for players unless a row allows it. */
+  public static Subscription stepBonus(ToIntBiFunction<PlayerRef, EntityRef> extraStacks) {
+    STEP_BONUSES.add(extraStacks);
+    return () -> STEP_BONUSES.remove(extraStacks);
+  }
+
+  /** Caps the stacks one hit's multiplier uses; the stored stacks stay as they are. The lowest limit wins. */
+  public static Subscription hitStackLimit(ToIntBiFunction<PlayerRef, EntityDamageByEntityEvent> maxStacks) {
+    HIT_LIMITS.add(maxStacks);
+    return () -> HIT_LIMITS.remove(maxStacks);
+  }
+
+  /** Told the ramp count after each ramped hit on a living target. */
+  public static Subscription onStacks(StackListener listener) {
+    STACK_LISTENERS.add(listener);
+    return () -> STACK_LISTENERS.remove(listener);
+  }
+
+  /** Lets projectile hits the player shot build and use the ramp. */
+  public static Subscription projectileRamp(ProjectileRule rule) {
+    PROJECTILE_RULES.add(rule);
+    return () -> PROJECTILE_RULES.remove(rule);
+  }
+
+  /** Per-hit cap bonus, decay bonus and overcap share; the cap bonus never applies against players. */
+  public static Subscription rampRules(RampRules rules) {
+    RAMP_RULES.add(rules);
+    return () -> RAMP_RULES.remove(rules);
+  }
+
+  /**
+   * Consulted when the ramp starts on a new target (raise the start) and when the target changes (keep the stacks).
+   * One hook per class: registering a hook of the same class replaces it.
+   */
+  public static void ramp(RampHook hook) {
+    RAMP_HOOKS.removeIf((RampHook existing) -> existing.getClass() == hook.getClass());
+    RAMP_HOOKS.add(hook);
+  }
+
+  /** Multiplies the stacks a hit adds against a target by {@code step} (1 is normal); the largest factor wins. */
+  public static void rampScale(Id owner, ToIntBiFunction<PlayerRef, LivingRef> step) {
+    RAMP_SCALES.put(owner, step);
+  }
+
+  /** Lets a target change keep stacks and the idle reset wait longer; keyed so one owner holds one policy. */
+  public static void resetPolicy(Id key, RampPolicy policy) {
+    RESET_POLICIES.put(key, policy);
+  }
+
+  public interface StackListener {
+    void stacked(PlayerRef owner, LivingRef target, int stacks);
+  }
+
+  public interface RampHook {
+    /** The stacks a new ramp on {@code target} starts at; return {@code stacks} to leave it. */
+    int start(PlayerRef p, LivingRef target, int stacks);
+
+    /** True to keep the stacks when the ramp moves from {@code from} to {@code to}. */
+    boolean carry(PlayerRef p, LivingRef from, LivingRef to);
+  }
+
+  public interface RampRules {
+    int capBonus(PlayerRef p, EntityRef target);
+
+    long decayBonusMillis(PlayerRef p, EntityRef target);
+
+    /** What a stack past the normal cap is worth, as a share of a normal stack. */
+    double overcapShare(PlayerRef p, EntityRef target);
+  }
+
+  public interface RampPolicy {
+    /** The stacks kept when the ramp moves to {@code next}; 0 starts over. */
+    int onTargetChange(PlayerRef p, EntityRef next, int stacks);
+
+    /** The idle time before the ramp resets, given the {@code base} window. */
+    long idleMillis(PlayerRef p, long base);
+  }
+
+  public interface ProjectileRule {
+    /** Share of the melee per-stack bonus the shooter's projectile hits use; 0 when the rule does not apply. */
+    double share(PlayerRef shooter, ProjectileRef projectile, int level);
+
+    /** Decay window for the shooter's projectile hits. */
+    long decayMillis(PlayerRef shooter);
+
+    /** True for a hit that neither adds to nor resets the ramp, such as a pierce hit on another target. */
+    default boolean passive(PlayerRef shooter, ProjectileRef projectile, LivingRef target) {
+      return false;
+    }
   }
 
   /** Draws the focus reticle for the player's ramp of {@code stacks} on {@code target}. */

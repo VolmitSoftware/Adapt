@@ -55,25 +55,25 @@ class KnuckleStashTest {
   }
 
   @Test
-  void theFirstLevelStashesFourItemsAndDropsTheRest() {
+  void theFirstLevelStashesTwelveItemsAndDropsTheRest() {
     bench.ability("rift", "unarmed", AbilitySlot.THIRD, 1);
     bench.upgrade("rift", PocketRealm.class, 1);
 
-    EntityDeathEvent death = kill(stack("bone", 10));
+    EntityDeathEvent death = kill(stack("bone", 18));
 
-    assertThat(bench.player.enderChest().contains(BONE, 4)).isTrue();
-    assertThat(bench.player.enderChest().contains(BONE, 5)).isFalse();
+    assertThat(bench.player.enderChest().contains(BONE, 12)).isTrue();
+    assertThat(bench.player.enderChest().contains(BONE, 13)).isFalse();
     assertThat(death.drops()).singleElement().extracting(ItemRef::amount).isEqualTo(6);
   }
 
   @Test
-  void theTopLevelStashesSixteen() {
+  void theTopLevelStashesFortyEight() {
     bench.ability("rift", "unarmed", AbilitySlot.THIRD, 3);
     bench.upgrade("rift", PocketRealm.class, 1);
 
-    EntityDeathEvent death = kill(stack("bone", 20));
+    EntityDeathEvent death = kill(stack("bone", 52));
 
-    assertThat(bench.player.enderChest().contains(BONE, 16)).isTrue();
+    assertThat(bench.player.enderChest().contains(BONE, 48)).isTrue();
     assertThat(death.drops()).singleElement().extracting(ItemRef::amount).isEqualTo(4);
   }
 

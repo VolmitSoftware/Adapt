@@ -101,7 +101,7 @@ public final class BoneTreats extends PairAbility<BoneTreats.Config> {
   @ConfigDescription("A bone Marrow Armor spends heals your nearest hurt wolf.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health the wolf gets back at levels 1, 2 and 3.", impact = "Higher values keep wolves healthier.")
-    double[] healByLevel = {2D, 3D, 4D};
+    double[] healByLevel = {4D, 6D, 8D};
     @ConfigDoc(value = "Blocks around you a wolf can be to get the bone.", impact = "Higher values reach wolves farther off.")
     double reach = 16D;
   }

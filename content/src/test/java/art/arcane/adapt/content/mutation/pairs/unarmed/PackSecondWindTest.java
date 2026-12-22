@@ -56,23 +56,23 @@ class PackSecondWindTest {
   }
 
   @Test
-  void aBareHandKillHealsAPetTwoAtTheFirstLevel() {
+  void aBareHandKillHealsAPetFourAtTheFirstLevel() {
     learn(1);
     FakeLiving wolf = hurtWolf();
 
     moves.kill(zombie);
 
-    assertThat(wolf.health()).isCloseTo(7D, within(1.0E-9D));
+    assertThat(wolf.health()).isCloseTo(9D, within(1.0E-9D));
   }
 
   @Test
-  void theTopLevelHealsFour() {
+  void theTopLevelHealsEight() {
     learn(3);
     FakeLiving wolf = hurtWolf();
 
     moves.kill(zombie);
 
-    assertThat(wolf.health()).isCloseTo(9D, within(1.0E-9D));
+    assertThat(wolf.health()).isCloseTo(13D, within(1.0E-9D));
   }
 
   @Test

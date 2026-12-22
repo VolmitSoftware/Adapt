@@ -1,7 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.blocking;
 
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -9,6 +7,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -16,6 +15,7 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -43,6 +43,7 @@ public final class LeechingGuard extends ShieldAbility<LeechingGuard.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(getConfig().willOfPainDrain * byLevel(getConfig().drainShareByLevel, level), 2), 1);
     statLore(v, Format.pc(byLevel(getConfig().counterHealByLevel, level), 0), 2);
+    statLore(v, Format.f((getConfig().willOfPainDrain + getConfig().extraCap) * byLevel(getConfig().drainShareByLevel, level), 2), 3);
   }
 
   @Override
@@ -72,7 +73,10 @@ public final class LeechingGuard extends ShieldAbility<LeechingGuard.Config> {
       if (!canDamageTarget(p, attacker)) {
         return Outcome.MISSED;
       }
-      heal = getConfig().willOfPainDrain * byLevel(getConfig().drainShareByLevel, use.level());
+      EntityDamageByEntityEvent hit = context(EntityDamageByEntityEvent.class);
+      double impact = hit == null ? 0D : Math.max(0D, hit.originalDamage() - 4D);
+      double drain = getConfig().willOfPainDrain + Math.min(getConfig().extraCap, impact * getConfig().extraShare);
+      heal = drain * byLevel(getConfig().drainShareByLevel, use.level());
       AdaptApi.scheduler().runEntity(attacker, () -> {
         if (attacker.isValid() && !attacker.isDead()) {
           AbilityDamage.deal(attacker, heal, p);
@@ -103,5 +107,9 @@ public final class LeechingGuard extends ShieldAbility<LeechingGuard.Config> {
     public Config() {
       cooldownMillisByLevel = new long[]{1_500L, 1_250L, 1_000L};
     }
+    @ConfigDoc(value = "Extra drain per blocked damage point above four.", impact = "Higher values turn heavier blows into more healing.")
+    double extraShare = 0.5D;
+    @ConfigDoc(value = "Maximum extra drain before level scaling.", impact = "Higher values reward surviving very heavy blows.")
+    double extraCap = 5D;
   }
 }

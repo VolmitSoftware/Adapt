@@ -55,6 +55,12 @@ public final class DeathLoot {
     return pool;
   }
 
+  /** Empties the death of every drop and all its XP. */
+  public static void clear(EntityDeathEvent e) {
+    e.drops().clear();
+    e.setDroppedExp(0);
+  }
+
   public void forget(UUID victim) {
     withheld.remove(victim);
   }

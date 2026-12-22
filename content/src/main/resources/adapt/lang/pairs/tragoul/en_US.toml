@@ -2,8 +2,9 @@
 
 [mutated.signature.tragoul.pickaxe.third]
 name = "Cave In"
-description = "Passive: when Deathless saves you from a killing blow (leaving you at half a heart instead of dying) with blocks above you, such as underground, stone fills the open space around you. A few seconds later it turns back into what was there, and it never fills a spot where a mob or player stands."
+description = "Last Rites seals you in stone underground. Up to six temporary hearts protect you for another fifteen seconds after the seal breaks."
 lore1 = "Sealed for"
+lore2 = "Absorption level"
 
 [mutated.signature.tragoul.rift.first]
 name = "Void Rites"
@@ -13,14 +14,15 @@ lore2 = "Health drained per mob"
 
 [mutated.signature.tragoul.excavation.second]
 name = "Buried Alive"
-description = "Passive: when Deathless saves you from a killing blow (leaving you at half a heart instead of dying) while you stand on soft ground at least two blocks deep, such as dirt, sand or gravel, you sink into it and the ground closes over you. A few seconds later you are lifted back out and the ground is put back as it was."
+description = "Last Rites pulls you under soft ground. Stay in the refuge to recover up to half your maximum health as you emerge."
 lore1 = "Buried for"
+lore2 = "Health restored on emerging"
 
 [mutated.signature.tragoul.axes.third]
-name = "Death Swing"
-description = "Passive: after Deathless saves you from a killing blow (leaving you at half a heart instead of dying), your next melee hit with an axe within a few seconds also strikes the hostile mobs around you for part of its damage. You heal a little for each mob it hits, up to a cap."
-lore1 = "Time to swing"
-lore2 = "Most mobs healed for"
+name = "Reaper's Arc"
+description = "Passive: an axe swing kills outright every mob in its arc that is at or below a share of its maximum health, up to 8 at once, as long as the mob is not too big. Each counts as your kill. Larger creatures and players below the share take extra damage from that swing instead."
+lore1 = "Execute below"
+lore2 = "Bonus on big targets"
 
 [mutated.signature.tragoul.stealth.first]
 name = "False Corpse"
@@ -34,8 +36,8 @@ lore1 = "Blocks thrown"
 
 [mutated.signature.tragoul.axes.first]
 name = "Splintered Bones"
-description = "Passive: mobs hit by Plague Nova's blood nova (the burst from each mob you kill that damages hostile mobs around it) lose some armor and armor toughness for a few seconds, more at higher levels. From level 2, a player it hits while holding up a shield cannot raise the shield for a few seconds."
-lore1 = "Armor-strip stacks per nova hit"
+description = "Passive: a mob that dies carrying Sundering Cleave's shred bursts in a stronger blood nova, more for each stack it carried. Every mob that nova hits is shredded by the same stacks for a few seconds. From level 2, a player the nova hits while holding up a shield cannot raise it for 3 seconds."
+lore1 = "Nova damage per shred stack"
 lore2 = "Shield knockdown"
 
 [mutated.signature.tragoul.golemancy.second]
@@ -50,14 +52,14 @@ lore1 = "Cloud lasts"
 
 [mutated.signature.tragoul.herbalism.first]
 name = "Fertile Death"
-description = "Passive: each mob you kill makes the crops around its body grow by one or more stages at once. From level 2, a grass block under the body turns to podzol with a brown mushroom on top."
+description = "Wild kills feed nearby crops and grow mushrooms on grass from rank II. When no crops grow, store the pulse. Sneak and right-click a crop to spend it on the field."
 lore1 = "Radius"
 lore2 = "Growth stages"
 lore3 = "Podzol and mushroom"
 
 [mutated.signature.tragoul.excavation.first]
 name = "Shallow Grave"
-description = "Passive: when you kill a mob standing on dirt, grass, sand, gravel or similar ground, the block under it becomes a grave. Break it with a shovel to dig up extra bones, bone meal and other grave finds. From level 3 a dug grave also gives you the buffs of a Bone Harvest globe."
+description = "Dig up a kill on soft ground for two to four extra Grave Digger rolls. Keep up to twelve graves and gain a Bone Harvest boon at top rank."
 lore1 = "Extra loot rolls"
 lore2 = "Most open graves"
 lore3 = "Bone Harvest globe"
@@ -86,8 +88,9 @@ lore1 = "Trailed mobs within"
 
 [mutated.signature.tragoul.discovery.second]
 name = "Studied Lance"
-description = "Passive: each kill also fires an extra Plague Nova lance (a seeking bolt) from the body. It goes first for the mob or player you last looked at, the one Omniscience showed stats for, if it is in reach, or else for the nearest target."
-lore1 = "Reach"
+description = "Passive: every kill also throws an extra lance from the body at the creature you last read with Omniscience, if it is in reach, or else at the nearest target. A studied creature the lance hits is exposed for 6 seconds and takes more damage from you."
+lore1 = "Reach from the body"
+lore2 = "Extra damage while exposed"
 
 [mutated.signature.tragoul.unarmed.second]
 name = "Fist Lances"
@@ -96,15 +99,14 @@ lore1 = "Damage per combo stack"
 
 [mutated.signature.tragoul.brewing.first]
 name = "Plague Vintner"
-description = "Passive: when you kill a mob that has a harmful effect other than Poison or Wither, such as Slowness or Weakness, the nearest few hostile mobs around its body catch that effect at the same strength for part of its remaining time. Plague Nova already spreads Poison and Wither."
-lore1 = "Time passed on"
-lore2 = "Mobs that catch it"
+description = "Passive: when a mob dies carrying a harmful potion effect you gave it, every such effect (Slowness, Weakness, Mining Fatigue, Blindness, Darkness, Nausea, Hunger, Glowing, Poison, Wither, Levitation) spreads through your plague to the hostile mobs around it, one level stronger, and keeps spreading as they die. Instant effects never spread and players are never infected."
+lore1 = "Mobs infected per death"
+lore2 = "Generations"
 
 [mutated.signature.tragoul.brewing.third]
-name = "Globe Bottling"
-description = "Passive: when you walk over a Bone Harvest globe (a blood or bone orb your kills can drop) while carrying an empty glass bottle, it may be bottled instead of giving its buffs. A blood globe becomes a Potion of Healing and a bone globe a potion of Resistance, each using one bottle."
-lore1 = "Bottling chance"
-lore2 = "Healing tier"
+name = "Bloodwine"
+description = "Passive: during a fight, effects from potions you drank or splashed stop wearing off while Crimson Tide's reservoir holds blood. Each effect held costs a little blood every second. Effects from abilities are not held. Healing drunk at full health fills the reservoir."
+lore1 = "Blood per effect each second"
 
 [mutated.signature.tragoul.enchanting.second]
 name = "Marrow Lapis"
@@ -112,27 +114,25 @@ description = "Passive: each Bone Harvest globe (a blood or bone orb your kills 
 lore1 = "Lapis per globe"
 
 [mutated.signature.tragoul.discovery.first]
-name = "Grave Reading"
-description = "Passive: your first kill of a kind of mob you have no Explorer's Luck bonus against yet (each kill of a kind adds bonus damage against it) banks a larger bonus than usual. From level 2 that kill also always drops a Bone Harvest globe (an orb that gives buffs when you walk over it)."
-lore1 = "Times the usual first-kill bonus"
-lore2 = "Globe on a first kill"
+name = "Omen"
+description = "Passive: Death Sense shows you every hostile and neutral mob around you through walls, not only wounded ones, and only you see it. The colour tells you how many hits of your weapon it takes to kill: red for one, gold for two or three, white for more. Players are shown only when wounded."
+lore1 = "Sight range"
 
 [mutated.signature.tragoul.blocking.first]
 name = "Spiked Rim"
-description = "Passive: when your shield blocks a hit from a mob or player, it still takes Crimson Tide's thorns damage (the damage sent back at whoever hurts you), more at higher levels. From level 2 the attacker also gets Weakness for a few seconds."
+description = "Passive: when your shield blocks a hit, the attacker or shooter takes Crimson Tide's thorns damage (the damage sent back at whoever hurts you), more at higher levels, and from level 2 is weakened. Players take normal thorns and are not weakened."
 lore1 = "Times Crimson Tide's thorns damage"
 lore2 = "Weakness on the attacker"
 
 [mutated.signature.tragoul.blocking.second]
-name = "Spread Counter"
-description = "Passive: when Mirror Guard cancels a melee hit (you raised your shield just before it landed, facing the attacker), a few other mobs near the attacker also take a share of the damage it sends back. Players near the attacker are not hit."
-lore1 = "Other mobs lashed"
-lore2 = "Of the counter's damage"
+name = "Charnel Wall"
+description = "Passive: while your Living Wall stands, every monster pressing against it or within a block in front of it is drained into you each second, up to 8 at once, and a monster you kill against it bursts in a wider Plague Nova. Players are never drained."
+lore1 = "Health drained per second per mob"
 
 [mutated.signature.tragoul.blocking.third]
-name = "Pact Under Shield"
-description = "Passive: when your shield blocks a hit, a share of the blocked damage counts toward Blood Pact (random buffs such as Speed, Regeneration or Resistance after a heavy hit). If the hit then counts as heavy enough, you get those buffs without Blood Pact's chance roll."
-lore1 = "Share of a blocked hit counted"
+name = "Bone Riposte"
+description = "Passive: when Mirror Guard cancels a melee hit, your next hit on that attacker within a moment deals the cancelled hit's damage again on top, ignoring armor, and heals you for it. Players take at most 8 extra."
+lore1 = "Share of the cancelled hit returned"
 
 [mutated.signature.tragoul.pickaxe.second]
 name = "Stone Thorns"
@@ -141,21 +141,22 @@ lore1 = "Thorns damage per Resistance level"
 lore2 = "Most damage added"
 
 [mutated.signature.tragoul.brewing.second]
-name = "Shared Sickness"
-description = "Passive: while you have Poison, Weakness or Slowness, Crimson Tide's thorns pass it on: a mob or player that hits you catches each of those effects at the same strength for part of the time you have left."
-lore1 = "Of your remaining time"
+name = "Witch's Blood"
+description = "Passive: after you throw a harmful splash or lingering potion, your blood carries its harmful effects for a while. Every melee hit you land and every attacker Crimson Tide's thorns strike gets a short dose. Players get only a brief level I dose with no vision or levitation effects."
+lore1 = "Coating lasts"
+lore2 = "Dose length"
 
 [mutated.signature.tragoul.chronos.third]
 name = "Dragging Curse"
-description = "Passive: a mob or player that hits you attacks more slowly for a few seconds. A player's attack speed drops, and a mob has some of its hits fail outright."
-lore1 = "Slower attacks"
-lore2 = "Drag lasts"
+description = "Passive: a mob or player that hits you attacks more slowly for a few seconds. Mobs miss some swings outright, and every miss takes time off Second Chance's recharge and drains the mob into you."
+lore1 = "Missed swings"
+lore2 = "Recharge back per miss"
 
 [mutated.signature.tragoul.enchanting.first]
 name = "Cursed Communion"
-description = "Passive: each Curse of Binding or Curse of Vanishing on the armor you wear makes Crimson Tide punish attackers harder. A mob or player that hits you loses extra health, which you gain, and takes extra thorns damage, more for each curse."
-lore1 = "More drain per curse"
-lore2 = "Thorns damage per curse"
+description = "Passive: each enchanted armor piece you wear makes Crimson Tide punish attackers harder, and a piece with a curse counts twice. A mob or player that hits you loses extra health, which you gain, and takes extra thorns damage."
+lore1 = "More drain per enchanted piece"
+lore2 = "Thorns damage per enchanted piece"
 
 [mutated.signature.tragoul.ranged.third]
 name = "Barbed Return"
@@ -163,16 +164,14 @@ description = "Passive: when a projectile hits you, its shooter takes an extra s
 lore1 = "Share of thorns sent to the shooter"
 
 [mutated.signature.tragoul.agility.first]
-name = "Flight Response"
-description = "Passive: a heavy hit (one big enough for Blood Pact to roll its buffs) gives you a burst of speed if you have Slipstream and bonus armor from Armor-Up, both for a few seconds. With Untouchable, every jump in the next few seconds also pushes you onward the way you move."
-lore1 = "Speed and armor boost strength"
-lore2 = "Jump pushes last"
+name = "Run Them Dry"
+description = "Passive: hitting something while sprinting no longer resets Slipstream's built speed. Sprint again and the run carries on. The faster you are running, the more Crimson Tide heals you for each hit."
+lore1 = "Lifesteal at full Slipstream speed"
 
 [mutated.signature.tragoul.agility.third]
-name = "Pain Plating"
-description = "Passive: each time a mob or player hits you, Crimson Tide's thorns damage also turns into bonus armor for you, building up with repeated hits to a cap. The armor fades a few seconds after the last hit."
-lore1 = "Armor per point reflected"
-lore2 = "Most armor"
+name = "Bone Rebuke"
+description = "Passive: when Untouchable makes you sidestep an arrow or other projectile while sprinting, it turns into a bone shard that flies back into the shooter, hitting it with Crimson Tide's thorns and draining it."
+lore1 = "Shard damage (x Crimson Tide thorns)"
 
 [mutated.signature.tragoul.hunter.third]
 name = "Marked Attacker"
@@ -181,7 +180,7 @@ lore1 = "Trail lasts"
 
 [mutated.signature.tragoul.herbalism.third]
 name = "Briar Blood"
-description = "Passive: while you stand in a crop or a sweet berry bush, a mob or player that hits you takes extra thorns damage on top of Crimson Tide's (the damage sent back at whoever hurts you)."
+description = "Crops and berry bushes within two blocks amplify your Thorns damage. Guard the edge of a field without trampling it."
 lore1 = "Times Crimson Tide's thorns damage"
 
 [mutated.signature.tragoul.nether.third]
@@ -202,8 +201,8 @@ lore1 = "Reach to bitten mobs"
 
 [mutated.signature.tragoul.seaborne.second]
 name = "Fish Bones"
-description = "Passive: when a hit lands while you are in water or rain and you have no bones left for Deathless (which spends one bone to soak up part of a heavy hit), one raw cod or salmon is used instead and soaks up part of the hit."
-lore1 = "Share of a bone's absorb per fish"
+description = "Passive: while you are in water or rain, a raw cod or salmon is spent in place of the bone Marrow Armor or Deathless uses to soften a hit, so your bones last longer."
+lore1 = "Time between fish"
 
 [mutated.signature.tragoul.seaborne.third]
 name = "Tidal Pain"
@@ -216,14 +215,20 @@ description = "Passive: once you run out of bones for Deathless (which spends on
 lore1 = "More of the hit soaked"
 
 [mutated.signature.tragoul.architect.first]
-name = "Bone Bulwark"
-description = "Passive: when Deathless spends a bone to soak up part of a hit from a mob or player a few blocks away, a short pillar of bone blocks rises halfway between you and it. The pillar vanishes after a few seconds, and breaking it drops nothing."
-lore1 = "Wall stands for"
+name = "Ossuary Wall"
+description = "Sneak and press swap hands with a block in your hand to raise a wall of that block where you look, three blocks high and as wide as your Master Builder face plus two. It costs blood, throws back and hurts whatever it rises under, cannot be broken and sinks top row first when its time is up. Blocks that cannot stand as a look show as bone."
+usage = "Sneak + swap hands holding a block, aiming at a block"
+lore1 = "Wall width"
+lore2 = "Stands for"
+lore3 = "Blood cost in hearts"
 
 [mutated.signature.tragoul.architect.second]
-name = "Seeping Pain"
-description = "Passive: when a mob or player hits you, Crimson Tide's drain (health taken from whoever hurts you and given to you) also reaches up to a few other mobs hunting you from behind blocks placed by players, such as your walls. Its reach grows at higher levels."
-lore1 = "Blocks of reach past walls"
+name = "Blood Masonry"
+description = "Sneak and press swap hands with a Mason's Template that holds a copy to raise that copy where you look, at once and without spending blocks. It costs blood by size, cannot be broken, leaves room round other players and their animals, and sinks top row first when its time is up. Stamped doors do not open."
+usage = "Sneak + swap hands holding a Mason's Template with a copy, aiming at a block"
+lore1 = "Most blocks"
+lore2 = "Stands for"
+lore3 = "Cooldown"
 
 [mutated.signature.tragoul.kinetics.first]
 name = "Pain Ballast"
@@ -233,18 +238,18 @@ lore2 = "Most stored fall"
 
 [mutated.signature.tragoul.rift.third]
 name = "Rift Drained"
-description = "Passive: Crimson Tide's drain takes health from whoever hurts you and gives it to you. When a mob or player hits you, it also drains the mob held in an Ender Taglock pearl you carry (sneak + left-click a mob with an ender pearl), if it is in range."
+description = "Passive: Crimson Tide's drain takes health from whoever hurts you and gives it to you. When you blink or pearl away, the nearest hostile mob you left behind stays tied to you for a while and is drained too whenever something hits you."
 lore1 = "Blocks away it is drained"
 
 [mutated.signature.tragoul.agility.second]
 name = "Bleeding Path"
-description = "Passive: once Slipstream has built up your sprint speed, sprinting leaves a trail of blood behind you for a few seconds. Hostile mobs standing on it lose health every second, and Crimson Tide heals you for a share of that damage."
-lore1 = "Health lost per second"
+description = "Passive: while Slipstream's speed is up you leave a trail of blood. Creatures that walk on it bleed, slow down and feed Crimson Tide."
+lore1 = "Damage per second"
 lore2 = "Trail lasts"
 
 [mutated.signature.tragoul.excavation.third]
-name = "Soul Soil Siphon"
-description = "Passive: while you stand on soul sand or soul soil, damage you deal heals you for an extra share on top of Crimson Tide's healing (which returns a share of all damage you cause as health), with its own limit each second."
+name = "Grave Soil Siphon"
+description = "Passive: while you stand on soft ground a shovel digs, such as dirt, sand, gravel or soul soil, damage you deal heals you for an extra share on top of Crimson Tide's healing, with its own limit each second."
 lore1 = "More siphon healing"
 
 [mutated.signature.tragoul.taming.first]
@@ -259,9 +264,10 @@ description = "Passive: each time Deathless spends a bone to soak up part of a h
 lore1 = "Wolf health healed"
 
 [mutated.signature.tragoul.discovery.third]
-name = "Fossil Marrow"
-description = "Passive: each Bone Harvest bone globe (a white orb your kills can drop) you pick up also gives you a few bones for Deathless (which spends one bone to soak up part of a heavy hit). When brushing suspicious sand or gravel gives you bones, you get extra bones for each one."
-lore1 = "Bones each is worth"
+name = "Lived Experience"
+description = "Passive: while you are below half health, the part of a hit that lands under that line is paid from your experience points instead of your health, up to a set amount of health each fight. Hits from players are only half paid this way. A fight ends 10 seconds after your last hit dealt or taken. Turn it off to keep your levels."
+lore1 = "Experience per health"
+lore2 = "Most health paid each fight"
 
 [mutated.signature.tragoul.golemancy.first]
 name = "Blood Mortar"
@@ -276,17 +282,17 @@ lore1 = "Damage on the next punch"
 lore2 = "Punch stays loaded for"
 
 [mutated.signature.tragoul.chronos.first]
-name = "Stolen Seconds"
-description = "Passive: each mob you kill adds a little time to every beneficial effect on you, up to a cap. It also clears some of the damage Borrowed Time has delayed (part of each hit you take, dealt to you over the next few seconds) before it lands."
-lore1 = "Added to each effect"
-lore2 = "Delayed damage cleared per kill"
+name = "Reckoning"
+description = "Passive: when Second Chance rewinds you, every creature that hurt you during the time you undid takes that damage back, ignoring armor, up to a limit for each creature and for how many are hit. Players take half. The blood reservoir is restored to what it held at the rewind point if that was more."
+lore1 = "Damage returned"
 
 [mutated.signature.tragoul.crafting.third]
 name = "Skull Raised"
-description = "A skeletal servant raised with a wither skeleton skull in your off hand wears the skull, which is used up, and deals more damage, and from level 3 its hits also give Wither."
-usage = "Sneak + right-click with bones, a wither skeleton skull in your off hand"
+description = "Raised servants wear a copy of your first carried mob head and hit harder. Your off hand picks the head. At rank three a wither skeleton skull also inflicts Wither."
+usage = "Sneak and right-click with bones while carrying a mob head"
 lore1 = "Extra damage"
-lore2 = "Wither on hit"
+lore2 = "Wither on hit (wither skull)"
+lore3 = "Cooldown"
 
 [mutated.signature.tragoul.pickaxe.first]
 name = "Bone Diggers"
@@ -302,16 +308,14 @@ lore2 = "Lightning in rain"
 
 [mutated.signature.tragoul.architect.third]
 name = "Bone Sentinel"
-description = "A skeletal servant raised on a block placed by a player becomes a sentinel that guards that spot instead of following you. A sentinel lasts longer than a normal servant, and when you have too many, the oldest goes back to following you."
-usage = "Sneak + right-click with bones standing on a placed block"
-lore1 = "Lifetime"
-lore2 = "Sentinels at a time"
+description = "Raise a servant by hand while you stand on a settled build of your own, at least 64 blocks you placed more than ten minutes ago nearby, and it becomes a sentinel. It guards that spot, or the chalk rectangle in your hotbar that holds it, never leaves, stays while you are online in that world, has double health and takes no servant slot. What it kills drops nothing."
+usage = "Sneak + right-click with bones standing on a settled build"
+lore1 = "Sentinels at once"
 
 [mutated.signature.tragoul.chronos.second]
-name = "Unending Servant"
-description = "Passive: when one of your skeletal servants dies, it rises again a few seconds later where it stood, with part of its health and the time it had left. A servant that has risen this way does not rise again."
-lore1 = "Health on rising"
-lore2 = "Rises after"
+name = "Killing Jar"
+description = "Passive: hostile monsters inside your Frozen Moment field are drained into you every second, and one that dies inside bursts in a blood nova that reaches the whole field."
+lore1 = "Drain per second per mob"
 
 [mutated.signature.tragoul.enchanting.third]
 name = "Inscribed Servant"
@@ -321,8 +325,7 @@ lore1 = "Enchantments carried"
 
 [mutated.signature.tragoul.kinetics.third]
 name = "Falling Servant"
-description = "A skeletal servant raised while you fall lands on the ground a few blocks ahead of you. If your next melee hit within a few seconds also lands while you fall, hostile mobs around that servant take a share of its damage."
-usage = "Sneak + right-click with bones while falling"
+description = "Passive: when you drop two or more blocks, such as off a ledge, and land a melee hit on the way down, your nearest skeletal servant leaps down beside your target. Where it lands, hostile mobs around it take a share of your strike's damage."
 lore1 = "Share of your strike"
 
 [mutated.signature.tragoul.ranged.second]
@@ -332,8 +335,7 @@ lore1 = "Ranged effects carried"
 
 [mutated.signature.tragoul.rift.second]
 name = "Pearl Grave"
-description = "A skeletal servant raised while your ender pearl is still in the air moves to where the pearl lands instead of staying at your feet."
-usage = "Throw an ender pearl, then sneak + right-click with bones before it lands"
+description = "Passive: when your ender pearl carries you away, a skeletal servant you left behind sinks into the ground and rises again where you land, so it arrives with you."
 lore1 = "Servants per throw"
 
 [mutated.signature.tragoul.swords.second]
@@ -349,20 +351,21 @@ lore1 = "Servant range from you"
 
 [mutated.signature.tragoul.golemancy.third]
 name = "Raised by Iron"
-description = "A skeletal servant raised while you look at one of your golems with the Artificer's Crook in your off hand appears beside that golem and stays there on guard instead of following you."
-usage = "Sneak + right-click with bones looking at your golem, the Artificer's Crook in your off hand"
+description = "A skeletal servant raised while you look at one of your working or posted golems a few blocks away appears beside that golem and stands guard there instead of following you."
+usage = "Sneak + right-click with bones looking at your working golem"
 lore1 = "Golem reach"
 
 [mutated.signature.tragoul.herbalism.second]
 name = "Field Hands"
-description = "Passive: each of your skeletal servants standing idle on farmland harvests a ripe crop near it every couple of seconds. The crop drops its items on the ground and is replanted where it stood."
+description = "Idle servants on farmland divide the work, harvesting and replanting separate ripe crops within 6 to 12 blocks."
 lore1 = "Reach"
 
 [mutated.signature.tragoul.nether.second]
 name = "Wither Servants"
-description = "A skeletal servant raised with a wither skeleton skull in your off hand wears the skull, which is used up, and each of its hits gives Wither for a few seconds."
-usage = "Sneak + right-click with bones, a wither skeleton skull in your off hand"
+description = "A skeletal servant raised in the Nether wears a wither skeleton skull, and each of its hits gives Wither for a few seconds."
+usage = "Sneak + right-click with bones in the Nether"
 lore1 = "Wither per hit"
+lore2 = "Cooldown"
 
 [mutated.signature.tragoul.stealth.second]
 name = "Quiet Servants"
@@ -370,7 +373,7 @@ description = "Passive: your skeletal servants make no sound, and the first hit 
 lore1 = "Share of the sneak attack bonus"
 
 [mutated.signature.tragoul.axes.second]
-name = "Hatchet Servants"
-description = "Passive: skeletal servants you raise by hand carry an axe instead of their usual weapon. Their axe hits lower the target's armor and armor toughness for a few seconds, building up to a cap, and from level 2 a player they hit while holding up a shield cannot raise it for a few seconds."
-lore1 = "Armor-strip stacks per target"
-lore2 = "Knocks down shields"
+name = "Red Return"
+description = "Passive: when a thrown axe's landing smash hits creatures, they are dragged toward you as the axe flies home, stopping early at walls. Each one is drained into you through Crimson Tide and gets a Sundering Cleave shred stack. Players are drained but never pulled. The pull has its own cooldown."
+lore1 = "Drain per creature"
+lore2 = "Pull cooldown"

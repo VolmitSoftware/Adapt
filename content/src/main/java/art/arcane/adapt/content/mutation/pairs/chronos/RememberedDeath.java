@@ -148,6 +148,6 @@ public final class RememberedDeath extends PairAbility<RememberedDeath.Config> {
     @ConfigDoc(value = "Share of that damage taken away at levels 1, 2 and 3.", impact = "Higher values make the remembered damage weaker.")
     double[] cutByLevel = {0.4D, 0.55D, 0.7D};
     @ConfigDoc(value = "How long the memory lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep the protection longer.")
-    long[] memoryMillisByLevel = {10_000L, 15_000L, 20_000L};
+    long[] memoryMillisByLevel = {20_000L, 35_000L, 50_000L};
   }
 }

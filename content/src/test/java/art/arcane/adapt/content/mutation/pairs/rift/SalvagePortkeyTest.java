@@ -8,6 +8,7 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
@@ -16,6 +17,7 @@ import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
+import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,7 +28,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Rift leading Seaborne, second ability: Salvage Portkey binds a sunken container seen through the water. */
+/** Rift leading Seaborne, second ability: Salvage Portkey opens a sunken container seen through the water. */
 class SalvagePortkeyTest {
   @TempDir
   Path data;
@@ -37,7 +39,6 @@ class SalvagePortkeyTest {
   void start() {
     bench = new SignatureBench(data, List.of(SkillRift.class, SkillSeaborne.class));
     bench.profile.getData().getSkillLine("rift").setAdaptation(PairAbility.owned(RiftAccess.ID, RiftAccess.class), 1);
-    bench.player.setSneaking(true);
     bench.player.moveTo(new Loc(bench.world, 0.5D, SignatureBench.Y, 0.5D, 0F, 90F));
   }
 
@@ -47,16 +48,32 @@ class SalvagePortkeyTest {
   }
 
   @Test
-  void aChestTwentyBlocksDownTheWaterBindsAtTheFirstLevel() {
+  void aChestTwentyBlocksDownTheWaterOpensAtTheFirstLevel() {
     bench.ability("rift", "seaborne", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("rift", "seaborne", AbilitySlot.SECOND, SalvagePortkey.class)).isNotNull();
     BlockRef chest = sink("chest", 20);
+    ItemRef portkey = portkey(3);
 
-    click();
+    rightClick(portkey);
+    bench.advance(2);
 
-    BlockRef bound = BoundEnderPearl.getBlock(bench.player.inventory().mainHand());
-    assertThat(bound).isNotNull();
-    assertThat(bound.location().blockY()).isEqualTo(chest.location().blockY());
+    assertThat(bench.player.openContainerBlock()).contains(chest);
+    assertThat(BoundEnderPearl.getBlock(bench.player.inventory().mainHand())).isNull();
+    assertThat(bench.player.inventory().mainHand().amount()).isEqualTo(3);
+  }
+
+  @Test
+  void breakingTheWreckWhileItIsOpenClosesTheView() {
+    bench.ability("rift", "seaborne", AbilitySlot.SECOND, 1);
+    BlockRef chest = sink("chest", 20);
+    rightClick(portkey(1));
+    bench.advance(2);
+    assertThat(bench.player.openContainerBlock()).contains(chest);
+
+    bench.adapt.post(new BlockBreakEvent(bench.platform.player("Diver", 0.5D, SignatureBench.Y - 19D, 0.5D), chest, true, 0));
+    bench.advance(2);
+
+    assertThat(bench.player.openContainerBlock()).isEmpty();
   }
 
   @Test
@@ -64,20 +81,21 @@ class SalvagePortkeyTest {
     bench.ability("rift", "seaborne", AbilitySlot.SECOND, 3);
     BlockRef barrel = sink("barrel", 100);
 
-    click();
+    rightClick(portkey(1));
+    bench.advance(2);
 
-    assertThat(BoundEnderPearl.getBlock(bench.player.inventory().mainHand()).location().blockY())
-        .isEqualTo(barrel.location().blockY());
+    assertThat(bench.player.openContainerBlock()).contains(barrel);
   }
 
   @Test
-  void aWreckPastTheReachStaysUnbound() {
+  void aWreckPastTheReachStaysShut() {
     bench.ability("rift", "seaborne", AbilitySlot.SECOND, 1);
     sink("chest", 40);
 
-    click();
+    rightClick(portkey(1));
+    bench.advance(2);
 
-    assertThat(BoundEnderPearl.getBlock(bench.player.inventory().mainHand())).isNull();
+    assertThat(bench.player.openContainerBlock()).isEmpty();
   }
 
   @Test
@@ -85,9 +103,61 @@ class SalvagePortkeyTest {
     bench.ability("rift", "seaborne", AbilitySlot.SECOND, 3);
     bench.world.set(new BlockPos(0, SignatureBench.Y - 10, 0), FakeBlockState.of("chest"));
 
-    click();
+    rightClick(portkey(1));
+    bench.advance(2);
+
+    assertThat(bench.player.openContainerBlock()).isEmpty();
+  }
+
+  @Test
+  void aChestBesideACanalSeenThroughAirStaysShut() {
+    bench.ability("rift", "seaborne", AbilitySlot.SECOND, 3);
+    bench.world.set(new BlockPos(0, SignatureBench.Y - 10, 0), FakeBlockState.of("chest"));
+    bench.world.set(new BlockPos(1, SignatureBench.Y - 10, 0), FakeBlockState.of("water"));
+
+    rightClick(portkey(1));
+    bench.advance(2);
+
+    assertThat(bench.player.openContainerBlock()).isEmpty();
+  }
+
+  @Test
+  void aBoundPortkeyAimedAwayFromWaterIsLeftToOpenItsOwnChest() {
+    bench.ability("rift", "seaborne", AbilitySlot.SECOND, 3);
+    bench.world.set(new BlockPos(5, SignatureBench.Y, 5), FakeBlockState.of("chest"));
+    BlockRef own = bench.world.blockAt(5, SignatureBench.Y, 5);
+
+    rightClick(BoundEnderPearl.withData(own));
+    bench.advance(2);
+
+    assertThat(bench.player.openContainerBlock()).contains(own);
+  }
+
+  @Test
+  void aProtectedWreckDoesNotOpen() {
+    bench.ability("rift", "seaborne", AbilitySlot.SECOND, 3);
+    sink("chest", 20);
+    bench.platform.protection().deny(true);
+
+    rightClick(portkey(1));
+    bench.advance(2);
+
+    assertThat(bench.player.openContainerBlock()).isEmpty();
+  }
+
+  @Test
+  void sneakLeftClickNoLongerBinds() {
+    bench.ability("rift", "seaborne", AbilitySlot.SECOND, 3);
+    sink("chest", 20);
+    bench.player.setSneaking(true);
+    ItemRef portkey = portkey(1);
+
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, portkey, null,
+        null, null, UseResult.DENY, UseResult.DEFAULT));
+    bench.advance(2);
 
     assertThat(BoundEnderPearl.getBlock(bench.player.inventory().mainHand())).isNull();
+    assertThat(bench.player.openContainerBlock()).isEmpty();
   }
 
   private BlockRef sink(String type, int depth) {
@@ -100,10 +170,37 @@ class SalvagePortkeyTest {
     return bench.world.blockAt(new Loc(bench.world, 0D, bottom, 0D));
   }
 
-  private void click() {
+  private ItemRef portkey(int amount) {
     ItemRef portkey = BoundEnderPearl.create(new BoundEnderPearl.Data(null));
+    portkey.setAmount(amount);
+    return portkey;
+  }
+
+  private PlayerInteractEvent rightClick(ItemRef portkey) {
     bench.player.holding(portkey);
-    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.LEFT_CLICK_AIR, Hand.MAIN_HAND, portkey, null,
-        null, null, UseResult.DENY, UseResult.DEFAULT));
+    return bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+  }
+
+  @Test
+  void theWreckOpensWithItsOwnSoundAndItsBlockInTheCue() {
+    bench.ability("rift", "seaborne", AbilitySlot.SECOND, 1);
+    sink("barrel", 10);
+
+    try (RiftCueSpy cues = new RiftCueSpy()) {
+      rightClick(portkey(1));
+      bench.advance(2);
+
+      assertThat(cues.named("salvage_portkey")).singleElement()
+          .satisfies((RiftCueSpy.Sent sent) -> assertThat(sent.args().id("block", null)).isEqualTo(Id.minecraft("barrel")));
+    }
+    assertThat(bench.player.heardSounds()).contains(Id.minecraft("block.barrel.open"))
+        .doesNotContain(Id.minecraft("block.ender_chest.close"));
+  }
+
+  @Test
+  void aChestOpensLikeAChest() {
+    assertThat(SalvagePortkey.openSound(Id.minecraft("chest"))).isEqualTo(Id.minecraft("block.chest.open"));
+    assertThat(SalvagePortkey.openSound(Id.minecraft("barrel"))).isEqualTo(Id.minecraft("block.barrel.open"));
   }
 }

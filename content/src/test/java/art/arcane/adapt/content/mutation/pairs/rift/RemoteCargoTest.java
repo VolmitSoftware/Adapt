@@ -550,12 +550,13 @@ class RemoteCargoTest {
   }
 
   @Test
-  void theFirstLevelKeepsOneGolemAndTheTopLevelThree() {
+  void theFirstLevelKeepsTwoGolemsAndTheTopLevelFive() {
     kit.mutate("rift", "golemancy");
     kit.learn("rift", "golemancy", AbilitySlot.THIRD, 1);
     MobRef first = golem(new ArrayList<>(List.of(encode(IRON, 1))), 30D);
     ItemRef firstPortkey = bind(first);
     bind(golem(new ArrayList<>(List.of(encode(DIRT, 1))), 60D));
+    bind(golem(new ArrayList<>(List.of(encode(DIRT, 1))), 90D));
 
     player.holding(firstPortkey);
     open();

@@ -114,7 +114,7 @@ public final class DisenchantingShot extends PairAbility<DisenchantingShot.Confi
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Chance a bow kill drops a book at levels 1, 2 and 3.", impact = "Higher values drop more books.")
-    double[] bookChanceByLevel = {0.2D, 0.35D, 0.5D};
+    double[] bookChanceByLevel = {0.3D, 0.45D, 0.65D};
     @ConfigDoc(value = "How many times the book chance a long range kill gets at levels 1, 2 and 3.", impact = "Higher values reward long shots more.")
     double[] rangeMultiplierByLevel = {1.5D, 2D, 3D};
     @ConfigDoc(value = "Blocks from the mob from which a kill counts as long range.", impact = "Lower values give the range bonus to closer kills.")

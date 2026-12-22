@@ -8,6 +8,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.viewer.ViewerGlowPort;
@@ -37,9 +38,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Consumer;
 import java.util.function.IntFunction;
 
 /**
@@ -53,20 +54,33 @@ public final class TamePackCommand {
   private static final int FOCUS_REFRESH_TICKS = 10;
   private static final Set<Id> COMBAT_PETS = Set.of(Id.minecraft("wolf"), Id.minecraft("cat"), Id.minecraft("llama"),
       Id.minecraft("trader_llama"));
+  private static final List<SendListener> SEND_LISTENERS = new CopyOnWriteArrayList<>();
 
   private final Adaptation<?> owner;
   private final Cooldowns commandCd;
-  private final Consumer<PlayerRef> onCommand;
+  private final SendListener onCommand;
   private final Map<UUID, FocusState> activeFocuses = new ConcurrentHashMap<>();
   private final Map<UUID, GlowState> targetGlows = new ConcurrentHashMap<>();
   private final AtomicLong commandSequence = new AtomicLong();
   private final AtomicBoolean closed = new AtomicBoolean(false);
 
-  /** {@code onCommand} runs on the commander's thread after every successful command. */
-  public TamePackCommand(Adaptation<?> owner, Cooldowns commandCd, Consumer<PlayerRef> onCommand) {
+  /** {@code onCommand} runs on the commander's thread after every successful command, before the shared listeners. */
+  public TamePackCommand(Adaptation<?> owner, Cooldowns commandCd, SendListener onCommand) {
     this.owner = owner;
     this.commandCd = commandCd;
     this.onCommand = onCommand;
+  }
+
+  /** A successful send: the target already passed the eligibility rules and the owner's TARGETS preference. */
+  @FunctionalInterface
+  public interface SendListener {
+    void sent(PlayerRef owner, LivingRef target, List<MobRef> pets, boolean sneaking);
+  }
+
+  /** Hears every successful send of every pack command, One Mind's whistle and Alpha's Command alike. */
+  public static Subscription onSend(SendListener listener) {
+    SEND_LISTENERS.add(listener);
+    return () -> SEND_LISTENERS.remove(listener);
   }
 
   /**
@@ -100,6 +114,12 @@ public final class TamePackCommand {
 
   /** Sends the pets at {@code target}. */
   public Result command(PlayerRef p, LivingRef target, IntFunction<Tuning> tuningForLevel) {
+    List<MobRef> sent = new ArrayList<>();
+    return command(p, target, tuningForLevel, sent);
+  }
+
+  /** Like {@link #command(PlayerRef, LivingRef, IntFunction)}, collecting the pets sent into {@code sent}. */
+  Result command(PlayerRef p, LivingRef target, IntFunction<Tuning> tuningForLevel, List<MobRef> sent) {
     if (closed.get() || !isEligibleTarget(p, target) || !owner.preference(p, TamingPreferences.TARGETS).accepts(target)) {
       return Result.PASSED;
     }
@@ -126,17 +146,18 @@ public final class TamePackCommand {
     int focusTicks = tuning.focusTicks();
     int amplifier = Math.max(0, tuning.amplifier());
     long generation = commandSequence.incrementAndGet();
-    int scheduled = 0;
     for (MobRef pet : pets) {
       if (AdaptApi.scheduler().runEntity(pet, () -> focusPet(pet, p, playerId, target, focusTicks, amplifier, generation, tuning.leap()))) {
-        scheduled++;
+        sent.add(pet);
       }
     }
-    if (scheduled <= 0) {
+    if (sent.isEmpty()) {
       return Result.PASSED;
     }
 
-    commandCd.mark(playerId, tuning.cooldownMillis());
+    if (tuning.cooldownMillis() > 0L) {
+      commandCd.mark(playerId, tuning.cooldownMillis());
+    }
     HudStatus.duration(playerId, owner, System.currentTimeMillis(), focusTicks * 50L);
     if (tuning.spendsBone()) {
       consumeOneBone(p);
@@ -145,7 +166,13 @@ public final class TamePackCommand {
     TamingAlphasCommand.pingFx(owner, p, target);
     Loc origin = p.location().add(0, 1, 0);
     TamingAlphasCommand.commandFx(owner, p, origin);
-    onCommand.accept(p);
+    List<MobRef> heard = List.copyOf(sent);
+    boolean sneaking = p.isSneaking();
+    onCommand.sent(p, target, heard, sneaking);
+    for (SendListener listener : SEND_LISTENERS) {
+      listener.sent(p, target, heard, sneaking);
+    }
+    TamingPackCommand.fire(p, target);
     return Result.COMMANDED;
   }
 
@@ -177,6 +204,18 @@ public final class TamePackCommand {
       }
     }
     return Set.copyOf(commanders.values());
+  }
+
+  /** The target the owner's pets focus for the latest live command, or null. */
+  @Nullable LivingRef markedBy(UUID ownerId) {
+    FocusState latest = null;
+    for (FocusState focus : activeFocuses.values()) {
+      if (focus.ownerId().equals(ownerId) && (latest == null || focus.generation() > latest.generation())) {
+        latest = focus;
+      }
+    }
+    LivingRef target = latest == null ? null : latest.target();
+    return target != null && target.isValid() && !target.isDead() ? target : null;
   }
 
   /** Drops the player's target glow and releases every pet focusing for them. */
@@ -256,21 +295,24 @@ public final class TamePackCommand {
       animals().setSitting(pet, false);
     }
     pet.setTarget(target);
-    leap(pet, target, leap);
+    if (leap(pet, target, leap)) {
+      TamePets.leapt(pet, player);
+    }
     applyFocusBuffs(pet, focusTicks, amplifier);
     TamingAlphasCommand.focusFx(owner, player, pet);
     scheduleFocusRefresh(focus, focusTicks);
   }
 
-  /** Throws the pet at the target in one jump. */
-  private static void leap(MobRef pet, LivingRef target, double speed) {
+  /** Throws the pet at the target in one jump; false when it did not jump. */
+  private static boolean leap(MobRef pet, LivingRef target, double speed) {
     Vec3 toward = target.location().position().subtract(pet.location().position()).withY(0D);
     if (speed <= 0D || toward.lengthSquared() < 1D || !pet.location().sameWorld(target.location())) {
-      return;
+      return false;
     }
     Vec3 jump = toward.normalize().multiply(Math.min(speed, toward.length() * 0.2D));
     pet.setVelocity(new Vec3(jump.x(), LEAP_LIFT, jump.z()));
     pet.setFallDistance(0);
+    return true;
   }
 
   private void applyFocusBuffs(MobRef pet, int focusTicks, int amplifier) {

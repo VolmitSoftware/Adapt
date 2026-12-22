@@ -21,7 +21,7 @@ final class Bukkit121Translations {
 
   static final Translation<org.bukkit.event.entity.EntityRemoveEvent> REMOVE = BukkitTranslations.simple(
       org.bukkit.event.entity.EntityRemoveEvent.class, EntityRemoveEvent.class, (event, poster) ->
-          poster.post(new EntityRemoveEvent(entity(event.getEntity()), removeCause(event.getCause()))));
+          poster.post(new EntityRemoveEvent(entity(event.getEntity()), removeCause(event.getCause(), event.getEntity() instanceof org.bukkit.entity.LivingEntity))));
 
   static final Translation<org.bukkit.event.block.CrafterCraftEvent> CRAFTER_CRAFT = BukkitTranslations.simple(
       org.bukkit.event.block.CrafterCraftEvent.class, CrafterCraftEvent.class, (event, poster) -> {
@@ -33,12 +33,13 @@ final class Bukkit121Translations {
         cancel(event, cancelled, core);
       });
 
-  private static EntityRemoveEvent.Cause removeCause(org.bukkit.event.entity.EntityRemoveEvent.Cause cause) {
+  static EntityRemoveEvent.Cause removeCause(org.bukkit.event.entity.EntityRemoveEvent.Cause cause, boolean living) {
     if (cause == null) {
       return EntityRemoveEvent.Cause.UNKNOWN;
     }
     return switch (cause) {
-      case DEATH -> EntityRemoveEvent.Cause.DEATH;
+      case DEATH -> living ? EntityRemoveEvent.Cause.DEATH : EntityRemoveEvent.Cause.DESTROYED;
+      case OUT_OF_WORLD -> EntityRemoveEvent.Cause.OUT_OF_WORLD;
       case DESPAWN -> EntityRemoveEvent.Cause.DESPAWN;
       case UNLOAD, PLAYER_QUIT -> EntityRemoveEvent.Cause.UNLOAD;
       case PICKUP -> EntityRemoveEvent.Cause.PICKUP;

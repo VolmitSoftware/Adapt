@@ -64,7 +64,7 @@ class HangingLaunchTest {
     Ground.sneakUseAir(bench);
     bench.advance(10);
 
-    assertThat(zombie.effect(Id.minecraft("levitation")).durationTicks()).isEqualTo(20);
+    assertThat(zombie.effect(Id.minecraft("levitation")).durationTicks()).isEqualTo(30);
   }
 
   @Test
@@ -74,11 +74,11 @@ class HangingLaunchTest {
     Ground.sneakUseDeniedBlock(bench, UseResult.DEFAULT);
     bench.advance(10);
 
-    assertThat(zombie.effect(Id.minecraft("levitation")).durationTicks()).isEqualTo(20);
+    assertThat(zombie.effect(Id.minecraft("levitation")).durationTicks()).isEqualTo(30);
   }
 
   @Test
-  void theFirstLevelHangsTwoMobsOfAWave() {
+  void theFirstLevelHangsThreeMobsOfAWave() {
     FakeLiving zombie = learn(1);
     FakeLiving second = extra(0.5D, 2.5D);
     FakeLiving third = extra(-1.5D, 0.5D);
@@ -90,7 +90,7 @@ class HangingLaunchTest {
     for (FakeLiving mob : List.of(zombie, second, third)) {
       hung += mob.effect(Id.minecraft("levitation")) != null ? 1 : 0;
     }
-    assertThat(hung).isEqualTo(2);
+    assertThat(hung).isEqualTo(3);
   }
 
   @Test

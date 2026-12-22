@@ -4,6 +4,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
+import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -29,7 +30,8 @@ import art.arcane.adapt.platform.value.Id;
 
 /**
  * Agility leading Axes, first ability: an air dash with an axe in hand carries you through creatures, each one you
- * pass taking a cleave hit and a sunder that cracks its armor.
+ * pass taking a cleave hit and a sunder that cracks its armor. In the air with a charge left the left click is the dash
+ * and the axe stays in hand; on the ground, or with no charge left, the same click throws the axe.
  */
 public final class SplittingDash extends PairAbility<SplittingDash.Config> {
   private static final Id CUE_CLEAVE = Id.adapt("agility/splitting_dash");
@@ -38,6 +40,27 @@ public final class SplittingDash extends PairAbility<SplittingDash.Config> {
 
   public SplittingDash(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_axe"));
+  }
+
+  @Override
+  protected void onRuntimeActivated() {
+    AxeThrow.yieldTo(getId(), this::dashes);
+  }
+
+  @Override
+  public void unregister() {
+    AxeThrow.yieldTo(getId(), null);
+    super.unregister();
+  }
+
+  /** Whether the click now is a dash: airborne with an axe out and a charge left, or one the dash just spent. */
+  private boolean dashes(PlayerRef player) {
+    if (getActiveLevel(player) <= 0 || player.isOnGround() || !ItemKinds.isAxe(player.inventory().mainHand())) {
+      return false;
+    }
+    AgilityMoves.Move last = AgilityMoves.lastMove(player);
+    boolean justDashed = last != null && last.kind() == AgilityMoves.MoveKind.DASH && last.tick() == AgilityMoves.now();
+    return justDashed || AgilityMoves.airCharges(player) > 0;
   }
 
   @Override

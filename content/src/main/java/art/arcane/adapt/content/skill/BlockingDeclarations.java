@@ -14,7 +14,6 @@ import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.Gesture;
 import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.blocking.BlockingPhalanxCrafter;
 import art.arcane.adapt.content.adaptation.blocking.GuardKernels;
 import art.arcane.adapt.content.declare.AdaptIds;
@@ -42,33 +41,20 @@ public final class BlockingDeclarations {
   public static final Id CUE_WARD_WALL = cue("ward_wall");
   public static final Id CUE_SHIELDBEARERS_PACK = cue("shieldbearers_pack");
   public static final Id CUE_NOVA = cue("nova");
-  public static final Id CUE_AFTERIMAGE = cue("afterimage");
   public static final Id CUE_RIFT_TEAR = cue("rift_tear");
-  public static final Id CUE_RUNE_KNOCK = cue("rune_knock");
-  public static final Id CUE_GLINT_FLOW = cue("glint_flow");
   public static final Id CUE_STUN = cue("stun");
   public static final Id CUE_SWARM = cue("swarm");
-  public static final Id CUE_INK = cue("ink");
   public static final Id CUE_CURVE = cue("curve");
   public static final Id CUE_SLASH = cue("slash");
   public static final Id CUE_STREAM = cue("stream");
-  public static final Id CUE_SPRING = cue("spring");
   public static final Id CUE_FREEZE = cue("freeze");
-  public static final Id CUE_RAMPART = cue("rampart");
-  public static final Id CUE_PUNCH = cue("punch");
   public static final Id CUE_CLANG = cue("clang");
-  public static final Id CUE_ARC = cue("read_arc");
   public static final Id CUE_MULTI_ARMOR_FOLD = cue("multi_armor_fold");
   public static final Id CUE_TEMPER = cue("temper");
   public static final Id CUE_RESOLVE = cue("resolve");
-  public static final Id CUE_ASH = cue("ash_gutter");
-  public static final Id CUE_STONE_FLECKS = cue("stone_flecks");
-  public static final Id CUE_CHAIN_LINKS = cue("chain_links");
-  public static final Id CUE_DRENCH = cue("drench");
-  public static final Id CUE_TONIC = cue("tonic_swirl");
+  public static final Id CUE_INFERNAL_BASH = cue("infernal_bash");
   public static final Id CUE_SAP = cue("sap");
   public static final Id CUE_SHIELD_FLOW = cue("shield_flow");
-  public static final Id CUE_TEMPER_GLYPH = cue("temper_glyph");
   public static final Id CUE_HARD_PARRY = cue("hard_parry");
   public static final Id CUE_SOFTEN = cue("soften");
   public static final Id CUE_BASH_HIT = cue("bash_hit");
@@ -88,58 +74,103 @@ public final class BlockingDeclarations {
   public static final Id CUE_PLANT_READY = cue("plant_ready");
   public static final Id CUE_WALL_FALL = cue("wall_fall");
   public static final Id CUE_WALL_ABSORB = cue("wall_absorb");
-  public static final Id CUE_BREACH = cue("breach");
-  public static final Id CUE_TIDAL_WARD = cue("tidal_ward");
-  public static final Id CUE_VOLLEY_CRIT = cue("volley_crit");
-  public static final Id CUE_RAMPART_SINK = cue("rampart_sink");
+  public static final Id CUE_CEILING_DEBT = cue("ceiling_debt");
+  public static final Id CUE_BREAKWATER = cue("breakwater");
+  public static final Id CUE_SPINDRIFT_PARRY = cue("spindrift_parry");
+  public static final Id CUE_TIDAL_BASH = cue("tidal_bash");
+  public static final Id CUE_PAVISE_DRAW = cue("pavise_draw");
   public static final Id CUE_EMBER_CATCH = cue("ember_catch");
   public static final Id CUE_GHOST_FILL = cue("ghost_fill");
-  public static final Id CUE_BARK_SHED = cue("bark_shed");
   public static final Id CUE_HELD_SHOT = cue("held_shot");
-  public static final Id CUE_HIDE_FADE = cue("hide_fade");
+  public static final Id CUE_INSTINCT_PULSE = cue("instinct_pulse");
+  public static final Id CUE_QUARRY_MARK = cue("quarry_mark");
   public static final Id CUE_HUNKER = cue("hunker");
-  public static final Id CUE_READ_FOCUS = cue("read_focus");
+  public static final Id CUE_BORROWED_QUIVER = cue("borrowed_quiver");
   public static final Id CUE_RICOCHET = cue("ricochet");
-  public static final Id CUE_COVER_DASH = cue("cover_dash");
-  public static final Id CUE_SAND_BURST = cue("sand_burst");
-  public static final Id CUE_DRAUGHT_SHARE = cue("draught_share");
-  public static final Id CUE_HOP_SPRING = cue("hop_spring");
+  public static final Id CUE_LINEBREAKER = cue("linebreaker");
+  public static final Id CUE_LINEBREAKER_HIT = cue("linebreaker_hit");
+  public static final Id CUE_OVERVAULT = cue("overvault");
+  public static final Id CUE_OVERVAULT_LAND = cue("overvault_land");
+  public static final Id CUE_OVERVAULT_READY = cue("overvault_ready");
+  public static final Id CUE_GUARDED_STRIDE = cue("guarded_stride");
   public static final Id CUE_SNARE = cue("snare");
-  public static final Id CUE_SPLASH_DRAIN = cue("splash_drain");
-  public static final Id CUE_CLEAVE_ARC = cue("cleave_arc");
-  public static final Id CUE_SUNDER = cue("sunder");
-  public static final Id CUE_STUDY_GLYPH = cue("study_glyph");
-  public static final Id CUE_WITHER_BASH = cue("wither_bash");
+  public static final Id CUE_WEAK_POINT = cue("weak_point");
+  public static final Id CUE_FORESIGHT = cue("foresight");
+  public static final Id CUE_SPENT_LORE = cue("spent_lore");
+  public static final Id CUE_WITHER_PARRY = cue("wither_parry");
+  public static final Id CUE_MIRROR_GUARD = cue("mirror_guard");
+  public static final Id CUE_RUBBLE_GUARD = cue("rubble_guard");
+  public static final Id CUE_WORKING_GUARD = cue("working_guard");
+  public static final Id CUE_MARROW_RIM = cue("marrow_rim");
+  public static final Id CUE_ARCANE_AEGIS = cue("arcane_aegis");
+  public static final Id CUE_RUNIC_RIPOSTE = cue("runic_riposte");
+  public static final Id CUE_UNWEAVING_BASH = cue("unweaving_bash");
+  public static final Id CUE_IRON_COUNTER = cue("iron_counter");
+  public static final Id CUE_ANVIL_THROW = cue("anvil_throw");
+  public static final Id CUE_BULWARK_GOLEM = cue("bulwark_golem");
+  public static final Id CUE_BULWARK_FADE = cue("bulwark_fade");
+  public static final Id CUE_DISPLACER_BASH = cue("displacer_bash");
+  public static final Id CUE_INTERDICTION = cue("interdiction");
+  public static final Id CUE_PET_INTERPOSE = cue("pet_interpose");
+  public static final Id CUE_PACK_COUNTER = cue("pack_counter");
+  public static final Id CUE_RECOIL = cue("recoil");
+  public static final Id CUE_PRIMED_SMASH = cue("primed_smash");
+  public static final Id CUE_MOMENTUM_BASH = cue("momentum_bash");
+  public static final Id CUE_HIVE_GUARD = cue("hive_guard");
+  public static final Id CUE_BRAMBLE_BASH = cue("bramble_bash");
+  public static final Id CUE_SPIDERS_PARLOUR = cue("spiders_parlour");
+  public static final Id CUE_REDOUBT = cue("redoubt");
+  public static final Id CUE_REDOUBT_FOLD = cue("redoubt_fold");
+  public static final Id CUE_MORTAR_BASH = cue("mortar_bash");
+  public static final Id CUE_WARDEN_SHIMMER = cue("warden_shimmer");
+  public static final Id CUE_GUARD_SPLIT = cue("guard_split");
+  public static final Id CUE_GUARD_FELLED = cue("guard_felled");
+  public static final Id CUE_FELLING_BASH = cue("felling_bash");
+  public static final Id CUE_HEARTWOOD_BARK = cue("heartwood_bark");
+  public static final Id CUE_HEARTWOOD_HARDEN = cue("heartwood_harden");
+  public static final Id CUE_GUARDED_SIP = cue("guarded_sip");
+  public static final Id CUE_TINCTURE_BASH = cue("tincture_bash");
+  public static final Id CUE_ANTIDOTE_RIM = cue("antidote_rim");
+  public static final Id CUE_ANTIDOTE_POUR = cue("antidote_pour");
+  public static final Id CUE_STOPPED_CLOCK = cue("stopped_clock");
+  public static final Id CUE_CLOCK_RESTART = cue("clock_restart");
+  public static final Id CUE_HINDSIGHT = cue("hindsight");
+  public static final Id CUE_HINDSIGHT_MEND = cue("hindsight_mend");
+  public static final Id CUE_SHIELDWRIGHT = cue("shieldwright");
+  public static final Id CUE_FIELD_SALVAGE = cue("field_salvage");
+  public static final Id CUE_FIELD_PAVISE = cue("field_pavise");
+  public static final Id CUE_GROUND_SWELL = cue("ground_swell");
+  public static final Id CUE_TURF_RAM = cue("turf_ram");
+  public static final Id CUE_MUDSLIDE = cue("mudslide");
 
   private static final List<Id> HIT_CUES = List.of(
       CUE_HARD_PARRY, CUE_SOFTEN, CUE_BASH_HIT, CUE_CHAIN_CRAFT, CUE_HARNESS_CRAFT, CUE_SHIELD_CRAFT, CUE_COUNTER_PIP,
       CUE_WARD_CATCH, CUE_MIRROR_DULL, CUE_MIRROR_MASTERY, CUE_ARMOR_SPLIT, CUE_ARMOR_REFUSE, CUE_ARMOR_FUSE,
-      CUE_STAGGER, CUE_WALL_BRACE, CUE_SHELTERED, CUE_PLANT_READY, CUE_WALL_FALL, CUE_WALL_ABSORB, CUE_BREACH,
-      CUE_TIDAL_WARD, CUE_VOLLEY_CRIT, CUE_RAMPART_SINK, CUE_EMBER_CATCH, CUE_GHOST_FILL, CUE_BARK_SHED,
-      CUE_HELD_SHOT, CUE_HIDE_FADE, CUE_HUNKER, CUE_READ_FOCUS, CUE_RICOCHET, CUE_COVER_DASH, CUE_SAND_BURST,
-      CUE_DRAUGHT_SHARE, CUE_HOP_SPRING, CUE_SNARE, CUE_SPLASH_DRAIN, CUE_CLEAVE_ARC, CUE_SUNDER, CUE_STUDY_GLYPH,
-      CUE_WITHER_BASH);
+      CUE_STAGGER, CUE_WALL_BRACE, CUE_SHELTERED, CUE_PLANT_READY, CUE_WALL_FALL, CUE_WALL_ABSORB, CUE_CEILING_DEBT,
+      CUE_BREAKWATER, CUE_SPINDRIFT_PARRY, CUE_TIDAL_BASH, CUE_PAVISE_DRAW, CUE_EMBER_CATCH, CUE_GHOST_FILL,
+      CUE_HELD_SHOT, CUE_INSTINCT_PULSE, CUE_QUARRY_MARK, CUE_HUNKER, CUE_BORROWED_QUIVER, CUE_RICOCHET, CUE_LINEBREAKER, CUE_LINEBREAKER_HIT,
+      CUE_OVERVAULT, CUE_OVERVAULT_LAND, CUE_OVERVAULT_READY, CUE_GUARDED_STRIDE, CUE_SNARE,
+      CUE_WEAK_POINT, CUE_FORESIGHT, CUE_SPENT_LORE,
+      CUE_WITHER_PARRY, CUE_MIRROR_GUARD, CUE_RUBBLE_GUARD, CUE_WORKING_GUARD, CUE_MARROW_RIM,
+      CUE_ARCANE_AEGIS, CUE_RUNIC_RIPOSTE, CUE_UNWEAVING_BASH,
+      CUE_IRON_COUNTER, CUE_ANVIL_THROW, CUE_BULWARK_GOLEM, CUE_BULWARK_FADE, CUE_DISPLACER_BASH, CUE_INTERDICTION, CUE_PET_INTERPOSE, CUE_PACK_COUNTER,
+      CUE_RECOIL, CUE_PRIMED_SMASH, CUE_MOMENTUM_BASH,
+      CUE_HIVE_GUARD, CUE_BRAMBLE_BASH, CUE_SPIDERS_PARLOUR, CUE_REDOUBT, CUE_REDOUBT_FOLD, CUE_MORTAR_BASH, CUE_WARDEN_SHIMMER,
+      CUE_GUARD_SPLIT, CUE_GUARD_FELLED, CUE_FELLING_BASH, CUE_HEARTWOOD_BARK, CUE_HEARTWOOD_HARDEN,
+      CUE_GUARDED_SIP, CUE_TINCTURE_BASH, CUE_ANTIDOTE_RIM, CUE_ANTIDOTE_POUR,
+      CUE_STOPPED_CLOCK, CUE_CLOCK_RESTART, CUE_HINDSIGHT, CUE_HINDSIGHT_MEND,
+      CUE_SHIELDWRIGHT, CUE_FIELD_SALVAGE, CUE_FIELD_PAVISE,
+      CUE_GROUND_SWELL, CUE_TURF_RAM, CUE_MUDSLIDE);
 
   public static final Id LAYER_PIPS = LayerLook.declare(layer("shield_pips"), LayerLook.pips(0xFFD24A));
   public static final Id LAYER_STUCK_ARROW = LayerLook.declare(layer("stuck_arrow"), LayerLook.item(LayerLook.Anchor.CHEST));
-  public static final Id LAYER_CHARGED = LayerLook.declare(layer("charged_glint"), LayerLook.aura(0x9FE8FF));
   public static final Id LAYER_WATER_FILM = LayerLook.declare(layer("water_film"), LayerLook.tint(Id.minecraft("water_still"), 0x993F76E4));
-  public static final Id LAYER_EMBER = LayerLook.declare(layer("ember_face"), LayerLook.aura(0xFF7A2A));
-  public static final Id LAYER_GHOST_BOARD = LayerLook.declare(layer("ghost_board"), LayerLook.aura(0xFFFFFF));
   public static final Id LAYER_BARK = LayerLook.declare(layer("bark_plates"), LayerLook.tint(Id.minecraft("oak_log"), 0xCC8A6A44).withCount());
-  public static final Id LAYER_INK = LayerLook.declare(layer("ink_drip"), LayerLook.tint(Id.minecraft("black_concrete"), 0xB0202028));
   public static final Id LAYER_PATCH = LayerLook.declare(layer("shield_patch"), LayerLook.item(LayerLook.Anchor.OFF_HAND));
-  public static final Id LAYER_PEARL_CRACK = LayerLook.declare(layer("pearl_crack"), LayerLook.crack(LayerLook.Anchor.CHEST));
-  public static final Id LAYER_RUNE_DIM = LayerLook.declare(layer("rune_dim"), LayerLook.aura(0x3F5FE0));
-  public static final Id LAYER_ARMOR_CRACK = LayerLook.declare(layer("armor_crack"), LayerLook.crack(LayerLook.Anchor.CHEST));
-  public static final Id LAYER_WITHER = LayerLook.declare(layer("wither"), LayerLook.tint(Id.minecraft("soul_sand"), 0xB0302830));
-  public static final Id LAYER_FADE = LayerLook.declare(layer("fade"), LayerLook.aura(0xFFFFFF));
-  public static final Id LAYER_BLEED = LayerLook.declare(layer("bleed_drip"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id LAYER_ARMOR_CRACK = LayerLook.declare(layer("armor_crack"), LayerLook.ARMOR_CRACK);
+  public static final Id LAYER_BLEED = LayerLook.declare(layer("bleed_drip"), LayerLook.NONE);
   public static final Id LAYER_SNARE = LayerLook.declare(layer("snare_rope"), LayerLook.tint(Id.minecraft("cobweb"), 0xE0FFFFFF));
 
-  public static final Id BIND_RUSH = Id.adapt("blocking/rush");
-  public static final Binding RUSH = bind(BIND_RUSH, VanillaAction.SNEAK, Gesture.PRESS,
-      BindingOwners.pair("blocking", "agility", AbilitySlot.THIRD));
   public static final Binding PLANT = bind(Id.adapt("blocking/plant"), VanillaAction.SNEAK, Gesture.RELEASE,
       Id.adapt("blocking/upgrade/living_wall"));
   public static final Binding SPLIT = bind(Id.adapt("blocking/split"), VanillaAction.DROP, Gesture.PRESS,
@@ -148,8 +179,6 @@ public final class BlockingDeclarations {
   public static final Id KERNEL_BASH = Id.adapt("blocking/bash_lunge");
   public static final Id KERNEL_SLIP = Id.adapt("blocking/parry_slip");
   public static final Id KERNEL_BLINK = Id.adapt("blocking/rift_blink");
-  public static final Id KERNEL_RUSH = Id.adapt("blocking/rush_to_cover");
-  public static final Id KERNEL_HOP = Id.adapt("blocking/shield_hop");
   public static final Id KERNEL_STRIDE = Id.adapt("blocking/guarded_stride");
   public static final Id KERNEL_WING_JUMP = Id.adapt("blocking/wing_jump");
 
@@ -181,7 +210,7 @@ public final class BlockingDeclarations {
     declarations.particle(new ParticleDefinition(GUARD_SPARK, "blocking_spark", ParticleDefinition.Motion.SPARK, 8,
         0.12F, 0.02F, ParticleDefinition.Tint.SKILL, true, Particles.CRIT));
     declarations.particle(new ParticleDefinition(WARD_GLYPH, "blocking_glyph", ParticleDefinition.Motion.RISE, 20,
-        0.2F, 0.1F, ParticleDefinition.Tint.SKILL, true, Particles.ENCHANT));
+        0.15F, 0.1F, ParticleDefinition.Tint.SKILL, true, Particles.ENCHANT));
     declarations.entityStyle(new EntityStyle(AdaptIds.EntityStyles.SHADOW_DOUBLE, EntityKind.DECOY,
         Id.minecraft("armor_stand")));
     declarations.palette(new SkillPalette(SKILL, List.of(
@@ -191,10 +220,10 @@ public final class BlockingDeclarations {
         new SkillPalette.Swap(Id.minecraft("wax_on"), WARD_GLYPH, Rgb.of(0xF2B15A)),
         new SkillPalette.Swap(Id.minecraft("enchant"), WARD_GLYPH, null))));
     for (Id cue : List.of(CUE_PARRY, CUE_DEFLECT, CUE_BASH, CUE_COVER, CUE_COUNTER, CUE_BASTION, CUE_INTERPOSE,
-        CUE_MULTI_ARMOR, CUE_WARD_WALL, CUE_SHIELDBEARERS_PACK, CUE_NOVA, CUE_AFTERIMAGE, CUE_RIFT_TEAR,
-        CUE_RUNE_KNOCK, CUE_GLINT_FLOW, CUE_STUN, CUE_SWARM, CUE_INK, CUE_CURVE, CUE_SLASH, CUE_STREAM, CUE_SPRING,
-        CUE_FREEZE, CUE_RAMPART, CUE_PUNCH, CUE_CLANG, CUE_ARC, CUE_MULTI_ARMOR_FOLD, CUE_TEMPER, CUE_RESOLVE, CUE_ASH,
-        CUE_STONE_FLECKS, CUE_CHAIN_LINKS, CUE_DRENCH, CUE_TONIC, CUE_SAP, CUE_SHIELD_FLOW, CUE_TEMPER_GLYPH)) {
+        CUE_MULTI_ARMOR, CUE_WARD_WALL, CUE_SHIELDBEARERS_PACK, CUE_NOVA, CUE_RIFT_TEAR,
+        CUE_STUN, CUE_SWARM, CUE_CURVE, CUE_SLASH, CUE_STREAM,
+        CUE_FREEZE, CUE_CLANG, CUE_MULTI_ARMOR_FOLD, CUE_TEMPER, CUE_RESOLVE, CUE_INFERNAL_BASH,
+        CUE_SAP, CUE_SHIELD_FLOW)) {
       declarations.cue(cue, CueSource.renderer());
     }
     for (Id cue : HIT_CUES) {
@@ -204,14 +233,12 @@ public final class BlockingDeclarations {
     declarations.sound(new SoundDefinition(SOUND_FOLD, Id.minecraft("item.armor.equip_elytra")));
     declarations.sound(new SoundDefinition(SOUND_UNFOLD, Id.minecraft("item.armor.equip_elytra")));
     declarations.sound(new SoundDefinition(SOUND_CLANG, Id.minecraft("block.anvil.land")));
-    for (Binding binding : List.of(RUSH, PLANT, SPLIT)) {
+    for (Binding binding : List.of(PLANT, SPLIT)) {
       declarations.binding(binding);
     }
     declarations.motion(KERNEL_BASH, GuardKernels.bashLunge());
     declarations.motion(KERNEL_SLIP, GuardKernels.slip());
     declarations.motion(KERNEL_BLINK, GuardKernels.blink());
-    declarations.motion(KERNEL_RUSH, GuardKernels.dash());
-    declarations.motion(KERNEL_HOP, GuardKernels.springBack());
     declarations.motion(KERNEL_STRIDE, GuardKernels.stride());
     declarations.motion(KERNEL_WING_JUMP, GuardKernels.wingJump());
     declarations.block(WARD_WALL);

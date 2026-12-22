@@ -15,11 +15,15 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.BashLanded;
 import art.arcane.adapt.content.adaptation.blocking.BlockingAxeBlows;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBash;
+import art.arcane.adapt.content.adaptation.blocking.BlockingParry;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.blocking.BlockingTemper;
 import art.arcane.adapt.content.adaptation.blocking.BlockingTemperedGuard;
@@ -40,9 +44,16 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
+import java.util.function.ToDoubleBiFunction;
 
 /**
  * Tempered Guard and Shieldbearer's Resolve fused, with Bulwark Bash's slam. A blocked hit from a natural mob or a player gives
@@ -57,7 +68,11 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
   private static final int RESTORE_DELAY_TICKS = 2;
   private static final double BASH_REACH = 2.0D;
   private static final double BASH_FACING = 0.5D;
+  private static final Map<Id, Predicate<PlayerRef>> RESTORE_YIELDS = new ConcurrentHashMap<>();
+  private static final Map<Id, Predicate<PlayerRef>> BASH_YIELDS = new ConcurrentHashMap<>();
+  private static final List<ToDoubleBiFunction<PlayerRef, LivingRef>> REPAIR_MULTIPLIERS = new CopyOnWriteArrayList<>();
   private final Map<UUID, Long> naturalHits = playerState();
+  private final Map<UUID, LivingRef> blockedAttackers = playerState();
   private final Cooldowns sprints = cooldowns();
   private final Cooldowns bashes = cooldowns();
 
@@ -75,6 +90,65 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
     statLore(v, Format.duration(getBashCooldownMillis(level), 0), 4);
   }
 
+  /** Hears each Tempered Aegis bash that lands, with the bashed creature. */
+  public static Subscription onBash(BiConsumer<PlayerRef, LivingRef> listener) {
+    return BashLanded.listen((BashLanded bash) -> {
+      if (bash.source() == BashLanded.Source.TEMPERED_AEGIS) {
+        listener.accept(bash.striker(), bash.target());
+      }
+    });
+  }
+
+  /** Leaves an axe's shield disable in place while {@code when} holds for the player; a null {@code when} ends it. */
+  public static void yieldRestore(Id owner, @Nullable Predicate<PlayerRef> when) {
+    setYield(RESTORE_YIELDS, owner, when);
+  }
+
+  /** Skips the sprint-jump bash while {@code when} holds for the player; a null {@code when} ends it. */
+  public static void yieldBash(Id owner, @Nullable Predicate<PlayerRef> when) {
+    setYield(BASH_YIELDS, owner, when);
+  }
+
+  /**
+   * Multiplies the durability a blocked hit gives back by {@code multiplier} for that hit's attacker; every registered
+   * multiplier multiplies in. Only hits from natural mobs and players repair at all, as before.
+   */
+  public static Subscription repairMultiplier(ToDoubleBiFunction<PlayerRef, LivingRef> multiplier) {
+    REPAIR_MULTIPLIERS.add(multiplier);
+    return () -> REPAIR_MULTIPLIERS.remove(multiplier);
+  }
+
+  private static void setYield(Map<Id, Predicate<PlayerRef>> yields, Id owner, @Nullable Predicate<PlayerRef> when) {
+    if (when == null) {
+      yields.remove(owner);
+    } else {
+      yields.put(owner, when);
+    }
+  }
+
+  private static boolean yielded(Map<Id, Predicate<PlayerRef>> yields, PlayerRef p) {
+    for (Predicate<PlayerRef> when : yields.values()) {
+      if (when.test(p)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Runs Tempered Aegis's repair for a hit another ability blocked, as if the shield had worn a point per point of the
+   * hit; only a natural mob or a player attacker repairs anything.
+   */
+  public void blocked(PlayerRef defender, EntityDamageByEntityEvent hit) {
+    int level = getActiveLevel(defender);
+    LivingRef attacker = BlockingParry.attacker(hit.damager());
+    if (level <= 0 || attacker == null || Mutations.farmed(defender, attacker)) {
+      return;
+    }
+    int wear = Math.max(1, (int) Math.ceil(hit.damage()));
+    AdaptApi.scheduler().runEntity(defender, () -> repair(defender, wear, level, attacker), 1);
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemDamageEvent e) {
     if (!BlockingTemperedGuard.isShieldDamage(e.item()) || e.damage() <= 0) {
@@ -88,12 +162,21 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
     }
 
     int wear = e.damage();
-    AdaptApi.scheduler().runEntity(p, () -> repair(p, wear, level), 1);
+    LivingRef attacker = blockedAttackers.remove(p.uuid());
+    AdaptApi.scheduler().runEntity(p, () -> repair(p, wear, level, attacker), 1);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     BlockingTemper.noteBlockedHit(naturalHits, e);
+    if (e.entity() instanceof PlayerRef defender) {
+      LivingRef attacker = naturalHits.containsKey(defender.uuid()) ? BlockingParry.attacker(e.damager()) : null;
+      if (attacker == null) {
+        blockedAttackers.remove(defender.uuid());
+      } else {
+        blockedAttackers.put(defender.uuid(), attacker);
+      }
+    }
     PlayerRef p = BlockingAxeBlows.defender(this, e);
     if (p == null || getActiveLevel(p) <= 0) {
       return;
@@ -112,7 +195,8 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
   public void on(PlayerMoveEvent e) {
     PlayerRef p = e.player();
     if (!p.isBlocking() || p.isOnGround() || p.isInWater() || p.vehicle() != null || p.isClimbing()
-        || (!p.isSprinting() && sprints.isReady(p.uuid(), getConfig().recentSprintWindowMillis))) {
+        || (!p.isSprinting() && sprints.isReady(p.uuid(), getConfig().recentSprintWindowMillis))
+        || yielded(BASH_YIELDS, p)) {
       return;
     }
     int level = getActiveLevel(p);
@@ -170,6 +254,7 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
     BlockingBash.impact(target, origin, origin.direction().withY(0), getConfig().bashKnockback,
         getConfig().bashUpwardKnockback, getConfig().bashStaggerTicks, getConfig().bashStaggerAmplifier);
     AbilityDamage.deal(target, getBashDamage(level), p);
+    BashLanded.post(p, target, BashLanded.Source.TEMPERED_AEGIS);
     xpOn(p, target, getConfig().xpPerBash);
     addStat(p, "blocking.tempered-aegis.bashes", 1);
     cue(p, MutationCue.FIGHT);
@@ -180,14 +265,16 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
             .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.8F, Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.3F));
   }
 
-  private void repair(PlayerRef p, int wear, int level) {
+  private void repair(PlayerRef p, int wear, int level, @Nullable LivingRef attacker) {
     if (!p.isOnline()) {
       return;
     }
 
     PlayerInventoryRef inventory = p.inventory();
-    int shield = BlockingTemper.repairShield(this, inventory, Math.min(wear, getShieldRepair(level)));
-    int armor = BlockingTemper.repairArmor(this, inventory, Math.min(wear - shield, getArmorRepair(level)));
+    double multiplier = repairMultiplier(p, attacker);
+    int shield = BlockingTemper.repairShield(this, inventory, scaled(Math.min(wear, getShieldRepair(level)), multiplier));
+    int armor = BlockingTemper.repairArmor(this, inventory,
+        scaled(Math.max(0, Math.min(wear - shield, getArmorRepair(level))), multiplier));
     int repaired = shield + armor;
     if (repaired <= 0) {
       return;
@@ -198,8 +285,23 @@ public class TemperedAegis extends SkillUpgrade<TemperedAegis.Config> {
     cue(p, MutationCue.BOON);
   }
 
+  private static double repairMultiplier(PlayerRef p, @Nullable LivingRef attacker) {
+    if (attacker == null) {
+      return 1D;
+    }
+    double multiplier = 1D;
+    for (ToDoubleBiFunction<PlayerRef, LivingRef> each : REPAIR_MULTIPLIERS) {
+      multiplier *= Math.max(0D, each.applyAsDouble(p, attacker));
+    }
+    return multiplier;
+  }
+
+  private static int scaled(int amount, double multiplier) {
+    return multiplier == 1D ? amount : (int) Math.round(amount * multiplier);
+  }
+
   private void restore(PlayerRef p, EntityRef damager) {
-    if (!p.isOnline() || getActiveLevel(p) <= 0 || BlockingAxeBlows.disabledTicks(p) <= 0) {
+    if (!p.isOnline() || getActiveLevel(p) <= 0 || BlockingAxeBlows.disabledTicks(p) <= 0 || yielded(RESTORE_YIELDS, p)) {
       return;
     }
 

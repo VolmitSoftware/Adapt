@@ -84,4 +84,22 @@ class PainSharedOutTest {
     hits.bench.adapt.post(new EntityDamageByEntityEvent(victim, wolf, wolf, DamageCause.ENTITY_ATTACK,
         Id.minecraft("mob_attack"), 4D, false, FinalDamage.IDENTITY));
   }
+
+  @Test
+  void theLinkStartsAtTheStruckMobAndReachesThePetThatBit() {
+    hits.learn(AbilitySlot.THIRD, 3);
+    FakeLiving bitten = hits.zombie(12.5D);
+    bite(bitten);
+    FakeLiving struck = hits.zombie(2.5D);
+    try (TragoulCueSpy spy = new TragoulCueSpy()) {
+      hits.bench.kit.hit(hits.bench.player, struck, 6D, false);
+
+      assertThat(spy.named("pet_link")).hasSize(1);
+      TragoulCueSpy.Sent sent = spy.named("pet_link").get(0);
+      assertThat(sent.at().z()).isCloseTo(2.5D, within(1.0E-9D));
+      assertThat(sent.args().id("species", null)).isEqualTo(Id.minecraft("wolf"));
+      assertThat(sent.args().number("pz", 0D)).isCloseTo(9D, within(1.0E-9D));
+      assertThat(sent.args().number("dz", 0D)).isCloseTo(10D, within(1.0E-9D));
+    }
+  }
 }

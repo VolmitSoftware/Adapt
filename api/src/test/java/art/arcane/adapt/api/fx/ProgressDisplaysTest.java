@@ -1,13 +1,17 @@
 package art.arcane.adapt.api.fx;
 
+import art.arcane.adapt.api.TestStubs;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Transform;
+import art.arcane.adapt.platform.world.WorldRef;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -84,6 +88,44 @@ class ProgressDisplaysTest {
       }
     }
     assertThat(drawings).hasSize(552);
+  }
+
+  @Test
+  void theRankSealLiesFlatRoundTheFeetAndClearsBeforeTheStrokesEnd() {
+    for (int i = 0; i < ProgressDisplays.SEAL_TILES; i++) {
+      for (boolean pack : new boolean[] {true, false}) {
+        assertThat(ProgressDisplays.sealTile(i, 0, pack).scale().length()).isLessThan(0.01);
+        assertThat(ProgressDisplays.sealTile(i, ProgressMagic.SEAL_TICKS, pack).scale().length()).isLessThan(0.01);
+      }
+      Transform open = ProgressDisplays.sealTile(i, ProgressMagic.SEAL_OPEN + 2, true);
+      Vec3 at = open.translation();
+      assertThat(Math.hypot(at.x(), at.z())).isBetween(1.0, 1.1);
+      assertThat(at.y()).isLessThan(0.1);
+      assertThat(open.scale().x()).isGreaterThan(0.5);
+      assertThat(open.scale().y()).isLessThan(0.1);
+    }
+    assertThat(ProgressDisplays.sealRing(ProgressMagic.SEAL_OPEN + 2).scale().x()).isBetween(2.0, 2.2);
+    assertThat(ProgressDisplays.sealRing(ProgressMagic.SEAL_TICKS).scale().x()).isLessThan(0.01);
+    assertThat(ProgressMagic.SEAL_TICKS).isLessThanOrEqualTo(ProgressMagic.LEVEL_UP.ticks());
+  }
+
+  @Test
+  void ranksDrawWiderStrokesThanTheirScores() {
+    for (String skill : SKILLS) {
+      for (var flight : ProgressMagic.LEVEL_UP.flights(Id.adapt(skill), 15)) {
+        assertThat(flight.width()).as(skill).isGreaterThanOrEqualTo(0.05 * SkillFlourishes.RANK_WIDTH - 1E-9);
+      }
+    }
+  }
+
+  @Test
+  void thePlayersOwnMasterworkPlaysAheadOfThemAlongTheirLook() {
+    Loc south = ProgressDisplays.ahead(new Loc(TestStubs.stub(WorldRef.class, Map.of()), 10, 64, 10, 0F, 30F));
+    assertThat(south.x()).isCloseTo(10, org.assertj.core.data.Offset.offset(1E-9));
+    assertThat(south.z()).isCloseTo(10 + ProgressDisplays.MASTERWORK_AHEAD, org.assertj.core.data.Offset.offset(1E-9));
+    assertThat(south.y()).isEqualTo(64);
+    Loc west = ProgressDisplays.ahead(new Loc(TestStubs.stub(WorldRef.class, Map.of()), 0, 0, 0, 90F, 0F));
+    assertThat(west.x()).isCloseTo(-ProgressDisplays.MASTERWORK_AHEAD, org.assertj.core.data.Offset.offset(1E-9));
   }
 
   @Test
@@ -165,5 +207,39 @@ class ProgressDisplaysTest {
     assertThat(first.point(20)).isEqualTo(new Vec3(0, 2.28, 0)).isEqualTo(second.point(20));
     assertThat(first.point(30).distance(second.point(30))).isGreaterThan(3);
     assertThat(first.thickness(30, 6)).isLessThan(first.thickness(30, 1));
+  }
+  @Test
+  void aRankStrokeIsDrawnInTheSkillsMaterialWithALitCore() {
+    ProgressDisplays.Shade shade = ProgressDisplays.shade(Id.adapt("herbalism"), Rgb.of(0x123456), ProgressMagic.LEVEL_UP, null);
+    assertThat(shade.stroke()).isEqualTo(SkillMaterial.HERBALISM_LEAF);
+    assertThat(shade.core()).isEqualTo(Rgb.of(ProgressMagic.lit(SkillMaterial.HERBALISM_LEAF.packed())));
+    assertThat(ProgressDisplays.shade(Id.adapt("axes"), null, ProgressMagic.MASTERWORK, null).stroke())
+        .isEqualTo(SkillMaterial.AXES_BARK);
+  }
+
+  @Test
+  void witherboundDrawsInNetherCrustWithASoulCore() {
+    ProgressDisplays.Shade shade = ProgressDisplays.shade(Id.adapt("nether"), null, ProgressMagic.LEVEL_UP,
+        Id.adapt("nether/witherbound"));
+    assertThat(shade.stroke()).isEqualTo(SkillMaterial.NETHER_CRUST);
+    assertThat(shade.core()).isEqualTo(SkillMaterial.NETHER_SOUL);
+  }
+
+  @Test
+  void learnAndDiscoverKeepThePaletteColourAndTheIvoryCore() {
+    ProgressDisplays.Shade shade = ProgressDisplays.shade(Id.adapt("herbalism"), Rgb.of(0x123456), ProgressMagic.LEARN, null);
+    assertThat(shade.stroke()).isEqualTo(Rgb.of(0x123456));
+    assertThat(shade.core()).isEqualTo(Rgb.of(ProgressMagic.IVORY));
+    assertThat(ProgressDisplays.shade(Id.of("addon", "x"), null, ProgressMagic.LEVEL_UP, null).stroke())
+        .isEqualTo(Rgb.of(ProgressMagic.GOLD));
+  }
+
+  @Test
+  void aStormStrokeThrowsTwoSparksWhereItEnds() {
+    ProgressMagic.Flight storm = ProgressMagic.mastery(Id.adapt("seaborne"), Id.adapt("seaborne/stormlord")).getFirst();
+    List<Vec3> sparks = ProgressDisplays.stormSparks(storm);
+    assertThat(sparks).hasSize(2);
+    assertThat(sparks).allMatch(spark -> spark.distance(storm.point(storm.end())) < 0.2);
+    assertThat(ProgressDisplays.stormSparks(ProgressMagic.LEARN.flights().getFirst())).isEmpty();
   }
 }

@@ -41,16 +41,18 @@ class ServantGateTest {
   }
 
   @Test
-  void aBlinkBringsOneServantAtTheFirstLevel() {
+  void aBlinkBringsTwoServantsAtTheFirstLevel() {
     bench.ability("rift", "tragoul", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("rift", "tragoul", AbilitySlot.FIRST, ServantGate.class)).isNotNull();
     FakeLiving near = servant(3.5D, bench.player.uuid());
     FakeLiving second = servant(5.5D, bench.player.uuid());
+    FakeLiving third = servant(7.5D, bench.player.uuid());
 
     RiftArrivalMoves.blink(bench, RiftArrivalMoves.far(bench));
 
     assertThat(near.location().distance(bench.player.location())).isLessThan(3D);
-    assertThat(second.location().x()).isEqualTo(5.5D);
+    assertThat(second.location().distance(bench.player.location())).isLessThan(3D);
+    assertThat(third.location().x()).isEqualTo(7.5D);
   }
 
   @Test

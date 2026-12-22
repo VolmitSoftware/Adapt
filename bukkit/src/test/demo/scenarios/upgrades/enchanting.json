@@ -1,367 +1,512 @@
 {
- "adapt:enchanting/upgrade/fate_weaver": {
-  "set": "enchanting-library",
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill enchanting 30 player={actor}",
-   "adapt set skill ranged 30 player={actor}",
-   "adaptqa demo mutate {actor} enchanting ranged",
-   "adaptqa demo learn {actor} adapt:enchanting/upgrade/fate_weaver 5"
-  ],
-  "pre": [
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-   "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-   "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
-   "xp add {actor} 30 levels"
-  ],
-  "prelude": [
-   {
-    "verb": "slot",
-    "index": 0
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.75,
-     -0.5
-    ]
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "wait",
-    "ticks": 5
-   },
-   {
-    "verb": "window",
-    "action": "list"
-   },
-   {
-    "verb": "window",
-    "action": "shift",
-    "slot": 29
-   },
-   {
-    "verb": "wait",
-    "ticks": 4
-   },
-   {
-    "verb": "window",
-    "action": "shift",
-    "slot": 30
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "window",
-    "action": "close"
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "sneak"
+  "adapt:enchanting/upgrade/fate_weaver": {
+    "site": "workshop",
+    "view": "square",
+    "shot": "both",
+    "set": "enchanting-table",
+    "level": 5,
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill enchanting 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} enchanting ranged",
+      "adaptqa demo learn {actor} adapt:enchanting/upgrade/fate_weaver 5"
     ],
-    "ticks": 20
-   },
-   {
-    "verb": "wait",
-    "ticks": 5
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.4,
-     -0.5
+    "start": [
+      0.5,
+      0,
+      2.2,
+      180,
+      12
     ],
-    "ticks": 12
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   }
-  ],
-  "expect": {
-   "visual": "The table offers show raised levels from virtual shelf power; a sneak use then rerolls them with a portal dome."
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 24",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.3 with minecraft:bow",
+      "xp set {actor} 40 levels"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.9,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 13
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.05,
+        "face": [
+          0.5,
+          0.75,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 29
+      },
+      {
+        "verb": "point",
+        "x": 350,
+        "y": 157,
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "first"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.82,
+          -0.45
+        ],
+        "aimError": 0.5
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 29
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "point",
+        "x": 348,
+        "y": 157,
+        "ticks": 16
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo offers {actor}",
+        "op": "became",
+        "pattern": "OFFERS \\S+ \\S+ ([2-9][0-9]):",
+        "at": "first",
+        "control": true,
+        "text": "a lone table with no shelves offers a top enchant of level 20 or more; bare, vanilla tops out at 8"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "knowledge",
+          "seed"
+        ],
+        "op": "changed",
+        "at": "result",
+        "text": "the crouching click rerolls the table without enchanting anything"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo offers {actor}",
+        "op": "became",
+        "pattern": "OFFERS \\d+:\\S+ \\d+:\\S+ \\d+:",
+        "at": "result",
+        "text": "The same sword is back on the table with all three enchantment rows available after the reroll."
+      }
+    ],
+    "expect": {
+      "visual": "The lone table offers a high level enchantment without shelves. Inspect the sword, crouch to reroll, then inspect the refreshed offers on that same sword."
+    },
+    "length": "Inspect both sets of enchantments at the bare table, before and after spending levels to reroll.",
+    "longWait": "The player needs to reopen the menu and replace the sword to read the new offers."
   },
-  "maxTicks": 300,
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "enchanting.fate-weaver.rerolls"
+  "adapt:enchanting/upgrade/arcane_hand": {
+    "site": "workshop",
+    "view": "home",
+    "set": "swords-grindstone",
+    "level": 5,
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill enchanting 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} enchanting ranged",
+      "adaptqa demo learn {actor} adapt:enchanting/upgrade/arcane_hand 5"
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "the sneak use rerolls the table offers"
-   },
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "enchanting.fate-weaver.offers-raised"
+    "start": [
+      0.5,
+      0,
+      2.2,
+      180,
+      12
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "opening the table raises its offers with virtual shelf power"
-   }
-  ]
- },
- "adapt:enchanting/upgrade/arcane_hand": {
-  "set": "swords-grindstone",
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill enchanting 30 player={actor}",
-   "adapt set skill ranged 30 player={actor}",
-   "adaptqa demo mutate {actor} enchanting ranged",
-   "adaptqa demo learn {actor} adapt:enchanting/upgrade/arcane_hand 5",
-   "adaptqa demo config {actor} adapt:enchanting/upgrade/arcane_hand libraryChanceBase 1"
-  ],
-  "pre": [
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-   "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':3}]",
-   "item replace entity {actor} hotbar.1 with minecraft:book 1",
-   "xp add {actor} 20 levels"
-  ],
-  "prelude": [
-   {
-    "verb": "slot",
-    "index": 0
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.5,
-     -0.5
-    ]
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "wait",
-    "ticks": 5
-   },
-   {
-    "verb": "window",
-    "action": "list"
-   },
-   {
-    "verb": "window",
-    "action": "click",
-    "slot": 30
-   },
-   {
-    "verb": "window",
-    "action": "click",
-    "slot": 0
-   },
-   {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "window",
-    "action": "hover",
-    "slot": 2
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "window",
-    "action": "shift",
-    "slot": 2
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "window",
-    "action": "close"
-   },
-   {
-    "verb": "wait",
-    "ticks": 20
-   }
-  ],
-  "expect": {
-   "visual": "Grinding the sharpened sword leaves a plain sword and the blank book in the hotbar turns into an enchanted book of the pulled enchantment."
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:golden_sword[minecraft:enchantments={'minecraft:sharpness':3,'minecraft:unbreaking':1}]",
+      "item replace entity {actor} hotbar.1 with minecraft:book 1",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:bow",
+      "xp set {actor} 20 levels"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.8,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          0.8,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 30
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 2
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 30
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':3}] 0",
+        "op": "became",
+        "pattern": "Found 1 matching",
+        "at": "result",
+        "control": true,
+        "text": "the blank book in the hotbar now holds the sword's Sharpness III; a vanilla grindstone only gives XP"
+      }
+    ],
+    "expect": {
+      "visual": "At the grindstone the actor grinds a Sharpness III golden sword with a blank book in the hotbar; the sword comes out plain and the blank book turns into a Sharpness III book."
+    }
   },
-  "maxTicks": 300,
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "enchanting.arcane-hand.books-pulled"
+  "adapt:enchanting/upgrade/soulforged": {
+    "site": "workshop",
+    "view": "home",
+    "shot": "both",
+    "set": "enchanting-anvil",
+    "level": 5,
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill enchanting 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} enchanting ranged",
+      "adaptqa demo learn {actor} adapt:enchanting/upgrade/soulforged 3"
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "the grindstone pulls the enchantment onto a book"
-   },
-   {
-    "probe": "command",
-    "command": "clear {actor} minecraft:enchanted_book 0",
-    "op": "match",
-    "value": "Found [1-9][0-9]* matching",
-    "text": "the inventory holds an enchanted book after the grind"
-   }
-  ]
- },
- "adapt:enchanting/upgrade/soulforged": {
-  "set": "enchanting-anvil",
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill enchanting 30 player={actor}",
-   "adapt set skill ranged 30 player={actor}",
-   "adaptqa demo mutate {actor} enchanting ranged",
-   "adaptqa demo learn {actor} adapt:enchanting/upgrade/soulforged 5"
-  ],
-  "pre": [
-   "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-   "execute at {actor} run setblock ~-1 ~ ~-1 minecraft:enchanting_table",
-   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={'minecraft:efficiency':4}]",
-   "xp add {actor} 40 levels"
-  ],
-  "prelude": [
-   {
-    "verb": "slot",
-    "index": 0
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.95,
-     -0.4
-    ]
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "sneak"
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      14
     ],
-    "ticks": 190
-   },
-   {
-    "verb": "wait",
-    "ticks": 5
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:experience_orb ~ ~0.5 ~-1 {Value:40s}"
-   },
-   {
-    "verb": "wait",
-    "ticks": 50
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     -0.5,
-     0.7,
-     -0.5
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={'minecraft:efficiency':4}]",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 20",
+      "item replace entity {actor} hotbar.3 with minecraft:bow",
+      "xp set {actor} 20 levels",
+      "execute at {actor} run summon minecraft:experience_orb ~-0.3 ~0.2 ~9.4 {Value:20s}",
+      "execute at {actor} run summon minecraft:experience_orb ~0.4 ~0.2 ~9.8 {Value:20s}"
     ],
-    "ticks": 10
-   },
-   {
-    "verb": "wait",
-    "ticks": 5
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "click",
-    "key": "attack"
-   },
-   {
-    "verb": "wait",
-    "ticks": 50
-   }
-  ],
-  "expect": {
-   "visual": "The pickaxe is linked at the anvil, a collected XP orb grows its Efficiency to the vanilla maximum, and a sneak strike on the table ascends it one level past."
-  },
-  "maxTicks": 300,
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "enchanting.soulforged.ascensions"
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hand"
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "the grown enchantment ascends past its vanilla maximum"
-   },
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "enchanting.soulforged.levels-grown"
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "collected XP grows the linked pickaxe's enchantment a level"
-   }
-  ]
- }
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.95,
+          -0.4
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 14
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          11.0
+        ],
+        "stop": 6.0,
+        "face": [
+          0.5,
+          0.3,
+          11.0
+        ]
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.experience_orb.pickup",
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 4,
+        "pitch": 30
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 358,
+        "pitch": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:diamond_pickaxe[minecraft:enchantments={'minecraft:efficiency':5}] 0",
+        "op": "became",
+        "pattern": "Found 1 matching",
+        "at": "result",
+        "control": true,
+        "text": "the linked Efficiency IV pickaxe grows to Efficiency V from the XP picked up; unlinked, XP does nothing to it"
+      }
+    ],
+    "expect": {
+      "visual": "The actor crouches and right-clicks the anvil to bind an Efficiency IV pickaxe to their soul, then walks out to the XP lying in the yard; as the orbs fly in, a violet curl winds round the pickaxe and it now reads Efficiency V."
+    },
+    "povSubject": {
+      "point": [
+        0.5,
+        0.06,
+        11.0
+      ]
+    }
+  }
 }

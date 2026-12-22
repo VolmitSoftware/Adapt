@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismEffectMarks;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.IronStomach;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBrewing;
@@ -26,6 +27,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SteepedMealTest {
   private static final Id SPEED = Id.minecraft("speed");
   private static final Id POISON = Id.minecraft("poison");
+  private static final List<Id> DEFENSIVE = List.of(Id.minecraft("resistance"), Id.minecraft("regeneration"),
+      Id.minecraft("absorption"), Id.minecraft("health_boost"));
+  private static final int RESTORED = 2;
 
   @TempDir
   Path data;
@@ -37,6 +41,9 @@ class SteepedMealTest {
     bench = new SignatureBench(data, List.of(SkillHerbalism.class, SkillBrewing.class));
     bench.platform.host().effect(SPEED, EffectCategory.BENEFICIAL, false);
     bench.platform.host().effect(POISON, EffectCategory.HARMFUL, false);
+    for (Id effect : DEFENSIVE) {
+      bench.platform.host().effect(effect, EffectCategory.BENEFICIAL, false);
+    }
   }
 
   @AfterEach
@@ -45,30 +52,84 @@ class SteepedMealTest {
   }
 
   @Test
-  void aHippoMealAddsTimePerFoodPointToABeneficialPotion() {
+  void eachFoodPointAddsTenSecondsAtLevelOne() {
     learn(1);
     drink(SPEED, 3600);
     bench.player.addEffect(EffectInstance.of(SPEED, 1000, 0));
-    bench.player.setFoodLevel(10);
 
-    eat();
+    int restored = eat();
 
-    int restored = bench.player.foodLevel() - 10;
     assertThat(restored).isPositive();
-    assertThat(bench.player.effect(SPEED).durationTicks()).isEqualTo(1000 + (80 * restored));
+    assertThat(bench.player.effect(SPEED).durationTicks()).isEqualTo(1000 + 200 * restored);
     assertThat(bench.player.heardSounds()).isNotEmpty();
   }
 
   @Test
-  void itNeverRunsPastThePotionsStartingLength() {
+  void aHigherLevelAddsMorePerFoodPoint() {
     learn(3);
-    drink(SPEED, 1100);
+    drink(SPEED, 6000);
     bench.player.addEffect(EffectInstance.of(SPEED, 1000, 0));
-    bench.player.setFoodLevel(5);
+
+    int restored = eat();
+
+    assertThat(bench.player.effect(SPEED).durationTicks()).isEqualTo(1000 + 400 * restored);
+  }
+
+  @Test
+  void totalExtensionStopsAtTheStartingLength() {
+    learn(3);
+    drink(SPEED, 1000);
+    bench.player.addEffect(EffectInstance.of(SPEED, 1000, 0));
+
+    eat();
+    eat();
+    eat();
+
+    assertThat(bench.player.effect(SPEED).durationTicks()).isEqualTo(2000);
+  }
+
+  @Test
+  void theDefensiveEffectsAreNeverExtended() {
+    learn(3);
+    for (Id effect : DEFENSIVE) {
+      drink(effect, 3600);
+      bench.player.addEffect(EffectInstance.of(effect, 1000, 0));
+    }
 
     eat();
 
-    assertThat(bench.player.effect(SPEED).durationTicks()).isEqualTo(1100);
+    for (Id effect : DEFENSIVE) {
+      assertThat(bench.player.effect(effect).durationTicks()).as(effect.path()).isEqualTo(1000);
+    }
+  }
+
+  @Test
+  void anEffectAnotherAbilityGrantedIsNotExtended() {
+    learn(3);
+    drink(SPEED, 3600);
+    bench.player.addEffect(EffectInstance.of(SPEED, 1000, 0));
+    HerbalismEffectMarks.mark(bench.player, SPEED, System.currentTimeMillis() + 60_000L);
+
+    eat();
+
+    assertThat(bench.player.effect(SPEED).durationTicks()).isEqualTo(1000);
+  }
+
+  @Test
+  void aNewDrinkStartsTheAllowanceAgain() {
+    learn(3);
+    drink(SPEED, 1000);
+    bench.player.addEffect(EffectInstance.of(SPEED, 1000, 0));
+    eat();
+    eat();
+    eat();
+    assertThat(bench.player.effect(SPEED).durationTicks()).isEqualTo(2000);
+
+    drink(SPEED, 1000);
+    bench.player.addEffect(EffectInstance.of(SPEED, 1000, 0));
+    int restored = eat();
+
+    assertThat(bench.player.effect(SPEED).durationTicks()).isEqualTo(1000 + Math.min(400 * restored, 1000));
   }
 
   @Test
@@ -76,7 +137,6 @@ class SteepedMealTest {
     bench.ability("herbalism", "brewing", AbilitySlot.FIRST, 3);
     drink(SPEED, 3600);
     bench.player.addEffect(EffectInstance.of(SPEED, 1000, 0));
-    bench.player.setFoodLevel(10);
     eat();
     assertThat(bench.player.effect(SPEED).durationTicks()).isEqualTo(1000);
 
@@ -87,6 +147,20 @@ class SteepedMealTest {
     eat();
 
     assertThat(bench.player.effect(POISON).durationTicks()).isEqualTo(1000);
+  }
+
+  @Test
+  void theMealSendsItsSwirlTintedByTheExtendedEffect() {
+    learn(1);
+    drink(SPEED, 3600);
+    bench.player.addEffect(EffectInstance.of(SPEED, 1000, 0));
+
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      eat();
+
+      assertThat(spy.named("steep_swirl")).singleElement().satisfies((HerbalismCueSpy.Sent sent) ->
+          assertThat(sent.args().id("effect", null)).isEqualTo(SPEED));
+    }
   }
 
   private void learn(int level) {
@@ -106,10 +180,13 @@ class SteepedMealTest {
         EntityPotionEffectEvent.Action.ADDED, EntityPotionEffectEvent.Cause.POTION_DRINK));
   }
 
-  private void eat() {
+  /** Eats bread from 10 food and returns the points it restored, the hippo's bonus included. */
+  private int eat() {
+    bench.player.setFoodLevel(10);
     bench.adapt.post(new PlayerItemConsumeEvent(bench.player, new FakeItem(Id.minecraft("bread"), 1), Hand.MAIN_HAND,
         null));
-    bench.player.setFoodLevel(Math.min(20, bench.player.foodLevel() + 2));
+    bench.player.setFoodLevel(10 + RESTORED);
     bench.advance(3);
+    return bench.player.foodLevel() - 10;
   }
 }

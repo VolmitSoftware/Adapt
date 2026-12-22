@@ -37,6 +37,18 @@ class WeakPointTest {
   }
 
   @Test
+  void aDeliberatePunchExposesAFamiliarSpeciesOnlyOnce() {
+    bench.ability("discovery", "unarmed", AbilitySlot.SECOND, 3);
+    SpeciesNotes.record(PlayerApi.profile(bench.profile), zombie.type(), 0.5D, 10D);
+    bench.player.setSneaking(true);
+    bench.kit.hit(bench.player, zombie, 2D, false);
+    assertThat(zombie.effect(Id.minecraft("weakness")).durationTicks()).isEqualTo(180);
+    zombie.removeEffect(Id.minecraft("weakness"));
+    bench.kit.hit(bench.player, zombie, 2D, false);
+    assertThat(zombie.hasEffect(Id.minecraft("weakness"))).isFalse();
+  }
+
+  @Test
   void theFirstPunchOnANewSpeciesFindsItsWeakPoint() {
     bench.ability("discovery", "unarmed", AbilitySlot.SECOND, 1);
 
@@ -52,11 +64,11 @@ class WeakPointTest {
 
     bench.kit.hit(bench.player, zombie, 2D, false);
 
-    assertThat(zombie.effect(Id.minecraft("slowness")).durationTicks()).isEqualTo(140);
+    assertThat(zombie.effect(Id.minecraft("slowness")).durationTicks()).isEqualTo(180);
   }
 
   @Test
-  void aKnownSpeciesHasNoWeakPointToFind() {
+  void aNormalPunchLeavesAKnownSpeciesAlone() {
     bench.ability("discovery", "unarmed", AbilitySlot.SECOND, 3);
     SpeciesNotes.record(PlayerApi.profile(bench.profile), zombie.type(), 0.5D, 10D);
 

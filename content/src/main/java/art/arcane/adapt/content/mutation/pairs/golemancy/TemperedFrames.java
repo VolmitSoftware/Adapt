@@ -94,7 +94,7 @@ public final class TemperedFrames extends PairAbility<TemperedFrames.Config> {
   @ConfigDescription("Breaker golems harden as they mine, gaining Stone Skin stacks and Resistance.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most Stone Skin stacks one golem builds at levels 1, 2 and 3.", impact = "Higher values let golems harden further.")
-    int[] maxStacksByLevel = {2, 3, 4};
+    int[] maxStacksByLevel = {3, 4, 5};
     @ConfigDoc(value = "Time without a break after which a golem's stacks are lost, in milliseconds.", impact = "Higher values keep golems hard through pauses.")
     long decayMillis = 10_000L;
     @ConfigDoc(value = "Stacks needed for each Resistance level above the first.", impact = "Lower values give stronger Resistance sooner.")

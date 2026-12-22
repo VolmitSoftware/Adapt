@@ -93,7 +93,7 @@ public final class DiveBurrow extends PairAbility<DiveBurrow.Config> {
     double minFallBlocks = 8D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 24_000L, 18_000L};
+      cooldownMillisByLevel = new long[]{18_000L, 13_000L, 8000L};
     }
   }
 }

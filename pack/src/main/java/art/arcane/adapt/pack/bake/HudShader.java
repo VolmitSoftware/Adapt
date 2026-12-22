@@ -13,7 +13,7 @@ import java.util.Map;
 
 /**
  * The vanilla text vertex shader with the HUD corner move added ({@link #CORNER}), once per shader layout the pack's
- * clients use: 26.1.2 draws text with {@code rendertype_text} and its intensity variant, 26.2 through 26.4 with
+ * clients use: 26.1.2 draws text with {@code rendertype_text} and its intensity variant, 26.2 through 26.4.1 with
  * {@code text}, written in three dialects. The base pack holds the 26.1.2 files; an overlay per later pack format range
  * holds that range's {@code text.vsh}. Each source holds the line {@link #PLACE} where the move goes.
  */

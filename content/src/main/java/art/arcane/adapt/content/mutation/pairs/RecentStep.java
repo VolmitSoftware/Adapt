@@ -42,6 +42,14 @@ public final class RecentStep {
     return step == null || System.currentTimeMillis() - step.at() > HOLD_MILLIS ? Vec3.ZERO : step.step();
   }
 
+  /**
+   * The player stood on the ground at their last move: the edge that ends an airtime. Riding, flying and gliding never
+   * count as standing.
+   */
+  public static boolean grounded(PlayerRef player) {
+    return player.isOnGround() && player.vehicle() == null && !player.isFlying() && !player.isGliding();
+  }
+
   /** A horizontal step and when it was taken. */
   public record Step(Vec3 step, long at) {
   }

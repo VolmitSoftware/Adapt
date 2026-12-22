@@ -1,391 +1,1968 @@
 {
   "adapt:tragoul/blood_pact": {
-    "povCapture": true,
-    "set": "sparring", "level": 5,
-    "camera": {"x": 13.5, "y": 3.5, "z": 3.5, "yaw": 90, "pitch": 10},
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
-      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
-    ],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 50}],
-    "beats": [
-      {"verb": "wait", "ticks": 20},
-      {"verb": "hit", "amount": 4},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "hit", "amount": 4},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "hit", "amount": 4},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "hit", "amount": 4},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "hit", "amount": 4},
-      {"verb": "wait", "ticks": 40}
-    ],
-    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "totem_of_undying"}, "maxTicks": 300,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.blood-pact.health-sacrificed"], "op": "delta>", "value": 0, "text": "a damaging hit pays out a pact proc"}]
-  },
-  "adapt:tragoul/bone_harvest": {
-    "povCapture": true,
-    "set": "tragoul-harvest",
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
     "level": 5,
-    "pre": [
-      "execute at {actor} run gamerule mob_drops false",
-      "item replace entity {actor} weapon.mainhand with minecraft:wooden_axe",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..16] run data merge entity @s {NoAI:1b,Health:1.0f}"
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
+    "rig": "Blood Pact rolls up to 50 percent on a qualifying hit; luck makes the one zombie blow the clip shows pay out; natural regeneration is off so the hearts move only with the hit; the actor has full knockback resistance so the blows do not shove them across the frame into the lens",
+    "hurt": "the zombie's blow is the price Blood Pact pays out on",
+    "pre": [
+      "attribute {actor} minecraft:knockback_resistance base set 1",
+      "gamerule natural_health_regeneration false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo luck {actor} adapt:tragoul/blood_pact",
+      "adaptqa demo walkin pactZ 0.5 0 -2.6 minecraft:zombie",
+      "attribute @e[tag=pactZ,limit=1] minecraft:attack_damage base set 5"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hud",
+      {
+        "target": "tag:pactZ"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.8,
-          -2.5
-        ]
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 5,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
-        "verb": "click",
-        "key": "attack"
+        "verb": "track",
+        "ticks": 55,
+        "target": "tag:pactZ",
+        "lag": 2,
+        "wait": false
       },
       {
-        "verb": "wait",
-        "ticks": 12
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:pactZ",
+          "within": 3.3
+        },
+        "timeout": 30
       },
       {
-        "verb": "keys",
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 40
+      },
+      {
+        "verb": "press",
         "hold": [
-          "forward"
+          "back"
         ],
-        "ticks": 16
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.8,
-          -5.5
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "wait",
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 16
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.8,
-          -8.5
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "wait",
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 16
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.8,
-          -11.5
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "wait",
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
         "ticks": 30
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "ticks": 11,
+        "target": "tag:pactZ",
+        "lag": 2,
+        "wait": true
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 14,
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "\"minecraft:(regeneration|resistance|fire_resistance|absorption|night_vision)\"",
+        "at": "result",
+        "control": true,
+        "text": "the blow that cost hearts leaves the actor with buffs no zombie hit ever gives"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta<=",
+        "value": -4,
+        "at": "result",
+        "text": "the hit cost the two hearts the pact asks for"
       }
     ],
     "expect": {
-      "sound": "minecraft:entity.experience_orb.pickup",
-      "particle": "dust"
+      "visual": "A zombie shambles out of the birches; the actor trades a swing with it, its blow knocks off two and a half hearts, and a blood sigil flares at the actor's feet as buff icons rise out of it."
     },
-    "maxTicks": 318,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.bone-harvest.orbs-collected"], "op": "delta>=", "value": 1, "text": "a kill drops a buff globe that the player walks into"}]
+    "povSubject": {
+      "target": "tag:pactZ"
+    }
+  },
+  "adapt:tragoul/bone_harvest": {
+    "site": "meadow-birch",
+    "view": "riverbank",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "rig": "a kill drops a globe 58 percent of the time at level 5; luck makes the one kill in the clip drop one",
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo luck {actor} adapt:tragoul/bone_harvest",
+      "adaptqa demo walkin harvZ 0.5 0 -2.4 minecraft:zombie",
+      "attribute @e[tag=harvZ,limit=1] minecraft:max_health base set 4",
+      "attribute @e[tag=harvZ,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {
+      "target": "tag:harvZ"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 10,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "approach",
+        "target": "tag:harvZ",
+        "stop": 3.65
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:harvZ",
+          "within": 4
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "spar",
+        "target": "tag:harvZ",
+        "swings": 1,
+        "range": [
+          2.38,
+          3.05
+        ],
+        "timeout": 80
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 15
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 175,
+        "pitch": 21,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "\"minecraft:(regeneration|resistance|fire_resistance|absorption|night_vision)\"",
+        "at": "result",
+        "control": true,
+        "text": "walking over the zombie's remains picks up a globe and its buff, where a plain kill drops only flesh"
+      }
+    ],
+    "expect": {
+      "visual": "By the river a zombie walks up and falls to one sword cut; a blood or bone globe pops out of the body, the actor steps over it, it flies in and the buff takes hold."
+    }
   },
   "adapt:tragoul/corpse_explosion": {
-    "set": "tragoul-nova", "level": 5,
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "pre": [
-      "execute at {actor} run gamerule mob_drops false",
-      "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
-      "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}"
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo walkin novaA 0.5 0 -2.4 minecraft:zombie",
+      "adaptqa demo walkin novaB -1.9 0 -4.2 minecraft:zombie",
+      "adaptqa demo walkin novaC 2.8 0 -4.6 minecraft:zombie",
+      "attribute @e[tag=novaA,limit=1] minecraft:max_health base set 4",
+      "attribute @e[tag=novaA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=novaB,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=novaC,limit=1] minecraft:attack_damage base set 0"
     ],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 1.2, -2.0]}],
+    "subject": {
+      "target": "tag:novaB"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:novaC"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 60}
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 9
+      },
+      {
+        "verb": "approach",
+        "target": "tag:novaA",
+        "stop": 3.0
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:novaA",
+          "within": 4
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "spar",
+        "target": "tag:novaA",
+        "swings": 1,
+        "range": [
+          2.37,
+          3.07
+        ],
+        "timeout": 80
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 164,
+        "pitch": 19,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:block.bone_block.break", "particle": "damage_indicator"}, "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.corpse-explosion.mobs-detonated"], "op": "delta>=", "value": 1, "text": "the dying husk explodes into the nearby mobs"}]
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=novaB,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1[0-6]|[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the zombie two blocks off the one that died loses health it was never swung at"
+      }
+    ],
+    "expect": {
+      "visual": "Three zombies come out of the birches; the actor cuts down the front one, its body bursts in a blood splash across the grass, and the two behind it flinch with bone splinters lodged in them."
+    }
   },
   "adapt:tragoul/curse_of_frailty": {
-    "set": "sparring", "level": 5,
-    "pre": ["execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 10}],
-    "beats": [
-      {"verb": "wait", "ticks": 20},
-      {"verb": "hit", "amount": 3},
-      {"verb": "wait", "ticks": 80}
+    "site": "meadow-birch",
+    "view": "valley",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      -2.75,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:entity.elder_guardian.curse", "particle": "warped_spore"}, "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.curse-of-frailty.curses-applied"], "op": "delta>=", "value": 1, "text": "the attacker is cursed after hitting the player"}]
+    "hurt": "the zombie's blow is what lays the curse on it",
+    "pre": [
+      "attribute {actor} minecraft:knockback_resistance base set 1",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo walkin curseZ 0.5 0 -8.35 minecraft:zombie",
+      "attribute @e[tag=curseZ,limit=1] minecraft:attack_damage base set 2"
+    ],
+    "subject": {
+      "target": "tag:curseZ"
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 5,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "track",
+        "ticks": 35,
+        "target": "tag:curseZ",
+        "lag": 4,
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:curseZ",
+          "within": 3.3
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 40
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 36
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "ticks": 14,
+        "target": "tag:curseZ",
+        "lag": 2,
+        "wait": true
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 15,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=curseZ,limit=1] effects",
+        "op": "became",
+        "pattern": "\"(adapt:heavy_frailty|adapt:frailty|minecraft:weakness)\"",
+        "at": "result",
+        "control": true,
+        "text": "the zombie that struck the actor carries the frailty curse, which no plain hit lays on an attacker"
+      }
+    ],
+    "expect": {
+      "visual": "In the valley a zombie reaches the actor and lands a blow; a cracked-bone curse mark settles over it and it drags its feet, slowed and weakened."
+    },
+    "rig": "The actor has full knockback resistance so the blows do not shove them across the frame into the lens"
   },
   "adapt:tragoul/death_sense": {
-    "set": "tragoul-sense", "level": 5,
+    "site": "meadow-birch",
+    "view": "dell",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run data merge entity @s {NoAI:1b}",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:knockback_resistance base set 1",
-      "execute at {actor} run damage @e[type=minecraft:cow,distance=6..12,limit=1,sort=nearest] 3 minecraft:generic"
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "execute at {actor} run fill ~2 ~ ~-2 ~4 ~ ~-2 minecraft:birch_log[axis=x]",
+      "execute at {actor} run setblock ~-4 ~ ~-3 minecraft:birch_log",
+      "execute at {actor} run fill ~4 ~ ~-8 ~4 ~4 ~-8 minecraft:birch_log",
+      "execute at {actor} run fill ~3 ~4 ~-9 ~5 ~-7 minecraft:birch_leaves[persistent=true]",
+      "execute at {actor} run summon minecraft:cow ~0.3 ~ ~-4.1 {Tags:[\"senseCow\"],Rotation:[74f,0f],PersistenceRequired:1b}"
     ],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 0.8, -2.5]}],
+    "subject": {
+      "target": "tag:senseCow"
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
     "beats": [
-      {"verb": "wait", "ticks": 20},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 100}
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 12,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "track",
+        "target": "tag:senseCow",
+        "ticks": 6,
+        "lag": 2
+      },
+      {
+        "verb": "spar",
+        "target": "tag:senseCow",
+        "swings": 1,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "timeout": 80
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:senseCow",
+        "lag": 1,
+        "ticks": 18,
+        "offset": [
+          0,
+          -0.17,
+          0
+        ]
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "track",
+        "target": "tag:senseCow",
+        "lag": 1,
+        "ticks": 9,
+        "offset": [
+          0.33,
+          -0.19,
+          0
+        ]
+      },
+      {
+        "verb": "track",
+        "target": "tag:senseCow",
+        "lag": 1,
+        "ticks": 8,
+        "offset": [
+          -0.22,
+          -0.17,
+          0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:block.note_block.bass"}, "maxTicks": 220,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.death-sense.prey-sensed"], "op": "delta>=", "value": 1, "text": "the wounded cow is sensed through walls"}]
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "client",
+        "path": [
+          "marks"
+        ],
+        "op": "became",
+        "value": 1,
+        "at": "result",
+        "control": true,
+        "moddedOutlines": {
+          "channel": "tragoul-death-sense",
+          "count": 1,
+          "entity": true
+        },
+        "text": "the wounded cow is outlined for the actor alone, through the trees it runs behind"
+      }
+    ],
+    "expect": {
+      "visual": "In the birch dell the actor cuts a grazing cow once; it bolts for the trees and a red outline stays on it through trunks and stumps as it runs."
+    }
   },
   "adapt:tragoul/globe": {
-    "set": "adapt:tragoul/globe", "level": 5,
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,distance=12..48] ~ -200 ~",
       "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run attribute @s minecraft:knockback_resistance base set 1"
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo walkin globeA 0.5 0 -2.4 minecraft:zombie",
+      "adaptqa demo walkin globeB 3.6 0 -7.0 minecraft:zombie",
+      "attribute @e[tag=globeA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=globeB,limit=1] minecraft:attack_damage base set 0"
     ],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 1.4, -2.0]}],
+    "subject": {
+      "target": "tag:globeB"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:globeA"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "lookAt", "offset": [0.5, 1.4, -2.0]},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 60}
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 9
+      },
+      {
+        "verb": "approach",
+        "target": "tag:globeA",
+        "stop": 3.0
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:globeA",
+          "within": 4
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "spar",
+        "target": "tag:globeA",
+        "swings": 1,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "timeout": 80
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:globeB",
+        "ticks": 11,
+        "lag": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:entity.wither.shoot"}, "maxTicks": 220,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.globe.mobs-shared-with"], "op": "delta>=", "value": 1, "text": "the sword hit shares its damage with nearby mobs"}]
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=globeB,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1[0-3]|[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the zombie seven blocks away takes a share of the one swing, out of any sword's reach"
+      }
+    ],
+    "expect": {
+      "visual": "Two zombies come at the actor, one close and one still crossing the meadow; one sword swing at the near one sends blood threads out and the far zombie flinches hurt as well."
+    }
   },
   "adapt:tragoul/healing": {
-    "set": "sparring", "level": 5,
-    "pre": ["execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 10}],
-    "beats": [
-      {"verb": "wait", "ticks": 20},
-      {"verb": "hit", "amount": 4},
-      {"verb": "wait", "ticks": 50},
-      {"verb": "hit", "amount": 4},
-      {"verb": "wait", "ticks": 50}
+    "site": "meadow-birch",
+    "view": "riverbank",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      -2.75,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "dust_color_transition"}, "maxTicks": 220,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.healing.health-stolen"], "op": "delta>", "value": 0, "text": "the hit attacker's health is drained into the player"}]
+    "rig": "natural regeneration is off so the hearts the drain gives back are the only healing on screen; the actor has full knockback resistance so the blows do not shove them across the frame into the lens",
+    "hurt": "Will of Pain drains the zombie that hits the actor",
+    "pre": [
+      "attribute {actor} minecraft:knockback_resistance base set 1",
+      "gamerule natural_health_regeneration false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo walkin willZ 0.5 0 -8.35 minecraft:zombie",
+      "attribute @e[tag=willZ,limit=1] minecraft:attack_damage base set 4"
+    ],
+    "subject": {
+      "target": "tag:willZ"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 5,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "track",
+        "ticks": 35,
+        "target": "tag:willZ",
+        "lag": 4,
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:willZ",
+          "within": 3.3
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 40
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 36
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "ticks": 19,
+        "target": "tag:willZ",
+        "lag": 2,
+        "wait": true
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 17,
+        "ticks": 7,
+        "style": "pursuit",
+        "scan": true
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=willZ,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the zombie loses life for hitting the actor, who never swung at it"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": -2.5,
+        "at": "result",
+        "text": "half the four-point blow comes straight back as health"
+      }
+    ],
+    "expect": {
+      "visual": "On the riverbank a zombie walks up and strikes the actor; a dark blood thread pulls from its chest into the actor and two of the lost hearts fill back in."
+    }
   },
   "adapt:tragoul/lance": {
-    "set": "adapt:tragoul/lance", "level": 5,
+    "site": "meadow-birch",
+    "view": "dell",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "hurt": "each lance costs the actor a heart of their own blood",
     "pre": [
-      "execute at {actor} run gamerule mob_drops false",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,type=!minecraft:husk,distance=..48] ~ -200 ~",
-      "item replace entity {actor} weapon.mainhand with minecraft:wooden_sword",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run data merge entity @s {NoAI:1b}",
-      "execute at {actor} as @e[type=minecraft:husk,distance=..12] run data merge entity @s {NoAI:1b,Health:1.0f}"
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo walkin lanceA 0.5 0 -2.4 minecraft:zombie",
+      "adaptqa demo walkin lanceB -3.4 0 -8.0 minecraft:zombie",
+      "attribute @e[tag=lanceA,limit=1] minecraft:max_health base set 4",
+      "attribute @e[tag=lanceA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=lanceB,limit=1] minecraft:attack_damage base set 0"
     ],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 1.2, -2.0]}],
+    "subject": {
+      "target": "tag:lanceB"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:lanceA"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": 70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 70}
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 9
+      },
+      {
+        "verb": "approach",
+        "target": "tag:lanceA",
+        "stop": 3.0
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:lanceA",
+          "within": 4
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "spar",
+        "target": "tag:lanceA",
+        "swings": 1,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "timeout": 80
+      },
+      {
+        "verb": "idle",
+        "ticks": 17
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "track",
+        "target": "tag:lanceB",
+        "lag": 2,
+        "ticks": 9,
+        "offset": [
+          0.12,
+          -0.5,
+          0
+        ]
+      },
+      {
+        "verb": "track",
+        "target": "tag:lanceB",
+        "lag": 2,
+        "ticks": 8,
+        "offset": [
+          -0.14,
+          0.29,
+          0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:item.trident.riptide_1", "particle": "sculk_soul"}, "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.lance.lances-spawned"], "op": "delta>=", "value": 1, "text": "the killing blow spawns a lance"}]
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=lanceB,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":([0-9]|1[0-2])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "a bone lance from the corpse strikes the zombie eight blocks off for triple the killing blow"
+      }
+    ],
+    "expect": {
+      "visual": "In the dell the actor cuts down a zombie while a second one is still out in the grass; a blood-tipped bone lance shoots nose first from the corpse into the far zombie and it reels."
+    }
   },
   "adapt:tragoul/last_rites": {
-    "povCapture": true,
-    "set": "sparring", "level": 5,
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "rig": "the actor starts at two hearts with natural regeneration off and the zombie hits for a fixed 6, so its blow is lethal on every difficulty; both are set before the camera rolls; the actor has full knockback resistance so the blows do not shove them across the frame into the lens",
+    "hurt": "the killing blow is what Last Rites catches",
     "pre": [
-      "execute at {actor} run gamerule immediate_respawn true",
-      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+      "attribute {actor} minecraft:knockback_resistance base set 1",
+      "gamerule natural_health_regeneration false",
+      "damage {actor} 16 minecraft:generic",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo walkin ritesZ 0.5 0 -2.4 minecraft:zombie",
+      "attribute @e[tag=ritesZ,limit=1] minecraft:attack_damage base set 6"
     ],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 30}],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hud",
+      {
+        "target": "tag:ritesZ"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": 80
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
     "beats": [
-      {"verb": "wait", "ticks": 20},
-      {"verb": "hit", "amount": 30},
-      {"verb": "wait", "ticks": 90}
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 9
+      },
+      {
+        "verb": "approach",
+        "target": "tag:ritesZ",
+        "stop": 2.2
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:ritesZ",
+          "within": 4
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:ritesZ",
+        "ticks": 8,
+        "lag": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:ritesZ",
+        "ticks": 8,
+        "lag": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:item.totem.use", "particle": "sculk_soul"}, "maxTicks": 220,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.last-rites.deaths-defied"], "op": "delta>=", "value": 1, "text": "the lethal hit leaves the player alive"}]
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "\"(adapt:spirit|minecraft:resistance)\"",
+        "at": "result",
+        "control": true,
+        "text": "the lethal blow turns the actor into a spirit instead of killing them"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "after>=",
+        "value": 0.5,
+        "at": "result",
+        "text": "the actor stands on half a heart"
+      }
+    ],
+    "expect": {
+      "visual": "Down to two hearts, the actor squares up to a zombie; its blow should kill, but the actor fades to a grey translucent spirit on half a heart and the zombie loses interest and turns away."
+    },
+    "povSubject": {
+      "target": "tag:ritesZ"
+    }
   },
   "adapt:tragoul/marrow_armor": {
-    "set": "sparring", "level": 5,
+    "site": "meadow-birch",
+    "view": "valley",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "rig": "natural regeneration is off so the hearts on screen move only with the hit; the actor has full knockback resistance so the blows do not shove them across the frame into the lens",
+    "hurt": "Marrow Armor spends a bone to soften the zombie's blow",
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:bone 8",
-      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+      "attribute {actor} minecraft:knockback_resistance base set 1",
+      "gamerule natural_health_regeneration false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bone 12",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "adaptqa demo walkin marrowZ 0.5 0 -2.4 minecraft:zombie",
+      "attribute @e[tag=marrowZ,limit=1] minecraft:attack_damage base set 6"
     ],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 45}],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hud",
+      {
+        "target": "tag:marrowZ"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 5,
+        "style": "instant"
+      }
+    ],
     "beats": [
-      {"verb": "wait", "ticks": 20},
-      {"verb": "hit", "amount": 6},
-      {"verb": "wait", "ticks": 50},
-      {"verb": "hit", "amount": 6},
-      {"verb": "wait", "ticks": 50}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "track",
+        "ticks": 55,
+        "target": "tag:marrowZ",
+        "lag": 2,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:marrowZ",
+          "within": 3.3
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 40
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "ticks": 11,
+        "target": "tag:marrowZ",
+        "lag": 2,
+        "wait": true
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 14,
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:block.bone_block.place", "particle": "block"}, "maxTicks": 220,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.marrow-armor.damage-absorbed"], "op": "delta>", "value": 0, "text": "a bone absorbs part of the incoming hit"}]
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:bone 0",
+        "op": "became",
+        "pattern": "Found 11 ",
+        "at": "result",
+        "control": true,
+        "text": "one bone of the twelve is spent on the blow"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": -3.5,
+        "at": "result",
+        "text": "the six-point blow takes only three"
+      }
+    ],
+    "expect": {
+      "visual": "In the valley a zombie lands a heavy blow; ivory bone shards crack off the actor's side facing it, the bone stack in the hotbar drops by one, and only a heart and a half goes."
+    },
+    "povSubject": {
+      "target": "tag:marrowZ"
+    }
   },
   "adapt:tragoul/plague_bearer": {
-    "set": "tragoul-plague", "level": 5,
-    "pre": [
-      "execute at {actor} run gamerule mob_drops false",
-      "execute at {actor} run tp @e[type=!minecraft:player,distance=12..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:bow",
-      "item replace entity {actor} hotbar.1 with minecraft:netherite_sword",
-      "item replace entity {actor} hotbar.2 with minecraft:tipped_arrow[minecraft:potion_contents={potion:\"minecraft:long_poison\"}] 4",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run data merge entity @s {NoAI:1b}",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..12] run attribute @s minecraft:knockback_resistance base set 1"
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      6
     ],
+    "pre": [
+      "gamerule mob_griefing false",
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "item replace entity {actor} hotbar.1 with minecraft:netherite_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:tipped_arrow[minecraft:potion_contents={potion:\"minecraft:poison\"}] 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 9",
+      "adaptqa demo walkin plagueA 0.5 0 -6.0 minecraft:vindicator",
+      "adaptqa demo walkin plagueB -2.8 0 -8.6 minecraft:vindicator",
+      "adaptqa demo walkin plagueC 3.4 0 -9.0 minecraft:vindicator",
+      "item replace entity @e[tag=plagueA,limit=1] weapon.mainhand with minecraft:air",
+      "attribute @e[tag=plagueA,limit=1] minecraft:attack_damage base set 0",
+      "item replace entity @e[tag=plagueB,limit=1] weapon.mainhand with minecraft:air",
+      "attribute @e[tag=plagueB,limit=1] minecraft:attack_damage base set 0",
+      "item replace entity @e[tag=plagueC,limit=1] weapon.mainhand with minecraft:air",
+      "attribute @e[tag=plagueC,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=plagueA,limit=1] minecraft:max_health base set 12"
+    ],
+    "subject": {
+      "target": "tag:plagueA"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:plagueB"
+      },
+      {
+        "target": "tag:plagueC"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.8, -2.5]}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "keys", "hold": ["use"], "ticks": 10},
-      {"verb": "wait", "ticks": 15},
-      {"verb": "slot", "index": 1},
-      {"verb": "wait", "ticks": 15},
-      {"verb": "lookAt", "offset": [0.5, 0.8, -2.5]},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 70}
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 10,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:plagueA",
+          "within": 9
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 22
+      },
+      {
+        "verb": "track",
+        "target": "tag:plagueA",
+        "ticks": 20,
+        "lag": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:plagueA",
+          "within": 5.6
+        },
+        "timeout": 40
+      },
+      {
+        "verb": "spar",
+        "target": "tag:plagueA",
+        "swings": 1,
+        "range": [
+          2.38,
+          3.05
+        ],
+        "timeout": 50
+      },
+      {
+        "verb": "track",
+        "target": "tag:plagueB",
+        "ticks": 10,
+        "lag": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 12,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:entity.zombie.infect", "particle": "spore_blossom_air"}, "maxTicks": 250,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.plague-bearer.mobs-infected"], "op": "delta>=", "value": 1, "text": "the poisoned kill spreads the plague to a nearby mob"}]
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=plagueB,limit=1] effects",
+        "op": "became",
+        "pattern": "\"minecraft:poison\"",
+        "at": "result",
+        "control": true,
+        "text": "the vindicator the arrow never touched is poisoned when the shot one dies"
+      }
+    ],
+    "expect": {
+      "visual": "Three unarmed vindicators cross the meadow; the actor puts a poison arrow into the front one, finishes it with the sword as it charges, and green plague motes leap from its body to the two behind it."
+    }
   },
   "adapt:tragoul/skeletal_servant": {
-    "povCapture": true,
-    "set": "sparring", "level": 5,
-    "camera": {"x": 6.5, "y": 6.0, "z": 5.5, "yaw": 137, "pitch": 25},
+    "site": "meadow-birch",
+    "view": "dell",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      10
+    ],
     "pre": [
-      "execute at {actor} run gamerule mob_drops false",
-      "item replace entity {actor} weapon.mainhand with minecraft:bone 8",
-      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+      "item replace entity {actor} weapon.mainhand with minecraft:bone 16",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "adaptqa demo walkin servZ 1.5 0 -7.0 minecraft:zombie",
+      "attribute @e[tag=servZ,limit=1] minecraft:attack_damage base set 0"
     ],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 55}],
+    "subject": {
+      "point": [
+        1.5,
+        0.8,
+        1.0
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:servZ"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": 70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 16},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "lookAt", "offset": [0.5, 1.4, -2.5], "ticks": 8},
-      {"verb": "keys", "hold": ["forward"], "ticks": 6},
-      {"verb": "lookAt", "offset": [0.5, 1.4, -2.5], "ticks": 8},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 120},
-      {"verb": "command", "text": "adapt clear adaptations player={actor}"},
-      {"verb": "wait", "ticks": 40}
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:servZ",
+          "within": 9
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.9,
+          0.0,
+          0.8
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 164,
+        "pitch": 11
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:servZ",
+        "ticks": 8,
+        "lag": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:block.bone_block.place", "particle": "soul"}, "maxTicks": 460,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.skeletal-servant.servants-summoned"], "op": "delta>=", "value": 1, "text": "the sneak bone use summons a skeletal servant"}]
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:skeleton,distance=..8]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "sneak-using bones raises a skeleton beside the actor"
+      },
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:bone 0",
+        "op": "became",
+        "pattern": "Found 13 ",
+        "at": "result",
+        "text": "the raise eats three of the sixteen bones"
+      }
+    ],
+    "expect": {
+      "visual": "With a zombie coming across the dell, the actor crouches and works a handful of bones into the ground; a skeleton claws up out of the soil beside them and turns on the zombie."
+    }
   },
   "adapt:tragoul/soul_siphon": {
-    "set": "sparring", "level": 5,
-    "pre": [
-      "effect give {actor} minecraft:hunger 4 255 true",
-      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
-      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:knockback_resistance base set 1"
+    "site": "meadow-birch",
+    "view": "riverbank",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
+    "rig": "the actor starts four hearts down with natural regeneration off, so every heart that comes back is the siphon",
+    "pre": [
+      "gamerule natural_health_regeneration false",
+      "damage {actor} 8 minecraft:generic",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo walkin siphonZ 0.5 0 -1.92 minecraft:zombie",
+      "attribute @e[tag=siphonZ,limit=1] minecraft:max_health base set 30",
+      "data merge entity @e[tag=siphonZ,limit=1] {Health:30f}",
+      "attribute @e[tag=siphonZ,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {
+      "target": "tag:siphonZ"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "wait", "ticks": 40},
-      {"verb": "command", "text": "damage {actor} 8 minecraft:generic"},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "lookAt", "offset": [0.5, 1.4, -2.5]}
+      {
+        "verb": "look",
+        "yaw": 169,
+        "pitch": 6,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 25},
-      {"verb": "lookAt", "offset": [0.5, 1.4, -2.5]},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 40}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:siphonZ",
+          "within": 4
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "spar",
+        "target": "tag:siphonZ",
+        "swings": 2,
+        "range": [
+          2.48,
+          3.09
+        ],
+        "timeout": 100,
+        "gap": [
+          11,
+          12
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "track",
+        "target": "tag:siphonZ",
+        "ticks": 10,
+        "lag": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 16,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:particle.soul_escape", "particle": "soul"}, "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.soul-siphon.health-siphoned"], "op": "delta>", "value": 0, "text": "the sword hit heals the wounded player"}]
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": 3,
+        "at": "result",
+        "control": true,
+        "text": "two sword hits give back more than a heart and a half, with natural regeneration off"
+      }
+    ],
+    "expect": {
+      "visual": "Four hearts down, the actor meets a zombie on the riverbank with two sword cuts; a pale soul thread runs from each wound into the actor and the hearts climb back."
+    }
   },
   "adapt:tragoul/thorns": {
-    "set": "sparring", "level": 5,
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      0.45,
+      180,
+      8
+    ],
+    "hurt": "Thorns answers the zombie's blow",
     "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,type=!minecraft:zombie,distance=..48] ~ -200 ~",
-      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+      "attribute {actor} minecraft:knockback_resistance base set 1",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:birch_log 14",
+      "adaptqa demo walkin thornZ 0.5 0 -5.1 minecraft:zombie",
+      "attribute @e[tag=thornZ,limit=1] minecraft:attack_damage base set 2"
     ],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 10}],
+    "subject": {
+      "target": "tag:thornZ"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": 70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 5,
+        "style": "instant"
+      }
+    ],
     "beats": [
-      {"verb": "wait", "ticks": 20},
-      {"verb": "hit", "amount": 3},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "hit", "amount": 3},
-      {"verb": "wait", "ticks": 40}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "track",
+        "ticks": 35,
+        "target": "tag:thornZ",
+        "lag": 4,
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:thornZ",
+          "within": 3.3
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 40
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 36
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "ticks": 14,
+        "target": "tag:thornZ",
+        "lag": 2,
+        "wait": true
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 15,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "expect": {"sound": "minecraft:entity.player.attack.crit", "particle": "dust"}, "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "tragoul.thorns.damage-reflected"], "op": "delta>", "value": 0, "text": "damage taken is reflected back at the attacker"}]
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=thornZ,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":([0-9]|1[0-2])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the zombie loses nearly half its health for one blow, though the actor never swung"
+      }
+    ],
+    "expect": {
+      "visual": "A zombie walks up and hits the actor; three long bone thorns punch out of the actor's chest into it, blood drips off the tips, and the zombie staggers back badly hurt."
+    },
+    "rig": "The actor has full knockback resistance so the blows do not shove them across the frame into the lens"
   }
 }

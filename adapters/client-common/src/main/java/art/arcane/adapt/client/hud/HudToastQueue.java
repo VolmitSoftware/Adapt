@@ -21,7 +21,7 @@ import java.util.List;
  * A newer toast for the same subject (see {@link HudToast#supersedes}) replaces the waiting one, or the card on screen
  * when that card is not yet leaving, so a burst of level-ups ends on the current level. On the first frame, and after the HUD
  * was not drawn for {@link #PAUSE_MILLIS} (an Adapt screen was open), toasts that waited longer than {@link #STALE_MILLIS}
- * are dropped.
+ * are dropped, except a masterwork, which is earned in a screen and shows once it closes.
  */
 public final class HudToastQueue {
     public static final int MAX_QUEUED = 16;
@@ -185,7 +185,8 @@ public final class HudToastQueue {
     private void dropStale(long now) {
         Iterator<HudToast> waiting = queued.iterator();
         while (waiting.hasNext()) {
-            if (now - waiting.next().arrivedAt > STALE_MILLIS) {
+            HudToast toast = waiting.next();
+            if (toast.kind != ToastKind.MASTERWORK && now - toast.arrivedAt > STALE_MILLIS) {
                 waiting.remove();
             }
         }

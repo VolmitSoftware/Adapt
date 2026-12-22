@@ -140,10 +140,10 @@ public final class AcidFlask extends PairAbility<AcidFlask.Config> {
   @ConfigDescription("Your harmful splash brews eat through stone and ore at your hotbar pickaxe's tier.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most blocks one splash eats at levels 1, 2 and 3.", impact = "Higher values dig bigger holes.")
-    int[] blocksByLevel = {2, 4, 8};
+    int[] blocksByLevel = {4, 8, 16};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{12_000L, 8000L, 5000L};
     }
   }
 }

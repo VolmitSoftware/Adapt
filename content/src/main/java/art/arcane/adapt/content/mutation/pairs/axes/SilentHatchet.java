@@ -17,11 +17,10 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
-import art.arcane.adapt.content.adaptation.stealth.StealthCore;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.Unaware;
 import art.arcane.adapt.platform.entity.LivingRef;
-import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -29,7 +28,6 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Vec3;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -64,7 +62,7 @@ public final class SilentHatchet extends PairAbility<SilentHatchet.Config> {
   private void impact(AxesKit.Impact impact) {
     PlayerRef player = impact.thrower();
     if (!(impact.hitEntity() instanceof LivingRef target) || target instanceof PlayerRef
-        || getActiveLevel(player) <= 0 || !canDamageTarget(player, target) || !unaware(player, target)) {
+        || getActiveLevel(player) <= 0 || !canDamageTarget(player, target) || !Unaware.of(player, target)) {
       return;
     }
     fire(player, target, target.location(), false, impact);
@@ -107,22 +105,6 @@ public final class SilentHatchet extends PairAbility<SilentHatchet.Config> {
   }
 
   /** A mob that is not after the player and either cannot see them or faces away, or one Stealth says has lost them. */
-  static boolean unaware(PlayerRef player, LivingRef target) {
-    StealthCore core = owned(StealthCore.ID, StealthCore.class);
-    if (core != null && core.isEnabled() && core.unseenBy(player, target)) {
-      return true;
-    }
-    if (target instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(player.uuid())) {
-      return false;
-    }
-    if (player.isInvisible() || !target.hasLineOfSight(player)) {
-      return true;
-    }
-    Vec3 facing = target.eyeLocation().direction();
-    Vec3 toPlayer = player.location().position().subtract(target.location().position());
-    return toPlayer.lengthSquared() > 1.0E-6D && facing.dot(toPlayer.normalize()) < 0D;
-  }
-
   @Override
   public void unregister() {
     strikes.clear();

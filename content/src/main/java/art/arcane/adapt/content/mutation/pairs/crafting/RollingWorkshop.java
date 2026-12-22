@@ -99,7 +99,7 @@ public final class RollingWorkshop extends PairAbility<RollingWorkshop.Config> {
   @ConfigDescription("A Portable Table opened on the move gives back your speed when it closes.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of your speed given back at levels 1, 2 and 3.", impact = "Higher values keep more momentum.")
-    double[] keptByLevel = {0.6D, 0.8D, 1D};
+    double[] keptByLevel = {0.8D, 0.9D, 1D};
     @ConfigDoc(value = "Least speed, in blocks per tick, that counts as moving.", impact = "Higher values ignore slow walking.")
     double minimumSpeed = 0.05D;
   }

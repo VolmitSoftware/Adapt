@@ -150,6 +150,6 @@ public final class BankedGlobes extends PairAbility<BankedGlobes.Config> {
   @ConfigDescription("Bone Harvest globes left lying go to your ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Milliseconds a globe lies uncollected before it goes to the ender chest, at levels 1, 2 and 3.", impact = "Lower values bank globes sooner; keep them below the globe's lifetime or it fades first.")
-    long[] bankAfterMillisByLevel = {5_000L, 4_000L, 3_000L};
+    long[] bankAfterMillisByLevel = {3000L, 2000L, 1000L};
   }
 }

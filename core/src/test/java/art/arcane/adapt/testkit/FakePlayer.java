@@ -46,6 +46,7 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   private GameMode gameMode = GameMode.SURVIVAL;
   private EntityRef spectatorTarget;
   private boolean sneaking;
+  private boolean leftHanded;
   private boolean blocking;
   private final Set<String> teammates = new HashSet<>();
   private boolean sprinting;
@@ -75,6 +76,13 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   private Vec3 movement;
   private final List<String> experienceChanges = new ArrayList<>();
   private final List<FakeProjectile> launched = new ArrayList<>();
+  private static final Id ATTACK_DAMAGE = Id.minecraft("attack_damage");
+  private float attackStrength = 1.0F;
+  private boolean attackStrengthSettable = true;
+  private final List<EntityRef> attacked = new ArrayList<>();
+  private final List<Riptide> riptides = new ArrayList<>();
+  private final Map<Id, Integer> mined = new HashMap<>();
+  private int pingMillis;
 
   public FakePlayer(String name, Loc location) {
     super(Id.minecraft("player"), location);
@@ -100,6 +108,10 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   public FakePlayer holding(ItemRef item) {
     inventory.setMainHand(item);
     return this;
+  }
+
+  public void setLeftHanded(boolean leftHanded) {
+    this.leftHanded = leftHanded;
   }
 
   public void setSneaking(boolean sneaking) {
@@ -203,6 +215,11 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   @Override
   public boolean isSneaking() {
     return sneaking;
+  }
+
+  @Override
+  public boolean leftHanded() {
+    return leftHanded;
   }
 
   @Override
@@ -669,5 +686,83 @@ public final class FakePlayer extends FakeLiving implements PlayerRef {
   /** Projectiles launched through {@link #launchProjectile}, in order. */
   public List<FakeProjectile> launched() {
     return List.copyOf(launched);
+  }
+
+  @Override
+  public float attackStrength() {
+    return attackStrength;
+  }
+
+  /**
+   * Sets the charge {@link #setAttackStrength} reports; with {@code settable} false the player acts like a Spigot one
+   * whose charge cannot be written.
+   */
+  public FakePlayer attackStrength(float charge, boolean settable) {
+    attackStrength = charge;
+    attackStrengthSettable = settable;
+    return this;
+  }
+
+  @Override
+  public boolean setAttackStrength(float charge) {
+    if (!attackStrengthSettable) {
+      return false;
+    }
+    attackStrength = Math.max(0.0F, Math.min(1.0F, charge));
+    return true;
+  }
+
+  /** Records the attack; a living target takes the player's attack damage attribute value. */
+  @Override
+  public boolean attack(EntityRef target) {
+    if (target == null || !target.isValid()) {
+      return false;
+    }
+    attacked.add(target);
+    if (target instanceof FakeLiving living && hasAttribute(ATTACK_DAMAGE)) {
+      living.damage(attributeValue(ATTACK_DAMAGE) * attackStrength, this);
+    }
+    attackStrength = 0.0F;
+    return true;
+  }
+
+  /** Targets of {@link #attack}, in order. */
+  public List<EntityRef> attacked() {
+    return List.copyOf(attacked);
+  }
+
+  @Override
+  public boolean startRiptide(int ticks, float damage, ItemRef trident) {
+    riptides.add(new Riptide(ticks, damage, trident));
+    return true;
+  }
+
+  /** Spins started through {@link #startRiptide}, in order. */
+  public List<Riptide> riptides() {
+    return List.copyOf(riptides);
+  }
+
+  @Override
+  public int pingMillis() {
+    return pingMillis;
+  }
+
+  public FakePlayer pingMillis(int millis) {
+    pingMillis = millis;
+    return this;
+  }
+
+  @Override
+  public int minedCount(Id block) {
+    return mined.getOrDefault(block, 0);
+  }
+
+  public FakePlayer mined(Id block, int count) {
+    mined.put(block, count);
+    return this;
+  }
+
+  /** One recorded {@link #startRiptide} call. */
+  public record Riptide(int ticks, float damage, ItemRef trident) {
   }
 }

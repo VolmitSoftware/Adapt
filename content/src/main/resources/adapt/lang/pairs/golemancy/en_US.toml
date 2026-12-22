@@ -22,8 +22,8 @@ lore1 = "Throw distance in blocks"
 lore2 = "Wait per golem"
 
 [mutated.signature.golemancy.swords.first]
-name = "Drilled Skeletons"
-description = "Bone golems that hold a sword fight with your sword skills: Bloody Blade bleeds, Poisoned Blade poisons and Hamstring slows."
+name = "Drilled Golems"
+description = "Your golems fighting beside you while you hold a sword strike with your sword skills: Bloody Blade bleeds, Poisoned Blade poisons and Hamstring slows."
 lore1 = "Share of your sword adaptation levels"
 
 [mutated.signature.golemancy.swords.second]
@@ -39,9 +39,11 @@ lore2 = "Wait per golem"
 
 [mutated.signature.golemancy.axes.second]
 name = "Golem Cleave"
-description = "Iron golem punches leave Sunder on what they hit and, with your Cleave, sweep through a share of your Cleave cone."
+description = "Your iron and bone golems' punches sunder armor and cleave every mob in the cone in front of them. Every third punch on one mob is a Heavy Blow that launches it and doubles the cone."
+usage = "Passive"
 lore1 = "Most shred stacks per target"
-lore2 = "Share of your Cleave cone"
+lore2 = "Share of the punch the cone takes"
+lore3 = "Punches per Heavy Blow"
 
 [mutated.signature.golemancy.unarmed.first]
 name = "Brawler Frame"
@@ -70,10 +72,13 @@ lore1 = "Cloud lasts"
 lore2 = "Wait per golem"
 
 [mutated.signature.golemancy.agility.second]
-name = "Sidestep Frames"
-description = "Your golems that follow you or stand guard can slide aside from arrows and tridents, turning toward the shooter."
-lore1 = "Dodge chance"
-lore2 = "Wait per golem"
+name = "Pounce Order"
+description = "Skyrunner air dash at a hostile creature and your golems pounce on it with you. Their landing hit is much stronger and slows the mobs around it."
+usage = "Air dash while looking at a hostile creature"
+lore1 = "Reach of the dash in blocks"
+lore2 = "Extra landing damage"
+lore3 = "Slow on the mobs beside it"
+lore4 = "Wait per golem"
 
 [mutated.signature.golemancy.blocking.first]
 name = "Shieldbearing Golems"
@@ -82,15 +87,19 @@ lore1 = "Max Guardian distance in blocks"
 lore2 = "Chance to return a shot"
 
 [mutated.signature.golemancy.blocking.second]
-name = "Formation Wall"
-description = "Golems following you cut the damage of shots that pass them on the way to you, as Shield Wall does for players behind a shield."
-lore1 = "Less shot damage"
+name = "Tower Shields"
+description = "Give an iron or bone golem a shield. It blocks most hits from its front, and every few seconds a Perfect Guard turns one aside and throws the attacker back."
+usage = "Sneak + right-click a golem with a shield"
+lore1 = "Less frontal damage"
+lore2 = "Seconds between Perfect Guards"
 
 [mutated.signature.golemancy.blocking.third]
 name = "Bastion Rally"
-description = "While you hold Bastion Stance, your golems nearby heal as they would at home and take less knockback."
+description = "While you hold Bastion Stance, your golems come to a ring round you, take far less damage, heal and ignore knockback. When you lower your shield, the ring bashes outward."
+usage = "Hold Bastion Stance"
 lore1 = "Rally radius in blocks"
-lore2 = "Less knockback"
+lore2 = "Less damage taken"
+lore3 = "Health healed per second"
 
 [mutated.signature.golemancy.nether.third]
 name = "Ghast Guard"
@@ -110,15 +119,19 @@ lore1 = "Max Guardian distance in blocks"
 lore2 = "Guardians sent"
 
 [mutated.signature.golemancy.brewing.second]
-name = "Medic Golem"
-description = "A Guardian golem with splash potions in its home chest throws healing at you when you drop low and harmful brews at what it is fighting. It throws Healing or Regeneration at you, and Harming, Poison, Slowness or Weakness at foes."
-lore1 = "Throw range in blocks"
+name = "Censer Walk"
+description = "Splash or throw a lingering potion of yours onto one of your golems and it wears the brew as an aura. Helpful effects keep reaching you, your pets and your team near it, harmful ones keep dosing hostile mobs near it, refreshed every 3 seconds. Healing and Harming pay a quarter each refresh. Lingering Brew lengthens it, lingering potions by half again."
+usage = "Throw a splash or lingering potion at your golem"
+lore1 = "Aura radius in blocks"
+lore2 = "Aura lasts"
+lore3 = "Golems carrying at once"
 
 [mutated.signature.golemancy.chronos.third]
-name = "Golem Collateral"
-description = "While one of your golems is close, part of the debt Borrowed Time holds back is paid from its health instead of yours."
-lore1 = "Delayed damage the golem takes"
-lore2 = "Golem health always kept"
+name = "Iron Debt"
+description = "While Borrowed Time is holding damage back, your nearest golem is charged part of every repayment pulse instead of you. A golem never drops below a floor of its health this way, and what it cannot take comes back to you."
+lore1 = "Share of each repayment pulse the golem pays"
+lore2 = "Blocks a golem may stand from you"
+lore3 = "Golem health always kept"
 
 [mutated.signature.golemancy.taming.second]
 name = "Pet Warden"
@@ -151,7 +164,7 @@ lore3 = "Time between volleys"
 
 [mutated.signature.golemancy.kinetics.first]
 name = "Golem Springboard"
-description = "Your own golem counts as a slime block for you: land on it to bounce back up with no fall damage. A mace smash from that bounce counts the arc as fall."
+description = "Your own golem counts as a slime block for you: land on it or right beside it to bounce back up with no fall damage. A mace smash from that bounce counts the arc as fall."
 lore1 = "Bounce height per block fallen"
 lore2 = "Share of the bounce counted as fall"
 
@@ -167,14 +180,20 @@ description = "Your golems standing on grass or moss draw from the ground and sl
 lore1 = "Health every five seconds"
 
 [mutated.signature.golemancy.axes.third]
-name = "Timber Mending"
-description = "Your golems mend a little for every log you break with an axe near them. Chopping beside a hurt golem patches it up."
-lore1 = "Health per log"
+name = "Relay Throw"
+description = "A thrown axe that hits a mob or lands near your golems is caught by the nearest golem and thrown on to the next hostile it can see. After its last relay it flies home with the throw cooldown reset."
+usage = "Throw an axe near your golems"
+lore1 = "Golem throws per axe"
+lore2 = "Blocks a golem catches within"
+lore3 = "Blocks a golem throws on within"
 
 [mutated.signature.golemancy.discovery.third]
-name = "Stoneset Golems"
-description = "Golems standing among stone and deepslate gain World Armor from the blocks around them, as you do."
-lore1 = "Share of your World Armor"
+name = "Watchful Frames"
+description = "A hostile creature that targets you from out of sight, or one of a species you have studied, is outlined through walls with its Insight readout, and your nearest following or guarding golem goes for it. Golems shove creepers that close in, and at level 3 creeper blasts near you hurt less."
+usage = "Passive"
+lore1 = "Blocks your golem answers from"
+lore2 = "Time the creature stays outlined"
+lore3 = "Creeper blasts softened"
 
 [mutated.signature.golemancy.excavation.third]
 name = "Sinkhole Retreat"
@@ -183,15 +202,21 @@ lore1 = "Time buried"
 lore2 = "Health healed each second"
 
 [mutated.signature.golemancy.agility.third]
-name = "Climbing Frames"
-description = "Your golems climb ladders, vines and scaffolding at Ladder Slide's speed and step down short drops without harm."
-lore1 = "Extra safe drop in blocks"
-lore2 = "Share of full climbing speed"
+name = "Feint Reply"
+description = "When Untouchable sidesteps a shot or its Kip-Up throws you out of a hit, your nearest golem charges the attacker and its next hit lands much harder."
+usage = "Passive"
+lore1 = "Golem reach in blocks"
+lore2 = "Extra damage of its next hit"
+lore3 = "Wait per golem"
 
 [mutated.signature.golemancy.agility.first]
-name = "Running Frames"
-description = "Golems following you match part of your sprint speed and hop fences and one block walls, so they keep up on a run. From level 2, frost golems lay snow as they go."
-lore1 = "Share of your speed bonus"
+name = "Living Ledge"
+description = "Hold Skyrunner's high jump beside an iron or copper golem and jump: it throws you far along your look and gives a spent dash charge and your wall latches back. Your golems also count as walls for your wall latch."
+usage = "Hold your high jump next to your golem and jump, or latch onto it in the air"
+lore1 = "Throw reach in blocks"
+lore2 = "Throw height in blocks, looking up"
+lore3 = "Extra launch off a golem latch"
+lore4 = "Wait per golem"
 
 [mutated.signature.golemancy.pickaxe.third]
 name = "Tempered Frames"
@@ -200,9 +225,9 @@ lore1 = "Most stacks per golem"
 
 [mutated.signature.golemancy.chronos.first]
 name = "Tick Keeper"
-description = "Your golems at work carry a small Accelerate aura: crops, furnaces, smokers and brewing stands near a working golem advance as if you stood there."
-lore1 = "Aura radius in blocks"
-lore2 = "Share of your aura's rate"
+description = "Every golem in Work mode runs its node's whole work area in fast time while you are within range and active. Crops and saplings get extra random ticks, and furnaces, smokers, blast furnaces and brewing stands cook and brew faster. Where your Accelerate aura already runs a block faster, the higher speed applies. Crops it grows pay no harvest experience."
+lore1 = "Speed of blocks in a working golem's node area"
+lore2 = "Blocks you may be from the golem"
 
 [mutated.signature.golemancy.herbalism.first]
 name = "Green Hands"
@@ -215,9 +240,12 @@ description = "Gatherer golems pull nearby drops to them on a pulse, as Void Mag
 lore1 = "Pull radius in blocks"
 
 [mutated.signature.golemancy.discovery.first]
-name = "Scout Golem"
-description = "A golem following you outlines chests and spawners all around itself, as Keen Eye does. At level 3 it waits at the first chest it finds until you catch up. It outlines only what it can see from where it stands."
-lore1 = "Search radius in blocks"
+name = "Pathfinder"
+description = "Send Sic at a far block and the spot is surveyed at once: every creature there glows for you with its Insight readout, spawners and unopened loot are outlined, and the nearest structure is named with its direction. Your nearest following golem then runs out at Speed II and holds the spot as a lookout, refreshing the survey around itself until you walk back to it. Players are never shown."
+usage = "Send Sic while looking at a block"
+lore1 = "Blocks away the target may be"
+lore2 = "Survey radius in blocks"
+lore3 = "Wait between surveys"
 
 [mutated.signature.golemancy.kinetics.third]
 name = "Pocket Rider"
@@ -249,14 +277,21 @@ description = "Your Breaker golems break basalt, blackstone and netherrack faste
 lore1 = "Faster Nether rock clearing"
 
 [mutated.signature.golemancy.discovery.second]
-name = "Dig Site Golem"
-description = "A Breaker golem with a brush in its home chest works the suspicious sand and gravel near it, rolling your Archaeologist bonus once for each one. The block is left for you to brush."
-lore1 = "Share of your Archaeologist chance"
+name = "Hoarded Grit"
+description = "Experimental Resistance pays from the essence stored in your golems instead of your levels, nearest golem first, and removes more of the hit. With no essence left it spends levels as usual. Against players the cut is halved."
+usage = "Passive"
+lore1 = "Essence per level Experimental Resistance would cost"
+lore2 = "Least share of the hit a save removes"
+lore3 = "Wait before the next save"
 
 [mutated.signature.golemancy.axes.first]
-name = "Woodsman Golem"
-description = "Lumber golems fell the whole tree at once, as Wood-Miner does. From level 2 they clear the crown as Leaf-Miner does, and at level 3 they throw their axe at hostile mobs between jobs."
-lore1 = "Most logs per felling"
+name = "Felling Crew"
+description = "Felling a natural tree with Wood-Miner sends your golems to fell the nearest natural trees around it, whole and at once, and replant them. What they drop goes to you, then to their cargo. A Lumber golem at a node fells whole trees from its first chop."
+usage = "Fell a tree with Wood-Miner near your golems"
+lore1 = "Blocks around your tree golems fell within"
+lore2 = "Most trees per fell"
+lore3 = "Most logs per tree"
+lore4 = "Wait between groves"
 
 [mutated.signature.golemancy.herbalism.second]
 name = "Sowing Golems"
@@ -280,10 +315,12 @@ description = "Animals your Rancher golems cull count as clean Trophy Skinner ki
 lore1 = "Share of your trophy chance"
 
 [mutated.signature.golemancy.crafting.second]
-name = "Scrapper Golem"
-description = "A Gatherer golem with shears in its home chest takes apart damaged tools and armor it picks up, as Deconstruction does, and delivers the materials home. Iron, gold, copper, chainmail, diamond and netherite gear only."
-lore1 = "Items taken apart per minute"
-lore2 = "Share of materials returned"
+name = "Scrap Hands"
+description = "Your golems' punches tear weapons and armor off mobs. Disarmed archers must close in, bareheaded undead burn in daylight, and torn gear salvages into its main crafting material."
+usage = "Passive"
+lore1 = "Tear chance per punch"
+lore2 = "Punches that always tear"
+lore3 = "Share of salvage dropped"
 
 [mutated.signature.golemancy.nether.first]
 name = "Golem Barterer"
@@ -291,27 +328,61 @@ description = "A golem with gold ingots in its home chest tosses one to a piglin
 lore1 = "Wait between tosses"
 lore2 = "Piglins at a time"
 
+[mutated.signature.golemancy.architect.first]
+name = "Builder Golem"
+description = "Right-click a golem with a previewed Mason's Template and it builds the stamp from its home chest and your Deposit Nodes, keeping the site loaded while you are elsewhere in the world. More golems can join the same job."
+usage = "Right-click a golem with a previewed Mason's Template"
+lore1 = "Most blocks per job"
+lore2 = "Blocks per second per golem"
+lore3 = "More golems that can join"
+lore4 = "Deposit Node reach in blocks"
+too_big = "That stamp covers more than {chunks} chunks"
+crew_full = "This job already has {count} more golems"
+joined = "{count} golems are on this job"
+report = "Builder Golem laid {placed} blocks"
+empty = "Out of: {blocks}"
+unreachable = "Could not reach storage for: {blocks}"
+refused = "{count} blocks were in land you cannot build in"
+
 [mutated.signature.golemancy.architect.second]
-name = "Demolition Golem"
-description = "Have your Breaker golem take down your build around it, as Mason's Eraser does. It removes only blocks you placed and carries them home."
-usage = "Sneak + right-click your Breaker golem with an empty hand"
-lore1 = "Clearing radius in blocks"
-lore2 = "Blocks removed per second"
+name = "Mason's Watch"
+description = "Mark a build with your Chalk Line and give the line to a golem: it records the build and puts back any block that explosions, fire, mobs or lightning take out, using blocks from its chest. Changes made by players are kept."
+usage = "Right-click one of your golems with the Chalk Line after marking two corners"
+lore1 = "Most recorded blocks per site"
+lore2 = "Sites you can keep"
+lore3 = "Blocks put back per second"
+lore4 = "Deposit Node reach in blocks"
+no_corners = "Mark two corners in this world with the Chalk Line first"
+too_wide = "A site can be at most {side} blocks on a side"
+too_many = "You already keep {count} sites; give the line to one of their masons to move it"
+nothing_placed = "There is nothing you placed inside those corners"
+too_big = "That build has more than {count} placed blocks"
+recorded = "The mason recorded {count} blocks"
+missing = "The mason is out of: {blocks}"
 
 [mutated.signature.golemancy.crafting.first]
-name = "Bench Golem"
-description = "A Sorter golem working beside a crafting table runs Compactor on its home chest: full stacks of a supported item become blocks. Works on ingots, nuggets, raw ore, diamonds, emeralds, lapis, redstone, coal, wheat, slime balls, bone meal and dried kelp while the chest has room for the blocks."
-lore1 = "Stacks compacted per job"
+name = "Assembly Golem"
+description = "Frame an item on a crafting table near your Sorter or Gatherer and it crafts that item from its home chest, making the parts it needs on the way."
+usage = "Put an item in an item frame on a crafting table"
+lore1 = "Seconds per craft"
+lore2 = "Steps of parts crafted"
+lore3 = "Framed tables per golem"
 
 [mutated.signature.golemancy.crafting.third]
-name = "Tinkered Repairs"
-description = "Golem Mending heals more when the iron ingot, copper ingot, snow block or bone meal you mend with was crafted by you. What you craft carries your stamp."
-lore1 = "Heal multiplier"
+name = "Powder Gallery"
+description = "Iron and copper golems carrying firework rockets fire them at the mobs you are fighting, with extra damage. Rockets you craft can roll a masterwork extra star."
+usage = "Give your golem starred rockets"
+lore1 = "Seconds between rockets"
+lore2 = "Blast damage"
+lore3 = "Golems firing at once"
+star = "Masterwork star"
 
 [mutated.signature.golemancy.brewing.first]
-name = "Alchemist Golem"
-description = "A Sorter golem beside a brewing stand keeps it running from its home chest: it adds blaze powder, water bottles and nether wart, and carries finished potions home."
-lore1 = "Stands per golem"
+name = "Brewmaster"
+description = "Sneak and right-click a brewing stand near your Sorter golem with a finished potion to set the stand's recipe. The Sorter then brews it from its home chest, every step from water to splash or lingering, and carries the potions home. Your Lingering Brew and Super Heated Brew apply as if you owned the stand."
+usage = "Sneak + right-click a brewing stand with a potion"
+lore1 = "Stands per Sorter"
+lore2 = "Reach in blocks"
 
 [mutated.signature.golemancy.brewing.third]
 name = "Brewed Rune"
@@ -344,10 +415,12 @@ lore1 = "Orb reach in blocks"
 lore2 = "Most experience points held"
 
 [mutated.signature.golemancy.chronos.second]
-name = "Dormant Hours"
-description = "Each Dormant Golem you carry banks the time it sleeps into the Time in a Bottle you carry."
-lore1 = "Bottle time per golem per hour"
-lore2 = "Most time banked"
+name = "Still Sentry"
+description = "A golem you tell to hold, or a Guardian working a Guard Node, projects a still field. Hostile mobs inside move and attack slower, and their shots lose most of their speed and drop. Bosses are slowed 15 percent and enemy players get Slowness I; boss shots fly on untouched."
+usage = "Tell a golem to hold, or set a Guardian to work a Guard Node"
+lore1 = "Field radius in blocks"
+lore2 = "Slow on hostile mobs"
+lore3 = "Golems that hold a field at once"
 
 [mutated.signature.golemancy.rift.first]
 name = "Void Deposit"
@@ -361,12 +434,17 @@ lore1 = "Golems held in the ender chest"
 
 [mutated.signature.golemancy.swords.third]
 name = "Golem Whetstone"
-description = "Copper golems at home with a grindstone in reach sharpen swords in their home chest, as Whetstone Ritual does, so your spare blades are ready when you pick them up."
+description = "Stand by one of your copper golems working beside a grindstone with a sword in hand and it sharpens the blade, as Whetstone Ritual does, so it hits harder for a while after you head out."
 lore1 = "Stays sharp for"
 lore2 = "Time per sword"
 lore3 = "Extra damage per hit"
 
 [mutated.signature.golemancy.architect.third]
-name = "Runner Golem"
-description = "When the stack in your hand runs out while you build, a nearby Gatherer golem brings a matching stack from its home chest."
-lore1 = "Max Gatherer distance in blocks"
+name = "Siege Ladder"
+description = "When your fighting golems cannot reach a mob on a ledge, pillar or across a gap, they build a scaffold ramp to it and climb up. Their first hit after the climb is stronger and knocks the mob down."
+usage = "Passive"
+lore1 = "Most height or gap a ramp spans in blocks"
+lore2 = "Most blocks per ramp"
+lore3 = "Ramp blocks per second"
+lore4 = "Extra damage of the first hit after the climb"
+lore5 = "Time between ramps per golem"

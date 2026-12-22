@@ -45,7 +45,6 @@ public final class PetFx {
   /** Clears whatever the pet was shown carrying. */
   public static void release(EntityRef pet) {
     GuardFx.hide(pet, TamingDeclarations.LAYER_MOUTH);
-    GuardFx.hide(pet, TamingDeclarations.LAYER_ORBS);
   }
 
   /**

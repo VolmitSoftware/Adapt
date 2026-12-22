@@ -6,17 +6,22 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInRig;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -24,10 +29,18 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Seaborne leading Chronos, first ability: a thrown trident's hit repeats a moment later as a Temporal Echo. */
 public final class EchoTrident extends PairAbility<EchoTrident.Config> {
+  /** Ticks the echo's shade spends flying in before it strikes. */
+  static final int APPROACH = 5;
+  private static final ParticleSpec SAND = Particles.dust(SkillMaterial.CHRONOS_SAND, 0.8F);
   private final Cooldowns stormed = cooldowns();
 
   public EchoTrident(MutationSlot slot) {
@@ -61,8 +74,36 @@ public final class EchoTrident extends PairAbility<EchoTrident.Config> {
     int level = use.level();
     double damage = e.damage() * byLevel(getConfig().shareByLevel, level);
     boolean storm = level >= getConfig().stormLevel;
-    AdaptApi.scheduler().runEntity(target, () -> echo(player, target, damage, storm), getConfig().delayTicks);
+    int delay = Math.max(0, getConfig().delayTicks);
+    int pre = Math.min(APPROACH, delay);
+    Vec3 dir = e.damager().velocity();
+    Vec3 heading = dir.lengthSquared() < 1.0E-6D ? Vec3.UP : dir.normalize();
+    if (pre > 0) {
+      if (delay - pre <= 0) {
+        approach(player, target, heading, pre);
+      } else {
+        AdaptApi.scheduler().runEntity(target, () -> approach(player, target, heading, pre), delay - pre);
+      }
+    }
+    AdaptApi.scheduler().runEntity(target, () -> echo(player, target, damage, storm), delay);
     return Outcome.INSTANT;
+  }
+
+  /** The echo's shade flying back in along the throw, {@code pre} ticks before it lands; nothing for a corpse. */
+  private void approach(PlayerRef player, LivingRef target, Vec3 dir, int pre) {
+    if (target.isDead() || !target.isValid()) {
+      return;
+    }
+    AtomicBoolean rig = new AtomicBoolean();
+    Loc centre = target.location().add(0D, target.height() * 0.5D, 0D);
+    Fx.cue(this, target, new FxCue(SeaborneDeclarations.Cues.ECHO_TRIDENT, FxArgs.builder().vector("dir", dir)
+            .integer("pre", pre).number("height", target.height()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+          if (rig.compareAndSet(false, true)) {
+            FlyInRig.fly(this, SeaborneKit.item(SeaborneKit.TRIDENT, 1), centre.add(dir.multiply(-2D)), centre,
+                new FlyInSpec(1, pre, 0D, null), player, DisplayRig::fallbackViewer);
+          }
+        });
   }
 
   private void echo(PlayerRef player, LivingRef target, double damage, boolean storm) {
@@ -70,11 +111,13 @@ public final class EchoTrident extends PairAbility<EchoTrident.Config> {
       return;
     }
     AbilityDamage.deal(target, damage, player);
-    cue(target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.ECHO_TRIDENT,
-            FxArgs.builder().vector("from", player.eyeLocation().position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
-        player, (FxEmitter fx) -> fx
-            .particle(Particles.END_ROD, 8, 0D, 0D, 0D, 0.3D, 0.02D)
-            .sound(Sounds.ITEM_TRIDENT_HIT, 0.5F, 1.6F));
+    if (!target.isDead() && target.isValid()) {
+      Fx.cue(this, target.location().add(0D, target.height() * 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.ECHO_STRIKE,
+              FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+          .particle(SAND, 6, 0D, 0D, 0D, 0.3D, 0.02D)
+          .particle(Particles.SPLASH, 6, 0D, 0D, 0D, 0.3D, 0.05D)
+          .sound(Sounds.ITEM_TRIDENT_HIT, 0.6F, 1.4F));
+    }
     if (storm && SeaborneKit.wet(player) && SeaborneKit.strikeable(player, target)
         && stormed.isReady(target.uuid(), getConfig().stormGapMillis)) {
       double bolt = SeaborneKit.stormDamage(player);

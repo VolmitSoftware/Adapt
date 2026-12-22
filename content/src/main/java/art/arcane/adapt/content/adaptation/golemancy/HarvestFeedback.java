@@ -24,7 +24,7 @@ final class HarvestFeedback {
 
   static void play(Adaptation<?> source, GolemContext golem, Loc at, Kind kind) {
     PlayerRef owner = golem.owner();
-    GolemWorkMotion.swing(golem, at);
+    GolemWorkMotion.swing(golem.golem(), at);
     Id sound = switch (kind) {
       case HARVEST -> Sounds.BLOCK_CROP_BREAK;
       case PICK -> Sounds.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES;

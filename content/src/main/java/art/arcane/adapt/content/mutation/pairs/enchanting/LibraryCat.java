@@ -84,7 +84,7 @@ public final class LibraryCat extends PairAbility<LibraryCat.Config> {
   @ConfigDescription("Your cat sitting near the enchanting table adds bookshelf power to its offers.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Bookshelf power the cat adds at levels 1, 2 and 3.", impact = "Higher values give better offers.")
-    int[] powerByLevel = {1, 2, 3};
+    int[] powerByLevel = {3, 5, 8};
     @ConfigDoc(value = "Blocks from the table the cat may sit.", impact = "Higher values let the cat sit farther away.")
     double radius = 3D;
   }

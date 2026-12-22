@@ -72,7 +72,7 @@ public final class DeepMasterwork extends PairAbility<DeepMasterwork.Config> {
   @ConfigDescription("A Masterwork pickaxe breaks deepslate and obsidian faster, on top of Deep Core and Obsidian Rush.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra break speed at levels 1, 2 and 3.", impact = "Higher values dig the deep stone faster.")
-    double[] speedByLevel = {0.1D, 0.2D, 0.3D};
+    double[] speedByLevel = {0.2D, 0.4D, 0.65D};
     @ConfigDoc(value = "Ticks each surge of speed lasts, renewed while you keep digging.", impact = "Higher values keep the speed up between blocks.")
     int durationTicks = 40;
   }

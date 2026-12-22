@@ -6,7 +6,7 @@
       "class": "Slipstream",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/agility/upgraded/Slipstream.java",
       "fuses": ["adapt:agility/wind_up", "adapt:agility/slipstream_slide", "adapt:agility/marathoner"],
-      "triggers": ["PlayerMoveEvent", "PlayerToggleSprintEvent", "PlayerToggleSneakEvent", "EntityExhaustionEvent", "PlayerQuitEvent", "PlayerDeathEvent", "PlayerTeleportEvent"]
+      "triggers": ["PlayerMoveEvent", "PlayerToggleSprintEvent", "PlayerToggleSneakEvent", "EntityExhaustionEvent", "PlayerQuitEvent", "PlayerDeathEvent", "PlayerTeleportEvent", "PlayerChangedWorldEvent"]
     },
     {
       "name": "adapt:agility/upgrade/skyrunner",

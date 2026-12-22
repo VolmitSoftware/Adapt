@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.discovery;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
@@ -9,6 +10,8 @@ import art.arcane.adapt.platform.world.ChunkStructures;
 import art.arcane.adapt.platform.world.GeneratedStructure;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Queue;
@@ -16,18 +19,54 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
-final class GeneratedStructureSearch {
+/** Reads structure starts from chunks that were already generated, a few chunks per tick, without generating any. */
+public final class GeneratedStructureSearch {
   static final int REQUESTS_PER_TICK = 8;
   static final int MAX_IN_FLIGHT = 16;
+  static final GeneratedStructureSearch SHARED = new GeneratedStructureSearch();
 
   private final Queue<Sweep> pending = new ConcurrentLinkedQueue<>();
   private final AtomicInteger inFlight = new AtomicInteger();
   private final AtomicBoolean unavailable = new AtomicBoolean();
   private volatile boolean closed;
+
+  /**
+   * The supported structures whose centre lies within {@code radius} blocks of the player, from chunks already
+   * generated, nearest first; {@code found} runs on the player's thread once the search ends. Spread over ticks while
+   * Sixth Sense ticks.
+   */
+  public static void near(PlayerRef player, int radius, Consumer<List<GeneratedStructure>> found) {
+    Loc origin = player.location();
+    WorldRef world = origin.world();
+    if (world == null || radius <= 0) {
+      AdaptApi.scheduler().runEntity(player, () -> found.accept(List.of()));
+      return;
+    }
+    double range = Math.min(DiscoverySixthSense.HARD_MAX_RANGE, radius);
+    List<Candidate> candidates = new CopyOnWriteArrayList<>();
+    Sweep sweep = SHARED.begin(new Request(UUID.randomUUID(), world, world.uid(), origin.x(), origin.z(), range,
+        DiscoveryStructures.SENSED, candidates::add));
+    sweep.onDone(() -> AdaptApi.scheduler().runEntity(player, () -> found.accept(nearest(candidates, origin))));
+  }
+
+  static List<GeneratedStructure> nearest(List<Candidate> candidates, Loc origin) {
+    List<Candidate> sorted = new ArrayList<>(candidates);
+    sorted.sort(Comparator.comparingDouble((Candidate candidate) -> {
+      double dx = candidate.x() - origin.x();
+      double dz = candidate.z() - origin.z();
+      return dx * dx + dz * dz;
+    }));
+    List<GeneratedStructure> structures = new ArrayList<>(sorted.size());
+    for (Candidate candidate : sorted) {
+      structures.add(new GeneratedStructure(candidate.structure(), candidate.type(), candidate.bounds()));
+    }
+    return structures;
+  }
 
   Sweep begin(Request request) {
     Sweep sweep = new Sweep(request);
@@ -57,6 +96,8 @@ final class GeneratedStructureSearch {
         sweep.exhausted = true;
         if (sweep.inFlight.get() > 0) {
           pending.add(sweep);
+        } else {
+          sweep.finish();
         }
         continue;
       }
@@ -126,7 +167,7 @@ final class GeneratedStructureSearch {
         double z = bounds.minZ() + bounds.widthZ() * 0.5D;
         if (sweep.withinRange(x, z)) {
           sweep.request.found().accept(new Candidate(sweep.request.id(), sweep.request.worldId(), x, z,
-              generated.structure(), DiscoverySixthSense.structureName(generated.structure(), type),
+              generated.structure(), type, DiscoverySixthSense.structureName(generated.structure(), type),
               DiscoverySixthSense.structureSymbol(type), bounds));
         }
       }
@@ -153,15 +194,19 @@ final class GeneratedStructureSearch {
   }
 
   private void complete(Sweep sweep) {
-    sweep.inFlight.decrementAndGet();
+    int left = sweep.inFlight.decrementAndGet();
     inFlight.decrementAndGet();
+    if (left <= 0 && sweep.exhausted) {
+      sweep.finish();
+    }
   }
 
   record Request(UUID id, WorldRef world, UUID worldId, double x, double z, double range, List<Id> types,
                  Consumer<Candidate> found) {
   }
 
-  record Candidate(UUID sweepId, UUID worldId, double x, double z, Id structure, String name, String symbol, Box bounds) {
+  record Candidate(UUID sweepId, UUID worldId, double x, double z, Id structure, Id type, String name, String symbol,
+                   Box bounds) {
   }
 
   static final class Sweep {
@@ -172,6 +217,9 @@ final class GeneratedStructureSearch {
     private final AtomicBoolean cancelled = new AtomicBoolean();
     private final AtomicBoolean failureLogged = new AtomicBoolean();
     private final AtomicInteger inFlight = new AtomicInteger();
+    private final AtomicBoolean finished = new AtomicBoolean();
+    private final AtomicBoolean ran = new AtomicBoolean();
+    private volatile Runnable done;
     private volatile boolean exhausted;
 
     private Sweep(Request request) {
@@ -191,6 +239,26 @@ final class GeneratedStructureSearch {
           references.add(new Position(position.x(), position.z()));
           exhausted = false;
         }
+      }
+    }
+
+    /** Runs {@code action} once when the sweep has read every chunk it will read. */
+    void onDone(Runnable action) {
+      done = action;
+      if (finished.get()) {
+        runDone();
+      }
+    }
+
+    private void finish() {
+      finished.set(true);
+      runDone();
+    }
+
+    private void runDone() {
+      Runnable action = done;
+      if (action != null && ran.compareAndSet(false, true)) {
+        action.run();
       }
     }
 

@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.herbalism;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -41,11 +42,13 @@ import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
@@ -53,6 +56,8 @@ import java.util.List;
 
 public class HerbalismHungryShield extends SimpleAdaptation<HerbalismHungryShield.Config> {
   public static final Rgb SHANK_AMBER = new Rgb(210, 140, 40);
+  private static final Id BREAD = Id.minecraft("bread");
+  private static final Id DRIPLEAF_TILT = Id.minecraft("block.big_dripleaf.tilt_down");
   public static final Id ID = Id.adapt("herbalism/hungry_shield");
   public static final PlayerPreference<CommonPreferences.Toggle> FOOD_RESERVE = CommonPreferences.toggle("food-reserve", Text.key("adapt.herbalism.preferences.herbalismhungryshield.food-reserve"), CommonPreferences.Toggle.OFF);
   public static final PlayerPreference<CommonPreferences.Toggle> BASICS = CommonPreferences.toggle("basics", Text.key("adapt.herbalism.preferences.herbalismhungryshield.basics"), CommonPreferences.Toggle.ON);
@@ -153,24 +158,29 @@ public class HerbalismHungryShield extends SimpleAdaptation<HerbalismHungryShiel
 
   public static void absorbFx(Adaptation<?> owner, PlayerRef p, double ringRadius, int intensity) {
     hudFlash(p, SHANK_AMBER);
-    HerbalismFidelity.cue(owner, p.location().add(0, 1, 0), "hunger_guard", FxArgs.builder().number("radius", ringRadius)
+    HerbalismFidelity.cue(owner, (EntityRef) p, "hunger_guard", FxArgs.builder().number("radius", ringRadius)
         .integer("intensity", intensity).build(), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-          Looks.waveRig(owner, p.location(), 0.3D, ringRadius, 8, new Rgb(210, 140, 40), FxKind.AESTHETIC, p);
-          fx.burst(Particles.CRIT, intensity, 0.5D)
-              .chord(Sounds.ITEM_SHIELD_BLOCK, 0.5F, 0.9F, Sounds.BLOCK_GRASS_BREAK, 0.4F, 0.7F);
+          Looks.waveRig(owner, p.location(), 0.3D, ringRadius, 8, SHANK_AMBER, FxKind.AESTHETIC, p);
+          ItemRef bread = AdaptApi.platform().host().items().create(BREAD, 1);
+          fx.particle(Particles.itemCrack(bread), Math.min(6, Math.max(1, intensity)), 0D, 0.9D, 0D, 0.35D, 0.05D)
+              .chord(Sounds.ENTITY_GENERIC_EAT, 0.35F, 0.7F, Sounds.BLOCK_GRASS_BREAK, 0.3F, 0.8F);
         });
   }
 
-  /** The hunger shanks that pay flash on the HUD of a player whose client draws screen effects. */
+  /** The hunger shanks that pay tint the HUD edge of a player whose client draws screen effects. */
   public static boolean hudFlash(PlayerRef p, Rgb color) {
-    return ExcavationFidelity.screen(p, ScreenFx.pulse(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.35F, 8).color(color));
+    return ExcavationFidelity.screen(p, flash(color));
+  }
+
+  static ScreenFx flash(Rgb color) {
+    return new ScreenFx(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.25F, 4, 20, 8, null).color(color);
   }
 
   public static void shieldBreakFx(Adaptation<?> owner, PlayerRef p) {
     HerbalismFidelity.cue(owner, p.location().add(0, 1, 0), "hunger_break", FxArgs.EMPTY, FxPriority.TRANSITION,
         FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
             .burst(Particles.SMOKE, 3, 0.3D)
-            .chord(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.6F, Sounds.ITEM_SHIELD_BLOCK, 0.3F, 0.5F));
+            .sound(DRIPLEAF_TILT, 0.5F, 0.7F));
   }
 
   @ConfigDescription("Take damage to your hunger before your health, covering more damage types as the adaptation levels up.")

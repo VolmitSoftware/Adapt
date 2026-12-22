@@ -177,7 +177,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
 
   void pack(PlayerRef player, GolemHandle handle) {
     int level = getActiveLevel(player);
-    if (level < 1 || !player.uuid().equals(handle.owner())) {
+    if (level < 1 || handle.summoned() || !player.uuid().equals(handle.owner()) || GolemancyRuntime.excluded(handle.entity())) {
       return;
     }
     if (busy(player.uuid(), handle.entity().uuid(), System.currentTimeMillis())) {
@@ -192,6 +192,57 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     }
     packOnGolemThread(player, handle, PackRite.Ending.CARRY, () -> {
     });
+  }
+
+  /**
+   * Packs the player's golem into its Dormant Golem item at once, with no channel and no cooldown; the body is removed only
+   * after its state is saved. False when the golem is not the player's, is busy or cannot be packed now.
+   */
+  public boolean packNow(PlayerRef player, GolemHandle handle) {
+    if (handle.isRetired() || handle.summoned() || !player.uuid().equals(handle.owner()) || GolemancyRuntime.excluded(handle.entity())
+        || GolemancyRuntime.registry().isEmpty() || busy(player.uuid(), handle.entity().uuid(), System.currentTimeMillis())) {
+      return false;
+    }
+    packOnGolemThread(player, handle, PackRite.Ending.CARRY, () -> {
+    });
+    return true;
+  }
+
+  /**
+   * Awakens the Dormant Golem {@code dormant} in the cell at {@code at} after the usual checks (open cell, caps, build
+   * permission). The item must be in one of the player's hands; on READY one is taken, on any refusal it stays.
+   */
+  public AwakenVerdict awakenAt(PlayerRef player, ItemRef dormant, Loc at) {
+    PackedGolem item = GolemItems.packedGolemOf(dormant).orElse(null);
+    GolemSnapshot snapshot = item == null ? null : GolemSnapshot.fromJson(item.state())
+        .filter(read -> read.id().equals(item.golemId()) && read.owner().equals(item.owner()))
+        .orElse(null);
+    Loc cell = new Loc(at.world(), at.blockX() + 0.5D, at.blockY(), at.blockZ() + 0.5D).withRotation(player.location().yaw() + 180F, 0F);
+    Hand hand = handHolding(player.inventory(), item);
+    if (item != null && hand == null) {
+      return AwakenVerdict.UNAVAILABLE;
+    }
+    Awaken awaken = new Awaken(player, hand, item, snapshot, cell, dormant.type(), GolemancyRuntime.registry().orElse(null), getActiveLevel(player));
+    BlockStateRef replaced = at.world().blockAt(at.blockX(), at.blockY(), at.blockZ()).state();
+    AwakenVerdict verdict = StasisRules.awakenVerdict(assess(awaken, !replaced.isSolid(), replaced, placeAllowed(player, cell)));
+    switch (verdict) {
+      case READY -> deploy(awaken);
+      case VOID -> crumble(awaken, null);
+      default -> deny(player, verdict, snapshot);
+    }
+    return verdict;
+  }
+
+  private static @Nullable Hand handHolding(PlayerInventoryRef inventory, @Nullable PackedGolem item) {
+    if (item == null) {
+      return null;
+    }
+    for (Hand hand : Hand.values()) {
+      if (GolemItems.packedGolemOf(inventory.hand(hand)).filter(item::equals).isPresent()) {
+        return hand;
+      }
+    }
+    return null;
   }
 
   void recall(PlayerRef player, GolemHandle handle) {
@@ -260,7 +311,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
       crumble(awaken, null);
       return;
     }
-    AwakenVerdict verdict = StasisRules.awakenVerdict(assess(awaken, e));
+    AwakenVerdict verdict = StasisRules.awakenVerdict(assess(awaken, spaceClear(e), e.replacedState(), e.canBuild() && placeAllowed(player, awaken.at())));
     switch (verdict) {
       case READY -> deploy(awaken);
       case VOID -> crumble(awaken, null);
@@ -363,7 +414,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     forget(channel);
     PackShow show = channel.show();
     show.commit();
-    packNow(channel.owner(), channel.handle(), show, () -> {
+    packShown(channel.owner(), channel.handle(), show, () -> {
     });
   }
 
@@ -433,7 +484,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
         face(handle.entity(), player);
         show.start();
         show.commit();
-        packNow(player, handle, show, refused);
+        packShown(player, handle, show, refused);
       }
     };
     if (!AdaptApi.scheduler().runEntity(handle.entity(), packing, gone)) {
@@ -441,7 +492,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     }
   }
 
-  private void packNow(PlayerRef player, GolemHandle handle, PackShow show, Runnable refused) {
+  private void packShown(PlayerRef player, GolemHandle handle, PackShow show, Runnable refused) {
     GolemRegistry registry = GolemancyRuntime.registry().orElse(null);
     if (registry == null || handle.isRetired()) {
       show.failed();
@@ -500,7 +551,7 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     }
   }
 
-  private AwakenCheck assess(Awaken awaken, BlockPlaceEvent e) {
+  private AwakenCheck assess(Awaken awaken, boolean spaceClear, BlockStateRef replaced, boolean buildAllowed) {
     PlayerRef player = awaken.player();
     PackedGolem item = awaken.item();
     GolemSnapshot snapshot = awaken.snapshot();
@@ -510,12 +561,10 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     Optional<GolemRoster.GolemEntry> entry = item == null ? Optional.empty() : roster.flatMap(known -> known.golem(item.golemId()));
     GolemRegistry.BindBlock block = registry == null || snapshot == null ? null : registry.awakenBlock(awaken.at(), snapshot).orElse(null);
     boolean bodyUnlocked = binding != null && snapshot != null && binding.bodyUnlocked(player, snapshot.body());
-    BlockStateRef replaced = e.replacedState();
     boolean waterlogged = "true".equals(replaced.property("waterlogged"));
     return new AwakenCheck(snapshot != null, item != null && player.uuid().equals(item.owner()), worldEnabled(awaken.at()), awaken.level(),
         roster.isPresent(), entry.map(GolemRoster.GolemEntry::status).orElse(null), entry.filter(known -> !known.revoked() && known.holds(item.state())).isPresent(),
-        bodyUnlocked, block, spaceClear(e), replaced.type(), waterlogged, snapshot == null ? null : snapshot.body(),
-        e.canBuild() && placeAllowed(player, awaken.at()));
+        bodyUnlocked, block, spaceClear, replaced.type(), waterlogged, snapshot == null ? null : snapshot.body(), buildAllowed);
   }
 
   private void deploy(Awaken awaken) {
@@ -595,7 +644,10 @@ public class GolemStasis extends SimpleAdaptation<GolemStasis.Config> {
     }
   }
 
-  private static void consumeOne(PlayerInventoryRef inventory, Hand hand, PackedGolem item) {
+  private static void consumeOne(PlayerInventoryRef inventory, @Nullable Hand hand, PackedGolem item) {
+    if (hand == null) {
+      return;
+    }
     ItemRef held = inventory.hand(hand);
     if (held.isEmpty() || GolemItems.packedGolemOf(held).filter(item::equals).isEmpty()) {
       return;

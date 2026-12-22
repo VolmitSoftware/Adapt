@@ -44,15 +44,15 @@ class BrewedDeliveryTest {
   }
 
   @Test
-  void aFinishedBrewSendsOneBottleToYourEnderChest() {
+  void aFinishedBrewSendsTwoBottlesToYourEnderChest() {
     bench.ability("brewing", "rift", AbilitySlot.SECOND, 1);
     bench.handler("brewing", "rift", AbilitySlot.SECOND, BrewedDelivery.class);
 
     BrewEvent brew = brew(bench.player.uuid());
 
     assertThat(brew.results().get(0).isEmpty()).isTrue();
-    assertThat(brew.results().get(1).isEmpty()).isFalse();
-    assertThat(bench.player.enderChest().contains(Id.minecraft("potion"), 1)).isTrue();
+    assertThat(brew.results().get(1).isEmpty()).isTrue();
+    assertThat(bench.player.enderChest().contains(Id.minecraft("potion"), 2)).isTrue();
   }
 
   @Test
@@ -75,9 +75,9 @@ class BrewedDeliveryTest {
 
     BrewEvent brew = bench.adapt.post(new BrewEvent(stand, FakeItem.of("sugar"), List.of(), results, 10, 0));
 
-    assertThat(brew.results().getFirst().amount()).isEqualTo(2);
-    assertThat(bench.player.enderChest().contains(three.type(), 1)).isTrue();
-    assertThat(bench.player.enderChest().contains(three.type(), 2)).isFalse();
+    assertThat(brew.results().getFirst().amount()).isOne();
+    assertThat(bench.player.enderChest().contains(three.type(), 2)).isTrue();
+    assertThat(bench.player.enderChest().contains(three.type(), 3)).isFalse();
   }
 
   @Test

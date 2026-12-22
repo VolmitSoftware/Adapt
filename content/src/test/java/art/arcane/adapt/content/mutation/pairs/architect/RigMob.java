@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.platform.entity.CopperGolemState;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -12,9 +13,22 @@ import art.arcane.adapt.testkit.FakeLiving;
 final class RigMob extends FakeLiving implements MobRef {
   private LivingRef target;
   private Loc pathedTo;
+  private boolean sized;
 
   RigMob(Id type, Loc at) {
     super(type, at);
+  }
+
+  /** Reads the max health attribute once a test has set its base, and the fake's 20 until then. */
+  @Override
+  public double maxHealth() {
+    return sized ? attributeValue(Attributes.MAX_HEALTH) : super.maxHealth();
+  }
+
+  @Override
+  public void setAttributeBase(Id attribute, double value) {
+    sized |= Attributes.MAX_HEALTH.equals(attribute);
+    super.setAttributeBase(attribute, value);
   }
 
   Loc pathedTo() {

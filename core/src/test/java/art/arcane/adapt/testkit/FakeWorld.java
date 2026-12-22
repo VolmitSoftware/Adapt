@@ -37,6 +37,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 /**
@@ -75,6 +76,7 @@ public final class FakeWorld implements WorldRef {
   private final List<ChunkPos> generatedRequests = new ArrayList<>();
   private final Map<Id, LocatedStructure> nearestStructures = new HashMap<>();
   private final Map<Id, List<ItemRef>> dropTable = new HashMap<>();
+  private final Map<Id, Function<Loc, FakeEntity>> spawnKinds = new HashMap<>();
   private Environment environment = Environment.NORMAL;
   private boolean storm;
   private boolean thundering;
@@ -91,6 +93,12 @@ public final class FakeWorld implements WorldRef {
   public FakeWorld environment(Environment environment, long seed) {
     this.environment = environment;
     this.seed = seed;
+    return this;
+  }
+
+  /** What {@link #spawn} makes for {@code type}, such as a mob where a plain entity would not do. */
+  public FakeWorld spawns(Id type, Function<Loc, FakeEntity> make) {
+    spawnKinds.put(type, make);
     return this;
   }
 
@@ -531,7 +539,9 @@ public final class FakeWorld implements WorldRef {
 
   @Override
   public EntityRef spawn(Id entityType, Loc location, Consumer<EntityRef> prepare) {
-    FakeEntity entity = THROWN.contains(entityType) ? new FakeProjectile(entityType, location) : new FakeEntity(entityType, location);
+    Function<Loc, FakeEntity> kind = spawnKinds.get(entityType);
+    FakeEntity entity = kind != null ? kind.apply(location)
+        : THROWN.contains(entityType) ? new FakeProjectile(entityType, location) : new FakeEntity(entityType, location);
     if (entity instanceof FakeProjectile) {
       entity.setTicksLived(0);
     }

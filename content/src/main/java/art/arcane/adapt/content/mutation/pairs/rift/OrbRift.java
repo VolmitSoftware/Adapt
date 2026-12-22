@@ -81,7 +81,7 @@ public final class OrbRift extends PairAbility<OrbRift.Config> {
   @ConfigDescription("Experience orbs near where you left come through the rift with you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks from where you left within which orbs come along, at levels 1, 2 and 3.", impact = "Higher values gather orbs from farther away.")
-    double[] reachByLevel = {6D, 9D, 12D};
+    double[] reachByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Most orb entities moved by one teleport, at most 32.", impact = "Higher values move more orbs at a time at some cost.")
     int maxOrbs = 32;
   }

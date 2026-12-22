@@ -55,12 +55,12 @@ class RunningRamTest {
   }
 
   @Test
-  void aChargeAtFullSpeedAddsTwoAtTheFirstLevel() {
+  void aChargeAtFullSpeedAddsThreeAtTheFirstLevel() {
     learn(1);
     double walking = bench.kit.hit(bench.player, zombie, 5D, false).damage();
     run(0.6D);
 
-    assertThat(bench.kit.hit(bench.player, zombie, 5D, false).damage() - walking).isCloseTo(2D, within(0.25D));
+    assertThat(bench.kit.hit(bench.player, zombie, 5D, false).damage() - walking).isCloseTo(3D, within(0.25D));
   }
 
   @Test

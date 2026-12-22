@@ -16,15 +16,17 @@ import art.arcane.adapt.api.viewer.HudWidgets;
 import art.arcane.adapt.api.viewer.ScreenPort;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.NetherDeclarations;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
-/**
- * Nether leading Herbalism, third ability: food Blaze Leech gives you gets Herbalist's Hippo's bonus too, so a fight
- * in the fire keeps you fed.
- */
+import java.util.List;
+
+/** Blaze Leech feeds the player and sends a wave of heat through nearby hostile creatures. */
 public final class LeechFeast extends LeechAbility<LeechFeast.Config> {
   public LeechFeast(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cooked_porkchop"));
@@ -33,6 +35,8 @@ public final class LeechFeast extends LeechAbility<LeechFeast.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().hippoShareByLevel, level), 0), 1);
+    statLore(v, byLevel(getConfig().radiusByLevel, level), 2);
+    statLore(v, byLevel(getConfig().damageByLevel, level), 3);
   }
 
   @Override
@@ -44,8 +48,14 @@ public final class LeechFeast extends LeechAbility<LeechFeast.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int bonus = (int) Math.round(hippoBonus(player) * byLevel(getConfig().hippoShareByLevel, use.level()));
+    double radius = byLevel(getConfig().radiusByLevel, use.level());
+    double damage = byLevel(getConfig().damageByLevel, use.level());
+    List<LivingRef> hit = NetherKit.blast(this, player, player.location(), radius, damage,
+        0.5D, getConfig().searTicks, 0D, 0D,
+        (LivingRef mob) -> mob.has(EntityTrait.MONSTER) && !(mob instanceof PlayerRef)
+            && !TargetRules.claimed(mob) && !TargetRules.isBoss(mob) && !TargetRules.isAlly(player, mob));
     if (bonus <= 0 || player.foodLevel() >= 20) {
-      return Outcome.MISSED;
+      return hit.isEmpty() ? Outcome.MISSED : Outcome.INSTANT;
     }
     int before = player.foodLevel();
     HerbalismHungryHippo.feed(player, bonus);
@@ -68,9 +78,15 @@ public final class LeechFeast extends LeechAbility<LeechFeast.Config> {
     return 2 + (hippo == null || !hippo.isEnabled() ? 0 : NetherKit.heldLevel(hippo, player));
   }
 
-  @ConfigDescription("Food from Blaze Leech also gets Herbalist's Hippo's bonus.")
+  @ConfigDescription("Blaze Leech sears nearby hostiles even at full hunger and grants extra food when hungry.")
   public static class Config extends LeechAbility.Config {
     @ConfigDoc(value = "Share of Herbalist's Hippo's bonus each feed adds, at levels 1, 2 and 3.", impact = "Higher values keep you fuller.")
     double[] hippoShareByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Heat wave radius in blocks.", impact = "Larger values reach more hostiles.")
+    int[] radiusByLevel = {4, 6, 8};
+    @ConfigDoc(value = "Damage at the centre of the wave.", impact = "Damage falls to half at the edge.")
+    double[] damageByLevel = {3D, 4.5D, 6D};
+    @ConfigDoc(value = "Time in ticks the wave sears a hostile.", impact = "Higher values prolong the burn.")
+    int searTicks = 60;
   }
 }

@@ -49,7 +49,7 @@ class ArmedServantTest {
   }
 
   @Test
-  void aServantRaisedWithASwordCarriesACopyAtHalfItsDamage() {
+  void aServantRaisedWithASwordCarriesACopyAtSeventyPercentDamage() {
     bench.ability("tragoul", "swords", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("tragoul", "swords", AbilitySlot.SECOND, ArmedServant.class)).isNotNull();
     ItemRef sword = FakeItem.of("iron_sword");
@@ -62,7 +62,7 @@ class ArmedServantTest {
     assertThat(carried.type()).isEqualTo(Id.minecraft("iron_sword"));
     assertThat(carried.enchantmentLevel(SHARPNESS)).isEqualTo(3);
     assertThat(bench.player.inventory().offHand().type()).isEqualTo(Id.minecraft("iron_sword"));
-    assertThat(hit.damage()).isCloseTo(5D, within(1.0E-9D));
+    assertThat(hit.damage()).isCloseTo(7D, within(1.0E-9D));
   }
 
   @Test

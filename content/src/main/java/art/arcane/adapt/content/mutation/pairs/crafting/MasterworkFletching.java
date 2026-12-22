@@ -105,7 +105,7 @@ public final class MasterworkFletching extends PairAbility<MasterworkFletching.C
     @ConfigDoc(value = "Extra speed of a Masterwork arrow at levels 1, 2 and 3.", impact = "Higher values make Masterwork arrows fly faster and hit harder.")
     double[] speedByLevel = {0.1D, 0.2D, 0.3D};
     @ConfigDoc(value = "Extra mobs a Masterwork arrow pierces at levels 1, 2 and 3.", impact = "Higher values let arrows pass through more mobs.")
-    int[] pierceByLevel = {0, 0, 1};
+    int[] pierceByLevel = {0, 1, 2};
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
     List<String> launchers = new ArrayList<>(ShotFilter.ANY);
   }

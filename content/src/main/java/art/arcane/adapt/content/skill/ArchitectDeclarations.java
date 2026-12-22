@@ -57,14 +57,14 @@ public final class ArchitectDeclarations {
 
   public static final Binding BIND_PLACEMENT = bind(Id.adapt("architect/placement"), VanillaAction.SNEAK, Gesture.HOLD,
       Id.adapt("architect/placement"), BindingOwners.pair("architect", "hunter", AbilitySlot.SECOND), BindingOwners.pair("architect", "pickaxe", AbilitySlot.FIRST),
-      BindingOwners.pair("architect", "axes", AbilitySlot.FIRST), BindingOwners.pair("architect", "chronos", AbilitySlot.THIRD), BindingOwners.pair("architect", "herbalism", AbilitySlot.FIRST),
+      BindingOwners.pair("architect", "chronos", AbilitySlot.THIRD), BindingOwners.pair("architect", "herbalism", AbilitySlot.FIRST),
       BindingOwners.pair("architect", "rift", AbilitySlot.SECOND), BindingOwners.pair("architect", "seaborne", AbilitySlot.FIRST),
       BindingOwners.pair("brewing", "architect", AbilitySlot.THIRD));
   public static final Binding BIND_SCAFFOLD = bind(Id.adapt("architect/scaffold"), VanillaAction.SNEAK, Gesture.HOLD,
       Id.adapt("architect/scaffolder"), BindingOwners.pair("architect", "hunter", AbilitySlot.FIRST), BindingOwners.pair("architect", "seaborne", AbilitySlot.SECOND));
   public static final Binding BIND_SNEAK_PLACE = bind(Id.adapt("architect/sneak_place"), VanillaAction.SNEAK,
       Gesture.HOLD, BindingOwners.pair("architect", "brewing", AbilitySlot.FIRST), BindingOwners.pair("architect", "swords", AbilitySlot.SECOND),
-      BindingOwners.pair("architect", "axes", AbilitySlot.THIRD), BindingOwners.pair("architect", "stealth", AbilitySlot.FIRST));
+      BindingOwners.pair("architect", "stealth", AbilitySlot.FIRST));
   public static final Binding BIND_ROTATE = bind(Id.adapt("architect/rotate"), VanillaAction.ATTACK, Gesture.PRESS,
       Id.adapt("architect/smart_shape"));
   public static final Binding BIND_STONECUTTER = bind(Id.adapt("architect/stonecutter"), VanillaAction.ATTACK,
@@ -85,13 +85,13 @@ public final class ArchitectDeclarations {
       Gesture.PRESS, Id.adapt("architect/upgrade/skyhook"));
   public static final Binding BIND_ERASER = bind(Id.adapt("architect/eraser"), VanillaAction.SNEAK, Gesture.HOLD,
       BindingOwners.pair("architect", "unarmed", AbilitySlot.FIRST), BindingOwners.pair("architect", "unarmed", AbilitySlot.THIRD));
-  public static final Binding BIND_RECUT = bind(Id.adapt("architect/recut"), VanillaAction.SNEAK, Gesture.HOLD,
+  public static final Binding BIND_BREAKDOWN = bind(Id.adapt("architect/breakdown"), VanillaAction.SNEAK, Gesture.HOLD,
       BindingOwners.pair("architect", "crafting", AbilitySlot.SECOND));
 
   /** Every binding the skill declares, in declaration order. */
   public static final List<Binding> BINDINGS = List.of(BIND_PLACEMENT, BIND_SCAFFOLD, BIND_SNEAK_PLACE, BIND_ROTATE,
       BIND_STONECUTTER, BIND_REMOTE_LINK, BIND_CHALK_CLEAR, BIND_CHALK_MODE, BIND_CHALK_FILL, BIND_WRECKING, BIND_TEMPLATE_ALT,
-      BIND_TEMPLATE_MODE, BIND_ERASER, BIND_RECUT);
+      BIND_TEMPLATE_MODE, BIND_ERASER, BIND_BREAKDOWN);
 
   /** The skill's named cues. */
   public static final class Cues {
@@ -107,19 +107,17 @@ public final class ArchitectDeclarations {
     public static final Id STRAP_FADE = cue("strap_fade");
     public static final Id BUBBLE_POCKET = cue("bubble_pocket");
     public static final Id COMBO_POP = cue("combo_pop");
-    public static final Id GHOST_REFILL = cue("ghost_refill");
-    public static final Id FUSE = cue("fuse");
+    public static final Id BUILD_MEMORY = cue("build_memory");
+    public static final Id ECHO_MASON = cue("echo_mason");
+    public static final Id HELD_MOMENT = cue("held_moment");
     public static final Id DRAIN = cue("drain");
-    public static final Id RIFT_SEAM = cue("rift_seam");
-    public static final Id GRIP_NOTCH = cue("grip_notch");
+    public static final Id FREE_CLIMB = cue("free_climb");
     public static final Id STONE_CHIP = cue("stone_chip");
     public static final Id CYCLONE_ARC = cue("cyclone_arc");
     public static final Id BAR_RING = cue("bar_ring");
     public static final Id BASALT_CRUST = cue("basalt_crust");
-    public static final Id GLYPH_STREAM = cue("glyph_stream");
     public static final Id EMBER_TRAIL = cue("ember_trail");
     public static final Id MARROW_KNIT = cue("marrow_knit");
-    public static final Id SEAM_CLOSE = cue("seam_close");
     public static final Id SHAPE_TWEEN = cue("shape_tween");
     public static final Id SPEED_STREAK = cue("speed_streak");
     public static final Id BRAMBLE = cue("bramble");
@@ -128,22 +126,27 @@ public final class ArchitectDeclarations {
     public static final Id SOUND_RING = cue("sound_ring");
     public static final Id SIGHT_CUT = cue("sight_cut");
     public static final Id CUTTING_ON_THE_FLY = cue("cutting_on_the_fly");
-    public static final Id SPLINTER = cue("splinter");
+    public static final Id FELLING_LINE = cue("felling_line");
+    public static final Id STAKE_RING = cue("stake_ring");
+    public static final Id CLEARCUT = cue("clearcut");
+    public static final Id BELL_JAR = cue("bell_jar");
+    public static final Id DISTILLERY_ROW = cue("distillery_row");
     public static final Id BUBBLE_SHAFT = cue("bubble_shaft");
     public static final Id KILN_GLOW = cue("kiln_glow");
     public static final Id CRUMBLE = cue("crumble");
-    public static final Id LAPIS_FEED = cue("lapis_feed");
-    public static final Id ROPE_SNARE = cue("rope_snare");
     public static final Id KNUCKLE_POP = cue("knuckle_pop");
     public static final Id LIFT_ARRIVE = cue("lift_arrive");
     public static final Id SCAFFOLD_SET = cue("scaffold_set");
     public static final Id REFUND_GLINT = cue("refund_glint");
-    public static final Id ERASE_SCRAPE = cue("erase_scrape");
+    public static final Id CUT_AND_FILL = cue("cut_and_fill");
     public static final Id FACE_CARVE = cue("face_carve");
-    public static final Id GOLEM_BIND = cue("golem_bind");
+    public static final Id STONEBOUND = cue("stonebound");
+    public static final Id JOURNEYMAN_GOLEM = cue("journeyman_golem");
+    public static final Id MASONRY_PLATING = cue("masonry_plating");
     public static final Id GLASS_LIFT = cue("glass_lift");
     public static final Id DEMOLISH_POP = cue("demolish_pop");
-    public static final Id SLIDE_BURST = cue("slide_burst");
+    public static final Id SLIDE_WALL = cue("slide_wall");
+    public static final Id WALL_SLAM = cue("wall_slam");
     public static final Id SUPPLY_FLICK = cue("supply_flick");
     public static final Id SAVANT_BLADE = cue("savant_blade");
     public static final Id PLACEMENT_LAND = cue("placement_land");
@@ -153,15 +156,16 @@ public final class ArchitectDeclarations {
     public static final Id FOUNDATION_SPENT = cue("foundation_spent");
     public static final Id FOUNDATION_READY = cue("foundation_ready");
     public static final Id KENNEL_REST = cue("kennel_rest");
-    public static final Id GROUND_PLUCK = cue("ground_pluck");
+    public static final Id SPOIL_LINE = cue("spoil_line");
+    public static final Id BERM_WAVE = cue("berm_wave");
     public static final Id THORN_PRICK = cue("thorn_prick");
-    public static final Id QUARRY_FOCUS = cue("quarry_focus");
-    public static final Id BARK_THICKEN = cue("bark_thicken");
-    public static final Id FIELD_NOTES = cue("field_notes");
+    public static final Id HEADWALL = cue("headwall");
+    public static final Id TROPHY_HALL = cue("trophy_hall");
+    public static final Id MARKING_STONE = cue("marking_stone");
     public static final Id MORTAR_PUFF = cue("mortar_puff");
     public static final Id BRICK_EMBERS = cue("brick_embers");
-    public static final Id BRICK_WAKE = cue("brick_wake");
-    public static final Id BRICK_CHIPS = cue("brick_chips");
+    public static final Id SKIRMISH_TRAIL = cue("skirmish_trail");
+    public static final Id SKIRMISH_REFUND = cue("skirmish_refund");
     public static final Id BRICK_LAUNCH = cue("brick_launch");
     public static final Id BRICK_IMPACT = cue("brick_impact");
     public static final Id DEMOLISH_TAG = cue("demolish_tag");
@@ -170,8 +174,27 @@ public final class ArchitectDeclarations {
     public static final Id SCAFFOLD_DENIED = cue("scaffold_denied");
     public static final Id REMOTE_FIZZLE = cue("remote_fizzle");
     public static final Id HOD_CALL = cue("hod_call");
+    public static final Id SALVAGE_RIGHTS = cue("salvage_rights");
+    public static final Id FIELD_SKETCHES = cue("field_sketches");
+    public static final Id VILLAGE_FOUNDER = cue("village_founder");
     public static final Id HIGH_BUILD = cue("high_build");
-    public static final Id GOLEM_LIFT = cue("golem_lift");
+    public static final Id TINCTURE_SET = cue("tincture_set");
+    public static final Id BRACE_SET = cue("brace_set");
+    public static final Id WARD_SET = cue("ward_set");
+    public static final Id ELEVATOR_TEAR = cue("elevator_tear");
+    public static final Id POCKET_TOPUP = cue("pocket_topup");
+    public static final Id RIFT_PLACE = cue("rift_place");
+    public static final Id PLANTED_RAMPART = cue("planted_rampart");
+    public static final Id BASTION_STEP = cue("bastion_step");
+    public static final Id COUNTER_VOLLEY = cue("counter_volley");
+    public static final Id SCAFFOLD_POCKET = cue("scaffold_pocket");
+    public static final Id BREAKDOWN_CHARGE = cue("breakdown_charge");
+    public static final Id WORKSHOP_WALLS = cue("workshop_walls");
+    public static final Id GRAND_LIBRARY = cue("grand_library");
+    public static final Id ENCHANTED_PAVING = cue("enchanted_paving");
+    public static final Id INSCRIBED_HALLS = cue("inscribed_halls");
+    public static final Id FIELD_PLAN = cue("field_plan");
+    public static final Id GREENHOUSE = cue("greenhouse");
 
     private Cues() {
     }
@@ -235,17 +258,22 @@ public final class ArchitectDeclarations {
   public static List<Id> cueIds() {
     return List.of(Cues.FOUNDATION_FORM, Cues.SIGNAL_ARC, Cues.LIFT, Cues.ROTATE, Cues.SCAFFOLD_DISSOLVE,
         Cues.STEADY_CHALK, Cues.FILL_WAVE, Cues.UNDO, Cues.SLAB_RIPPLE, Cues.STRAP_FADE, Cues.BUBBLE_POCKET,
-        Cues.COMBO_POP, Cues.GHOST_REFILL, Cues.FUSE, Cues.DRAIN, Cues.RIFT_SEAM, Cues.GRIP_NOTCH, Cues.STONE_CHIP,
-        Cues.CYCLONE_ARC, Cues.BAR_RING, Cues.BASALT_CRUST, Cues.GLYPH_STREAM, Cues.EMBER_TRAIL, Cues.MARROW_KNIT,
-        Cues.SEAM_CLOSE, Cues.SHAPE_TWEEN, Cues.SPEED_STREAK, Cues.BRAMBLE, Cues.TINCTURE_STAIN, Cues.WARD_OVERLAY,
-        Cues.SOUND_RING, Cues.SIGHT_CUT, Cues.CUTTING_ON_THE_FLY, Cues.SPLINTER, Cues.BUBBLE_SHAFT, Cues.KILN_GLOW, Cues.CRUMBLE, Cues.LAPIS_FEED, Cues.ROPE_SNARE, Cues.KNUCKLE_POP,
-        Cues.LIFT_ARRIVE, Cues.SCAFFOLD_SET, Cues.REFUND_GLINT, Cues.ERASE_SCRAPE, Cues.FACE_CARVE, Cues.GOLEM_BIND,
-        Cues.GLASS_LIFT, Cues.DEMOLISH_POP, Cues.SLIDE_BURST, Cues.SUPPLY_FLICK, Cues.SAVANT_BLADE, Cues.PLACEMENT_LAND,
+        Cues.COMBO_POP, Cues.BUILD_MEMORY, Cues.ECHO_MASON, Cues.HELD_MOMENT, Cues.DRAIN, Cues.FREE_CLIMB, Cues.STONE_CHIP,
+        Cues.CYCLONE_ARC, Cues.BAR_RING, Cues.BASALT_CRUST, Cues.EMBER_TRAIL, Cues.MARROW_KNIT,
+        Cues.SHAPE_TWEEN, Cues.SPEED_STREAK, Cues.BRAMBLE, Cues.TINCTURE_STAIN, Cues.WARD_OVERLAY,
+        Cues.SOUND_RING, Cues.SIGHT_CUT, Cues.CUTTING_ON_THE_FLY, Cues.FELLING_LINE, Cues.STAKE_RING, Cues.CLEARCUT, Cues.BELL_JAR, Cues.DISTILLERY_ROW, Cues.BUBBLE_SHAFT, Cues.KILN_GLOW, Cues.CRUMBLE, Cues.KNUCKLE_POP,
+        Cues.LIFT_ARRIVE, Cues.SCAFFOLD_SET, Cues.REFUND_GLINT, Cues.CUT_AND_FILL, Cues.FACE_CARVE, Cues.STONEBOUND, Cues.JOURNEYMAN_GOLEM, Cues.MASONRY_PLATING,
+        Cues.GLASS_LIFT, Cues.DEMOLISH_POP, Cues.SLIDE_WALL, Cues.SUPPLY_FLICK, Cues.SAVANT_BLADE, Cues.PLACEMENT_LAND,
         Cues.SIGNAL_BIND, Cues.REMOTE_SPARK, Cues.FOUNDATION_FADE, Cues.FOUNDATION_SPENT, Cues.FOUNDATION_READY,
-        Cues.KENNEL_REST, Cues.GROUND_PLUCK, Cues.THORN_PRICK, Cues.QUARRY_FOCUS, Cues.BARK_THICKEN, Cues.FIELD_NOTES,
-        Cues.MORTAR_PUFF, Cues.BRICK_EMBERS, Cues.BRICK_WAKE, Cues.BRICK_CHIPS, Cues.BRICK_LAUNCH,
+        Cues.KENNEL_REST, Cues.SPOIL_LINE, Cues.BERM_WAVE, Cues.THORN_PRICK, Cues.HEADWALL, Cues.TROPHY_HALL, Cues.MARKING_STONE,
+        Cues.MORTAR_PUFF, Cues.BRICK_EMBERS, Cues.SKIRMISH_TRAIL, Cues.SKIRMISH_REFUND, Cues.BRICK_LAUNCH,
         Cues.BRICK_IMPACT, Cues.DEMOLISH_TAG, Cues.LIFT_DEPART, Cues.SCAFFOLD_WARN, Cues.SCAFFOLD_DENIED,
-        Cues.REMOTE_FIZZLE, Cues.HOD_CALL, Cues.HIGH_BUILD, Cues.GOLEM_LIFT);
+        Cues.REMOTE_FIZZLE, Cues.HOD_CALL, Cues.SALVAGE_RIGHTS, Cues.FIELD_SKETCHES, Cues.VILLAGE_FOUNDER, Cues.HIGH_BUILD,
+        Cues.TINCTURE_SET, Cues.BRACE_SET, Cues.WARD_SET, Cues.ELEVATOR_TEAR,
+        Cues.POCKET_TOPUP, Cues.RIFT_PLACE, Cues.PLANTED_RAMPART, Cues.BASTION_STEP, Cues.COUNTER_VOLLEY,
+        Cues.SCAFFOLD_POCKET, Cues.BREAKDOWN_CHARGE, Cues.WORKSHOP_WALLS,
+        Cues.GRAND_LIBRARY, Cues.ENCHANTED_PAVING, Cues.INSCRIBED_HALLS,
+        Cues.FIELD_PLAN, Cues.GREENHOUSE);
   }
 
   private static Binding bind(Id id, VanillaAction follows, Gesture gesture, Id... owners) {

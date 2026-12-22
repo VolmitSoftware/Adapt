@@ -4,6 +4,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.event.CancellableEvent;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -19,6 +20,8 @@ public class EntityKnockbackEvent extends CancellableEvent {
   private final EntityRef entity;
   private final Cause cause;
   private Vec3 knockback;
+  private EntityRef source;
+  private EntityRef attacker;
 
   public EntityKnockbackEvent(EntityRef entity, Cause cause, Vec3 knockback) {
     this.entity = Objects.requireNonNull(entity, "entity");
@@ -39,6 +42,32 @@ public class EntityKnockbackEvent extends CancellableEvent {
   /** The velocity the knockback adds, in blocks per tick. */
   public Vec3 knockback() {
     return knockback;
+  }
+
+  /**
+   * The entity the knockback comes from: the projectile, the wind charge, the exploding creeper or TNT, the attacker
+   * for a plain hit. Null when the platform cannot tell.
+   */
+  public @Nullable EntityRef source() {
+    return source != null ? source : attacker();
+  }
+
+  /**
+   * The entity responsible: the shooter of a projectile or wind charge, the igniter of TNT, the attacker of a hit.
+   * Null when the platform cannot tell.
+   */
+  public @Nullable EntityRef attacker() {
+    if (attacker != null) {
+      return attacker;
+    }
+    return this instanceof EntityPushedByEntityAttackEvent pushed ? pushed.pushedBy() : null;
+  }
+
+  /** Set by the platform bridge. Handlers do not call it. */
+  @ApiStatus.Internal
+  public void setSources(@Nullable EntityRef source, @Nullable EntityRef attacker) {
+    this.source = source;
+    this.attacker = attacker;
   }
 
   /** Replaces the knockback velocity. */

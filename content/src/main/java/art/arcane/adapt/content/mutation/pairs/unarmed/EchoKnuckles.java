@@ -13,10 +13,12 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -28,7 +30,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 /**
- * Unarmed leading Chronos, first ability: every fourth combo punch lands again a second later as a Temporal Echo, which
+ * Unarmed leading Chronos, first ability: every combo punch lands again a second later as a Temporal Echo, which
  * slows the target and keeps the chain alive.
  */
 public final class EchoKnuckles extends PairAbility<EchoKnuckles.Config> {
@@ -52,7 +54,8 @@ public final class EchoKnuckles extends PairAbility<EchoKnuckles.Config> {
       return;
     }
     int stacks = UnarmedKit.stacks(player);
-    if (stacks > 0 && stacks % getConfig().everyPunches == 0) {
+    if (stacks > 0 && stacks % Math.max(1, getConfig().everyPunches) == 0 && e.damage() > 0D
+        && TargetRules.harmable(this, player, victim) && !Mutations.farmed(player, victim)) {
       fire(player, victim, victim.location(), false, e);
     }
   }
@@ -66,8 +69,9 @@ public final class EchoKnuckles extends PairAbility<EchoKnuckles.Config> {
       return Outcome.MISSED;
     }
     double echo = hit.damage() * byLevel(getConfig().echoShareByLevel, use.level());
-    AdaptApi.scheduler().runEntity(victim, () -> {
-      if (!victim.isValid() || victim.isDead()) {
+    boolean scheduled = AdaptApi.scheduler().runEntity(victim, () -> {
+      if (!victim.isValid() || victim.isDead() || !player.isOnline() || player.isDead() || getActiveLevel(player) <= 0
+          || !player.location().sameWorld(victim.location()) || !TargetRules.harmable(this, player, victim)) {
         return;
       }
       AbilityDamage.deal(victim, echo, player);
@@ -81,15 +85,15 @@ public final class EchoKnuckles extends PairAbility<EchoKnuckles.Config> {
           .particle(Particles.REVERSE_PORTAL, 10, 0.2D, 0.4D, 0.2D, 0.05D, 0D));
       AdaptApi.scheduler().runEntity(player, () -> UnarmedKit.holdCombo(player));
     }, getConfig().delayTicks);
-    return Outcome.INSTANT;
+    return scheduled ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  @ConfigDescription("Every fourth combo punch lands again a second later for part of its damage, slowing the target.")
+  @ConfigDescription("Every combo punch lands again a second later for part of its damage, slowing the target.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the punch's damage the echo deals at levels 1, 2 and 3.", impact = "Higher values make the echo hit harder.")
     double[] echoShareByLevel = {0.3D, 0.4D, 0.5D};
     @ConfigDoc(value = "Every how many combo stacks a punch echoes.", impact = "Lower values echo more often.")
-    int everyPunches = 4;
+    int everyPunches = 1;
     @ConfigDoc(value = "Ticks after the punch the echo lands.", impact = "Higher values delay the echo.")
     int delayTicks = 20;
     @ConfigDoc(value = "Ticks of Slowness the echo adds, as Aberrant Touch does.", impact = "Higher values slow the target longer.")

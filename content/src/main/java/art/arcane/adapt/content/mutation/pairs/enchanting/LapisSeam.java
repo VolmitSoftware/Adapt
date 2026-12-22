@@ -10,12 +10,15 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeVein;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -45,6 +48,7 @@ public final class LapisSeam extends PairAbility<LapisSeam.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, byLevel(getConfig().savedByLevel, level), 1);
+    statLore(v, byLevel(getConfig().experienceByLevel, level), 2);
   }
 
   @Override
@@ -61,7 +65,8 @@ public final class LapisSeam extends PairAbility<LapisSeam.Config> {
   @Handle(priority = EventPriority.LOWEST)
   public void count(BlockDropItemEvent e) {
     PlayerRef player = e.player();
-    if (player == null || getActiveLevel(player) <= 0) {
+    if (player == null || player.gameMode() == GameMode.CREATIVE || e.isCancelled() || getActiveLevel(player) <= 0
+        || !PickaxeVein.isOre(e.brokenState().type()) || Mutations.farmed(e.block())) {
       return;
     }
     int mined = 0;
@@ -81,7 +86,7 @@ public final class LapisSeam extends PairAbility<LapisSeam.Config> {
   public void on(BlockDropItemEvent e) {
     PlayerRef player = e.player();
     Dropping counted = player == null ? null : dropping.remove(player.uuid());
-    if (counted != null && counted.dispatchId() == e.dispatchId()) {
+    if (!e.isCancelled() && counted != null && counted.dispatchId() == e.dispatchId()) {
       player.data().set(SEAM, Math.min(getConfig().maximumStored, seam(player) + counted.lapis()));
     }
   }
@@ -89,7 +94,8 @@ public final class LapisSeam extends PairAbility<LapisSeam.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EnchantItemEvent e) {
     PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || seam(player) <= 0 || e.enchantsToAdd().isEmpty()) {
+    if (e.isCancelled() || player.gameMode() == GameMode.CREATIVE || getActiveLevel(player) <= 0
+        || seam(player) <= 0 || e.enchantsToAdd().isEmpty()) {
       return;
     }
     fire(player, null, e.table().location().add(0.5D, 1D, 0.5D), false, e);
@@ -105,6 +111,10 @@ public final class LapisSeam extends PairAbility<LapisSeam.Config> {
       return Outcome.MISSED;
     }
     player.data().set(SEAM, seam(player) - saved);
+    int experience = byLevel(getConfig().experienceByLevel, use.level());
+    if (experience > 0) {
+      player.giveExp(saved * experience);
+    }
     ItemRef refund = AdaptApi.platform().host().items().create(LAPIS, saved);
     EnchantingCues.flyIn(refund, use.center(), player);
     List<ItemRef> overflow = player.inventory().addItem(refund);
@@ -118,10 +128,12 @@ public final class LapisSeam extends PairAbility<LapisSeam.Config> {
   private record Dropping(long dispatchId, int lapis) {
   }
 
-  @ConfigDescription("Lapis you mine yourself is paid back at the enchanting table, so it pays twice.")
+  @ConfigDescription("Mined lapis pays twice. Enchanting returns the stones you spend and some experience until your mined supply runs out.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most mined lapis one enchant hands back, at levels 1, 2 and 3.", impact = "Higher values save more lapis per enchant.")
     int[] savedByLevel = {1, 2, 3};
+    @ConfigDoc(value = "Experience points returned for each mined lapis used at the table.", impact = "Higher values refund more experience.")
+    int[] experienceByLevel = {2, 4, 6};
     @ConfigDoc(value = "Most mined lapis remembered at once.", impact = "Higher values let a long mining trip pay back over more enchants.")
     int maximumStored = 256;
   }

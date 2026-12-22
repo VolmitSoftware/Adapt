@@ -154,7 +154,10 @@ public class NetherLavaWalker extends SimpleAdaptation<NetherLavaWalker.Config> 
     if (!fed && !dropping && NetherLavaStride.onFoot(p) && NetherLavaStride.onLava(p)) {
       NetherLavaStride.hungry(p);
     }
-    if (!NetherLavaWalk.hold(p, SURFACE, fed && !dropping) || !NetherLavaWalk.walking(p, SURFACE) || e.to() == null) {
+    boolean held = NetherLavaWalk.hold(p, SURFACE, fed && !dropping);
+    boolean walking = held && NetherLavaWalk.walking(p, SURFACE);
+    NetherLavaWalk.footing(this, p, SURFACE, walking);
+    if (!walking || e.to() == null) {
       return;
     }
     int blocks = NetherLavaWalk.walk(p, SURFACE, e.from(), e.to());

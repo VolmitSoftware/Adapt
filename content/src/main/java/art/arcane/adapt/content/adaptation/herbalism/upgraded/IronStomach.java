@@ -4,16 +4,23 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.mutation.MutationCue;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungerShield;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 /**
@@ -26,7 +33,6 @@ public class IronStomach extends SkillUpgrade<IronStomach.Config> {
   private final HerbalismHungerShield shield = new HerbalismHungerShield(this, cooldowns(), cooldowns(), cooldowns(),
       (PlayerRef p, double absorbed) -> {
         addStat(p, "herbalism.iron-stomach.damage-absorbed", (int) Math.ceil(absorbed));
-        cue(p, MutationCue.BOON);
       });
 
   public IronStomach() {
@@ -50,7 +56,8 @@ public class IronStomach extends SkillUpgrade<IronStomach.Config> {
     withAdaptedPlayer(p, e, () -> {
       int level = getActiveLevel(p);
       if (level > 0) {
-        shield.absorb(p, e, getEffectiveness(level), false, getConfig().dotChargeIntervalMs);
+        double share = HerbalismHungerShield.shareFor(p, e, getEffectiveness(level), getConfig().maxEffectiveness);
+        shield.absorb(p, e, share, false, getConfig().dotChargeIntervalMs);
       }
     });
   }
@@ -67,17 +74,48 @@ public class IronStomach extends SkillUpgrade<IronStomach.Config> {
     AdaptApi.scheduler().runEntity(p, () -> secondHelping(p, food, before), 1);
   }
 
+  /**
+   * Iron Stomach's absorb on a hit someone else took, such as a pet, paid from {@code payer}'s food down to
+   * {@code foodFloor} and sharing the payer's damage over time interval; the damage absorbed.
+   */
+  public double absorbFor(PlayerRef payer, EntityDamageEvent hit, double share, int foodFloor) {
+    return shield.absorbFor(payer, hit, Math.min(share, getConfig().maxEffectiveness), foodFloor,
+        getConfig().dotChargeIntervalMs);
+  }
+
+  /**
+   * Feeds the player one {@code food} as eating it would, plus Iron Stomach's extra meal share while it is active,
+   * capped at a full bar.
+   */
+  public void feed(PlayerRef player, ItemRef food) {
+    int nutrition = food == null || food.isEmpty() ? 0 : HerbalismHungryHippo.nutrition(food.type());
+    if (nutrition <= 0) {
+      return;
+    }
+    int extra = getActiveLevel(player) > 0 ? extraFood(nutrition) : 0;
+    HerbalismHungryHippo.feed(player, nutrition + extra);
+    if (extra > 0) {
+      addStat(player, "herbalism.iron-stomach.bonus-food", extra);
+    }
+  }
+
+  private int extraFood(int gained) {
+    return (int) Math.round(gained * getConfig().extraMealShare);
+  }
+
   private void secondHelping(PlayerRef p, Id food, int before) {
     int level = getActiveLevel(p);
-    int extra = (int) Math.round((p.foodLevel() - before) * getConfig().extraMealShare);
+    int extra = extraFood(p.foodLevel() - before);
     if (level <= 0 || extra <= 0) {
       return;
     }
 
     HerbalismHungryHippo.feed(p, extra);
     addStat(p, "herbalism.iron-stomach.bonus-food", extra);
-    cue(p, MutationCue.BOON);
     HerbalismHungryHippo.mealFx(this, p, food, level);
+    HerbalismFidelity.cue(this, (EntityRef) p, "second_helping", FxArgs.builder().id("food", food).build(),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx.particle(
+            Particles.itemCrack(AdaptApi.platform().host().items().create(food, 1)), 3, 0D, 1.3D, 0D, 0.15D, 0.05D));
   }
 
   public double getEffectiveness(int level) {

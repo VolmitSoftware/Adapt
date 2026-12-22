@@ -2,6 +2,9 @@ package art.arcane.adapt.engine.bridge;
 
 import art.arcane.adapt.api.world.BlockSlice;
 import art.arcane.adapt.api.world.BlockStore;
+import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.api.world.GrownLedger;
+import art.arcane.adapt.api.world.OwnedPlacements;
 import art.arcane.adapt.engine.adaptation.BonusBlockBreaks;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.AdaptPorts;
@@ -29,6 +32,7 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockChange;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
@@ -115,8 +119,43 @@ final class WorldBridge implements WorldRuntime {
   }
 
   @Override
-  public void recordPlacement(BlockRef block) {
-    XpProvenance.recordPlacement(block);
+  public void recordPlacement(BlockRef block, @Nullable PlayerRef placer) {
+    XpProvenance.recordPlacement(block, placer);
+  }
+
+  @Override
+  public @Nullable OwnedPlacements.Mark ownedPlacement(BlockRef block) {
+    return XpProvenance.ownedPlacement(block);
+  }
+
+  @Override
+  public void setOwnedPlacementTag(BlockRef block, short tag) {
+    XpProvenance.setOwnedPlacementTag(block, tag);
+  }
+
+  @Override
+  public void recordBuild(BlockRef block, GrownLedger.Build build) {
+    XpProvenance.recordBuild(block, build);
+  }
+
+  @Override
+  public @Nullable GrownLedger.Build build(BlockRef block) {
+    return XpProvenance.build(block);
+  }
+
+  @Override
+  public void forgetBuild(BlockRef block) {
+    XpProvenance.forgetBuild(block);
+  }
+
+  @Override
+  public void markGrown(BlockRef crop) {
+    XpProvenance.markGrown(crop);
+  }
+
+  @Override
+  public boolean isGrown(BlockRef crop) {
+    return XpProvenance.isGrown(crop);
   }
 
   @Override
@@ -142,6 +181,11 @@ final class WorldBridge implements WorldRuntime {
   @Override
   public void recordBonemeal(BlockRef block) {
     XpProvenance.recordBonemeal(block);
+  }
+
+  @Override
+  public boolean isBonemealed(BlockRef block) {
+    return XpProvenance.isBonemealed(block);
   }
 
   @Override
@@ -340,5 +384,16 @@ final class WorldBridge implements WorldRuntime {
   @Override
   public boolean bonusBreak(PlayerRef player, BlockRef block, int durabilityCost) {
     return BonusBlockBreaks.breakBlock(player, block, durabilityCost);
+  }
+
+  @Override
+  public boolean bonusBreakWith(PlayerRef player, BlockRef block, ItemRef tool, int durabilityCost,
+                                BonusBreaks.Drops drops) {
+    return BonusBlockBreaks.breakBlockWith(player, block, tool, durabilityCost, drops);
+  }
+
+  @Override
+  public List<ItemRef> collectBonusDrops(PlayerRef player, Runnable breaks) {
+    return BonusBlockBreaks.collectDrops(player, breaks);
   }
 }

@@ -111,7 +111,6 @@ export const EXPLOIT_SOURCES = {
     `${PAIRS}/enchanting/EnchantingPairKit.java`],
   '1b-03': [`${PAIRS}/rift/RemoteCargo.java`],
   '1b-05': [`${PAIRS}/crafting/WorkshopGolems.java`, `${PAIRS}/golemancy/Golems.java`, `${CONTENT}/golem/GolemHomeChest.java`],
-  'B-MANGROVE-DROPS': [`${PAIRS}/seaborne/MangroveDiver.java`, `${PAIRS}/seaborne/ReefBreaker.java`, `${PAIRS}/unarmed/RockBreaker.java`],
   'B-RUNNING-BRIDGE': [`${PAIRS}/agility/RunningBridge.java`, `${ENGINE}/protection/TemporaryBlockGuard.java`],
   'B-BUILDMEMORY-XP': [`${PAIRS}/architect/BuildMemory.java`],
   'B-BUILDMEMORY-CLAIM': [`${PAIRS}/architect/BuildMemory.java`],

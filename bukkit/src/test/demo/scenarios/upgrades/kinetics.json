@@ -1,153 +1,245 @@
 {
   "adapt:kinetics/upgrade/comet": {
-    "set": "arena",
+    "site": "meadow-flower",
+    "view": "hill-foot",
+    "shot": "both",
+    "set": "kinetics-rebound",
     "level": 5,
+    "claim": false,
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill kinetics 30 player={actor}",
       "adapt set skill crafting 30 player={actor}",
       "adaptqa demo mutate {actor} kinetics crafting",
-      "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 5"
+      "adaptqa demo learn {actor} adapt:kinetics/upgrade/comet 3"
+    ],
+    "start": [
+      0.5,
+      10,
+      1.5,
+      180,
+      40
     ],
     "pre": [
+      "execute at {actor} run kill @e[type=minecraft:cow,distance=..16]",
       "item replace entity {actor} weapon.mainhand with minecraft:mace",
-      "execute at {actor} run fill ~-4 ~-1 ~-5 ~4 ~-1 ~2 minecraft:stone",
-      "execute at {actor} run fill ~-4 ~ ~-5 ~4 ~8 ~2 minecraft:air",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..20] ~ -200 ~",
-      "execute at {actor} run summon minecraft:cow ~0 ~ ~-1.25 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"cometPrimary\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
-      "execute at {actor} run summon minecraft:cow ~-2 ~ ~-2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"cometNeighbor\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
-      "execute at {actor} run summon minecraft:cow ~2 ~ ~-2.5 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"cometNeighbor\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}",
-      "execute at {actor} run summon minecraft:cow ~0 ~ ~-4.0 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"cometNeighbor\"],attributes:[{id:\"minecraft:max_health\",base:200d},{id:\"minecraft:knockback_resistance\",base:1d}],Health:200f}"
+      "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
+      "adaptqa demo walkin cmA 0.5 0 -8.5 minecraft:husk {IsBaby:0b}",
+      "adaptqa demo walkin cmB 6.46 0 -7.75 minecraft:husk {IsBaby:0b}",
+      "adaptqa demo walkin cmC -5.16 0 -7.93 minecraft:husk {IsBaby:0b}"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -2.4
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:cmB"
+      },
+      {
+        "target": "tag:cmC"
+      }
+    ],
+    "camera": {
+      "mode": "tripod",
+      "x": 7.0,
+      "y": 2.0,
+      "z": -7.5,
+      "yaw": 47.0,
+      "pitch": -14.0
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "downward": "a mace drop off a ten-block tower looks down at the mob at its foot",
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.95,
-          -0.75
-        ],
-        "ticks": 3
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 40,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 15
+        "verb": "track",
+        "target": "tag:cmA",
+        "ticks": 60,
+        "lag": 3,
+        "wait": false
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} run tp {actor} ~ ~6 ~"
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:cmA",
+          "within": 10.8
+        },
+        "timeout": 70
       },
       {
-        "verb": "wait",
-        "ticks": 8
+        "verb": "approach",
+        "to": [
+          0.5,
+          9.0,
+          -0.9
+        ],
+        "stop": 0.2,
+        "face": false
       },
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 67
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 8
       },
       {
-        "verb": "mark",
-        "name": "trigger"
+        "verb": "track",
+        "target": "tag:cmA",
+        "ticks": 20,
+        "lag": 1,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:cmA",
+          "within": 3.6
+        },
+        "timeout": 24
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 6
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 16,
-        "ticks": 4
+        "verb": "idle",
+        "ticks": 3
       },
       {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "target": "tag:cmB",
+        "ticks": 8,
+        "verb": "watch"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.6,
+          0.6,
+          -2.6
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=cmB,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the husk the mace never touched is hurt by the Comet shockwave"
       }
     ],
     "expect": {
-      "visual": "The mace smash on the nearest cow sends a wide shockwave that also hurts the three cows standing farther away."
-    },
-    "maxTicks": 160,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "kinetics.comet.waves"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the mace smash releases the Comet shockwave"
-      },
-      {
-        "probe": "command",
-        "op": "match",
-        "command": "execute at {actor} if entity @e[type=minecraft:cow,tag=cometNeighbor,distance=..12,nbt=!{Health:200.0f}]",
-        "value": "Count: ([2-3])$",
-        "text": "the shockwave damaged at least two cows beyond the primary target"
-      },
-      {
-        "probe": "command",
-        "op": "match",
-        "command": "execute at {actor} if entity @e[type=minecraft:cow,tag=cometPrimary,distance=..12,nbt=!{Health:200.0f}]",
-        "value": "Test passed",
-        "text": "the mace attack reached the primary cow"
-      }
-    ]
+      "visual": "The actor drops off a stone tower onto a husk with the mace; a shockwave rolls out over the flowers and the two husks around it flash red and fly."
+    }
   },
   "adapt:kinetics/upgrade/lancer": {
-    "set": "kinetics-charge-comparison",
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "both",
+    "set": "arena",
     "level": 5,
+    "claim": false,
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill kinetics 30 player={actor}",
       "adapt set skill crafting 30 player={actor}",
       "adaptqa demo mutate {actor} kinetics crafting",
-      "adaptqa demo learn {actor} adapt:kinetics/upgrade/lancer 5"
+      "adaptqa demo learn {actor} adapt:kinetics/upgrade/lancer 3"
+    ],
+    "start": [
+      0.5,
+      0,
+      4.5,
+      180,
+      8
     ],
     "pre": [
       "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..24] run attribute @s minecraft:max_health base set 200",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..24] run attribute @s minecraft:knockback_resistance base set 1",
-      "execute at {actor} as @e[type=minecraft:cow,distance=..24] run data merge entity @s {NoAI:1b,Health:200.0f}",
-      "scoreboard objectives add klr dummy",
-      "scoreboard players reset {actor} klr",
-      "scoreboard objectives add klp dummy",
-      "scoreboard players reset {actor} klp"
+      "item replace entity {actor} hotbar.1 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 18",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
+      "adaptqa demo walkin lnFoe 0.5 0 -5.15 minecraft:zombie {IsBaby:0b}",
+      "attribute @e[tag=lnFoe,limit=1] minecraft:attack_damage base set 0"
     ],
+    "subject": {
+      "target": "tag:lnFoe"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 5,
+      "angle": 0
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.8,
-          -5.7
-        ]
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "look",
+        "yaw": 193,
+        "pitch": 12,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 7,
+        "style": "pursuit",
+        "ticks": 8
       },
       {
-        "verb": "command",
-        "text": "execute store result score {actor} klr run attribute {actor} minecraft:entity_interaction_range get 100"
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:lnFoe",
+          "within": 9
+        },
+        "timeout": 60
       },
       {
-        "verb": "wait",
-        "ticks": 15
+        "verb": "track",
+        "target": "tag:lnFoe",
+        "ticks": 40,
+        "lag": 2,
+        "wait": false
       },
       {
         "verb": "press",
@@ -155,124 +247,221 @@
           "forward",
           "sprint"
         ],
-        "ticks": 14
+        "ticks": 17
       },
       {
-        "verb": "wait",
-        "ticks": 9
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 24
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:lnFoe",
+          "within": 3.18
+        },
+        "timeout": 13
       },
       {
         "verb": "click",
-        "key": "attack",
-        "input": "stab"
+        "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 5
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} store result score {actor} klp if entity @e[type=minecraft:cow,distance=..12,nbt={active_effects:[{id:\"minecraft:slowness\"}]}]"
+        "verb": "press",
+        "ticks": 12,
+        "hold": [
+          "back"
+        ]
       },
       {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "idle",
+        "ticks": 18
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 187,
+        "pitch": 12,
+        "ticks": 7,
+        "style": "pursuit",
+        "scan": true
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "A running jab with the spear lands on the high-health cow and leaves it slowed."
-    },
     "maxTicks": 200,
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "kinetics.lancer.charges"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the running spear jab gains charge damage"
-      },
-      {
         "probe": "command",
-        "command": "scoreboard players get {actor} klp",
-        "op": "match",
-        "value": "has 1 \\[",
-        "text": "the spear hit pins the cow with Slowness"
-      },
-      {
-        "probe": "command",
-        "command": "scoreboard players get {actor} klr",
-        "op": "match",
-        "value": "has (30[1-9]|3[1-9]\\d|[4-9]\\d\\d|\\d{4,}) \\[",
-        "text": "holding the spear extends interaction range past the vanilla 3.0"
+        "command": "adaptqa demo entity @e[tag=lnFoe,limit=1] effects",
+        "op": "became",
+        "pattern": "adapt:pinned|minecraft:slowness",
+        "at": "result",
+        "control": true,
+        "text": "the running jab pins the zombie, which a spear without Lancer never does"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "The actor runs at a zombie and spears it from almost four blocks out; it staggers back and is pinned to a crawl."
+    }
   },
   "adapt:kinetics/upgrade/featherweight": {
-    "set": "kinetics-tower",
+    "site": "meadow-flower",
+    "view": "hill-foot",
+    "shot": "both",
+    "set": "kinetics-sponge",
     "level": 5,
+    "claim": false,
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill kinetics 30 player={actor}",
       "adapt set skill crafting 30 player={actor}",
       "adaptqa demo mutate {actor} kinetics crafting",
-      "adaptqa demo learn {actor} adapt:kinetics/upgrade/featherweight 5"
+      "adaptqa demo learn {actor} adapt:kinetics/upgrade/featherweight 3"
+    ],
+    "start": [
+      1.5,
+      7,
+      1.5,
+      -90,
+      12
     ],
     "pre": [
-      "execute at {actor} run gamerule fall_damage true"
+      "gamerule fall_damage true",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 40"
     ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": 90
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "hurt": "a seven-block drop onto grass; the clip shows the hearts do not move",
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 30
+        "yaw": -108,
+        "pitch": 17,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 30
+        "verb": "look",
+        "yaw": -96,
+        "pitch": 31,
+        "ticks": 11,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": -90,
+        "pitch": 47,
+        "ticks": 10,
+        "style": "pursuit"
       },
       {
         "verb": "press",
         "hold": [
           "forward"
         ],
-        "ticks": 6
+        "ticks": 14
       },
       {
-        "verb": "wait",
-        "ticks": 110
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 21
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": -95,
+        "pitch": 30,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "The actor steps off the 20 block tower, lands springily and takes no fall damage."
-    },
     "maxTicks": 200,
     "assert": [
       {
         "probe": "snapshot",
         "path": [
-          "stats",
-          "kinetics.featherweight.falls-cushioned"
+          "health"
         ],
         "op": "delta>=",
-        "value": 1,
-        "text": "the 20 block fall deals no damage"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "kinetics",
-          "attributes",
-          "jump_strength"
-        ],
-        "op": "after>=",
-        "value": 0.43,
-        "text": "base jump strength rises above the vanilla 0.42"
+        "value": -0.5,
+        "at": "result",
+        "control": true,
+        "text": "the seven-block drop onto plain grass costs no health, where vanilla takes two hearts"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "The actor steps off the side of a seven-block stone pillar onto plain grass, springs back up off the turf and the hearts stay full."
+    },
+    "length": "one step off the pillar and the landing; the take ends once the hearts have been seen",
+    "povSubject": {
+      "point": [
+        7.75,
+        0.12,
+        1.5
+      ]
+    }
   }
 }

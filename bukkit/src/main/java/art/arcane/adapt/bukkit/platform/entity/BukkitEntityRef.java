@@ -62,7 +62,9 @@ import org.bukkit.persistence.PersistentDataContainer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
@@ -72,6 +74,10 @@ import java.util.function.Consumer;
  */
 public class BukkitEntityRef implements EntityRef {
   private static volatile boolean teleportFlagsSupported = true;
+  private static final Set<Id> FIRE_IMMUNE = Set.of("blaze", "ghast", "happy_ghast", "magma_cube", "strider",
+      "wither", "wither_skeleton", "ender_dragon", "zoglin", "zombified_piglin", "warden", "fireball", "small_fireball",
+      "dragon_fireball", "wither_skull", "wind_charge", "breeze_wind_charge").stream().map(Id::minecraft)
+      .collect(Collectors.toUnmodifiableSet());
   private final UUID uuid;
   private final int entityId;
   private final Id type;
@@ -354,6 +360,33 @@ public class BukkitEntityRef implements EntityRef {
       return teleport(destination, cause);
     }
     return announced(destination, cause, (Loc arrival) -> teleportRetainingPassengers(arrival, cause));
+  }
+
+  @Override
+  public CompletableFuture<Boolean> teleportKeepingRotation(Loc destination, TeleportCause cause) {
+    Location here = handle().getLocation();
+    Loc kept = destination.withRotation(here.getYaw(), here.getPitch());
+    return announced(kept, cause, (Loc arrival) -> {
+      Location target = BukkitRefs.location(arrival);
+      if (target == null) {
+        return CompletableFuture.completedFuture(false);
+      }
+      PlayerTeleportEvent.TeleportCause bukkitCause = BukkitConversions.cause(cause);
+      if (handle() instanceof Player && teleportFlagsSupported && PaperApi.isPaper()) {
+        try {
+          return PaperTeleports.teleportKeepingRotation(handle(), target, bukkitCause);
+        } catch (NoSuchMethodError | NoClassDefFoundError absent) {
+          teleportFlagsSupported = false;
+        }
+      }
+      return PaperCompat.teleportAsync(handle(), target, bukkitCause);
+    });
+  }
+
+  /** Vanilla's fire-immune entity types; Bukkit exposes no flag for them. */
+  @Override
+  public boolean fireImmune() {
+    return FIRE_IMMUNE.contains(type);
   }
 
   private CompletableFuture<Boolean> announced(Loc destination, TeleportCause cause, Function<Loc, CompletableFuture<Boolean>> move) {

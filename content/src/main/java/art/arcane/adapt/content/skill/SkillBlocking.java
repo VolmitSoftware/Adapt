@@ -36,6 +36,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
@@ -93,7 +94,7 @@ public class SkillBlocking extends SimpleSkill<SkillBlocking.Config> {
   public SkillBlocking() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x555555));
+    setColor(SkillMaterial.BLOCKING.primary());
     setInterval(5000);
     setIcon(SHIELD);
     registerAdaptation(BlockingMultiArmor.ID, BlockingMultiArmor::new);
@@ -120,7 +121,7 @@ public class SkillBlocking extends SimpleSkill<SkillBlocking.Config> {
         .upgrade(TemperedAegis.ID, TemperedAegis::new,
             List.of(BlockingTemperedGuard.ID, BlockingShieldbearersResolve.ID), Set.of())
         .sounds(SoundPalette.of(Id.minecraft("item.shield.block"), Id.minecraft("item.armor.equip_iron"),
-            Id.minecraft("item.armor.equip_netherite"), Id.minecraft("block.chain.step")))
+            Id.minecraft("block.glass.place"), Id.minecraft("block.glass.hit")))
         .tint(Rgb.of(0x4a68b0))
         .build());
     registerAdvancement(AdaptAdvancement.builder()

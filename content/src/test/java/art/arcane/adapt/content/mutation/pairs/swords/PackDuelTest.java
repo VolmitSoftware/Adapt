@@ -81,4 +81,34 @@ class PackDuelTest {
 
     assertThat(bench.kit.hit(bench.player, mine, 10D, false).damage()).isEqualTo(10D);
   }
+
+  @Test
+  void aNewlyHeldFoeShowsTheOwnerOneCollarAndARepeatShowsNothing() {
+    bench.ability("swords", "taming", AbilitySlot.SECOND, 1);
+    DuelBenches.duelist(bench, 1);
+    DuelMob mine = DuelMob.monster(bench.world, 2.5D, 0.5D);
+    DuelMob busy = DuelMob.monster(bench.world, 4.5D, 0.5D);
+    DuelMob pet = DuelMob.ally(bench.world, bench.player.uuid(), false, 3.5D, 2.5D);
+    busy.setTarget(pet);
+    try (SwordsCueSpy spy = new SwordsCueSpy()) {
+      bench.kit.hit(bench.player, mine, 10D, false);
+      bench.kit.hit(bench.player, mine, 10D, false);
+
+      assertThat(spy.named("excluded_foe")).isEmpty();
+      List<SwordsCueSpy.Sent> sent = spy.named("pack_duel");
+      assertThat(sent).hasSize(1);
+      assertThat(sent.get(0).entity()).isEqualTo(bench.player);
+      assertThat(sent.get(0).args().entity("pet", null)).isEqualTo(pet.uuid());
+      assertThat(sent.get(0).attach().ended()).isFalse();
+
+      bench.advance(13);
+      assertThat(sent.get(0).attach().ended()).isTrue();
+
+      DuelMob second = DuelMob.monster(bench.world, -4.5D, 0.5D);
+      second.setTarget(pet);
+      bench.kit.hit(bench.player, mine, 10D, false);
+
+      assertThat(spy.named("pack_duel")).hasSize(2);
+    }
+  }
 }

@@ -14,6 +14,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.internal.DeclarationLog;
 import art.arcane.adapt.api.internal.FxRuntime;
 import art.arcane.adapt.api.internal.Presentation;
+import art.arcane.adapt.api.viewer.Concealment;
 import art.arcane.adapt.client.link.FidelityChannels;
 import art.arcane.adapt.client.protocol.ClientProtocol;
 import art.arcane.adapt.client.protocol.ServerTier;
@@ -103,7 +104,7 @@ public final class FxBridge implements FxRuntime {
     }
     FxFrame.Cue frame = new FxFrame.Cue(cue.id(), skill(owner), new Vec3(location.x(), location.y(), location.z()),
         FxFrame.NO_ENTITY, args);
-    play(emitter, frame, priority, fallback);
+    play(emitter, frame, priority, fallback, (PlayerRef viewer) -> false);
   }
 
   private static void sendCue(ContentComponent owner, EntityRef entity, FxCue cue, FxPriority priority, FxKind kind,
@@ -128,7 +129,16 @@ public final class FxBridge implements FxRuntime {
     }
     FxFrame.Cue frame = new FxFrame.Cue(cue.id(), skill(owner), new Vec3(location.x(), location.y(), location.z()),
         entity.entityId(), args);
-    play(emitter, frame, priority, fallback);
+    play(emitter, frame, priority, fallback, hidden(entity));
+  }
+
+  /** The viewers a cue on {@code entity} must not reach: everyone but the entity while it is concealed. */
+  private static Predicate<PlayerRef> hidden(EntityRef entity) {
+    if (!Concealment.concealed(entity)) {
+      return (PlayerRef viewer) -> false;
+    }
+    UUID self = entity.uuid();
+    return (PlayerRef viewer) -> !viewer.uuid().equals(self);
   }
 
   /**
@@ -176,9 +186,10 @@ public final class FxBridge implements FxRuntime {
     int handle = HANDLES.incrementAndGet();
     FxFrame.CueAttach frame = new FxFrame.CueAttach(handle, cue.id(), skill(owner), entity.entityId(), args);
     List<UUID> viewers = new ArrayList<>();
+    Predicate<PlayerRef> hidden = hidden(entity);
     for (PlayerRef player : audience == Audience.SELF ? List.of(cause) : world.players()) {
       UUID viewer = player.uuid();
-      if (FidelityChannels.has(viewer, FidelityProtocol.FX_CUES)) {
+      if (!hidden.test(player) && FidelityChannels.has(viewer, FidelityProtocol.FX_CUES)) {
         FidelityChannels.send(viewer, frame, FxPriority.GAMEPLAY);
         viewers.add(viewer);
       }
@@ -262,13 +273,19 @@ public final class FxBridge implements FxRuntime {
 
   /**
    * Sends the cue to every viewer of {@code emitter} that can play it and runs {@code fallback} for the rest: on the
-   * emitter it is handed and on any emitter or timeline it opens itself.
+   * emitter it is handed and on any emitter or timeline it opens itself. A {@code hidden} viewer gets neither.
    */
-  private static void play(FxEmitter emitter, FxFrame.Cue frame, FxPriority priority, Consumer<FxEmitter> fallback) {
+  private static void play(FxEmitter emitter, FxFrame.Cue frame, FxPriority priority, Consumer<FxEmitter> fallback,
+                           Predicate<PlayerRef> hidden) {
     boolean sendable = sendable(frame.cue());
     Predicate<PlayerRef> plays = (PlayerRef viewer) -> sendable && FidelityChannels.has(viewer.uuid(), FidelityProtocol.FX_CUES);
-    FxEmitter rest = WorldEmitter.split(emitter, plays, (PlayerRef viewer) -> FidelityChannels.send(viewer.uuid(), frame, priority));
-    WorldEmitter.fallback(plays, () -> fallback.accept(rest));
+    Predicate<PlayerRef> skipped = hidden.or(plays);
+    FxEmitter rest = WorldEmitter.split(emitter, skipped, (PlayerRef viewer) -> {
+      if (!hidden.test(viewer)) {
+        FidelityChannels.send(viewer.uuid(), frame, priority);
+      }
+    });
+    WorldEmitter.fallback(skipped, () -> fallback.accept(rest));
   }
 
   /** False for a cue that needs registered content on a server without it; its fallback plays instead. */

@@ -62,6 +62,6 @@ public final class RootedStance extends PairAbility<RootedStance.Config> {
   @ConfigDescription("With a sword in hand on grass, moss or farmland you resist knockback.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of knockback taken away at levels 1, 2 and 3, from 0 to 1.", impact = "Higher values keep you planted more firmly.")
-    double[] resistanceByLevel = {0.2D, 0.35D, 0.5D};
+    double[] resistanceByLevel = {0.3D, 0.5D, 0.75D};
   }
 }

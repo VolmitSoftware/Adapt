@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.UUID;
 
-/** Fly-in frames to clients in range, or to the one viewer a spec names. */
+/** Fly-in frames to clients in range, or to the one viewer a spec names; the client draws them as real item models. */
 public final class ModFlyInPort implements FlyInPort {
     private static final int MAX_SPRITES = 16;
     private static final int XP_PER_ORB = 4;
@@ -75,7 +75,7 @@ public final class ModFlyInPort implements FlyInPort {
         int count = Math.max(1, Math.min(MAX_SPRITES, wanted));
         double arc = Double.isFinite(pace.arc()) ? pace.arc() : 0.0D;
         FxFrame.FlyIn frame = new FxFrame.FlyIn(item, count, from.position(), to.position(), toEntityId,
-                Math.max(1, pace.travelTicks()), arc, pace.arriveSound(), experience);
+                Math.max(1, pace.travelTicks()), arc, pace.arriveSound(), experience, pace.end(), pace.orientation());
         UUID viewer = pace.viewer();
         if (viewer == null) {
             WorldUiViewers.send(from, WorldUiViewers.RANGE, frame, FxPriority.TRANSITION);

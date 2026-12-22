@@ -17,6 +17,8 @@ public record PlayerView(PlayerHeader header, List<SkillLineView> skills, Map<St
                          List<PreferenceValue> preferences, PlayerAccess access, List<String> masteries, List<String> capstones) {
   /** The player-wide dark mode preference, whose values are {@link PageTone} names. */
   public static final PreferenceKey DARK_MODE = new PreferenceKey(PreferenceOwner.PLAYER, "", "dark-mode");
+  /** The player-wide on/off preference for the resource pack's HUD widgets, which the client mod's own HUD replaces. */
+  public static final PreferenceKey PACK_HUD = new PreferenceKey(PreferenceOwner.PLAYER, "", "pack-hud");
 
   public PlayerView {
     Objects.requireNonNull(header, "header");

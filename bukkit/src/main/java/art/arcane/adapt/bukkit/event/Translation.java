@@ -36,6 +36,14 @@ public abstract class Translation<B extends Event> {
     return posted.getFirst();
   }
 
+  /**
+   * A second core class this native event is also posted as, or null. The bridge runs when either target has handlers,
+   * so {@link #bridge} asks {@link Poster#wants} before posting each one. Must not allocate.
+   */
+  public Class<? extends AdaptEvent> alsoTarget(B event) {
+    return null;
+  }
+
   /** Cancelled state as the core event will report it. */
   public boolean cancelled(B event) {
     return event instanceof Cancellable cancellable && cancellable.isCancelled();
@@ -47,5 +55,10 @@ public abstract class Translation<B extends Event> {
   @FunctionalInterface
   public interface Poster {
     void post(AdaptEvent event);
+
+    /** Whether a core event of this class, in this cancelled state, has a handler where this poster posts. */
+    default boolean wants(Class<? extends AdaptEvent> type, boolean cancelled) {
+      return true;
+    }
   }
 }

@@ -39,7 +39,7 @@ TARGETS: dict[str, dict[str, object]] = {
     '26.1.2': {'java': 25, 'layers': ['glfw', 'modern', 'events', '26.1.2'], 'obfuscated': False},
     '26.2': {'java': 25, 'layers': ['glfw', 'modern', 'events', '26.2'], 'obfuscated': False},
     '26.3': {'java': 25, 'layers': ['modern', 'sdl'], 'obfuscated': False},
-    '26.4': {'java': 25, 'layers': ['modern', 'sdl', '26.4'], 'obfuscated': False},
+    '26.4.1': {'java': 25, 'layers': ['modern', 'sdl', '26.4'], 'obfuscated': False},
 }
 LOADERS: tuple[str, ...] = ('fabric', 'forge', 'neoforge')
 
@@ -134,7 +134,7 @@ def layered_sources(minecraft: str, loader: str) -> dict[Path, Path]:
         directory: Path = BRIDGE / layer / 'java'
         if directory.is_dir():
             sources.update({path.relative_to(directory): path for path in directory.rglob('*.java')})
-    if minecraft == '26.4':
+    if minecraft == '26.4.1':
         # The three is*Pressed methods were removed. Held inputs use the key mappings.
         del sources[Path('art/arcane/adapt/clientui/mixin/MouseButtonsMixin.java')]
     return sources

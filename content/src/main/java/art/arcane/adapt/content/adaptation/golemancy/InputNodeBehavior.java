@@ -3,21 +3,30 @@ package art.arcane.adapt.content.adaptation.golemancy;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.content.golem.GolemActResult;
 import art.arcane.adapt.content.golem.GolemActor;
+import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemContext;
+import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemRunes;
 import art.arcane.adapt.content.golem.GolemTarget;
 import art.arcane.adapt.content.golem.GolemTask;
+import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.node.NodeBehavior;
 import art.arcane.adapt.content.golem.node.NodeContext;
+import art.arcane.adapt.content.golem.node.NodeIndex;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
+import art.arcane.adapt.content.golem.node.NodeService;
 import art.arcane.adapt.content.golem.node.ScanBudget;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -28,7 +37,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-final class InputNodeBehavior implements NodeBehavior {
+public final class InputNodeBehavior implements NodeBehavior {
   private static final int LID_TICKS = GolemActor.DEFAULT_ACT_INTERVAL_TICKS + 10;
   private static final double CENTER = 0.5D;
 
@@ -47,6 +56,32 @@ final class InputNodeBehavior implements NodeBehavior {
     this.fetches = Objects.requireNonNull(fetches);
     this.index = Objects.requireNonNull(index);
     this.players = Objects.requireNonNull(players);
+  }
+
+  /** The container under the owner's Input node nearest the golem's home within its work radius, or null. */
+  public static @Nullable BlockRef linkedChest(GolemHandle golem) {
+    GolemAnchor home = golem.state().home();
+    MobRef body = golem.entity();
+    WorldRef world = body == null ? null : body.world();
+    NodeService nodes = GolemancyRuntime.nodes().orElse(null);
+    if (home == null || world == null || nodes == null || !world.uid().equals(home.world())) {
+      return null;
+    }
+    double radius = GolemancyRuntime.workSettings().baseWorkRadius() + GolemRunes.effects(golem).radiusBonus();
+    NodeKey nearest = null;
+    double nearestDistance = Double.MAX_VALUE;
+    for (NodeIndex.Entry entry : nodes.index().near(home.world(), home.x() + CENTER, home.y(), home.z() + CENTER, radius)) {
+      NodeKey key = entry.key();
+      if (entry.record().type() != NodeType.INPUT || !golem.owner().equals(entry.record().owner())) {
+        continue;
+      }
+      double distance = key.distanceSquared(home.x() + CENTER, home.y(), home.z() + CENTER);
+      if (distance < nearestDistance) {
+        nearest = key;
+        nearestDistance = distance;
+      }
+    }
+    return nearest == null ? null : world.blockAt(nearest.x(), nearest.y(), nearest.z());
   }
 
   @Override

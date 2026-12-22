@@ -30,20 +30,8 @@ class EmberSnareTest {
   }
 
   @Test
-  void aNetherCatchBurnsForTwoSeconds() {
+  void aNetherCatchBurnsForFourSeconds() {
     hunter.learn(AbilitySlot.THIRD, 1);
-    hunter.bench.world.environment(Environment.NETHER, 0L);
-    HunterMob zombie = hunter.zombie(0.5D, 2.5D);
-
-    hunter.snared(zombie);
-    hunter.bench.advance(1);
-
-    assertThat(zombie.fireTicks()).isEqualTo(40);
-  }
-
-  @Test
-  void theTopLevelBurnsForFour() {
-    hunter.learn(AbilitySlot.THIRD, 3);
     hunter.bench.world.environment(Environment.NETHER, 0L);
     HunterMob zombie = hunter.zombie(0.5D, 2.5D);
 
@@ -54,6 +42,18 @@ class EmberSnareTest {
   }
 
   @Test
+  void theTopLevelBurnsForNine() {
+    hunter.learn(AbilitySlot.THIRD, 3);
+    hunter.bench.world.environment(Environment.NETHER, 0L);
+    HunterMob zombie = hunter.zombie(0.5D, 2.5D);
+
+    hunter.snared(zombie);
+    hunter.bench.advance(1);
+
+    assertThat(zombie.fireTicks()).isEqualTo(180);
+  }
+
+  @Test
   void anOverworldCatchBurnsToo() {
     hunter.learn(AbilitySlot.THIRD, 1);
     HunterMob zombie = hunter.zombie(0.5D, 2.5D);
@@ -61,6 +61,6 @@ class EmberSnareTest {
     hunter.snared(zombie);
     hunter.bench.advance(1);
 
-    assertThat(zombie.fireTicks()).isEqualTo(40);
+    assertThat(zombie.fireTicks()).isEqualTo(80);
   }
 }

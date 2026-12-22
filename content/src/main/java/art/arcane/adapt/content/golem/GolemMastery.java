@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.golem;
 
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -119,6 +122,22 @@ public final class GolemMastery {
     return Double.isFinite(chance) ? Math.clamp(chance, 0D, 1D) : 0D;
   }
 
+  /** Plays the moment a golem becomes a masterwork, once its menu has closed. */
+  public static void masterworkSet(MobRef golem, PlayerRef cause) {
+    Source current = SOURCE.get();
+    if (current != null) {
+      current.masterworkSet(golem, cause);
+    }
+  }
+
+  /** Plays the moment a golem's second core lights, once its menu has closed. */
+  public static void coresSet(MobRef golem, PlayerRef cause) {
+    Source current = SOURCE.get();
+    if (current != null) {
+      current.coresSet(golem, cause);
+    }
+  }
+
   public static boolean coreUnlocked(UUID owner, GolemCoreType core) {
     Source current = SOURCE.get();
     return current != null && current.coreUnlocked(owner, core);
@@ -159,6 +178,10 @@ public final class GolemMastery {
     double heartDropChance();
 
     boolean coreUnlocked(UUID owner, GolemCoreType core);
+
+    void masterworkSet(MobRef golem, PlayerRef cause);
+
+    void coresSet(MobRef golem, PlayerRef cause);
   }
 
   /** Twin cores: any golem of an owner who holds them may run a second core, up to a count, at a slower pace. */

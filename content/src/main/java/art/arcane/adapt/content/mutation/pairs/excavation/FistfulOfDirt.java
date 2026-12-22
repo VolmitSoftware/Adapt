@@ -102,7 +102,7 @@ public final class FistfulOfDirt extends PairAbility<FistfulOfDirt.Config> {
     long grudgeMillis = 6000L;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4500L};
     }
   }
 }

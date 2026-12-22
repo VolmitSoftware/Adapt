@@ -14,6 +14,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
@@ -40,6 +41,7 @@ public final class ThunderKnuckle extends PairAbility<ThunderKnuckle.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, getConfig().comboHits, 1);
+    statLore(v, Format.pc(byLevel(getConfig().wetBonus, level), 0), 2);
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -56,7 +58,7 @@ public final class ThunderKnuckle extends PairAbility<ThunderKnuckle.Config> {
       return;
     }
     combos.remove(player.uuid());
-    if (SeaborneKit.wet(player) && SeaborneKit.stormLevel(player) > 0 && SeaborneKit.strikeable(player, target)) {
+    if (SeaborneKit.stormLevel(player) > 0 && SeaborneKit.strikeable(player, target)) {
       fire(player, target, target.location(), false);
     }
   }
@@ -68,7 +70,10 @@ public final class ThunderKnuckle extends PairAbility<ThunderKnuckle.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    SeaborneKit.bolt(player, target, SeaborneKit.stormDamage(player));
+    double bonus = SeaborneKit.wet(player) ? byLevel(getConfig().wetBonus, use.level()) : 0D;
+    if (!SeaborneKit.bolt(player, target, SeaborneKit.stormDamage(player) * (1D + bonus))) {
+      return Outcome.MISSED;
+    }
     cue(target.location().add(0D, 1D, 0D), new FxCue(SeaborneDeclarations.Cues.THUNDER_FIST, FxArgs.EMPTY),
         FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
         .burst(Particles.ELECTRIC_SPARK, 12, 0.4D)
@@ -79,15 +84,18 @@ public final class ThunderKnuckle extends PairAbility<ThunderKnuckle.Config> {
   private record Combo(int count, long at) {
   }
 
-  @ConfigDescription("A bare-handed punch that ends a full Combo Chain in rain or water calls Storm Strike's lightning, whatever Storm Strike's count.")
+  @ConfigDescription("A bare-handed punch that ends a full Combo Chain calls Storm Strike's lightning, whatever Storm Strike's count.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Punches in a row that make a full Combo Chain.", impact = "Lower values call lightning sooner.")
     int comboHits = 4;
     @ConfigDoc(value = "Longest gap between two punches of one chain, in milliseconds.", impact = "Higher values make chains easier to keep.")
     long comboGapMillis = 1_500L;
 
+    @ConfigDoc(value = "Extra lightning damage when wet.", impact = "Higher values reward fighting in rain or water.")
+    double[] wetBonus = {0.25D, 0.5D, 1D};
+
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{2_000L, 1_500L, 1_000L};
     }
   }
 }

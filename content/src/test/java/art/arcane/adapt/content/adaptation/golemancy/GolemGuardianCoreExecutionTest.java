@@ -12,10 +12,13 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.content.golem.GolemBrainSettings;
 import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemVitals;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
 import art.arcane.adapt.content.golem.NodeType;
 import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.node.NodeBehaviors;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
@@ -36,8 +39,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 class GolemGuardianCoreExecutionTest extends AdaptTestBase {
@@ -170,6 +175,30 @@ class GolemGuardianCoreExecutionTest extends AdaptTestBase {
 
     runtime.verify(() -> GolemancyRuntime.clearTargetPolicy(eq(GolemCoreType.GUARDIAN), any(GuardianTargetPolicy.class)));
     assertThat(NodeBehaviors.of(NodeType.GUARD)).isEmpty();
+  }
+
+  @Test
+  void bulwarkReductionNeedsTheBulwarkLevel() {
+    GolemGuardianCore core = spy(adaptation);
+    PlayerRef owner = mock(PlayerRef.class);
+    doReturn(3).when(core).getActiveLevel(owner);
+
+    assertThat(core.bulwarkReduction(owner)).isZero();
+
+    doReturn(4).when(core).getActiveLevel(owner);
+    assertThat(core.bulwarkReduction(owner)).isEqualTo(core.getConfig().bulwarkDamageReduction);
+  }
+
+  @Test
+  void lastStandTestsTheHealthFractionOfAnyEntity() {
+    GolemGuardianCore core = adaptation;
+    LivingRef pet = mock(LivingRef.class);
+    try (MockedStatic<GolemVitals> vitals = mockStatic(GolemVitals.class)) {
+      vitals.when(() -> GolemVitals.maxHealth(pet)).thenReturn(20D);
+
+      assertThat(core.lastStand(pet, 3D)).isTrue();
+      assertThat(core.lastStand(pet, 10D)).isFalse();
+    }
   }
 
   private List<String> lore(int level) {

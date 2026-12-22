@@ -1,10 +1,15 @@
 package art.arcane.adapt.content.adaptation.herbalism;
 
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.preference.PreferenceToggleGroup;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -22,6 +27,9 @@ public final class HerbalismGrowables {
       Id.minecraft("frosted_ice"), Id.minecraft("brittle_ice"), Id.minecraft("sugar_cane"), Id.minecraft("cactus"),
       Id.minecraft("bamboo"));
   private static final Map<Id, Growable> BY_BLOCK = byBlock();
+  private static final Id NETHER_WART = Id.minecraft("nether_wart");
+  private static final Id FARMLAND = Id.minecraft("farmland");
+  private static final Set<Id> STEMS = Set.of(Id.minecraft("melon_stem"), Id.minecraft("pumpkin_stem"));
 
   private HerbalismGrowables() {
   }
@@ -59,6 +67,40 @@ public final class HerbalismGrowables {
       }
     }
     return false;
+  }
+
+  /**
+   * Advances a crop on farmland, or nether wart, by up to {@code stages} where {@code owner} lets the player grow it,
+   * and records it as grown by Adapt. Where blocks take extra random ticks it grows by its own rules, so a ripe stem
+   * fruits; elsewhere its age is written and a ripe crop stays as it is. True when it grew.
+   */
+  public static boolean advance(Adaptation<?> owner, PlayerRef player, BlockRef crop, int stages) {
+    Id type = crop.type();
+    BlockStateRef state = crop.state();
+    boolean planted = type.equals(NETHER_WART) || crop.relative(0, -1, 0).type().equals(FARMLAND);
+    if (stages <= 0 || !planted || state.age() < 0 || !ageIsRipeness(type)
+        || !HerbalismGrowthPulses.mayGrow(owner, player, crop)) {
+      return false;
+    }
+    if (HerbalismFidelity.realGrowth()) {
+      if (!STEMS.contains(type) && state.age() >= state.maxAge()) {
+        return false;
+      }
+      if (!HerbalismFidelity.grow(crop, stages)) {
+        return false;
+      }
+      XpProvenance.recordBonemeal(crop);
+      HerbalismGrowthAura.growFx(owner, player, crop, false);
+      return true;
+    }
+    if (state.age() >= state.maxAge()) {
+      return false;
+    }
+    int age = Math.min(state.maxAge(), state.age() + stages);
+    crop.setState(state.with("age", Integer.toString(age)), true);
+    XpProvenance.recordBonemeal(crop);
+    HerbalismGrowthAura.growFx(owner, player, crop, age >= state.maxAge());
+    return true;
   }
 
   static boolean blocked(PlayerPreference<?> preference, Predicate<Id> blacklisted) {

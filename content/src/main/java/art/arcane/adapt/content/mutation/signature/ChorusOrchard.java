@@ -42,6 +42,7 @@ import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -49,15 +50,20 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Rift leading Herbalism, first ability: each mature crop you harvest grows the chorus flowers around it one
- * step, recorded as forced growth, and chorus fruit sends you to the spot you look at instead of a random one.
+ * Rift leading Herbalism, first ability: each mature crop or chorus stem you harvest grows the living chorus flowers
+ * on nearby plants one step, recorded as forced growth, and chorus fruit sends you to the spot you look at instead of
+ * a random one.
  */
 public final class ChorusOrchard extends Signature<ChorusOrchard.Config> implements HarvestMoon.SweepHook {
   private static final Id CHORUS_FRUIT = Id.minecraft("chorus_fruit");
@@ -65,8 +71,13 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
   private static final Id CHORUS_PLANT = Id.minecraft("chorus_plant");
   private static final Id END_STONE = Id.minecraft("end_stone");
   private static final int LAST_AGE = 5;
+  private static final int PLANT_CAP = 64;
+  private static final BlockFace[] FACES = {BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH,
+      BlockFace.EAST, BlockFace.WEST};
 
   private final Map<UUID, PlayerTeleportEvent> eating = new ConcurrentHashMap<>();
+  /** The plant being cut while its harvest ripens the others; its own flowers collapse with it and are skipped. */
+  private final Map<UUID, Set<BlockPos>> cutting = new ConcurrentHashMap<>();
   private final Cooldowns aimed = cooldowns();
   private final Cooldowns ripened = cooldowns();
   /** The chorus jump as a predicted blink the client covers at once; the server confirms it in place. */
@@ -174,11 +185,40 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
   }
 
   private void harvested(PlayerRef player, BlockRef crop) {
-    if (crop == null || !HerbalismGrowables.isCrop(crop.type()) || !HerbalismHarvest.isMature(crop)
-        || getActiveLevel(player) <= 0) {
+    if (crop == null || getActiveLevel(player) <= 0) {
       return;
     }
-    ripen(player, crop, Mutations.farmedHarvest(crop));
+    if (crop.type().equals(CHORUS_PLANT)) {
+      cutting.put(player.uuid(), connected(crop));
+      try {
+        ripen(player, crop, Mutations.farmedHarvest(crop));
+      } finally {
+        cutting.remove(player.uuid());
+      }
+      return;
+    }
+    if (HerbalismGrowables.isCrop(crop.type()) && HerbalismHarvest.isMature(crop)) {
+      ripen(player, crop, Mutations.farmedHarvest(crop));
+    }
+  }
+
+  /** The chorus stems and flowers joined to {@code stem} face to face, up to {@link #PLANT_CAP} blocks. */
+  private static Set<BlockPos> connected(BlockRef stem) {
+    Set<BlockPos> plant = new HashSet<>();
+    Deque<BlockRef> open = new ArrayDeque<>();
+    plant.add(stem.pos());
+    open.add(stem);
+    while (!open.isEmpty() && plant.size() < PLANT_CAP) {
+      BlockRef current = open.poll();
+      for (BlockFace face : FACES) {
+        BlockRef next = current.relative(face);
+        if ((next.type().equals(CHORUS_PLANT) || next.type().equals(CHORUS_FLOWER)) && plant.size() < PLANT_CAP
+            && plant.add(next.pos())) {
+          open.add(next);
+        }
+      }
+    }
+    return plant;
   }
 
   private void ripen(PlayerRef player, BlockRef crop, boolean farmed) {
@@ -225,12 +265,13 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
     int reach = Math.max(1, Math.min(8, getConfig().reachBase + use.level()));
     int height = Math.max(0, Math.min(4, getConfig().reachHeight));
     BlockRef origin = center.world().blockAt(center);
+    Set<BlockPos> skipped = cutting.getOrDefault(player.uuid(), Set.of());
     List<BlockRef> flowers = new ArrayList<>();
     for (int dy = -height; dy <= height; dy++) {
       for (int dx = -reach; dx <= reach; dx++) {
         for (int dz = -reach; dz <= reach; dz++) {
           BlockRef flower = origin.relative(dx, dy, dz);
-          if (flower.type().equals(CHORUS_FLOWER)) {
+          if (flower.type().equals(CHORUS_FLOWER) && !skipped.contains(flower.pos())) {
             flowers.add(flower);
           }
         }
@@ -291,7 +332,7 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
     return Math.max(1, getConfig().flowersBase + level);
   }
 
-  @ConfigDescription("Harvests nearby grow your chorus flowers, and chorus fruit sends you where you look.")
+  @ConfigDescription("Harvests of crops or chorus grow your chorus flowers, and chorus fruit sends you where you look.")
   public static class Config extends Signature.Config {
     @ConfigDoc(value = "Aimed chorus range before level scaling, in blocks.", impact = "Higher values send you farther.")
     double rangeBase = 4D;
@@ -299,7 +340,7 @@ public final class ChorusOrchard extends Signature<ChorusOrchard.Config> impleme
     double rangePerLevel = 4D;
     @ConfigDoc(value = "Chorus flowers one harvest grows, before adding the level.", impact = "Higher values grow more flowers at once.")
     int flowersBase = 0;
-    @ConfigDoc(value = "Sideways reach from the harvested crop to the flowers, before adding the level, in blocks (at most 8).", impact = "Higher values reach flowers farther from the crops.")
+    @ConfigDoc(value = "Sideways reach from the harvested crop or chorus stem to the flowers, before adding the level, in blocks (at most 8).", impact = "Higher values reach flowers farther from the harvest.")
     int reachBase = 2;
     @ConfigDoc(value = "Reach above and below the harvested crop, in blocks (at most 4).", impact = "Higher values reach flowers on other levels of the farm.")
     int reachHeight = 2;

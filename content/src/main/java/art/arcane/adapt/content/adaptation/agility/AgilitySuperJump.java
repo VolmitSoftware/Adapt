@@ -67,9 +67,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+import java.util.function.ToDoubleFunction;
 
 public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> {
   public static final Id ID = Id.adapt("agility/super_jump");
@@ -85,6 +90,8 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   /** Masterworked players in the air from their own Super Jump, with the launch time. */
   private final Map<UUID, Long> launches = playerState();
   private Subscription chargeKey = Subscription.NONE;
+  private static final List<ToDoubleFunction<PlayerRef>> HEIGHT_SCALES = new CopyOnWriteArrayList<>();
+  private static final List<Consumer<PlayerRef>> JUMP_WATCHERS = new CopyOnWriteArrayList<>();
 
   public AgilitySuperJump() {
     super(ID);
@@ -124,6 +131,46 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   public static boolean charging(PlayerRef p) {
     return BindingRoute.vanilla(p, AgilityDeclarations.SUPER_JUMP) ? p.isSneaking()
         : BindingRoute.down(p, AgilityDeclarations.SUPER_JUMP);
+  }
+
+  /** Ends the player's Super Jump cooldown. */
+  public void clearCooldown(UUID player) {
+    cooldowns.clear(player);
+  }
+
+  /**
+   * Multiplies the height of the player's Super Jump and Skyrunner high jump by every positive scale, read as the
+   * jump strength is set, which reaches predicting clients like any attribute.
+   */
+  public static Subscription heightScale(ToDoubleFunction<PlayerRef> scale) {
+    HEIGHT_SCALES.add(scale);
+    return () -> HEIGHT_SCALES.remove(scale);
+  }
+
+  /** {@code height} under every {@link #heightScale} for the player. */
+  public static double scaledHeight(PlayerRef p, double height) {
+    double scaled = height;
+    for (ToDoubleFunction<PlayerRef> scale : HEIGHT_SCALES) {
+      double value = scale.applyAsDouble(p);
+      if (Double.isFinite(value) && value > 0D) {
+        scaled *= value;
+      }
+    }
+    return scaled;
+  }
+
+  /** Called as a Super Jump or Skyrunner's ground high jump launches. */
+  public static Subscription onJump(Consumer<PlayerRef> listener) {
+    JUMP_WATCHERS.add(listener);
+    Subscription skyrunner = Skyrunner.onMove((PlayerRef p, Skyrunner.Move move) -> {
+      if (move == Skyrunner.Move.HIGH_JUMP) {
+        listener.accept(p);
+      }
+    });
+    return () -> {
+      JUMP_WATCHERS.remove(listener);
+      skyrunner.cancel();
+    };
   }
 
   static double jumpHeight(double minimumHeight, double maximumHeight, int level) {
@@ -181,7 +228,8 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
   }
 
   private void applyBoost(PlayerRef p) {
-    AgilityHighJump.apply(this, p, personalJumpHeight(getJumpHeight(getActiveLevel(p)), preference(p, HEIGHT).multiplier()));
+    AgilityHighJump.apply(this, p, scaledHeight(p,
+        personalJumpHeight(getJumpHeight(getActiveLevel(p)), preference(p, HEIGHT).multiplier())));
   }
 
   @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -252,9 +300,12 @@ public class AgilitySuperJump extends SimpleAdaptation<AgilitySuperJump.Config> 
       }
 
       applyBoost(p);
+      for (Consumer<PlayerRef> watcher : JUMP_WATCHERS) {
+        watcher.accept(p);
+      }
 
       UUID id = p.uuid();
-      long cooldownMillis = SkillAgility.flowCooldown(this, p, 1000L);
+      long cooldownMillis = AgilityRecharge.scale(this, p, SkillAgility.flowCooldown(this, p, 1000L));
       if (!cooldowns.isReady(id, cooldownMillis)) {
         return;
       }

@@ -128,7 +128,7 @@ public final class ArrowSlit extends PairAbility<ArrowSlit.Config> {
   @ConfigDescription("Shots fired through a gap in your own wall hit harder and show their path.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Damage added to a shot through a slit at levels 1, 2 and 3.", impact = "Higher values make slit shots hit harder.")
-    double[] damageBonusByLevel = {0.15D, 0.25D, 0.35D};
+    double[] damageBonusByLevel = {0.2D, 0.3D, 0.45D};
     @ConfigDoc(value = "How far from the bow the slit may be, in blocks.", impact = "Higher values count slits farther from you.")
     double reach = 2D;
     @ConfigDoc(value = "Length of the shown shot path, in blocks.", impact = "Higher values show more of the path.")

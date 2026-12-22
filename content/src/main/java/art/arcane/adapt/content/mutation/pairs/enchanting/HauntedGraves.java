@@ -181,7 +181,7 @@ public final class HauntedGraves extends PairAbility<HauntedGraves.Config> {
     @ConfigDoc(value = "Flat experience added to a haunted grave mob's drop.", impact = "Higher values pay more experience.")
     int bonusExperience = 5;
     @ConfigDoc(value = "Chance a haunted grave mob gives up its enchantment as a book, at levels 1, 2 and 3.", impact = "Higher values drop books more often.")
-    double[] bookChanceByLevel = {0.3D, 0.45D, 0.6D};
+    double[] bookChanceByLevel = {0.45D, 0.65D, 0.9D};
     @ConfigDoc(value = "Highest level of the enchantment on a grave mob's piece.", impact = "Higher values put stronger enchantments on grave mobs.")
     int maxPieceLevel = 2;
   }

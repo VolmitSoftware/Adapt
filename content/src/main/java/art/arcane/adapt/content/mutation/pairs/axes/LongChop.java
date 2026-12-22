@@ -28,6 +28,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,6 +44,20 @@ public final class LongChop extends PairAbility<LongChop.Config> {
   }
 
   @Override
+  protected void onRuntimeActivated() {
+    AxesKit.onCleaveRadius(this, (PlayerRef player) -> {
+      int level = getActiveLevel(player);
+      return level <= 0 ? 0D : byLevel(getConfig().cleaveReach, level);
+    });
+  }
+
+  @Override
+  public void unregister() {
+    AxesKit.removeCleaveRadius(this);
+    super.unregister();
+  }
+
+  @Override
   public boolean paysOut() {
     return true;
   }
@@ -50,6 +65,7 @@ public final class LongChop extends PairAbility<LongChop.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().reachByLevel, level), 0), 1);
+    statLore(v, Format.f(byLevel(getConfig().cleaveReach, level), 1), 2);
   }
 
   @ReceiveCancelledEvents
@@ -124,5 +140,7 @@ public final class LongChop extends PairAbility<LongChop.Config> {
     public Config() {
       cooldownMillisByLevel = new long[]{2_000L, 1_500L, 1_000L};
     }
+    @ConfigDoc(value = "Sundering Cleave radius through open space in blocks.", impact = "Higher values extend the arc to more distant enemies.")
+    double[] cleaveReach = {5D, 7D, 9D};
   }
 }

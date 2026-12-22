@@ -111,6 +111,57 @@ class HudWidgetClientTest {
     }
 
     @Test
+    void crosshairWidgetsLeaveTheAimPointClear() {
+        RecordingDraw draw = new RecordingDraw();
+        HudWidgetClient.closingArc(draw, 0xFFE8C15A, 0.0F);
+        HudWidgetClient.closingArc(draw, 0xFFE8C15A, 0.5F);
+        HudWidgetClient.chargeBar(draw, FxArgs.builder().number(HudWidgets.VALUE, 1.0D).build(), 0xFFE8C15A, 1.0F);
+        int cx = draw.width() / 2;
+        int cy = draw.height() / 2;
+        int clear = HudWidgetClient.CROSSHAIR_CLEAR;
+        List<int[]> fills = fills(draw);
+        assertTrue(fills.size() >= 8);
+        for (int[] fill : fills) {
+            boolean overlaps = fill[0] < cx + clear && fill[2] > cx - clear && fill[1] < cy + clear && fill[3] > cy - clear;
+            assertFalse(overlaps, "fill " + fill[0] + "," + fill[1] + "," + fill[2] + "," + fill[3] + " covers the aim point");
+        }
+        RecordingDraw counted = new RecordingDraw();
+        HudWidgetClient.counter(counted, FxArgs.builder().integer(HudWidgets.COUNT, 12).build(), 0xFFE8C15A);
+        String text = counted.calls().stream().filter((String call) -> call.startsWith("text ")).findFirst().orElseThrow();
+        int left = Integer.parseInt(text.substring(5, text.indexOf(',')));
+        assertTrue(left >= cx + clear, "the counter starts at " + left + ", inside the aim point's clear square");
+    }
+
+    @Test
+    void closingArcBracketsShortenAsTheWindowCloses() {
+        RecordingDraw full = new RecordingDraw();
+        HudWidgetClient.closingArc(full, 0xFFE8C15A, 0.0F);
+        RecordingDraw half = new RecordingDraw();
+        HudWidgetClient.closingArc(half, 0xFFE8C15A, 0.5F);
+        RecordingDraw spent = new RecordingDraw();
+        HudWidgetClient.closingArc(spent, 0xFFE8C15A, 1.0F);
+        assertTrue(span(fills(full)) > span(fills(half)));
+        assertTrue(spent.calls().isEmpty());
+    }
+
+    private static List<int[]> fills(RecordingDraw draw) {
+        return draw.calls().stream().filter((String call) -> call.startsWith("fill ")).map((String call) -> {
+            String[] parts = call.substring(5, call.indexOf(' ', 5)).split(",");
+            return new int[] {Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3])};
+        }).toList();
+    }
+
+    private static int span(List<int[]> fills) {
+        int top = Integer.MAX_VALUE;
+        int bottom = Integer.MIN_VALUE;
+        for (int[] fill : fills) {
+            top = Math.min(top, fill[1]);
+            bottom = Math.max(bottom, fill[3]);
+        }
+        return bottom - top;
+    }
+
+    @Test
     void radialDrawsOneSlotPerCountAndPicksOne() {
         RecordingDraw draw = new RecordingDraw();
         HudWidgetClient.radial(draw, FxArgs.builder().integer(HudWidgets.COUNT, 4).integer(HudWidgets.VALUE, 1)

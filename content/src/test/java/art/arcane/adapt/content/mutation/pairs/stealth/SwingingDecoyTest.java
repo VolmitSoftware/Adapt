@@ -1,11 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -71,5 +73,25 @@ class SwingingDecoyTest {
     PairTests.strike(bench, mob, decoy, 4D);
 
     assertThat(mob.damageTaken()).isZero();
+  }
+
+  @Test
+  void theCounterLandsOnTheHuntersSideFacingTheDecoyWithoutASweep() {
+    bench.ability("stealth", "unarmed", AbilitySlot.SECOND, 1);
+    bench.player.setAttributeBase(Attributes.ATTACK_DAMAGE, 8D);
+    FakeLiving decoy = PairTests.decoy(bench);
+    StealthPairMob mob = PairTests.mob(bench);
+    List<AdaptEffectEvent> fists = StealthCueLog.cues(bench, "decoy_fist");
+    List<AdaptEffectEvent> counters = StealthCueLog.cues(bench, "decoy_counter");
+
+    PairTests.strike(bench, mob, decoy, 4D);
+
+    assertThat(fists).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.location().x()).isBetween(decoy.location().x(), mob.location().x());
+      assertThat(event.location().y()).isCloseTo(mob.location().y() + mob.height() * 0.6D, within(1.0E-9D));
+      assertThat(event.args().vector("dir", Vec3.ZERO).x()).isPositive();
+    });
+    assertThat(counters).isEmpty();
+    assertThat(bench.player.heardSounds()).doesNotContain(Id.minecraft("entity.player.attack.sweep"));
   }
 }

@@ -5,7 +5,12 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
@@ -16,10 +21,12 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosBottle;
 import art.arcane.adapt.content.adaptation.chronos.ChronosEffectStretch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosOvertime;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRestoration;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle;
 import art.arcane.adapt.content.mutation.pairs.chronos.RecallKit;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -35,8 +42,15 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 
 /**
  * Time in a Bottle, Accelerate and Overtime fused: carried chrono bottles hold and gather far more time, the passive
@@ -45,10 +59,17 @@ import art.arcane.adapt.platform.world.BlockRef;
  */
 public class TimeLord extends SkillUpgrade<TimeLord.Config> {
   public static final Id ID = Id.adapt("chronos/upgrade/time_lord");
+  public static final Id RESTORED = ChronosCues.TIME_LORD_RESTORED;
+  /** The pack dial hand laid flat on the block's top face. */
+  private static final Quat FLAT = Quat.axisAngle(1, 0, 0, (float) (-Math.PI / 2.0D));
 
   private static final ChronosTimeInABottle.Config DEFAULT_BOTTLE = new ChronosTimeInABottle.Config();
   private static final Id CLOCK = Id.minecraft("clock");
-  private static final int REDO_PACE = 8;
+  private static final List<ExtensionCap> CAPS = new CopyOnWriteArrayList<>();
+  private static final List<BiPredicate<PlayerRef, Id>> SKIPS = new CopyOnWriteArrayList<>();
+
+  private record ExtensionCap(Predicate<EffectInstance> aged, double cap) {
+  }
 
   private final ChronosBottle bottle = new ChronosBottle(this, this::bottleConfig,
       () -> getConfig().bottleCapacityMultiplier, () -> getConfig().bottleChargeMultiplier,
@@ -246,31 +267,16 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
       return false;
     }
     int level = context.level();
-    restoration.restore(p, clicked, level, System.currentTimeMillis(), (ChronosRestoration.Outcome outcome) -> {
-      boolean redoing = BuildBatches.redo(p, this, clicked, getRestoreRadius(level), REDO_PACE,
-          (BuildResult result) -> redone(p, clicked, result));
-      if (!redoing || outcome.shortfall() != ChronosRestoration.Shortfall.NOTHING) {
-        report(p, clicked, outcome);
-      }
-    });
+    restoration.restore(p, clicked, level, System.currentTimeMillis(),
+        (ChronosRestoration.Outcome outcome) -> report(p, clicked, getRestoreRadius(level), outcome));
     return true;
   }
 
-  /** A build the player undid with Long Undo, placed back by the same restoration. */
-  private void redone(PlayerRef p, BlockRef center, BuildResult result) {
-    if (result.placed() <= 0) {
-      return;
-    }
-    addStat(p, "chronos.time-lord.blocks-restored", result.placed());
-    ChronosTimeInABottle.blockUseFx(this, center, center.center(), p);
-    HudStatus.show(p, TextFormat.AQUA + Text.key("adapt.upgrade.chronos.time_lord.restored").withMarkup("count", String.valueOf(result.placed())).resolve());
-  }
-
-  private void report(PlayerRef p, BlockRef center, ChronosRestoration.Outcome outcome) {
+  private void report(PlayerRef p, BlockRef center, double radius, ChronosRestoration.Outcome outcome) {
     if (outcome.restored() > 0) {
       addStat(p, "chronos.time-lord.blocks-restored", outcome.restored());
       cue(p, MutationCue.WORK);
-      ChronosTimeInABottle.blockUseFx(this, center, center.center(), p);
+      restoredFx(p, center, radius, outcome.restored());
     }
     Text message = switch (outcome.shortfall()) {
       case NOTHING -> Text.key("adapt.upgrade.chronos.time_lord.restore_nothing");
@@ -297,8 +303,51 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityPotionEffectEvent e) {
-    stretch.stretch(e, (PlayerRef p, Id type) -> ChronosOvertime.BENEFICIAL.contains(type), new ChronosEffectStretch.Stretch(this::getPotionExtension,
-        getConfig().potionMaxBonusTicks, getConfig().potionMinimumDurationTicks, getConfig().potionMaximumBaseDurationTicks));
+    double cap = extensionCap(e.newEffect());
+    stretch.stretch(e, (PlayerRef p, Id type) -> ChronosOvertime.BENEFICIAL.contains(type) && !skipped(p, type),
+        new ChronosEffectStretch.Stretch((int level) -> Math.min(getPotionExtension(level), cap),
+            getConfig().potionMaxBonusTicks, getConfig().potionMinimumDurationTicks, getConfig().potionMaximumBaseDurationTicks));
+  }
+
+  /** Caps the potion stretch's share at {@code cap} on effects {@code aged} accepts; the lowest matching cap wins. */
+  public static Subscription capExtension(Predicate<EffectInstance> aged, double cap) {
+    ExtensionCap entry = new ExtensionCap(aged, cap);
+    CAPS.add(entry);
+    return () -> CAPS.remove(entry);
+  }
+
+  /** Leaves an effect unstretched when {@code skip} accepts the player and effect type. */
+  public static Subscription skipStretch(BiPredicate<PlayerRef, Id> skip) {
+    SKIPS.add(skip);
+    return () -> SKIPS.remove(skip);
+  }
+
+  static double extensionCap(@Nullable EffectInstance effect) {
+    double cap = Double.MAX_VALUE;
+    if (effect == null) {
+      return cap;
+    }
+    for (ExtensionCap entry : CAPS) {
+      if (entry.aged().test(effect)) {
+        cap = Math.min(cap, Math.max(0D, entry.cap()));
+      }
+    }
+    return cap;
+  }
+
+  static boolean skipped(PlayerRef player, Id type) {
+    for (BiPredicate<PlayerRef, Id> skip : SKIPS) {
+      if (skip.test(player, type)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Spends up to {@code seconds} whole seconds from the player's carried bottles and returns what was spent. */
+  public int spendBottleSeconds(PlayerRef player, int seconds) {
+    int spend = (int) Math.min(seconds, Math.floor(ChronosRestoration.storedSeconds(player.inventory())));
+    return spend > 0 && ChronosRestoration.spendCharge(player.inventory(), spend) ? spend : 0;
   }
 
   private ChronosTimeInABottle.Config bottleConfig() {
@@ -316,6 +365,20 @@ public class TimeLord extends SkillUpgrade<TimeLord.Config> {
 
   public double getAuraRadius(int level) {
     return getConfig().auraRadiusBase + (level * getConfig().auraRadiusPerLevel);
+  }
+
+  /** The finished restoration: a brass dial closing on the clicked block's top face, and a bell. */
+  private void restoredFx(PlayerRef p, BlockRef center, double radius, int count) {
+    Loc top = new Loc(center.world(), center.x() + 0.5D, center.y() + 1.0D, center.z() + 0.5D);
+    ChronosCues.play(this, top, RESTORED, FxArgs.builder().number("radius", radius).integer("count", count).build(), p,
+        (FxEmitter fx) -> {
+          for (int i = 0; i < 8; i++) {
+            double turn = i * Math.PI / 4.0D;
+            fx.particle(ChronosCues.fallingSand(), 1, Math.cos(turn) * 0.6D, 0.05D, Math.sin(turn) * 0.6D, 0, 0);
+          }
+          fx.sound(Sounds.BLOCK_BELL_RESONATE, 0.4F, 0.8F);
+        });
+    ChronosCues.packCard(this, top.add(0.0D, 0.04D, 0.0D), p, PackLook.TIME_HAND, null, 1.0D, FLAT, 10);
   }
 
   double getRestoreRadius(int level) {

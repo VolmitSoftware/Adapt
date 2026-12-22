@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.hunter;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -33,7 +34,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Hunter leading Crafting, second ability: the luck Hunter's Luck gives after a hit also raises your Masterwork rolls
- * for a while: gear crafted plain gets a second Masterwork chance.
+ * for a few minutes: gear crafted plain gets a second Masterwork chance.
  */
 public final class LuckyCraft extends PairAbility<LuckyCraft.Config> {
   private final Map<UUID, Long> lucky = playerState();
@@ -54,7 +55,7 @@ public final class LuckyCraft extends PairAbility<LuckyCraft.Config> {
     PlayerRef player = HunterKit.struck(this, e);
     if (player != null && HunterKit.reacts(player, HunterLuck.ID) && player.modifier(Attributes.LUCK,
         AdaptAttributeService.get().modifierKey(HunterLuck.ID.toString(), "luck")) != null) {
-      lucky.put(player.uuid(), System.currentTimeMillis() + getConfig().windowMillis);
+      lucky.put(player.uuid(), AdaptApi.clock().millis() + getConfig().windowMillis);
     }
   }
 
@@ -63,7 +64,7 @@ public final class LuckyCraft extends PairAbility<LuckyCraft.Config> {
     PlayerRef player = e.player();
     Long until = lucky.get(player.uuid());
     ItemRef result = e.currentItem();
-    if (e.isCancelled() || until == null || until < System.currentTimeMillis() || result == null || result.isEmpty()
+    if (e.isCancelled() || until == null || until < AdaptApi.clock().millis() || result == null || result.isEmpty()
         || (!CraftingMasterwork.isTool(result.type()) && !Armor.is(result)) || CraftingMasterwork.bonus(result) != null
         || HunterKit.level(player, CraftingMasterwork.ID) <= 0) {
       return;
@@ -91,11 +92,11 @@ public final class LuckyCraft extends PairAbility<LuckyCraft.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Hunter's Luck after a hit gives gear you craft plain a second Masterwork chance for a while.")
+  @ConfigDescription("Hunter's Luck after a hit gives gear you craft plain a second Masterwork chance for a few minutes.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Second Masterwork chance at levels 1, 2 and 3.", impact = "Higher values forge more Masterwork gear while lucky.")
-    double[] chanceByLevel = {0.05D, 0.08D, 0.12D};
+    double[] chanceByLevel = {0.15D, 0.25D, 0.4D};
     @ConfigDoc(value = "How long the luck lasts after the hit, in milliseconds.", impact = "Higher values give you longer to craft.")
-    long windowMillis = 60_000L;
+    long windowMillis = 300_000L;
   }
 }

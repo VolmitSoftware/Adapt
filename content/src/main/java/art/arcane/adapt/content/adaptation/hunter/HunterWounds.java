@@ -13,7 +13,10 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,9 +31,12 @@ public final class HunterWounds {
   private static final double DROP_SIZE = 0.09D;
   private static final double DROP_HEIGHT = 0.03D;
   private static final int DROP_SLOTS = 64;
+  private static final int MAX_POINTS = 32;
+  private static final double POINT_SPACING_SQUARED = 0.5D * 0.5D;
   private final Adaptation<?> owner;
   private final Consumer<PlayerRef> onFollowed;
   private final Map<UUID, Wound> wounds = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> unboundUntil = new ConcurrentHashMap<>();
   private volatile Tracking tracking;
 
   public HunterWounds(Adaptation<?> owner, Consumer<PlayerRef> onFollowed) {
@@ -52,6 +58,14 @@ public final class HunterWounds {
 
     /** The hunter's best bonus across their trails, as a fraction of damage, with its cap. */
     void show(PlayerRef hunter, double bonus, double max);
+
+    /** How long a trail this owner starts for the hunter lasts, in ticks. */
+    long trailTicks(PlayerRef hunter);
+
+    /** How far the hunter sees a trail this owner starts, in blocks. */
+    double range(PlayerRef hunter);
+
+    int maxTracked();
   }
 
   /** Turns on the tracking bonus for these trails. */
@@ -69,6 +83,10 @@ public final class HunterWounds {
     long now = System.currentTimeMillis();
     HunterTrack.Rules current = rules.rules(hunter);
     double spent = wound.track.consume(now, current);
+    if (wound.full) {
+      wound.full = false;
+      spent = Math.max(spent, current.max());
+    }
     if (spent > 0D) {
       rules.show(hunter, bestBonus(hunter.uuid(), now, current), current.max());
     }
@@ -98,6 +116,10 @@ public final class HunterWounds {
     Wound previous = wounds.put(victim.uuid(), fresh);
     if (previous != null && previous.hunterId.equals(hunter.uuid())) {
       fresh.track.inherit(previous.track);
+      fresh.full = previous.full;
+      synchronized (previous.points) {
+        fresh.points.addAll(previous.points);
+      }
     }
     if (wounds.size() > Math.max(1, maxTracked)) {
       pruneOldest();
@@ -132,6 +154,66 @@ public final class HunterWounds {
     return wound != null && wound.hunterId.equals(hunterId) && wound.expiresAt > System.currentTimeMillis();
   }
 
+  /**
+   * Sets {@code victim} fully followed for {@code hunter}, so the next hit spends the whole tracking bonus. Starts the
+   * trail first when there is none and these trails pay a tracking bonus.
+   */
+  public void markFollowed(PlayerRef hunter, LivingRef victim) {
+    Tracking rules = tracking;
+    if (rules == null) {
+      return;
+    }
+    if (!trails(hunter.uuid(), victim.uuid())) {
+      mark(hunter, victim, rules.trailTicks(hunter), rules.range(hunter), rules.maxTracked());
+    }
+    Wound wound = wounds.get(victim.uuid());
+    if (wound != null && wound.hunterId.equals(hunter.uuid())) {
+      wound.full = true;
+    }
+  }
+
+  /** The hunter's trails stay visible at any distance until {@code untilMillis}. */
+  public void unbound(UUID hunterId, long untilMillis) {
+    unboundUntil.merge(hunterId, untilMillis, Math::max);
+  }
+
+  /** The live creatures on {@code hunter}'s trails in the hunter's world within {@code range}, nearest first. */
+  public List<LivingRef> prey(PlayerRef hunter, double range) {
+    PlatformHost host = AdaptApi.platform().host();
+    Loc at = hunter.location();
+    long now = System.currentTimeMillis();
+    double rangeSquared = range * range;
+    List<LivingRef> found = new ArrayList<>();
+    for (Map.Entry<UUID, Wound> entry : wounds.entrySet()) {
+      Wound wound = entry.getValue();
+      if (!wound.hunterId.equals(hunter.uuid()) || wound.expiresAt <= now || !hunter.world().uid().equals(wound.worldId)) {
+        continue;
+      }
+      if (host.entity(entry.getKey()) instanceof LivingRef prey && prey.isValid() && !prey.isDead()
+          && at.distanceSquared(prey.location()) <= rangeSquared) {
+        found.add(prey);
+      }
+    }
+    found.sort((LivingRef a, LivingRef b) -> Double.compare(at.distanceSquared(a.location()), at.distanceSquared(b.location())));
+    return found;
+  }
+
+  /** Where {@code preyId} has been seen along its live trail, oldest first; empty without one. */
+  public List<Loc> points(UUID preyId) {
+    Wound wound = wounds.get(preyId);
+    if (wound == null || wound.expiresAt <= System.currentTimeMillis()) {
+      return List.of();
+    }
+    synchronized (wound.points) {
+      return List.copyOf(wound.points);
+    }
+  }
+
+  private double reachSquared(Wound wound, long now) {
+    Long until = unboundUntil.get(wound.hunterId);
+    return until != null && now < until ? Double.MAX_VALUE : wound.range * wound.range;
+  }
+
   /** The nearest live prey whose trail {@code hunter} can see, or null. */
   public EntityRef nearestPrey(PlayerRef hunter) {
     PlatformHost host = AdaptApi.platform().host();
@@ -149,7 +231,7 @@ public final class HunterWounds {
         continue;
       }
       double squared = at.distanceSquared(prey.location());
-      if (squared <= wound.range * wound.range && squared < bestSquared) {
+      if (squared <= reachSquared(wound, now) && squared < bestSquared) {
         best = prey;
         bestSquared = squared;
       }
@@ -159,11 +241,13 @@ public final class HunterWounds {
 
   public void forget(UUID playerId) {
     wounds.entrySet().removeIf((Map.Entry<UUID, Wound> entry) -> entry.getValue().hunterId.equals(playerId));
+    unboundUntil.remove(playerId);
     displays().clearViewer(owner.getId().toString(), playerId);
   }
 
   public void clear() {
     wounds.clear();
+    unboundUntil.clear();
     displays().clearChannel(owner.getId().toString());
   }
 
@@ -197,6 +281,7 @@ public final class HunterWounds {
       }
       boolean drops = MarkPort.current().renders(hunter);
       Loc feet = mob.location();
+      record(wound, feet);
       Loc current = drops ? feet : feet.add(0, mob.height() * 0.35D, 0);
       boolean grounded = mob.isOnGround();
       AdaptApi.scheduler().runEntity(hunter, () -> emitTrail(hunter, entityId, wound, feet, current, grounded, style));
@@ -217,7 +302,7 @@ public final class HunterWounds {
     }
 
     Loc hunterLocation = hunter.location();
-    if (hunterLocation.distanceSquared(current) > wound.range * wound.range) {
+    if (hunterLocation.distanceSquared(current) > reachSquared(wound, System.currentTimeMillis())) {
       wound.lastRender = null;
       return;
     }
@@ -290,6 +375,19 @@ public final class HunterWounds {
     wound.lastDrop = at;
   }
 
+  private static void record(Wound wound, Loc at) {
+    synchronized (wound.points) {
+      Loc last = wound.points.peekLast();
+      if (last != null && last.sameWorld(at) && last.distanceSquared(at) < POINT_SPACING_SQUARED) {
+        return;
+      }
+      wound.points.addLast(at);
+      while (wound.points.size() > MAX_POINTS) {
+        wound.points.pollFirst();
+      }
+    }
+  }
+
   /** A stable 0..1 value per wound, drop and channel, so a drop never shifts when its key is re-sent. */
   static double scatter(UUID entityId, int slot, int channel) {
     long mixed = entityId.getLeastSignificantBits() ^ (slot * 0x9E3779B97F4A7C15L) ^ (channel * 0xC2B2AE3D27D4EB4FL);
@@ -311,6 +409,8 @@ public final class HunterWounds {
     private volatile Loc lastRender;
     private volatile Loc lastDrop;
     private volatile boolean followed;
+    private volatile boolean full;
+    private final ArrayDeque<Loc> points = new ArrayDeque<>();
     private final HunterTrack track = new HunterTrack();
     private int segments;
 

@@ -6,6 +6,7 @@ import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.player.FoodLevelChangeEvent;
+import art.arcane.adapt.platform.event.player.PlayerBucketFillEvent;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
 import art.arcane.adapt.platform.event.player.PlayerExpChangeEvent;
@@ -14,19 +15,25 @@ import art.arcane.adapt.platform.event.player.PlayerGameModeChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemMendEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerPortalEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerRespawnEvent;
+import art.arcane.adapt.platform.event.player.PlayerRiptideEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleFlightEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
+import art.arcane.adapt.platform.event.player.ShieldDisableEvent;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,6 +51,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
 
@@ -557,5 +566,55 @@ public final class PlayerHooks {
             return null;
         }
         return new ExperienceOrb(orb.level(), orb.getX(), orb.getY(), orb.getZ(), pending);
+    }
+
+    /**
+     * A shield about to be put on cooldown for {@code ticks}. Returns the ticks to use, or 0 when a handler
+     * cancelled and the shield stays up.
+     */
+    public static int shieldDisabling(Player player, ItemStack shield, int ticks) {
+        if (!(player instanceof ServerPlayer serverPlayer) || !ModEvents.listening(ShieldDisableEvent.class)) {
+            return ticks;
+        }
+        ShieldDisableEvent event = ModEvents.post(new ShieldDisableEvent(ModRefs.player(serverPlayer), ModRefs.item(shield), null, ticks));
+        return event.isCancelled() ? 0 : event.ticks();
+    }
+
+    /** A riptide launch that has already pushed the player. */
+    public static void riptide(Player player, ItemStack trident) {
+        if (player instanceof ServerPlayer serverPlayer && ModEvents.listening(PlayerRiptideEvent.class)) {
+            ModEvents.post(new PlayerRiptideEvent(ModRefs.player(serverPlayer), ModRefs.item(trident), ModRefs.vec(player.getDeltaMovement())));
+        }
+    }
+
+    /** An empty bucket about to pick up {@code state}. True when a handler cancelled. */
+    public static boolean bucketFilling(Player player, BlockPos pos, BlockState state) {
+        if (!(player instanceof ServerPlayer serverPlayer) || !(player.level() instanceof ServerLevel level)
+            || !ModEvents.listening(PlayerBucketFillEvent.class)) {
+            return false;
+        }
+        FluidState fluid = state.getFluidState();
+        Id id = fluid.isEmpty()
+            ? ModRefs.id(BuiltInRegistries.BLOCK.getKey(state.getBlock()))
+            : ModRefs.id(BuiltInRegistries.FLUID.getKey(fluid.getType()));
+        return ModEvents.post(new PlayerBucketFillEvent(ModRefs.player(serverPlayer), ModRefs.block(level, pos), id)).isCancelled();
+    }
+
+    /** Mending about to repair {@code repair} durability. Returns the repair to apply, or -1 when a handler cancelled. */
+    public static int mending(Player player, ItemStack item, int repair) {
+        if (!(player instanceof ServerPlayer serverPlayer) || !ModEvents.listening(PlayerItemMendEvent.class)) {
+            return repair;
+        }
+        PlayerItemMendEvent event = ModEvents.post(new PlayerItemMendEvent(ModRefs.player(serverPlayer), ModRefs.item(item), repair));
+        return event.isCancelled() ? -1 : event.repair();
+    }
+
+    /** A player about to go through a portal to {@code to}. Null when nobody listens. */
+    public static @Nullable PlayerPortalEvent portaling(ServerPlayer player, Loc to) {
+        if (!(player.level() instanceof ServerLevel level) || !ModEvents.listening(PlayerPortalEvent.class)) {
+            return null;
+        }
+        return ModEvents.post(new PlayerPortalEvent(ModRefs.player(player),
+            ModRefs.loc(level, player.position(), player.getYRot(), player.getXRot()), to));
     }
 }

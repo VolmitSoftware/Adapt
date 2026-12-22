@@ -156,7 +156,7 @@ public final class LowGlide extends PairAbility<LowGlide.Config> {
   @ConfigDescription("A crouch out of a Surface Skate sprint keeps sliding, and hides you from level 2.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the skate speed kept when you drop into a crouch at levels 1, 2 and 3.", impact = "Higher values slide you farther.")
-    double[] keptSpeedByLevel = {0.5D, 0.75D, 1D};
+    double[] keptSpeedByLevel = {0.75D, 0.9D, 1D};
     @ConfigDoc(value = "Level from which the crouched slide veils you.", impact = "Lower values hide you sooner.")
     int hiddenFromLevel = 2;
     @ConfigDoc(value = "How long a crouched slide lasts for hiding, in milliseconds.", impact = "Higher values keep you hidden longer after the crouch.")

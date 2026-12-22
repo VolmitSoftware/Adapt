@@ -128,7 +128,7 @@ public final class PommelStrike extends PairAbility<PommelStrike.Config> {
   @ConfigDescription("Every few sword hits in Blade Flow add a free off hand punch that presses the target and starts a combo.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Sword hits in Blade Flow per free punch, at levels 1, 2 and 3.", impact = "Lower values punch more often.")
-    int[] everyHitsByLevel = {4, 3, 3};
+    int[] everyHitsByLevel = {3, 3, 2};
     @ConfigDoc(value = "Share of a fist's damage the free punch adds, at levels 1, 2 and 3.", impact = "Higher values make the punch hit harder.")
     double[] punchShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Damage of a full fist punch.", impact = "Higher values make every free punch hit harder.")

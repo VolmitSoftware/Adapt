@@ -1,15 +1,22 @@
 package art.arcane.adapt.content.mutation.pairs.pickaxe;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
 import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
-import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeLiving;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 
@@ -28,6 +35,17 @@ final class PickaxeKit {
       }
     }
     return bench.upgrade(skill, type, level);
+  }
+
+  /** Every cue or attach of {@code cue} sent from now on, in order. */
+  static List<AdaptEffectEvent> sent(SignatureBench bench, Id cue) {
+    List<AdaptEffectEvent> sent = new ArrayList<>();
+    bench.adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (cue.equals(event.cue())) {
+        sent.add(event);
+      }
+    });
+    return sent;
   }
 
   static FakeItem pickaxe(SignatureBench bench) {
@@ -65,6 +83,14 @@ final class PickaxeKit {
   /** Learns Eternal Pick, which stands in for Stone Skin, and gives the hidden resistance it keeps at {@code stacks} tiers. */
   static void stoneSkin(SignatureBench bench, int stacks) {
     bench.upgrade("pickaxe", EternalPick.class, 1);
-    bench.player.addEffect(EffectInstance.of(Id.minecraft("resistance"), 200, stacks - 1).withParticles(false));
+    PickaxeHardening.resist(bench.player, stacks, 200);
+  }
+
+  /** The player kills {@code victim} with whatever is in hand, then a tick passes for work scheduled on the kill. */
+  static void kill(SignatureBench bench, FakeLiving victim) {
+    victim.setDead(true);
+    bench.adapt.post(new EntityDeathEvent(victim, bench.player, bench.player, bench.player, DamageCause.ENTITY_ATTACK,
+        List.of(), 0));
+    bench.advance(1);
   }
 }

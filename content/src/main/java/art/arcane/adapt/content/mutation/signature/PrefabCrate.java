@@ -14,6 +14,9 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.viewer.ViewerDisplayPort;
 import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPattern;
+import art.arcane.adapt.content.adaptation.architect.ArchitectReach;
+import art.arcane.adapt.content.mutation.pairs.crafting.BillOfMaterials;
+import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.content.item.MasonsTemplate;
 import art.arcane.adapt.api.world.BuildBatch;
@@ -46,6 +49,7 @@ import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -137,7 +141,7 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
       e.setCancelled(true);
       return;
     }
-    List<ItemRef> taken = take(player.inventory(), packing.data().contents);
+    List<ItemRef> taken = take(player, packing.data().contents);
     if (taken == null) {
       e.setCancelled(true);
       return;
@@ -222,10 +226,13 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
       return;
     }
     BlockRef block = use.block();
-    if (!use.rightClick() || block == null || use.face() == null) {
+    if (!use.rightClick()) {
       return;
     }
-    BlockRef anchor = block.relative(use.face());
+    BlockRef anchor = block != null && use.face() != null ? block.relative(use.face()) : farSpot(player);
+    if (anchor == null) {
+      return;
+    }
     Preview shown = previews.get(player.uuid());
     if (shown == null || !shown.isLive() || !shown.matches(anchor, data.template.turns)) {
       preview(player, data, anchor);
@@ -240,6 +247,13 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
     } finally {
       unfolding.remove(player.uuid());
     }
+  }
+
+  /** The open spot a click at the air meets within the reach Architect aims have for this player, or null. */
+  private static @Nullable BlockRef farSpot(PlayerRef player) {
+    double reach = ArchitectReach.reach(player, 0D);
+    BlockHit hit = reach <= 0D ? null : ArchitectReach.aimedHit(player, reach);
+    return hit == null ? null : hit.block();
   }
 
   @Override
@@ -363,10 +377,11 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
         needed.merge(unit.toString(), 1, Integer::sum);
       }
     }
-    Map<Id, Integer> carriedByType = CuttingOnTheFly.tally(player.inventory());
+    Map<Id, Integer> carriedByType = tally(player.inventory());
     Map<String, Integer> missing = new LinkedHashMap<>();
     for (Map.Entry<String, Integer> need : needed.entrySet()) {
-      int carried = carriedByType.getOrDefault(Id.parse(need.getKey()), 0);
+      Id type = Id.parse(need.getKey());
+      int carried = carriedByType.getOrDefault(type, 0) + BillOfMaterials.stored(player, type);
       if (carried < need.getValue()) {
         missing.put(need.getKey(), need.getValue() - carried);
       }
@@ -381,13 +396,19 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
   }
 
   /** Takes every packed block from the inventory and returns what it took, or takes nothing and returns null. */
-  private static @Nullable List<ItemRef> take(PlayerInventoryRef inventory, Map<String, Integer> contents) {
+  private static @Nullable List<ItemRef> take(PlayerRef player, Map<String, Integer> contents) {
+    PlayerInventoryRef inventory = player.inventory();
     List<ItemRef> taken = new ArrayList<>(contents.size());
     for (Map.Entry<String, Integer> entry : contents.entrySet()) {
       ItemRef unit = unit(entry.getKey());
       int removed = inventory.removeSimilar(unit, entry.getValue());
       if (removed > 0) {
         taken.add(unit.copyWithAmount(removed));
+      }
+      if (removed < entry.getValue()) {
+        List<ItemRef> stored = BillOfMaterials.pull(player, unit.type(), entry.getValue() - removed);
+        taken.addAll(stored);
+        removed += stored.size();
       }
       if (removed < entry.getValue()) {
         for (ItemRef back : taken) {
@@ -425,6 +446,22 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
   int pace(int level) {
     return Math.max(1, (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().blocksPerTickAtFirstLevel,
         getConfig().blocksPerTickAtTopLevel)));
+  }
+
+  /** How many of each plain item (no name or data) the inventory holds, read in one pass. */
+  private static Map<Id, Integer> tally(PlayerInventoryRef inventory) {
+    Map<Id, Integer> counts = new HashMap<>();
+    Map<Id, ItemRef> plain = new HashMap<>();
+    for (ItemRef item : inventory.contents()) {
+      if (item == null || item.isEmpty()) {
+        continue;
+      }
+      Id type = item.type();
+      if (item.isSimilar(plain.computeIfAbsent(type, (Id id) -> items().create(id, 1)))) {
+        counts.merge(type, item.amount(), Integer::sum);
+      }
+    }
+    return counts;
   }
 
   private static ItemRef unit(String id) {
@@ -495,11 +532,11 @@ public final class PrefabCrate extends Signature<PrefabCrate.Config> {
         }
       }
       contents.clear();
+      BillOfMaterials.sortBack(player, rest);
       MasonsTemplate tool = MasonsTemplate.find();
       if (tool != null) {
-        rest.add(tool.create(template));
+        BuildPayment.give(player, List.of(tool.create(template)));
       }
-      BuildPayment.give(player, rest);
     }
   }
 

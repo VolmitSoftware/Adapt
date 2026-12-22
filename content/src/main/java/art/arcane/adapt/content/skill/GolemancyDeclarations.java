@@ -27,11 +27,11 @@ public final class GolemancyDeclarations {
   public static final ParticleDefinition ANIMUS = new ParticleDefinition(Id.adapt("animus"), "golemancy_ribbon",
       ParticleDefinition.Motion.RIBBON, 24, 0.12F, 0.04F, ParticleDefinition.Tint.SKILL, true, Particles.END_ROD);
   public static final ParticleDefinition RUNE_GLYPH = new ParticleDefinition(Id.adapt("rune_glyph"), "golemancy_glyph",
-      ParticleDefinition.Motion.ORBIT, 30, 0.16F, 0.12F, ParticleDefinition.Tint.CALLER, true, Particles.ENCHANT);
+      ParticleDefinition.Motion.ORBIT, 30, 0.15F, 0.12F, ParticleDefinition.Tint.CALLER, true, Particles.ENCHANT);
   public static final ParticleDefinition GEAR_SPARK = new ParticleDefinition(Id.adapt("gear_spark"), "golemancy_spark",
       ParticleDefinition.Motion.SPARK, 10, 0.08F, 0.02F, ParticleDefinition.Tint.SKILL, true, Particles.CRIT);
   public static final ParticleDefinition WARD_PLATE = new ParticleDefinition(Id.adapt("ward_plate"), "glyph",
-      ParticleDefinition.Motion.DRIFT, 26, 0.22F, 0.12F, ParticleDefinition.Tint.CALLER, true, Particles.ENCHANT);
+      ParticleDefinition.Motion.DRIFT, 26, 0.15F, 0.12F, ParticleDefinition.Tint.CALLER, true, Particles.ENCHANT);
   public static final ParticleDefinition FROST_SPLINTER = new ParticleDefinition(Id.adapt("frost_splinter"), "frost_splinter",
       ParticleDefinition.Motion.SPARK, 14, 0.13F, 0.07F, ParticleDefinition.Tint.NONE, false, Particles.SNOWFLAKE);
 
@@ -60,15 +60,27 @@ public final class GolemancyDeclarations {
   public static final Id CUE_ANIMUS_CRACK = cue("animus_crack");
   public static final Id CUE_SPARK_TRAIL = cue("spark_trail");
   public static final Id CUE_WHET = cue("whet");
-  public static final Id CUE_SCRAP = cue("scrap");
-  public static final Id CUE_SKID = cue("skid");
+  public static final Id CUE_SCRAP_HANDS = cue("scrap_hands");
+  public static final Id CUE_ASSEMBLY_GOLEM = cue("assembly_golem");
+  public static final Id CUE_POWDER_GALLERY = cue("powder_gallery");
+  public static final Id CUE_LIVING_LEDGE = cue("living_ledge");
+  public static final Id CUE_POUNCE_ORDER = cue("pounce_order");
+  public static final Id CUE_FEINT_REPLY = cue("feint_reply");
   public static final Id CUE_TROPHY_GLINT = cue("trophy_glint");
   public static final Id CUE_BLADE_TRAIL = cue("blade_trail");
   public static final Id CUE_HEAVY_CRIT = cue("heavy_crit");
-  public static final Id CUE_STONE_DRAW = cue("stone_draw");
+  public static final Id CUE_BUILDER_GOLEM = cue("builder_golem");
+  public static final Id CUE_MASONS_WATCH = cue("masons_watch");
+  public static final Id CUE_SIEGE_LADDER = cue("siege_ladder");
+  public static final Id CUE_FELLING_CREW = cue("felling_crew");
+  public static final Id CUE_RELAY_THROW = cue("relay_throw");
+  public static final Id CUE_BREWMASTER = cue("brewmaster");
+  public static final Id CUE_CENSER_WALK = cue("censer_walk");
   /** The cues the Golemancy pair abilities play. */
-  public static final List<Id> PAIR_CUES = List.of(CUE_TETHER, CUE_ANIMUS_CRACK, CUE_SPARK_TRAIL, CUE_WHET, CUE_SCRAP, CUE_SKID,
-      CUE_TROPHY_GLINT, CUE_BLADE_TRAIL, CUE_HEAVY_CRIT, CUE_STONE_DRAW, cue("pin_snow"), cue("medic"), cue("node_place"));
+  public static final List<Id> PAIR_CUES = List.of(CUE_TETHER, CUE_ANIMUS_CRACK, CUE_SPARK_TRAIL, CUE_WHET, CUE_SCRAP_HANDS, CUE_LIVING_LEDGE,
+      CUE_POUNCE_ORDER, CUE_FEINT_REPLY, CUE_TROPHY_GLINT, CUE_BLADE_TRAIL, CUE_HEAVY_CRIT, cue("pin_snow"), CUE_CENSER_WALK, CUE_BREWMASTER, cue("node_place"),
+      CUE_BUILDER_GOLEM, CUE_MASONS_WATCH, CUE_SIEGE_LADDER, CUE_FELLING_CREW, CUE_RELAY_THROW,
+      CUE_ASSEMBLY_GOLEM, CUE_POWDER_GALLERY);
   public static final Id CUE_BOUND = cue("bound");
   public static final Id CUE_BIND_FIZZLE = cue("bind_fizzle");
   public static final Id CUE_REBORN = cue("reborn");
@@ -87,39 +99,66 @@ public final class GolemancyDeclarations {
   public static final Id CUE_INFUSION_FIZZLE = cue("infusion_fizzle");
   public static final Id CUE_BRAWLER_HURL = cue("brawler_hurl");
   public static final Id CUE_BREW_RUNE = cue("brew_rune");
-  public static final Id CUE_CLIMB_CATCH = cue("climb_catch");
-  public static final Id CUE_FORMATION_BLOCK = cue("formation_block");
+  public static final Id CUE_TOWER_SHIELD = cue("tower_shield");
   public static final Id CUE_RIPOSTE_STRIKE = cue("riposte_strike");
   public static final Id CUE_SPRINGBOARD = cue("springboard");
   public static final Id CUE_MOSS_MEND = cue("moss_mend");
   public static final Id CUE_OPENING_BELL = cue("opening_bell");
   public static final Id CUE_SHIELD_TOSS = cue("shield_toss");
-  public static final Id CUE_SIDESTEP = cue("sidestep");
   public static final Id CUE_SENTRY_AMBUSH = cue("sentry_ambush");
   public static final Id CUE_KENNEL_FREEZE = cue("kennel_freeze");
   public static final Id CUE_KENNEL_WAKE = cue("kennel_wake");
   public static final Id CUE_TEMPER = cue("temper");
-  public static final Id CUE_AXE_THROW = cue("axe_throw");
+  public static final Id CUE_GOLEM_CLEAVE = cue("golem_cleave");
+  public static final Id CUE_GOLEM_SUNDER = cue("golem_sunder");
+  public static final Id CUE_GOLEM_CLAP = cue("golem_clap");
+  public static final Id CUE_MASTERWORK_SET = cue("masterwork_set");
+  public static final Id CUE_CORE_SET = cue("core_set");
+  public static final Id CUE_SENTRY_HIDE = cue("sentry_hide");
+  public static final Id CUE_COPPER_OVERDRIVE = cue("copper_overdrive");
+  public static final Id CUE_COPPER_ARC = cue("copper_arc");
+  public static final Id CUE_LAST_STAND = cue("last_stand");
+  public static final Id CUE_LAST_STAND_HOLD = cue("last_stand_hold");
+  public static final Id CUE_BASTION_BRACE = cue("bastion_brace");
+  public static final Id CUE_BASTION_PLANT = cue("bastion_plant");
+  public static final Id CUE_BASTION_BASH = cue("bastion_bash");
+  public static final Id CUE_MAGNET_PULL = cue("magnet_pull");
+  public static final Id CUE_WADE_PULL = cue("wade_pull");
+  public static final Id CUE_FRAME_VENT = cue("frame_vent");
+  public static final Id CUE_TICK_KEEPER = cue("tick_keeper");
+  public static final Id CUE_STILL_SENTRY = cue("still_sentry");
+  public static final Id CUE_IRON_DEBT = cue("iron_debt");
+  public static final Id CUE_PATHFINDER = cue("pathfinder");
+  public static final Id CUE_HOARDED_GRIT = cue("hoarded_grit");
+  public static final Id CUE_WATCHFUL_FRAMES = cue("watchful_frames");
+  public static final Id CUE_LARDER_LINK = cue("larder_link");
+  public static final Id CUE_REAPING_FRAMES = cue("reaping_frames");
   /** The cues for Golemancy's secondary beats: hits, procs, rituals and work feedback. */
   public static final List<Id> HIT_CUES = List.of(CUE_BOUND, CUE_BIND_FIZZLE, CUE_REBORN, CUE_CORE_CRUMBLE, CUE_SHATTER,
       CUE_PACK_CHANNEL, CUE_ANGLER, CUE_BREAK_WORK, CUE_RANCHER_HEARTS, CUE_FULL, CUE_BUILT, CUE_REPAIR,
       CUE_PLINTH, CUE_INFUSION_SWIRL, CUE_INFUSION_BURST, CUE_INFUSION_FIZZLE, CUE_BRAWLER_HURL, CUE_BREW_RUNE,
-      CUE_CLIMB_CATCH, CUE_FORMATION_BLOCK, CUE_RIPOSTE_STRIKE, CUE_SPRINGBOARD, CUE_MOSS_MEND, CUE_OPENING_BELL,
-      CUE_SHIELD_TOSS, CUE_SIDESTEP, CUE_SENTRY_AMBUSH, CUE_KENNEL_FREEZE, CUE_KENNEL_WAKE, CUE_TEMPER, CUE_AXE_THROW);
+      CUE_TOWER_SHIELD, CUE_RIPOSTE_STRIKE, CUE_SPRINGBOARD, CUE_MOSS_MEND, CUE_OPENING_BELL,
+      CUE_SHIELD_TOSS, CUE_SENTRY_AMBUSH, CUE_KENNEL_FREEZE, CUE_KENNEL_WAKE, CUE_TEMPER,
+      CUE_GOLEM_CLEAVE, CUE_GOLEM_SUNDER, CUE_GOLEM_CLAP, CUE_MASTERWORK_SET, CUE_CORE_SET, CUE_SENTRY_HIDE,
+      CUE_COPPER_OVERDRIVE, CUE_COPPER_ARC, CUE_LAST_STAND, CUE_LAST_STAND_HOLD, CUE_BASTION_BRACE, CUE_BASTION_PLANT,
+      CUE_BASTION_BASH,
+      CUE_MAGNET_PULL, CUE_WADE_PULL, CUE_FRAME_VENT, CUE_TICK_KEEPER, CUE_STILL_SENTRY, CUE_IRON_DEBT,
+      CUE_PATHFINDER, CUE_HOARDED_GRIT, CUE_WATCHFUL_FRAMES);
 
-  public static final Id LAYER_OVERDRIVE = LayerLook.declare(layer("overdrive"), LayerLook.aura(0xFF7A2A));
   public static final Id LAYER_PACK = LayerLook.declare(layer("pack"), LayerLook.item(LayerLook.Anchor.BACK));
   public static final Id LAYER_CARRIED = LayerLook.declare(layer("carried"), LayerLook.item(LayerLook.Anchor.CHEST));
-  public static final Id LAYER_RUNES = LayerLook.declare(layer("runes"), LayerLook.aura(0x3F5FE0));
-  public static final Id LAYER_FILIGREE = LayerLook.declare(layer("filigree"), LayerLook.aura(0xC9A8FF));
+  public static final Id LAYER_RUNES = LayerLook.declare(layer("runes"), LayerLook.NONE);
+  public static final Id LAYER_FILIGREE = LayerLook.declare(layer("filigree"),
+      LayerLook.inset(LayerLook.Anchor.CHEST, Id.adapt("fx/golem_filigree"), 0xFFFFFFFF));
   public static final Id LAYER_PATCH = LayerLook.declare(layer("patch"), LayerLook.item(LayerLook.Anchor.CHEST));
   public static final Id LAYER_FROST = LayerLook.declare(layer("frost"), LayerLook.tint(Id.minecraft("packed_ice"), 0xB0C8E8FF));
   public static final Id LAYER_STONE_PLATES = LayerLook.declare(layer("stone_plates"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0).withCount());
-  public static final Id LAYER_CORE_GLOW = LayerLook.declare(layer("core_glow"), LayerLook.aura(0x7FFFD4));
-  public static final Id LAYER_SWEEP = LayerLook.declare(layer("sweep"), LayerLook.aura(0x9FE8FF));
-  public static final Id LAYER_SUNDER = LayerLook.declare(layer("sunder"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id LAYER_CORE_GLOW = LayerLook.declare(layer("core_glow"), LayerLook.NONE);
+  /** Two core gems high on the chest, in the filigree's sockets when the golem wears one. */
+  public static final Id LAYER_TWIN_CORES = LayerLook.declare(layer("twin_cores"),
+      LayerLook.inset(LayerLook.Anchor.CHEST, Id.adapt("fx/golem_twin_cores"), 0xFFFFFFFF));
   public static final Id LAYER_FISHING_LINE = LayerLook.declare(layer("fishing_line"), LayerLook.item(LayerLook.Anchor.HAND));
-  public static final Id LAYER_GHOSTED = LayerLook.declare(layer("ghosted"), LayerLook.aura(0xFFFFFF));
+  public static final Id LAYER_GHOSTED = LayerLook.declare(layer("ghosted"), LayerLook.NONE);
   public static final Id LAYER_SEAT = LayerLook.declare(layer("seat"), LayerLook.item(LayerLook.Anchor.BACK));
 
   public static final Id KERNEL_SPRINGBOARD = Id.adapt("golemancy/springboard");

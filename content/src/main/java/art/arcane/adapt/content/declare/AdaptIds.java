@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.declare;
 
+import art.arcane.adapt.api.viewer.Concealment;
 import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.platform.value.Id;
 
@@ -68,7 +69,6 @@ public final class AdaptIds {
     public static final Id WARD_WALL = Id.adapt("ward_wall");
     public static final Id SMOKE_WALL = Id.adapt("smoke_wall");
     public static final Id BONE_WALL = Id.adapt("bone_wall");
-    public static final Id MUSHROOM_WALL = Id.adapt("mushroom_wall");
     public static final Id RAMPART_EARTH = Id.adapt("rampart_earth");
     public static final Id COOLED_BASALT = Id.adapt("cooled_basalt");
     public static final Id STEAM_CRUST = Id.adapt("steam_crust");
@@ -101,7 +101,6 @@ public final class AdaptIds {
   public static final class Items {
     public static final Id BLOOD_GLOBE = Id.adapt("blood_globe");
     public static final Id BONE_GLOBE = Id.adapt("bone_globe");
-    public static final Id BLOOD_VIAL = Id.adapt("blood_vial");
     public static final Id CHISEL = Id.adapt("chisel");
     public static final Id COLLAR = Id.adapt("collar");
     public static final Id FIELD_SHIELD = Id.adapt("field_shield");
@@ -111,8 +110,6 @@ public final class AdaptIds {
     public static final Id MULTI_ARMOR = Id.adapt("multi_armor");
     public static final Id OMNI_TOOL = Id.adapt("omni_tool");
     public static final Id RUNED_BOOK = Id.adapt("runed_book");
-    public static final Id SAP_BOTTLE = Id.adapt("sap_bottle");
-    public static final Id SEA_CHART = Id.adapt("sea_chart");
 
     private Items() {
     }
@@ -120,19 +117,16 @@ public final class AdaptIds {
 
   /** Registered mob effects. A potion that grants one bespoke effect names the effect after the potion. */
   public static final class Effects {
-    public static final Id VEIL = Id.adapt("veil");
+    public static final Id VEIL = Concealment.VEIL;
     public static final Id BLEED = Id.adapt("bleed");
     public static final Id FRAILTY = Id.adapt("frailty");
     public static final Id HEAVY_FRAILTY = Id.adapt("heavy_frailty");
     public static final Id STASIS = Id.adapt("stasis");
     public static final Id LAVA_SIGHT = Id.adapt("lava_sight");
     public static final Id TIDE_SIGHT = Id.adapt("tide_sight");
-    public static final Id DARK_SIGHT = Id.adapt("dark_sight");
     public static final Id BARK_HIDE = Id.adapt("bark_hide");
     public static final Id BITTEN_LUCK = Id.adapt("bitten_luck");
     public static final Id BRAWLER = Id.adapt("brawler");
-    public static final Id COATED_RIM = Id.adapt("coated_rim");
-    public static final Id FLEETFOOT = Id.adapt("fleetfoot");
     public static final Id HAMSTRUNG = Id.adapt("hamstrung");
     public static final Id HOBBLED = Id.adapt("hobbled");
     public static final Id PINNED = Id.adapt("pinned");
@@ -142,7 +136,6 @@ public final class AdaptIds {
     public static final Id SINKING = Id.adapt("sinking");
     public static final Id SLOWED_TIME = Id.adapt("slowed_time");
     public static final Id SPIRIT = Id.adapt("spirit");
-    public static final Id STEADY_FOOTING = Id.adapt("steady_footing");
     public static final Id STONE_SKIN = Id.adapt("stone_skin");
     public static final Id SUSPENDED = Id.adapt("suspended");
     public static final Id WEIGHTED = Id.adapt("weighted");
@@ -201,7 +194,6 @@ public final class AdaptIds {
   public static final class Layers {
     public static final Id UNARMED_PRESSURE_POINTS = LayerLook.declare(Id.adapt("unarmed/pressure_points"), LayerLook.pips(0x3F5FE0));
     public static final Id STEALTH_GHOST_PLATES = LayerLook.declare(Id.adapt("stealth/ghost_plates"), LayerLook.pips(0xC8D8FF));
-    public static final Id STEALTH_DEATH_MARK = LayerLook.declare(Id.adapt("stealth/death_mark"), LayerLook.crack(LayerLook.Anchor.HEAD));
 
     private Layers() {
     }
@@ -226,15 +218,13 @@ public final class AdaptIds {
     public static final Id STEALTH_SMOKE_FIELD = Id.adapt("stealth/smoke_field");
     public static final Id GOLEMANCY_KENNEL_SHELL = Id.adapt("golemancy/kennel_shell");
     public static final Id BREWING_BREW_CLOUD = Id.adapt("brewing/brew_cloud");
-    public static final Id BREWING_UPDRAFT_PAD = Id.adapt("brewing/updraft_pad");
     public static final Id AXES_LEAF_CURTAIN = Id.adapt("axes/leaf_curtain");
-    public static final Id EXCAVATION_FOXHOLE_DOME = Id.adapt("excavation/foxhole_dome");
     public static final Id RANGED_DOSE_POOL = Id.adapt("ranged/dose_pool");
     /** Every field look above. */
     public static final List<Id> FIELD_LOOKS = List.of(FIELD_EDGE, BLOCKING_WARD_SHELTER, CHRONOS_TIME_FIELD,
         CHRONOS_STEEPED_FIELD, CHRONOS_STOPPED_AIR, SEABORNE_AIR_DOME, PICKAXE_DRY_MEMBRANE, NETHER_STEAM_POOL,
-        STEALTH_STILL_DOME, STEALTH_SMOKE_FIELD, GOLEMANCY_KENNEL_SHELL, BREWING_BREW_CLOUD, BREWING_UPDRAFT_PAD,
-        AXES_LEAF_CURTAIN, EXCAVATION_FOXHOLE_DOME, RANGED_DOSE_POOL);
+        STEALTH_STILL_DOME, STEALTH_SMOKE_FIELD, GOLEMANCY_KENNEL_SHELL, BREWING_BREW_CLOUD, AXES_LEAF_CURTAIN,
+        RANGED_DOSE_POOL);
 
     private Cues() {
     }
@@ -255,25 +245,18 @@ public final class AdaptIds {
     public static final Id AGILITY_ROLL = Id.adapt("agility.roll");
     public static final Id AGILITY_WALL_KICK = Id.adapt("agility.wall_kick");
     public static final Id AGILITY_WALL_SCRAPE = Id.adapt("agility.wall_scrape");
-    public static final Id AXES_TRUNK_CRACK = Id.adapt("axes.trunk_crack");
-    public static final Id AXES_TRUNK_LAND = Id.adapt("axes.trunk_land");
     public static final Id AXES_WHIRL = Id.adapt("axes.whirl");
     public static final Id CRAFTING_DECONSTRUCT = Id.adapt("crafting.deconstruct");
     public static final Id DISCOVERY_XP_SHIELD = Id.adapt("discovery.xp_shield");
-    public static final Id EXCAVATION_TREASURE = Id.adapt("excavation.treasure");
     public static final Id NETHER_CRUST_STEP = Id.adapt("nether.crust_step");
     public static final Id NETHER_SKULL_WHISTLE = Id.adapt("nether.skull_whistle");
     public static final Id PICKAXE_QUENCH = Id.adapt("pickaxe.quench");
     public static final Id RANGED_HEAVY_THUNK = Id.adapt("ranged.heavy_thunk");
-    public static final Id RANGED_RECOVER = Id.adapt("ranged.recover");
     public static final Id TRAGOUL_DRAIN = Id.adapt("tragoul.drain");
     public static final Id TRAGOUL_HEARTBEAT = Id.adapt("tragoul.heartbeat");
     public static final Id TRAGOUL_THORNS = Id.adapt("tragoul.thorns");
-    public static final Id UNARMED_KNOCKOUT = Id.adapt("unarmed.knockout");
     public static final Id UNARMED_CATCH_SNAP = Id.adapt("unarmed.catch_snap");
-    public static final Id UNARMED_PACK_CALL = Id.adapt("unarmed.pack_call");
     public static final Id UNARMED_PACK_POUNCE = Id.adapt("unarmed.pack_pounce");
-    public static final Id UNARMED_PIERCE = Id.adapt("unarmed.pierce");
 
     private Sounds() {
     }

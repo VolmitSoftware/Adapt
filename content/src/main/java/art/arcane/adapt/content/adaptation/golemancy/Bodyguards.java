@@ -12,9 +12,16 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * The Mastery of Guardian Core and Bone Frame: a creature you hit near your guard golem or skeletal servant is slowed,
@@ -24,7 +31,31 @@ public final class Bodyguards {
   public static final Id ID = Id.adapt("golemancy/wardens");
   public static final List<Id> MEMBERS = List.of(GolemGuardianCore.ID, GolemBoneFrame.ID);
 
+  private static final Map<UUID, Predicate<LivingRef>> WARDS = new ConcurrentHashMap<>();
+
   private Bodyguards() {
+  }
+
+  /** Guardian Intercept and Retaliate also cover what {@code warded} accepts for this owner; a later call replaces it. */
+  public static void ward(UUID owner, Predicate<LivingRef> warded) {
+    WARDS.put(Objects.requireNonNull(owner), Objects.requireNonNull(warded));
+  }
+
+  public static void unward(UUID owner) {
+    WARDS.remove(owner);
+  }
+
+  /** The owner whose ward covers {@code entity}, or null. */
+  static @Nullable UUID wardOwner(LivingRef entity) {
+    if (WARDS.isEmpty() || entity == null) {
+      return null;
+    }
+    for (Map.Entry<UUID, Predicate<LivingRef>> ward : WARDS.entrySet()) {
+      if (!ward.getKey().equals(entity.uuid()) && ward.getValue().test(entity)) {
+        return ward.getKey();
+      }
+    }
+    return null;
   }
 
   /** The owner's awake Guardians within {@code radius} of {@code target}. */

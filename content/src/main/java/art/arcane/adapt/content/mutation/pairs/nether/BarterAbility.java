@@ -1,28 +1,24 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.nether.BarterMarks;
 import art.arcane.adapt.content.adaptation.nether.NetherPiglinBroker;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
-import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.ItemSpawnEvent;
 import art.arcane.adapt.platform.event.entity.PiglinBarterEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 
 /**
  * A Nether ability that pays out on a piglin barter credited to the nearest player who learned it, the way Piglin
@@ -39,8 +35,18 @@ abstract class BarterAbility<C extends PairAbility.Config> extends PairAbility<C
   /** Changes the barter's outcome; returns whether anything changed. */
   protected abstract boolean pay(PlayerRef broker, List<ItemRef> outcome, int level);
 
-  /** The barter cue's toss: 0 a soul-lit book, 1 a gold flash, 2 a second toss, 3 a late toss, 4 a brew swirl. */
-  protected abstract int toss();
+  /** Shows the payout; {@code added} holds the stacks {@link #pay} appended, empty when the outcome did not grow. */
+  protected abstract void effect(PlayerRef broker, PiglinBarterEvent e, List<ItemRef> added);
+
+  /** Marks the first added stacks where they land once the piglin throws them. */
+  protected final void markLanding(PlayerRef broker, PiglinBarterEvent e, List<ItemRef> added, Id cue,
+                                   Function<ItemRef, BarterMarks.Mark> mark) {
+    List<BarterMarks.Mark> marks = new ArrayList<>(BarterMarks.MAX_MARKS);
+    for (int i = 0; i < added.size() && marks.size() < BarterMarks.MAX_MARKS; i++) {
+      marks.add(mark.apply(added.get(i)));
+    }
+    BarterMarks.expect(this, e.piglin(), broker, cue, marks);
+  }
 
   @Override
   public boolean paysOut() {
@@ -59,18 +65,24 @@ abstract class BarterAbility<C extends PairAbility.Config> extends PairAbility<C
     fire(broker, e.piglin(), e.piglin().location(), Mutations.farmed(broker, e.piglin()), e);
   }
 
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(ItemSpawnEvent e) {
+    BarterMarks.spawned(this, e);
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PiglinBarterEvent e = context(PiglinBarterEvent.class);
-    if (e == null || ThreadLocalRandom.current().nextDouble() >= chance(use.player(), use.level())
-        || !pay(use.player(), e.outcome(), use.level())) {
+    if (e == null || ThreadLocalRandom.current().nextDouble() >= chance(use.player(), use.level())) {
       return Outcome.MISSED;
     }
-    cue(e.piglin().location().add(0D, 1.2D, 0D), new FxCue(NetherDeclarations.Cues.BARTER_TOSS, FxArgs.builder()
-            .integer("kind", toss()).entity("target", use.player().uuid()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
-        use.player(), (FxEmitter fallback) -> fallback
-            .burst(Particles.WAX_ON, 6, 0.4D)
-            .sound(Sounds.ENTITY_PIGLIN_ADMIRING_ITEM, 0.7F, 1.4F));
+    List<ItemRef> outcome = e.outcome();
+    int before = outcome.size();
+    if (!pay(use.player(), outcome, use.level())) {
+      return Outcome.MISSED;
+    }
+    List<ItemRef> added = outcome.size() > before ? List.copyOf(outcome.subList(before, outcome.size())) : List.of();
+    effect(use.player(), e, added);
     return Outcome.INSTANT;
   }
 }

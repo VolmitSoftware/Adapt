@@ -1,8 +1,17 @@
 package art.arcane.adapt.content.adaptation.pickaxe.upgraded;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxAnchors;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -10,6 +19,9 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeHardening;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxePact;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeRepair;
+import art.arcane.adapt.content.fx.TradeLooks;
+import art.arcane.adapt.content.skill.PickaxesDeclarations;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -17,8 +29,12 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -29,8 +45,10 @@ import java.util.concurrent.ThreadLocalRandom;
 public class EternalPick extends SkillUpgrade<EternalPick.Config> {
   public static final Id ID = Id.adapt("pickaxe/upgrade/eternal_pick");
 
-  private final PickaxeRepair repair = new PickaxeRepair(playerState(),
-      (PlayerRef p, int restored) -> addStat(p, "pickaxe.eternal-pick.durability-restored", restored));
+  static final long MEND_GAP_TICKS = 40L;
+  private final Map<UUID, Long> lastMend = playerState();
+  private final Map<UUID, Boolean> keepOnce = playerState();
+  private final PickaxeRepair repair = new PickaxeRepair(playerState(), this::repaired);
   public final PickaxeHardening hardening = new PickaxeHardening(this, playerState());
 
   public EternalPick() {
@@ -62,7 +80,7 @@ public class EternalPick extends SkillUpgrade<EternalPick.Config> {
 
     int level = context.level();
     if (hand.damage() > 0 && ThreadLocalRandom.current().nextDouble() < getRepairChance(level)) {
-      repair.queue(player, hand, Math.max(1, getConfig().restorePerRepair));
+      repair.queue(player, hand, Math.max(1, getConfig().restorePerRepair), block);
     }
 
     PickaxeHardening.Step step = hardening.harden(player, getTierCap(level), getConfig().blocksPerStack,
@@ -72,16 +90,55 @@ public class EternalPick extends SkillUpgrade<EternalPick.Config> {
     }
   }
 
-  /** Adds one Stone Skin stack to the player, as mining a full stack's worth of blocks does; false without this upgrade. */
-  public boolean hardenStack(PlayerRef player) {
+  /**
+   * Adds one Stone Skin stack to the player, as mining a full stack's worth of blocks does, never past {@code tierCap}
+   * or the upgrade's own cap, lasting {@code extraMillis} longer than a mined one; false without this upgrade.
+   */
+  public boolean hardenStack(PlayerRef player, int tierCap, long extraMillis) {
     int level = getActiveLevel(player);
     if (level <= 0) {
       return false;
     }
+    int cap = Math.min(Math.max(1, tierCap), getTierCap(level));
+    long duration = getConfig().stackDurationMs + Math.max(0L, extraMillis);
     for (int block = 0; block < Math.max(1, getConfig().blocksPerStack); block++) {
+      hardening.harden(player, cap, getConfig().blocksPerStack, duration, getConfig().effectDurationTicks);
+    }
+    return true;
+  }
+
+  /** Adds {@code stacks} mined-block stacks up to the upgrade's cap; returns the live stacks, 0 without this upgrade. */
+  public int addStacks(PlayerRef player, int stacks) {
+    int level = getActiveLevel(player);
+    if (level <= 0) {
+      return 0;
+    }
+    for (int i = 0; i < stacks; i++) {
       hardening.harden(player, getTierCap(level), getConfig().blocksPerStack, getConfig().stackDurationMs,
           getConfig().effectDurationTicks);
     }
+    return hardening.stacks(player);
+  }
+
+  /** The player's live Stone Skin tier from this upgrade's stacks, 0 to the tier cap. */
+  public int tier(PlayerRef player) {
+    return hardening.tier(player);
+  }
+
+  /** The next {@link #spend} for the player keeps the stacks instead, once. */
+  public void keepStacksOnce(PlayerRef player) {
+    keepOnce.put(player.uuid(), Boolean.TRUE);
+  }
+
+  /**
+   * Clears the player's stacks, as a pair that spends Stone Skin does; false when a {@link #keepStacksOnce} flag took
+   * the spend instead.
+   */
+  public boolean spend(PlayerRef player) {
+    if (keepOnce.remove(player.uuid()) != null) {
+      return false;
+    }
+    hardening.clear(player);
     return true;
   }
 
@@ -95,8 +152,30 @@ public class EternalPick extends SkillUpgrade<EternalPick.Config> {
 
     if (PickaxePact.spare(e)) {
       addStat(player, "pickaxe.eternal-pick.saves", 1);
-      cue(player, MutationCue.WORK);
+      Vec3 hand = FxAnchors.handOffset(player, Hand.MAIN_HAND);
+      TradeLooks.frameRig(this, player.location().add(hand), Vec3.UP, TradeLooks.Frame.BAND, 0.35D, 0.8D, 0D, 10, null,
+          FxKind.AESTHETIC, player);
+      cue(player, new FxCue(PickaxesDeclarations.CUE_PACT_SNAP, FxArgs.builder().flag("eternal", true)
+              .vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+          (FxEmitter fallback) -> fallback.particle(Particles.CRIT, 6, hand.x(), hand.y(), hand.z(), 0.3D, 0.1D)
+              .chord(Sounds.BLOCK_CHAIN_PLACE, 0.5F, 1.0F, Sounds.BLOCK_ANVIL_LAND, 0.25F, 1.6F));
     }
+  }
+
+  /** A mining repair landed: counts it, and now and then draws grit from the mined block into the pick head. */
+  private void repaired(PlayerRef player, int restored, BlockRef block) {
+    addStat(player, "pickaxe.eternal-pick.durability-restored", restored);
+    long now = AdaptApi.platform().host().currentTick();
+    Long last = lastMend.get(player.uuid());
+    if (last != null && now - last < MEND_GAP_TICKS) {
+      return;
+    }
+    lastMend.put(player.uuid(), now);
+    Vec3 hand = FxAnchors.handOffset(player, Hand.MAIN_HAND);
+    BlockStateRef state = block.state();
+    cue(player, new FxCue(PickaxesDeclarations.CUE_ETERNAL_MEND, FxArgs.builder().vector("from", block.center().position())
+            .id("block", block.type()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> fallback.particle(Particles.blockCrack(state), 2, hand.x(), hand.y(), hand.z(), 0.08D, 0.02D));
   }
 
   double getRepairChance(int level) {

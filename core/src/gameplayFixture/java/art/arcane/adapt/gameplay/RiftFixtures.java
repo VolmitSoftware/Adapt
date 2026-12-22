@@ -57,7 +57,7 @@ public final class RiftFixtures {
         switch (name) {
             case "adapt:rift/descent" -> {
                 ItemRef potion = Fixtures.item("potion");
-                potion.setPotionContents(PotionContents.of(Id.minecraft("water")).withCustomEffects(List.of(EffectInstance.of(Id.minecraft("levitation"), 200, 0))));
+                potion.setPotionContents(PotionContents.of(Id.minecraft("water")).withCustomEffects(List.of(EffectInstance.of(Id.minecraft("levitation"), 200, 0).withParticles(true))));
                 actor.inventory().addItem(potion);
             }
             case "rift-magnet" -> world.dropItem(new Vec3(5.5, 100.1, 0.5), Fixtures.item("diamond", 3)).setPickupDelay(0);

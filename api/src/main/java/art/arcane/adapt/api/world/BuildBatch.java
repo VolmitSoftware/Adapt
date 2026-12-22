@@ -31,6 +31,7 @@ public final class BuildBatch {
   private final int pace;
   private final @Nullable BuildPayment payment;
   private final int keep;
+  private final boolean paid;
   private final Consumer<BuildResult> done;
 
   private BuildBatch(Builder builder) {
@@ -41,7 +42,20 @@ public final class BuildBatch {
     pace = builder.pace;
     payment = builder.payment;
     keep = builder.keep;
+    paid = builder.paid;
     done = builder.done;
+  }
+
+  private BuildBatch(BuildBatch batch, Consumer<BuildResult> done) {
+    owner = batch.owner;
+    player = batch.player;
+    steps = batch.steps;
+    limit = batch.limit;
+    pace = batch.pace;
+    payment = batch.payment;
+    keep = batch.keep;
+    paid = batch.paid;
+    this.done = done;
   }
 
   /** Starts a batch {@code owner} makes for {@code player}. */
@@ -89,8 +103,21 @@ public final class BuildBatch {
     return done;
   }
 
+  /**
+   * True when the player pays for what the batch places, from the inventory or a source set with
+   * {@link Builder#payFrom}; false for a batch marked {@link Builder#free}, such as a restoration or lent blocks.
+   */
+  public boolean paid() {
+    return paid;
+  }
+
+  /** The same batch with {@code done} run when it ends in place of its own end callback. */
+  BuildBatch withDone(Consumer<BuildResult> done) {
+    return new BuildBatch(this, Objects.requireNonNull(done, "done"));
+  }
+
   /** One planned change. */
-  public sealed interface Step permits Place, Break {
+  public sealed interface Step permits Place, Break, HotbarBreak, Drain, Flood {
     /** The block the step changes. */
     BlockRef block();
   }
@@ -106,6 +133,21 @@ public final class BuildBatch {
   public record Break(BlockRef block, int durability, Predicate<ItemRef> tool) implements Step {
   }
 
+  /**
+   * Breaks {@code block} as the player with the first hotbar item, the main hand first, that passes {@code tool} and
+   * can pay {@code durability}, its enchantments applying; the drops go to the inventory.
+   */
+  public record HotbarBreak(BlockRef block, int durability, Predicate<ItemRef> tool) implements Step {
+  }
+
+  /** Removes the water or lava at {@code block}, or its waterlogging, as the player would with a bucket. */
+  public record Drain(BlockRef block) implements Step {
+  }
+
+  /** Puts a water source at {@code block}, or waterlogs it, while the player carries a water bucket. */
+  public record Flood(BlockRef block) implements Step {
+  }
+
   /** Builds a {@link BuildBatch}; every setting is optional. */
   public static final class Builder {
     private final Adaptation<?> owner;
@@ -115,6 +157,7 @@ public final class BuildBatch {
     private int pace = 4;
     private @Nullable BuildPayment payment;
     private int keep;
+    private boolean paid = true;
     private Consumer<BuildResult> done = (BuildResult ignored) -> {
     };
 
@@ -148,6 +191,42 @@ public final class BuildBatch {
     public Builder breakWith(BlockRef block, int durability, Predicate<ItemRef> tool) {
       steps.add(new Break(Objects.requireNonNull(block, "block"), Math.max(0, durability),
           Objects.requireNonNull(tool, "tool")));
+      return this;
+    }
+
+    /**
+     * Breaks the block with a hotbar tool passing {@code tool}, which need not be held, charging it
+     * {@code durability}; the drops go to the inventory. A refused block is skipped and the batch goes on; with no
+     * hotbar tool that passes and can pay, the batch stops with {@link BuildResult.Stop#TOOL_WORN}.
+     */
+    public Builder breakWithHotbar(BlockRef block, int durability, Predicate<ItemRef> tool) {
+      steps.add(new HotbarBreak(Objects.requireNonNull(block, "block"), Math.max(0, durability),
+          Objects.requireNonNull(tool, "tool")));
+      return this;
+    }
+
+    /**
+     * Drains the fluid at {@code block}: a water or lava block becomes air and a waterlogged block dries, through the
+     * player's break checks. Refused cells are skipped and the batch goes on; a drained source is kept for undo.
+     */
+    public Builder drain(BlockRef block) {
+      steps.add(new Drain(Objects.requireNonNull(block, "block")));
+      return this;
+    }
+
+    /**
+     * Floods {@code block} with a water source, or waterlogs it, through the player's place checks. The player must
+     * carry a water bucket, which is not used up, as an infinite source refills it; without one the batch stops with
+     * {@link BuildResult.Stop#NO_ITEMS}. Refused cells, lava and dimensions where water boils away are skipped.
+     */
+    public Builder flood(BlockRef block) {
+      steps.add(new Flood(Objects.requireNonNull(block, "block")));
+      return this;
+    }
+
+    /** Marks the batch as costing the player nothing, such as a restoration or lent blocks; {@link #paid} is false. */
+    public Builder free() {
+      paid = false;
       return this;
     }
 

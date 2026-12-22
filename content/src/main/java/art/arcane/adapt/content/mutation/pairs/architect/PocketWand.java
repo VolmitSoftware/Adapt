@@ -4,6 +4,12 @@ import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxAnchors;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -15,7 +21,6 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.Hand;
-import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -74,46 +79,25 @@ public final class PocketWand extends PairAbility<PocketWand.Config> {
     ItemRef hand = e.itemInHand();
     int missing = Math.min(byLevel(getConfig().blocksByLevel, use.level()), face.size() - hand.amount());
     missing = Math.min(missing, hand.maxStackSize() - hand.amount());
-    if (missing <= 0 || !stored(player.enderChest(), hand)) {
+    if (missing <= 0 || !HandTopUp.stored(player.enderChest(), hand)) {
       return Outcome.MISSED;
     }
     ItemRef template = hand.copyWithAmount(1);
     int wanted = missing;
-    HandTopUp.later(player, template, (int room) -> pull(player.enderChest(), template, Math.min(wanted, room)));
-    cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.RIFT_SEAM), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback.sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.4F, 1.4F));
+    HandTopUp.later(player, template, (int room) -> HandTopUp.pull(player.enderChest(), template, Math.min(wanted, room)));
+    Vec3 point = FxAnchors.handOffset(player, Hand.MAIN_HAND);
+    cue(player, new FxCue(ArchitectDeclarations.Cues.POCKET_TOPUP, FxArgs.builder().id("block", template.type()).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .particle(Particles.REVERSE_PORTAL, 4, point.x(), point.y(), point.z(), 0.08D, 0D)
+        .sound(Sounds.BLOCK_ENDER_CHEST_OPEN, 0.35F, 1.4F));
+    ArchitectPlain.packCard(this, player.location().add(point), player, PackLook.RIFT_TEAR, SkillMaterial.RIFT_VIOLET, 0.3D,
+        ArchitectPlain.cardFacing(Vec3.fromRotation(player.location().yaw(), 0F).multiply(-1D)), 8);
     return Outcome.INSTANT;
-  }
-
-  private static boolean stored(InventoryRef chest, ItemRef like) {
-    for (int slot = 0; slot < chest.size(); slot++) {
-      ItemRef stored = chest.item(slot);
-      if (stored != null && !stored.isEmpty() && stored.isSimilar(like)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /** Takes up to {@code most} items like {@code like} out of the chest; how many it took. */
-  private static int pull(InventoryRef chest, ItemRef like, int most) {
-    int taken = 0;
-    for (int slot = 0; slot < chest.size() && taken < most; slot++) {
-      ItemRef stored = chest.item(slot);
-      if (stored == null || stored.isEmpty() || !stored.isSimilar(like)) {
-        continue;
-      }
-      int take = Math.min(most - taken, stored.amount());
-      stored.setAmount(stored.amount() - take);
-      chest.setItem(slot, stored.amount() <= 0 ? null : stored);
-      taken += take;
-    }
-    return taken;
   }
 
   @ConfigDescription("Builder's Wand tops up a short stack from your ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most blocks pulled from the ender chest per fill at levels 1, 2 and 3.", impact = "Higher values fill bigger faces from storage.")
-    int[] blocksByLevel = {16, 32, 64};
+    int[] blocksByLevel = {32, 48, 64};
   }
 }

@@ -4,27 +4,41 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
+
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Seaborne leading Kinetics, third ability: a thrown trident hit throws the mobs around its target back in a Windburst. */
 public final class GustTrident extends PairAbility<GustTrident.Config> {
+  private static final Set<Id> WATERY = Set.of(Id.minecraft("water"), Id.minecraft("bubble_column"), Id.minecraft("kelp"),
+      Id.minecraft("kelp_plant"), Id.minecraft("seagrass"), Id.minecraft("tall_seagrass"));
+  private static final Id PHANTOM_FLAP = Id.minecraft("entity.phantom.flap");
+
   public GustTrident(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("phantom_membrane"));
   }
@@ -70,24 +84,47 @@ public final class GustTrident extends PairAbility<GustTrident.Config> {
     if (pushed == 0) {
       return Outcome.MISSED;
     }
-    if (SeaborneKit.shock(target.location(), byLevel(getConfig().radiusByLevel, level), getConfig().strength, player)) {
-      return Outcome.INSTANT;
+    double radius = byLevel(getConfig().radiusByLevel, level);
+    boolean grounded = target.isOnGround();
+    FxArgs.Builder args = FxArgs.builder().number("radius", radius).flag("grounded", grounded);
+    if (!grounded) {
+      args.number("plane", plane(target));
     }
-    Looks.wave(this, target.location(), 0.4D, byLevel(getConfig().radiusByLevel, level), 10, new Rgb(230, 240, 245),
-        FxKind.AESTHETIC, player);
-    fx(target.location().add(0D, 0.5D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-        .particle(Particles.GUST, 2, 0D, 0D, 0D, 0.3D, 0D)
-        .sound(
-Sounds.ENTITY_WIND_CHARGE_WIND_BURST, 0.8F, 1.1F);
+    AtomicBoolean wave = new AtomicBoolean();
+    Fx.cue(this, target, new FxCue(SeaborneDeclarations.Cues.GUST_TRIDENT, args.build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        player, (FxEmitter fallback) -> {
+          if (wave.compareAndSet(false, true)) {
+            Looks.waveRig(this, target.location(), 0.4D, radius, 10, new Rgb(230, 240, 245), FxKind.AESTHETIC, player);
+          }
+          fallback.particle(Particles.GUST, 2, 0D, 0.5D, 0D, 0.3D, 0D)
+              .sound(PHANTOM_FLAP, 0.8F, 0.8F);
+        });
     return Outcome.INSTANT;
+  }
+
+  /**
+   * The height Gust Trident's ring lies at for a target off the ground: the water surface when it swims just under it,
+   * else its body centre.
+   */
+  static double plane(LivingRef target) {
+    Loc feet = target.location();
+    double centre = feet.y() + target.height() * 0.5D;
+    if (!target.isInWater()) {
+      return centre;
+    }
+    BlockRef block = feet.world().blockAt(feet.blockPos());
+    while (block.y() <= centre + 1D && WATERY.contains(block.type())) {
+      block = block.relative(BlockFace.UP);
+    }
+    return block.y() <= centre + 1D ? block.y() : centre;
   }
 
   @ConfigDescription("A thrown trident hit pushes the mobs around its target away in a small Windburst.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Push radius around the target in blocks at levels 1, 2 and 3.", impact = "Higher values push mobs from farther away.")
-    double[] radiusByLevel = {2D, 3D, 4D};
+    double[] radiusByLevel = {3D, 5D, 6D};
     @ConfigDoc(value = "Most mobs pushed at levels 1, 2 and 3.", impact = "Higher values clear more of a crowd.")
-    int[] mobsByLevel = {3, 4, 6};
+    int[] mobsByLevel = {4, 6, 8};
     @ConfigDoc(value = "Sideways push strength in blocks per tick.", impact = "Higher values throw mobs farther.")
     double strength = 1.2D;
     @ConfigDoc(value = "Upward push in blocks per tick.", impact = "Higher values lift pushed mobs higher.")

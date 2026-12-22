@@ -167,7 +167,7 @@ public final class SharedShadow extends PairAbility<SharedShadow.Config> {
   @ConfigDescription("While you are Shadowmelded, golems following you are hidden too and mobs do not target them.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most following golems hidden with you at levels 1, 2 and 3.", impact = "Higher values hide more of your escort.")
-    int[] golemsByLevel = {1, 2, 3};
+    int[] golemsByLevel = {2, 4, 6};
     @ConfigDoc(value = "Blocks from you within which a following golem is hidden.", impact = "Higher values hide golems that lag further behind.")
     double followRadius = 16D;
   }

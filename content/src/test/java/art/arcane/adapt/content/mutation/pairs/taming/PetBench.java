@@ -1,29 +1,49 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.api.mutation.MutationTool;
-import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
-import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.projectile.Bolt;
+import art.arcane.adapt.api.projectile.BoltPort;
+import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.content.adaptation.taming.TameInterceptor;
+import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
+import art.arcane.adapt.content.adaptation.taming.upgraded.OneMind;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillTaming;
+import art.arcane.adapt.engine.skill.SkillHost;
+import art.arcane.adapt.platform.entity.ArrowPickup;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.TestPlatform;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+
+import org.mockito.ArgumentCaptor;
+
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.same;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /** A {@link SignatureBench} with Taming leading {@code partner}, and the pet steps the taming ability tests repeat. */
 final class PetBench {
@@ -41,6 +61,34 @@ final class PetBench {
     player = bench.player;
     this.partner = partner;
     this.slot = slot;
+  }
+
+  FakeProjectile intercept(PetMob shooter) {
+    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"), new Loc(bench.world, 6D, 62D, 0.5D)));
+    if (shooter != null) {
+      arrow.setShooter(shooter);
+    }
+    arrow.setPickupRule(ArrowPickup.DISALLOWED);
+    arrow.setVelocity(new Vec3(-1D, 0D, 0D));
+    BloodBond bond = PetEvents.bloodBond();
+    new TameInterceptor(bond).intercept(player, arrow, 5D, bond.getShareRadius(), bond.getConfig().petReduction, 1D);
+    return arrow;
+  }
+
+  /** Delay impact exactly as a modded bolt would, and read the damage supplied at adoption. */
+  double incomingBolt(PetMob shooter) {
+    BoltPort port = mock(BoltPort.class);
+    when(port.available()).thenReturn(true);
+    when(port.adopt(any(ProjectileRef.class), any(BoltSpec.class))).thenReturn(Optional.of(mock(Bolt.class)));
+    AdaptPorts.install(BoltPort.class, port);
+    try {
+      FakeProjectile arrow = intercept(shooter);
+      ArgumentCaptor<BoltSpec> shot = ArgumentCaptor.forClass(BoltSpec.class);
+      verify(port).adopt(same(arrow), shot.capture());
+      return shot.getValue().damage();
+    } finally {
+      AdaptPorts.uninstall(BoltPort.class);
+    }
   }
 
   void close() {

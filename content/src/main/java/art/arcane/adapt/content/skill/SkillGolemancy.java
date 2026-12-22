@@ -116,6 +116,7 @@ import art.arcane.adapt.content.golem.plinth.PlinthSettings;
 import art.arcane.adapt.content.golem.plinth.PlinthStructure;
 import art.arcane.adapt.content.golem.reveal.RevealSettings;
 import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -191,7 +192,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
   public SkillGolemancy() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x00AAAA));
+    setColor(SkillMaterial.GOLEMANCY.primary());
     setInterval(3620);
     setIcon(Id.minecraft("carved_pumpkin"));
     registerAdaptation(GolemAnimusBinding.ID, infusing(GolemAnimusBinding::new));
@@ -221,7 +222,7 @@ public class SkillGolemancy extends SimpleSkill<SkillGolemancy.Config> {
             List.of(GolemAnimusBinding.ID, GolemNodeWeaving.ID, GolemGuardianCore.ID, GolemGathererCore.ID, GolemHarvesterCore.ID, GolemLumberCore.ID, GolemBreakerCore.ID, GolemRancherCore.ID, GolemSorterCore.ID, GolemAnglerCore.ID, GolemFrostFrame.ID, GolemCopperFrame.ID, GolemIronFrame.ID, GolemBoneFrame.ID), Set.of(GolemAnimusBinding.ID, GolemNodeWeaving.ID, GolemGuardianCore.ID, GolemGathererCore.ID, GolemHarvesterCore.ID, GolemLumberCore.ID, GolemBreakerCore.ID, GolemRancherCore.ID, GolemSorterCore.ID, GolemAnglerCore.ID, GolemFrostFrame.ID, GolemCopperFrame.ID, GolemIronFrame.ID, GolemBoneFrame.ID))
         .upgrade(Runeforged.ID, Runeforged::new, List.of(GolemRunicAugments.ID, GolemMasterwork.ID), Set.of(GolemRunicAugments.ID, GolemMasterwork.ID))
         .sounds(SoundPalette.of(Id.minecraft("entity.iron_golem.attack"), Id.minecraft("entity.iron_golem.step"),
-            Id.minecraft("item.armor.equip_chain"), Id.minecraft("block.netherite_block.step")))
+            Id.minecraft("item.armor.equip_chain"), Id.minecraft("block.chain.step")))
         .tint(Rgb.of(0x78c8a8))
         .build());
     registerAdvancement(AdaptAdvancement.builder()

@@ -53,6 +53,7 @@ import art.arcane.adapt.platform.event.inventory.InventoryDragEvent;
 import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerDropItemEvent;
+import art.arcane.adapt.platform.event.player.PlayerInventorySlotChangeEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
@@ -98,6 +99,7 @@ public final class RevealService extends GolemService implements EntityInsight.P
   private static final long LABEL_RETRY_MILLIS = 5_000L;
   private static final String CORE_SEPARATOR = " + ";
   private static final Id NODE_REMOVED = Id.minecraft("entity.item_frame.remove_item");
+  private static final int OFF_HAND_SLOT = 40;
 
   private final Supplier<RevealSettings> settings;
   private final RevealTracker<UUID> golems = new RevealTracker<>();
@@ -418,6 +420,22 @@ public final class RevealService extends GolemService implements EntityInsight.P
     if (isArmed(player.uuid()) || isRevealItem(player.inventory().item(e.newSlot()))) {
       requestUpdate(player);
     }
+  }
+
+  /** A stack that lands in either hand by give, pickup, craft or another plugin fires no held-slot change. */
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
+  public void on(PlayerInventorySlotChangeEvent e) {
+    PlayerRef player = e.player();
+    if (!inHand(e.slot(), player.inventory().heldSlot())) {
+      return;
+    }
+    if (isArmed(player.uuid()) || isRevealItem(e.newItem())) {
+      requestUpdate(player);
+    }
+  }
+
+  static boolean inHand(int slot, int heldSlot) {
+    return slot == heldSlot || slot == OFF_HAND_SLOT;
   }
 
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)

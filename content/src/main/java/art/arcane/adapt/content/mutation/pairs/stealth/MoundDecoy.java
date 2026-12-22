@@ -73,9 +73,23 @@ public final class MoundDecoy extends PairAbility<MoundDecoy.Config> {
       return;
     }
     EntityRef decoy = watch.spawned(player);
-    if (decoy != null && ExcavationSoftFall.isSoftGround(player.inventory().mainHand().type())) {
+    if (decoy != null && soilSlot(player.inventory()) >= 0) {
       fire(player, null, decoy.location(), false);
     }
+  }
+
+  private static int soilSlot(PlayerInventoryRef inventory) {
+    if (ExcavationSoftFall.isSoftGround(inventory.mainHand().type())) {
+      return inventory.heldSlot();
+    }
+    for (int slot = 0; slot < Math.min(36, inventory.size()); slot++) {
+      ItemRef stack = inventory.item(slot);
+      if (!stack.isEmpty() && !stack.hasDisplayName() && ExcavationSoftFall.isSoftGround(stack.type())
+          && stack.isSimilar(AdaptApi.platform().host().items().create(stack.type()))) {
+        return slot;
+      }
+    }
+    return -1;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -87,8 +101,12 @@ public final class MoundDecoy extends PairAbility<MoundDecoy.Config> {
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     PlayerInventoryRef inventory = player.inventory();
-    ItemRef held = inventory.mainHand();
-    if (!ExcavationSoftFall.isSoftGround(held.type()) || held.amount() <= 0) {
+    int slot = soilSlot(inventory);
+    if (slot < 0) {
+      return Outcome.MISSED;
+    }
+    ItemRef held = inventory.item(slot);
+    if (held.isEmpty() || !ExcavationSoftFall.isSoftGround(held.type())) {
       return Outcome.MISSED;
     }
     EntityRef decoy = DecoyTime.lengthen(player, byLevel(getConfig().lifetimeByLevel, use.level()));
@@ -98,10 +116,10 @@ public final class MoundDecoy extends PairAbility<MoundDecoy.Config> {
     watch.spawned(player);
     Id block = held.type();
     if (held.amount() == 1) {
-      inventory.setMainHand(AdaptApi.platform().host().items().empty());
+      inventory.setItem(slot, AdaptApi.platform().host().items().empty());
     } else {
       held.setAmount(held.amount() - 1);
-      inventory.setMainHand(held);
+      inventory.setItem(slot, held);
     }
     Decoy registered = StealthKit.registered(decoy);
     pack(decoy.location(), block, player);
@@ -144,9 +162,9 @@ public final class MoundDecoy extends PairAbility<MoundDecoy.Config> {
     super.unregister();
   }
 
-  @ConfigDescription("A decoy left with a soft ground block in hand is packed from it and stands longer.")
+  @ConfigDescription("A shadow decoy uses one loose block of dirt, sand or other soft ground from your pack to stand up to four times longer. Hold the block to choose its disguise.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How many times Phantom Decoy's lifetime a packed decoy stands, at levels 1, 2 and 3.", impact = "Higher values keep the decoy up longer.")
-    double[] lifetimeByLevel = {1.5D, 2D, 2.5D};
+    double[] lifetimeByLevel = {2D, 3D, 4D};
   }
 }

@@ -151,7 +151,7 @@ public final class SmokeFlight extends PairAbility<SmokeFlight.Config> {
     int maxClouds = 32;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 24_000L, 18_000L};
+      cooldownMillisByLevel = new long[]{20_000L, 14_000L, 10_000L};
     }
   }
 }

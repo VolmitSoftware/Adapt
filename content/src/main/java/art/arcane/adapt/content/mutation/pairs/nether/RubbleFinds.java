@@ -72,7 +72,7 @@ public final class RubbleFinds extends MasonAbility<RubbleFinds.Config> {
   @ConfigDescription("Nether stone you break can turn up archaeology finds.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "One find per this many Nether stone breaks on average, at levels 1, 2 and 3.", impact = "Lower values find things more often.")
-    double[] blocksPerFindByLevel = {200D, 150D, 100D};
+    double[] blocksPerFindByLevel = {96D, 64D, 32D};
     @ConfigDoc(value = "Share of finds that are a pottery sherd or a gold ingot.", impact = "Higher values make the rare finds more common.")
     double rareChance = 0.15D;
   }

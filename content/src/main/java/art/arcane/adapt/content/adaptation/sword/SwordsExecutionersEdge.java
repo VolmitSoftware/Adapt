@@ -31,7 +31,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -91,7 +90,7 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
+    MeleeContext combat = SwordsHits.melee(this, e);
     if (combat == null) {
       return;
     }
@@ -117,7 +116,7 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
           .dustBurst(EXECUTE_RED, 6, 0.35D, 1.1F)
           .chord(Sounds.BLOCK_NOTE_BLOCK_PLING, 0.5F, 1.4F, Sounds.ENTITY_PLAYER_ATTACK_CRIT, 1F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.35F, 1.6F);
       if (lethal) {
-        GearRigs.shock(this, target.location(), 1.4D, 0.2D, Id.minecraft("soul_soil"), 8, FxKind.AESTHETIC, p, GearRigs.EVERYONE);
+        GearRigs.shock(this, target.location(), 1.4D, 0.2D, Id.minecraft("soul_soil"), 8, FxKind.AESTHETIC, p, GearRigs.FALLBACK);
         timeline(target.location(), FxKind.AESTHETIC, p)
             .duration(4)
             .priority(FxPriority.COMBAT)
@@ -170,6 +169,17 @@ public class SwordsExecutionersEdge extends SimpleAdaptation<SwordsExecutionersE
     if (SwordsKit.armRiposte(p, millis)) {
       HudStatus.duration(p.uuid(), riposte, System.currentTimeMillis(), millis);
     }
+  }
+
+  /** The execution bonus share at the owner's level when {@code target} is under its threshold, else 0. */
+  public double bonus(PlayerRef owner, LivingRef target) {
+    int level = getActiveLevel(owner);
+    return level > 0 && executes(target, level) ? getBonusDamage(level) : 0D;
+  }
+
+  /** The low-health bonus share against {@code target} at the player's level, 0 above the threshold. */
+  public double executeBonus(PlayerRef player, LivingRef target) {
+    return bonus(player, target);
   }
 
   /** Whether {@code target} is low enough for an execution at {@code level}. */

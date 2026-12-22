@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -33,6 +34,7 @@ import java.util.Set;
 /** The bow shots, arrow hits and held items the Ranged pair abilities read. */
 final class ArrowShots {
   static final Id BOW = Id.minecraft("bow");
+  static final Id CROSSBOW = Id.minecraft("crossbow");
   static final Id ARROW = RangedProjectiles.ARROW;
   static final Id SHIELD = Id.minecraft("shield");
   static final float FULL_DRAW = 0.95F;
@@ -173,5 +175,26 @@ final class ArrowShots {
   /** Whether the bow is being drawn right now. */
   static boolean drawing(PlayerRef player) {
     return holds(player.activeItem(), BOW);
+  }
+
+  /** Whether a bow is being drawn or a crossbow loaded right now. */
+  static boolean drawingLauncher(PlayerRef player) {
+    ItemRef active = player.activeItem();
+    return holds(active, BOW) || holds(active, CROSSBOW);
+  }
+
+  /**
+   * Speeds a launched arrow up to {@code fullDrawSpeed} along its flight, never slowing a faster one, and makes it
+   * critical when {@code critical} is set.
+   */
+  static void raiseToFullDraw(ProjectileRef arrow, double fullDrawSpeed, boolean critical) {
+    Vec3 velocity = arrow.velocity();
+    double speed = velocity.length();
+    if (speed > 1.0E-3D && speed < fullDrawSpeed) {
+      arrow.setVelocity(velocity.multiply(fullDrawSpeed / speed));
+    }
+    if (critical) {
+      arrow.setCritical(true);
+    }
   }
 }

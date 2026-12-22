@@ -35,8 +35,12 @@ import art.arcane.adapt.client.protocol.FrameLimits;
 import art.arcane.adapt.client.protocol.ItemDescriptor;
 import art.arcane.adapt.client.protocol.Route;
 import art.arcane.adapt.client.protocol.ServerFrame;
+import art.arcane.adapt.client.protocol.ServerTier;
 import art.arcane.adapt.client.server.panel.PanelFrameHandler;
 import art.arcane.adapt.client.view.CatalogViews;
+import art.arcane.adapt.client.view.PlayerView;
+import art.arcane.adapt.engine.preference.HudLines;
+import art.arcane.adapt.pack.hud.HudPlacement;
 import art.arcane.adapt.client.view.MutationCandidate;
 import art.arcane.adapt.client.view.MutationSpreadView;
 import art.arcane.adapt.client.view.PlayerViews;
@@ -92,6 +96,7 @@ import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -129,6 +134,25 @@ class ClientUiServiceTest {
   void stop() {
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
+  }
+
+  @Test
+  void moddedLoginSendsHudPreferencesWithoutABukkitPack() throws ClientProtocolException {
+    AdaptPorts.install(ServerTier.class, ServerTier.MODDED);
+    AdaptConfig modded = spy(AdaptConfig.get());
+    when(modded.getPack()).thenReturn(null);
+    try (MockedStatic<AdaptConfig> config = mockStatic(AdaptConfig.class, CALLS_REAL_METHODS)) {
+      config.when(AdaptConfig::get).thenReturn(modded);
+      hello(ClientProtocol.ALL);
+      assertThat(HudLines.placement(player.uuid())).isEqualTo(HudPlacement.CORNER);
+    }
+
+    List<ServerFrame> frames = link.frames(player.uuid());
+    assertThat(frames.get(0)).isInstanceOf(ServerFrame.Accept.class);
+    assertThat(((ServerFrame.Catalog) frames.get(1)).catalog().preferences())
+        .filteredOn(pref -> pref.id().equals(PlayerView.PACK_HUD.preferenceId()))
+        .singleElement().satisfies(pref -> assertThat(pref.defaultValue()).isEqualTo("ON"));
+    assertThat(frames.get(2)).isInstanceOf(ServerFrame.Player.class);
   }
 
   @Test

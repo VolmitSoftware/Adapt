@@ -137,7 +137,7 @@ public final class PulseLeap extends PairAbility<PulseLeap.Config> {
   @ConfigDescription("A Cartographer Pulse launches you toward its structure in a drifting hang until you land.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks of launch at levels 1, 2 and 3.", impact = "Higher values throw you farther.")
-    double[] launchBlocksByLevel = {6D, 9D, 12D};
+    double[] launchBlocksByLevel = {10D, 14D, 18D};
     @ConfigDoc(value = "Horizontal speed per square root of the launch blocks.", impact = "Higher values throw you faster.")
     double speedPerRootBlock = 0.35D;
     @ConfigDoc(value = "Upward speed of the launch.", impact = "Higher values arc the launch higher.")
@@ -148,7 +148,7 @@ public final class PulseLeap extends PairAbility<PulseLeap.Config> {
     int maxHangTicks = 200;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{60_000L, 45_000L, 30_000L};
+      cooldownMillisByLevel = new long[]{35_000L, 25_000L, 15_000L};
     }
   }
 }

@@ -59,7 +59,7 @@ class PairedLungeTest {
   @Test
   void aGolemTooFarAwayAtTheFirstLevelStaysOut() {
     swords.bench.ability("swords", "golemancy", AbilitySlot.THIRD, 1);
-    golem.moveTo(new Loc(swords.bench.world, 6.5D, 61D, 2.5D));
+    golem.moveTo(new Loc(swords.bench.world, 10.5D, 61D, 2.5D));
     golem.setTarget(zombie);
 
     swords.bench.kit.hit(swords.bench.player, zombie, 4D, false);

@@ -39,6 +39,13 @@ class MakerMendingTest {
   }
 
   @Test
+  void aNaturalOreStrikePaysOutWithoutARepairRoll() {
+    bench.kit.learn("pickaxe", "crafting", AbilitySlot.SECOND, 3);
+    PickaxeKit.mine(bench, bench.world.set(2, 58, 2, "diamond_ore").blockAt(2, 58, 2));
+    assertThat(bench.player.inventory().offHand().damage()).isZero();
+  }
+
+  @Test
   void aRepairMendsTheOffHandTool() {
     bench.kit.learn("pickaxe", "crafting", AbilitySlot.SECOND, 1);
 

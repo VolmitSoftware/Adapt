@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.stealth.upgraded.DeathMark;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.value.Id;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,10 +42,10 @@ class FlankingPackTest {
 
     assertThat(retarget(zombie).isCancelled()).isTrue();
     assertThat(pets.player.heardSounds()).isEmpty();
-    assertThat(pets.bench.platform.fx().particles()).singleElement().satisfies(particle -> {
-      assertThat(particle.viewer()).isEqualTo(pets.player);
-      assertThat(particle.count()).isOne();
-    });
+    assertThat(pets.bench.platform.fx().particles()).allSatisfy(particle -> assertThat(particle.viewer()).isEqualTo(pets.player));
+    assertThat(pets.bench.platform.fx().particles())
+        .filteredOn(particle -> particle.spec().type().equals(Id.minecraft("smoke")))
+        .singleElement().satisfies(particle -> assertThat(particle.count()).isOne());
   }
 
   @Test

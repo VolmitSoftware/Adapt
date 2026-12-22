@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.chronos;
 
-import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -13,6 +12,7 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.HudWidgets;
+import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosDriftKernel;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.chronos.ChronosPocketWatch;
@@ -27,6 +27,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -37,7 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class LavaHover extends PairAbility<LavaHover.Config> {
   private static final Id CUE = Id.adapt("chronos/lava_hover");
 
-  private static final Id LAVA = Id.minecraft("lava");
+  private static final Set<Id> HEAT = Set.of(Id.minecraft("lava"), Id.minecraft("magma_block"),
+      Id.minecraft("fire"), Id.minecraft("soul_fire"));
   private static final String HUD_KEY = "lava_hover";
   private final Map<UUID, Long> hoverUntil = new ConcurrentHashMap<>();
 
@@ -46,7 +48,7 @@ public final class LavaHover extends PairAbility<LavaHover.Config> {
     requires(ChronosPocketWatch.ID);
     ChronosPocketWatch.contribute(Id.adapt("chronos/lava_hover"), ChronosDriftKernel.HOVER, (PlayerRef player) -> {
       int level = getActiveLevel(player);
-      return level > 0 && !player.isOnGround() && overLava(player.location())
+      return level > 0 && !player.isOnGround() && overHeat(player.location())
           ? byLevel(getConfig().hoverMillisByLevel, level) / 50D : 0D;
     });
   }
@@ -75,7 +77,7 @@ public final class LavaHover extends PairAbility<LavaHover.Config> {
       }
       return;
     }
-    if (getActiveLevel(player) > 0 && WatchKit.drifting(player) && overLava(player.location())) {
+    if (getActiveLevel(player) > 0 && WatchKit.drifting(player) && overHeat(player.location())) {
       fire(player, null, player.location(), false);
     }
   }
@@ -105,10 +107,10 @@ public final class LavaHover extends PairAbility<LavaHover.Config> {
     player.setFallDistance(0F);
   }
 
-  private boolean overLava(Loc at) {
-    for (int depth = 1; depth <= getConfig().lavaDepth; depth++) {
+  private boolean overHeat(Loc at) {
+    for (int depth = 1; depth <= getConfig().lavaDepth && at.blockY() - depth >= at.world().minHeight(); depth++) {
       Id below = at.world().blockAt(at.blockX(), at.blockY() - depth, at.blockZ()).type();
-      if (LAVA.equals(below)) {
+      if (HEAT.contains(below)) {
         return true;
       }
       if (!below.path().endsWith("air")) {
@@ -118,10 +120,10 @@ public final class LavaHover extends PairAbility<LavaHover.Config> {
     return false;
   }
 
-  @ConfigDescription("Pocket Watch over lava lets you hang in place for a moment.")
+  @ConfigDescription("Pocket Watch holds you above lava, magma and open flames for up to five seconds, keeping your sideways motion so you can reach the bank.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long you hang over lava at levels 1, 2 and 3, in milliseconds.", impact = "Higher values leave more time to act.")
-    long[] hoverMillisByLevel = {1000L, 2000L, 3000L};
+    long[] hoverMillisByLevel = {2000L, 3500L, 5000L};
     @ConfigDoc(value = "How many blocks below you lava may be.", impact = "Higher values catch lava from higher up.")
     int lavaDepth = 6;
   }

@@ -370,7 +370,7 @@ class HarvestNodeBehaviorTest extends AdaptTestBase {
     try (PlacementStore placements = new PlacementStore()) {
       field.set(1, 63, 0, Id.minecraft("farmland")).set(1, 64, 0, Id.minecraft("torchflower"));
       field.drops(Id.minecraft("torchflower"), () -> CropField.stacks(Id.minecraft("torchflower"), 1));
-      XpProvenance.recordPlacement(field.block(1, 64, 0));
+      XpProvenance.recordPlacement(field.block(1, 64, 0), null);
       roll = 0.05D;
       GolemContext golem = golem(1);
 
@@ -388,7 +388,7 @@ class HarvestNodeBehaviorTest extends AdaptTestBase {
     try (PlacementStore placements = new PlacementStore()) {
       field.set(1, 63, 0, Id.minecraft("farmland")).set(1, 64, 0, Id.minecraft("torchflower_crop"), CropField.ageable(1, 2));
       field.drops(Id.minecraft("torchflower"), () -> CropField.stacks(Id.minecraft("torchflower"), 1));
-      XpProvenance.recordPlacement(field.block(1, 64, 0));
+      XpProvenance.recordPlacement(field.block(1, 64, 0), null);
       grow(field.block(1, 64, 0), Id.minecraft("torchflower"));
       roll = 0.05D;
       GolemContext golem = golem(1);

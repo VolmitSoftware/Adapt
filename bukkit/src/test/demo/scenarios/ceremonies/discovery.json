@@ -1,0 +1,289 @@
+{
+  "level_up": {
+    "site": "meadow-flower",
+    "view": "lakeside",
+    "shot": "observer",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      4
+    ],
+    "grants": [
+      "adapt clear discoveries player={actor}"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "kill @e[type=minecraft:marker,tag=ceremonyLeaf]",
+      "kill @e[tag=ceremonyShred]",
+      "kill @e[tag=ceremonyFoe]",
+      "item replace entity {actor} hotbar.0 with minecraft:golden_apple 1",
+      "item replace entity {actor} hotbar.1 with minecraft:compass",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 4,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -1.0
+        ],
+        "stop": 0.4
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 10
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "use"
+        ],
+        "ticks": 34
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 196,
+        "pitch": -4
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 160,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 100
+    },
+    "levelUp": {
+      "skill": "adapt:discovery",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "absorption"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "eating the golden apple gives the actor absorption hearts"
+      }
+    ],
+    "expect": {
+      "visual": "By the lake the actor eats a golden apple, a food they have never tasted; that first taste crosses into Discovery rank 15 and the level-up plays around them while they glance up at it."
+    }
+  },
+  "masterwork": {
+    "site": "meadow-flower",
+    "view": "lakeside",
+    "shot": "pov",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      4
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill discovery 20 player={actor}",
+      "adaptqa proof masterwork {actor} discovery off mw"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "kill @e[type=minecraft:marker,tag=ceremonyLeaf]",
+      "kill @e[tag=ceremonyShred]",
+      "kill @e[tag=ceremonyFoe]",
+      "item replace entity {actor} hotbar.0 with minecraft:compass",
+      "item replace entity {actor} hotbar.1 with minecraft:map",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 4,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 12
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 0.4,
+        "face": [
+          0.5,
+          1.4,
+          -6.5
+        ]
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:discovery",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 224,
+    "subject": {
+      "point": [
+        0.5,
+        1.4,
+        -6.5
+      ]
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "⚛ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Discovery"
+      }
+    ],
+    "longWait": "the Masterwork reveal runs 84 ticks after the confirm and the take holds until its last star fades",
+    "length": "three menu screens and the 84 tick reveal",
+    "expect": {
+      "visual": "The player opens Discovery, reviews the Masterwork choice and confirms. The book shows the new perks and the Masterworked Discovery notification."
+    }
+  }
+}

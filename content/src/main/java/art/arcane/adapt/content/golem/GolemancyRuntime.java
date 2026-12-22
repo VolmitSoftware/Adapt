@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.event.EventSubscription;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.service.ServiceRegistration;
 import art.arcane.adapt.content.golem.node.NodeService;
 import art.arcane.adapt.content.golem.node.NodeSettings;
@@ -20,19 +21,31 @@ import art.arcane.adapt.api.ability.MinionKind;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.ai.MobGoalsRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 public final class GolemancyRuntime {
   private static final MinionKind MINION_KIND = new BoundGolemKind();
 
   private static final GolemTargetPolicy COMPANION = new CompanionTargetPolicy();
   private static final Map<GolemCoreType, GolemTargetPolicy> TARGET_POLICIES = new ConcurrentHashMap<>();
+  private static final Map<Id, Predicate<EntityRef>> EXCLUSIONS = new ConcurrentHashMap<>();
+  private static final List<BiConsumer<UUID, GolemHandle>> UNBIND_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final AtomicLong WORK_RATE_IDS = new AtomicLong();
   private static volatile ServiceRegistration minionKind;
   private static volatile GolemRegistry registry;
   private static volatile ContainerLids lids;
@@ -103,6 +116,7 @@ public final class GolemancyRuntime {
   }
 
   public static boolean shutdown(long timeoutMillis) {
+    TemporaryCompanions.clear();
     GolemRegistry local;
     ContainerLids localLids;
     RevealService localReveal;
@@ -173,6 +187,102 @@ public final class GolemancyRuntime {
   public static Optional<GolemHandle> handle(EntityRef entity) {
     GolemRegistry local = registry;
     return local == null ? Optional.empty() : local.handle(entity);
+  }
+
+  /** Owner of a bound golem, or null when {@code golem} is not one. */
+  public static @Nullable UUID owner(EntityRef golem) {
+    return golem == null ? null : handle(golem).map(GolemHandle::owner).orElse(null);
+  }
+
+  /**
+   * Runs {@code job} on a bound, awake Breaker or Gatherer golem as its owner. The plan is saved on the golem and reloaded
+   * through the loader registered with {@link #jobKind} when it wakes. False when the golem cannot take it, is already on a
+   * job, or the kind is not registered.
+   */
+  public static boolean assignJob(GolemHandle golem, GolemJob job) {
+    return GolemAssignedJobs.assign(golem, job);
+  }
+
+  /** Drops the golem's assigned job and its saved plan; true when one was running. */
+  public static boolean cancelJob(GolemHandle golem) {
+    return GolemAssignedJobs.cancel(golem);
+  }
+
+  /** Registers how {@code kind} reloads a saved plan from the text its {@link GolemJob#save} wrote. */
+  public static Subscription jobKind(Id kind, Function<String, GolemJob> loader) {
+    return GolemAssignedJobs.kind(kind, loader);
+  }
+
+  /**
+   * Has a mob that is not a golem answer the owner's Follow, Hold and Sic until {@code expiresAt} (epoch millis) without a
+   * roster entry or cap slot. It is dropped on expiry, death, the owner's logout, a world change or past 48 blocks.
+   * False when the mob is a golem, invalid, already expired or already hired by another owner.
+   */
+  public static boolean registerTemporaryCompanion(MobRef mob, UUID owner, long expiresAt) {
+    return TemporaryCompanions.register(mob, owner, expiresAt);
+  }
+
+  /** Called with the mob and its owner when a temporary companion is dropped for any reason. */
+  public static void onTemporaryCompanionEnd(BiConsumer<MobRef, UUID> listener) {
+    TemporaryCompanions.onEnded(Objects.requireNonNull(listener));
+  }
+
+  /** Binding, Golem Mending and Stasis packing skip entities {@code excluded} claims; a second call under {@code source} replaces it. */
+  public static void exclude(Id source, Predicate<EntityRef> excluded) {
+    EXCLUSIONS.put(Objects.requireNonNull(source), Objects.requireNonNull(excluded));
+  }
+
+  public static void clearExclusion(Id source) {
+    EXCLUSIONS.remove(source);
+  }
+
+  public static boolean excluded(EntityRef entity) {
+    if (entity == null || EXCLUSIONS.isEmpty()) {
+      return false;
+    }
+    for (Predicate<EntityRef> exclusion : EXCLUSIONS.values()) {
+      if (exclusion.test(entity)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Called with the owner and handle when a bound golem is released or dies. */
+  public static Subscription onUnbind(BiConsumer<UUID, GolemHandle> listener) {
+    BiConsumer<UUID, GolemHandle> registered = Objects.requireNonNull(listener);
+    UNBIND_LISTENERS.add(registered);
+    return () -> UNBIND_LISTENERS.remove(registered);
+  }
+
+  static void unbound(GolemHandle handle) {
+    for (BiConsumer<UUID, GolemHandle> listener : UNBIND_LISTENERS) {
+      try {
+        listener.accept(handle.owner(), handle);
+      } catch (RuntimeException failure) {
+        AdaptApi.log().error("Golem unbind listener failed for bound golem " + handle.id() + ".", failure);
+      }
+    }
+  }
+
+  /** Multiplies a golem's work speed; 2 halves its work interval. Non-positive or non-finite results count as 1. */
+  public static Subscription workRate(ToDoubleFunction<GolemHandle> multiplier) {
+    Objects.requireNonNull(multiplier);
+    String id = "work_rate_" + WORK_RATE_IDS.incrementAndGet();
+    GolemWorkSpeed.Source source = new GolemWorkSpeed.Source() {
+      @Override
+      public String id() {
+        return id;
+      }
+
+      @Override
+      public double intervalMultiplier(GolemHandle handle) {
+        double rate = multiplier.applyAsDouble(handle);
+        return Double.isFinite(rate) && rate > 0D ? 1D / rate : 1D;
+      }
+    };
+    GolemWorkSpeed.register(source);
+    return () -> GolemWorkSpeed.unregister(source);
   }
 
   public static Optional<GolemBrain> brain(EntityRef entity) {

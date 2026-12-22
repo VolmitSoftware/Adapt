@@ -38,17 +38,17 @@ class MasterworkBowstringTest {
   }
 
   @Test
-  void aHalfDrawFromAMasterworkBowFliesTenPercentFaster() {
+  void aHalfDrawFromAMasterworkBowFliesFifteenPercentFaster() {
     craft.ability(AbilitySlot.THIRD, 1, MasterworkBowstring.class);
 
-    assertThat(shoot(Forging.mark(FakeItem.tool("bow", 384), 40), 0.5F)).isCloseTo(1.1D, within(1.0E-6D));
+    assertThat(shoot(Forging.mark(FakeItem.tool("bow", 384), 40), 0.5F)).isCloseTo(1.15D, within(1.0E-6D));
   }
 
   @Test
-  void theTopLevelDrawsTwentyPercentFurtherButNeverPastFull() {
+  void theTopLevelDrawsThirtyFivePercentFurtherButNeverPastFull() {
     craft.ability(AbilitySlot.THIRD, 3, MasterworkBowstring.class);
 
-    assertThat(shoot(Forging.mark(FakeItem.tool("bow", 384), 40), 0.5F)).isCloseTo(1.2D, within(1.0E-6D));
+    assertThat(shoot(Forging.mark(FakeItem.tool("bow", 384), 40), 0.5F)).isCloseTo(1.35D, within(1.0E-6D));
     assertThat(shoot(Forging.mark(FakeItem.tool("bow", 384), 40), 0.9F)).isCloseTo(1D / 0.9D, within(1.0E-6D));
   }
 
@@ -57,6 +57,16 @@ class MasterworkBowstringTest {
     craft.ability(AbilitySlot.THIRD, 3, MasterworkBowstring.class);
 
     assertThat(shoot(FakeItem.tool("bow", 384), 0.5F)).isCloseTo(1D, within(1.0E-6D));
+  }
+
+  @Test
+  void aBoostedShotSnapsTheStringWithoutTheAnvil() {
+    craft.ability(AbilitySlot.THIRD, 1, MasterworkBowstring.class);
+
+    shoot(Forging.mark(FakeItem.tool("bow", 384), 40), 0.5F);
+
+    assertThat(craft.bench.player.heardSounds()).contains(Id.minecraft("entity.arrow.shoot"))
+        .doesNotContain(Id.minecraft("block.anvil.hit"), Id.minecraft("entity.item.pickup"));
   }
 
   private double shoot(ItemRef bow, float force) {

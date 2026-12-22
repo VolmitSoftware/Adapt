@@ -74,6 +74,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.content.adaptation.ranged.HeartseekerGuidance;
 import art.arcane.adapt.content.adaptation.ranged.RangedSnares;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
@@ -105,7 +106,7 @@ public class SkillRanged extends SimpleSkill<SkillRanged.Config> {
   public SkillRanged() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x00AA00));
+    setColor(SkillMaterial.RANGED.primary());
     setInterval(3044);
     registerAdaptation(RangedForce.ID, RangedForce::new);
     registerAdaptation(RangedPiercing.ID, RangedPiercing::new);

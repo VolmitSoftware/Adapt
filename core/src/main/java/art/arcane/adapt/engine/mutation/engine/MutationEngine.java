@@ -60,11 +60,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Runs the mutation abilities. A signature fires from its own handlers through {@link #signature}; the engine checks
- * the player's level, the cooldown and the farm rule, runs it, and plays the pair's sounds. An effect that pays out is
- * skipped when the action that set it off was farmed, and nothing a signature does while it runs can set off another
- * signature of the same player. The pair's sounds, like every cue a signature plays, cannot fail a run: a failed cue is
- * logged and skipped, so a run that changed the world always reaches its cooldown. A run that throws is a bug in its
- * gameplay; the error goes on to the event bus and the cooldown does not start.
+ * the player's level, the cooldown and the farm rule, runs it, and plays the pair's sounds once for that use unless the
+ * outcome or the signature is quiet. An effect that pays out is skipped when the action that set it off was farmed,
+ * and nothing a signature does while it runs can set off another signature of the same player. The pair's sounds,
+ * like every cue a signature plays, cannot fail a run: a failed cue is logged and skipped, so a run that changed the
+ * world always reaches its cooldown. A run that throws is a bug in its gameplay; the error goes on to the event bus and
+ * the cooldown does not start.
  */
 public final class MutationEngine extends TickedObject {
   private final Map<UUID, Map<String, Long>> readyAt = new ConcurrentHashMap<>();
@@ -143,7 +144,9 @@ public final class MutationEngine extends TickedObject {
       return false;
     }
     mark(player, adaptation, adaptation.getCooldownMillis(quote.level()));
-    cue(player, adaptation, quote.cue());
+    if (quote.voiced()) {
+      cue(player, adaptation, quote.cue());
+    }
     return true;
   }
 
@@ -188,12 +191,16 @@ public final class MutationEngine extends TickedObject {
       return false;
     }
     MutationCue cue = living != null ? MutationCue.FIGHT : MutationCue.WORK;
+    boolean voiced = outcome.voiced() && !signature.quietVoice();
     if (quote) {
       quotes.computeIfAbsent(player.uuid(), (UUID ignored) -> new ConcurrentHashMap<>())
-          .put(adaptation.getId().toString(), new Quote(level, cue));
+          .put(adaptation.getId().toString(), new Quote(level, cue, voiced));
       return true;
     }
     mark(player, adaptation, adaptation.getCooldownMillis(level));
+    if (!voiced) {
+      return true;
+    }
     Presentation.run(adaptation.getId() + " pair sound", () -> {
       if (cue(player, adaptation, cue) && outcome.lasts()) {
         EntityRef entity = outcome.lingerOn();
@@ -365,7 +372,7 @@ public final class MutationEngine extends TickedObject {
     quotes.remove(e.player().uuid());
   }
 
-  /** A run held for a job until it is taken: the level it ran at and the cue it plays then. */
-  private record Quote(int level, MutationCue cue) {
+  /** A run held for a job until it is taken: the level it ran at, the cue it plays then and whether it plays one. */
+  private record Quote(int level, MutationCue cue, boolean voiced) {
   }
 }

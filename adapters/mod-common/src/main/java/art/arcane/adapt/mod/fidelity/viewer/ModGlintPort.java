@@ -33,7 +33,7 @@ public final class ModGlintPort implements GlintPort {
     }
 
     private static void send(EntityRef holder, FxFrame.Glint frame) {
-        WorldUiViewers.send(holder.location(), WorldUiViewers.RANGE, frame, FxPriority.GAMEPLAY);
+        WorldUiViewers.send(holder, WorldUiViewers.RANGE, frame, FxPriority.GAMEPLAY);
     }
 
     private static float clamp(float strength) {

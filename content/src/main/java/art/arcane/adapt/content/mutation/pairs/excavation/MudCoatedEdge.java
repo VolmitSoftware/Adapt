@@ -90,8 +90,8 @@ public final class MudCoatedEdge extends PairAbility<MudCoatedEdge.Config> {
   @ConfigDescription("Digging mud or clay coats your sword so its next hits poison.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Sword hits one coat lasts at levels 1, 2 and 3.", impact = "Higher values poison more hits.")
-    int[] hitsByLevel = {3, 4, 5};
+    int[] hitsByLevel = {5, 8, 12};
     @ConfigDoc(value = "Poison per coated hit at levels 1, 2 and 3, in ticks.", impact = "Higher values poison longer.")
-    int[] poisonTicksByLevel = {40, 60, 80};
+    int[] poisonTicksByLevel = {60, 90, 120};
   }
 }

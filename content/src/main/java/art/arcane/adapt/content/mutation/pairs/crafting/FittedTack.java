@@ -24,10 +24,12 @@ import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
@@ -98,9 +100,35 @@ public final class FittedTack extends PairAbility<FittedTack.Config> {
       return Outcome.MISSED;
     }
     pet.setHealth(pet.health() + healed);
-    cue(pet.location().add(0, pet.height() * 0.6D, 0), FxCue.of(CraftingPairCues.FITTED_TACK), FxPriority.AMBIENT,
-        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx.particle(Particles.HEART, 2, 0, 0.2D, 0, 0.2D, 0.02D));
+    ItemRef body = pet.equipment(EquipmentSlot.BODY);
+    ItemRef piece = Forging.isMasterwork(body) ? body : pet.equipment(EquipmentSlot.SADDLE);
+    FxArgs.Builder args = FxArgs.builder().number("radius", pet.width() * 0.55D).number("height", pet.height())
+        .vector("heading", PairFx.flat(pet.location().direction())).id("species", pet.type());
+    if (piece != null && !piece.isEmpty()) {
+      args.id("piece", piece.type());
+    }
+    cue(pet.location().add(0, pet.height() * 0.6D, 0), new FxCue(CraftingPairCues.FITTED_TACK, args.build()),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, use.player(),
+        (FxEmitter fx) -> fx.particle(Particles.HEART, 1, 0, 0.2D, 0, 0.2D, 0.02D)
+            .sound(tackSound(piece == null ? null : piece.type(), pet.type()), 0.3F, 1.3F));
     return Outcome.INSTANT;
+  }
+
+  /** The tack's own vanilla sound: horse armour, wolf armour, or the saddle of that animal. */
+  static Id tackSound(@Nullable Id piece, Id species) {
+    String path = piece == null ? "saddle" : piece.path();
+    if (path.endsWith("_horse_armor")) {
+      return Id.minecraft("entity.horse.armor");
+    }
+    if (path.equals("wolf_armor")) {
+      return Id.minecraft("item.armor.equip_wolf");
+    }
+    return switch (species.path()) {
+      case "camel" -> Id.minecraft("entity.camel.saddle");
+      case "pig" -> Id.minecraft("entity.pig.saddle");
+      case "strider" -> Id.minecraft("entity.strider.saddle");
+      default -> Id.minecraft("entity.horse.saddle");
+    };
   }
 
   private static boolean fitted(LivingRef pet) {
@@ -110,10 +138,10 @@ public final class FittedTack extends PairAbility<FittedTack.Config> {
   @ConfigDescription("Wolf armor, horse armor and saddles you craft roll Masterwork, and pets wearing Masterwork tack heal more from Tame Regeneration.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Tame Regeneration healing times this for a pet in Masterwork tack, at levels 1, 2 and 3.", impact = "Higher values heal fitted pets more.")
-    double[] healScaleByLevel = {1.25D, 1.5D, 2D};
+    double[] healScaleByLevel = {1.5D, 2D, 3D};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{8_500L, 7_000L, 5_000L};
+      cooldownMillisByLevel = new long[]{7000L, 5000L, 3000L};
     }
   }
 }

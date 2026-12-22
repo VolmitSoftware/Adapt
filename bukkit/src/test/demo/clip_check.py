@@ -25,7 +25,7 @@ def findings(raw: bytes) -> list[tuple[float, float]]:
 
 
 def scan_command(ffmpeg: Path, clip: Path) -> list[str]:
-    return [str(ffmpeg), '-v', 'error', '-i', str(clip), '-vf', 'fps=' + str(SCAN_FPS) + ',scale=' + str(SCAN_WIDTH) + ':' + str(SCAN_HEIGHT) + ':flags=area',
+    return [str(ffmpeg), '-v', 'error', '-hwaccel', 'videotoolbox', '-i', str(clip), '-vf', 'fps=' + str(SCAN_FPS) + ',scale=' + str(SCAN_WIDTH) + ':' + str(SCAN_HEIGHT) + ':flags=area',
             '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
 
 

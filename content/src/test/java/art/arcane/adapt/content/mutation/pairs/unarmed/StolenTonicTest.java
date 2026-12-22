@@ -80,4 +80,75 @@ class StolenTonicTest {
 
     assertThat(zombie.hasEffect(Id.minecraft("speed"))).isTrue();
   }
+
+  @Test
+  void aComboSlowedTargetGivesYouSpeedIForEightSeconds() {
+    learn(1);
+    zombie.addEffect(EffectInstance.of(Id.minecraft("slowness"), 40, 2));
+    bench.player.setSprinting(true);
+
+    bench.kit.hit(bench.player, zombie, 1D, false);
+
+    assertThat(zombie.hasEffect(Id.minecraft("slowness"))).isFalse();
+    assertThat(bench.player.effect(Id.minecraft("speed")).durationTicks()).isEqualTo(160);
+    assertThat(bench.player.effect(Id.minecraft("speed")).amplifier()).isZero();
+  }
+
+  @Test
+  void theBrewedDoseIsTwentySecondsAtTheTopLevel() {
+    learn(3);
+    zombie.addEffect(EffectInstance.of(Id.minecraft("poison"), 60, 0));
+    bench.player.setSprinting(true);
+
+    bench.kit.hit(bench.player, zombie, 1D, false);
+
+    assertThat(bench.player.effect(Id.minecraft("regeneration")).durationTicks()).isEqualTo(400);
+  }
+
+  @Test
+  void miningFatigueBrewsIntoHaste() {
+    learn(1);
+    zombie.addEffect(EffectInstance.of(Id.minecraft("mining_fatigue"), 300, 0));
+    bench.player.setSprinting(true);
+
+    bench.kit.hit(bench.player, zombie, 1D, false);
+
+    assertThat(bench.player.hasEffect(Id.minecraft("haste"))).isTrue();
+  }
+
+  @Test
+  void aBuffIsPreferredOverAReagent() {
+    learn(1);
+    zombie.addEffect(EffectInstance.of(Id.minecraft("slowness"), 400, 0));
+    zombie.addEffect(EffectInstance.of(Id.minecraft("strength"), 100, 0));
+    bench.player.setSprinting(true);
+
+    bench.kit.hit(bench.player, zombie, 1D, false);
+
+    assertThat(bench.player.hasEffect(Id.minecraft("strength"))).isTrue();
+    assertThat(bench.player.hasEffect(Id.minecraft("speed"))).isFalse();
+    assertThat(zombie.hasEffect(Id.minecraft("slowness"))).isTrue();
+  }
+
+  @Test
+  void aWeakenedTargetGivesNothing() {
+    learn(3);
+    zombie.addEffect(EffectInstance.of(Id.minecraft("weakness"), 200, 0));
+    bench.player.setSprinting(true);
+
+    bench.kit.hit(bench.player, zombie, 1D, false);
+
+    assertThat(zombie.hasEffect(Id.minecraft("weakness"))).isTrue();
+    assertThat(bench.player.effects()).isEmpty();
+  }
+
+  @Test
+  void aTargetWithNoEffectGivesNothing() {
+    learn(3);
+    bench.player.setSprinting(true);
+
+    bench.kit.hit(bench.player, zombie, 1D, false);
+
+    assertThat(bench.player.effects()).isEmpty();
+  }
 }

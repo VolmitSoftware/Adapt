@@ -74,10 +74,10 @@ public final class VanishingDraught extends PairAbility<VanishingDraught.Config>
   @ConfigDescription("Drinking your own Invisibility while sneaking drops a Shadow Decoy where you stood.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the decoy lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values draw mobs longer.")
-    long[] decoyMillisByLevel = {3_000L, 4_000L, 5_000L};
+    long[] decoyMillisByLevel = {5000L, 7000L, 10_000L};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{40_000L, 30_000L, 20_000L};
+      cooldownMillisByLevel = new long[]{24_000L, 18_000L, 14_000L};
     }
   }
 }

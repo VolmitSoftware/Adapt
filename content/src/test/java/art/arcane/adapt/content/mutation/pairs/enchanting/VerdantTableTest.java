@@ -46,11 +46,11 @@ class VerdantTableTest {
   }
 
   @Test
-  void theFirstLevelCountsAtMostEightShelves() {
+  void theFirstLevelCountsAtMostTenShelves() {
     bench.ability("enchanting", "herbalism", AbilitySlot.FIRST, 1);
     plant(24);
 
-    assertThat(offerCost()).isEqualTo(13);
+    assertThat(offerCost()).isEqualTo(15);
   }
 
   @Test

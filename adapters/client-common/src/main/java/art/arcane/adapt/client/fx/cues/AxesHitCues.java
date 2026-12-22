@@ -9,6 +9,11 @@ import art.arcane.adapt.platform.value.Vec3;
 final class AxesHitCues {
     private static final Rgb STEEL = new Rgb(215, 215, 205);
     private static final Rgb SUNDER = new Rgb(230, 120, 40);
+    private static final int GROOVE = 0x3A3430;
+    private static final int MAX_GOUGES = 4;
+    private static final double GOUGE_GAP = 0.06D;
+    private static final double DIAGONAL = Math.sqrt(0.5D);
+    private static final int SCRAPE_TICKS = 6;
 
     private AxesHitCues() {
     }
@@ -123,18 +128,11 @@ final class AxesHitCues {
                 k.scatter(k.brush("adapt:leaf_fall", "minecraft:cherry_leaves"), k.anchor(), 2, 1.0D + k.age() * 0.2D, 0.02D);
             }
         });
-        cues.cue("sunder_shred", 7, (CueKit k) -> {
-            Rgb color = k.color("color", SUNDER);
-            double radius = k.number("radius", 0.7D);
-            GearMeshes.face(k, 0, GearMeshes.SHOCK, color.packed(), k.anchor(), Vec3.UP, radius * (1.0D - 0.6D * k.progress()) * 0.5D,
-                    radius * (1.0D - 0.6D * k.progress()), k.age() * 0.3D, GearMeshes.flare(GearMeshes.window(k, 0, 7)));
-            if (k.at(0)) {
-                k.cone(spark(k), k.anchor(), Vec3.UP, 70.0D, 4, 0.1D, 0.2D);
-                if (k.flag("sound")) {
-                    k.sound("minecraft:item.shield.break", 0.5D, 1.2D);
-                }
-            }
-        });
+        cues.cue("sunder_shred", 15, (CueKit k) -> AxesArt.shred(k, 0));
+        cues.cue("sundering_shred", 15, AxesHitCues::sunderingShred);
+        cues.cue("sunder_gouges", 1, AxesHitCues::sunderGouges);
+        cues.cue("armor_break", 14, AxesHitCues::armorBreak);
+        cues.cue("hurler_bite", 16, AxesHitCues::hurlerBite);
         cues.cue("vein_bite", 1, (CueKit k) -> {
             Vec3 at = k.vector("at", k.anchor());
             if (k.at(0)) {
@@ -147,6 +145,82 @@ final class AxesHitCues {
             }
             GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xE8D8B0, k.at(0.0D, -0.45D, 0.0D), 0.3D, 1.0D, 9, 7);
         });
+    }
+
+    /**
+     * Armor Breaker's harder hit on a fully shredded target: a steel gouge cut diagonally across the struck face, two
+     * flakes of its armour, a few sparks and one scrape.
+     */
+    static void armorBreak(CueKit k) {
+        Vec3 from = k.vector("from", k.anchor().add(k.heading()));
+        Vec3 at = k.anchor();
+        Vec3 out = unit(CueKit.flat(from.subtract(at)), k.heading().multiply(-1.0D));
+        AxesArt.armorFlakes(k, 0, at, k.id("armor", null), from, 1);
+        double gouge = GearMeshes.window(k, 0, 10);
+        if (gouge >= 0.0D) {
+            Vec3 along = unit(CueKit.side(out).add(0.0D, 0.8D, 0.0D), Vec3.UP);
+            AxesArt.strip(k, AxesArt.MAX_FLAKES, at.add(out.multiply(0.03D)), along, CueKit.side(along.add(out)), 0.55D, 0.07D,
+                    AxesArt.STEEL, 1.0D - gouge);
+        }
+        if (k.at(0)) {
+            k.cone(spark(k), at, out, 40.0D, 3, 0.1D, 0.2D);
+            k.sound("minecraft:item.axe.scrape", 0.7D, 0.8D);
+        }
+    }
+
+    /**
+     * Hurler's bite on a split shield: bark splinters driven out behind the shield along the throw, as the thrown axe
+     * carries through, landing on the ground beyond the target. Silent; the split itself is heard.
+     */
+    static void hurlerBite(CueKit k) {
+        Vec3 along = unit(CueKit.flat(k.vector("direction", k.heading())), k.heading());
+        AxesArt.splinters(k, 0, k.anchor().add(along.multiply(0.3D)), along, 3, AxesArt.BARK, 0.2D, 0, 10, 16);
+    }
+
+    /** Sundering Cleave's shred: Sunder's armour flakes, sparks and an amber scrape along the swing, silent. */
+    static void sunderingShred(CueKit k) {
+        Vec3 from = k.vector("from", k.anchor().add(k.heading()));
+        int gained = k.integer("gained", 1);
+        if (gained <= 0) {
+            return;
+        }
+        Vec3 at = k.anchor();
+        Vec3 out = unit(CueKit.flat(from.subtract(at)), k.heading().multiply(-1.0D));
+        AxesArt.armorFlakes(k, 0, at, k.id("armor", null), from, gained);
+        double scrape = GearMeshes.window(k, 0, SCRAPE_TICKS);
+        if (scrape >= 0.0D) {
+            AxesArt.strip(k, AxesArt.MAX_FLAKES, at.add(out.multiply(0.02D)), CueKit.side(out), out, 0.4D, 0.06D, AxesArt.AMBER,
+                    0.8D * (1.0D - scrape));
+        }
+        if (k.at(0)) {
+            k.cone(spark(k), at, out, 50.0D, 3, 0.1D, 0.2D);
+        }
+    }
+
+    /**
+     * The gouges a sundered creature carries, one per stack up to four, on its chest front: a dark groove with a bright
+     * steel lip, the newest growing in over two ticks. Attached for as long as the shred lasts.
+     */
+    static void sunderGouges(CueKit k) {
+        int stacks = Math.max(0, Math.min(MAX_GOUGES, k.integer("stacks", 1)));
+        double height = k.number("height", 1.8D);
+        double width = k.number("width", 0.6D);
+        int grew = k.integer("grew", 0);
+        Vec3 front = k.heading();
+        Vec3 side = CueKit.side(front);
+        Vec3 along = side.multiply(DIAGONAL).add(0.0D, DIAGONAL, 0.0D);
+        Vec3 stack = Vec3.UP.multiply(DIAGONAL).subtract(side.multiply(DIAGONAL));
+        Vec3 chest = k.anchor().add(front.multiply(width * 0.5D + 0.02D)).add(0.0D, height * 0.55D, 0.0D);
+        for (int gouge = 0; gouge < stacks; gouge++) {
+            double grown = gouge == stacks - 1 ? Math.min(1.0D, (k.age() - grew + 1.0D) / 2.0D) : 1.0D;
+            if (grown <= 0.0D) {
+                continue;
+            }
+            Vec3 at = chest.add(stack.multiply(gouge * GOUGE_GAP)).add(0.0D, height * 0.15D * gouge / MAX_GOUGES, 0.0D);
+            AxesArt.strip(k, gouge * 2, at, along, stack, 0.3D * grown, 0.03D, GROOVE, 0.9D);
+            AxesArt.strip(k, gouge * 2 + 1, at.add(stack.multiply(0.0225D)).add(front.multiply(0.002D)), along, stack, 0.3D * grown,
+                    0.015D, AxesArt.STEEL, 0.9D);
+        }
     }
 
     /** The thrown axe: release, flight, hit, breaking and the catch. */
@@ -260,32 +334,6 @@ final class AxesHitCues {
 
     /** The pair abilities' secondary beats. */
     private static void pairs(CueSet cues) {
-        cues.cue("bridge_settle", 14, (CueKit k) -> {
-            Vec3 dir = unit(CueKit.flat(k.vector("direction", k.look())), new Vec3(0.0D, 0.0D, 1.0D));
-            int length = Math.max(1, Math.min(10, k.integer("length", 3)));
-            if (k.at(0)) {
-                k.sound("minecraft:block.wood.place", 0.9D, 0.8D);
-            }
-            for (int plank = 0; plank < length; plank++) {
-                Vec3 board = k.anchor().add(dir.multiply(plank + 1.0D)).add(0.0D, -0.45D, 0.0D);
-                GearMeshes.shock(k, plank, GearMeshes.SHOCK, 0xE8D8B0, board, 0.1D, 0.5D, plank, 5);
-            }
-            if (k.age() < length) {
-                Vec3 deck = k.anchor().add(dir.multiply(k.age() + 1.0D)).add(0.0D, -0.45D, 0.0D);
-                k.cone(chip(k), deck, Vec3.UP, 50.0D, 3, 0.06D, 0.12D);
-                if (k.every(2)) {
-                    k.sound(Id.minecraft("block.wood.place"), deck, 0.4D, 0.9D + k.age() * 0.05D);
-                }
-            }
-        });
-        cues.cue("dive_rim", 10, (CueKit k) -> {
-            double radius = Math.max(0.5D, k.number("radius", 3.0D));
-            GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xE0D8C8, k.anchor(), radius * 0.7D, radius * 1.3D, 0, 10);
-            if (k.at(0)) {
-                k.cone(k.brush("adapt:rock_chip", "minecraft:crit"), k.anchor(), Vec3.UP, 70.0D, 8, 0.1D, 0.25D);
-                k.sound("minecraft:entity.generic.explode", 0.3D, 1.5D);
-            }
-        });
         cues.cue("fetch_deliver", 10, (CueKit k) -> {
             Vec3 from = k.vector("from", k.at(0.0D, -0.5D, 0.0D));
             if (k.age() < 5) {
@@ -328,17 +376,6 @@ final class AxesHitCues {
         cues.cue("silent_strike", 1, (CueKit k) -> {
             if (k.at(0)) {
                 StealthCues.smoke(k, k.anchor(), 1);
-            }
-        });
-        cues.cue("wreck_ring", 12, (CueKit k) -> {
-            Id block = k.id("block", Id.minecraft("stone"));
-            if (k.at(0)) {
-                k.cone(k.brush("adapt:rock_chip", "minecraft:crit"), k.anchor(), Vec3.UP, 50.0D, 5, 0.12D, 0.25D);
-                k.sound("minecraft:block.stone.break", 0.7D, 1.1D);
-            }
-            GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xB8B0A4, k.anchor(), 0.3D, 1.8D, 0, 10);
-            if (k.at(2)) {
-                k.scatter(k.block(block), k.anchor(), 6, 0.8D, 0.08D);
             }
         });
     }

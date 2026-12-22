@@ -78,7 +78,7 @@ public final class ReturnedFire extends PairAbility<ReturnedFire.Config> {
   @ConfigDescription("An arrow a Guardian golem takes for you is sent back into the shooter.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the arrow's damage the shooter takes back, at levels 1, 2 and 3.", impact = "Higher values punish archers harder.")
-    double[] returnedByLevel = {0.3D, 0.45D, 0.6D};
+    double[] returnedByLevel = {0.45D, 0.65D, 0.85D};
     @ConfigDoc(value = "Farthest shooter the golem can send an arrow back to, in blocks.", impact = "Higher values reach distant archers.")
     double maxRange = 32D;
   }

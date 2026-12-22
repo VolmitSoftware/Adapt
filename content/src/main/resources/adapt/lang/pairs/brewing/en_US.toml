@@ -7,7 +7,7 @@ lore1 = "Extra effect length"
 
 [mutated.signature.brewing.nether.third]
 name = "Quenching Draught"
-description = "Drinking a potion you brewed while burning puts the fire out and turns the burn time left into Regeneration."
+description = "Every potion you brew and drink guards you against fire. If you are already burning, it also puts out the flames and turns the burn time into Regeneration."
 lore1 = "Burn per second of Regeneration"
 lore2 = "Longest Regeneration"
 
@@ -47,55 +47,67 @@ lore1 = "Health restored (half hearts)"
 lore2 = "Wait per pet"
 
 [mutated.signature.brewing.architect.first]
-name = "Seeping Splash"
-description = "A splash potion you brewed that breaks on a block you placed seeps through the connected blocks you placed. Each one gives the effect to what stands at it, so one bottle covers a wall or floor you built."
-lore1 = "Connected blocks"
-lore2 = "Effect length at each block"
+name = "Mortar Flask"
+description = "Throw a splash potion you brewed with a block in your off hand and that block pours into the hole where it breaks."
+usage = "Hold a full block in your off hand and throw a splash potion you brewed without sneaking"
+lore1 = "Pour radius"
+lore2 = "Blocks per pour"
 
 [mutated.signature.brewing.architect.second]
-name = "Steady Draught"
-description = "Drinking a potion you brewed while you are building gives you Steady Hands' grace, no knockback and a softer fall, for part of the potion's time."
-lore1 = "Share of the potion's time"
-lore2 = "Longest duration"
+name = "Glasswork Flask"
+description = "Sneak and throw a splash potion you brewed: a short-lived wall of stained glass rises where it breaks."
+usage = "Sneak and throw a splash potion you brewed"
+lore1 = "Wall size"
+lore2 = "Wall lasts"
 
 [mutated.signature.brewing.architect.third]
-name = "Hasted Wand"
-description = "With Haste from a potion you brewed on you, a Builder's Wand fill reaches into the ring past the wand's face. Each fill burns a little of the Haste."
-lore1 = "Extra blocks per fill"
-lore2 = "Haste burned per fill"
+name = "Tonic Spire"
+description = "A brewing stand you own on a frame you built gives its potions to you, your allies and your pets nearby."
+usage = "Set a brewing stand on a 3x3 layer of full blocks (add 5x5 and 7x7 layers below for more reach), fill its bottle slots and leave the ingredient slot empty"
+lore1 = "Spire reach"
+lore2 = "Minutes per bottle"
 
 [mutated.signature.brewing.golemancy.first]
-name = "Tonic Golem"
-description = "A helpful splash potion you brewed lasts much longer on your golem, and the golem shares the effect with you and your other golems close to it."
-lore1 = "Length on the golem"
-lore2 = "Share reach in blocks"
+name = "Quickened Frames"
+description = "Haste or Speed you splash on your golems makes them work faster, Strength makes them hit harder, Resistance makes them tougher, for longer than on you."
+usage = "Throw a helpful splash or lingering potion you brewed so it reaches your golems, and stay within 48 blocks of them"
+lore1 = "Work speed"
+lore2 = "Length on golems"
 
 [mutated.signature.brewing.golemancy.second]
-name = "Golem Salve"
-description = "Healing and Regeneration splash potions you brewed heal your golems several times as much, as Golem Mending's remedies do."
-lore1 = "Healing strength"
+name = "Flask Bearer"
+description = "Load a potion you brewed into your golem: it heals you and allies when low and splashes harmful brews on its target."
+usage = "Right-click one of your golems with a potion you brewed"
+lore1 = "Potions held"
+lore2 = "Reach"
 
 [mutated.signature.brewing.golemancy.third]
-name = "Patina Brew"
-description = "A Bottled Decay splash ages your copper golem one patina stage for more armor, and a Bottled Haste splash scrapes it back one stage for more speed. The stage holds for a while."
-lore1 = "Stage held for"
+name = "Siege Flask"
+description = "Creatures your harmful splash hits are marked; your fighting golems nearby attack them and hit harder."
+usage = "Throw a harmful splash or lingering potion you brewed at creatures"
+lore1 = "Golem reach"
+lore2 = "Bonus damage"
 
 [mutated.signature.brewing.excavation.first]
-name = "Soaked Ground"
-description = "A splash potion you brewed that lands on dirt, sand, gravel, clay or mud soaks into a 3 by 3 patch. Mobs standing on it get the effect for a short time, and Lingering Brew keeps the patch wet longer."
-lore1 = "Patch lasts"
-lore2 = "Length of each dose"
+name = "Quickmud"
+description = "A harmful potion you brewed that breaks on soft ground turns it to quickmud: mobs stick fast and keep getting the potion. Players are slowed."
+usage = "Throw a harmful splash or lingering potion you brewed at dirt, sand, gravel, clay, mud, snow or soul soil without sneaking"
+lore1 = "Patch size"
+lore2 = "Patch lasts"
 
 [mutated.signature.brewing.excavation.second]
-name = "Mud Cellar"
-description = "A brewing stand you own that stands on mud, clay or soul soil brews faster, and its potions last longer."
-lore1 = "Faster brewing"
-lore2 = "Longer potions"
+name = "Sapper's Flask"
+description = "Sneak and throw a splash potion you brewed at soft ground: it dissolves a crater and the soil comes to your pack."
+usage = "Sneak and throw a splash potion you brewed at soft ground with a shovel on your hotbar"
+lore1 = "Crater radius"
+lore2 = "Cooldown"
 
 [mutated.signature.brewing.excavation.third]
-name = "Digger's Draught"
-description = "Drink a Haste potion you brewed with a shovel in hand and Tunneler carves on every dig without sneaking while it lasts."
-lore1 = "Longest carving time"
+name = "Mudslinger"
+description = "With a harmful brew as your active dose, Clod Hurler's clods carry it, burst where they land and fly at more targets."
+usage = "Carry a harmful potion you brewed in your Alchemist's Bandolier, off hand or hotbar and dig soft ground with a shovel while a hostile is in sight"
+lore1 = "Targets per dig"
+lore2 = "Burst radius"
 
 [mutated.signature.brewing.pickaxe.first]
 name = "Prospector's Draught"
@@ -114,20 +126,25 @@ description = "Redstone you mined yourself goes further in your stand: a potion 
 lore1 = "Length added by your redstone"
 
 [mutated.signature.brewing.blocking.first]
-name = "Coated Rim"
-description = "Drink a harmful potion you brewed while holding a shield and it does not touch you. Instead your next blocked hits put that effect on the attacker."
-lore1 = "Blocked hits per coating"
-lore2 = "Effect on the attacker"
+name = "Bash Flask"
+description = "Your shield bash breaks a quarter of your active harmful brew over the creature you hit, a level stronger on that creature, and splashes everything near it."
+usage = "Land a shield bash with a harmful splash or lingering potion you brewed in your Bandolier or hotbar"
+lore1 = "Burst radius"
+lore2 = "Cooldown"
 
 [mutated.signature.brewing.blocking.second]
-name = "Planted Cloud"
-description = "A lingering potion you brewed and threw at your own feet keeps its full size as long as you hold Bastion Stance inside it."
-lore1 = "Longest hold"
+name = "Bulwark Cloud"
+description = "Raise your shield inside a lingering cloud you brewed: it becomes a dome that stops projectiles from outside and gives your allies inside its helpful effects."
+usage = "Throw a lingering potion you brewed, stand in its cloud and raise your shield"
+lore1 = "Dome radius"
+lore2 = "Dome lasts"
 
 [mutated.signature.brewing.blocking.third]
-name = "Emergency Draught"
-description = "When an axe knocks your shield out of use or it breaks, a helpful potion you brewed is drunk from your hotbar at once."
-lore1 = "Potions drunk each time"
+name = "Guard Draught"
+description = "Press swap with your shield raised to drink your active helpful brew in an instant without lowering it. From level 3 a shield-disabling axe hit makes you drink it."
+usage = "Raise your shield and press swap hands"
+lore1 = "Drink time"
+lore2 = "Cooldown"
 
 [mutated.signature.brewing.ranged.first]
 name = "Stand Fletching"
@@ -143,8 +160,9 @@ lore1 = "Draught length"
 
 [mutated.signature.brewing.ranged.third]
 name = "Tipped Recovery"
-description = "Arrows you get back with Arrow Recovery from a creature under one of your potions can come back tipped with that potion."
-lore1 = "Chance a recovered arrow is tipped"
+description = "Your arrows that hit a monster under one of your potions can tip one of your plain arrows with that potion, up to a few arrows for each potion you threw."
+lore1 = "Chance a hit tips an arrow"
+lore2 = "Arrows per potion"
 
 [mutated.signature.brewing.tragoul.first]
 name = "Sanguine Distill"
@@ -154,7 +172,7 @@ lore2 = "Extra life steal healing"
 
 [mutated.signature.brewing.tragoul.second]
 name = "Life Tincture"
-description = "Drinking a Bottled Life you brewed winds back Last Rites, cutting what is left of its cooldown."
+description = "Drinking a Healing, Regeneration, Health Boost or Absorption potion you brewed while Last Rites recovers winds it back, cutting what is left of its cooldown."
 lore1 = "Cooldown cut"
 
 [mutated.signature.brewing.tragoul.third]
@@ -163,38 +181,39 @@ description = "The effects Blood Pact grants you are treated as your own brews a
 lore1 = "Longer effects"
 
 [mutated.signature.brewing.chronos.first]
-name = "Cellar Aging"
-description = "Finished potions left in your brewing stand keep aging and slowly gain length, up to a cap."
-lore1 = "Time per aging step"
-lore2 = "Most extra length"
+name = "Mended Hour"
+description = "A Healing or Regeneration potion you brewed, drunk or splashed, also returns you, your allies and your pets to the best health held in the last few seconds and strips the harmful effects caught in that time. Pets get all the lost health back, players half of it up to 8."
+lore1 = "Rewind window"
+lore2 = "Cooldown"
 
 [mutated.signature.brewing.chronos.second]
 name = "Echo Splash"
-description = "A splash potion you brewed splashes a second time at the same spot a moment later, the way Temporal Echo replays a shot. The echo is weaker than the first splash."
-lore1 = "Echo length"
-lore2 = "Delay before the echo"
+description = "Every splash potion you brewed breaks again two seconds later at the same spot, instant effects too. A ring marks the spot for the last second."
+lore1 = "Lasting effects on echo"
+lore2 = "Instant effects on echo"
 
 [mutated.signature.brewing.chronos.third]
-name = "Last Draught"
-description = "When Hourglass Guard saves you, the first Healing or Regeneration potion you brewed in your hotbar is drunk at once, with no drinking time."
-lore1 = "Potion length"
+name = "Stopwatch Flask"
+description = "Mobs hit by a harmful splash or cloud you brewed freeze in time for a moment and keep the full length of its effects for when they wake. Bosses freeze for half as long. Players are slowed and cannot jump instead."
+lore1 = "Freeze length"
+lore2 = "Cooldown"
 
 [mutated.signature.brewing.herbalism.first]
-name = "Wild Ingredients"
-description = "Small flowers work as brewing ingredients on awkward potions and brew in their suspicious stew effect: poppy gives Night Vision, cornflower Jump Boost, allium Fire Resistance, lily of the valley Poison, and higher levels unlock more."
-lore1 = "Flowers unlocked"
-lore2 = "Flower brew length"
+name = "Strangling Ivy"
+description = "A harmful splash or lingering potion you brewed that bursts near a flying creature grows ivy from the ground below it. The ivy drags phantoms, blazes, ghasts, vexes, breezes, hostile bees and anything climbing a wall or hanging in the air down to the ground and holds it there, with the potion's lasting effects running 1.5 times as long. Bosses are never dragged. A player in the air is only slowed."
+lore1 = "Ivy reach"
+lore2 = "Hold time"
 
 [mutated.signature.brewing.herbalism.second]
 name = "Tonic Rain"
-description = "A splash Healing or Regeneration potion you brewed grows every crop it lands on. One bottle tends a corner of a field."
-lore1 = "Growth stages per crop"
+description = "A Healing or Regeneration splash or lingering potion you brewed ripens the crops it bursts over, including nether wart, cocoa and sweet berries, and a lingering cloud grows the crops under it one stage every 4 seconds for its life. Each crop spot grows once per 10 minutes. Crops grown this way pay no harvest XP."
+lore1 = "Reach"
+lore2 = "Stages"
 
 [mutated.signature.brewing.herbalism.third]
-name = "Compost Fuel"
-description = "Bone meal fuels a brewing stand you own in place of blaze powder. A farm's compost keeps the cellar running."
-usage = "Right-click your brewing stand with bone meal"
-lore1 = "Brews per bone meal"
+name = "Reaping Splash"
+description = "A Harming splash or lingering potion you brewed that bursts over crops reaps every ripe one in reach, replants each from its own seeds and sends the harvest to your inventory. Creatures in the burst still take the Harming."
+lore1 = "Reach"
 
 [mutated.signature.brewing.rift.first]
 name = "Bottled Blink"
@@ -227,60 +246,71 @@ lore2 = "Draught length"
 
 [mutated.signature.brewing.unarmed.third]
 name = "Bare Tonic"
-description = "With no armor on, the way Glass Cannon fights, potions you brewed last longer on you."
+description = "Potions you brewed and drink within a few seconds of a bare-hand hit last longer on you, the way a brawler drinks between punches."
 lore1 = "Longer brews"
 
 [mutated.signature.brewing.agility.first]
-name = "Fleetfoot Draught"
-description = "Swiftness and Leaping potions from your stand carry your footwork. Whoever drinks one sprints on less hunger, as with Marathoner, and tramples nothing, as with Featherfoot. From level 2 Leaping also gives Roll Landing."
-lore1 = "Sprint hunger saved"
-lore2 = "Roll Landing fall cut"
+name = "Quicksilver"
+description = "While a Speed potion you brewed runs on you, your Agility moves recharge faster and Air Dash holds more charges."
+lore1 = "Faster recharge"
+lore2 = "Extra Air Dash charges"
 
 [mutated.signature.brewing.agility.second]
-name = "Updraft Cloud"
-description = "A lingering Leaping cloud you brewed becomes a launch pad. A jump inside it gets your Super Jump lift with no sneak needed, and anyone in it takes no fall damage on the way back down into it."
-lore1 = "Share of Super Jump's lift"
-lore2 = "Pad lasts"
+name = "Blast Vault"
+description = "Sprint and throw a splash potion you brewed at your feet: the burst throws you forward and lands its potion where you took off. Harmful brews skip you."
+usage = "Sprint, look down and throw a splash potion you brewed at your feet"
+lore1 = "Vault distance"
+lore2 = "Cooldown"
 
 [mutated.signature.brewing.agility.third]
-name = "Hobbling Splash"
-description = "A splash of Slowness or Bottled Fatigue you brewed takes the legs out from under what it hits. Nothing hit can jump for a few seconds, and players lose their Wind Up speed and Armor-Up armor."
-lore1 = "No jumping for"
-lore2 = "Wait per target"
+name = "Hit and Run"
+description = "Creatures your harmful splash hits reset Blast Vault, recharge your Agility moves and add Air Dash charges."
+usage = "Hit creatures with a harmful splash or lingering potion you brewed"
+lore1 = "Extra Air Dash charges"
+lore2 = "Mob slow"
 
 [mutated.signature.brewing.crafting.first]
-name = "Batch Brewing"
-description = "Your stand brews more rounds in a row, as Bulk Artisan does for crafts: after each one the finished bottles go to your inventory and fresh bottles and ingredient come from it."
-usage = "Shift-click an ingredient into your brewing stand"
-lore1 = "Extra rounds"
+name = "Infused Gear"
+description = "Craft a potion you brewed into armor, tools or weapons: the piece gives its effect while worn or held until its charge runs out."
+usage = "Craft one armor piece, tool or weapon with one or two helpful drinkable potions you brewed, at any crafting grid"
+mark = "Infused with {effect}, {minutes} min left"
+pieces_armor = "Armor"
+pieces_all = "Armor, tools and weapons"
+lore1 = "Minutes per bottle"
+lore2 = "Pieces that take an infusion"
 
 [mutated.signature.brewing.crafting.second]
-name = "Thrifty Steep"
-description = "Thrifty Hands works at your stand: a brew can finish without using up its ingredient, which stays in the top slot for the next round."
-lore1 = "Chance to keep the ingredient"
+name = "Compact Vials"
+description = "Potions you brewed stack with identical ones."
+lore1 = "Stack size"
+lore2 = "Stack size with Healing or Harming"
 
 [mutated.signature.brewing.crafting.third]
-name = "Pocket Stand"
-description = "Open the last brewing stand of yours you used from a distance, as a Portable Table opens a grid."
-usage = "Right-click with a brewing stand in hand"
-lore1 = "Reach in blocks"
-no_stand = "Open one of your brewing stands first"
+name = "Mosaic Flask"
+description = "Craft splash potions you brewed into one flask. Each grid cell bursts where it sits in the grid, scaled up."
+usage = "Lay 2 or more splash or lingering potions you brewed in a crafting grid, take the flask and throw it"
+flask = "Mosaic Flask ({cells} cells)"
+lore1 = "Cells per flask"
+lore2 = "Blocks between cells"
 
 [mutated.signature.brewing.hunter.first]
-name = "Scent Brew"
-description = "A creature splashed by your potion or standing in your lingering cloud leaves a Blood Trail. At the top level, killing it while the trail is live can drop Trophy Skinner materials as if the kill were clean."
-lore1 = "Trail lasts"
-lore2 = "Trophies from trailed kills"
+name = "Homing Draught"
+description = "Splash potions you brewed curve toward prey you have recently wounded or trail, and break on it. They turn gently onto players."
+usage = "Throw a splash potion you brewed near a creature you hurt in the last 10 seconds"
+lore1 = "Seek cone in degrees"
+lore2 = "Seek range in blocks"
 
 [mutated.signature.brewing.hunter.second]
-name = "Snare Bait"
-description = "A lingering potion you brewed, thrown onto a Hunter's Snare you set in the last 10 minutes, soaks into it. When a monster trips the snare, the cloud bursts out around it."
-lore1 = "Burst width in blocks"
+name = "Lure Cloud"
+description = "Monsters around a lingering potion you brewed are drawn into its cloud while it lasts, and walk back in when pushed out. Players, pets, villagers and bosses are never pulled."
+usage = "Throw a lingering potion you brewed near monsters"
+lore1 = "Lure reach in blocks"
+lore2 = "Most monsters drawn"
 
 [mutated.signature.brewing.hunter.third]
-name = "Brewed Instinct"
-description = "The Regeneration, Speed, Strength and Resistance you get from Hunter's on-hit adaptations last longer, stretched like the potions from your own stand."
-lore1 = "Longer buffs"
+name = "Adrenal Brew"
+description = "When a creature strikes you while Hunter's struck reflex is live, every potion effect you brewed and drank rises one level for a few seconds, then returns to what it was. Resistance stops at level II."
+lore1 = "Surge length"
 
 [mutated.signature.brewing.seaborne.first]
 name = "Cold Steep"
@@ -298,44 +328,60 @@ tide = "Tide Draught"
 
 [mutated.signature.brewing.seaborne.third]
 name = "Ink Bottle"
-description = "A splash of Blindness or Bottled Darkness you brewed that lands in water spreads like Ink Veil's cloud, wider than the splash and blinding every monster in it."
+description = "A harmful splash you brewed that breaks in or beside water spreads like Ink Veil's cloud, wider than the splash and blinding every monster in it."
 lore1 = "Extra width in blocks"
 lore2 = "Blind for"
 
 [mutated.signature.brewing.axes.first]
 name = "Splitting Draught"
-description = "Drink a Strength or Haste potion you brewed and while it lasts each axe hit adds an extra Sunder stack, and Cleave's cone is wider."
-lore1 = "Extra shred stacks per hit"
-lore2 = "Wider cleave arc"
+description = "While Strength or Haste you brewed is on you, Cleave hits everything in its wider arc for most or all of your hit and adds Sunder."
+lore1 = "Cleave damage"
+lore2 = "Wider arc"
 
 [mutated.signature.brewing.axes.second]
-name = "Woodfire Stand"
-description = "Your brewing stands count a lit campfire under them for Super Heated Brew, and logs fed to a stand speed the current brew."
-usage = "Right-click a stand with logs"
-lore1 = "Faster per log"
-lore2 = "Most logs per brew"
+name = "Grove Tonic"
+description = "With your brewed Haste running, felling a tree fells the trees around it and refills your Haste."
+usage = "Fell a tree with an axe"
+lore1 = "Extra trees"
+lore2 = "Reach"
 
 [mutated.signature.brewing.axes.third]
-name = "Corroding Mist"
-description = "Enemies standing in a lingering cloud you threw slowly gain Sunder stacks, their armor eaten away while they stay inside."
-lore1 = "Time between stacks"
-lore2 = "Share of the shred stack cap"
+name = "Rending Mist"
+description = "Creatures your harmful splash or cloud touches are linked for a while; your axe hits on one of them carry to all the others and Sunder them."
+usage = "Swing an axe at a linked creature"
+lore1 = "Share of the hit"
+lore2 = "Link length"
 
 [mutated.signature.brewing.discovery.first]
 name = "Seer's Draught"
-description = "Night Vision potions you brewed make chests and spawners show as Keen Eye shows them, from farther away, and nearby ores show through stone in their own color while they last."
-lore1 = "Chest and spawner range"
-lore2 = "Ore range"
+description = "Drinking a Night Vision potion you brewed outlines every unlooted chest, barrel and decorated pot, every spawner, trial spawner and vault, and every suspicious block with a relic left in it through walls for as long as the Night Vision lasts, and names the nearest structure with its distance and direction."
+usage = "Drink a Night Vision potion you brewed"
+lore1 = "Loot range in blocks"
+lore2 = "Structure range in blocks"
+found = "{structure}, {distance} blocks {direction}"
+north = "north"
+north_east = "north east"
+east = "east"
+south_east = "south east"
+south = "south"
+south_west = "south west"
+west = "west"
+north_west = "north west"
 
 [mutated.signature.brewing.discovery.second]
-name = "Revealing Splash"
-description = "Creatures caught by a splash potion you brewed glow through walls for a while, and the strongest one shows you its Insight health readout."
-lore1 = "Glow length"
+name = "Laid Bare"
+description = "Creatures your harmful splash or lingering potion reaches glow for you and your teammates, and the biggest shows its health. For 8 seconds every attacker hits a species in your Field Notes harder by your banked bonus for it, scaled up, plus a share of every blow. Players you hit only glow for you."
+usage = "Throw a harmful splash or lingering potion you brewed at creatures you have studied"
+lore1 = "Field Notes scale"
+lore2 = "Bonus on studied species"
 
 [mutated.signature.brewing.discovery.third]
-name = "Climate Still"
-description = "Your brewing stands work faster in the Nether, deserts and badlands, where Super Heated Brew already likes the heat."
-lore1 = "Faster brewing"
+name = "Specimen Jar"
+description = "Use an awkward potion on a living creature of a species in your Field Notes to bottle its essence: an 8 minute potion no stand brews, such as Dolphin's Grace from a dolphin or Resistance from an iron golem. Each creature gives one bottle every 10 minutes, and an essence takes redstone or glowstone at a stand."
+usage = "Hold an awkward potion and use it on a creature you have studied; sneak at level 3 for a splash essence"
+lore1 = "Species unlocked"
+lore2 = "Wait per creature"
+essence = "Bottled {species} Essence"
 
 [mutated.signature.brewing.kinetics.first]
 name = "Concussion Flask"
@@ -345,12 +391,12 @@ lore2 = "Throw strength"
 
 [mutated.signature.brewing.kinetics.second]
 name = "Springing Mist"
-description = "You and your allies landing inside a lingering cloud you threw bounce as with Rubber Soul and take no fall damage there."
+description = "You and your allies landing a drop inside a splash or lingering cloud you brewed bounce back up as with Rubber Soul and take no fall damage there. A splash's mist also clings to the creatures it hit for a few seconds."
 lore1 = "Bounce strength"
 
 [mutated.signature.brewing.kinetics.third]
 name = "Weighted Draught"
-description = "Drinking a potion you brewed while a mace or spear is in your main hand gives you Heavy Frame's knockback resistance for a while, without the slowdown."
+description = "Drinking a potion you brewed while a mace or spear is in your hotbar gives you Heavy Frame's knockback resistance for a while, without the slowdown."
 lore1 = "Brace lasts"
 
 [mutated.signature.brewing.stealth.first]
@@ -367,21 +413,34 @@ lore1 = "Decoy lasts"
 
 [mutated.signature.brewing.stealth.third]
 name = "Shaded Brew"
-description = "Brewing stands you own in darkness get a larger Lingering Brew bonus."
+description = "Brewing stands you own where no sky light reaches, in a cellar or a cave, get a larger Lingering Brew bonus. Torches do not spoil it."
 lore1 = "Larger Master Distiller bonus"
-lore2 = "Brightest light level that counts"
+lore2 = "Brightest sky light that counts"
 
 [mutated.signature.brewing.enchanting.first]
 name = "Enchanted Vials"
-description = "Brew an enchanted book into a finished potion to add a second effect. The strongest matching enchantment decides the effect. A successful brew spends the whole book. An unmatched book comes back."
-lore1 = "Second effect length"
+description = "Brew an enchanted book into a potion to add its matching effect for the potion's whole length. At the top level a book with two matching enchantments adds both effects, and a book at its highest level adds its effect at II, except Resistance."
+usage = "Put an enchanted book with Protection, Efficiency, Sharpness, Fire Protection, Respiration, Feather Falling or Depth Strider in your brewing stand over finished potions"
+lore1 = "Added effects"
+lore2 = "Amplifier"
 
 [mutated.signature.brewing.enchanting.second]
-name = "Distilled Levels"
-description = "Glass bottles brewed with lapis as the ingredient bottle your own experience as bottles o' enchanting, losing some of it along the way."
-lore1 = "Experience lost"
+name = "Brimming Runes"
+description = "While a potion you brewed runs on you, enchantments that match its effect on your gear work as if higher than their limit."
+families_one = "One"
+families_all = "All"
+lore1 = "Extra enchantment levels"
+lore2 = "Families"
 
 [mutated.signature.brewing.enchanting.third]
-name = "Cleansing Splash"
-description = "A Healing or Regeneration splash you brewed, thrown at a cursed item on the ground, can wash Curse of Vanishing or Binding from it."
-lore1 = "Chance per curse"
+name = "Charmed Flask"
+description = "Combine an enchanted book with a splash potion you brewed in an anvil to charm the potion."
+usage = "Put a splash or lingering potion you brewed in the anvil's left slot and an enchanted book with Punch, Flame, Power, Infinity or Multishot in the right slot"
+mark = "Charmed: {charms}"
+charm_punch = "Punch"
+charm_flame = "Flame"
+charm_power = "Power"
+charm_infinity = "Infinity"
+charm_multishot = "Multishot"
+lore1 = "Potion enchantments"
+lore2 = "Per bottle"

@@ -1,7 +1,8 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
-import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -9,12 +10,12 @@ import art.arcane.adapt.platform.value.Vec3;
 public final class SeaborneCues {
     private static final int SEEK_TIDE = 0x5CBEE6;
     private static final Rgb TIDE = new Rgb(70, 180, 230);
-    private static final Rgb FOAM = new Rgb(220, 240, 250);
     private static final Rgb INK = new Rgb(25, 25, 40);
     private static final Rgb BLOOD = new Rgb(160, 20, 30);
     private static final Rgb MUD = new Rgb(90, 70, 50);
-    private static final Rgb ARCHITECT = new Rgb(200, 170, 120);
     private static final Rgb ENDER = new Rgb(40, 160, 130);
+    private static final double JET_MOVING = 1.0E-4D;
+    private static final double JET_FEET = 0.9D;
 
     private SeaborneCues() {
     }
@@ -26,6 +27,54 @@ public final class SeaborneCues {
         fishing(cues);
         shells(cues);
         SeaborneMomentCues.register(cues);
+        SeaborneBodyCues.register(cues);
+        SeaborneWorldCues.register(cues);
+        SeabornePairCues.register(cues);
+        SeaborneGolemancyCues.register(cues);
+        SeaborneChronosCues.register(cues);
+        SeaborneArchitectCues.register(cues);
+        SeaborneDiscoveryCues.register(cues);
+        SeaborneAxesCues.register(cues);
+        SeaborneBlockingCues.register(cues);
+        SeaborneBrewingCues.register(cues);
+    }
+
+    /**
+     * Hydro Jet: a water band and its foam core laid back from the feet along the way the swimmer travels, with bubbles
+     * shed where the feet pass. Its length follows the swimmer's speed, so it shrinks as the jet runs out.
+     */
+    static void jet(CueKit k) {
+        Vec3 motion = k.motion();
+        Vec3 aimed = k.vector("direction", k.look());
+        Vec3 travel = motion.lengthSquared() > JET_MOVING ? motion.normalize()
+                : aimed.lengthSquared() > JET_MOVING ? aimed.normalize() : k.heading();
+        Vec3 back = travel.multiply(-1.0D);
+        Vec3 feet = k.at(0.0D, 0.3D, 0.0D).add(back.multiply(JET_FEET));
+        double length = Math.clamp(motion.length() * 2.0D, 0.8D, 3.2D);
+        Vec3 side = CueKit.side(back);
+        Vec3[] water = new Vec3[12];
+        Vec3[] foam = new Vec3[water.length];
+        double[] wide = new double[water.length];
+        double[] thin = new double[water.length];
+        double swell = k.age() * 0.7D;
+        for (int i = 0; i < water.length; i++) {
+            double u = i / (water.length - 1.0D);
+            Vec3 along = back.multiply(length * u).add(side.multiply(0.07D * Math.sin(5.0D * u - swell) * u));
+            water[i] = along;
+            foam[i] = along.add(0.0D, 0.02D, 0.0D);
+            wide[i] = 0.001D + (0.12D + 0.26D * u) * Math.sin(Math.PI * Math.min(1.0D, 0.15D + u));
+            thin[i] = 0.001D + wide[i] * 0.35D;
+        }
+        double alpha = 0.75D * k.firstPersonFade(feet);
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, feet, water, wide).tint(SkillMaterial.SEABORNE_WATER.packed()).alpha(alpha));
+        k.mesh(1, WorldMeshes.ribbon(MeshArt.BAND, feet, foam, thin).tint(SkillMaterial.SEABORNE_FOAM.packed()).alpha(alpha * 0.8D));
+        for (int bubble = 0; bubble < k.count(2); bubble++) {
+            k.point(k.brush("adapt:bubble_stream", "minecraft:bubble"), feet.add(k.gauss(0.12D), k.gauss(0.08D), k.gauss(0.12D)),
+                    back.multiply(0.06D).add(0.0D, 0.02D, 0.0D));
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:entity.player.splash", 0.7D, 1.2D);
+        }
     }
 
     /** Fishing in lava: a bobber riding the surface and a catch arcing out of it. */
@@ -52,13 +101,6 @@ public final class SeaborneCues {
             if (k.at(0)) {
                 k.cone(k.brush("adapt:ember", "minecraft:lava"), k.anchor(), Vec3.UP, 35.0D, 8, 0.1D, 0.25D);
                 k.sound("minecraft:block.lava.pop", 0.8D, 1.1D);
-            }
-        });
-        cues.cue("lava_jet", 10, (CueKit k) -> {
-            Vec3 back = k.motion().multiply(-1.0D);
-            k.cone(k.brush("adapt:ember", "minecraft:lava"), k.at(0.0D, 0.4D, 0.0D), back, 15.0D, 3, 0.15D, 0.3D);
-            if (k.at(0)) {
-                k.sound("minecraft:block.lava.extinguish", 0.6D, 1.4D);
             }
         });
         cues.cue("quench", 1, (CueKit k) -> {
@@ -110,39 +152,10 @@ public final class SeaborneCues {
                 k.sound("minecraft:entity.player.splash.high_speed", 0.8D, 1.0D);
             }
         });
-        cues.cue("jet", 10, (CueKit k) -> {
-            if (k.every(2)) {
-                k.cone(k.brush("adapt:bubble_stream", "minecraft:bubble"), k.at(0.0D, 0.4D, 0.0D), k.vector("direction", k.heading()).multiply(-1), 12.0D, 1, 0.15D, 0.28D);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:block.bubble_column.whirlpool_inside", 0.6D, 1.4D);
-            }
-            Vec3 heading = k.vector("direction", k.heading());
-            SeaFoam.JET.draw(k, 0, k.at(0, .4, 0), heading.multiply(-1), k.progress(), 0xE4F4FF);
-        });
-        cues.cue("jet_wake", 1, (CueKit k) -> {
-            Vec3 back = k.motion().multiply(-1.0D);
-            k.point(k.brush("adapt:bubble_stream", "minecraft:bubble"), k.at(k.gauss(0.15D), 0.3D, k.gauss(0.15D)), back.multiply(0.3D));
-            if (k.every(3)) {
-                k.point(k.dust(FOAM, 0.8F), k.at(0.0D, 0.3D, 0.0D), Vec3.ZERO);
-            }
-        });
+        cues.cue("jet", 10, SeaborneCues::jet);
         cues.cue("jet_decoy", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.sound("minecraft:block.bubble_column.upwards_ambient", 0.4D, 1.2D);
-            }
-        });
-        cues.cue("current_wind", 10, (CueKit k) -> {
-            SeaFoam.WIND.draw(k, 0, k.at(0, .1, 0), k.heading(), k.progress(), 0x8FD8F0);
-            if (k.at(0)) {
-                k.sound("minecraft:item.trident.riptide_1", 0.4D, 1.6D);
-            }
-        });
-        cues.cue("breath_bank", 1, (CueKit k) -> { });
-        cues.cue("ink_veil", 1, (CueKit k) -> {
-            if (k.every(2)) {
-                k.scatter(k.brush("adapt:ink", "minecraft:squid_ink"), k.at(0.0D, 1.0D, 0.0D), 3, 0.8D, 0.01D);
-                k.point(k.dust(INK, 1.2F), k.at(k.gauss(0.8D), 1.0D + k.gauss(0.5D), k.gauss(0.8D)), Vec3.ZERO);
             }
         });
         cues.cue("kelp_garden", 20, (CueKit k) -> {
@@ -174,31 +187,12 @@ public final class SeaborneCues {
                 k.point(k.brush("adapt:tide_glint", "minecraft:glow"), k.anchor(), k.motion().multiply(-0.5D));
             }
         });
-        cues.cue("tipped_trident", 100, (CueKit k) -> {
-            if (k.every(2)) {
-                k.point(k.dust(k.color("color", new Rgb(150, 80, 200)), 0.9F), k.anchor(), k.motion().multiply(-0.4D));
-            }
-        });
         cues.cue("seek_line", 60, (CueKit k) -> {
             Vec3 target = k.entity("target");
             if (target == null) {
                 return;
             }
             Looks.tether(k, 0, k.anchor(), target.add(0.0D, 1.0D, 0.0D), 0.04D, 0.8D * Looks.strength(k, 4.0D, 10.0D), SEEK_TIDE);
-        });
-        cues.cue("harpoon", 1, (CueKit k) -> {
-            Vec3 from = k.entity("from");
-            Vec3 to = k.entity("to");
-            if (from == null || to == null) {
-                return;
-            }
-            Vec3 a = from.add(0.0D, 1.2D, 0.0D);
-            Vec3 b = to.add(0.0D, 0.8D, 0.0D);
-            double sag = Math.min(1.0D, a.subtract(b).lengthSquared() / 100.0D) * 0.5D;
-            for (int index = 0; index <= 10; index++) {
-                double t = index / 10.0D;
-                k.point(k.brush("adapt:thread", "minecraft:crit").tint(new Rgb(200, 200, 190)), a.add(b.subtract(a).multiply(t)).add(0.0D, -Math.sin(Math.PI * t) * sag, 0.0D), Vec3.ZERO);
-            }
         });
         cues.cue("storm", 8, (CueKit k) -> {
             Vec3 from = k.entity("from");
@@ -217,29 +211,6 @@ public final class SeaborneCues {
             }
             if (k.at(0)) {
                 k.sound(k.flag("thunder") ? "minecraft:entity.lightning_bolt.thunder" : "minecraft:entity.lightning_bolt.impact", 0.5D, 1.4D);
-            }
-        });
-        cues.cue("echo_trident", 14, (CueKit k) -> {
-            Vec3 from = k.vector("from", k.at(0.0D, 1.0D, 3.0D));
-            if (k.age() < 8) {
-                double t = k.age() / 7.0D;
-                k.point(k.brush("adapt:tide_glint", "minecraft:glow"), from.add(k.anchor().subtract(from).multiply(t)), Vec3.ZERO);
-            }
-            if (k.age() >= 8) {
-                double after = (k.age() - 7.0D) / 6.0D;
-                ElementLooks.splash(k, 0, k.at(0.0D, -0.3D, 0.0D), 0.3D + 0.3D * after, 0.6D * Math.sin(Math.PI * Math.min(1.0D, after * 1.2D)),
-                        Shells.ease((k.lifetime() - k.age()) / 4.0D));
-            }
-            if (k.at(8)) {
-                k.sound("minecraft:item.trident.hit", 0.6D, 1.4D);
-            }
-        });
-        cues.cue("frozen_bolt", 16, (CueKit k) -> {
-            double rise = ElementLooks.stand(k, 3.0D, 6.0D);
-            ElementLooks.spikes(k, 0, k.at(0.0D, -0.6D, 0.0D), ElementLooks.ICE_TEXTURE, 0.75D, 1.1D * rise, 0.45D, 0.9D,
-                    Math.min(1.0D, rise * 2.0D), 0xFFFFFF);
-            if (k.at(0)) {
-                k.sound("minecraft:block.glass.place", 0.5D, 0.7D);
             }
         });
         cues.cue("riptide_cut", 6, (CueKit k) -> {
@@ -266,16 +237,6 @@ public final class SeaborneCues {
                 k.sound("minecraft:entity.enderman.teleport", 0.4D, 1.5D);
             }
         });
-        cues.cue("prow_guard", 8, (CueKit k) -> {
-            Vec3 to = k.at(k.number("dx", 0.0D), k.number("dy", 0.0D), k.number("dz", 0.0D));
-            SeaFoam.PROW.draw(k, 2, k.anchor(), k.heading(), k.progress(), 0xCDEEFF);
-            if (k.at(0)) {
-                k.sound("minecraft:item.shield.block", 0.5D, 1.3D);
-            }
-            if (k.flag("beam")) {
-                Looks.tether(k, 0, k.anchor(), to, 0.06D, Looks.strength(k, 1.0D, 5.0D), 0xCDEEFF);
-            }
-        });
         cues.cue("tide_shrine", 1, (CueKit k) -> {
             double radius = FieldLookCues.radius(k);
             k.mesh(0, Shells.dome(Shells.texture("ripple"), k.anchor(), radius).scroll(k.age() * 0.002D, -k.age() * 0.003D)
@@ -297,21 +258,6 @@ public final class SeaborneCues {
                     Looks.strength(k, 1.0D, 4.0D), BLOOD.packed());
             if (k.at(11)) {
                 k.point(k.brush("minecraft:heart"), chest.add(0.0D, 0.6D, 0.0D), new Vec3(0.0D, 0.03D, 0.0D));
-            }
-        });
-        cues.cue("trident_wrench", 12, (CueKit k) -> {
-            Vec3 to = k.entity("target");
-            if (to == null) {
-                return;
-            }
-            Vec3 chest = to.add(0.0D, 1.1D, 0.0D);
-            double t = k.progress();
-            Vec3 at = k.anchor().add(chest.subtract(k.anchor()).multiply(t)).add(0.0D, Math.sin(Math.PI * t) * 0.6D, 0.0D);
-            k.point(k.brush("adapt:tide_glint", "minecraft:glow"), at, Vec3.ZERO);
-            k.point(k.brush("minecraft:bubble"), at, Vec3.ZERO);
-            if (k.at(0)) {
-                k.cone(k.brush("minecraft:splash"), k.anchor(), Vec3.UP, 50.0D, 6, 0.1D, 0.2D);
-                k.sound("minecraft:item.trident.return", 0.6D, 1.1D);
             }
         });
         cues.cue("ink_trail", 4, (CueKit k) -> {
@@ -383,15 +329,6 @@ public final class SeaborneCues {
                         k.point(k.brush("adapt:tide_glint", "minecraft:glow"), at, Vec3.ZERO);
                     }
                 }
-                case 4 -> {
-                    Vec3 side = CueKit.side(chest.subtract(k.anchor()));
-                    double split = t < 0.4D ? 0.0D : (t - 0.4D) * 0.5D;
-                    k.point(k.dust(new Rgb(200, 120, 100), 0.9F), at.add(side.multiply(split)), Vec3.ZERO);
-                    k.point(k.dust(new Rgb(230, 210, 180), 0.9F), at.add(side.multiply(-split)), Vec3.ZERO);
-                }
-                case 5 -> {
-                    k.point(k.brush("adapt:bubble_stream", "minecraft:bubble"), at.add(0.0D, -0.3D, 0.0D), new Vec3(0.0D, 0.02D, 0.0D));
-                }
                 default -> {
                     k.point(k.brush("adapt:tide_glint", "minecraft:glow"), at, Vec3.ZERO);
                     k.point(k.brush("minecraft:dripping_water"), at, Vec3.ZERO);
@@ -408,25 +345,6 @@ public final class SeaborneCues {
                 k.point(k.brush("adapt:mud", "minecraft:mycelium"), k.at(k.gauss(0.4D), -0.8D, k.gauss(0.4D)), new Vec3(0.0D, 0.04D, 0.0D));
             }
         });
-        cues.cue("chum_sink", 16, (CueKit k) -> {
-            if (k.every(2)) {
-                k.point(k.dust(new Rgb(140, 90, 60), 0.9F), k.at(0.0D, -k.age() * 0.06D, 0.0D), Vec3.ZERO);
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.fishing_bobber.splash", 0.4D, 0.9D);
-            }
-        });
-        cues.cue("pond_ripple", 14, (CueKit k) -> {
-            for (int wave = 0; wave < 2; wave++) {
-                int age = k.age() - wave * 4;
-                if (age >= 0 && age < 10) {
-                    SeaFoam.RIPPLE.draw(k, wave, k.anchor(), k.heading().multiply(wave == 0 ? 1 : -1), age / 10.0, ARCHITECT.packed());
-                }
-            }
-            if (k.at(0)) {
-                k.sound("minecraft:entity.fishing_bobber.splash", 0.5D, 1.2D);
-            }
-        });
         cues.cue("coral_grow", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.point(k.brush("minecraft:happy_villager"), k.at(0, 0.25, 0), new Vec3(0, 0.02, 0));
@@ -437,36 +355,6 @@ public final class SeaborneCues {
                 k.point(k.brush("minecraft:bubble"), k.at(0, 0.08, 0), new Vec3(-0.03, 0.09, 0));
             }
         });
-        cues.cue("air_rise", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.bubble_column.bubble_pop", 0.6D, 1.2D);
-            }
-        });
-        cues.cue("brine_drops", 1, (CueKit k) -> {
-            if (k.at(0)) {
-                k.sound("minecraft:block.amethyst_block.chime", 0.3D, 1.8D);
-            }
-        });
-        cues.cue("relic_glow", 14, (CueKit k) -> {
-            Vec3 to = k.entity("target");
-            if (to == null) {
-                if (k.at(0)) {
-                    k.cone(k.brush("adapt:ore_glint", "minecraft:wax_on"), k.anchor(), Vec3.UP, 30.0D, 6, 0.04D, 0.1D);
-                }
-                return;
-            }
-            Vec3 chest = to.add(0.0D, 1.0D, 0.0D);
-            double t = k.progress();
-            Vec3 at = k.anchor().add(chest.subtract(k.anchor()).multiply(t)).add(0.0D, Math.sin(Math.PI * t) * 0.8D, 0.0D);
-            k.point(k.brush("adapt:ore_glint", "minecraft:wax_on").tint(new Rgb(250, 220, 120)), at, Vec3.ZERO);
-            k.point(k.dust(new Rgb(250, 230, 150), 1.0F), at, Vec3.ZERO);
-        });
-        cues.cue("study_glyph", 12, (CueKit k) -> {
-            double rise = Shells.ease((k.age() + 1.0D) / k.lifetime());
-            k.mesh(0, Shells.hoop(Shells.texture("rune_band"), k.at(0.0D, 0.2D * rise, 0.0D), 0.5D).turn(k.age() * 0.05D)
-                    .tint(0x9FD8F0).alpha(Looks.strength(k, 2.0D, 6.0D)));
-        });
-        cues.cue("wet_splash", 1, (CueKit k) -> { });
         cues.cue("rain_feed", 1, (CueKit k) -> {
             if (k.at(0)) {
                 k.point(k.brush("minecraft:splash"), k.at(0, 0.08, 0), new Vec3(0.02, 0.03, 0));
@@ -510,12 +398,6 @@ public final class SeaborneCues {
             Vec3 at = k.anchor().add(chest.subtract(k.anchor()).multiply(t)).add(0.0D, Math.sin(Math.PI * t) * 0.5D, 0.0D);
             k.point(k.brush("adapt:fletch", "minecraft:crit"), at, Vec3.ZERO);
             k.point(k.brush("minecraft:dripping_water"), at, Vec3.ZERO);
-        });
-        cues.cue("reef_shards", 10, (CueKit k) -> {
-            if (k.at(0)) {
-                k.cone(k.block(Id.minecraft("prismarine")), k.anchor(), Vec3.UP, 70.0D, 8, 0.08D, 0.2D);
-                k.cone(k.brush("adapt:tide_glint", "minecraft:glow"), k.anchor(), Vec3.UP, 60.0D, 4, 0.06D, 0.14D);
-            }
         });
     }
 }

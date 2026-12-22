@@ -74,7 +74,7 @@ public final class DenStrength extends PairAbility<DenStrength.Config> {
   @ConfigDescription("Pet kills below ground build Stone Skin stacks on you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most Stone Skin stacks pet kills build at levels 1, 2 and 3.", impact = "Higher values allow a higher Resistance tier.")
-    int[] maxStacksByLevel = {2, 3, 4};
+    int[] maxStacksByLevel = {3, 4, 5};
     @ConfigDoc(value = "Stacks that make one Resistance tier.", impact = "Lower values reach Resistance sooner.")
     int stacksPerTier = 2;
     @ConfigDoc(value = "How long stacks last without another pet kill, in milliseconds.", impact = "Higher values keep stacks between fights.")

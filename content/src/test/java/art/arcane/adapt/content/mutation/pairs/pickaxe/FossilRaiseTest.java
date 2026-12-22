@@ -59,6 +59,15 @@ class FossilRaiseTest {
   }
 
   @Test
+  void ordinaryOreBuildsToOneGuardian() {
+    bench.kit.learn("pickaxe", "tragoul", AbilitySlot.SECOND, 3);
+    for (int x = 2; x <= 7; x++) {
+      PickaxeKit.mine(bench, bench.world.set(x, 60, 2, "iron_ore").blockAt(x, 60, 2));
+    }
+    verify(servants).raise(eq(bench.player), any(Loc.class), anyInt(), eq(1800));
+  }
+
+  @Test
   void aBoneBlockRaisesOneServantForThirtySeconds() {
     bench.kit.learn("pickaxe", "tragoul", AbilitySlot.SECOND, 1);
 

@@ -35,10 +35,10 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
@@ -50,16 +50,13 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
 
 public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> {
   public static final Id ID = Id.adapt("herbalism/replant");
-  private static final Rgb LIME = new Rgb(0, 255, 0);
   public static final Id AIR = Id.minecraft("air");
   private static final int STORAGE_SLOTS = 36;
   public static final PlayerPreference<HerbalismPreferences.Materials> MATERIALS = HerbalismPreferences.materials("materials", Text.key("adapt.herbalism.preferences.herbalismreplant.materials"));
@@ -173,6 +170,7 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
     if (!harvest.harvest(p, target, harvestTool)) {
       return;
     }
+    p.swingHand(hoe.offHand() ? Hand.OFF_HAND : Hand.MAIN_HAND);
 
     int learned = Math.max(1, getLevel(p));
     if (hoe.offHand()) {
@@ -188,25 +186,27 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
     if (lvl > 1) {
       int vertical = (int) Math.floor(getRadius(lvl));
       int horizontal = Math.round(getRadius(lvl));
+      int perRing = Math.max(1, getConfig().sweepTicksPerRing);
       for (int x = target.x() - horizontal; x <= target.x() + horizontal; x++) {
         for (int y = target.y() - vertical; y <= target.y() + vertical; y++) {
           for (int z = target.z() - horizontal; z <= target.z() + horizontal; z++) {
-            if (x == target.x() && y == target.y() && z == target.z()) {
+            int ring = Math.max(Math.abs(x - target.x()), Math.max(Math.abs(y - target.y()), Math.abs(z - target.z())));
+            if (ring == 0) {
               continue;
             }
             BlockRef i = target.world().blockAt(x, y, z);
-            AdaptApi.scheduler().runAt(i.location(), () -> harvest.harvest(p, i, harvestTool), ThreadLocalRandom.current().nextInt(1, 6 + 1));
+            AdaptApi.scheduler().runAt(i.location(), () -> harvest.harvest(p, i, harvestTool), (long) ring * perRing);
           }
         }
       }
 
       if (masterworked(p)) {
         BlockRef farmland = target.relative(0, -1, 0);
-        AdaptApi.scheduler().runEntity(p, () -> sowEmpty(p, farmland, horizontal), getConfig().masterworkSowDelayTicks);
+        long sweepTicks = (long) Math.max(horizontal, vertical) * perRing;
+        AdaptApi.scheduler().runEntity(p, () -> sowEmpty(p, farmland, horizontal),
+            sweepTicks + getConfig().masterworkSowDelayTicks);
       }
 
-      NatureLooks.sprouts(this, target.center().add(0, -0.5D, 0), 0.4D, footprint, 16, LIME, NatureLooks.GRASS,
-          FxKind.AESTHETIC, p);
       fx(target.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, p)
           .chord(Sounds.ITEM_SHOVEL_FLATTEN, 1F, 0.66F, Sounds.BLOCK_BAMBOO_SAPLING_BREAK, 1F, 0.66F);
     }
@@ -234,6 +234,18 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
     }
   }
 
+  /**
+   * Harvests the ripe {@code crop} as the player on behalf of {@code source}: replants it from its own seeds, hands the
+   * produce over as a harvest would, and pays harvest XP unless the crop was farmed. Protection is checked per crop.
+   */
+  public static boolean harvest(Adaptation<?> source, PlayerRef player, BlockRef crop) {
+    HerbalismHarvest harvest = new HerbalismHarvest(source, MATERIALS, (BlockRef grown) -> !Mutations.farmedHarvest(grown),
+        (PlayerRef p, boolean replanted) -> {
+        });
+    ItemRef hand = player.inventory().mainHand();
+    return hand != null && harvest.harvest(player, crop, hand.copy());
+  }
+
   /** The puff on a harvested crop; {@code planted} adds the planting sound. */
   public static void harvestFx(Adaptation<?> owner, PlayerRef cause, BlockRef b, boolean planted) {
     harvestFx(owner, cause, b, b.type(), planted);
@@ -241,10 +253,10 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
 
   /** As {@link #harvestFx(Adaptation, PlayerRef, BlockRef, boolean)}, tinted for {@code crop} read before the harvest. */
   public static void harvestFx(Adaptation<?> owner, PlayerRef cause, BlockRef b, Id crop, boolean planted) {
-    HerbalismFidelity.cue(owner, b.location().add(0.5, 0.6, 0.5), "replant", FxArgs.builder()
+    HerbalismFidelity.cue(owner, b.location().add(0.5, 0.2, 0.5), "replant", FxArgs.builder()
             .flag("planted", planted).id("crop", crop).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, cause,
-        (FxEmitter fx) -> fx.particle(Particles.HAPPY_VILLAGER, 3, 0, 0, 0, 0.15D, 0.02D)
-            .particle(Particles.COMPOSTER, 1, 0, 0.1D, 0, 0.1D, 0.02D));
+        (FxEmitter fx) -> fx.particle(Particles.HAPPY_VILLAGER, 2, 0, 0, 0, 0.2D, 0.0D)
+            .particle(Particles.COMPOSTER, 1, 0, 0, 0, 0.1D, 0.0D));
 
     if (planted) {
       Fx.now(owner, b.center(), FxPriority.TRANSITION, FxKind.AESTHETIC, cause)
@@ -269,8 +281,10 @@ public class HerbalismReplant extends SimpleAdaptation<HerbalismReplant.Config> 
     double bonusCooldown = 20;
     @ConfigDoc(value = "Controls Radius Sub for the Herbalism Replant adaptation.", impact = "Higher values usually increase intensity, limits, or frequency; lower values reduce it.")
     int radiusSub = 1;
-    @ConfigDoc(value = "Ticks after a masterworked harvest sweep before its empty farmland is sown, so the sweep's own replanting lands first.", impact = "Higher values sow later; values under 7 can sow cells the sweep is still harvesting.")
-    long masterworkSowDelayTicks = 8;
+    @ConfigDoc(value = "Ticks between each ring of an area harvest as it spreads outward from the clicked crop.", impact = "Higher values spread the sweep more slowly; 1 is the fastest.")
+    int sweepTicksPerRing = 3;
+    @ConfigDoc(value = "Ticks after the last ring of a masterworked harvest sweep before its empty farmland is sown.", impact = "Higher values sow later.")
+    long masterworkSowDelayTicks = 2;
 
     public Config() {
       baseCost = 3;

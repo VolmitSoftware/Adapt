@@ -32,7 +32,7 @@ class PulseFlareTest {
     bench = new SignatureBench(data, List.of(SkillDiscovery.class, SkillRanged.class));
     DiscoveryBench.learn(bench, "discovery", DiscoveryCartographerPulse.ID, 1);
     bench.world.nearestStructure(Id.minecraft("jigsaw"), new Loc(bench.world, 500D, 70D, 0D));
-    bench.player.inventory().setOffHand(FakeItem.tool("bow", 384));
+    bench.player.inventory().setItem(1, FakeItem.tool("bow", 384));
     bench.player.inventory().setItem(9, new FakeItem(ARROW, 4));
   }
 
@@ -59,9 +59,52 @@ class PulseFlareTest {
   }
 
   @Test
-  void aPulseWithoutABowFiresNothing() {
+  void aPulseWithABowInTheHotbarNeedsNothingInTheOffHand() {
+    bench.ability("discovery", "ranged", AbilitySlot.SECOND, 1);
+
+    DiscoveryBench.pulse(bench);
+
+    assertThat(bench.player.inventory().offHand().isEmpty()).isTrue();
+    assertThat(bench.player.inventory().item(9).amount()).isEqualTo(3);
+  }
+
+  @Test
+  void aPulseWithABowInTheOffHandStillFiresOneArrow() {
+    bench.ability("discovery", "ranged", AbilitySlot.SECOND, 1);
+    bench.player.inventory().setItem(1, FakeItem.empty());
+    bench.player.inventory().setOffHand(FakeItem.tool("bow", 384));
+
+    DiscoveryBench.pulse(bench);
+
+    assertThat(bench.player.inventory().item(9).amount()).isEqualTo(3);
+  }
+
+  @Test
+  void aPulseWithACrossbowInTheInventoryFiresOneArrow() {
+    bench.ability("discovery", "ranged", AbilitySlot.SECOND, 1);
+    bench.player.inventory().setItem(1, FakeItem.empty());
+    bench.player.inventory().setItem(20, FakeItem.tool("crossbow", 465));
+
+    DiscoveryBench.pulse(bench);
+
+    assertThat(bench.player.inventory().item(9).amount()).isEqualTo(3);
+  }
+
+  @Test
+  void aPulseWithABowButNoArrowFiresNothing() {
+    bench.ability("discovery", "ranged", AbilitySlot.SECOND, 1);
+    bench.player.inventory().setItem(9, FakeItem.empty());
+
+    DiscoveryBench.pulse(bench);
+
+    assertThat(bench.player.inventory().item(1).type()).isEqualTo(Id.minecraft("bow"));
+    assertThat(DiscoveryBench.carried(bench)).isEqualTo(2);
+  }
+
+  @Test
+  void aPulseWithArrowsButNoBowFiresNothing() {
     bench.ability("discovery", "ranged", AbilitySlot.SECOND, 3);
-    bench.player.inventory().setOffHand(FakeItem.empty());
+    bench.player.inventory().setItem(1, FakeItem.empty());
 
     DiscoveryBench.pulse(bench);
 

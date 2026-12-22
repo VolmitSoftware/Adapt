@@ -10,7 +10,9 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -55,7 +57,7 @@ public final class HellfireStudy extends PairAbility<HellfireStudy.Config> {
     if (!EnchantingPairKit.charge(player, Hand.MAIN_HAND, Math.max(1, gain))) {
       return Outcome.MISSED;
     }
-    EnchantingPairKit.feedBook(this, player.location().add(0, 0.3D, 0), player, Hand.MAIN_HAND, AdaptParticles.EMBER, AdaptParticles.EMBER, null,
+    EnchantingPairKit.feedBook(this, EnchantingDeclarations.CUE_FEED, player.location().add(0, 0.3D, 0), player, Hand.MAIN_HAND, AdaptParticles.EMBER, AdaptParticles.EMBER, null, EnchantingCues.FEED_LIFT, EnchantingPairKit.NO_EXTRA,
         (FxEmitter fx) -> fx.particle(Particles.SMALL_FLAME, 3, 0, 0, 0, 0.2D, 0.01D));
     return Outcome.INSTANT;
   }
@@ -65,6 +67,6 @@ public final class HellfireStudy extends PairAbility<HellfireStudy.Config> {
     @ConfigDoc(value = "Charge each point of experience gives before the level multiplier; 120 charge raises one enchantment a level.", impact = "Higher values fill books faster.")
     double chargePerExperience = 2D;
     @ConfigDoc(value = "Multiplier on experience charge at levels 1, 2 and 3.", impact = "Higher values fill books faster.")
-    double[] multiplierByLevel = {1.25D, 1.5D, 2D};
+    double[] multiplierByLevel = {2D, 3D, 4D};
   }
 }

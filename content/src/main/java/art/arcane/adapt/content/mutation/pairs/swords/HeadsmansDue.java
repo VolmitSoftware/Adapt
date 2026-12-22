@@ -107,6 +107,6 @@ public final class HeadsmansDue extends PairAbility<HeadsmansDue.Config> {
   @ConfigDescription("Executioner's Edge kills on skeletons, zombies and creepers can drop their heads.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance an Executioner's Edge kill drops the head, at levels 1, 2 and 3.", impact = "Higher values drop more heads.")
-    double[] chanceByLevel = {0.05D, 0.10D, 0.15D};
+    double[] chanceByLevel = {0.1D, 0.2D, 0.3D};
   }
 }

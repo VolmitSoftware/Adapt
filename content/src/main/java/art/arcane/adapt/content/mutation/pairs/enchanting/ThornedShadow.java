@@ -12,12 +12,13 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
-import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -26,8 +27,8 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 /**
- * Enchanting leading Stealth, third ability: a mob that finds you and hits you while you are hidden takes your Thorns
- * at extra strength and goes blind for a moment.
+ * Enchanting leading Stealth, third ability: a mob that hits you while you sneak, in melee or with an arrow, takes your
+ * Thorns at extra strength, goes blind for a moment and loses track of you.
  */
 public final class ThornedShadow extends PairAbility<ThornedShadow.Config> {
   private static final Id THORNS = Id.minecraft("thorns");
@@ -36,7 +37,6 @@ public final class ThornedShadow extends PairAbility<ThornedShadow.Config> {
 
   public ThornedShadow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wither_rose"));
-    requires(StealthShadowmeld.ID);
   }
 
   @Override
@@ -45,27 +45,33 @@ public final class ThornedShadow extends PairAbility<ThornedShadow.Config> {
     statLore(v, Format.duration(getConfig().blindTicks * 50D, 0), 2);
   }
 
-  // HIGH, before Umbral Form's HIGHEST damage handler lifts the veil this check reads.
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.entity() instanceof PlayerRef player) || !(e.damager() instanceof LivingRef attacker) || attacker instanceof PlayerRef
-        || !EnchantingPairKit.melded(player) || getActiveLevel(player) <= 0 || thorns(player) <= 0) {
+    if (!(e.entity() instanceof PlayerRef player) || !player.isSneaking() || getActiveLevel(player) <= 0
+        || thorns(player) <= 0) {
       return;
     }
-    fire(player, null, attacker.location(), false, e);
+    LivingRef attacker = EnchantingPairKit.nonPlayerAttacker(e);
+    if (attacker != null) {
+      fire(player, null, attacker.location(), false, e);
+    }
   }
 
   @Override
   public Outcome run(BlockUse use) {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     PlayerRef player = use.player();
-    if (e == null || !(e.damager() instanceof LivingRef attacker)) {
+    LivingRef attacker = e == null ? null : EnchantingPairKit.nonPlayerAttacker(e);
+    if (attacker == null) {
       return Outcome.MISSED;
     }
     attacker.damage(thorns(player) * getConfig().damagePerThorns * byLevel(getConfig().thornsMultiplierByLevel, use.level()), THORNS, player);
     attacker.addEffect(EffectInstance.of(BLINDNESS, getConfig().blindTicks, 0));
+    if (attacker instanceof MobRef mob) {
+      LoseTarget.drop(mob);
+    }
     EnchantingCues.play(this, attacker.location().add(0, 1D, 0), EnchantingDeclarations.CUE_THORN_BURST,
-        FxArgs.builder().flag("concealed", true).build(), FxPriority.COMBAT, player,
+        FxArgs.EMPTY, FxPriority.COMBAT, player,
         (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, 0.08D));
     return Outcome.INSTANT;
   }
@@ -79,13 +85,17 @@ public final class ThornedShadow extends PairAbility<ThornedShadow.Config> {
     return total;
   }
 
-  @ConfigDescription("A mob that hits you while you are hidden takes your Thorns at extra strength and goes blind.")
+  @ConfigDescription("A mob that hits you while you sneak takes your Thorns at extra strength, goes blind and loses track of you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Damage one Thorns level deals before the multiplier.", impact = "Higher values punish finders more.")
     double damagePerThorns = 1D;
-    @ConfigDoc(value = "Thorns multiplier while hidden at levels 1, 2 and 3.", impact = "Higher values punish finders more.")
+    @ConfigDoc(value = "Thorns multiplier while sneaking at levels 1, 2 and 3.", impact = "Higher values punish finders more.")
     double[] thornsMultiplierByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Ticks the finder stays blind.", impact = "Higher values give you longer to slip away.")
     int blindTicks = 40;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{8_000L, 6_000L, 4_000L};
+    }
   }
 }

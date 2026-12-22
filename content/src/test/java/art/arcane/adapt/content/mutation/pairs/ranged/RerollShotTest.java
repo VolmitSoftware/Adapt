@@ -9,6 +9,8 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeProjectile;
+import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,7 +22,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Ranged leading Enchanting, third ability: Reroll Shot reshuffles enchanting offers with an arrow. */
+/** Ranged leading Enchanting, third ability: Reroll Shot reshuffles enchanting offers with any arrow or bolt. */
 class RerollShotTest {
   @TempDir
   Path data;
@@ -54,12 +56,57 @@ class RerollShotTest {
   }
 
   @Test
-  void aWeakShotDoesNotReroll() {
+  void aHalfDrawnArrowIntoATableAlsoRerolls() {
     bench.ability("ranged", "enchanting", AbilitySlot.THIRD, 3);
 
     archery.hitBlock(archery.loose(0.4F, new Vec3(0D, 0D, 1D)), TABLE, BlockFace.NORTH);
 
+    assertThat(bench.player.level()).isEqualTo(4);
+    assertThat(bench.count(Id.minecraft("lapis_lazuli"))).isEqualTo(3);
+  }
+
+  @Test
+  void aCrossbowBoltIntoATableRerolls() {
+    bench.ability("ranged", "enchanting", AbilitySlot.THIRD, 1);
+    bench.player.holding(new FakeItem(Id.minecraft("crossbow"), 1));
+
+    archery.hitBlock(archery.loose(), TABLE, BlockFace.NORTH);
+
+    assertThat(bench.player.level()).isEqualTo(4);
+  }
+
+  @Test
+  void aTridentDoesNothing() {
+    bench.ability("ranged", "enchanting", AbilitySlot.THIRD, 3);
+    FakeProjectile trident = bench.world.add(new FakeProjectile(Id.minecraft("trident"), bench.player.eyeLocation()));
+    trident.setShooter(bench.player);
+    bench.adapt.post(new ProjectileLaunchEvent(trident));
+
+    archery.hitBlock(trident, TABLE, BlockFace.NORTH);
+
     assertThat(bench.player.level()).isEqualTo(5);
+  }
+
+  @Test
+  void withoutLapisNothingIsPaidOrRerolled() {
+    bench.ability("ranged", "enchanting", AbilitySlot.THIRD, 1);
+    bench.player.inventory().removeItem(Id.minecraft("lapis_lazuli"), 4);
+
+    archery.hitBlock(archery.loose(), TABLE, BlockFace.NORTH);
+
+    assertThat(bench.player.level()).isEqualTo(5);
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("Needs 1 lapis and 1 levels"));
+  }
+
+  @Test
+  void theCooldownStopsASecondShot() {
+    bench.ability("ranged", "enchanting", AbilitySlot.THIRD, 1);
+    archery.hitBlock(archery.loose(), TABLE, BlockFace.NORTH);
+
+    archery.hitBlock(archery.loose(), TABLE, BlockFace.NORTH);
+
+    assertThat(bench.player.level()).isEqualTo(4);
+    assertThat(bench.count(Id.minecraft("lapis_lazuli"))).isEqualTo(3);
   }
 
   @Test

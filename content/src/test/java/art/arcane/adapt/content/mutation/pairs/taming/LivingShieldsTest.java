@@ -4,25 +4,32 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.skill.SkillBlocking;
+import art.arcane.adapt.engine.xp.MobOrigin;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
+
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.nio.file.Path;
-
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
-/** Taming leading Blocking, first ability: intercepted shots go back and mend your shield. */
+/** Taming leading Blocking, first ability: intercepted shots go back aimed and harder, mend natural shots and pin. */
 class LivingShieldsTest {
+  private static final Id SLOWNESS = Id.minecraft("slowness");
+
   @TempDir
   Path data;
 
@@ -38,40 +45,126 @@ class LivingShieldsTest {
     pets.close();
   }
 
-  @Test
-  void anInterceptSendsTheShotBackAndMendsYourShield() {
-    pets.learn(3);
+  private void ready(int level) {
+    pets.learn(level);
     pets.upgrade("taming", BloodBond.class, 1);
     pets.upgrade("blocking", MirrorGuard.class, 1);
     pets.wolf(1.5D, 0.5D);
-    FakeItem shield = FakeItem.tool("shield", 300).withDamage(10);
-    pets.player.inventory().setOffHand(shield);
+    pets.player.inventory().setOffHand(FakeItem.tool("shield", 300).withDamage(10));
+  }
 
-    EntityDamageByEntityEvent e = shot(pets.enemy("skeleton", 8.5D, 0.5D), true);
+  @Test
+  void anInterceptSendsTheShotBackAtTheShooterAsYourProjectile() {
+    ready(1);
+    PetMob skeleton = pets.enemy("skeleton", 8.5D, 0.5D);
 
-    assertThat(((FakeProjectile) e.damager()).shooter()).isSameAs(pets.player);
+    FakeProjectile arrow = pets.intercept(skeleton);
+
+    assertThat(arrow.shooter()).isSameAs(pets.player);
+    Vec3 aim = skeleton.location().position().add(0D, skeleton.height() * 0.6D, 0D).subtract(arrow.location().position()).normalize();
+    assertThat(arrow.velocity().normalize().dot(aim)).isGreaterThan(0.999D);
+  }
+
+  @Test
+  void theReturnedShotHitsAtTheLevelsShareOfItsDamage() {
+    ready(1);
+    PetMob first = pets.enemy("skeleton", 8.5D, 0.5D);
+    FakeProjectile one = pets.intercept(first);
+    assertThat(hit(one, first, 5D).damage()).isCloseTo(5D, within(1.0E-9D));
+
+    stop();
+    pets = new PetBench(data.resolve("three"), SkillBlocking.class, "blocking", AbilitySlot.FIRST);
+    ready(3);
+    PetMob second = pets.enemy("skeleton", 8.5D, 0.5D);
+    FakeProjectile three = pets.intercept(second);
+    assertThat(hit(three, second, 5D).damage()).isCloseTo(7.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void aNaturalShootersShotMendsTheShieldByLevel() {
+    ready(3);
+
+    pets.intercept(pets.enemy("skeleton", 8.5D, 0.5D));
+
     assertThat(pets.player.inventory().offHand().damage()).isEqualTo(6);
   }
 
   @Test
-  void withoutMirrorBlockNothingReturns() {
+  void aSpawnerSkeletonsShotReturnsButMendsNothing() {
+    ready(3);
+    PetMob skeleton = pets.enemy("skeleton", 8.5D, 0.5D);
+    MobOrigin.record(skeleton, CreatureSpawnEvent.Reason.SPAWNER);
+
+    FakeProjectile arrow = pets.intercept(skeleton);
+
+    assertThat(arrow.shooter()).isSameAs(pets.player);
+    assertThat(pets.player.inventory().offHand().damage()).isEqualTo(10);
+  }
+
+  @Test
+  void aDispenserShotTurnsBackButMendsNothing() {
+    ready(3);
+
+    FakeProjectile arrow = pets.intercept(null);
+
+    assertThat(arrow.shooter()).isSameAs(pets.player);
+    assertThat(arrow.velocity().x()).isGreaterThan(0D);
+    assertThat(pets.player.inventory().offHand().damage()).isEqualTo(10);
+  }
+
+  @Test
+  void twoReturnedHitsWithinFiveSecondsPinTheShooter() {
+    ready(1);
+    PetMob skeleton = pets.enemy("skeleton", 8.5D, 0.5D);
+
+    hit(pets.intercept(skeleton), skeleton, 5D);
+    assertThat(skeleton.hasEffect(SLOWNESS)).isFalse();
+    hit(pets.intercept(skeleton), skeleton, 5D);
+
+    assertThat(skeleton.effect(SLOWNESS).amplifier()).isEqualTo(2);
+    assertThat(skeleton.effect(SLOWNESS).durationTicks()).isEqualTo(20);
+  }
+
+  @Test
+  void aReturnedShotIsNotInterceptedAgain() {
+    ready(3);
+    PetMob skeleton = pets.enemy("skeleton", 8.5D, 0.5D);
+    FakeProjectile arrow = pets.intercept(skeleton);
+    pets.player.inventory().setOffHand(FakeItem.tool("shield", 300).withDamage(10));
+    arrow.setVelocity(new Vec3(0.1D, 0D, 0D));
+
+    pets.bench.adapt.post(cancelled(arrow, skeleton, 5D));
+
+    assertThat(arrow.velocity().x()).isEqualTo(0.1D);
+    assertThat(pets.player.inventory().offHand().damage()).isEqualTo(10);
+  }
+
+  @Test
+  void withoutMirrorGuardNothingReturns() {
     pets.learn(3);
     pets.upgrade("taming", BloodBond.class, 1);
     pets.wolf(1.5D, 0.5D);
     PetMob skeleton = pets.enemy("skeleton", 8.5D, 0.5D);
 
-    EntityDamageByEntityEvent e = shot(skeleton, true);
+    FakeProjectile arrow = pets.intercept(skeleton);
 
-    assertThat(((FakeProjectile) e.damager()).shooter()).isSameAs(skeleton);
+    assertThat(arrow.shooter()).isSameAs(skeleton);
   }
 
-  private EntityDamageByEntityEvent shot(PetMob shooter, boolean taken) {
-    FakeProjectile arrow = pets.bench.world.add(new FakeProjectile(Id.minecraft("arrow"), new Loc(pets.bench.world, 6D, 62D, 0.5D)));
-    arrow.setShooter(shooter);
-    arrow.setVelocity(new Vec3(-1D, 0D, 0D));
+  private EntityDamageByEntityEvent cancelled(FakeProjectile arrow, LivingRef shooter, double damage) {
     EntityDamageByEntityEvent e = new EntityDamageByEntityEvent(pets.player, arrow, shooter, DamageCause.PROJECTILE,
-        Id.minecraft("arrow"), 5D, false, FinalDamage.IDENTITY);
-    e.setCancelled(taken);
-    return pets.bench.adapt.post(e);
+        Id.minecraft("arrow"), damage, false, FinalDamage.IDENTITY);
+    e.setCancelled(true);
+    return e;
+  }
+
+  private EntityDamageByEntityEvent hit(FakeProjectile arrow, LivingRef target, double damage) {
+    return pets.bench.adapt.post(new EntityDamageByEntityEvent(target, arrow, pets.player, DamageCause.PROJECTILE,
+        Id.minecraft("arrow"), damage, false, FinalDamage.IDENTITY));
+  }
+
+  @SuppressWarnings("unused")
+  private FakePlayer owner() {
+    return pets.player;
   }
 }

@@ -85,7 +85,7 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
-    if (!e.protectionProbe()) {
+    if (!e.isCancelled() && !e.protectionProbe()) {
       harvested(e.player(), e.block());
     }
   }
@@ -161,6 +161,8 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
         break;
       }
       if (!(entity instanceof MobRef animal) || animal.isDead() || !animal.isValid()
+          || !canInteract(player, animal.location())
+          || animal.tameOwner() != null && !player.uuid().equals(animal.tameOwner())
           || !(TamePets.isOwnedPet(animal, player.uuid()) || owner.equals(animal.data().get(FED_BY)))
           || !feed(use, player, animal, foods)) {
         continue;
@@ -214,7 +216,10 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
   private static ItemRef food(PlayerRef player, LivingRef animal) {
     for (ItemRef stack : player.inventory().contents()) {
       if (stack != null && !stack.isEmpty() && animals().isBreedItem(animal, stack.type())) {
-        return AdaptApi.platform().host().items().create(stack.type(), 1);
+        ItemRef unit = AdaptApi.platform().host().items().create(stack.type(), 1);
+        if (stack.isSimilar(unit)) {
+          return unit;
+        }
       }
     }
     return AdaptApi.platform().host().items().empty();
@@ -239,18 +244,18 @@ public final class ShepherdsField extends Signature<ShepherdsField.Config> {
   private record Graze(MobRef animal, Loc anchor, long until) {
   }
 
-  @ConfigDescription("Harvesting a ripe crop feeds your animals inside Wildgrowth's reach from your produce; they heal and graze in place.")
+  @ConfigDescription("Harvest a ripe crop to feed and heal nearby pets and livestock you have fed before. At top rank one harvest can tend twelve animals.")
   public static class Config extends Signature.Config {
     @ConfigDoc(value = "Cooldown after the ability fires, in milliseconds.", impact = "Higher values make it fire less often.")
-    long cooldownMillis = 45_000L;
+    long cooldownMillis = 20_000L;
     @ConfigDoc(value = "Most animals fed per harvest at level 1.", impact = "Higher values feed bigger flocks, each for one item.")
-    double animalsAtFirstLevel = 3;
+    double animalsAtFirstLevel = 5;
     @ConfigDoc(value = "Most animals fed per harvest at the top level.", impact = "Higher values feed bigger flocks, each for one item.")
-    double animalsAtTopLevel = 8;
+    double animalsAtTopLevel = 12;
     @ConfigDoc(value = "Health each fed animal regains at level 1.", impact = "Higher values heal more per item.")
     double healAtFirstLevel = 4;
     @ConfigDoc(value = "Health each fed animal regains at the top level.", impact = "Higher values heal more per item.")
-    double healAtTopLevel = 8;
+    double healAtTopLevel = 12;
     @ConfigDoc(value = "How long fed animals graze in place at level 1, in milliseconds.", impact = "Higher values keep the flock put longer.")
     double grazeMillisAtFirstLevel = 20000;
     @ConfigDoc(value = "How long fed animals graze in place at the top level, in milliseconds.", impact = "Higher values keep the flock put longer.")

@@ -34,6 +34,8 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.adaptation.kinetics.upgraded.Comet;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -75,6 +77,7 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
   private static final Id SPEED = Id.minecraft("speed");
 
   private final Map<UUID, FormState> forms = playerState();
+  private static final List<BiConsumer<PlayerRef, Integer>> FORM_LISTENERS = new CopyOnWriteArrayList<>();
   private final KineticsFormShape shape = new KineticsFormShape(this);
   private final KineticsCushion cushion = new KineticsCushion(this, "kinetics:mass-shift");
   private Subscription shiftKey = Subscription.NONE;
@@ -254,10 +257,12 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
     FormState previous = forms.remove(p.uuid());
     clearOwnedEffect(p, previous);
     attributes.removeAll(p, getId().toString());
+    int was = previous == null ? FORM_NORMAL : previous.form();
     if (form == FORM_NORMAL) {
       HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
       clampHealth(p);
       playFormFeedback(p, form);
+      formChanged(p, was, form);
       return;
     }
 
@@ -270,6 +275,47 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
     HudStatus.toggle(p.uuid(), this, true);
     clampHealth(p);
     playFormFeedback(p, form);
+    formChanged(p, was, form);
+  }
+
+  private static void formChanged(PlayerRef p, int was, int form) {
+    if (was == form) {
+      return;
+    }
+    for (BiConsumer<PlayerRef, Integer> listener : FORM_LISTENERS) {
+      listener.accept(p, form);
+    }
+  }
+
+  /** Runs on every Mass Shift form change, including the drop to normal on logout and death. */
+  public static Subscription onFormChanged(BiConsumer<PlayerRef, Integer> listener) {
+    FORM_LISTENERS.add(listener);
+    return () -> FORM_LISTENERS.remove(listener);
+  }
+
+  /** The player's Mass Shift form: {@link #FORM_NORMAL}, {@link #FORM_TITAN} or {@link #FORM_POCKET}. */
+  public int form(PlayerRef player) {
+    FormState state = forms.get(player.uuid());
+    return state == null ? FORM_NORMAL : state.form();
+  }
+
+  /** Whether the player is in Titan form, through Mass Shift or Comet. */
+  public static boolean isTitan(PlayerRef player) {
+    if (!AdaptApi.isRunning() || !(AdaptApi.content().adaptation(ID).orElse(null) instanceof KineticsMassShift shift)) {
+      return false;
+    }
+    if (shift.form(player) == FORM_TITAN) {
+      return true;
+    }
+    if (shift.getSkill() == null) {
+      return false;
+    }
+    for (Adaptation<?> upgrade : shift.getSkill().getUpgrades()) {
+      if (upgrade instanceof Comet comet && comet.getActiveLevel(player) > 0 && comet.form(player) == FORM_TITAN) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void applyCombatAttributes(PlayerRef p, AdaptAttributeService attributes, int form) {
@@ -369,6 +415,9 @@ public class KineticsMassShift extends SimpleAdaptation<KineticsMassShift.Config
     HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
     AdaptAttributeService.get().removeAll(p, getId().toString());
     clampHealth(p);
+    if (state != null) {
+      formChanged(p, state.form(), FORM_NORMAL);
+    }
   }
 
   private void clearOwnedEffect(PlayerRef p, FormState state) {

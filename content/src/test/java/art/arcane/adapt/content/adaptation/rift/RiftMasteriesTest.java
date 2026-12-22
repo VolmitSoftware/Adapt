@@ -31,6 +31,7 @@ import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
+import art.arcane.adapt.content.mutation.pairs.rift.RiftCueSpy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -303,5 +304,23 @@ class RiftMasteriesTest {
     A adaptation = rift.getAdaptations().stream().filter(type::isInstance).map(type::cast).findFirst().orElseThrow();
     profile.getData().getSkillLine("rift").setAdaptation(adaptation, level);
     return adaptation;
+  }
+
+  @Test
+  void blinkstriderShattersThePearlAlongThePathItFlew() {
+    buy(Blinkstrider.ID);
+    learn(RiftPearlRebound.class, 1);
+    Loc origin = player.location();
+    throwPearl();
+
+    try (RiftCueSpy cues = new RiftCueSpy()) {
+      adapt.post(new PlayerToggleSneakEvent(player, true));
+
+      assertThat(cues.named("blinkstrider")).singleElement().satisfies((RiftCueSpy.Sent sent) -> {
+        assertThat(sent.at().x()).isCloseTo(origin.x(), within(1.0E-9D));
+        assertThat(sent.args().number("dx", 0D)).isCloseTo(12.5D - origin.x(), within(1.0E-6D));
+        assertThat(sent.args().number("dy", 0D)).isCloseTo(70D - origin.y(), within(1.0E-6D));
+      });
+    }
   }
 }

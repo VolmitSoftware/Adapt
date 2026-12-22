@@ -22,13 +22,18 @@ import art.arcane.adapt.AdaptConfig;
 import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.internal.Engine;
 import art.arcane.adapt.engine.data.WorldDataPort;
+import art.arcane.adapt.engine.data.WorldDataPort.BlockLedger;
 import art.arcane.adapt.engine.data.WorldDataPort.Placement;
+import art.arcane.adapt.api.world.GrownLedger;
+import art.arcane.adapt.api.world.OwnedPlacements;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.engine.telemetry.AdaptRuntimeTelemetry;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.volmlib.util.math.M;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,7 +55,8 @@ public final class XpProvenance {
   private XpProvenance() {
   }
 
-  public static void recordPlacement(BlockRef block) {
+  /** Stamps the block as placed and gives it the placer's ownership mark; with no placer an earlier mark is dropped. */
+  public static void recordPlacement(BlockRef block, @Nullable PlayerRef placer) {
     if (block == null) {
       return;
     }
@@ -62,6 +68,104 @@ public final class XpProvenance {
     int brokenAt = stamp == null ? 0 : stamp.brokenAt();
     int bonemealedAt = stamp == null ? 0 : stamp.bonemealedAt();
     data.setPlacement(block, new Placement(nowSeconds(), brokenAt, bonemealedAt));
+    BlockLedger ledger = data.ledger(block);
+    OwnedPlacements.Mark mark = placer == null ? null
+        : new OwnedPlacements.Mark(placer.uuid(), M.ms(), block.type(), (short) 0);
+    if (ledger == null && mark == null) {
+      return;
+    }
+    BlockLedger base = ledger == null ? new BlockLedger(null, null, null) : ledger;
+    data.setLedger(block, base.withMark(mark).withGrown(null));
+  }
+
+  /** The block's ownership mark; a mark left on a block that has since become another type is dropped. */
+  public static @Nullable OwnedPlacements.Mark ownedPlacement(BlockRef block) {
+    if (block == null) {
+      return null;
+    }
+    Breaking breaking = breaking(block);
+    if (breaking != null) {
+      return breaking.ledger() == null ? null : breaking.ledger().mark();
+    }
+    WorldDataPort data = data();
+    BlockLedger ledger = data.ledger(block);
+    OwnedPlacements.Mark mark = ledger == null ? null : ledger.mark();
+    if (mark != null && !mark.type().equals(block.type())) {
+      data.setLedger(block, ledger.withMark(null));
+      return null;
+    }
+    return mark;
+  }
+
+  public static void setOwnedPlacementTag(BlockRef block, short tag) {
+    OwnedPlacements.Mark mark = ownedPlacement(block);
+    if (mark == null || breaking(block) != null) {
+      return;
+    }
+    WorldDataPort data = data();
+    BlockLedger ledger = data.ledger(block);
+    data.setLedger(block, ledger.withMark(new OwnedPlacements.Mark(mark.owner(), mark.placedAtMillis(), mark.type(), tag)));
+  }
+
+  public static void recordBuild(BlockRef block, GrownLedger.Build build) {
+    if (block == null || build == null) {
+      return;
+    }
+    settle(block);
+    WorldDataPort data = data();
+    BlockLedger ledger = data.ledger(block);
+    data.setLedger(block, (ledger == null ? new BlockLedger(null, null, null) : ledger).withBuild(build));
+  }
+
+  public static @Nullable GrownLedger.Build build(BlockRef block) {
+    if (block == null) {
+      return null;
+    }
+    Breaking breaking = breaking(block);
+    BlockLedger ledger = breaking != null ? breaking.ledger() : data().ledger(block);
+    return ledger == null ? null : ledger.build();
+  }
+
+  public static void forgetBuild(BlockRef block) {
+    if (block == null) {
+      return;
+    }
+    WorldDataPort data = data();
+    BlockLedger ledger = data.ledger(block);
+    if (ledger != null && ledger.build() != null) {
+      data.setLedger(block, ledger.withBuild(null));
+    }
+  }
+
+  /** Stamps the crop as ripened by bone meal or an ability, for its current type. */
+  public static void markGrown(BlockRef crop) {
+    if (crop == null || crop.isAir()) {
+      return;
+    }
+    settle(crop);
+    WorldDataPort data = data();
+    BlockLedger ledger = data.ledger(crop);
+    data.setLedger(crop, (ledger == null ? new BlockLedger(null, null, null) : ledger).withGrown(crop.type()));
+  }
+
+  public static boolean isGrown(BlockRef crop) {
+    if (crop == null) {
+      return false;
+    }
+    Breaking breaking = breaking(crop);
+    if (breaking != null) {
+      return breaking.ledger() != null && breaking.ledger().grown() != null;
+    }
+    WorldDataPort data = data();
+    BlockLedger ledger = data.ledger(crop);
+    if (ledger == null || ledger.grown() == null) {
+      return false;
+    }
+    if (!ledger.grown().equals(crop.type())) {
+      data.setLedger(crop, ledger.withGrown(null));
+      return false;
+    }
+    return true;
   }
 
   public static boolean isPlayerPlaced(BlockRef block) {
@@ -125,7 +229,12 @@ public final class XpProvenance {
     settle(destination);
     WorldDataPort data = data();
     Placement stamp = data.placement(source);
+    BlockLedger ledger = data.ledger(source);
     data.clearPlacement(source);
+    if (ledger != null) {
+      data.setLedger(source, null);
+      data.setLedger(destination, ledger);
+    }
     if (stamp == null) {
       data.clearPlacement(destination);
       return;
@@ -145,7 +254,11 @@ public final class XpProvenance {
       return;
     }
     settle(block);
-    data().clearPlacement(block);
+    WorldDataPort data = data();
+    data.clearPlacement(block);
+    if (data.ledger(block) != null) {
+      data.setLedger(block, null);
+    }
   }
 
   public static void transferPistonMovement(List<BlockRef> movedBlocks, BlockFace direction) {
@@ -160,12 +273,15 @@ public final class XpProvenance {
       if (source == null) {
         continue;
       }
-      movements.add(new PlacementMovement(source, source.relative(direction), data.placement(source)));
+      movements.add(new PlacementMovement(source, source.relative(direction), data.placement(source), data.ledger(source)));
     }
     for (PlacementMovement movement : movements) {
       settle(movement.source());
       settle(movement.destination());
       data.clearPlacement(movement.source());
+      if (movement.ledger() != null) {
+        data.setLedger(movement.source(), null);
+      }
     }
     for (PlacementMovement movement : movements) {
       if (movement.stamp() == null) {
@@ -173,22 +289,35 @@ public final class XpProvenance {
       } else {
         data.setPlacement(movement.destination(), movement.stamp());
       }
+      if (movement.ledger() != null) {
+        data.setLedger(movement.destination(), movement.ledger());
+      }
     }
   }
 
   public static void recordBreak(BlockRef block) {
+    WorldDataPort data = data();
+    BlockLedger ledger = data.ledger(block);
+    if (ledger != null) {
+      data.setLedger(block, null);
+    }
     AdaptConfig.XpIntegrity config = AdaptConfig.get().getXpIntegrity();
     if (!config.isProvenanceEnabled()) {
+      if (ledger != null) {
+        holdThroughBreak(data, block, data.placement(block), ledger);
+      }
       return;
     }
 
     AdaptRuntimeTelemetry.recordProvenanceOp(System.currentTimeMillis());
-    WorldDataPort data = data();
     Placement stamp = data.placement(block);
     if (!hasPlacement(stamp)) {
+      if (ledger != null) {
+        holdThroughBreak(data, block, stamp, ledger);
+      }
       return;
     }
-    holdThroughBreak(data, block, stamp);
+    holdThroughBreak(data, block, stamp, ledger);
     int brokenAt = withinTtl(stamp.placedAt(), config.getPlacedBlockTtlMillis()) ? nowSeconds() : stamp.brokenAt();
     data.setPlacement(block, new Placement(0, brokenAt, stamp.bonemealedAt()));
   }
@@ -204,7 +333,9 @@ public final class XpProvenance {
     return stamp != null && withinTtl(stamp.brokenAt(), config.getReplaceDenyTtlMillis());
   }
 
+  /** Stamps a bone meal or ability growth; the crop is also marked grown, whatever the XP tracking config says. */
   public static void recordBonemeal(BlockRef block) {
+    markGrown(block);
     AdaptConfig.XpIntegrity config = AdaptConfig.get().getXpIntegrity();
     if (!config.isBonemealTrackingEnabled()) {
       return;
@@ -257,18 +388,21 @@ public final class XpProvenance {
     if (block == null) {
       return null;
     }
-    WorldDataPort data = data();
-    if (!BREAKING.isEmpty()) {
-      Breaking breaking = BREAKING.get(Spot.of(block));
-      if (breaking != null && breaking.data() == data && Engine.clock().tick() <= breaking.tick() + 1L) {
-        return breaking.before();
-      }
+    Breaking breaking = breaking(block);
+    return breaking != null ? breaking.before() : data().placement(block);
+  }
+
+  /** The hold of a block broken in this or the previous tick, or null. */
+  private static Breaking breaking(BlockRef block) {
+    if (BREAKING.isEmpty()) {
+      return null;
     }
-    return data.placement(block);
+    Breaking breaking = BREAKING.get(Spot.of(block));
+    return breaking != null && breaking.data() == data() && Engine.clock().tick() <= breaking.tick() + 1L ? breaking : null;
   }
 
   /** Keeps the pre-break stamp readable for the rest of the break; without a running core no tick would end it. */
-  private static void holdThroughBreak(WorldDataPort data, BlockRef block, Placement before) {
+  private static void holdThroughBreak(WorldDataPort data, BlockRef block, Placement before, BlockLedger ledger) {
     if (!Engine.isRunning()) {
       return;
     }
@@ -277,7 +411,7 @@ public final class XpProvenance {
       sweptTick = tick;
       BREAKING.values().removeIf((Breaking breaking) -> tick > breaking.tick() + 1L || breaking.data() != data);
     }
-    BREAKING.put(Spot.of(block), new Breaking(before, tick, data));
+    BREAKING.put(Spot.of(block), new Breaking(before, ledger, tick, data));
   }
 
   /** The block changed again after its break, so the stored stamp is the truth from now on. */
@@ -319,7 +453,7 @@ public final class XpProvenance {
     return (int) (M.ms() / 1000L);
   }
 
-  private record PlacementMovement(BlockRef source, BlockRef destination, Placement stamp) {
+  private record PlacementMovement(BlockRef source, BlockRef destination, Placement stamp, BlockLedger ledger) {
   }
 
   private record Spot(UUID world, BlockPos pos) {
@@ -329,6 +463,6 @@ public final class XpProvenance {
   }
 
   /** {@code data} is the store the stamp came from; a reinstalled store (a restarted core) ends the hold. */
-  private record Breaking(Placement before, long tick, WorldDataPort data) {
+  private record Breaking(Placement before, BlockLedger ledger, long tick, WorldDataPort data) {
   }
 }

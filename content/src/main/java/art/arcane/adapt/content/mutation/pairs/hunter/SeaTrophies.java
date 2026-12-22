@@ -83,7 +83,7 @@ public final class SeaTrophies extends PairAbility<SeaTrophies.Config> {
   @ConfigDescription("Clean kills in water roll sea trophies, rarely a nautilus shell or a drowned's trident.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance of the rare trophy at levels 1, 2 and 3.", impact = "Higher values find shells and tridents more often.")
-    double[] rareChanceByLevel = {0.03D, 0.05D, 0.08D};
+    double[] rareChanceByLevel = {0.08D, 0.15D, 0.25D};
     @ConfigDoc(value = "Chance of prismarine or an ink sac.", impact = "Higher values drop common sea trophies more often.")
     double commonChance = 0.5D;
   }

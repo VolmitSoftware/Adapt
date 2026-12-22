@@ -110,7 +110,7 @@ public final class HomegrownPortions extends PairAbility<HomegrownPortions.Confi
   @ConfigDescription("Food you craft or smelt from crops you harvested yourself rolls Provisioner a second time.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance of the second roll at levels 1, 2 and 3.", impact = "Higher values give extra portions more often.")
-    double[] chanceByLevel = {0.3D, 0.5D, 0.7D};
+    double[] chanceByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Extra portions the second roll gives.", impact = "Higher values give more food per roll.")
     int portions = 1;
     @ConfigDoc(value = "Dishes that count as food besides what the server calls edible, as ids without the minecraft prefix.", impact = "Adding ids lets more crafts roll.")

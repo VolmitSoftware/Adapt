@@ -7,14 +7,16 @@ import art.arcane.adapt.content.skill.SkillSeaborne;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -34,6 +36,19 @@ class BorrowedBreathTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void theDiverCanBorrowAirBeforeDrowningButNotTwiceInARow() {
+    bench.ability("chronos", "seaborne", AbilitySlot.THIRD, 3);
+    GuardBench.learnBorrowedTime(bench);
+    bench.player.setInWater(true);
+    bench.player.setRemainingAir(90);
+    bench.adapt.post(new PlayerToggleSneakEvent(bench.player, true));
+    assertThat(bench.player.remainingAir()).isEqualTo(bench.player.maximumAir());
+    bench.player.setRemainingAir(90);
+    bench.adapt.post(new PlayerToggleSneakEvent(bench.player, true));
+    assertThat(bench.player.remainingAir()).isEqualTo(90);
   }
 
   @Test

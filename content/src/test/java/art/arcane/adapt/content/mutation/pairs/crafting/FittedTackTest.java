@@ -66,6 +66,14 @@ class FittedTackTest {
     assertThat(hurtWolf(Forging.mark(FakeItem.tool("wolf_armor", 64), 10)).health()).isEqualTo(10D);
   }
 
+  @Test
+  void eachPieceOfTackPlaysItsOwnEquipSound() {
+    assertThat(FittedTack.tackSound(Id.minecraft("iron_horse_armor"), Id.minecraft("horse"))).isEqualTo(Id.minecraft("entity.horse.armor"));
+    assertThat(FittedTack.tackSound(Id.minecraft("wolf_armor"), Id.minecraft("wolf"))).isEqualTo(Id.minecraft("item.armor.equip_wolf"));
+    assertThat(FittedTack.tackSound(Id.minecraft("saddle"), Id.minecraft("camel"))).isEqualTo(Id.minecraft("entity.camel.saddle"));
+    assertThat(FittedTack.tackSound(null, Id.minecraft("donkey"))).isEqualTo(Id.minecraft("entity.horse.saddle"));
+  }
+
   private FakeLiving hurtWolf(ItemRef armor) {
     FakeLiving wolf = craft.bench.world.add(new FakeLiving(Id.minecraft("wolf"), new Loc(craft.bench.world, 3D, 61D, 3D)));
     wolf.trait(EntityTrait.TAMEABLE);

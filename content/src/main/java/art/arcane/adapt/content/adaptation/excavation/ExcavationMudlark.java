@@ -34,7 +34,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -105,7 +104,7 @@ public class ExcavationMudlark extends SimpleAdaptation<ExcavationMudlark.Config
     if (!preferenceEnabled(p, HASTE)) {
       return;
     }
-    if (!ItemKinds.isShovel(p.inventory().mainHand())) {
+    if (ShovelInHand.resolve(p) == null) {
       return;
     }
 
@@ -151,7 +150,7 @@ public class ExcavationMudlark extends SimpleAdaptation<ExcavationMudlark.Config
     }
 
     PlayerRef p = e.player();
-    if (!ItemKinds.isShovel(p.inventory().mainHand())) {
+    if (ShovelInHand.resolve(p) == null) {
       return;
     }
 
@@ -180,6 +179,12 @@ public class ExcavationMudlark extends SimpleAdaptation<ExcavationMudlark.Config
     }
 
     return p.world().blockAt(p.location()).skyLight() >= 14;
+  }
+
+  /** Mudlark's bonus drop chance at the player's level; 0 without Mudlark. */
+  public double bonusChance(PlayerRef player) {
+    int level = getActiveLevel(player);
+    return level > 0 ? getBonusChance(level) : 0D;
   }
 
   private double getBonusChance(int level) {

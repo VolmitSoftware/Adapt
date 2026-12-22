@@ -33,7 +33,7 @@ class TrophyTreatsTest {
   }
 
   @Test
-  void aCleanKillHealsAWolfByFour() {
+  void aCleanKillHealsAWolfByEight() {
     hunter.learn(AbilitySlot.THIRD, 1);
     hunter.bench.upgrade("hunter", StalkersTrail.class, 1);
     hunter.bench.player.setSneaking(true);
@@ -41,12 +41,12 @@ class TrophyTreatsTest {
     hunter.kill(hunter.zombie(0.5D, 2.5D));
     hunter.bench.advance(1);
 
-    assertThat(wolf.health()).isEqualTo(14D);
+    assertThat(wolf.health()).isEqualTo(18D);
     assertThat(wolf.hasEffect(HunterKit.STRENGTH)).isTrue();
   }
 
   @Test
-  void theTopLevelHealsByEight() {
+  void theTopLevelStopsAtFullHealth() {
     hunter.learn(AbilitySlot.THIRD, 3);
     hunter.bench.upgrade("hunter", StalkersTrail.class, 1);
     hunter.bench.player.setSneaking(true);
@@ -54,7 +54,7 @@ class TrophyTreatsTest {
     hunter.kill(hunter.zombie(0.5D, 2.5D));
     hunter.bench.advance(1);
 
-    assertThat(wolf.health()).isEqualTo(18D);
+    assertThat(wolf.health()).isEqualTo(20D);
   }
 
   @Test

@@ -105,12 +105,12 @@ public final class StoneListener extends PairAbility<StoneListener.Config> {
     @ConfigDoc(value = "Blocks around you mobs are shown within at levels 1, 2 and 3.", impact = "Higher values warn of mobs farther off.")
     int[] radiusByLevel = {6, 9, 12};
     @ConfigDoc(value = "Ticks the outlines stay at levels 1, 2 and 3.", impact = "Higher values keep mobs visible longer.")
-    int[] shownTicksByLevel = {40, 60, 80};
+    int[] shownTicksByLevel = {100, 160, 200};
     @ConfigDoc(value = "Most mobs outlined at once.", impact = "Higher values show crowds in full but send more displays.")
     int maxMobs = 12;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 10_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4000L};
     }
   }
 }

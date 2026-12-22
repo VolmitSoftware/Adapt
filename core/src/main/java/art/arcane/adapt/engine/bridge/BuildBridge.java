@@ -38,22 +38,34 @@ final class BuildBridge implements BuildRuntime {
     if (batch.keep() > 0) {
       engine.undoable(batch.keep());
     }
+    List<BuildBatch.Place> places = new ArrayList<>();
+    List<BuildBatches.Extra> extras = new ArrayList<>();
+    int engineSteps = 0;
     for (BuildBatch.Step step : batch.steps()) {
-      if (step instanceof BuildBatch.Place place) {
-        engine.place(place.block(), place.state(), place.unit());
-      } else if (step instanceof BuildBatch.Break broken) {
-        engine.breakWith(broken.block(), broken.durability(), broken.tool());
+      switch (step) {
+        case BuildBatch.Place place -> {
+          engine.place(place.block(), place.state(), place.unit());
+          places.add(place);
+          engineSteps++;
+        }
+        case BuildBatch.Break broken -> {
+          engine.breakWith(broken.block(), broken.durability(), broken.tool());
+          engineSteps++;
+        }
+        case BuildBatch.Drain drain -> extras.add(new BuildBatches.Fluid(engineSteps, drain.block(), true));
+        case BuildBatch.Flood flood -> extras.add(new BuildBatches.Fluid(engineSteps, flood.block(), false));
+        case BuildBatch.HotbarBreak hit ->
+            extras.add(new BuildBatches.HotbarBreak(engineSteps, hit.block(), hit.durability(), hit.tool()));
       }
     }
     art.arcane.adapt.engine.batch.BuildBatch built = engine.build();
-    List<art.arcane.adapt.engine.batch.BuildBatch.Step> engineSteps = built.steps();
-    for (int index = 0; index < engineSteps.size(); index++) {
-      if (engineSteps.get(index) instanceof art.arcane.adapt.engine.batch.BuildBatch.Place copied
-          && batch.steps().get(index) instanceof BuildBatch.Place place) {
-        faceUnits.put(copied.unit(), place.unit());
+    int placeIndex = 0;
+    for (art.arcane.adapt.engine.batch.BuildBatch.Step step : built.steps()) {
+      if (step instanceof art.arcane.adapt.engine.batch.BuildBatch.Place copied) {
+        faceUnits.put(copied.unit(), places.get(placeIndex++).unit());
       }
     }
-    return BuildBatches.get().start(built);
+    return BuildBatches.get().start(built, extras);
   }
 
   @Override
@@ -143,6 +155,11 @@ final class BuildBridge implements BuildRuntime {
       public void giveBack(ItemRef taken) {
         payment.giveBack(taken);
       }
+
+      @Override
+      public boolean refundOnUndo(ItemRef taken) {
+        return payment.refundOnUndo(taken);
+      }
     };
   }
 
@@ -155,6 +172,11 @@ final class BuildBridge implements BuildRuntime {
     @Override
     public void giveBack(ItemRef taken) {
       engine.giveBack(taken);
+    }
+
+    @Override
+    public boolean refundOnUndo(ItemRef taken) {
+      return engine.refundOnUndo(taken);
     }
   }
 }

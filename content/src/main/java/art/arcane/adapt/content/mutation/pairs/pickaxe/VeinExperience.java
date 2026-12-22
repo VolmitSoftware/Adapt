@@ -61,6 +61,6 @@ public final class VeinExperience extends PairAbility<VeinExperience.Config> {
   @ConfigDescription("Ores a Veinminer chain breaks drop more experience.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra experience share per chained ore at levels 1, 2 and 3.", impact = "Higher values drop more experience.")
-    double[] bonusByLevel = {0.25D, 0.50D, 0.75D};
+    double[] bonusByLevel = {0.5D, 0.75D, 1D};
   }
 }

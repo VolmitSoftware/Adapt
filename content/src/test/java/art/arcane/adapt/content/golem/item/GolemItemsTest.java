@@ -181,9 +181,9 @@ class GolemItemsTest extends AdaptTestBase {
   }
 
   @Test
-  void runeTiersOutsideOneToThreeAreRejected() {
+  void runeTiersOutsideOneToFourAreRejected() {
     assertThatThrownBy(() -> new GolemRune(GolemRuneType.MIGHT, 0)).isInstanceOf(IllegalArgumentException.class);
-    assertThatThrownBy(() -> new GolemRune(GolemRuneType.MIGHT, 4)).isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> new GolemRune(GolemRuneType.MIGHT, 5)).isInstanceOf(IllegalArgumentException.class);
   }
 
   @Test
@@ -210,7 +210,7 @@ class GolemItemsTest extends AdaptTestBase {
     assertThat(String.join("\n", dormant.lore()))
         .contains("Core: Guardian")
         .contains("Core: Gatherer")
-        .contains("Runes: Might ◆◆◇, Tide ◆◇◇")
+        .contains("Runes: Might ◆◆◇◇, Tide ◆◇◇◇")
         .contains("Health: 80/100");
   }
 
@@ -372,7 +372,7 @@ class GolemItemsTest extends AdaptTestBase {
         "golemancy:node/guard/extra",
         "golemancy:rune/might",
         "golemancy:rune/might/0",
-        "golemancy:rune/might/4",
+        "golemancy:rune/might/5",
         "golemancy:rune/might/x",
         "golemancy:dormant_golem",
         "golemancy:shattered_core",
@@ -432,7 +432,9 @@ class GolemItemsTest extends AdaptTestBase {
     assertThat(warnings).isEmpty();
     for (GolemRuneType aspect : GolemRuneType.values()) {
       GolemRuneType other = GolemRuneType.values()[(aspect.ordinal() + 1) % GolemRuneType.values().length];
-      for (int tier = GolemRuneType.MIN_TIER; tier <= GolemRuneType.MAX_TIER; tier++) {
+      // Tier IV comes only from a Runeforged boost, never from a plinth.
+      assertThat(defaults).doesNotContainKey(aspect.id() + "_" + GolemRuneType.MAX_TIER);
+      for (int tier = GolemRuneType.MIN_TIER; tier < GolemRuneType.MAX_TIER; tier++) {
         String id = aspect.id() + "_" + tier;
         ItemRef center = tier == GolemRuneType.MIN_TIER ? GolemItems.blankRune() : GolemItems.rune(new GolemRune(aspect, tier - 1));
         ItemRef wrongCenter = tier == GolemRuneType.MIN_TIER ? GolemItems.rune(new GolemRune(aspect, tier)) : GolemItems.rune(new GolemRune(other, tier - 1));
@@ -495,7 +497,7 @@ class GolemItemsTest extends AdaptTestBase {
 
   @Test
   void ingredientsReturnNullForUnknownIds() {
-    for (String id : List.of("minecraft:crook", "golemancy:core/blank", "golemancy:rune/might/4", "golemancy:dormant_golem", "golemancy:masterwork_heart")) {
+    for (String id : List.of("minecraft:crook", "golemancy:core/blank", "golemancy:rune/might/5", "golemancy:dormant_golem", "golemancy:masterwork_heart")) {
       assertThat(ingredient(id)).describedAs(id).isNull();
     }
     assertThat(GolemItems.ingredient(null)).isNull();

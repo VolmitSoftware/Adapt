@@ -104,7 +104,7 @@ public final class SpriteParticle extends SingleQuadParticle {
     @Override
     public float getQuadSize(float partialTick) {
         float progress = Math.clamp((age + partialTick) / Math.max(1, lifetime), 0.0F, 1.0F);
-        float cap = SpriteDefinitions.cap(definition.motion());
+        float cap = definition.cap();
         float size = Math.min(cap, Mth.lerp(progress, definition.sizeStart(), definition.sizeEnd()) * scale);
         return size * ClientFx.eyeShrink(x, y, z, size, partialTick);
     }

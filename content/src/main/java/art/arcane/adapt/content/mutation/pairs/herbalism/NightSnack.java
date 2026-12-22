@@ -89,10 +89,10 @@ public final class NightSnack extends PairAbility<NightSnack.Config> {
   @ConfigDescription("Eating a golden carrot or glow berries while sneaking makes you invisible at once.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long you stay hidden at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep you unseen longer.")
-    long[] hiddenMillisByLevel = {3_000L, 5_000L, 8_000L};
+    long[] hiddenMillisByLevel = {5000L, 8000L, 12_000L};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{60_000L, 45_000L, 30_000L};
+      cooldownMillisByLevel = new long[]{30_000L, 22_000L, 15_000L};
     }
   }
 }

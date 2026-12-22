@@ -98,7 +98,7 @@ public final class CraftedTreats extends PairAbility<CraftedTreats.Config> {
   @ConfigDescription("Food you craft with Provisioner can be fed to your pets, healing them well and lending them Pack Leader Aura's speed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long a treat speeds the pet at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep pets fast for longer.")
-    long[] speedMillisByLevel = {5_000L, 10_000L, 15_000L};
+    long[] speedMillisByLevel = {20_000L, 40_000L, 60_000L};
     @ConfigDoc(value = "Health a treat restores, twice what a plain feed gives.", impact = "Higher values heal pets more per treat.")
     double healing = 8D;
     @ConfigDoc(value = "Speed amplifier a treat gives, 0 for Speed I.", impact = "Higher values make pets faster.")

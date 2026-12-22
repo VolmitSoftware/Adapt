@@ -4,6 +4,12 @@ import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.api.fx.SkillMaterial;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -36,6 +42,7 @@ import java.util.UUID;
  */
 public final class RiftPlacement extends PairAbility<RiftPlacement.Config> {
   private static final Id PEARL = Id.minecraft("ender_pearl");
+  private static final Id PORTAL_FILL = Id.minecraft("block.end_portal_frame.fill");
   private final Map<UUID, Integer> charge = playerState();
 
   public RiftPlacement(MutationSlot slot) {
@@ -63,7 +70,8 @@ public final class RiftPlacement extends PairAbility<RiftPlacement.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    BlockRef spot = ArchitectReach.aimed(player, byLevel(getConfig().reachByLevel, use.level()));
+    BlockHit hit = ArchitectReach.aimedHit(player, byLevel(getConfig().reachByLevel, use.level()));
+    BlockRef spot = hit == null ? null : hit.block();
     if (spot == null || spot.center().distanceSquared(player.eyeLocation()) <= ArchitectReach.VANILLA_REACH * ArchitectReach.VANILLA_REACH
         || !ArchitectReach.placeHeld(this, player, spot)) {
       return Outcome.MISSED;
@@ -78,11 +86,27 @@ public final class RiftPlacement extends PairAbility<RiftPlacement.Config> {
       }
     }
     charge.put(player.uuid(), used);
-    cue(spot.center(), FxCue.of(ArchitectDeclarations.Cues.RIFT_SEAM), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback
-        .burst(Particles.PORTAL, 12, 0.5D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.4F, 1.6F));
+    Vec3 face = face(hit, player.eyeLocation().direction());
+    Vec3 plane = face.multiply(-0.49D);
+    cue(spot.center(), new FxCue(ArchitectDeclarations.Cues.RIFT_PLACE, FxArgs.builder().vector("face", face).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fallback) -> ArchitectPlain.square(fallback, Particles.PORTAL,
+            plane, face, 0.57D)
+        .sound(PORTAL_FILL, 0.4F, 1.3F));
+    Vec3 beside = face.cross(Math.abs(face.y()) > 0.5D ? new Vec3(1D, 0D, 0D) : Vec3.UP).normalize().multiply(0.8D);
+    ArchitectPlain.packCard(this, spot.center().add(plane.add(beside)).add(face.multiply(0.01D)), player, PackLook.RIFT_TEAR,
+        SkillMaterial.RIFT_VIOLET, 0.5D, ArchitectPlain.cardFacing(face), 8);
     return Outcome.INSTANT;
+  }
+
+  /**
+   * The face the new block was set against as a unit vector from the struck block toward the spot: the struck face, or
+   * against the look's dominant axis when the trace gave none.
+   */
+  static Vec3 face(BlockHit hit, Vec3 look) {
+    if (hit.face() != null && hit.face() != BlockFace.SELF) {
+      return ArchitectPlain.unit(hit.face());
+    }
+    return ArchitectPlain.dominant(look, true);
   }
 
   @ConfigDescription("With a pearl in the off hand, blocks are placed far beyond your reach.")

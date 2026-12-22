@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 
@@ -30,5 +31,32 @@ final class HandTopUp {
         player.inventory().setMainHand(template.copyWithAmount((empty ? 0 : held.amount()) + added));
       }
     }, 1);
+  }
+
+  /** Whether the store holds any stack like {@code like}. */
+  static boolean stored(InventoryRef store, ItemRef like) {
+    for (int slot = 0; slot < store.size(); slot++) {
+      ItemRef stored = store.item(slot);
+      if (stored != null && !stored.isEmpty() && stored.isSimilar(like)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Takes up to {@code most} items like {@code like} out of the store; how many it took. */
+  static int pull(InventoryRef store, ItemRef like, int most) {
+    int taken = 0;
+    for (int slot = 0; slot < store.size() && taken < most; slot++) {
+      ItemRef stored = store.item(slot);
+      if (stored == null || stored.isEmpty() || !stored.isSimilar(like)) {
+        continue;
+      }
+      int take = Math.min(most - taken, stored.amount());
+      stored.setAmount(stored.amount() - take);
+      store.setItem(slot, stored.amount() <= 0 ? null : stored);
+      taken += take;
+    }
+    return taken;
   }
 }

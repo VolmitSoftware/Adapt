@@ -60,7 +60,7 @@ class FortuneAnglersTest extends GolemAbilityTest {
 
     assertThat(cargo).hasSize(2);
     assertThat(CATCHES).contains(GolemState.decodeItem(cargo.get(1)).type());
-    assertThat(anglers.waitMultiplier(golem.handle())).isCloseTo(0.9D, within(1.0E-9D));
+    assertThat(anglers.waitMultiplier(golem.handle())).isCloseTo(0.85D, within(1.0E-9D));
   }
 
   @Test

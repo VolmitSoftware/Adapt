@@ -62,7 +62,7 @@ class BottledSeasonTest {
     AuraBench.use(bench, composter);
 
     assertThat(composter.state().property("level")).isEqualTo("8");
-    assertThat(AuraBench.stored(bench)).isEqualTo(40D);
+    assertThat(AuraBench.stored(bench)).isEqualTo(80D);
   }
 
   @Test
@@ -78,7 +78,7 @@ class BottledSeasonTest {
   }
 
   @Test
-  void theSecondLevelFillsABeehiveForHalfACharge() {
+  void theSecondLevelFillsABeehiveForASixthOfACharge() {
     bench.ability("chronos", "herbalism", AbilitySlot.SECOND, 2);
     WatchBench.learnTimeLord(bench);
     BlockRef hive = place(FakeBlockState.of("beehive").with("honey_level", "0"));
@@ -87,7 +87,7 @@ class BottledSeasonTest {
     AuraBench.use(bench, hive);
 
     assertThat(hive.state().property("honey_level")).isEqualTo("5");
-    assertThat(AuraBench.stored(bench)).isEqualTo(70D);
+    assertThat(AuraBench.stored(bench)).isEqualTo(90D);
   }
 
   private BlockRef place(BlockStateRef state) {

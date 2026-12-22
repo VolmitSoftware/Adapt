@@ -39,6 +39,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -61,8 +62,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
-
+import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.function.ToDoubleFunction;
 public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config> {
   public static final Id ID = Id.adapt("stealth/shadowmeld");
   public static final PlayerPreference<Gesture> GESTURE = PlayerPreference.of("gesture", Gesture.class, Gesture.AUTOMATIC, List.of(
@@ -72,6 +74,9 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
   private final Map<UUID, Long> lastArmPress = playerState();
   private final Cooldowns meldXp = cooldowns();
   private static final Set<UUID> MELDED = ConcurrentHashMap.newKeySet();
+  private static final Map<Id, Predicate<PlayerInteractEvent>> EXEMPT_INTERACTIONS = new ConcurrentHashMap<>();
+  private static final Map<Id, ToDoubleFunction<PlayerRef>> DELAY_SCALES = new ConcurrentHashMap<>();
+  private static final Map<UUID, Long> SPARED = new ConcurrentHashMap<>();
   private static final int HARD_MAX_ACTIVE_SESSIONS = 2_048;
   static final long CANDIDATE_SCAN_INTERVAL_MILLIS = 250L;
   static final int MAX_CANDIDATE_VISITS_PER_TICK = 256;
@@ -112,6 +117,100 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
 
   public static boolean isMelded(PlayerRef player) {
     return player != null && MELDED.contains(player.uuid());
+  }
+
+  /** Interactions an exemption accepts do not break the meld. */
+  public static Subscription exemptInteraction(Id source, Predicate<PlayerInteractEvent> exempt) {
+    EXEMPT_INTERACTIONS.put(source, exempt);
+    return () -> EXEMPT_INTERACTIONS.remove(source, exempt);
+  }
+
+  /** Until {@code untilMillis} the player's interactions and attacks on creatures do not break the meld; attacks on players still do. */
+  public static void spare(PlayerRef player, long untilMillis) {
+    if (player == null || untilMillis <= AdaptApi.clock().millis()) {
+      return;
+    }
+    if (SPARED.size() >= HARD_MAX_ACTIVE_SESSIONS) {
+      long now = AdaptApi.clock().millis();
+      SPARED.values().removeIf((Long until) -> until <= now);
+    }
+    SPARED.merge(player.uuid(), untilMillis, Math::max);
+  }
+
+  private static boolean spared(UUID player) {
+    Long until = SPARED.get(player);
+    return until != null && until > AdaptApi.clock().millis();
+  }
+
+  /** Divides the meld delay by every active scale above zero. */
+  public static Subscription delayScale(Id source, ToDoubleFunction<PlayerRef> scale) {
+    DELAY_SCALES.put(source, scale);
+    return () -> DELAY_SCALES.remove(source, scale);
+  }
+
+  static long scaledDelay(long delay, double divisor) {
+    return divisor > 0D && Double.isFinite(divisor) ? Math.round(delay / divisor) : delay;
+  }
+
+  private static double delayDivisor(PlayerRef player) {
+    double divisor = 1D;
+    for (ToDoubleFunction<PlayerRef> scale : DELAY_SCALES.values()) {
+      double value = scale.applyAsDouble(player);
+      if (value > 0D && Double.isFinite(value)) {
+        divisor *= value;
+      }
+    }
+    return divisor;
+  }
+
+  /**
+   * Melds the player for {@code ticks} without the sneak gesture or Shadowmeld itself, and mobs hunting them let go;
+   * acting or taking damage still breaks it. False when no session can open.
+   */
+  public boolean meld(PlayerRef player, int ticks) {
+    if (player == null || ticks <= 0 || !player.isOnline()) {
+      return false;
+    }
+    MeldSession session = coordinator.get(player.uuid());
+    if (session == null) {
+      session = new MeldSession(player, player.uuid());
+      if (!coordinator.admit(player.uuid(), session)) {
+        return false;
+      }
+    }
+    session.forcedUntil = Math.max(session.forcedUntil, AdaptApi.clock().millis() + (ticks * 50L));
+    if (!session.melded) {
+      enterMeld(session, false);
+    }
+    StealthSmoke.shakeOff(player, StealthCore.HARD_MAX_STEALTH_RADIUS);
+    return true;
+  }
+
+  /** {@link #meld} through the registered Shadowmeld, for callers that hold no instance; does nothing when it is not loaded. */
+  public static void grant(PlayerRef player, int ticks) {
+    StealthShadowmeld shadowmeld = AdaptApi.content().adaptation(ID).filter(StealthShadowmeld.class::isInstance)
+        .map(StealthShadowmeld.class::cast).orElse(null);
+    if (shadowmeld != null) {
+      shadowmeld.meld(player, ticks);
+    }
+  }
+
+  /** Melds a sneaking player who has Shadowmeld at once, skipping the meld delay. */
+  public boolean start(PlayerRef player) {
+    if (player == null || !player.isOnline() || !player.isSneaking() || getActiveLevel(player) <= 0) {
+      return false;
+    }
+    MeldSession session = coordinator.get(player.uuid());
+    if (session == null) {
+      session = new MeldSession(player, player.uuid());
+      if (!coordinator.admit(player.uuid(), session)) {
+        return false;
+      }
+    }
+    if (!session.melded) {
+      enterMeld(session, true);
+    }
+    return true;
   }
 
   static long computeMeldDelay(long startMillis, long endMillis, int level, int maxLevel) {
@@ -161,11 +260,14 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
   public void on(PlayerToggleSneakEvent e) {
     PlayerRef player = e.player();
     if (!e.isSneaking()) {
-      endSession(coordinator.get(player.uuid()), true);
+      MeldSession session = coordinator.get(player.uuid());
+      if (session == null || !session.forced()) {
+        endSession(session, true);
+      }
       return;
     }
     if (preference(player, GESTURE) == Gesture.DOUBLE) {
-      long now = System.currentTimeMillis();
+      long now = AdaptApi.clock().millis();
       Long last = lastArmPress.put(player.uuid(), now);
       if (last == null || now - last > 350L) {
         return;
@@ -179,6 +281,7 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
   public void on(PlayerQuitEvent e) {
     endSession(coordinator.get(e.player().uuid()), false);
     MELDED.remove(e.player().uuid());
+    SPARED.remove(e.player().uuid());
   }
 
   @Handle(priority = EventPriority.LOWEST)
@@ -201,6 +304,10 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
         && masterworked(player)) {
       return;
     }
+    if (e.entity() instanceof LivingRef victim && !(victim instanceof PlayerRef)
+        && (spared(player.uuid()) || StealthCore.isQuietHit(player.uuid(), victim.uuid()))) {
+      return;
+    }
     MeldSession session = coordinator.get(player.uuid());
     if (session != null) {
       session.struck = true;
@@ -217,12 +324,20 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
 
   @Handle
   public void onInteract(PlayerInteractEvent e) {
+    if (spared(e.player().uuid())) {
+      return;
+    }
+    for (Predicate<PlayerInteractEvent> exempt : EXEMPT_INTERACTIONS.values()) {
+      if (exempt.test(e)) {
+        return;
+      }
+    }
     resetSession(e.player(), true);
   }
 
   @Override
   public void onTick() {
-    List<PlayerProfile> candidates = learnedCandidates(System.currentTimeMillis());
+    List<PlayerProfile> candidates = learnedCandidates(AdaptApi.clock().millis());
     CandidateBatch batch = candidateBatch(candidates.size(), candidateCursor);
     candidateCursor = batch.nextCursor;
     for (int index = batch.start; index < batch.end; index++) {
@@ -256,9 +371,18 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
 
   private void evaluate(MeldSession session) {
     PlayerRef player = session.player;
-    if (!coordinator.isCurrent(session.id, session) || !player.isOnline() || getActiveLevel(player) <= 0
-        || !player.isSneaking()) {
+    boolean forced = session.forced();
+    if (!coordinator.isCurrent(session.id, session) || !player.isOnline()
+        || (!forced && (getActiveLevel(player) <= 0 || !player.isSneaking()))) {
       endSession(session, true);
+      return;
+    }
+    if (forced) {
+      if (session.melded) {
+        applyInvisibility(session);
+      } else {
+        enterMeld(session, false);
+      }
       return;
     }
 
@@ -274,14 +398,14 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
       return;
     }
 
-    long now = System.currentTimeMillis();
+    long now = AdaptApi.clock().millis();
     if (session.eligibleSince == 0L) {
       session.eligibleSince = now;
     }
     if (!session.melded) {
-      long delay = getMeldDelay(getActiveLevel(player));
+      long delay = scaledDelay(getMeldDelay(getActiveLevel(player)), delayDivisor(player));
       if (now - session.eligibleSince >= (session.struck ? Nightcloak.delay(this, player, delay) : delay)) {
-        enterMeld(session);
+        enterMeld(session, true);
       }
       return;
     }
@@ -298,22 +422,28 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     coordinator.admit(playerId, new MeldSession(player, playerId));
   }
 
-  private void enterMeld(MeldSession session) {
+  private void enterMeld(MeldSession session, boolean reward) {
     PlayerRef player = session.player;
     session.melded = true;
     session.struck = false;
     MELDED.add(session.id);
     HudStatus.toggle(session.id, this, true);
     applyInvisibility(session);
+    if (reward) {
+      rewardMeld(session, player);
+    }
+    cue(player.location().add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("veil_enter")),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.SMOKE, 1, 0, -0.74D, 0, 0.06D, 0.004D));
+  }
+
+  private void rewardMeld(MeldSession session, PlayerRef player) {
     addStat(player, "stealth.shadowmeld.melds", 1);
     // Pays at most once per level-one meld delay, so re-sneaking for fast melds earns no more than slow ones.
     if (meldXp.isReady(session.id, getConfig().meldDelayStartMillis)) {
       meldXp.mark(session.id);
       xp(player, getConfig().xpOnMeld);
     }
-    cue(player.location().add(0, 1.0D, 0), FxCue.of(StealthDeclarations.cue("veil_enter")),
-        FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter fx) -> fx.particle(Particles.SMOKE, 1, 0, -0.74D, 0, 0.06D, 0.004D));
   }
 
   private void resetSession(PlayerRef player, boolean feedback) {
@@ -325,6 +455,7 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
 
   private void resetMeld(MeldSession session, boolean feedback) {
     session.eligibleSince = 0L;
+    session.forcedUntil = 0L;
     if (!session.melded) {
       return;
     }
@@ -369,6 +500,7 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
   public void unregister() {
     List<MeldSession> sessions = coordinator.clear();
     MELDED.clear();
+    SPARED.clear();
     for (MeldSession session : sessions) {
       AdaptApi.scheduler().runEntity(session.player, () -> removeInvisibility(session));
     }
@@ -399,10 +531,15 @@ public class StealthShadowmeld extends SimpleAdaptation<StealthShadowmeld.Config
     private volatile boolean appliedInvisibility;
     /** Whether the player's own attack broke the meld this session last formed. */
     private volatile boolean struck;
+    private volatile long forcedUntil;
 
     private MeldSession(PlayerRef player, UUID id) {
       this.player = player;
       this.id = id;
+    }
+
+    private boolean forced() {
+      return forcedUntil > AdaptApi.clock().millis();
     }
   }
 

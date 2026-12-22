@@ -66,7 +66,7 @@ public final class BoneDirt extends PairAbility<BoneDirt.Config> {
   @ConfigDescription("Digging dirt, soul sand and soul soil with a shovel turns up bones.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a dig turns up bones at levels 1, 2 and 3.", impact = "Higher values find bones more often.")
-    double[] chanceByLevel = {0.1D, 0.15D, 0.2D};
+    double[] chanceByLevel = {0.15D, 0.25D, 0.4D};
     @ConfigDoc(value = "Bones per find at levels 1, 2 and 3.", impact = "Higher values find more at once.")
     int[] bonesByLevel = {1, 1, 2};
   }

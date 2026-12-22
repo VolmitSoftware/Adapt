@@ -4,12 +4,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.mutation.BlockUse;
@@ -27,7 +31,9 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.Map;
 import java.util.UUID;
@@ -72,6 +78,9 @@ public final class DropShaft extends PairAbility<DropShaft.Config> {
     if (shaft != null && shaft.task != null) {
       shaft.task.cancel();
     }
+    if (shaft != null && shaft.fall != null) {
+      shaft.fall.end();
+    }
   }
 
   @Override
@@ -85,6 +94,8 @@ public final class DropShaft extends PairAbility<DropShaft.Config> {
       shafts.remove(player.uuid(), shaft);
       return Outcome.MISSED;
     }
+    shaft.fall = Fx.attach(this, player, new FxCue(PickaxesDeclarations.CUE_SHAFT_FALL,
+        FxArgs.builder().integer("ticks", shaft.ticksLeft).build()), FxKind.AESTHETIC, player);
     AxeMotion.grant(player, PickaxesDeclarations.KERNEL_DROP_SHAFT, new MotionTuning(use.level(),
         Map.of("active", 1D, "maxFall", CUSHIONED_FALL)));
     return Outcome.lasting(player, shaft.ticksLeft);
@@ -96,9 +107,11 @@ public final class DropShaft extends PairAbility<DropShaft.Config> {
     Loc feet = player.location();
     BlockRef below = player.world().blockAt(feet.blockX(), (int) Math.floor(feet.y() - 0.01D), feet.blockZ());
     if (shaft.left > 0 && !below.isAir() && feet.y() - (below.y() + 1D) < 0.2D && breakable(player, below)) {
-      cue(below.center(), new FxCue(PickaxesDeclarations.CUE_SHAFT_CRUMB, FxArgs.builder().id("block", below.type()).build()),
+      Vec3 floor = below.center().position().subtract(feet.position()).add(0D, -0.45D, 0D);
+      cue(feet, new FxCue(PickaxesDeclarations.CUE_SHAFT_CRUMB, FxArgs.builder().id("block", below.type())
+              .vector("at", below.center().position()).build()),
           FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-          .particle(Particles.blockCrack(below.state()), 6, 0, 0.3D, 0, 0.3D, 0.0D));
+          .particle(Particles.blockCrack(below.state()), 6, floor.x(), floor.y(), floor.z(), 0.3D, 0.02D));
       if (BonusBreaks.breakBlock(player, below, 1)) {
         shaft.left--;
       } else {
@@ -108,8 +121,29 @@ public final class DropShaft extends PairAbility<DropShaft.Config> {
     if (shaft.ticksLeft <= 0 || !player.isOnline() || (shaft.left <= 0 && player.isOnGround())) {
       shafts.remove(player.uuid(), shaft);
       shaft.task.cancel();
+      if (shaft.fall != null) {
+        shaft.fall.end();
+      }
+      if (player.isOnline() && player.isOnGround()) {
+        land(player);
+      }
       AxeMotion.grant(player, PickaxesDeclarations.KERNEL_DROP_SHAFT, MotionTuning.ofLevel(0));
     }
+  }
+
+  /** The cushioned landing: a low heave of the floor block and a dust ring at the feet. */
+  private void land(PlayerRef player) {
+    Loc feet = player.location();
+    BlockRef floor = player.world().blockAt(feet.blockX(), (int) Math.floor(feet.y() - 0.01D), feet.blockZ());
+    if (floor.isAir()) {
+      return;
+    }
+    BlockStateRef state = floor.state();
+    cue(feet, new FxCue(PickaxesDeclarations.CUE_SHAFT_LAND, FxArgs.builder().id("block", floor.type()).build()),
+        FxPriority.TRAIL, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .particle(Particles.blockCrack(state), 8, 0D, 0.05D, 0D, 0.4D, 0.02D)
+            .particle(Particles.dust(SkillMaterial.KINETICS_IMPACT, 0.6F), 2, 0D, 0.1D, 0D, 0.3D, 0D)
+            .sound(Sounds.BLOCK_WOOL_FALL, 0.7F, 0.8F));
   }
 
   private boolean breakable(PlayerRef player, BlockRef block) {
@@ -123,6 +157,7 @@ public final class DropShaft extends PairAbility<DropShaft.Config> {
     int left;
     int ticksLeft;
     TaskHandle task;
+    FxAttach fall;
 
     Shaft(int left, int ticksLeft) {
       this.left = left;

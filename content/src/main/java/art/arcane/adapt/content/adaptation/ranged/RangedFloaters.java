@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -144,12 +145,11 @@ public class RangedFloaters extends SimpleAdaptation<RangedFloaters.Config> {
     RangedSnares.levitate(target, getDurationTicks(level), getAmplifier(level));
 
     int amp = getAmplifier(level);
-    cue(target, FxCue.of(RangedFidelity.CUE_FLOATERS), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
-        (FxEmitter emitter) -> {
+    cue(target, new FxCue(RangedFidelity.CUE_FLOATERS, FxArgs.builder().integer("amp", amp).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, owner, (FxEmitter emitter) -> {
           GearRigs.crown(this, target.location(), 0.3D, 0.7D + (amp * 0.2D), 1.2D, Id.minecraft("white_stained_glass"), 12, FxKind.AESTHETIC, owner,
               GearRigs.FALLBACK);
-          emitter.column(Particles.END_ROD, 4, 2.2D)
-              .chord(Sounds.ENTITY_SHULKER_SHOOT, 0.6F, 1.45F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.4F, 1.2F);
+          emitter.column(Particles.END_ROD, 4, 2.2D).sound(Sounds.ENTITY_PHANTOM_FLAP, 0.4F, 1.6F);
         });
     rewardProc(authorization.ownerId());
   }

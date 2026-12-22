@@ -14,6 +14,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** Hunter leading Enchanting, third ability: Rune Trail reads a trailed mob's enchantments. */
 class RuneTrailTest {
@@ -33,6 +34,17 @@ class RuneTrailTest {
   @AfterEach
   void stop() {
     hunter.close();
+  }
+
+  @Test
+  void onlyReadingTheMarkedGearOpensTheDamageBonus() {
+    hunter.relearn(AbilitySlot.THIRD, 3);
+    HunterMob quarry = follow(true);
+    hunter.tick(AbilitySlot.THIRD);
+    double studied = hunter.bench.kit.hit(hunter.bench.player, quarry, 5D, false).damage();
+    trail.wounds.forget(hunter.bench.player.uuid());
+    double ordinary = hunter.bench.kit.hit(hunter.bench.player, quarry, 5D, false).damage();
+    assertThat(studied).isCloseTo(ordinary * 1.4D, within(1.0E-6D));
   }
 
   @Test
@@ -67,7 +79,7 @@ class RuneTrailTest {
     assertThat(hunter.bench.player.actionBars()).noneSatisfy((String bar) -> assertThat(bar).contains("Protection"));
   }
 
-  private void follow(boolean trailed) {
+  private HunterMob follow(boolean trailed) {
     HunterMob zombie = hunter.zombie(0.5D, 6.5D);
     FakeItem helmet = FakeItem.of("iron_helmet");
     helmet.setEnchantment(Id.minecraft("protection"), 2);
@@ -78,5 +90,6 @@ class RuneTrailTest {
     if (trailed) {
       trail.wounds.mark(hunter.bench.player, zombie, 2_000L, 32D, 64);
     }
+    return zombie;
   }
 }

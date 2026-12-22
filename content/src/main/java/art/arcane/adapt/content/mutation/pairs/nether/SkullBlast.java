@@ -108,7 +108,7 @@ public final class SkullBlast extends PairAbility<SkullBlast.Config> {
     int[] radiusByLevel = {1, 2, 3};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4000L};
     }
   }
 }

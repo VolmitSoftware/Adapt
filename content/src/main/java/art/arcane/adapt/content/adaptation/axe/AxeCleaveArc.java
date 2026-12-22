@@ -6,11 +6,13 @@ import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.content.skill.AxesDeclarations;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -28,6 +30,10 @@ import java.util.function.Consumer;
  */
 public final class AxeCleaveArc {
   private static final long CLEAVE_MARK_MS = 250L;
+  /** Height of the swing band over the feet. */
+  public static final double WAIST = 0.9D;
+  static final double MIN_REACH = 2D;
+  static final double MAX_REACH = 6D;
   private final Map<UUID, Long> cleaving = new ConcurrentHashMap<>();
   private final Adaptation<?> owner;
   private final BooleanSupplier ignorePassiveMobs;
@@ -109,18 +115,62 @@ public final class AxeCleaveArc {
     cleaving.clear();
   }
 
-  /** The sweep arc a capable client draws: the swing's look, the arc's real radius and half angle, and its hits. */
-  public static FxCue cue(Vec3 look, double radius, double halfArcDegrees, int hits) {
-    return new FxCue(AxesDeclarations.CUE_CLEAVE, FxArgs.builder()
-        .number("radius", radius)
-        .number("yaw", arcStart(look, halfArcDegrees))
+  /**
+   * The swing band a capable client draws, anchored at the swinger's feet: {@code yaw} is the look yaw, the centre of
+   * the arc, {@code span} its full width, {@code reach} how far out it runs and {@code left} a left main arm.
+   */
+  public static FxCue cue(Id id, Vec3 look, boolean leftHanded, double reach, double halfArcDegrees, int hits) {
+    return new FxCue(id, FxArgs.builder()
+        .number("yaw", yaw(look))
         .number("span", halfArcDegrees * 2D)
+        .number("reach", reach)
         .integer("hits", hits)
+        .flag("left", leftHanded)
         .build());
   }
 
-  /** Degrees in the x-z plane, measured from +X toward +Z, where an arc centred on {@code look} starts. */
-  static double arcStart(Vec3 look, double halfArcDegrees) {
-    return Math.toDegrees(Math.atan2(look.z(), look.x())) - halfArcDegrees;
+  /** Minecraft yaw, in degrees, of {@code look}: 0 along +Z, 90 along -X. */
+  static double yaw(Vec3 look) {
+    return Math.toDegrees(Math.atan2(-look.x(), look.z()));
+  }
+
+  /**
+   * How far the band runs: the farthest struck target's level distance from {@code feet}, primary included, plus half
+   * a block, kept within 2 to 6.
+   */
+  public static double reach(Loc feet, LivingRef primary, List<LivingRef> struck) {
+    double farthest = level(feet, primary);
+    for (LivingRef target : struck) {
+      farthest = Math.max(farthest, level(feet, target));
+    }
+    return Math.max(MIN_REACH, Math.min(MAX_REACH, farthest + 0.5D));
+  }
+
+  private static double level(Loc feet, LivingRef target) {
+    Vec3 at = target.location().position();
+    double dx = at.x() - feet.x();
+    double dz = at.z() - feet.z();
+    return Math.sqrt(dx * dx + dz * dz);
+  }
+
+  /** The level unit vector of {@code look}, +Z when looking straight up or down. */
+  public static Vec3 level(Vec3 look) {
+    Vec3 flat = new Vec3(look.x(), 0D, look.z());
+    return flat.lengthSquared() < 1.0E-6D ? new Vec3(0D, 0D, 1D) : flat.normalize();
+  }
+
+  /** The level direction of the band's head, the off-hand end of an arc of {@code halfArcDegrees} round {@code look}. */
+  public static Vec3 head(Vec3 look, boolean leftHanded, double halfArcDegrees) {
+    Vec3 ahead = level(look);
+    Vec3 main = new Vec3(-ahead.z(), 0D, ahead.x()).multiply(leftHanded ? -1D : 1D);
+    double half = Math.toRadians(halfArcDegrees);
+    return ahead.multiply(Math.cos(half)).subtract(main.multiply(Math.sin(half)));
+  }
+
+  /** The particle arc for players without the band: {@code points} along the real reach and span, waist high at the feet. */
+  public static void fallbackArc(FxEmitter fx, ParticleSpec particle, Vec3 look, double reach, double halfArcDegrees, int points) {
+    Vec3 ahead = level(look);
+    double start = Math.atan2(ahead.z(), ahead.x()) - Math.toRadians(halfArcDegrees);
+    fx.arc(particle, reach, points, start, Math.toRadians(halfArcDegrees * 2D), WAIST);
   }
 }

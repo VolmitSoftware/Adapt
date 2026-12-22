@@ -15,12 +15,16 @@ import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
+import java.util.UUID;
+
 /**
- * Discovery leading Trag'oul, third ability: each structure type you find for the first time raises a free Skeletal
- * Servant beside you for a while. It needs no bones; it joins your pack while it lasts.
+ * Discovery leading Trag'oul, third ability: stepping into a generated structure you have not stood in lately raises a
+ * free Skeletal Servant beside you for a while. It needs no bones; it joins your pack while it lasts.
  */
 public final class PilgrimsServant extends PairAbility<PilgrimsServant.Config> {
-  private final FirstSight firsts = new FirstSight("pilgrims-servant");
+  final Map<UUID, Map<String, Long>> entered = playerState();
+  private final StructureEntries entries = new StructureEntries(entered);
 
   public PilgrimsServant(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bone_block"));
@@ -43,11 +47,8 @@ public final class PilgrimsServant extends PairAbility<PilgrimsServant.Config> {
       PlayerRef player = data.player();
       if (player != null) {
         AdaptApi.scheduler().runEntity(player, () -> {
-          if (getActiveLevel(player) <= 0) {
-            return;
-          }
-          FirstSight.Visit visit = firsts.check(data, player);
-          if (visit != null && visit.kind() == FirstSight.Kind.STRUCTURE) {
+          if (getActiveLevel(player) > 0 && player.isOnGround()
+              && entries.entered(player, System.currentTimeMillis(), getConfig().revisitMillis) != null) {
             fire(player, null, player.location(), false);
           }
         });
@@ -74,9 +75,15 @@ public final class PilgrimsServant extends PairAbility<PilgrimsServant.Config> {
     return Math.max(20, byLevel(getConfig().lifetimeTicksByLevel, level));
   }
 
-  @ConfigDescription("Each new structure type you find raises a free Skeletal Servant beside you for a while.")
+  @ConfigDescription("Walking into a structure you have not been in lately raises a free Skeletal Servant beside you for a while.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the servant stays at levels 1, 2 and 3, in ticks.", impact = "Higher values keep the servant longer.")
-    int[] lifetimeTicksByLevel = {600, 900, 1200};
+    int[] lifetimeTicksByLevel = {1200, 1800, 2400};
+    @ConfigDoc(value = "How long you must stay out of a structure before walking in counts again, in milliseconds.", impact = "Higher values raise servants at the same place less often.")
+    long revisitMillis = 1_200_000L;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{90_000L, 60_000L, 45_000L};
+    }
   }
 }

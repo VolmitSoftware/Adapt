@@ -1,9 +1,14 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.AdaptTestBase;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.golem.GolemActResult;
 import art.arcane.adapt.content.golem.GolemContext;
+import art.arcane.adapt.content.golem.GolemCoreType;
+import art.arcane.adapt.content.golem.GolemHandle;
+import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.golem.GolemTarget;
 import art.arcane.adapt.content.golem.GolemTask;
 import art.arcane.adapt.content.golem.GolemTestItems;
@@ -45,6 +50,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.function.DoubleSupplier;
 import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -509,6 +515,96 @@ class BreakerNodeBehaviorTest extends AdaptTestBase {
     assertThat(behavior.actIntervalTicks(golem(0), task(1, 64, 1))).isEqualTo(10);
   }
 
+  @Test
+  void aContributedFortuneBonusRaisesTheDropsUntilCancelled() {
+    field.set(1, 64, 1, Id.minecraft("coal_ore"), BreakerRulesTest.placed(Id.minecraft("coal_ore")));
+    field.set(1, 64, 0, Id.minecraft("coal_ore"), BreakerRulesTest.placed(Id.minecraft("coal_ore")));
+    level(5);
+    Subscription bonus = BreakerNodeBehavior.contributeTool(Id.of("adapt", "test_fortune"),
+        (GolemContext golem, BlockRef block) -> new BreakerRules.ToolBonus(2, 0));
+
+    try {
+      assertThat(behavior.act(golem(1), task(1, 64, 1))).isEqualTo(GolemActResult.DONE);
+    } finally {
+      bonus.cancel();
+    }
+    assertThat(behavior.act(golem(1), task(1, 64, 0))).isEqualTo(GolemActResult.DONE);
+
+    assertThat(carriedCounts()).containsExactlyEntriesOf(Map.of("COAL", 4));
+  }
+
+  @Test
+  void breakAsMinesWithTheHeldPickaxeAsTheOwnerAndWearsIt() {
+    stone(1, 64, 1);
+    level(2);
+    ItemRef held = pick(Id.minecraft("iron_pickaxe"), "");
+    GolemHandle golem = handle(held);
+    Adaptation<?> policy = policy(true);
+    List<ItemRef> drops = new ArrayList<>();
+    BreakerNodeBehavior.activate(core);
+    runtime.when(GolemancyRuntime::protectionPolicy).thenAnswer(invocation -> Optional.of(policy));
+    try {
+      assertThat(BreakerNodeBehavior.breakAs(golem, field.block(1, 64, 1), owner(), drops::addAll)).isTrue();
+    } finally {
+      BreakerNodeBehavior.deactivate(core);
+    }
+
+    assertThat(field.type(1, 64, 1)).isEqualTo(Id.minecraft("air"));
+    assertThat(drops).extracting((ItemRef item) -> item.type()).containsExactly(Id.minecraft("cobblestone"));
+    verify(golem, times(1)).wearHeldTool(any(DoubleSupplier.class));
+  }
+
+  @Test
+  void breakAsRefusesWithoutPermissionAPickaxeOrTheOwner() {
+    stone(1, 64, 1);
+    level(2);
+    List<ItemRef> drops = new ArrayList<>();
+    BreakerNodeBehavior.activate(core);
+    Adaptation<?> denied = policy(false);
+    runtime.when(GolemancyRuntime::protectionPolicy).thenAnswer(invocation -> Optional.of(denied));
+    try {
+      assertThat(BreakerNodeBehavior.breakAs(handle(pick(Id.minecraft("iron_pickaxe"), "")), field.block(1, 64, 1), owner(), drops::addAll)).isFalse();
+      Adaptation<?> allowed = policy(true);
+      runtime.when(GolemancyRuntime::protectionPolicy).thenAnswer(invocation -> Optional.of(allowed));
+      assertThat(BreakerNodeBehavior.breakAs(handle(pick(Id.minecraft("iron_shovel"), "")), field.block(1, 64, 1), owner(), drops::addAll)).isFalse();
+      PlayerRef stranger = mock(PlayerRef.class);
+      lenient().when(stranger.uuid()).thenReturn(UUID.randomUUID());
+      assertThat(BreakerNodeBehavior.breakAs(handle(pick(Id.minecraft("iron_pickaxe"), "")), field.block(1, 64, 1), stranger, drops::addAll)).isFalse();
+    } finally {
+      BreakerNodeBehavior.deactivate(core);
+    }
+    assertThat(BreakerNodeBehavior.breakAs(handle(pick(Id.minecraft("iron_pickaxe"), "")), field.block(1, 64, 1), owner(), drops::addAll)).isFalse();
+
+    assertThat(field.type(1, 64, 1)).isEqualTo(Id.minecraft("stone"));
+    assertThat(drops).isEmpty();
+  }
+
+  private PlayerRef owner() {
+    PlayerRef owner = mock(PlayerRef.class);
+    lenient().when(owner.uuid()).thenReturn(OWNER);
+    return owner;
+  }
+
+  private Adaptation<?> policy(boolean allowed) {
+    Adaptation<?> policy = mock(Adaptation.class);
+    lenient().when(policy.canBlockBreak(any(PlayerRef.class), any(Loc.class))).thenReturn(allowed);
+    return policy;
+  }
+
+  private GolemHandle handle(ItemRef held) {
+    GolemHandle golem = mock(GolemHandle.class);
+    MobRef body = mock(MobRef.class);
+    lenient().when(body.isValid()).thenReturn(true);
+    lenient().when(body.location()).thenReturn(new Loc(field.world, 0.5D, 64D, 0.5D));
+    GolemState state = mock(GolemState.class);
+    lenient().when(state.cores()).thenReturn(List.of(GolemCoreType.BREAKER));
+    lenient().when(golem.owner()).thenReturn(OWNER);
+    lenient().when(golem.entity()).thenReturn(body);
+    lenient().when(golem.state()).thenReturn(state);
+    lenient().when(golem.heldTool()).thenReturn(Optional.of(held));
+    return golem;
+  }
+
   private void quarry() {
     field.set(0, 63, 0, Id.minecraft("cobblestone"), BreakerRulesTest.placed(Id.minecraft("cobblestone")));
     field.set(-1, 64, -1, Id.minecraft("cobblestone"), BreakerRulesTest.placed(Id.minecraft("cobblestone")));
@@ -596,7 +692,8 @@ class BreakerNodeBehaviorTest extends AdaptTestBase {
   private int fortuneOf(ItemRef tool) {
     String label = tools.getOrDefault(tool, "");
     int at = label.indexOf("+fortune");
-    return at < 0 ? 0 : Integer.parseInt(label.substring(at + "+fortune".length()));
+    int labelled = at < 0 ? 0 : Integer.parseInt(label.substring(at + "+fortune".length()));
+    return labelled + tool.enchantmentLevel(Id.minecraft("fortune"));
   }
 
   private static NodeRecord record(boolean whitelist, Id... filter) {

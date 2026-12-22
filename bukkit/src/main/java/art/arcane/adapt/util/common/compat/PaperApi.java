@@ -412,7 +412,10 @@ public final class PaperApi {
     }
     damageable.setDamage(damage);
     item.setItemMeta(damageable);
-    equipment.setItem(slot, item);
+    ItemStack live = equipment.getItem(slot);
+    if (!(live.getItemMeta() instanceof Damageable written) || written.getDamage() != damage) {
+      equipment.setItem(slot, item);
+    }
   }
 
   public static void breakEffect(LivingEntity living, EquipmentSlot slot) {

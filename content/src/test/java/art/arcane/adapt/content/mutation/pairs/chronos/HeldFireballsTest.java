@@ -136,7 +136,7 @@ class HeldFireballsTest {
   }
 
   @Test
-  void theFirstLevelReturnsTwoShots() {
+  void theFirstLevelReturnsThreeShots() {
     learn(1);
     FakeLiving ghast = ghast();
     StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
@@ -145,7 +145,7 @@ class HeldFireballsTest {
 
     bench.advance(StasisBench.FIELD_TICKS + 1);
 
-    assertThat(shots.stream().filter((FakeProjectile shot) -> shot.shooter() == bench.player).count()).isEqualTo(2L);
+    assertThat(shots.stream().filter((FakeProjectile shot) -> shot.shooter() == bench.player).count()).isEqualTo(3L);
   }
 
   @Test

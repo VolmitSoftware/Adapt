@@ -77,6 +77,6 @@ public final class PainfulGuard extends PairAbility<PainfulGuard.Config> {
   @ConfigDescription("A mob that hits one of your Guardian golems loses health, and the golem heals for what it lost.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health drained from the attacker and given to the golem per hit, at levels 1, 2 and 3.", impact = "Higher values make Guardians harder to wear down.")
-    double[] drainByLevel = {1D, 1.5D, 2D};
+    double[] drainByLevel = {1.5D, 2D, 3D};
   }
 }

@@ -24,7 +24,7 @@ final class LumberFeedback {
 
   static void play(Adaptation<?> source, GolemContext golem, Loc at, Kind kind) {
     PlayerRef owner = golem.owner();
-    GolemWorkMotion.swing(golem, at);
+    GolemWorkMotion.swing(golem.golem(), at);
     Id sound = switch (kind) {
       case FELL -> Sounds.BLOCK_WOOD_BREAK;
       case FELL_STEM -> Sounds.BLOCK_STEM_BREAK;
@@ -40,7 +40,7 @@ final class LumberFeedback {
 
   /** One swing at a log being felled in stages: the vanilla swing and a burst of wood chips. */
   static void chop(Adaptation<?> source, GolemContext golem, Loc at) {
-    GolemWorkMotion.swing(golem, at);
+    GolemWorkMotion.swing(golem.golem(), at);
     splinters(source, golem, at);
     Fx.now(source, at, FxPriority.AMBIENT, FxKind.AESTHETIC, golem.owner()).sound(Sounds.BLOCK_WOOD_BREAK, VOLUME, PITCH);
   }

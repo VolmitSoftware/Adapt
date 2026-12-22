@@ -1,6 +1,6 @@
 {
   "skill": "adapt:pickaxe",
-  "color": "#9B9DAA",
+  "color": "#8F8F8F",
   "swaps": [
     {
       "vanilla": "minecraft:crit",

@@ -16,6 +16,7 @@ import java.util.Set;
 /** A block grid, a 0.6 by 1.8 body in it, and the keys held this tick, for running kernels in tests. */
 public final class KernelWorld implements MotionBody, MotionInput {
   private final Set<Long> solid = new HashSet<>();
+  private final Set<Long> lava = new HashSet<>();
   private Vec3 position = Vec3.ZERO;
   private Vec3 velocity = Vec3.ZERO;
   private Vec3 look = new Vec3(1D, 0D, 0D);
@@ -26,6 +27,11 @@ public final class KernelWorld implements MotionBody, MotionInput {
 
   public KernelWorld solid(int x, int y, int z) {
     solid.add(key(x, y, z));
+    return this;
+  }
+
+  public KernelWorld lava(int x, int y, int z) {
+    lava.add(key(x, y, z));
     return this;
   }
 
@@ -138,7 +144,9 @@ public final class KernelWorld implements MotionBody, MotionInput {
 
   @Override
   public Id blockAt(double dx, double dy, double dz) {
-    return Id.minecraft("air");
+    long at = key((int) Math.floor(position.x() + dx), (int) Math.floor(position.y() + dy),
+        (int) Math.floor(position.z() + dz));
+    return lava.contains(at) ? Id.minecraft("lava") : solid.contains(at) ? Id.minecraft("stone") : Id.minecraft("air");
   }
 
   @Override

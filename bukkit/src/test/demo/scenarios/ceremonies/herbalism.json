@@ -1,0 +1,293 @@
+{
+  "level_up": {
+    "site": "farm",
+    "view": "field",
+    "shot": "observer",
+    "set": "herbalism-wheat",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      14
+    ],
+    "grants": [],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 18",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -1.0
+        ],
+        "stop": 1.0
+      },
+      {
+        "verb": "glance",
+        "at": [
+          -2.5,
+          0.4,
+          -5.0
+        ],
+        "hold": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.4,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.crop.break",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": -8
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 160,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 85
+    },
+    "levelUp": {
+      "skill": "adapt:herbalism",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} 0 0 -3 0 0 -3 minecraft:wheat",
+        "op": "became",
+        "pattern": "count=0 ",
+        "text": "the hoe cuts one ripe stalk of wheat"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "herbalism"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "text": "the XP for that stalk carries Herbalism from under the rank 15 line to over it"
+      }
+    ],
+    "expect": {
+      "visual": "In the wheat field the actor cuts one ripe stalk; that harvest crosses into herbalism rank 15 and the level-up plays round them while they look up at it."
+    }
+  },
+  "masterwork": {
+    "site": "farm",
+    "view": "field",
+    "set": "herbalism-wheat",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      10
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill herbalism 20 player={actor}",
+      "adaptqa proof masterwork {actor} herbalism off mw"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 18",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 14
+      },
+      {
+        "verb": "track",
+        "point": [
+          0.5,
+          0.4,
+          -2.5
+        ],
+        "ticks": 12,
+        "wait": false
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:herbalism",
+        "ticks": 7
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "point",
+        "x": 134,
+        "y": 116,
+        "ticks": 6
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "point",
+        "x": 133,
+        "y": 269,
+        "ticks": 8
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "point",
+        "x": 140,
+        "y": 271,
+        "ticks": 5
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 171,
+    "subject": {
+      "point": [
+        0.5,
+        0.4,
+        -2.5
+      ]
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "⚘ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks herbalism"
+      }
+    ],
+    "settle": 110,
+    "length": "the Masterwork sits three pages deep in the menu (skills, Herbalism, Masterwork) and is armed then confirmed",
+    "expect": {
+      "visual": "Standing at the wheat field, the actor opens the skills menu, picks Herbalism, arms Masterwork and confirms it; the page turns to Masterworked under the Masterworked Herbalism toast and the pointer goes up to the perk it grants."
+    }
+  }
+}

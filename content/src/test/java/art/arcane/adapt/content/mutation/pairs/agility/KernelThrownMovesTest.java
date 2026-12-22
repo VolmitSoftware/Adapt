@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
 import art.arcane.adapt.AdaptPorts;
+import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.input.Subscription;
@@ -9,38 +10,35 @@ import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.motion.MotionTuning;
-import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
 import art.arcane.adapt.content.adaptation.agility.motion.AgilityMotionIds;
 import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Slipstream;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
-import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
+import art.arcane.adapt.content.adaptation.sword.SwordsRiposteWindow;
+import art.arcane.adapt.content.mutation.pairs.swords.SwordsKit;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAgility;
-import art.arcane.adapt.content.skill.SkillDiscovery;
-import art.arcane.adapt.content.skill.SkillKinetics;
+import art.arcane.adapt.content.skill.SkillAxes;
+import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.skill.SkillPickaxes;
-import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.value.Box;
-import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.platform.world.GeneratedStructure;
 import art.arcane.adapt.testkit.FakeItem;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -50,7 +48,7 @@ import static org.assertj.core.api.Assertions.within;
  * the kernel's act while the server velocity still holds nothing of it.
  */
 class KernelThrownMovesTest {
-  private static final Kernels KERNELS = new Kernels();
+  private final Kernels kernels = new Kernels();
   private static final Vec3 FORWARD = new Vec3(0D, 0D, 0.8D);
 
   @TempDir
@@ -67,31 +65,36 @@ class KernelThrownMovesTest {
   }
 
   @Test
-  void slickSlideCarriesAKernelSlideThoughTheServerHoldsNoVelocity() {
-    start(List.of(SkillAgility.class, SkillKinetics.class), "kinetics", AbilitySlot.SECOND);
+  void aKernelSlideBashesWithTheShieldWithoutServerMotion() {
+    start(List.of(SkillAgility.class, SkillBlocking.class), "blocking", AbilitySlot.THIRD);
     AgilityParents.learn(bench, "agility", Slipstream.class, 1);
     bench.player.setOnGround(true);
+    bench.player.inventory().setOffHand(FakeItem.tool("shield", 336));
+    AgilityMob zombie = AgilityMob.at(bench, "zombie", 0.5D, 1.5D);
 
     act(AgilityMotionIds.KERNEL_SLIDE, AgilityMotionIds.CUE_SLIDE);
 
-    assertThat(KERNELS.pushedZ(bench.player)).isPositive();
+    assertThat(zombie.damageTaken()).isCloseTo(4D, within(0.1D));
+    assertThat(zombie.velocity().z()).isPositive();
+    assertThat(zombie.hasEffect(Id.minecraft("slowness"))).isTrue();
   }
 
   @Test
-  void slidingDrawHoldsAKernelSlideThoughTheServerHoldsNoVelocity() {
-    start(List.of(SkillAgility.class, SkillRanged.class), "ranged", AbilitySlot.SECOND);
+  void aKernelSlideOnlyCutsWhenASwordIsInHand() {
+    start(List.of(SkillAgility.class, SkillSwords.class), "swords", AbilitySlot.SECOND);
     AgilityParents.learn(bench, "agility", Slipstream.class, 1);
     bench.player.setOnGround(true);
-    bench.player.setActiveItem(FakeItem.of("bow"));
-
+    AgilityMob zombie = AgilityMob.at(bench, "zombie", 0.5D, 1.5D);
     act(AgilityMotionIds.KERNEL_SLIDE, AgilityMotionIds.CUE_SLIDE);
-    bench.advance(1);
+    assertThat(zombie.hasEffect(Id.minecraft("slowness"))).isFalse();
 
-    assertThat(KERNELS.pushedZ(bench.player)).isPositive();
+    bench.player.holding(FakeItem.of("iron_sword"));
+    act(AgilityMotionIds.KERNEL_SLIDE, AgilityMotionIds.CUE_SLIDE);
+    assertThat(zombie.effect(Id.minecraft("slowness")).durationTicks()).isEqualTo(40);
   }
 
   @Test
-  void breachingDashBreaksAlongAKernelDashThoughTheServerHoldsNoVelocity() {
+  void boreDashBreaksAlongAKernelDashThoughTheServerHoldsNoVelocity() {
     start(List.of(SkillAgility.class, SkillPickaxes.class), "pickaxe", AbilitySlot.FIRST);
     AgilityParents.learn(bench, "agility", Skyrunner.class, 1);
     bench.player.holding(FakeItem.tool("iron_pickaxe", 250));
@@ -103,17 +106,16 @@ class KernelThrownMovesTest {
   }
 
   @Test
-  void bearingDashBendsAKernelDashThoughTheServerHoldsNoVelocity() {
-    start(List.of(SkillAgility.class, SkillDiscovery.class), "discovery", AbilitySlot.FIRST);
+  void anAxeCleavesAtMostTwoTargetsOnTheFirstLevelKernelDash() {
+    start(List.of(SkillAgility.class, SkillAxes.class), "axes", AbilitySlot.FIRST);
     AgilityParents.learn(bench, "agility", Skyrunner.class, 1);
-    AgilityParents.learn(bench, "discovery", Omniscience.class, 1);
-    Box bounds = new Box(1.5D, SignatureBench.Y, 22.5D, 5.5D, SignatureBench.Y + 4D, 26.5D);
-    bench.world.structuresAt(new ChunkPos(0, 1),
-        List.of(new GeneratedStructure(Id.minecraft("village_plains"), Id.minecraft("jigsaw"), bounds)));
+    bench.player.holding(FakeItem.of("iron_axe"));
+    List<AgilityMob> crowd = List.of(AgilityMob.at(bench, "zombie", 0.5D, 1.5D),
+        AgilityMob.at(bench, "zombie", 1.5D, 0.5D), AgilityMob.at(bench, "zombie", -0.5D, 0.5D));
 
-    act(AgilityMotionIds.KERNEL_AIR_DASH, AgilityMotionIds.CUE_DASH);
+    act(AgilityMotionIds.KERNEL_SKYRUNNER, AgilityMotionIds.CUE_DASH);
 
-    assertThat(KERNELS.pushedZ(bench.player)).isPositive();
+    assertThat(crowd.stream().filter((AgilityMob mob) -> mob.damageTaken() > 0D).count()).isEqualTo(2L);
   }
 
   @Test
@@ -126,11 +128,15 @@ class KernelThrownMovesTest {
 
     act(AgilityMotionIds.KERNEL_KIP_UP, AgilityMotionIds.CUE_KIP_UP);
 
-    assertThat(bench.kit.hit(bench.player, zombie, 5D, false).damage()).isCloseTo(8D, within(1.0E-9D));
+    SwordsRiposteWindow counter = SwordsKit.riposteWindow();
+    assertThat(counter).isNotNull();
+    double riposte = 1D + counter.getDamageBonus(counter.getActiveLevel(bench.player));
+    assertThat(bench.kit.hit(bench.player, zombie, 5D, false).damage()).isCloseTo(8D * riposte, within(1.0E-9D));
+    assertThat(SwordsKit.riposteArmed(bench.player)).isFalse();
   }
 
   private void start(List<Class<? extends SimpleSkill<?>>> skills, String partner, AbilitySlot slot) {
-    AdaptPorts.install(MotionPort.class, KERNELS);
+    AdaptPorts.install(MotionPort.class, kernels);
     bench = new SignatureBench(data, skills);
     bench.ability("agility", partner, slot, 1);
     bench.player.setOnGround(false);
@@ -140,13 +146,13 @@ class KernelThrownMovesTest {
 
   private void act(Id kernel, Id cue) {
     MotionGrant.of(kernel).sync(bench.player, Id.adapt("test/grant"), MotionTuning.ofLevel(1));
-    KERNELS.act(kernel, bench.player, cue, FORWARD);
+    kernels.act(kernel, bench.player, cue, FORWARD);
   }
 
   /** A motion port whose kernels act when a test says so. */
   private static final class Kernels implements MotionPort {
     private final Map<Id, List<MotionListener>> listeners = new ConcurrentHashMap<>();
-    private final Map<UUID, MotionTuning> pushes = new ConcurrentHashMap<>();
+    private MotionState slide = MotionState.IDLE;
 
     @Override
     public boolean available() {
@@ -161,20 +167,16 @@ class KernelThrownMovesTest {
     }
 
     @Override
-    public void grant(PlayerRef player, Id kernel, MotionTuning tuning) {
-      if (kernel.equals(AgilityMotionIds.KERNEL_PUSH)) {
-        pushes.put(player.uuid(), tuning);
-      }
-    }
-
-    /** The forward speed of the last push an ability sent through the push kernel, 0 when none. */
-    double pushedZ(PlayerRef player) {
-      MotionTuning push = pushes.remove(player.uuid());
-      return push == null ? 0D : push.scalar("z", 0D);
+    public MotionState state(PlayerRef player, Id kernel) {
+      return AgilityMotionIds.KERNEL_SLIDE.equals(kernel) ? slide : MotionState.IDLE;
     }
 
     void act(Id kernel, PlayerRef player, Id cue, Vec3 velocity) {
-      MotionResult result = MotionResult.act(MotionState.IDLE, velocity).withCue(new FxCue(cue, FxArgs.builder().build()));
+      if (AgilityMotionIds.KERNEL_SLIDE.equals(kernel)) {
+        slide = MotionState.IDLE.enter(AgilityKernels.SLIDING, velocity);
+      }
+      MotionResult result = MotionResult.act(state(player, kernel), velocity)
+          .withCue(new FxCue(cue, FxArgs.builder().build()));
       for (MotionListener listener : listeners.getOrDefault(kernel, List.of())) {
         listener.acted(player, result);
       }

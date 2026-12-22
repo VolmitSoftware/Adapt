@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,6 +35,22 @@ class WoundedPackTest {
   @AfterEach
   void stop() {
     pets.close();
+  }
+
+  @Test
+  void theSavedPetSendsAPulseToItsOwner() {
+    pets.learn(1);
+    pets.upgrade("taming", BloodBond.class, 1);
+    pets.upgrade("hunter", BloodFrenzy.class, 1);
+    try (TamingCueSpy cues = new TamingCueSpy()) {
+      PetMob wolf = savedWolf();
+      pets.bench.advance(3);
+
+      List<TamingCueSpy.Sent> pulses = cues.named("red_pulse");
+      assertThat(pulses).hasSize(1);
+      assertThat(pulses.getFirst().entity()).isEqualTo(wolf);
+      assertThat(pulses.getFirst().args().entity("to", null)).isEqualTo(pets.player.uuid());
+    }
   }
 
   @Test

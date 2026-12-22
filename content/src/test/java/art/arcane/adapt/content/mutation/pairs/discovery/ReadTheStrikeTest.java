@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillBlocking;
@@ -60,6 +61,29 @@ class ReadTheStrikeTest {
     read(3);
 
     assertThat(struck().isCancelled()).isFalse();
+  }
+
+  @Test
+  void theSameCreatureIsNotParriedAgainInsideItsCooldown() {
+    read(1);
+    bench.player.inventory().setOffHand(FakeItem.tool("shield", 336));
+    assertThat(struck().isCancelled()).isTrue();
+
+    bench.handler("discovery", "blocking", AbilitySlot.FIRST, ReadTheStrike.class).onTick();
+    bench.advance(2);
+
+    assertThat(struck().isCancelled()).isFalse();
+  }
+
+  @Test
+  void aParryPlaysItsCue() {
+    read(1);
+    bench.player.inventory().setOffHand(FakeItem.tool("shield", 336));
+    List<AdaptEffectEvent> cues = DiscoveryBench.cues(bench, "parry");
+
+    struck();
+
+    assertThat(cues).hasSize(1);
   }
 
   private void read(int level) {

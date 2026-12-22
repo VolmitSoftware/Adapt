@@ -68,6 +68,33 @@ class DistantLessonsTest {
     assertThat(SpeciesNotes.bankedBonus(PlayerApi.profile(bench.profile), zombie.type(), 99D)).isEqualTo(ONE_KILL);
   }
 
+  @Test
+  void aDistantKillRevealsOnlyEligibleNeighboursOfTheSameSpecies() {
+    learn(1);
+    DiscoveryMob close = DiscoveryMob.zombie(bench, 6D, 35D);
+    DiscoveryMob diagonal = DiscoveryMob.zombie(bench, 7.5D, 42D);
+    DiscoveryMob wolf = DiscoveryMob.pet(bench, bench.player, 2D, 35D);
+
+    DiscoveryMob victim = killFrom(35D);
+
+    Id slow = Id.minecraft("slowness");
+    assertThat(close.hasEffect(slow)).isTrue();
+    assertThat(close.effect(slow).amplifier()).isEqualTo(1);
+    assertThat(diagonal.hasEffect(slow)).isFalse();
+    assertThat(wolf.hasEffect(slow)).isFalse();
+    assertThat(victim.hasEffect(slow)).isFalse();
+  }
+
+  @Test
+  void aShortRangeKillDoesNotSlowTheGroup() {
+    learn(3);
+    DiscoveryMob other = DiscoveryMob.zombie(bench, 3D, 10D);
+
+    killFrom(10D);
+
+    assertThat(other.hasEffect(Id.minecraft("slowness"))).isFalse();
+  }
+
   private void learn(int level) {
     bench.ability("discovery", "ranged", AbilitySlot.THIRD, level);
     bench.upgrade("discovery", ExplorersLuck.class, 1);

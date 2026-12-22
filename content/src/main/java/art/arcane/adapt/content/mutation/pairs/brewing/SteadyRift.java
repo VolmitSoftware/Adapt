@@ -79,7 +79,7 @@ public final class SteadyRift extends PairAbility<SteadyRift.Config> {
   @ConfigDescription("Rift Resistance counts as your brew and lasts several times as long.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How many times as long Rift Resistance lasts at levels 1, 2 and 3.", impact = "Higher values keep it up longer.")
-    double[] multiplierByLevel = {2D, 3D, 4D};
+    double[] multiplierByLevel = {3D, 4D, 6D};
     @ConfigDoc(value = "Longest Rift Resistance can be stretched to, in ticks.", impact = "Higher values allow longer cover in a fight.")
     int longestTicks = 600;
   }

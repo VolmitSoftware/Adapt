@@ -1,5 +1,8 @@
 package art.arcane.adapt.client.wave;
 
+import art.arcane.adapt.api.world.FlyInPath;
+import art.arcane.adapt.api.world.FlyInSpec;
+import art.arcane.adapt.client.fx.ItemFlight;
 import art.arcane.adapt.client.protocol.fidelity.FxFrame;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Vec3;
@@ -8,12 +11,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
 
 /** Break waves, shockwaves and fly-ins advanced one client tick at a time against a {@link WaveWorld}. */
 final class WaveRuntime {
     static final int MAX_STAGE = 9;
     static final int LIMIT = 64;
-    static final int FLY_STAGGER_TICKS = 2;
     private static final double BOUNCE_SPACING = 1.5D;
     private static final int MAX_BOUNCES = 96;
 
@@ -39,10 +42,17 @@ final class WaveRuntime {
         }
     }
 
+    /** Takes a fly-in; one that repeats a fly-in taken this tick, item for item, is dropped. */
     synchronized void accept(FxFrame.FlyIn frame) {
-        if (flights.size() < LIMIT) {
-            flights.add(new Flight(frame));
+        if (flights.size() >= LIMIT) {
+            return;
         }
+        for (Flight flight : flights) {
+            if (flight.twin(frame)) {
+                return;
+            }
+        }
+        flights.add(new Flight(frame));
     }
 
     synchronized void tick(WaveWorld world) {
@@ -61,6 +71,7 @@ final class WaveRuntime {
                 iterator.remove();
             }
         }
+        world.endTick();
     }
 
     /** Removes every running wave, clearing the destroy stages it set. */
@@ -180,41 +191,61 @@ final class WaveRuntime {
         return offset <= Math.toRadians(frame.coneDegrees()) / 2.0D;
     }
 
+    private record SpriteKey(Flight flight, int sprite) {
+    }
+
     private static final class Flight {
         private final FxFrame.FlyIn frame;
+        private final boolean shrinks;
         private int age;
 
         private Flight(FxFrame.FlyIn frame) {
             this.frame = frame;
+            this.shrinks = FlyInPath.shrinks(frame.end(), frame.toEntityId() != FxFrame.NO_ENTITY);
+        }
+
+        /** Whether {@code other} repeats this flight item for item: same count, path, arc, sound and pose. */
+        private boolean twin(FxFrame.FlyIn other) {
+            return age == 0 && frame.experience() == 0 && other.experience() == 0 && frame.item().equals(other.item())
+                    && frame.count() == other.count() && frame.from().equals(other.from()) && frame.to().equals(other.to())
+                    && frame.toEntityId() == other.toEntityId() && frame.travelTicks() == other.travelTicks()
+                    && Double.compare(frame.arc(), other.arc()) == 0
+                    && Objects.equals(frame.arriveSound(), other.arriveSound())
+                    && frame.end() == other.end() && frame.orientation() == other.orientation();
+        }
+
+        private Vec3 target(WaveWorld world) {
+            if (frame.toEntityId() == FxFrame.NO_ENTITY) {
+                return frame.to();
+            }
+            Vec3 landing = world.landing(frame.toEntityId(), frame.end());
+            if (landing != null) {
+                return landing;
+            }
+            return frame.end() == FlyInSpec.FlightEnd.POINT ? frame.to() : frame.to().add(0.0D, FlyInPath.HAND_HEIGHT, 0.0D);
         }
 
         private boolean tick(WaveWorld world) {
             age++;
             Vec3 from = frame.from();
-            double[] target = frame.toEntityId() == FxFrame.NO_ENTITY ? null : world.entityPosition(frame.toEntityId());
-            double toX = target == null ? frame.to().x() : target[0];
-            double toY = target == null ? frame.to().y() : target[1];
-            double toZ = target == null ? frame.to().z() : target[2];
+            Vec3 to = target(world);
             int travel = Math.max(1, frame.travelTicks());
             for (int sprite = 0; sprite < frame.count(); sprite++) {
-                int elapsed = age - (sprite * FLY_STAGGER_TICKS);
+                int elapsed = age - (sprite * FlyInPath.STAGGER_TICKS);
                 if (elapsed <= 0 || elapsed > travel) {
                     continue;
                 }
-                double progress = elapsed / (double) travel;
-                double lift = frame.arc() * 4.0D * progress * (1.0D - progress);
-                double x = from.x() + ((toX - from.x()) * progress);
-                double y = from.y() + ((toY - from.y()) * progress) + lift;
-                double z = from.z() + ((toZ - from.z()) * progress);
                 if (frame.experience() > 0) {
-                    world.experienceSprite(x, y, z);
+                    Vec3 at = FlyInPath.at(from, to, frame.arc(), elapsed / (double) travel);
+                    world.experienceSprite(at.x(), at.y(), at.z());
                 } else {
-                    world.itemSprite(frame.item(), x, y, z);
+                    world.item(new SpriteKey(this, sprite), ItemFlight.model(frame.item(), from, to, frame.arc(), elapsed,
+                            travel, frame.orientation(), FlyInPath.SPIN_PER_TICK, shrinks));
                 }
             }
-            boolean done = age >= travel + ((frame.count() - 1) * FLY_STAGGER_TICKS);
+            boolean done = age >= travel + ((frame.count() - 1) * FlyInPath.STAGGER_TICKS);
             if (done && frame.arriveSound() != null) {
-                world.sound(frame.arriveSound(), toX, toY, toZ);
+                world.sound(frame.arriveSound(), to.x(), to.y(), to.z());
             }
             return done;
         }

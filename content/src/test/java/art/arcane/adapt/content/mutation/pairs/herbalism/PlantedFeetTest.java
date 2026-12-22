@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.content.skill.SkillUnarmed;
@@ -91,6 +92,61 @@ class PlantedFeetTest {
     assertThat(denied.isCancelled()).isTrue();
     assertThat(bench.player.inventory().offHand().isEmpty()).isTrue();
     assertThat(dropped.isValid()).isTrue();
+  }
+
+  @Test
+  void aReducedKnockbackSendsPlantedFeetFacingTheAttackerAndNoRootTendrilsLayer() {
+    bench.ability("herbalism", "unarmed", AbilitySlot.THIRD, 1);
+
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      knock();
+
+      assertThat(spy.named("planted_feet")).singleElement().satisfies((HerbalismCueSpy.Sent sent) -> {
+        Vec3 direction = sent.args().vector("direction", null);
+        assertThat(direction.x()).isCloseTo(-1D, within(1.0E-9D));
+        assertThat(direction.y()).isCloseTo(0D, within(1.0E-9D));
+        assertThat(direction.z()).isCloseTo(0D, within(1.0E-9D));
+      });
+      assertThat(spy.sent("root_tendrils")).isFalse();
+    }
+  }
+
+  @Test
+  void plantedFeetIsThrottledToOnePerTenTicks() {
+    bench.ability("herbalism", "unarmed", AbilitySlot.THIRD, 1);
+
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      knock();
+      knock();
+      knock();
+
+      assertThat(spy.named("planted_feet")).hasSize(1);
+    }
+  }
+
+  @Test
+  void aDisarmSaveFliesTheItemBackToTheOffHandInSixTicks() {
+    bench.ability("herbalism", "unarmed", AbilitySlot.THIRD, 1);
+    ItemRef shield = FakeItem.tool("shield", 336);
+    bench.player.inventory().setOffHand(shield);
+    FakeLiving zombie = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 2.5D);
+    Object disarm = new Object();
+    bench.adapt.bus().register(disarm, EntityDamageByEntityEvent.class, EventPriority.HIGHEST,
+        (EntityDamageByEntityEvent hit) -> {
+          bench.player.inventory().setOffHand(FakeItem.empty());
+          bench.world.dropItem(bench.player.location().position().add(1D, 0D, 0D), shield.copy());
+        });
+
+    try (HerbalismFlightLog flights = new HerbalismFlightLog()) {
+      struck(zombie);
+
+      assertThat(bench.player.inventory().offHand().isEmpty()).isFalse();
+      assertThat(flights.all()).singleElement().satisfies((HerbalismFlightLog.Flight flight) -> {
+        assertThat(flight.target()).isSameAs(bench.player);
+        assertThat(flight.spec().travelTicks()).isEqualTo(6);
+        assertThat(flight.spec().end()).isEqualTo(FlyInSpec.FlightEnd.OFF_HAND);
+      });
+    }
   }
 
   private EntityDamageByEntityEvent struck(FakeLiving zombie) {

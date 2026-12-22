@@ -98,6 +98,6 @@ public final class HeirloomInk extends PairAbility<HeirloomInk.Config> {
   @ConfigDescription("Anvil work on a sword with Heirloom Edge costs fewer levels.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the anvil cost taken away at levels 1, 2 and 3.", impact = "Higher values make heirloom work cheaper.")
-    double[] discountByLevel = {0.25D, 0.4D, 0.5D};
+    double[] discountByLevel = {0.4D, 0.6D, 0.8D};
   }
 }

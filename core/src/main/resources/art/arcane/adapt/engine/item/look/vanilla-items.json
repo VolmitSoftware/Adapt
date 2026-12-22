@@ -3448,7 +3448,7 @@
       "yellow_wool_slab": "block",
       "yellow_wool_stairs": "block"
     }},
-    {"version": "26.4", "format": 104, "items": {
+    {"version": "26.4.1", "format": 104, "items": {
       "brittle_ice": {"model":{"type":"minecraft:model","model":"minecraft:block/brittle_ice_0"}},
       "calcite_pillar": "block",
       "calcite_slab": "block",

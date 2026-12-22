@@ -19,6 +19,8 @@ import java.util.Map;
 public final class FieldLooks {
     /** The faint edge ring a field with no look of its own or of its style shows. */
     public static final Id EDGE = Id.adapt("field/edge");
+    /** The shared held-area volume a field can name as its look: shell, floor and drift from its own arguments. */
+    public static final Id VOLUME = Id.adapt("field/volume");
     /** Style to look, one entry per field style. */
     public static final Id TABLE = Id.adapt("adapt_fx/fields.json");
     private static volatile Map<Id, Id> styles;

@@ -111,7 +111,7 @@ public final class EnchantedSnatch extends PairAbility<EnchantedSnatch.Config> {
   @ConfigDescription("While you sneak, Item Snatch pulls enchanted items first and from farther away.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks added to Item Snatch's reach for enchanted items at levels 1, 2 and 3.", impact = "Higher values grab enchanted loot from farther away.")
-    double[] extraReachByLevel = {2D, 3D, 4D};
+    double[] extraReachByLevel = {4D, 6D, 8D};
     @ConfigDoc(value = "Item Snatch's own reach the bonus adds to, in blocks.", impact = "Higher values reach farther at every level.")
     double snatchReach = 3D;
     @ConfigDoc(value = "Most enchanted drops pulled on each pulse.", impact = "Bounds the work per pulse.")

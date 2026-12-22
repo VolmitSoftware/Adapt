@@ -83,6 +83,16 @@ class AirDrawTest {
   }
 
   @Test
+  void theTopLevelHangsTwiceAsLongAsTheFirst() {
+    kit.mutate("ranged", "agility");
+    kit.learn("ranged", "agility", AbilitySlot.FIRST, 3);
+    player.setOnGround(false);
+    draw();
+
+    assertThat(hoveredTicks("ranged", "agility", 100)).isBetween(77, 80);
+  }
+
+  @Test
   void drawingAgainInTheSameAirtimeDoesNotRefillTheBudgetButLandingDoes() {
     kit.mutate("ranged", "agility");
     kit.learn("ranged", "agility", AbilitySlot.FIRST, 1);

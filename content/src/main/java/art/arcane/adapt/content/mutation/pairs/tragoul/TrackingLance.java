@@ -80,7 +80,7 @@ public final class TrackingLance extends LanceAbility<TrackingLance.Config> {
   @ConfigDescription("Kills fire a lance at the mob your Blood Trail follows, and the hit renews its trail.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks from the corpse a trailed mob may be at levels 1, 2 and 3.", impact = "Higher values let the lance chase trails further.")
-    double[] reachByLevel = {16D, 24D, 32D};
+    double[] reachByLevel = {24D, 36D, 48D};
     @ConfigDoc(value = "Ticks a lance hit renews the trail for.", impact = "Higher values keep the trail fresh longer.")
     long renewTicks = 200L;
     @ConfigDoc(value = "Most trails Blood Trail keeps when a lance renews one.", impact = "Lower values cap tracking work.")

@@ -1,0 +1,232 @@
+{
+  "id": "road",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1620,
+    69,
+    2142
+  ],
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains"
+  ],
+  "box": [
+    -22,
+    -8,
+    -64,
+    34,
+    12,
+    12
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -3,
+        -64,
+        4,
+        10
+      ],
+      "y": 0,
+      "clear": 6,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -20,
+        -16,
+        -14,
+        -3
+      ],
+      "y": -3,
+      "clear": 6,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        21,
+        -50,
+        25,
+        8
+      ],
+      "y": 1,
+      "clear": 6,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -2,
+            -10,
+            2,
+            -7
+          ],
+          "y": [
+            1,
+            7
+          ]
+        },
+        {
+          "rect": [
+            -8,
+            -3,
+            -5,
+            3
+          ],
+          "y": [
+            1,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "field",
+      "at": [
+        23,
+        1,
+        2
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            21,
+            -10,
+            25,
+            -7
+          ],
+          "y": [
+            1,
+            7
+          ]
+        },
+        {
+          "rect": [
+            15,
+            -1,
+            19,
+            5
+          ],
+          "y": [
+            1,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shore",
+      "at": [
+        -17,
+        -3,
+        -9
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -28,
+            -14,
+            -24,
+            -6
+          ],
+          "y": [
+            -3,
+            3
+          ]
+        },
+        {
+          "rect": [
+            -20,
+            -19,
+            -15,
+            -16
+          ],
+          "y": [
+            -3,
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {},
+  "walls": [],
+  "spread": [
+    "runway"
+  ],
+  "views": {
+    "north": {
+      "min": 60,
+      "max": 190
+    },
+    "west": {
+      "min": 20,
+      "max": 191
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": true
+  },
+  "pens": [
+    {
+      "id": "pigs-east",
+      "rect": [
+        62,
+        -12,
+        70,
+        -2
+      ],
+      "fence": "minecraft:oak_fence"
+    }
+  ],
+  "backdrop": [
+    {
+      "type": "PIG",
+      "at": [
+        65.5,
+        -8.5
+      ],
+      "pen": "pigs-east"
+    },
+    {
+      "type": "PIG",
+      "at": [
+        68.5,
+        -5.5
+      ],
+      "pen": "pigs-east"
+    },
+    {
+      "type": "CHICKEN",
+      "at": [
+        64.5,
+        -4.5
+      ],
+      "pen": "pigs-east"
+    }
+  ],
+  "features": [],
+  "sets": [
+    "runway"
+  ],
+  "skills": []
+}

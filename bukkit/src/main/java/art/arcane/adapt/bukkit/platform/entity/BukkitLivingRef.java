@@ -495,6 +495,11 @@ public class BukkitLivingRef extends BukkitEntityRef implements LivingRef {
     PaperCompat.clearActiveItem(living());
   }
 
+  @Override
+  public void setCollidable(boolean collidable) {
+    living().setCollidable(collidable);
+  }
+
   private AttributeInstance instance(Id attribute) {
     return instance(living(), attribute);
   }

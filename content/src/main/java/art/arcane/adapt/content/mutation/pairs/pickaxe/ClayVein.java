@@ -80,6 +80,6 @@ public final class ClayVein extends PairAbility<ClayVein.Config> {
   @ConfigDescription("Sneak-mining clay or gravel with a pickaxe veinmines the connected blocks into your inventory.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most blocks one chain breaks at levels 1, 2 and 3.", impact = "Higher values clear bigger patches.")
-    int[] blocksByLevel = {8, 16, 24};
+    int[] blocksByLevel = {12, 24, 36};
   }
 }

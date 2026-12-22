@@ -75,15 +75,19 @@ import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiFunction;
 
 
 public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
@@ -100,6 +104,8 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
   private static final int FIRST_ARMOR_SLOT = 36;
   private static final int LAST_ARMOR_SLOT = 39;
   private static final double MAX_FIELD_REPAIR_RADIUS = 64D;
+
+  private static final CopyOnWriteArrayList<BiFunction<GolemHandle, Loc, Loc>> CORE_DROPS = new CopyOnWriteArrayList<>();
 
   private volatile GolemMend.Mender mender;
   private final Map<UUID, PendingRepair> repairs = new ConcurrentHashMap<>();
@@ -168,7 +174,7 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
   public void on(PlayerInteractEntityEvent e) {
     PlayerRef player = e.player();
     Hand hand = e.hand();
-    if (!(e.clicked() instanceof LivingRef target) || !AdaptApi.scheduler().owns(target)) {
+    if (!(e.clicked() instanceof LivingRef target) || !AdaptApi.scheduler().owns(target) || GolemancyRuntime.excluded(target)) {
       return;
     }
     ItemRef held = player.inventory().hand(hand);
@@ -192,13 +198,22 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
     return rebuildable(golem) && GolemItems.kindOf(held).filter(kind -> kind == GolemItemKind.SHATTERED_CORE).isPresent();
   }
 
+  /** A summoned golem never takes vanilla iron repair. */
+  @Handle(priority = EventPriority.LOW)
+  public void onSummonedRepair(PlayerInteractEntityEvent e) {
+    if (e.clicked() instanceof MobRef golem && IRON_GOLEM.equals(golem.type()) && IRON_INGOT.equals(SkillGolemancy.heldType(e.player(), e.hand()))
+        && GolemancyRuntime.handle(golem).map(GolemHandle::summoned).orElse(Boolean.FALSE)) {
+      e.setCancelled(true);
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void onIngotRepair(PlayerInteractEntityEvent e) {
     if (!(e.clicked() instanceof MobRef golem) || !IRON_GOLEM.equals(golem.type()) || !IRON_INGOT.equals(SkillGolemancy.heldType(e.player(), e.hand()))) {
       return;
     }
     Optional<GolemHandle> bound = GolemancyRuntime.handle(golem);
-    if (bound.isEmpty()) {
+    if (bound.isEmpty() || bound.get().summoned()) {
       return;
     }
     double bonus = MendingRules.ingotBonus(getConfig().healBonusByLevel, ownerEffectLevel(bound.get().owner()));
@@ -501,6 +516,41 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
         bodyUnlocked, canInteract(player, at) && canBlockPlace(player, at));
   }
 
+  /** Lets {@code relocate} choose where a fallen golem's Shattered Core drops; it must stay in the golem's world. */
+  public static void onCoreDrop(BiFunction<GolemHandle, Loc, Loc> relocate) {
+    CORE_DROPS.addIfAbsent(Objects.requireNonNull(relocate));
+  }
+
+  public static void clearCoreDrop(BiFunction<GolemHandle, Loc, Loc> relocate) {
+    CORE_DROPS.remove(relocate);
+  }
+
+  /**
+   * Respawns the owner's shattered golem at {@code at} at full health, as the rebuild ritual does without a body to rebuild
+   * on. {@code snapshot} must be the state its Shattered Core holds; the old core is void afterwards. Runs on the thread
+   * that owns {@code at}; null when the roster no longer holds that shattered golem or the spot refuses it.
+   */
+  public @Nullable MobRef revive(PlayerRef owner, GolemSnapshot snapshot, Loc at) {
+    GolemRegistry registry = GolemancyRuntime.registry().orElse(null);
+    if (registry == null || !owner.uuid().equals(snapshot.owner()) || registry.awakenBlock(at, snapshot).isPresent()) {
+      return null;
+    }
+    PackedGolem item = new PackedGolem(snapshot.id(), owner.uuid(), snapshot.toJson());
+    Optional<GolemHandle> handle;
+    try {
+      handle = registry.awaken(owner, at, new GolemRegistry.Restore(item, GolemRoster.Status.SHATTERED), (MobRef body) -> {
+      });
+    } catch (RuntimeException failure) {
+      AdaptApi.log().error("Golem Mending could not revive golem " + snapshot.id() + " for " + owner.name() + ".", failure);
+      return null;
+    }
+    if (handle.isEmpty()) {
+      return null;
+    }
+    handle.get().restoreFullHealth();
+    return handle.get().entity();
+  }
+
   private void reborn(Rebuild rebuild) {
     PlayerRef player = rebuild.player();
     MobRef golem = rebuild.golem();
@@ -631,6 +681,26 @@ public class GolemMending extends SimpleAdaptation<GolemMending.Config> {
           ? new GolemMend.RegenSenses(reach > 1D ? senses.ownerDistance() / reach : senses.ownerDistance(), senses.homeDistance(), idle)
           : senses;
       return MendingRules.regen(getConfig(), ownerLevel(handle), reached);
+    }
+
+    @Override
+    public Loc coreDrop(GolemHandle handle, Loc at) {
+      Loc chosen = at;
+      for (BiFunction<GolemHandle, Loc, Loc> relocate : CORE_DROPS) {
+        Loc next = relocate.apply(handle, chosen);
+        if (next != null) {
+          chosen = next;
+        }
+      }
+      return chosen;
+    }
+
+    @Override
+    public double regenFor(LivingRef entity, PlayerRef owner) {
+      Loc at = entity.location();
+      Loc ownerAt = owner.location();
+      double distance = at == null || ownerAt == null || !at.sameWorld(ownerAt) ? Double.POSITIVE_INFINITY : Math.sqrt(at.distanceSquared(ownerAt));
+      return MendingRules.regen(getConfig(), ownerEffectLevel(owner.uuid()), new GolemMend.RegenSenses(distance, Double.POSITIVE_INFINITY, false));
     }
 
     @Override

@@ -117,7 +117,7 @@ public final class KilnEraser extends PairAbility<KilnEraser.Config> {
   @ConfigDescription("Mason's Eraser with a pickaxe gives your placed sand, cobblestone and clay back fired.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most blocks fired a minute at levels 1, 2 and 3.", impact = "Higher values smelt more of your build.")
-    int[] blocksPerMinuteByLevel = {16, 32, 64};
+    int[] blocksPerMinuteByLevel = {32, 64, 128};
     @ConfigDoc(value = "How long a placement counts for the kiln, in milliseconds; keep it near Mason's Eraser's window.", impact = "Higher values fire older placements.")
     long windowMillis = 60_000L;
   }

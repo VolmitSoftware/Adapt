@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.golem;
 
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -10,6 +11,7 @@ import org.mockito.InOrder;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.eq;
@@ -29,6 +31,31 @@ class GolemPathingTest {
   @BeforeEach
   void setUp() {
     world = mock(WorldRef.class);
+  }
+
+  @Test
+  void unreachableMillisCountsFromTheFirstPathlessSampleAndResetsOnAPath() {
+    MobRef body = mock(MobRef.class);
+    LivingRef target = mock(LivingRef.class);
+    UUID targetId = UUID.randomUUID();
+    when(target.uuid()).thenReturn(targetId);
+    when(target.isValid()).thenReturn(true);
+    when(target.location()).thenReturn(at(20, 64, 0));
+    when(body.isValid()).thenReturn(true);
+    when(body.target()).thenReturn(target);
+    when(body.location()).thenReturn(at(0, 64, 0));
+    GolemHandle golem = mock(GolemHandle.class);
+    when(golem.entityId()).thenReturn(UUID.randomUUID());
+    when(golem.entity()).thenReturn(body);
+
+    assertThat(GolemPathing.unreachableMillis(golem, target, 1_000L)).isZero();
+    assertThat(GolemPathing.unreachableMillis(golem, target, 4_000L)).isEqualTo(3_000L);
+
+    when(body.hasPath()).thenReturn(true);
+    assertThat(GolemPathing.unreachableMillis(golem, target, 5_000L)).isZero();
+    when(body.hasPath()).thenReturn(false);
+    assertThat(GolemPathing.unreachableMillis(golem, target, 6_000L)).isZero();
+    assertThat(GolemPathing.unreachableMillis(golem, target, 6_500L)).isEqualTo(500L);
   }
 
   @Test

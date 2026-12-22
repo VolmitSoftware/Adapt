@@ -137,7 +137,7 @@ class DemoAdapter:
         return {'ui': tree if isinstance(tree, dict) else {'screen': None}}
 
     def op_look(self, values: dict) -> dict:
-        return self.session.op('look', yaw=float(values['yaw']), pitch=float(values['pitch']))
+        return self.session.op('look', style='instant', yaw=float(values['yaw']), pitch=float(values['pitch']))
 
     def op_keybind(self, values: dict) -> dict:
         name: str = str(values['name'])
@@ -152,7 +152,7 @@ class DemoAdapter:
 
     def op_cursor(self, values: dict) -> dict:
         self.cursor = (float(values['x']), float(values['y']))
-        return self.session.op('mouse-move', x=self.cursor[0], y=self.cursor[1])
+        return self.session.op('mouse-move', ticks=0, x=self.cursor[0], y=self.cursor[1])
 
     def op_mouse(self, values: dict) -> dict:
         button: str = MOUSE_BUTTONS[int(values.get('button', 0))]
@@ -169,7 +169,7 @@ class DemoAdapter:
 
     def op_scroll(self, values: dict) -> dict:
         x, y = self.cursor
-        return self.session.op('scroll', x=x, y=y, dx=0.0, dy=float(values['amount']))
+        return self.session.scroll(x, y, float(values['amount']))
 
     def op_keys(self, values: dict) -> dict:
         lease: int = int(values.get('leaseTicks', 100))
@@ -219,7 +219,7 @@ class DemoAdapter:
         x, y = slot_point(screen, int(values['slot'])) if 'slot' in values else self.cursor
         self.cursor = (x, y)
         if action == 'hover':
-            return self.session.op('mouse-move', x=x, y=y)
+            return self.session.op('mouse-move', ticks=0, x=x, y=y)
         if action in ('click', 'shift'):
             button: str = 'right' if int(values.get('button', 0)) == 1 else 'left'
             return self.session.op('click', x=x, y=y, button=button, mods=['shift'] if action == 'shift' else [], count=1)
@@ -258,30 +258,37 @@ def wait_ticks_factory(adapter: DemoAdapter) -> Callable[[int], None]:
     return wait_ticks
 
 
-PLATE: re.Pattern[str] = re.compile(r'ADAPT_QA DEMO PLATE (-?\d+) (-?\d+) (-?\d+)')
+FLAT_SITE: str = 'flat'
+SITE_REPLY: str = 'ADAPT_QA DEMO SITE '
+SET_REPLY: str = 'ADAPT_QA DEMO SET '
+
+
+def demo_reply(reply: str, marker: str) -> dict:
+    if marker not in reply:
+        raise RuntimeError('unexpected demo reply: ' + reply[:300])
+    body: str = reply.split(marker, 1)[1]
+    return json.loads(body[body.index('{'):])
+
+
+def origin_of(info: dict) -> tuple[float, float, float]:
+    origin: dict = info['origin']
+    return float(origin['x']), float(origin['y']), float(origin['z'])
 
 
 @dataclass
 class Stage:
-    """The demo plate on the lane server: built once, sets rebuilt per case by the fixture's demo commands."""
+    """The reserved flat site on the lane server: sets are rebuilt per case by the fixture's demo commands."""
     rcon: StudioRcon
     actor: str
     origin: tuple[float, float, float] = (0.0, 0.0, 0.0)
     notes: list[str] = field(default_factory=list)
 
-    def build(self, world: str = 'world') -> None:
-        reply: str = self.rcon.command('adaptqa demo world ' + world)
-        if 'PENDING' in reply:
-            raise RuntimeError('demo world not loaded: ' + reply)
-        match: re.Match[str] | None = PLATE.search(self.rcon.command('adaptqa demo plate 0 0'))
-        if match is None:
-            raise RuntimeError('demo plate reply unreadable')
-        self.origin = (float(match.group(1)), float(match.group(2)), float(match.group(3)))
+    def build(self) -> None:
+        self.origin = origin_of(demo_reply(self.rcon.command('adaptqa demo site ' + FLAT_SITE), SITE_REPLY))
 
     def set(self, name: str) -> dict:
-        reply: str = self.rcon.command('adaptqa demo set ' + name)
-        body: str = reply.split('ADAPT_QA DEMO SET ', 1)[1]
-        info: dict = json.loads(body[body.index('{'):])
+        info: dict = demo_reply(self.rcon.command(f'adaptqa demo set {name} {FLAT_SITE}'), SET_REPLY)
+        self.origin = origin_of(info)
         self.rcon.command('adaptqa demo actor ' + self.actor)
         return info
 

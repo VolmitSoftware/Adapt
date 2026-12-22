@@ -182,6 +182,6 @@ public final class HeldBleed extends PairAbility<HeldBleed.Config> {
   @ConfigDescription("Bleed on a mob pinned in your stasis field waits, then lands at once when the field ends.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Multiplier on the held bleed when it lands at levels 1, 2 and 3.", impact = "Higher values make the release hit harder.")
-    double[] releaseMultiplierByLevel = {1D, 1.25D, 1.5D};
+    double[] releaseMultiplierByLevel = {1.15D, 1.35D, 1.65D};
   }
 }

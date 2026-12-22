@@ -69,4 +69,42 @@ class ProbeFormatTest {
             Locale.setDefault(previous);
         }
     }
+
+    @Test
+    void firedCountCarriesTheCountAndTheTickOfTheLastFire() {
+        assertThat(ProbeFormat.firedCount("adapt:agility_swords/ability_1", 3, 1204L))
+            .isEqualTo("ADAPT_QA DEMO FIRED_COUNT adapt:agility_swords/ability_1 count=3 last=1204");
+        assertThat(ProbeFormat.firedCount("adapt:agility_swords/ability_1", 0, null))
+            .isEqualTo("ADAPT_QA DEMO FIRED_COUNT adapt:agility_swords/ability_1 count=0 last=none");
+    }
+
+    @Test
+    void countBlocksPutsThePredicateLast() {
+        assertThat(ProbeFormat.countBlocks(4, 27, "minecraft:oak_log[axis=y]"))
+            .isEqualTo("ADAPT_QA DEMO COUNT_BLOCKS count=4 volume=27 predicate=minecraft:oak_log[axis=y]");
+    }
+
+    @Test
+    void entityReplyCarriesTheMatchCountAndTheJsonArray() {
+        assertThat(ProbeFormat.entity(1, "[{\"type\":\"minecraft:zombie\"}]"))
+            .isEqualTo("ADAPT_QA DEMO ENTITY count=1 [{\"type\":\"minecraft:zombie\"}]");
+    }
+
+    @Test
+    void resetProbesNamesWhatItCleared() {
+        assertThat(ProbeFormat.resetProbes("Actor", 2, 5, 1))
+            .isEqualTo("ADAPT_QA DEMO RESET_PROBES Actor fires=2 scores=5 tags=1 storage=cleared");
+    }
+
+    @Test
+    void walkinGivesThePlateRelativeSpawnWithTwoDecimalsInTheRootLocale() {
+        Locale previous = Locale.getDefault();
+        Locale.setDefault(Locale.GERMANY);
+        try {
+            assertThat(ProbeFormat.walkin("foe", "0b0c", "minecraft:zombie", 4.5, 0, -11.5, true, "target"))
+                .isEqualTo("ADAPT_QA DEMO WALKIN foe uuid=0b0c type=minecraft:zombie at=4.50,0.00,-11.50 moved=true goal=target");
+        } finally {
+            Locale.setDefault(previous);
+        }
+    }
 }

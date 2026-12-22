@@ -10,6 +10,7 @@ import art.arcane.adapt.platform.event.world.ChunkEvent;
 import art.arcane.adapt.platform.event.world.LightningStrikeEvent;
 import art.arcane.adapt.platform.event.world.NightSkipEvent;
 import art.arcane.adapt.platform.event.world.WorldLifecycleEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.util.common.compat.PaperApi;
@@ -18,8 +19,10 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.LightningStrike;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.RegisteredServiceProvider;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.entity;
@@ -54,7 +57,24 @@ final class WorldTranslations {
             || event.getInventoryHolder() == null || origin.getWorld() == null) {
           return;
         }
-        poster.post(new PlayerLootGenerateEvent(BukkitRefs.player(player), BukkitRefs.loc(origin)));
+        PlayerLootGenerateEvent core = new PlayerLootGenerateEvent(BukkitRefs.player(player), BukkitRefs.loc(origin));
+        List<ItemRef> loot = new ArrayList<>(event.getLoot().size());
+        for (ItemStack stack : event.getLoot()) {
+          if (stack != null) {
+            loot.add(BukkitRefs.item(stack));
+          }
+        }
+        core.setLoot(event.getLootTable() == null ? null : BukkitRefs.id(event.getLootTable().getKey()), loot);
+        poster.post(core);
+        List<ItemStack> written = new ArrayList<>(core.loot().size());
+        for (ItemRef item : core.loot()) {
+          if (item != null) {
+            written.add(BukkitRefs.item(item));
+          }
+        }
+        if (!EntityTranslations.sameInstances(event.getLoot(), written)) {
+          event.setLoot(written);
+        }
       });
 
   static final Translation<org.bukkit.event.world.ChunkLoadEvent> CHUNK_LOAD = BukkitTranslations.simple(

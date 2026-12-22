@@ -1,511 +1,433 @@
 {
   "adapt:taming/upgrade/alpha": {
-    "set": "taming-yard",
-    "level": 5,
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "both",
+    "set": "taming-field",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill taming 30 player={actor}",
       "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} taming brewing",
-      "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 5"
+      "adaptqa demo learn {actor} adapt:taming/upgrade/alpha 3"
     ],
     "pre": [
-      "kill @e[type=minecraft:wolf,tag=adapt_demo_pet]",
-      "execute at {actor} run fill ~-2 ~-1 ~-4 ~2 ~-1 ~1 minecraft:stone",
-      "execute at {actor} run fill ~-2 ~ ~-4 ~2 ~2 ~1 minecraft:air",
-      "execute at {actor} run summon minecraft:wolf ~ ~ ~-1.9 {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:[\"adapt_demo_pet\"]}",
-      "item replace entity {actor} hotbar.0 with minecraft:bone 24",
-      "item replace entity {actor} hotbar.1 with minecraft:air"
+      "item replace entity {actor} weapon.mainhand with minecraft:bone 14",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:lead",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7",
+      "execute at {actor} run summon minecraft:wolf ~-1.36 ~ ~-2.48 {Tags:[\"alW\"],PersistenceRequired:1b,Rotation:[180f,0f]}",
+      "adaptqa demo tame {actor} alW"
     ],
-    "prelude": [
+    "subject": {
+      "target": "tag:alW"
+    },
+    "interest": [
+      "subject",
       {
-        "verb": "slot",
-        "index": 0
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
+        "point": [
           0.5,
-          0.7,
-          -1.4
-        ],
-        "ticks": 3
+          1.0,
+          -0.3
+        ]
       }
     ],
-    "beats": [
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
       {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 1
-      },
-      {
-        "verb": "wait",
-        "ticks": 38
+        "verb": "command",
+        "text": "data merge entity @e[tag=alW,limit=1] {Sitting:0b}"
       },
       {
         "verb": "slot",
         "index": 1
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.7,
-          -1.4
-        ],
-        "ticks": 3
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
-      }
-    ],
-    "expect": {
-      "visual": "The owner taps the injured wolf and it heals back, glowing with Alpha's boost."
-    },
-    "maxTicks": 260,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "taming.alpha.health-regenerated"
-        ],
-        "op": "delta>",
-        "value": 0,
-        "text": "the injured wolf regenerates through Alpha"
-      },
-      {
-        "probe": "command",
-        "command": "execute at {actor} run attribute @e[tag=adapt_demo_pet,limit=1,sort=nearest] minecraft:max_health get",
-        "op": "match",
-        "value": " is (4[1-9]|[5-9][0-9]|[0-9]{3,})(\\.[0-9]+)?$",
-        "text": "Alpha lifts the wolf's maximum health above its base 40"
-      },
-      {
-        "probe": "command",
-        "op": "match",
-        "command": "execute at {actor} if data entity @e[type=minecraft:wolf,tag=adapt_demo_pet,distance=..4,limit=1] Owner",
-        "value": "Test passed",
-        "text": "the bot tamed the staged wild wolf by using actual bones"
-      }
-    ]
-  },
-  "adapt:taming/upgrade/blood_bond": {
-    "set": "sparring",
-    "level": 5,
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill taming 30 player={actor}",
-      "adapt set skill brewing 30 player={actor}",
-      "adaptqa demo mutate {actor} taming brewing",
-      "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 5"
-    ],
-    "pre": [
-      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
-      "execute at {actor} run summon minecraft:wolf ~-1.5 ~ ~-2 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
-      "execute at {actor} run summon minecraft:wolf ~2.5 ~ ~-1 {Tags:[\"adapt_demo_weak\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:1.0f}",
-      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
-      "execute at {actor} as @e[tag=adapt_demo_weak,distance=..24] run data modify entity @s Owner set from entity {actor} UUID"
-    ],
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 168,
-        "pitch": 16
-      }
-    ],
-    "camera": {
-      "x": 6.5,
-      "y": 2.4,
-      "z": 0.5,
-      "yaw": 90,
-      "pitch": 10
-    },
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 15
-      },
-      {
-        "verb": "hit",
-        "amount": 4
-      },
-      {
-        "verb": "wait",
-        "ticks": 30
-      },
-      {
-        "verb": "hit",
-        "amount": 4
-      },
-      {
-        "verb": "wait",
-        "ticks": 20
+        "verb": "command",
+        "text": "adaptqa demo walkin alZ 0.5 0 -3.6 minecraft:zombie {Health:14f}"
       },
       {
         "verb": "command",
-        "text": "execute at {actor} as @e[tag=adapt_demo_weak,distance=..24] run data merge entity @s {Fire:79s}"
+        "text": "attribute @e[tag=alZ,limit=1] minecraft:attack_damage base set 0"
       },
       {
-        "verb": "wait",
-        "ticks": 70
+        "verb": "look",
+        "yaw": 160,
+        "pitch": 14,
+        "style": "instant"
       }
     ],
-    "expect": {
-      "visual": "Part of each hit on the owner lands on the wolf, then the burning one-health wolf is saved instead of dying."
-    },
-    "maxTicks": 320,
-    "assert": [
+    "beats": [
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "taming.blood-bond.damage-shared"
-        ],
-        "op": "delta>",
-        "value": 0,
-        "text": "part of the owner's damage moves onto the pet"
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 10,
+        "ticks": 10,
+        "style": "pursuit"
       },
       {
-        "probe": "snapshot",
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:alZ",
+          "within": 6
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "spar",
+        "target": "tag:alZ",
+        "swings": 1,
+        "range": [
+          2.4,
+          3.2
+        ],
+        "gap": [
+          13,
+          16
+        ],
+        "trigger": 1,
+        "timeout": 80
+      },
+      {
+        "verb": "watch",
+        "target": "tag:alW",
+        "ticks": 10
+      },
+      {
+        "verb": "track",
+        "target": "tag:alW",
+        "ticks": 15,
+        "lag": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "watch",
+        "target": "tag:alW",
+        "ticks": 22
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} unless entity @e[tag=alZ,distance=..16]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "one bite from the wolf inside the aura kills a zombie on eight health; a plain wolf needs three"
+      },
+      {
+        "probe": "client",
         "path": [
-          "stats",
-          "taming.blood-bond.saves"
+          "seen",
+          "sound",
+          "minecraft:entity.zombie.death"
         ],
         "op": "delta>=",
         "value": 1,
-        "text": "the burning one-health wolf is saved instead of dying"
+        "at": "result",
+        "text": "The wolf finishes the wounded zombie before the player swings again."
       }
-    ]
+    ],
+    "expect": {
+      "visual": "Inside the gold ring round the actor, their gold-collared wolf jumps the zombie the actor just cut and kills it with a single bite."
+    }
   },
-  "adapt:taming/upgrade/one_mind": {
-    "set": "crafting-bench",
-    "level": 5,
+  "adapt:taming/upgrade/blood_bond": {
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "both",
+    "set": "taming-field",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill taming 30 player={actor}",
       "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} taming brewing",
-      "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 5"
+      "adaptqa demo learn {actor} adapt:taming/upgrade/blood_bond 3",
+      "adaptqa demo config {actor} adapt:taming/upgrade/blood_bond interceptChanceBase 1",
+      "adaptqa demo config {actor} adapt:taming/upgrade/blood_bond maxInterceptChance 1"
     ],
-    "camera": {
-      "x": 8.5,
-      "y": 3.2,
-      "z": -1.5,
-      "yaw": 90,
-      "pitch": 14
-    },
+    "rig": "an intercept is a roll of 85 percent at level III; the take has room for one arrow, so it is set to certain",
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:bone 1",
-      "item replace entity {actor} hotbar.1 with minecraft:string 1",
-      "item replace entity {actor} hotbar.2 with minecraft:iron_nugget 1",
-      "execute at {actor} run summon minecraft:wolf ~-2 ~ ~1 {Tags:[\"adapt_demo_pet\"],Sitting:1b,Rotation:[180.0f,0.0f],attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
-      "execute at {actor} as @e[tag=adapt_demo_pet,distance=..24] run data modify entity @s Owner set from entity {actor} UUID",
-      "adaptqa proof exploit {actor} mob zombie custom 3 0 -5 0 noai wild",
-      "execute at {actor} positioned ~3 ~ ~-5 run data merge entity @e[tag=adaptexploit,tag=!adaptnatural,distance=..2,sort=nearest,limit=1] {Tags:[\"adaptexploit\",\"adaptnatural\"],equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b}",
-      "item replace entity {actor} weapon.offhand with minecraft:paper",
-      "execute at {actor} run setblock ~ ~ ~-1 minecraft:crafting_table",
-      "data modify storage adapt:demo oneMindHealth set value 300",
-      "execute at {actor} run attribute @e[type=minecraft:zombie,tag=adaptnatural,distance=..9,limit=1] minecraft:max_health base set 30",
-      "execute at {actor} run data merge entity @e[type=minecraft:zombie,tag=adaptnatural,distance=..9,limit=1] {Health:30f}"
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bone 14",
+      "item replace entity {actor} hotbar.2 with minecraft:lead",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7",
+      "execute at {actor} run summon minecraft:wolf ~-1.8 ~ ~-2.4 {Tags:[\"packPet1\",\"bdW\"],PersistenceRequired:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:1.1f}",
+      "adaptqa demo tame {actor} packPet1",
+      "attribute @e[tag=packPet1,limit=1] minecraft:max_health base set 40",
+      "data merge entity @e[tag=packPet1,limit=1] {Health:1.1f}",
+      "adaptqa demo walkin bdS 0.5 0 -11.6 minecraft:skeleton",
+      "item replace entity @e[tag=bdS,limit=1] weapon.mainhand with minecraft:bow"
     ],
+    "subject": {
+      "target": "tag:bdW"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:bdS"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 7,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 4,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.skeleton.shoot",
+        "timeout": 60
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:bdW",
+        "ticks": 23,
+        "lag": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "track",
+        "target": "tag:bdW",
+        "ticks": 14,
+        "lag": 2,
+        "offset": [
+          0.2,
+          -0.17,
+          0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "hurt": "the control take lets the skeleton's arrow land on the actor; a second arrow may land after the save",
+    "maxTicks": 200,
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -60
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=bdW,limit=1] health",
+        "op": "changed",
+        "at": "result",
+        "control": true,
+        "text": "the near-dead wolf takes the arrow meant for the actor and lives on one health"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[tag=bdW,distance=..16]",
+        "op": "steady",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "the wolf is still alive after an arrow that should have killed it"
+      }
+    ],
+    "expect": {
+      "visual": "A skeleton shoots at the actor; their wolf, barely alive, leaps across and catches the arrow, would die from it, and instead flares with totem sparks and lands at the actor's side on one health."
+    }
+  },
+  "adapt:taming/upgrade/one_mind": {
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "both",
+    "set": "taming-field",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill taming 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} taming brewing",
+      "adaptqa demo learn {actor} adapt:taming/upgrade/one_mind 3"
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bone 14",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7",
+      "adapt give taming/tool/whistle amount=1 player={actor}",
+      "execute at {actor} run summon minecraft:wolf ~-1.4 ~ ~-1.2 {Tags:[\"omA\"],PersistenceRequired:1b,Sitting:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "execute as @e[tag=omA,limit=1] run data modify entity @s Owner set from entity {actor} UUID",
+      "execute at {actor} run summon minecraft:wolf ~1.2 ~ ~-1.6 {Tags:[\"omB\"],PersistenceRequired:1b,Sitting:1b,attributes:[{id:\"minecraft:max_health\",base:40.0d}],Health:40.0f}",
+      "execute as @e[tag=omB,limit=1] run data modify entity @s Owner set from entity {actor} UUID",
+      "adaptqa demo walkin omZ 0.5 0 -12.0 minecraft:zombie",
+      "attribute @e[tag=omZ,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {
+      "target": "tag:omZ"
+    },
+    "interest": [
+      "subject",
+      "hand",
+      {
+        "target": "tag:omA"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "slot",
         "index": 0
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.35,
-          -0.05
-        ]
+        "verb": "look",
+        "yaw": 207,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 12,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "track",
+        "target": "tag:omZ",
+        "wait": false,
+        "lag": 3,
+        "ticks": 41
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:omZ",
+          "within": 10
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "watch",
+        "target": "tag:omZ",
+        "ticks": 6
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 5
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "window",
-        "action": "list"
+        "verb": "track",
+        "target": "tag:omZ",
+        "ticks": 23,
+        "lag": 4
       },
       {
-        "verb": "window",
-        "action": "click",
-        "slot": 37
+        "verb": "mark",
+        "name": "result"
       },
       {
-        "verb": "window",
-        "action": "click",
-        "slot": 1,
-        "button": 1
+        "verb": "watch",
+        "target": "tag:omZ",
+        "ticks": 20
       },
       {
-        "verb": "window",
-        "action": "click",
-        "slot": 38
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 2,
-        "button": 1
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 39
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 3,
-        "button": 1
-      },
-      {
-        "verb": "wait",
-        "ticks": 5
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 0
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 45
-      },
-      {
-        "verb": "wait",
-        "ticks": 15
-      },
-      {
-        "verb": "window",
-        "action": "close"
-      },
-      {
-        "verb": "wait",
-        "ticks": 5
-      },
-      {
-        "verb": "slot",
-        "index": 8
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          3.5,
-          0.9,
-          -5.0
-        ],
-        "ticks": 8
-      },
-      {
-        "verb": "wait",
-        "ticks": 5
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 80
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} store result storage adapt:demo oneMindHealth int 1 run data get entity @e[type=minecraft:zombie,tag=adaptnatural,distance=..9,limit=1] Health 10"
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "The crafted whistle sends the wolf at the zombie."
+    "longWait": "the wolves cross ten blocks of meadow before the first bite",
+    "maxTicks": 200,
+    "camera": {
+      "mode": "tripod",
+      "x": 5.408,
+      "y": 1.6,
+      "z": 0.324,
+      "yaw": 110.534,
+      "pitch": 5.749,
+      "fit": 2.75
     },
-    "maxTicks": 340,
     "assert": [
       {
         "probe": "command",
-        "command": "clear {actor} minecraft:goat_horn 0",
-        "op": "match",
-        "value": "Found [1-9]",
-        "text": "the bone, string and iron nugget craft a whistle"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "taming.one-mind.commands"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the whistle sends the wolf at the zombie"
-      },
-      {
-        "probe": "command",
-        "command": "data get storage adapt:demo oneMindHealth",
-        "op": "match",
-        "value": "contents: ([1-9]|[1-9]\\d|1\\d{2}|2[0-8]\\d)$",
-        "text": "wolf attacks lower the staged zombie's health below 29"
+        "command": "adaptqa demo entity @e[tag=omZ,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "one note of the whistle sends both sitting wolves ten blocks to bite the zombie"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "The actor lifts the beastmaster's whistle at a zombie far across the meadow; the zombie glows, both sitting wolves leap up and race over the grass to bring it down."
+    }
   }
 }

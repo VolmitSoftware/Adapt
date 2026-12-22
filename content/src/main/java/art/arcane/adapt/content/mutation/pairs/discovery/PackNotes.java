@@ -96,6 +96,6 @@ public final class PackNotes extends PairAbility<PackNotes.Config> {
   @ConfigDescription("Kills your pets make count toward your Field Notes.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a pet kill counts as yours at levels 1, 2 and 3, so on average its share of a kill.", impact = "Higher values credit more pet kills.")
-    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    double[] shareByLevel = {0.75D, 0.9D, 1D};
   }
 }

@@ -2,6 +2,9 @@ package art.arcane.adapt.content.mutation.pairs.chronos;
 
 import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.blocking.upgraded.LivingWall;
+import art.arcane.adapt.content.adaptation.blocking.upgraded.MirrorGuard;
+import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -15,6 +18,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -32,19 +36,25 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.EnumSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Chronos leading Blocking, third ability: a field thrown with a shield in the off hand also raises a small bubble on
- * the shield that walks with you, carrying the shots it stopped. The thrown bubble itself cannot move.
+ * Chronos leading Blocking, third ability: a field thrown with a shield in the off hand also raises a bubble that walks
+ * with you. Shots entering it from any side hang in it, you, your pets and your allies inside take less damage from
+ * mobs, and when it ends the shots drop, or fly back at their shooters when you hold Mirror Guard.
  */
 public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
   private static final Id CUE = Id.adapt("chronos/shield_bubble");
@@ -54,6 +64,9 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
   private static final int SLOWNESS = 4;
   private static final int JUMP_LOCK = -6;
   private static final double SHIELD_REACH = 0.8D;
+  private static final Set<DamageCause> COVERED = EnumSet.of(DamageCause.ENTITY_ATTACK, DamageCause.ENTITY_SWEEP_ATTACK,
+      DamageCause.PROJECTILE, DamageCause.BLOCK_EXPLOSION, DamageCause.ENTITY_EXPLOSION, DamageCause.FALLING_BLOCK);
+  private static final Id TRIDENT = Id.minecraft("trident");
 
   private final StasisKit.FieldWatch fields = new StasisKit.FieldWatch(this, this::opened);
   private final Map<UUID, Carry> carries = new ConcurrentHashMap<>();
@@ -65,8 +78,8 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.duration(byLevel(getConfig().followTicksByLevel, level) * 50D, 1), 1);
-    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 1), 2);
+    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 1), 1);
+    statLore(v, Format.duration(byLevel(getConfig().durationTicksByLevel, level) * 50D, 1), 2);
   }
 
   private void opened(StasisKit.Field field) {
@@ -85,11 +98,49 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
     }
   }
 
+  /** Mobs hit softer inside the bubble, for its owner, the owner's pets and allies; together with Living Wall the cut tops out. */
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityDamageEvent e) {
+    if (carries.isEmpty() || e.isCancelled() || e.damage() <= 0D || !COVERED.contains(e.cause())) {
+      return;
+    }
+    EntityRef damager = e instanceof EntityDamageByEntityEvent byEntity ? byEntity.damager() : null;
+    EntityRef source = damager instanceof ProjectileRef shot ? shot.shooter() : damager;
+    if (!(source instanceof LivingRef) || source instanceof PlayerRef) {
+      return;
+    }
+    double cut = 0D;
+    PlayerRef sheltering = null;
+    for (Carry carry : carries.values()) {
+      double share = carry.reductionFor(e.entity());
+      if (share > cut) {
+        cut = share;
+        sheltering = carry.player;
+      }
+    }
+    if (sheltering == null) {
+      return;
+    }
+    double wall = wallReduction(sheltering, e.entity());
+    double total = wall > 0D ? Math.min(getConfig().maxWithLivingWall, cut + wall) : cut;
+    double extra = wall >= 1D ? 0D : 1D - (1D - total) / (1D - wall);
+    if (extra > 0D) {
+      e.setDamage(Math.max(0D, e.damage() * (1D - extra)));
+    }
+  }
+
+  /** What Living Wall will take off this victim for the bubble's owner, 0 when it holds nothing for them. */
+  private double wallReduction(PlayerRef owner, EntityRef victim) {
+    LivingWall wall = owned(LivingWall.ID, LivingWall.class);
+    return wall == null || !(victim instanceof PlayerRef) ? 0D : wall.reduction(owner, victim.location());
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    int followTicks = byLevel(getConfig().followTicksByLevel, use.level());
-    Carry carry = new Carry(player, byLevel(getConfig().radiusByLevel, use.level()), followTicks);
+    int followTicks = byLevel(getConfig().durationTicksByLevel, use.level());
+    Carry carry = new Carry(player, byLevel(getConfig().radiusByLevel, use.level()), followTicks,
+        byLevel(getConfig().reductionByLevel, use.level()));
     Carry previous = carries.put(player.uuid(), carry);
     if (previous != null) {
       previous.stop();
@@ -117,15 +168,17 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
   private final class Carry {
     private final PlayerRef player;
     private final double radius;
+    private final double reduction;
     private final Map<UUID, Held> held = new ConcurrentHashMap<>();
     private int ticksLeft;
     private Loc last;
     private volatile TaskHandle task;
     private volatile Field field;
 
-    private Carry(PlayerRef player, double radius, int ticks) {
+    private Carry(PlayerRef player, double radius, int ticks, double reduction) {
       this.player = player;
       this.radius = radius;
+      this.reduction = reduction;
       this.ticksLeft = ticks;
       this.last = shieldCenter(player);
     }
@@ -190,6 +243,20 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
       }
     }
 
+    /** The bubble's cut for {@code victim}, 0 unless it stands inside as the owner, the owner's pet or a permitted ally. */
+    private double reductionFor(EntityRef victim) {
+      if (ticksLeft < 0 || !victim.location().sameWorld(last) || victim.location().distanceSquared(last) > radius * radius) {
+        return 0D;
+      }
+      if (victim.uuid().equals(player.uuid())) {
+        return reduction;
+      }
+      if (victim instanceof PlayerRef ally) {
+        return player.isOnTeamWith(ally) || !canPVP(player, ally.location()) ? reduction : 0D;
+      }
+      return TamePets.isOwnedPet(victim, player.uuid()) ? reduction : 0D;
+    }
+
     private void stop() {
       TaskHandle running = task;
       if (running != null) {
@@ -201,19 +268,39 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
       if (shown != null) {
         shown.close();
       }
+      MirrorGuard guard = owned(MirrorGuard.ID, MirrorGuard.class);
+      boolean returning = guard != null && player.isOnline() && guard.getActiveLevel(player) > 0;
       for (Held shot : held.values()) {
         ProjectileRef projectile = shot.projectile();
         if (!projectile.isValid() || projectile.isDead()) {
           continue;
         }
-        if (shot.frozen()) {
-          AdaptApi.scheduler().runEntity(projectile, () -> ChronosTime.release(projectile));
-        } else {
-          projectile.setGravity(shot.gravity());
-          projectile.setVelocity(shot.velocity());
-        }
+        EntityRef shooter = projectile.shooter();
+        AdaptApi.scheduler().runEntity(projectile, () -> end(player, projectile, shot, shooter, returning));
       }
       held.clear();
+    }
+  }
+
+  /** A shot's end: it flies back at its shooter when Mirror Guard returns it, else it drops where it hangs. */
+  private void end(PlayerRef owner, ProjectileRef projectile, Held shot, EntityRef shooter, boolean returning) {
+    if (!projectile.isValid() || projectile.isDead()) {
+      return;
+    }
+    if (shot.frozen()) {
+      ChronosTime.release(projectile);
+    }
+    projectile.setGravity(true);
+    projectile.setVelocity(Vec3.ZERO);
+    if (!returning || shooter == null || !shooter.isValid()) {
+      return;
+    }
+    if (!TRIDENT.equals(projectile.type())) {
+      projectile.setShooter(owner);
+    }
+    if (ArrowStop.sendBack(projectile, shooter, shot.velocity().length())) {
+      cue(projectile.location(), new FxCue(CUE, FxArgs.builder().flag("release", true).build()), FxPriority.COMBAT,
+          FxKind.AESTHETIC, owner, (FxEmitter cueFx) -> cueFx.sound(Sounds.ITEM_SHIELD_BLOCK, 0.3F, 1.3F));
     }
   }
 
@@ -221,10 +308,14 @@ public final class ShieldBubble extends PairAbility<ShieldBubble.Config> {
   private record Held(ProjectileRef projectile, Vec3 velocity, boolean gravity, boolean frozen) {
   }
 
-  @ConfigDescription("A field thrown with a shield in your off hand also raises a bubble on the shield that follows you.")
+  @ConfigDescription("A field thrown with a shield in your off hand also raises a bubble that follows you, hangs the shots entering it and shelters allies.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the shield bubble follows you at levels 1, 2 and 3.", impact = "Higher values carry a frozen volley farther.")
-    int[] followTicksByLevel = {80, 120, 160};
+    int[] durationTicksByLevel = {120, 160, 200};
+    @ConfigDoc(value = "Share of mob damage the bubble takes off you, your pets and permitted allies inside at levels 1, 2 and 3.", impact = "Higher values protect the group more.")
+    double[] reductionByLevel = {0.3D, 0.4D, 0.5D};
+    @ConfigDoc(value = "Highest total cut when Living Wall covers the same target.", impact = "Higher values let the two stack closer to immunity.")
+    double maxWithLivingWall = 0.6D;
     @ConfigDoc(value = "Shield bubble radius in blocks at levels 1, 2 and 3.", impact = "Higher values stop more shots.")
     double[] radiusByLevel = {4D, 5D, 6D};
   }

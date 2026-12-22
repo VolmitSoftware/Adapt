@@ -5,6 +5,7 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -22,6 +23,10 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+
 /**
  * Growth Aura, Bee Shepherd and Seed Sower fused: a wide growth aura, with more growth attempts for every bee nearby,
  * that also plants seeds from your hotbar on the empty farmland around you.
@@ -30,6 +35,7 @@ public class Wildgrowth extends SkillUpgrade<Wildgrowth.Config> {
   public static final Id ID = Id.adapt("herbalism/upgrade/wildgrowth");
 
   private static final int HOTBAR_SLOTS = 9;
+  private static final List<BiConsumer<PlayerRef, Integer>> PULSE_LISTENERS = new CopyOnWriteArrayList<>();
   private final Cooldowns plantCooldowns = cooldowns();
   private final HerbalismSowing sowing = new HerbalismSowing(this);
   private final HerbalismGrowthPulses pulses = new HerbalismGrowthPulses(this, playerState(),
@@ -37,11 +43,23 @@ public class Wildgrowth extends SkillUpgrade<Wildgrowth.Config> {
         @Override
         public HerbalismGrowthPulses.Pulse plan(PlayerRef player, int level) {
           sow(player, level);
+          return preview(player, level);
+        }
+
+        @Override
+        public HerbalismGrowthPulses.Pulse preview(PlayerRef player, int level) {
           double radius = getRadius(level);
           int samples = HerbalismBeeShepherd.growthAttemptsWithBees(HerbalismGrowthPulses.sampleCountForRadius(radius),
               countBees(player, radius), getConfig().maxBonusBees, getConfig().growthBonusPerBee);
           return new HerbalismGrowthPulses.Pulse(radius, samples, getStrength(level), getConfig().foodCost,
               getConfig().surfaceOnly);
+        }
+
+        @Override
+        public void started(PlayerRef player, int level) {
+          for (BiConsumer<PlayerRef, Integer> listener : PULSE_LISTENERS) {
+            listener.accept(player, level);
+          }
         }
 
         @Override
@@ -123,11 +141,22 @@ public class Wildgrowth extends SkillUpgrade<Wildgrowth.Config> {
   private int countBees(PlayerRef p, double radius) {
     int bees = 0;
     for (EntityRef entity : p.nearbyEntities(radius, radius, radius)) {
-      if (HerbalismBeeShepherd.isBee(entity) && ++bees >= getConfig().maxBonusBees) {
+      if (HerbalismBeeShepherd.isWildBee(entity) && ++bees >= getConfig().maxBonusBees) {
         break;
       }
     }
     return bees;
+  }
+
+  /** Runs on the owner's thread each time a growth pulse starts, with the owner and level; radius from {@link #getRadius}. */
+  public static Subscription onPulse(BiConsumer<PlayerRef, Integer> pulse) {
+    PULSE_LISTENERS.add(pulse);
+    return () -> PULSE_LISTENERS.remove(pulse);
+  }
+
+  /** Whether the aura runs for the player: learned, enabled and above its food floor. */
+  public boolean active(PlayerRef player) {
+    return isEnabled() && getActiveLevel(player) > 0 && player.foodLevel() > getConfig().foodFloor;
   }
 
   public double getRadius(int level) {

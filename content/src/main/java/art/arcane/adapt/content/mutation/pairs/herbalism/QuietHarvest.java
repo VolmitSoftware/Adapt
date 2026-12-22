@@ -98,6 +98,6 @@ public final class QuietHarvest extends PairAbility<QuietHarvest.Config> {
   @ConfigDescription("While hidden by Shadowmeld or Umbral Form, a hoe harvests silently and keeps you hidden.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Crops you may pick silently each time you hide at levels 1, 2 and 3.", impact = "Higher values let you work a bigger field unseen.")
-    int[] cropsByLevel = {4, 8, 16};
+    int[] cropsByLevel = {8, 16, 24};
   }
 }

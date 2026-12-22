@@ -9,38 +9,19 @@ import java.util.Objects;
 
 /**
  * What an effect anchor holds and saves: its channel and key, the cue, when it was placed and when it ends, both in
- * game ticks, with {@link #FOREVER} for no end, and the carried item as Base64 of its serialized form, empty for none.
+ * game ticks, with {@link #FOREVER} for no end.
  */
-public record AnchorState(Id channel, String key, FxCue cue, long placedAt, long expiresAt, boolean persistent,
-                          String item) {
+public record AnchorState(Id channel, String key, FxCue cue, long placedAt, long expiresAt, boolean persistent) {
     public static final long FOREVER = Long.MAX_VALUE;
-    private static final char ITEM_SEPARATOR = '#';
 
     public AnchorState {
         Objects.requireNonNull(channel, "channel");
         Objects.requireNonNull(key, "key");
         Objects.requireNonNull(cue, "cue");
-        item = item == null ? "" : item;
     }
 
     public AnchorState withArgs(FxArgs args) {
-        return new AnchorState(channel, key, new FxCue(cue.id(), args), placedAt, expiresAt, persistent, item);
-    }
-
-    /** The item bytes as stored, or null when the anchor carries none. */
-    public byte[] itemData() {
-        if (item.isEmpty()) {
-            return null;
-        }
-        try {
-            return Base64.getDecoder().decode(item);
-        } catch (IllegalArgumentException broken) {
-            return null;
-        }
-    }
-
-    public static String encodeItem(byte[] data) {
-        return data == null || data.length == 0 ? "" : Base64.getEncoder().encodeToString(data);
+        return new AnchorState(channel, key, new FxCue(cue.id(), args), placedAt, expiresAt, persistent);
     }
 
     public boolean expired(long now) {
@@ -71,9 +52,8 @@ public record AnchorState(Id channel, String key, FxCue cue, long placedAt, long
     }
 
     public String encode() {
-        String encoded = channel + "|" + key.length() + ":" + key + "|" + placedAt + "|" + expiresAt + "|" + persistent
+        return channel + "|" + key.length() + ":" + key + "|" + placedAt + "|" + expiresAt + "|" + persistent
             + "|" + encodeCue();
-        return item.isEmpty() ? encoded : encoded + ITEM_SEPARATOR + item;
     }
 
     /** The decoded state, or null for a broken string. */
@@ -87,16 +67,13 @@ public record AnchorState(Id channel, String key, FxCue cue, long placedAt, long
             int colon = encoded.indexOf(':', first + 1);
             int length = Integer.parseInt(encoded.substring(first + 1, colon));
             String key = encoded.substring(colon + 1, colon + 1 + length);
-            String tail = encoded.substring(colon + 2 + length);
-            int itemAt = tail.indexOf(ITEM_SEPARATOR);
-            String item = itemAt < 0 ? "" : tail.substring(itemAt + 1);
-            String[] rest = (itemAt < 0 ? tail : tail.substring(0, itemAt)).split("\\|", 4);
+            String[] rest = encoded.substring(colon + 2 + length).split("\\|", 4);
             FxCue cue = decodeCue(rest[3]);
             if (channel == null || cue == null) {
                 return null;
             }
             return new AnchorState(channel, key, cue, Long.parseLong(rest[0]), Long.parseLong(rest[1]),
-                Boolean.parseBoolean(rest[2]), item);
+                Boolean.parseBoolean(rest[2]));
         } catch (RuntimeException broken) {
             return null;
         }

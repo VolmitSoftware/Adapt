@@ -13,7 +13,10 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -33,11 +36,6 @@ public final class WorldArmor {
   public WorldArmor(Adaptation<?> owner, Map<UUID, Double> applied) {
     this.owner = owner;
     this.applied = applied;
-  }
-
-  /** Moves the player's armor a step towards what the blocks around them give at {@code level} and applies it. */
-  public Change update(PlayerRef player, int level) {
-    return toward(player, armorAt(player.location(), level));
   }
 
   /** The armor this owner last applied to the player; 0 when none. */
@@ -78,9 +76,14 @@ public final class WorldArmor {
   }
 
   public double armorAt(Loc l, int level) {
+    return sample(l, level).armor();
+  }
+
+  /** The armor the blocks around {@code l} give at {@code level}, with the most common of those blocks. */
+  public Sample sample(Loc l, int level) {
     WorldRef world = l.world();
     if (world == null) {
-      return 0D;
+      return Sample.NONE;
     }
 
     int centerX = l.blockX();
@@ -89,6 +92,7 @@ public final class WorldArmor {
     int minY = world.minHeight();
     int maxY = world.maxHeight() - 1;
     LoadedChunkAccess chunkAccess = new LoadedChunkAccess(world, 5);
+    Map<Id, Integer> seen = new HashMap<>();
     double armorValue = 0.0;
     int count = 0;
 
@@ -107,10 +111,23 @@ public final class WorldArmor {
       }
 
       count++;
+      seen.merge(material, 1, Integer::sum);
       armorValue += points.computeIfAbsent(material, (Id type) -> computeArmorPoints(type, AdaptApi.platform().host().items()));
     }
 
-    return scaleArmor(armorValue, count, level);
+    return new Sample(scaleArmor(armorValue, count, level), dominant(seen));
+  }
+
+  static @Nullable Id dominant(Map<Id, Integer> seen) {
+    Id best = null;
+    int most = 0;
+    for (Map.Entry<Id, Integer> entry : seen.entrySet()) {
+      if (entry.getValue() > most) {
+        best = entry.getKey();
+        most = entry.getValue();
+      }
+    }
+    return best;
   }
 
   static int scanBlockCount() {
@@ -199,5 +216,10 @@ public final class WorldArmor {
 
   /** The armor applied before and after one update. */
   public record Change(double before, double after) {
+  }
+
+  /** What one scan of the shell found: its armor, and its most common block, null when it held none. */
+  public record Sample(double armor, @Nullable Id block) {
+    static final Sample NONE = new Sample(0D, null);
   }
 }

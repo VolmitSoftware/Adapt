@@ -18,7 +18,10 @@ import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.Roots;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -57,11 +60,17 @@ public final class HamstringShot extends PairAbility<HamstringShot.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    if (!(use.target() instanceof LivingRef target) || !canDamageTarget(use.player(), target)) {
+    if (!(use.target() instanceof LivingRef target) || !TargetRules.harmable(this, use.player(), target)) {
       return Outcome.MISSED;
     }
     AdaptAttributeService.get().applyTimed(target, getId().toString(), "hamstring", Attributes.MOVEMENT_SPEED,
         -getConfig().slow, AttributeOperation.ADD_MULTIPLIED_TOTAL, byLevel(getConfig().slowTicksByLevel, use.level()));
+    if (!(target instanceof PlayerRef) && TargetRules.movable(use.player(), target)) {
+      Vec3 movement = target.velocity();
+      target.setVelocity(new Vec3(0D, Math.min(0D, movement.y()), 0D));
+      Roots.apply(this, target, byLevel(getConfig().rootTicksByLevel, use.level()), use.player(), 0D);
+    }
+    use.player().addEffect(EffectInstance.of(Id.minecraft("speed"), byLevel(getConfig().slowTicksByLevel, use.level()), 1));
     if (target instanceof PlayerRef runner) {
       runner.setSprinting(false);
     }
@@ -79,8 +88,10 @@ public final class HamstringShot extends PairAbility<HamstringShot.Config> {
     return Math.sqrt((v.x() * v.x()) + (v.z() * v.z())) >= getConfig().runSpeed;
   }
 
-  @ConfigDescription("Heavy arrows that hit a running target slow it as Hamstring does.")
+  @ConfigDescription("A heavy arrow steals a runner’s momentum. Monsters stop in their tracks, players lose their sprint, and you gain Speed II for the chase.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Ticks a heavy shot holds a running monster in place.", impact = "Longer holds make it easier to catch the runner.")
+    int[] rootTicksByLevel = {15, 25, 35};
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Ticks the target is slowed at levels 1, 2 and 3.", impact = "Higher values slow it longer.")

@@ -1,0 +1,159 @@
+{
+  "id": "fortress",
+  "world": "minecraft:the_nether",
+  "anchor": [
+    214,
+    72,
+    300
+  ],
+  "biomes": [
+    "minecraft:nether_wastes",
+    "minecraft:soul_sand_valley",
+    "minecraft:basalt_deltas",
+    "minecraft:crimson_forest",
+    "minecraft:warped_forest"
+  ],
+  "box": [
+    -16,
+    -4,
+    -18,
+    14,
+    14,
+    30
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -3,
+        -6,
+        3,
+        3
+      ],
+      "y": 0,
+      "clear": 5,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        4,
+        18,
+        8,
+        22
+      ],
+      "y": 0,
+      "clear": 5,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            5,
+            -4,
+            10,
+            2
+          ],
+          "y": [
+            1,
+            4
+          ]
+        },
+        {
+          "rect": [
+            1,
+            -10,
+            4,
+            -7
+          ],
+          "y": [
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cross",
+      "at": [
+        6,
+        0,
+        22
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            3,
+            26,
+            9,
+            30
+          ],
+          "y": [
+            1,
+            4
+          ]
+        },
+        {
+          "rect": [
+            10,
+            18,
+            13,
+            22
+          ],
+          "y": [
+            1,
+            4
+          ]
+        },
+        {
+          "rect": [
+            -4,
+            18,
+            0,
+            22
+          ],
+          "y": [
+            1,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "nether-harvest": "cross"
+  },
+  "walls": [],
+  "views": {
+    "north": {
+      "min": 4,
+      "max": 40
+    },
+    "west": {
+      "min": 4,
+      "max": 40
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear"
+  ],
+  "night": null,
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "nether-harvest"
+  ],
+  "skills": []
+}

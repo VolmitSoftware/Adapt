@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -23,6 +24,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -31,6 +33,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Excavation leading Rift, second ability: a clod that hits a mob blinks it back to the hole the clod came out of. */
 public final class SinkholeClod extends PairAbility<SinkholeClod.Config> {
+  private static final Id DIRT = Id.minecraft("dirt");
   private final Map<UUID, Loc> holes = new ConcurrentHashMap<>();
 
   public SinkholeClod(MutationSlot slot) {
@@ -73,7 +76,12 @@ public final class SinkholeClod extends PairAbility<SinkholeClod.Config> {
     Loc from = use.target().location();
     use.target().teleport(hole.withRotation(from.yaw(), from.pitch()), TeleportCause.PLUGIN);
     ExcavationFidelity.cue(this, hole, "sinkhole", FxArgs.builder().flag("rise", true).build(), FxPriority.COMBAT,
-        FxKind.AESTHETIC, use.player(), (FxEmitter ignored) -> {
+        FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> {
+          BlockStateRef dirt = AdaptApi.platform().host().items().blockState(DIRT);
+          if (dirt != null) {
+            fx.particle(Particles.blockCrack(dirt), 8, 0, 0.3D, 0, 0.3D, 0.05D);
+          }
+          fx.particle(Particles.REVERSE_PORTAL, 6, 0, 0.5D, 0, 0.3D, 0.05D);
         });
     ExcavationFidelity.cue(this, from, "sinkhole", FxArgs.builder().flag("rise", false).build(), FxPriority.COMBAT,
         FxKind.AESTHETIC, use.player(), (FxEmitter fx) -> fx
@@ -88,7 +96,7 @@ public final class SinkholeClod extends PairAbility<SinkholeClod.Config> {
     double[] reachByLevel = {16D, 24D, 32D};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{12_000L, 9_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4000L};
     }
   }
 }

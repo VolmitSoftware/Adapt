@@ -9522,10 +9522,6 @@ description = ["Ativa a procura de modelos personalizados a partir da configura�
 label = "Gradientes Automáticos"
 description = ["Controla os gradientes automáticos na secção core.automaticGradients."]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "Ticks de Atraso dos Botões Aprender/Desaprender"
-description = ["Duração ou tempo usado pela secção core.learnUnlearnButtonDelayTicks."]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "Precaução de Máximo da Lista de Receitas"
 description = ["Limite máximo aplicado à secção core.maxRecipeListPrecaution."]
@@ -34944,7 +34940,6 @@ lore2 = "Duração da velocidade guardada"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Pomar de Coro"
-description = "Cada colheita madura que colhes faz crescer um passo as flores do coro perto dela, como crescimento forçado. O fruto do coro leva-te ao sítio para onde olhas em vez de um aleatório."
 lore1 = "Alcance da fruta de coro em blocos"
 lore2 = "Flores por colheita"
 
@@ -36530,7 +36525,6 @@ lore3 = "Máximo de explosões"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "Aperto Chamado"
-description = "Um retrocesso da Segunda Oportunidade enquanto seguras um mob na pega do Arremesso Sísmico leva o mob contigo. Arrasta um creeper até onde estavas há alguns segundos e depois atira-o."
 lore1 = "Maior mob, vezes o teu tamanho"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "Agacha-te + clique esquerdo, ou agacha-te + clique direito no ar, com u
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "Paragem de Flechas"
-description = "Congela flechas, tridentes e bolas de fogo inimigos perto de ti. Quando retomam, voltam para os atiradores como disparos teus, com a perfuração do teu Tiro de Tempestade e o laço da Teia do Caçador."
 lore1 = "Raio do congelamento em blocos"
 lore2 = "Congelado durante"
 usage = "Agacha-te + clique direito no ar com um relógio."
@@ -36614,7 +36607,6 @@ lore2 = "Mobs drenados de uma vez"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "Bomba Infundida"
-description = "Mergulha o teu campo do Momento Congelado numa poção: os efeitos nocivos ficam nos mobs que prende, os úteis em ti lá dentro."
 lore1 = "Força da poção"
 usage = "Atira o Momento Congelado com uma poção preparada na mão secundária."
 
@@ -36658,8 +36650,6 @@ usage = "Agacha-te + clique direito num item largado com um machado"
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "Desmontagem Lançada"
-description = "Um Machado de Arremesso que cai entre itens largados desmonta-os, e os materiais ficam onde caíram."
-lore1 = "Pilhas largadas por lançamento"
 lore2 = "Material principal devolvido"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "Desmontar um item encantado com a Desconstrução pode devolver u
 lore1 = "Probabilidade de livro"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "Equipamento Dissecado"
-description = "Desmontar com a Desconstrução equipamento largado por um mob conta como mortes nas Notas de Campo dessa espécie."
-lore1 = "Mortes por peça"
 lore2 = "Limite diário por espécie"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "Bónus queimado por salvamento"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "Fabrico de Sangue"
-description = "Um globo guardado na mão secundária é gasto pelo próximo fabrico de ferramenta ou armadura. Um globo de sangue faz a Obra-Prima sair do topo do seu intervalo, garantido no nível 3; um globo de osso devolve uma unidade de cada ingrediente."
 lore1 = "Globo de sangue: parte máxima do intervalo"
 usage = "Agacha-te sobre um globo de sangue da Colheita de ossos para o guardar"
 
@@ -36908,9 +36894,7 @@ condition = "Custa níveis de XP; um fabrico de cada vez"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Oficina Andante"
-description = "Abre uma estação guardada no baú de casa de um dos teus golems enquanto o golem está a menos de 96 blocos dele, sem a fome das Bancadas Portáteis. Primeiro uma mesa de trabalho, cortadores de pedra, teares e mesas de cartografia a partir do nível 2, bigornas e mós no nível 3. Abre a estação de nível mais alto do baú."
 lore1 = "Tipos de estação que abre"
-usage = "Agacha-te + clique direito de mão vazia no teu golem"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "Artesão da Fenda"
@@ -36929,7 +36913,6 @@ lore1 = "Velocidade devolvida"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "Bancada em Corrida"
-description = "Cada fabrico que tiras de uma Bancada Portátil a meio de uma corrida guarda alguns segundos da armadura da Armadura Crescente."
 lore1 = "Armadura mantida por fabrico"
 lore2 = "Maior tempo de armadura"
 
@@ -36952,8 +36935,6 @@ lore1 = "Mochilas procuradas"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "Mochilas de Lastro"
-description = "As mochilas cheias que levas pesam-te de forma útil: enquanto te agachas com uma maça ou lança, cada uma soma à resistência ao repelão da Estrutura Pesada."
-lore1 = "Resistência à repulsão por mochila"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "Ligaduras de Mão"
@@ -37056,8 +37037,6 @@ lore1 = "Acumulações de bónus no golpe seguinte"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "Zona Desesperada"
-description = "O alcance da Zona Morta aumenta à medida que a tua vida desce, como a Adrenalina aumenta o teu dano."
-lore1 = "Alcance extra com pouca vida (blocos)"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "Estrutura Enrolada"
@@ -37106,7 +37085,6 @@ lore2 = "Tempo de desativação do escudo"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "Tremor de Madeira"
-description = "Esmagar o chão com uma maça ao lado de uma árvore desfá-la. Os troncos partem-se como se cortados e caem no teu inventário, e as folhas soltas caem com eles."
 lore1 = "Máximo de troncos abatidos"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "Achados mostrados durante"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "Pincelada de Bolso"
-description = "Na forma de Bolso da Mudança de massa, escovas areia e gravilha suspeitas mais depressa e o Arqueólogo pode sortear duas vezes."
 lore1 = "Probabilidade de pincelada dupla"
 lore2 = "Probabilidade de segunda recompensa"
 
@@ -37152,13 +37129,8 @@ lore2 = "Parte da pancada"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "Pancada Semeadora"
-description = "Um esmagamento de maça em relva, terra ou terra cultivada floresce: as colheitas próximas crescem, e as sementes que levas plantam a terra cultivada vazia nesse anel."
-lore1 = "Alcance (blocos)"
-lore2 = "Fases de crescimento"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "Sementeira Aérea"
-description = "Enquanto flutuas com a Alternância de Queda sobre terra cultivada, sementes do teu inventário caem e plantam-se debaixo de ti."
 lore1 = "Sementes plantadas por segundo"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "Máximo de flechas"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "Esticada Firme"
-description = "Firmar-te na Estrutura Pesada estabiliza a tua pontaria. A penalização de velocidade da Tensão Pesada diminui enquanto ficas parado."
 lore1 = "Redução da penalização"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "Mantém-te agachado e salta com blocos na mão principal"
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "Empurrão na Parede"
-description = "Um empurrão da Zona Morta que atira um atacante contra uma parede que construíste fá-lo bater com força: sofre dano e fica abrandado."
 lore1 = "Dano do embate"
 lore2 = "Lentidão"
 
@@ -37335,7 +37305,6 @@ usage = "Troca para um relógio e faz clique direito com ele antes de a janela t
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "Quebra-Encantamentos"
-description = "Um esmagamento de maça acertado desativa durante algum tempo o encantamento mais alto de cada peça da armadura de um mob. No nível 3, uma morte nesse tempo pode largar um deles como livro."
 lore1 = "Encantamentos removidos durante"
 lore2 = "Probabilidade de livro"
 
@@ -37378,7 +37347,6 @@ lore2 = "Dano extra com Enxofre"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "Abrigo do Tremor"
-description = "O apoio da Guarda Sísmica também suaviza explosões e bolas de fogo enquanto dura."
 lore1 = "Menos dano de explosão"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "Duração da Resistência"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "Queda na sela"
-description = "Cai sobre o teu cavalo, burro, mula, lama, strider ou porco e entras direto na sela sem dano de queda. A montada recebe uma curta rajada de Velocidade."
 lore1 = "Nível de Velocidade da Montada"
 lore2 = "Duração da Velocidade da Montada"
 
@@ -37618,8 +37585,6 @@ lore2 = "Carga Guardada uma Vez a Cada"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "Rasante da nuvem"
-description = "Um deslize por uma nuvem persistente que atiraste absorve o seu efeito ao passares. Mantém-lo durante alguns segundos depois de saíres da nuvem."
-lore1 = "Tempo de Efeito Extra"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "Esquiva de frasco"
@@ -37641,8 +37606,6 @@ lore1 = "Golem Dentro De, em Blocos"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "Golem que apanha"
-description = "Aterrar num dos teus próprios golems de Golemância termina a queda aí. Não sofres dano de queda e o golem recebe uma pequena parte dele."
-lore1 = "Queda Mais Longa, em Blocos"
 lore2 = "Parte do Dano de Queda Sofrida pelo Golem"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "Mobs por Deslize"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "Rolamento de osso"
-description = "Uma queda demasiado longa para o rolamento do Intocável é ainda assim rolada sobre um osso do teu inventário, e o osso tira parte da queda."
 lore1 = "Dano de Queda Retirado"
 usage = "Agacha-te ao aterrar"
 
@@ -37809,8 +37771,6 @@ lore2 = "Probabilidade por Disparo"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "Guarda do portão"
-description = "Assume a Postura de Bastião e o teu Controlo Remoto de Redstone pulsa o bloco vinculado, por isso plantar o escudo pode fechar um portão de golpe ou acender um sinal."
-lore1 = "Alcance do Controlo"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "Tijolo de retorno"
@@ -37853,8 +37813,6 @@ lore1 = "Blocos Cozidos por Minuto"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "Servente de obra"
-description = "Quando a Linha de Abastecimento já não tem nada para repor o teu último bloco, o teu burro, mula ou lama mais próximo vem até ti para te reabasteceres das suas cargas. Os que têm baú respondem primeiro."
-lore1 = "Alcance de Chamada"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "Pátio do canil"
@@ -37864,8 +37822,6 @@ lore2 = "Velocidade ao Levantar"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "Trela de giz"
-description = "Os teus animais de pé dentro de um círculo de Linha de Giz que desenhaste ficam lá dentro e vão atrás dos hostis que cruzam a linha."
-lore1 = "Círculo Mais Largo, Blocos de Diâmetro"
 usage = "Mantém a Varinha de Giz com o teu círculo na barra rápida ou na mão secundária"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "Reabastecimentos por Minuto"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "Destilaria selada"
-description = "Um suporte de poções dentro de uma divisão que construíste tu, com paredes, chão e teto, prepara mais depressa e as suas poções duram mais."
 lore1 = "Sala Mais Larga"
 lore2 = "Preparação Mais Rápida"
 
@@ -37918,8 +37873,6 @@ lore1 = "Dano"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "Flecha de sinal"
-description = "Uma flecha que atinge um bloco-alvo que colocaste aciona os teus Controlos Remotos de Redstone, por isso um disparo pode abrir um portão distante ou ligar uma máquina."
-lore1 = "Alcance até ao Bloco Ligado"
 lore2 = "Controlos Disparados por Acerto"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "Alcance da Visão"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "Tijolada estudada"
-description = "Uma morte com Tijolada de uma espécie nova nas tuas Notas de Campo larga sorteios extra do seu saque."
-lore1 = "Sorteios de Saque Extra"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "Almofada de ressalto"
@@ -38085,7 +38036,6 @@ lore2 = "Dano Extra Máximo"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "Bloco escorado"
-description = "Durante alguns segundos depois de acertares um esmagamento de maça, os blocos que colocas ficam reforçados: explosões e pistões não os podem mover durante algum tempo."
 lore1 = "Blocos Escorados"
 lore2 = "Escorados Durante"
 
@@ -38150,7 +38100,6 @@ lore1 = "Arde Durante"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "Baluarte contra ghasts"
-description = "Quando a Proteção contra Ghasts suaviza uma bola de fogo apontada a ti, os blocos que colocas nos 2 segundos seguintes ficam à prova de explosões durante algum tempo."
 lore1 = "Blocos Aplicados"
 lore2 = "À Prova de Explosão Durante"
 
@@ -38307,13 +38256,9 @@ lore1 = "Encantamentos Levados"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "Armadura não escrita"
-description = "Cada carga de Fender que pões num alvo também enfraquece um nível a Proteção da sua armadura enquanto a carga dura. O equipamento encantado deixa de ser uma muralha contra o teu machado."
-lore1 = "Máximo de Níveis de Proteção Ignorados"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "Lançamento ligado"
-description = "Usa a Ligação de Alma num machado encantado com Forjado na Alma, e um machado arremessado que falha volta à tua mão após um momento em vez de ficar onde caiu."
-lore1 = "Tempo de Retorno"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "Abatedor de caules"
@@ -38324,8 +38269,6 @@ usage = "Agacha-te e parte um caule carmesim ou distorcido com um machado"
 
 [adapt.mutated.signature.axes.nether.third]
 name = "Casca carbonizada"
-description = "Enquanto tens absorção de Pele de Casca, arder deixa de a consumir, e a redução da Proteção contra Ghasts em bolas de fogo e explosões é mais forte."
-lore1 = "Multiplicador do Corte de Explosão"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "Arco vermelho"
@@ -38352,8 +38295,6 @@ lore2 = "Dano do Esmagamento por Acumulação"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "Escudo de casca"
-description = "Enquanto tens cargas de Pele de Casca, os golpes bloqueados gastam casca em vez da durabilidade do escudo, e a casca gasta repara um pouco o escudo."
-lore1 = "Golpes Bloqueados por Acumulação"
 lore2 = "Durabilidade Reparada por Acumulação"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "Parte do Empurrão do Tiro de Estocada"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "Golpe de abate"
-description = "Um golpe de machado num mob a flutuar termina a sua Levitação e atira-o ao chão, causando dano quando aterra."
 lore1 = "Dano do Arremesso"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "Máximo de Ressaltos"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "Casca de osso"
-description = "Sem ossos no inventário, a Armadura de Tutano pode gastar antes uma carga de Pele de Casca e absorver com ela parte de um golpe forte."
 lore1 = "Parte do Golpe Suportada"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "Clique direito no ar com um machado na direção de um tronco distante"
 
 [adapt.mutated.signature.axes.rift.third]
 name = "Piscar fendente"
-description = "Um golpe do Racha-Escudos num inimigo a bloquear teletransporta-o para trás através do vazio, desequilibrando-o."
 lore1 = "Blocos Teletransportados para Trás"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "Durante alguns segundos depois de atirares o machado, os teus gol
 lore1 = "Janela depois de um Lançamento"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "Nós de casca"
-description = "Cada carga de Pele de Casca que tens endurece os teus punhos, acrescentando dano de mãos nuas."
 lore1 = "Dano por Acumulação"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "Distância do Arremesso em Blocos"
 lore2 = "Espera por Golem"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "Esqueletos treinados"
-description = "Os golems de osso que seguram uma espada lutam com as tuas habilidades de espada: a Lâmina Sangrenta faz sangrar, a Lâmina Envenenada envenena e o Jarrete abranda."
 lore1 = "Parte dos Teus Níveis de Adaptação de Espada"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "Tempo Entre Salvas"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "Trampolim de golem"
-description = "O teu próprio golem conta como um bloco de slime para ti: aterra nele para ressaltar sem dano de queda. Um esmagamento de maça a partir desse ressalto conta o arco como queda."
 lore1 = "Altura do Ressalto por Bloco Caído"
 lore2 = "Parte do Ressalto Contada Como Queda"
 
@@ -38796,7 +38729,6 @@ lore1 = "Limpeza Mais Rápida de Rocha do Nether"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "Golem de escavação"
-description = "Um golem demolidor com uma escova no baú de casa trabalha a areia e gravilha suspeitas perto dele, sorteando o teu bónus do Arqueólogo uma vez por cada uma. O bloco fica para escovares."
 lore1 = "Parte da Tua Hipótese de Arqueólogo"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "Máximo de Pontos de Experiência Guardados"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "Horas adormecidas"
-description = "Cada Golem Adormecido que levas guarda o tempo que dorme no Tempo Numa Garrafa que levas."
 lore1 = "Tempo na Garrafa por Golem por Hora"
 lore2 = "Máximo de Tempo Acumulado"
 
@@ -38907,7 +38838,6 @@ lore1 = "Golems Guardados no Baú do Ender"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "Pedra de afiar do golem"
-description = "Os golems de cobre em casa com uma mó ao alcance afiam as espadas do baú de casa, como faz o Ritual da Pedra de Afiar, por isso as tuas lâminas de reserva estão prontas quando as pegas."
 lore1 = "Fica Afiada Durante"
 lore2 = "Tempo por Espada"
 lore3 = "Dano extra por golpe"
@@ -38934,7 +38864,6 @@ lore1 = "Máximo de Níveis de Lentidão e Fraqueza"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "Marca Interposta"
-description = "Quando Interpor recebe um golpe por um aliado, marcas o atacante. Os teus golpes de espada nele causam mais durante alguns segundos."
 lore1 = "Dano Extra da Espada na Marca"
 lore2 = "Duração da Marca"
 
@@ -39007,8 +38936,6 @@ lore1 = "Cegueira"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "Golpe Rúnico"
-description = "Um Golpe de Baluarte baixa um nível os encantamentos da arma do mob atingido durante pouco tempo."
-lore1 = "Enfraquecido Durante"
 lore2 = "Encantamentos Reduzidos"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "Durabilidade Reparada num Escudo Obra-Prima"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "Reparação de Seiva"
-description = "Os golpes bloqueados podem reparar o teu escudo com recursos da quinta: quando a reparação ocorre, consome farinha de ossos ou sementes do teu inventário e repara mais."
 lore1 = "Durabilidade por Farinha de Ossos"
-lore2 = "Durabilidade por Semente"
 lore3 = "Probabilidade de um golpe bloqueado ativar a reparação"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "Da Durabilidade do Escudo Gasta"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Ajustador de Cota"
-description = "Cada peça de armadura de cota de malha que vestes reduz a durabilidade que o teu escudo perde com golpes bloqueados."
 lore1 = "Menos Desgaste do Escudo por Peça"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "Poção Partilhada"
-description = "Interpor por um aliado também partilha com ele os teus efeitos de poção úteis durante algum tempo."
 lore1 = "Partilhado Durante"
 lore2 = "Espera por Jogador Entre Partilhas"
 usage = "Agacha-te e bloqueia perto de um aliado com menos de 40% de vida"
@@ -39092,11 +39015,9 @@ usage = "Agacha-te e bloqueia perto de um aliado com menos de 40% de vida"
 name = "Despensa Partilhada"
 description = "O dano que puxas para o teu escudo com Interpor é pago em parte pela tua comida, como o Escudo Faminto paga os teus próprios golpes, poupando o escudo."
 lore1 = "Dano Desviado Pago pela Comida"
-usage = "Agacha-te e bloqueia perto de um aliado com menos de 40% de vida"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "Interposição Distante"
-description = "Interpor chega aos aliados através da fenda. Podes receber parte de um golpe por um aliado ferido que vês muito além do alcance normal."
 lore1 = "Alcance de Cobertura Extra, em Blocos"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "Agacha-te enquanto bloqueias"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "Amparar a Queda"
-description = "Interpor também cobre quedas: um aliado próximo que aterre com força enquanto bloqueias tem parte da queda absorvida pelo teu escudo."
 lore1 = "Queda Recebida no Teu Escudo"
 lore2 = "Alcance de Cobertura, em Blocos"
 
@@ -39177,7 +39097,6 @@ lore1 = "Armadura do Mundo Aumentada em"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "Guarda da Colmeia"
-description = "Os golpes corpo a corpo que bloqueias enviam abelhas próximas contra o atacante. Picam uma vez e voltam para casa sem morrer."
 lore1 = "Abelhas Enviadas"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "Espera por Animal"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "Respingo Infiltrante"
-description = "Uma poção arremessável que preparaste e que se parte num bloco que colocaste infiltra-se pelos blocos ligados que colocaste. Cada um dá o efeito ao que está sobre ele, por isso um frasco cobre uma parede ou chão que construíste."
 lore1 = "Blocos Ligados"
 lore2 = "Duração do Efeito em Cada Bloco"
 
@@ -39382,7 +39300,6 @@ lore1 = "Força da Cura"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "Beberagem de Pátina"
-description = "Um salpico de Decomposição Engarrafada envelhece o teu golem de cobre uma fase de pátina para mais armadura, e um salpico de Pressa Engarrafada raspa-o uma fase para mais velocidade. A fase mantém-se durante algum tempo."
 lore1 = "Estágio Mantido Durante"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "Poções Mais Longas"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "Beberagem do Escavador"
-description = "Bebe uma poção de Pressa que preparaste com uma pá na mão e o Tuneleiro escava em cada escavação sem agachar enquanto dura."
 lore1 = "Tempo Máximo de Escavação"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "Duração Acrescentada pela Tua Redstone"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "Aro Revestido"
-description = "Bebe uma poção nociva que preparaste enquanto seguras um escudo e ela não te afeta. Em vez disso, os teus próximos golpes bloqueados põem esse efeito no atacante."
 lore1 = "Golpes Bloqueados por Revestimento"
 lore2 = "Efeito no Atacante"
 
@@ -39448,8 +39363,6 @@ lore1 = "Duração da Beberagem"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "Recuperação Revestida"
-description = "As flechas que recuperas com a Recuperação de Flechas de uma criatura sob uma das tuas poções podem voltar com essa poção."
-lore1 = "Probabilidade de a Flecha Recuperada Vir Revestida"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "Destilação Sanguínea"
@@ -39459,7 +39372,6 @@ lore2 = "Cura Extra do Roubo de Vida"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "Tintura de Vida"
-description = "Beber uma Vida Engarrafada que preparaste faz recuar os Últimos Ritos, cortando o que resta do seu tempo de recarga."
 lore1 = "Redução do Tempo de Recarga"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "Duração da Beberagem"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "Tónico Nu"
-description = "Sem armadura, como luta o Canhão de Vidro, as poções que preparaste duram mais em ti."
 lore1 = "Preparações Mais Longas"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "Troféus de Mortes com Rasto"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "Isco de Armadilha"
-description = "Uma poção persistente que preparaste, atirada sobre um Laço do Caçador que montaste nos últimos 10 minutos, infiltra-se nele. Quando um monstro aciona o laço, a nuvem rebenta à volta dele."
 lore1 = "Largura da Explosão em Blocos"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "Beberagem da Maré"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "Frasco de Tinta"
-description = "Um salpico de Cegueira ou de Escuridão Engarrafada que preparaste e que cai na água espalha-se como a nuvem do Véu de Tinta, mais largo do que o salpico e cegando todos os monstros nele."
 lore1 = "Largura Extra em Blocos"
 lore2 = "Cegos Durante"
 
@@ -39650,12 +39559,10 @@ lore2 = "Força do Lançamento"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "Névoa Saltitante"
-description = "Tu e os teus aliados ao aterrarem dentro de uma nuvem persistente que atiraste ressaltam como com a Alma de Borracha e não sofrem dano de queda aí."
 lore1 = "Força do Ressalto"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "Beberagem Pesada"
-description = "Beber uma poção que preparaste com uma maça ou lança na mão principal dá-te a resistência ao repelão da Estrutura Pesada durante algum tempo, sem o abrandamento."
 lore1 = "O Reforço Dura"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "Agacha-te enquanto bebes a poção"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "Poção Sombria"
-description = "Os suportes de poções teus no escuro recebem um bónus maior da Poção Prolongada."
 lore1 = "Bónus Maior do Mestre Destilador"
-lore2 = "Nível de Luz Mais Alto que Conta"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "Frascos Encantados"
@@ -39688,7 +39593,6 @@ lore1 = "Experiência Perdida"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "Respingo Purificador"
-description = "Uma poção arremessável de Cura ou Regeneração que preparaste, atirada a um item amaldiçoado no chão, pode lavar-lhe a Maldição do Desaparecimento ou da Ligação."
 lore1 = "Probabilidade por Maldição"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "A Armadura Dura"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "Escavação da Sorte"
-description = "Enquanto tens a Sorte do Caçador depois de um golpe, as recompensas raras do Arqueólogo aparecem mais vezes."
 lore1 = "Probabilidade de Achado Raro"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "Alcance da Busca"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "Primeira Pegada"
-description = "Aterrar num bioma que nunca visitaste custa-te menos dano de queda e dá-te uma rajada de velocidade."
 lore1 = "Dano de Queda Retirado"
 lore2 = "A Rajada de Velocidade Dura"
 
@@ -39816,7 +39718,6 @@ unseen = "Não sabe de ti"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "Notas de Flanco"
-description = "O teu bónus de dano das Notas de Campo para uma espécie conta mais em golpes que essa criatura nunca viu chegar."
 lore1 = "Dano Acumulado por Mortes em Golpes Não Vistos"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "Probabilidade de Ingrediente"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "Marca da Primeira Visão"
-description = "A primeira visita a um bioma ou estrutura marca o local. Durante algum tempo, podes regressar a ele."
 lore1 = "A Marca Dura"
 lore2 = "Alcance do Regresso em Blocos"
 usage = "Clique direito com um relógio"
@@ -40011,7 +39911,6 @@ lore3 = "A Fixação Dura"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "Sinalizador de Pulso"
-description = "Um Pulso do Cartógrafo com um arco na mão secundária também dispara uma flecha sinalizadora em chamas em direção à estrutura e deixa uma linha marcadora a apontar para ela. Gasta uma flecha."
 lore1 = "O Sinalizador Dura"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "Cura Extra da Maré Carmesim"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "Servo do Peregrino"
-description = "Cada tipo de estrutura que encontras pela primeira vez ergue a teu lado um Servo Esquelético gratuito para entrar contigo. Não precisa de ossos."
 lore1 = "O Servo Dura"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "Probabilidade de Ovo de Sniffer"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Terreno Nativo"
-description = "Um Pulso do Cartógrafo com um rebento ou sementes na mão secundária aponta a tua bússola para a terra mais próxima onde essa planta cresce selvagem."
 lore1 = "Alcance da Busca em Blocos"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "Alcance à Volta da Aterragem"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "Memória do Atlas"
-description = "Quando o Nascido do Vazio não encontra um local seguro por perto, teletransporta-te para a estrutura mais próxima no teu Atlas do Explorador em vez do ponto de nascimento do mundo."
 lore1 = "Alcance das Estruturas em Blocos"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "Dano de Queda Retirado"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "Mola da Mó"
-description = "Remover os encantamentos de botas na mó guarda-os como investidas aéreas, uma por nível removido. Investe no ar antes que desapareçam."
 lore1 = "Máximo de Investidas Guardadas"
 lore2 = "Tempo de Desvanecimento"
 usage = "Agacha-te + brande no ar"
@@ -40200,7 +40095,6 @@ lore2 = "Máximo de Níveis Pagos com Vida"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "Eco Doloroso"
-description = "A vida que a Vontade da Dor drena carrega o livro encantado na tua mão principal."
 lore1 = "Meios Corações Causados por Passo de Carga"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "Segura um livro com 2+ encantamentos na mão secundária e faz clique d
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "Mesa das Ruínas"
-description = "Uma mesa de encantamentos perto de uma estrutura pode oferecer o seu encantamento de tesouro: Furtividade Veloz junto a uma cidade antiga, Velocidade das Almas junto a um bastião, Passos Gélidos junto a um iglu ou Remendo junto a uma fortaleza."
 lore1 = "Probabilidade de Tesouro por Oferta"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "Livros por Peça"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "Tomo Buscador"
-description = "Um livro de tesouro como Remendo, Passos Gélidos ou Velocidade das Almas transforma uma bússola num indicador da estrutura mais próxima que tem esse encantamento."
 lore1 = "Usos da Bússola por Livro"
 usage = "Clica com o livro numa bússola e depois usa a bússola"
 one_compass = "Uma bússola de cada vez"
-not_found = "Nenhum {structure} por perto"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Mesa Verdejante"
@@ -40284,7 +40175,6 @@ lore1 = "Máximo de Níveis de Espinhos Contados"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "Soco Maldito"
-description = "Uma maldição que retiras numa mó fica no teu punho. Os teus próximos socos viram-na contra o alvo: a Ligação prende-o, o Desaparecimento esconde-o e faz-lo esquecer o alvo."
 lore1 = "Socos Amaldiçoados"
 lore2 = "Duração"
 usage = "Agacha-te ao tirar o resultado da mó"
@@ -40334,7 +40224,6 @@ lore3 = "Afiação a partir do nível"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "Conhecimento Retido"
-description = "Os golpes que bloqueias com um escudo enquanto tens um livro encantado na mão principal carregam esse livro, como se tivesses apanhado experiência."
 lore1 = "Experiência Contada por Golpe Bloqueado"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "Agacha-te enquanto encantas calças"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "Estudo Oculto"
-description = "A experiência que recolhes enquanto a Fusão Sombria te esconde carrega o livro encantado na tua mão secundária a um ritmo maior."
 lore1 = "Multiplicador de Carga Oculta"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "Sombra Espinhosa"
-description = "Um mob que te encontra e te atinge enquanto estás escondido sofre os teus Espinhos com força extra e fica cego durante um momento."
 lore1 = "Multiplicador de Espinhos"
 lore2 = "Duração da Cegueira"
 
@@ -40447,8 +40334,6 @@ lore2 = "Níveis Acima do Máximo do Jogo Base"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "Laço à Prova de Fogo"
-description = "Os itens com Ligação de Alma ou Forjado na Alma que caem perto de ti nunca ardem em lava ou fogo."
-lore1 = "Itens Cobertos por Minuto"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Estudo do Fogo do Inferno"
@@ -40553,7 +40438,6 @@ lore2 = "Animais que respondem"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "Torrão de lama"
-description = "Os torrões de lama ou argila do Atira-torrões colam-se ao que atingem, abrandando-o e dando-te cargas de Foco de Predador que o teu próximo golpe corpo a corpo nele gasta."
 lore1 = "Lentidão"
 lore2 = "Acumulações de foco por torrão"
 
@@ -40599,8 +40483,6 @@ lore1 = "Blocos de pedra extra por poço"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "Abrigo de escudo"
-description = "Abrir um poço do Modelador de Terreno com um escudo faz dele uma trincheira. Os disparos de cima são bloqueados como se o teu escudo estivesse levantado."
-lore1 = "Duração da cobertura"
 usage = "Segura um escudo na mão secundária quando abres um poço do Modelador de Terreno."
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -40615,7 +40497,6 @@ lore1 = "Tensão em falta compensada"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "Toca do leito do rio"
-description = "Um poço do Modelador de Terreno aberto debaixo de água marca para ti os baús e barris enterrados à volta do poço, como os marca o Recuperador das Profundezas."
 lore1 = "Raio de busca"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -40667,10 +40548,7 @@ lore1 = "Nível de encantamento mais alto"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "Maldição enterrada"
-description = "Um item amaldiçoado enterrado num buraco que escavaste volta à superfície purificado após algum tempo."
-lore1 = "Enterrado durante"
 lore2 = "Itens por buraco"
-usage = "Larga um item amaldiçoado num buraco que escavaste com uma pá nos últimos 2 minutos e tapa-o."
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "Escavador titã"
@@ -40779,7 +40657,6 @@ lore1 = "Parte da probabilidade de achado base"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "Lastro de terra"
-description = "Sem pérola do End contigo, um golpe mortal gasta terra do teu baú do End para te teletransportar para longe dele, como a Pele do Vazio faz com uma pérola."
 lore1 = "Terra por salvação"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -40893,7 +40770,6 @@ lore2 = "Ritmo de carga do livro"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Passagem de vegetação"
-description = "A Floração de Esporos também desgasta os blocos que colocaste por perto: a pedra arredondada e os tijolos de pedra ganham musgo, e as trepadeiras pendem por baixo deles. Só as tuas colocações mudam."
 lore1 = "Alcance da erosão"
 lore2 = "Probabilidade de vinha"
 
@@ -40910,7 +40786,6 @@ lore1 = "Probabilidade de estádio extra por pulso"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "Nuvem de esporos"
-description = "Uma Floração de Esporos feita com uma poção persistente na mão secundária deixa a nuvem dessa poção a pairar sobre o chão florido. O frasco é gasto."
 lore1 = "Duração da nuvem"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -40931,7 +40806,6 @@ usage = "Agacha-te + usa um fungo carmesim ou distorcido em netherrack."
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "Lâmina de enxame"
-description = "Com uma flor na mão secundária, as abelhas à tua volta seguem o alvo da tua espada e picam-no, e as picadas levam o veneno da tua Lâmina Envenenada."
 lore1 = "Abelhas no enxame"
 lore2 = "Parte do tempo de veneno da Lâmina Envenenada"
 
@@ -40994,7 +40868,6 @@ lore1 = "Arco de guarda"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "Padeiro do campo"
-description = "Uma passagem da Lua da Colheita com uma mesa de trabalho na mão secundária coze a colheita no momento: trigo em pão, batatas em batatas cozidas e beterrabas em sopa (uma tigela cada). A partir do nível 2, o Fornecedor acrescenta uma porção."
 lore1 = "Colheita cozida"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -41027,7 +40900,6 @@ lore2 = "Raio do caminho"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "Cobertura de enxame"
-description = "Enquanto seguras uma flor, as abelhas à tua volta enxameiam um mob que te visa, cegando-o para que te perca."
 lore1 = "Abelhas enviadas"
 lore2 = "Cegueira"
 
@@ -41095,7 +40967,6 @@ lore2 = "Tempo de Pressa"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "Marca da colmeia"
-description = "Enquanto seguras uma flor, as abelhas à tua volta atacam o mob em que acabaste de disparar e voltam para ti depois."
 lore1 = "Abelhas enviadas"
 lore2 = "Tempo de perseguição"
 
@@ -41156,7 +41027,6 @@ lore1 = "Probabilidade de pérola por planta"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "Composto de sepultura"
-description = "A Cascata de Composto recolhe a carne podre, os ossos e os globos da Colheita de ossos no chão à volta. Cada globo faz crescer as colheitas ao seu alcance."
 lore1 = "Estádios por globo"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -41225,12 +41095,10 @@ lore1 = "Regeneração acrescentada por camada"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "Fenda na caça grossa"
-description = "Com o Predador Supremo, cada camada do Talho Destruidor num devastador, warden, golem de ferro ou outra caça grossa soma ao teu dano contra ele."
 lore1 = "Dano por acumulação de desfazer"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "Bússola da caça grossa"
-description = "A Omnisciência indica o devastador, warden ou guardião ancião selvagem mais próximo, com a distância e a direção."
 lore1 = "Alcance em blocos"
 readout = "{name}: {distance} blocos {bearing}"
 
@@ -41265,7 +41133,6 @@ lore2 = "Peso da vida perdida do golem"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "Chamamento do enxame"
-description = "Com o Crescimento Selvagem, levar um golpe enquanto seguras uma flor envia as abelhas próximas contra o atacante."
 lore1 = "Máximo de abelhas enviadas"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -41308,7 +41175,6 @@ lore1 = "Raio da nuvem em blocos"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "Cura nas sombras"
-description = "A regeneração do Frenesim Sangrento depois de um golpe é um nível mais forte e dura mais enquanto estás invisível ou dentro de uma nuvem de Fuga de Fumo."
 lore1 = "Multiplicador do tempo de Regeneração"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -41349,7 +41215,6 @@ lore1 = "Probabilidade de travar um golpe frontal"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "Guarda de presa"
-description = "Com o Predador Supremo, bloquear um devastador, warden, golem de ferro ou outra caça grossa não te repele e gasta menos o escudo."
 lore1 = "Menos desgaste do escudo"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -41364,7 +41229,6 @@ lore1 = "Itens convertidos por morte"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "Fabrico com sorte"
-description = "A Sorte do Caçador de um golpe também melhora os teus sorteios de Obra-Prima durante algum tempo: o equipamento que fabricas sem bónus ganha uma segunda probabilidade de Obra-Prima."
 lore1 = "Segunda hipótese de obra-prima"
 lore2 = "Tempo de sorte depois de um golpe"
 
@@ -41459,7 +41323,6 @@ lore1 = "Probabilidade de livro"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "Tomo de troféu"
-description = "Uma morte limpa de caça grossa pode deixar um livro encantado feito para esse tipo de presa: Castigo para o wither e os chefes mortos-vivos, Empalamento para guardiões ancestrais, Afiação para o resto."
 lore1 = "Probabilidade de livro"
 lore2 = "Nível do livro"
 
@@ -41509,7 +41372,6 @@ lore1 = "Tempo entre reposições do salto"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "Laço de pérola"
-description = "Um mob apanhado no teu laço fica marcado, por isso a tua próxima pérola do End leva-o para onde a pérola cair."
 lore1 = "A marca dura"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -41583,8 +41445,6 @@ lore1 = "Itens largados trabalhados"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "Lenha em brasa"
-description = "Passiva: enquanto estás a arder, os troncos e a madeira que partes com um machado na mão principal podem cair como carvão vegetal."
-lore1 = "Troncos carbonizados"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "Boticário piglin"
@@ -41629,7 +41489,6 @@ lore1 = "Probabilidade de item extra"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "Mãos de forja"
-description = "Passiva: enquanto estás a arder, o minério de ferro, ouro e cobre que extrais pode cair como lingotes em vez de minério bruto. No nível máximo, os detritos antigos caem como fragmentos de netherite."
 lore1 = "Minério fundido"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -41693,7 +41552,6 @@ lore2 = "Probabilidade de a mordidela incendiar"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "Letras de cinza"
-description = "Passiva: quando matas um mob a arder enquanto estás a arder ou seguras uma arma com Aspeto de Fogo, pode largar um livro encantado com o melhor encantamento do equipamento que trazia. Só contam os mobs com equipamento encantado."
 lore1 = "Probabilidade de livro"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -41770,7 +41628,6 @@ lore1 = "Do dano do crânio absorvido"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "Frasco de crânio"
-description = "Uma poção persistente na mão secundária viaja nas caveiras de wither que atiras com o Rei Wither: onde a caveira acerta, uma nuvem dá os seus efeitos a tudo lá dentro durante alguns segundos. Os efeitos nocivos só chegam aos outros, os úteis só a ti."
 lore1 = "Raio da nuvem"
 lore2 = "Da duração da poção"
 
@@ -41810,7 +41667,6 @@ lore2 = "Da tua Proteção contra Ghasts"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "Abrigo de ghast"
-description = "Passiva: enquanto levantas o escudo, os jogadores atrás de ti sofrem menos dano de bolas de fogo de ghast e de outras explosões."
 lore1 = "Da tua Proteção contra Ghasts"
 lore2 = "Alcance da cobertura"
 
@@ -41833,7 +41689,6 @@ lore2 = "Força da explosão"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "Wither ignorado"
-description = "Passiva: de cada vez que o dano de Wither em ti é cancelado, como pela resistência ao Wither do Rei Wither, as tuas próximas flechas ficam carregadas. Uma flecha carregada dá Wither ao mob ou jogador que acerta durante alguns segundos."
 lore1 = "Flechas carregadas"
 lore2 = "Wither ao acertar"
 
@@ -41904,7 +41759,6 @@ lore2 = "Alcance dos animais"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Arado de lava"
-description = "Levanta o escudo enquanto caminhas sobre lava com o Andarilho do Inferno (mover-te na lava empurra-te através dela) para empurrar uma onda à tua frente que põe a arder os mobs diante de ti e os atira para trás. Cada onda que acerta gasta um ponto de fome (meia coxa)."
 lore1 = "Comprimento da onda"
 lore2 = "Tempo de queimadura"
 
@@ -41936,12 +41790,10 @@ lore1 = "Largura do caminho"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "Investida de strider"
-description = "Passiva: enquanto montas um strider, os teus golpes de lança causam mais dano quanto mais depressa o strider se move, além de dano de fogo de bónus, e põem o alvo a arder."
 lore1 = "Dano de fogo por golpe"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "Portal de strider"
-description = "Passiva: quando um teletransporte, como um salto do Portal da Fenda (um item de portal que te devolve a um sítio ligado), te move enquanto montas um strider, o strider vai contigo e aterras de volta na sua sela."
 lore1 = "Maior salto transportado"
 
 [adapt.mutated.signature.pickaxe.architect.second]
@@ -41963,12 +41815,10 @@ lore1 = "Tempo por minério"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "Poção Temperada"
-description = "Bebe qualquer poção, garrafas de água incluídas, enquanto a tua outra mão segura uma picareta danificada, e a picareta recupera alguma durabilidade. Só funciona enquanto tiveres o Ritmo de Reparação ou a Picareta Eterna (a tua picareta nunca se parte e minerar repara-a)."
 lore1 = "Durabilidade restaurada"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "Fundição Ardente"
-description = "Passiva: o minério de ferro, ouro e cobre que o Filão-Mãe funde (esses minérios dão lingotes quando minados com uma picareta) pode dar mais um lingote enquanto levas pó de blaze. Um pó de blaze arde por cada poucos minérios minados assim. O Toque de Seda desativa-a."
 lore1 = "Probabilidade de lingote extra"
 lore2 = "Minérios por pó"
 
@@ -41990,13 +41840,10 @@ lore2 = "Local do exame memorizado durante"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "Picareta Presa ao Livro"
-description = "Passiva: leva um livro encantado de Fortuna ou Toque de Seda, e o minério que mineras com uma picareta sem nenhum desses encantamentos usa-o emprestado. O livro nunca se gasta."
-lore1 = "Nível máximo de Fortuna emprestado"
 usage = "Agacha-te enquanto mineras para Toque de Seda, ou minera normalmente para Fortuna"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "Pacto de Remendo"
-description = "Passiva: quando a Picareta Eterna salva de se partir uma picareta com Remendo (pára no último ponto de durabilidade), os orbes de experiência à tua volta são puxados para ti, para que o Remendo possa começar a repará-la."
 lore1 = "Raio de atração"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -42012,8 +41859,6 @@ usage = "Minera o bloco debaixo dos teus pés sem te agachares"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Tremor da Pedreira"
-description = "Passiva: a cada poucos blocos que minas, a Resistência de mineração da Picareta Eterna sobe um nível. Cada golpe de maça (um golpe de maça a cair) que acerta enquanto ela está em ti dá-te robustez de armadura extra durante alguns segundos, mais por cada nível dessa Resistência. Acumula com o apoio da Guarda Sísmica."
-lore1 = "Robustez por nível de Resistência"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "Explosão do Veio"
@@ -42050,7 +41895,6 @@ lore1 = "O servo dura"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "Ladrão de Túmulos"
-description = "Passiva: uma cabeça ou crânio natural que mines com uma picareta pode também largar um globo de ossos da Colheita de ossos. Apanha-o antes de desaparecer para receberes melhorias aleatórias curtas."
 lore1 = "Probabilidade do globo"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -42073,15 +41917,8 @@ name = "Punhos de Pedreira"
 description = "Passiva: cada bloco de pedra ou ardósia profunda que minas com uma picareta guarda um pouco de dano de soco extra, até um limite, mantido durante alguns segundos após o teu último bloco. Muda para a mão vazia e o teu golpe seguinte soma tudo."
 lore1 = "Máximo de dano de soco guardado"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "Mãos do Último Golpe"
-description = "Passiva: com os Punhos de Titã, quando a Picareta Eterna salva a tua picareta de se partir (pára no último ponto de durabilidade), as tuas mãos nuas minam pedra e ardósia profunda a uma parte da velocidade dessa picareta durante algum tempo."
-lore1 = "As mãos rápidas duram"
-lore2 = "Parte da velocidade da picareta"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "Carga do Deslizamento"
-description = "Passiva: com os Punhos de Titã, um soco a correr com a mão vazia enquanto tens a Resistência de mineração da Picareta Eterna (a cada poucos blocos que minas ela sobe um nível) gasta essa Resistência para atirar o alvo para longe de ti, mais longe por cada nível gasto."
 lore1 = "Distância do arremesso por nível de Resistência"
 lore2 = "Máximo de níveis de Resistência gastos"
 
@@ -42133,7 +41970,6 @@ lore1 = "Sorteios de troféu por gerador"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "Armadilha de Fosso"
-description = "Parte com uma picareta o bloco em que um mob hostil está para o fazer cair no buraco, abrandado durante alguns segundos. Com o Rasto do Perseguidor também começa o seu rasto de sangue no mob (um rasto brilhante que só tu vês) com qualquer vida."
 lore1 = "Abrandado durante"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -42148,7 +41984,6 @@ lore1 = "Máximo de recipientes contornados"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "Golpe de Têmpera"
-description = "Passiva: enquanto estás na água ou na chuva, minerar com uma picareta um bloco junto a lava transforma a lava que toca nesse bloco em obsidiana, ou em pedra arredondada onde a lava corre, antes que te alcance."
 lore1 = "Blocos de lava temperados por bloco"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -42177,7 +42012,6 @@ lore1 = "Parte do raio do exame"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "Relíquia Polida"
-description = "Passiva: com a Sorte do Explorador, cada cabeça ou crânio natural que minas com uma picareta, do tipo que o Polimento de troféus recompensa, também larga uma explosão de orbes de experiência extra."
 lore1 = "Multiplicador de experiência"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -42190,8 +42024,6 @@ usage = "Clique direito num minério com uma picareta"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "Fundidor de Brasas"
-description = "Passiva: enquanto um dos teus golems com uma runa de Brasa (Aumentos rúnicos) está por perto, o minério de ferro, ouro e cobre que mineras com uma picareta é fundido em lingotes com melhor probabilidade de um extra, e os lingotes vão diretamente para o teu inventário. O Toque de Seda desativa-a."
-lore1 = "Alcance do golem de brasa"
 lore2 = "Multiplicador da probabilidade de lingote extra"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -42203,7 +42035,6 @@ usage = "Clique direito em minério de ferro ou cobre com uma picareta"
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "Picareta de Reserva"
-description = "Passiva: quando a Picareta Eterna salva a tua picareta de se partir (pára no último ponto de durabilidade), o teu golem de cobre mais próximo ou golem com um núcleo de Coletor traz-te a melhor picareta de reserva do seu baú de casa."
 lore1 = "Alcance do golem"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -42269,8 +42100,6 @@ lore1 = "Probabilidade de salvar a espada"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "Entalhe de Troféu"
-description = "Passiva: cada cabeça ou crânio natural que minas com uma picareta, do tipo que o Polimento de troféus recompensa, conta como mortes para a espada Gume de Herança na tua barra rápida (uma espada nomeada numa bigorna que fica mais forte a cada poucas mortes)."
-lore1 = "Mortes somadas por cabeça"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "Baluarte do Mineiro"
@@ -42285,8 +42114,6 @@ lore1 = "Blocos em queda apanhados por minuto"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "Firmeza de Pedra"
-description = "Passiva: enquanto a Resistência de mineração da Picareta Eterna está acumulada além do primeiro nível (a cada poucos blocos que minas ela sobe um nível), um golpe de machado que desativa o teu escudo levantado desativa-o por menos tempo."
-lore1 = "Escudo de volta mais cedo em"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "Do Veio ao Bloco"
@@ -42309,11 +42136,6 @@ name = "Cão de Minério"
 description = "Passiva: quando minas um minério com uma picareta, o teu lobo domesticado mais próximo corre para o outro bloco mais próximo desse minério e senta-se, e esse minério brilha para ti durante alguns segundos, mesmo através da rocha."
 lore1 = "Raio de procura de minério"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "Lama de Carga"
-description = "Passiva: quando o teu inventário não tem espaço, os drops dos blocos que minas com uma picareta são movidos para junto do teu lama domesticado por perto, onde esperam por ti sem desaparecer e só tu os podes apanhar."
-lore1 = "Alcance do lama"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "Remendo de Ritmo"
 description = "Passiva: de cada vez que a Picareta Eterna repara a tua picareta enquanto minas, o teu animal de estimação ferido mais próximo é curado um pouco."
@@ -42327,7 +42149,6 @@ usage = "Agacha-te parado com um escudo na mão secundária"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "Disparo de Embate"
-description = "Uma flecha solta pouco depois de um Golpe de Baluarte voa como um disparo totalmente puxado, e os Flutuantes levantam o mob que golpeaste quando acerta."
 lore1 = "Janela após um embate"
 lore2 = "Força da elevação"
 
@@ -42383,8 +42204,6 @@ description = "As flechas disparadas enquanto o teu cavalo galopa levam parte da
 lore1 = "Dano extra a toda a velocidade"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "Papagaio Vigia"
-description = "Com o teu papagaio fora do ombro e por perto, os hostis que não vês ficam contornados enquanto puxas o arco."
 lore1 = "Alcance do contorno"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -42395,7 +42214,6 @@ lore2 = "Dano por ressalto"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "Pregado ao Chão"
-description = "Um golpe de flecha numa criatura que a tua Flecha de Armadilha prendeu, encostada a um bloco que colocaste, prega-a à parede. Não se pode mexer de todo durante um momento."
 lore1 = "Pregado durante"
 lore2 = "Mesmo alvo outra vez após"
 
@@ -42414,7 +42232,6 @@ usage = "Puxa totalmente um arco com a poção na mão secundária"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "Disparo Estilhaçante"
-description = "Acerta numa poção arremessável no ar, tua ou de uma bruxa, e ela rebenta nesse sítio com uma nuvem mais larga."
 lore1 = "Multiplicador do raio de salpico"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -42441,12 +42258,9 @@ lore2 = "Multiplicador da probabilidade de livro a longa distância"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "Quebra-Proteção"
-description = "As flechas perfurantes atravessam a Proteção como se a armadura estivesse nua. Cada nível de Proteção que o alvo veste acrescenta dano em vez de o retirar."
-lore1 = "Dano por nível de Proteção"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "Disparo de Relançamento"
-description = "Uma flecha totalmente puxada que atinge uma mesa de encantamentos baralha as ofertas para ti, como faz o Novo Sorteio de Ofertas, pelo mesmo lápis-lazúli e níveis."
 lore1 = "Mesa mais distante de ti"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -42610,7 +42424,6 @@ usage = "Observa uma criatura com um arco puxado"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "Disparo de Pincel"
-description = "Uma flecha contra areia ou gravilha suspeita escova-a de imediato com os sorteios do Arqueólogo, e o Tiro de Recolha traz-te a descoberta."
 lore1 = "Probabilidade de achado raro"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -42633,18 +42446,14 @@ lore2 = "Dano extra"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "Flecha de Silvas"
-description = "Uma flecha que se crava em relva, terra ou terra cultivada planta lá um arbusto de bagas doces, gastando uma baga doce do teu inventário. Os mobs apanhados nele ficam abrandados e feridos como em qualquer arbusto."
-lore1 = "Fase de crescimento do arbusto"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "Flecha de Pólen"
-description = "A flecha rebenta em pólen onde cai, fazendo crescer as colheitas à volta."
 lore1 = "Raio de crescimento"
 usage = "Dispara com uma flor na mão secundária"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "Postura de Espantalho"
-description = "As flechas que disparas de pé sobre terra cultivada voam mais depressa, para poderes guardar o teu próprio campo."
 lore1 = "Velocidade extra da flecha"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -42660,7 +42469,6 @@ lore1 = "O alvo arde durante"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "Disparo Dourado"
-description = "O piglin negoceia contigo como se lhe tivessem dado o lingote. O Tiro de Recolha traz-te o resultado."
 lore1 = "Lingotes por disparo"
 usage = "Dispara contra um piglin enquanto seguras um lingote de ouro na mão secundária"
 
@@ -42693,7 +42501,6 @@ lore1 = "Abrandado durante"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "Disparo de Malabarismo"
-description = "Um alvo que a tua Flecha de Armadilha levanta fica exposto ao teu golpe descendente: os golpes críticos de espada nele, o golpe por trás do Ciclone Carmesim, causam dano extra."
 lore1 = "Dano extra"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -42708,7 +42515,6 @@ lore1 = "Escudos movidos do baú do ender por quebra"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "Tesouro de Flechas"
-description = "As flechas e tridentes que o teu escudo trava são puxados para o teu baú do End em vez de caírem."
 lore1 = "Alcance de atração em blocos"
 lore2 = "Nível a partir do qual os tridentes também são puxados"
 
@@ -42884,8 +42690,6 @@ lore2 = "Alcance dos golems em blocos"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "Marca de Minério"
-description = "Marca um minério com uma pérola do End simples e depois atira-a para minerar o minério à distância e puxar os itens até ti, fundidos quando a Fundição Automática funciona para ti."
-lore1 = "Minério marcado mais distante (blocos)"
 usage = "Agachado, atinge um minério com uma pérola do ender e depois atira-a."
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -42895,7 +42699,6 @@ lore1 = "Imobilização à chegada"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "Fenda de Âncora"
-description = "Quando o Nascido do Vazio te larga da levitação com uma maça na mão, a queda torna-se um mergulho da Cadência de Meteoro, e a aterragem esmaga o chão à tua volta com mais força quanto mais longe caíste."
 lore1 = "Máximo de blocos de queda contados"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -42945,9 +42748,6 @@ lore2 = "Fabricadores que trabalham"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "Chave de Salvados"
-description = "Vincula um baú ou barril submerso com uma Chave Portal do Relicário e abre-o da superfície."
-lore1 = "Alcance de ligação em blocos"
-usage = "Agacha-te + clique esquerdo na água com uma Chave Portal, a olhar para o baú."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Carga Remota"
@@ -43047,7 +42847,6 @@ lore1 = "Duração da invisibilidade"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "Fuga de Coro"
-description = "O Nascido do Vazio pode gastar fruto do coro em vez de uma pérola do ender quando não tens nenhuma."
 lore1 = "Fruta de coro por salvação"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -43169,7 +42968,6 @@ usage = "Segura um escudo na mão secundária e usa o Hidrojato"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "Esteira de Jato"
-description = "Um Hidrojato leva as tuas poções consigo. Os jogadores por quem passas a jato recebem durante pouco tempo uma cópia dos efeitos benéficos das poções que preparaste e bebeste."
 lore1 = "As cópias duram"
 lore2 = "Efeitos partilhados"
 
@@ -43230,7 +43028,6 @@ lore1 = "Probabilidade de peixe extra"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "Linha Profunda"
-description = "A pescar abaixo de Y 0, as capturas podem trazer ferro, ouro ou cobre em bruto, lápis-lazúli ou, raramente, um diamante, e com o Filão-Mãe os minérios em bruto saem em lingotes."
 lore1 = "Parte de minério dos sorteios de bónus"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -43312,7 +43109,6 @@ lore1 = "Retido durante"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "Investida do Trovão"
-description = "À chuva, uma Investida Aérea que termina a 2 blocos de um mob faz cair sobre ele o relâmpago do Golpe da tempestade."
 lore1 = "Dano do Golpe da tempestade"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -43367,7 +43163,6 @@ lore1 = "Probabilidade de relíquia"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "Sino de Mergulho"
-description = "Estar a menos de 3 blocos de um golem de ferro vinculado a ti debaixo de água repõe o teu ar, como se o Tanque de Oxigénio Orgânico o tirasse do golem."
 lore1 = "Bolhas de ar recarregadas por segundo"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -43600,7 +43395,6 @@ lore2 = "O anel dura"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "Fumo Adulterado"
-description = "Uma Bolinha de Fumo mistura uma poção persistente na nuvem. Os mobs cegos lá dentro também recebem o seu efeito. Uma poção por arremesso."
 lore1 = "Parte do tempo da poção"
 usage = "Segura uma poção persistente na outra mão."
 
@@ -43612,12 +43406,9 @@ usage = "Segura pólvora na mão secundária."
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "Fumo da Praga"
-description = "Veneno ou Wither espalha-se por uma nuvem de Bolinha de Fumo: um mob lá dentro que o tenha passa-o a todos os outros mobs na nuvem, uma vez por bolinha."
-lore1 = "Duração do efeito espalhado"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "Golpe de Salto"
-description = "Um golpe acertado sem seres visto, até 1 s depois de uma investida aérea ou de largares uma parede, mata de imediato como a Marca da Morte em mobs acima do seu limite de vida."
 lore1 = "Limite de vida da Marca da Morte aumentado para"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "Parte dos materiais que recebes"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "Padrão Roubado"
-description = "Um golpe não visto num salteador, vingador ou piglin pode copiar o molde da sua arma. O teu próximo fabrico dessa arma devolve parte dos ingredientes."
 lore1 = "Probabilidade por golpe não visto"
 lore2 = "Parte dos materiais devolvida"
 
@@ -43697,13 +43487,10 @@ lore2 = "Máximo de itens por puxão"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Apanha de Transbordo"
-description = "Quando o teu inventário está cheio, Apanhar Itens envia o que agarra para o teu golem coletor mais próximo, que o leva para casa. Só enquanto estás agachado: os itens caem aos pés do golem, e um coletor a trabalhar leva-os para casa."
 lore1 = "Alcance do golem Coletor (blocos)"
-usage = "Agacha-te com o inventário cheio"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Apanha de Lava"
-description = "Enquanto estás agachado, Apanhar Itens tira os itens da lava e do fogo antes de arderem."
 lore1 = "Alcance sobre lava e fogo (blocos)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "Alcance do minério (blocos)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "Lenhador Silencioso"
-description = "Enquanto a Fusão Sombria te esconde, os troncos que cortas com um machado não quebram o teu véu, e a madeira a cair não alerta ninguém."
-lore1 = "Troncos por agachamento"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "Levantamento de Sombra"
@@ -43809,12 +43594,10 @@ lore1 = "Blocos a afastar-te agachado"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "Flanco Cego"
-description = "O Gume do Carrasco finaliza uma criatura que não te viu com uma parte maior da sua vida."
 lore1 = "Acrescentado ao limite de pouca vida"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "Lâmina Partida"
-description = "Quando a tua espada se parte ou te sai da mão numa luta, os teus punhos ficam prontos: a Cadeia de Combos começa já com cargas."
 lore1 = "Acumulações de combo iniciais"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "Vida restaurada (meios corações)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "Aparar com Tijolo"
-description = "Colocar um bloco entre ti e um atacante no momento em que ele golpeia recebe o golpe como um bloqueio e prepara a tua Janela de Riposte."
-lore1 = "Janela de colocação"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "Riposte de Flecha"
@@ -43941,7 +43722,6 @@ lore2 = "O óleo dura na espada"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "Nós Afiados"
-description = "O Ritual da Pedra de Afiar também afia os teus nós dos dedos: os Punhos de Ferro batem com mais força enquanto a espada se mantiver afiada."
 lore1 = "Dano dos socos"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "O chão arde durante"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "Estocada de Lava"
-description = "Um Golpe de Estocada sobre lava leva-te ao outro lado com uma passada longa e Resistência ao Fogo, e as tuas botas pousam do outro lado."
 lore1 = "Lava mais larga atravessada"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "Parte do dano de um soco"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "Escrita Fluida"
-description = "Quando uma série de Fluxo de Lâmina termina sem seres atingido, as suas cargas passam para o livro encantado na tua mão secundária como carga de Eco de Conhecimento."
 lore1 = "Carga por acumulação"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "Probabilidade de troféu"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "Artilharia de Lama"
-description = "As tuas lamas cospem no que atinges ou no que te fere. O cuspo leva o teu Tiro Imobilizador, e os Flutuantes no nível 3."
 lore1 = "Tempo entre cuspos por lama"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "Morte mais distante buscada, em blocos"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "Cão de Relíquias"
-description = "Um lobo teu parado fareja areia e gravilha suspeitas por perto, desenterra-as e traz-te o que o Arqueólogo teria encontrado."
 lore1 = "Raio de farejar"
 lore2 = "Tempo entre escavações"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "Busca de Lava"
-description = "Os teus lobos parados entram na lava para ir buscar um item largado e trazem-no, a salvo do calor enquanto o fazem. Um item que vão buscar não arde."
 lore1 = "Alcance da busca"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "O arrasto dura"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "Comunhão Amaldiçoada"
-description = "Passiva: cada Maldição da Ligação ou Maldição do Desaparecimento na armadura que vestes faz a Maré Carmesim punir mais os atacantes. Um mob ou jogador que te acerta perde vida extra, que tu ganhas, e sofre dano de espinhos extra, mais por cada maldição."
-lore1 = "Mais drenagem por maldição"
-lore2 = "Dano de espinhos por maldição"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "Retorno Farpado"
@@ -44725,8 +44497,6 @@ lore1 = "Alcance aos mobs mordidos"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "Espinhas de Peixe"
-description = "Passiva: quando um golpe te acerta enquanto estás na água ou na chuva e já não tens ossos para o Imortal (que gasta um osso para absorver parte de um golpe pesado), é gasto em vez disso um bacalhau ou salmão cru que absorve parte do golpe."
-lore1 = "Parte da absorção de um osso por peixe"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "Dor da Maré"
@@ -44756,7 +44526,6 @@ lore2 = "Máximo de queda guardada"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "Fenda Drenada"
-description = "Passiva: o dreno da Maré Carmesim tira vida a quem te fere e dá-ta. Quando um mob ou jogador te atinge, também drena o mob preso numa pérola da Marca do Ender que levas (agacha-te + clique esquerdo num mob com uma pérola do ender), se estiver ao alcance."
 lore1 = "Blocos de distância a que é drenado"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "Vida perdida por segundo"
 lore2 = "O rasto dura"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "Sifão de Terra de Almas"
-description = "Passiva: enquanto estás em areia das almas ou terra das almas, o dano que causas cura-te uma parte extra além da cura da Maré Carmesim (que devolve uma parte de todo o dano que causas como vida), com o seu próprio limite por segundo."
 lore1 = "Mais cura do sifão"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "Dano atrasado limpo por morte"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "Crânio Erguido"
-description = "Um servo esquelético erguido com um crânio de esqueleto wither na mão secundária usa o crânio, que é gasto, e causa mais dano e, a partir do nível 3, os seus golpes também dão Wither."
 lore1 = "Dano extra"
-lore2 = "Wither por golpe"
-usage = "Agacha-te + clique direito com ossos, com um crânio de esqueleto wither na mão secundária"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "Escavadores de Osso"
@@ -44844,7 +44608,6 @@ usage = "Agacha-te + clique direito com ossos, com um livro encantado na mão se
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "Servo em Queda"
-description = "Um servo esquelético erguido enquanto cais aterra no chão alguns blocos à tua frente. Se o teu próximo golpe corpo a corpo em poucos segundos também acertar enquanto cais, os mobs hostis à volta desse servo recebem parte do seu dano."
 lore1 = "Parte do teu golpe"
 usage = "Agacha-te + clique direito com ossos enquanto cais"
 
@@ -44855,7 +44618,6 @@ lore1 = "Efeitos à distância transportados"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "Sepultura de Pérola"
-description = "Um servo esquelético erguido enquanto a tua pérola do End ainda está no ar vai para onde a pérola cai em vez de ficar aos teus pés."
 lore1 = "Servos por lançamento"
 usage = "Atira uma pérola do ender e depois agacha-te + clique direito com ossos antes de ela aterrar"
 
@@ -44872,9 +44634,7 @@ lore1 = "Alcance do servo a partir de ti"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "Erguido pelo Ferro"
-description = "Um servo esquelético erguido enquanto olhas para um dos teus golems com o Cajado do Artífice na mão secundária aparece ao lado desse golem e fica lá de guarda em vez de te seguir."
 lore1 = "Alcance do golem"
-usage = "Agacha-te + clique direito com ossos a olhar para o teu golem, com o Cajado do Artífice na mão secundária"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "Mãos do Campo"
@@ -44883,9 +44643,7 @@ lore1 = "Alcance"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "Servos Wither"
-description = "Um servo esquelético erguido com um crânio de esqueleto wither na mão secundária usa o crânio, que é gasto, e cada golpe seu dá Wither durante alguns segundos."
 lore1 = "Wither por golpe"
-usage = "Agacha-te + clique direito com ossos, com um crânio de esqueleto wither na mão secundária"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "Servos Silenciosos"
@@ -44899,9 +44657,6 @@ lore1 = "Acumulações de perda de armadura por alvo"
 lore2 = "Derruba escudos"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "Palmada Quebra-Escudos"
-description = "Uma Palmada de Onda de Choque empurra as criaturas através dos seus escudos levantados e desativa-os, como faria um machado."
-lore1 = "Escudos em baixo durante"
 usage = "Agacha-te e esmurra o ar"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "Resistência ao Fogo durante"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "Soco de Carteirista"
-description = "Um desarme do golpe final num golpe que o mob não viu chegar pode pôr o item solto diretamente no teu inventário."
-lore1 = "Probabilidade de o guardares"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "Golpe de Nervo"
@@ -44981,7 +44734,6 @@ lore1 = "Corações guardados por segundo"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "Palmada da Praga"
-description = "Uma Palmada de Onda de Choque espalha o Veneno e o Wither das criaturas no seu cone a tudo o resto lá dentro."
 lore1 = "Parte do tempo espalhada"
 usage = "Agacha-te e esmurra o ar"
 
@@ -45062,7 +44814,6 @@ lore2 = "Lados fechados necessários, teto incluído"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "Tónico Roubado"
-description = "Um soco em corrida arranca um efeito benéfico ao alvo e põe-no em ti com o tempo que lhe resta. A Poção Prolongada estica o que tiras."
 lore1 = "Máximo de tempo tirado"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "Vezes mais rápido"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "Dose de Rajada"
-description = "Uma Palmada de Onda de Choque sopra uma nuvem de poção persistente para a frente ao longo do cone. Os mobs que projeta levam consigo o efeito da nuvem."
 lore1 = "Efeito transportado durante"
 usage = "Agacha-te e esmurra o ar"
 
@@ -45088,19 +44838,13 @@ lore1 = "Vezes mais rápido"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "Golpe Despojador"
-description = "Quando o golpe final do Combo Ininterrupto arranca um item encantado da mão de um mob, o seu encantamento mais alto pode sair como um livro ao lado."
-lore1 = "Probabilidade"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "Saber do Nocaute"
-description = "Um soco em corrida que mata um mob com equipamento encantado larga de novo aos teus pés a experiência do Sifão Arcano por esse equipamento."
-lore1 = "Multiplicador de experiência"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "Punho Não Escrito"
-description = "Chega a muitas cargas do Combo Ininterrupto e o teu próximo soco tira durante algum tempo o encantamento mais alto da arma que o alvo segura. Luta contra ti com uma lâmina simples."
 lore1 = "Acumulações de combo necessárias"
-lore2 = "Retirado durante"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "Palmada em Queda"
@@ -45127,8 +44871,6 @@ lore2 = "Ressaltos em paredes"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "Apanhar Flechas"
-description = "Apanha flechas de mãos nuas. A flecha vai para o teu inventário."
-lore1 = "Alcance de apanhar"
 usage = "Esmurra de mãos vazias uma flecha que se aproxima"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "Alcance extra em blocos"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "Apanhar Lâmina"
-description = "Quando o golpe final do Combo Ininterrupto arranca uma espada a um mob, ela pode cair na tua mão principal vazia. O teu primeiro golpe com ela é um golpe do Gume do Carrasco, seja qual for a vida do alvo."
-lore1 = "Probabilidade de apanhar"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "Da Mão ao Punho"
@@ -45228,7 +44968,6 @@ usage = "Esmurra de mão vazia a base de uma árvore"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "Machadinha Roubada"
-description = "Um golpe final do Combo Ininterrupto que solta um machado atira-o de volta ao portador como um golpe de Machado de Arremesso."
 lore1 = "Dano"
 
 [adapt.mutated.signature.unarmed.axes.third]

@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.List;
 import java.util.UUID;
 import java.util.function.DoubleConsumer;
 
@@ -63,12 +64,47 @@ public final class TragoulMarrow {
     if (!owner.payItemCost(p, "absorb", bone, 1, () -> p.inventory().removeSimilar(bone, 1) == 1)) {
       return false;
     }
+    absorbPart(p, e, fraction, onAbsorbed);
+    TragoulMarrowArmor.boneSpent(p, e);
+    return true;
+  }
+
+  /**
+   * As {@link #absorb(PlayerRef, EntityDamageEvent, double, DoubleConsumer)}, but spends {@code cost} of one of the
+   * {@code units} instead of a bone, taken before the hit resolves. The bone reserve does not apply to them.
+   */
+  public boolean absorb(PlayerRef p, EntityDamageEvent e, double fraction, List<Id> units, int cost,
+                        DoubleConsumer onAbsorbed) {
+    int count = Math.max(1, cost);
+    ItemRef unit = null;
+    for (Id id : units) {
+      ItemRef candidate = AdaptApi.platform().host().items().create(id);
+      if (p.inventory().containsAtLeast(candidate, count)) {
+        unit = candidate;
+        break;
+      }
+    }
+    if (unit == null) {
+      if (clickFx.isReady(p.uuid(), 1500L)) {
+        clickFx.mark(p.uuid());
+        TragoulMarrowArmor.noBoneFx(owner, p);
+      }
+      return false;
+    }
+    ItemRef spent = unit;
+    if (!owner.payItemCost(p, "absorb", spent, count, () -> p.inventory().removeSimilar(spent, count) == count)) {
+      return false;
+    }
+    absorbPart(p, e, fraction, onAbsorbed);
+    return true;
+  }
+
+  private void absorbPart(PlayerRef p, EntityDamageEvent e, double fraction, DoubleConsumer onAbsorbed) {
     double absorbed = e.damage() * fraction;
     e.setDamage(Math.max(0, e.damage() - absorbed));
-    TragoulMarrowArmor.shieldFx(owner, p);
+    TragoulMarrowArmor.shieldFx(owner, p, TragoulReactiveDamage.isActive() ? null : TragoulDrain.resolveAttacker(e));
     showPlates(p);
     onAbsorbed.accept(absorbed);
-    return true;
   }
 
   /** Whether the marrow plates are drawn here at all. */

@@ -14,7 +14,8 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
-import art.arcane.adapt.content.adaptation.herbalism.HerbalismMotion;
+import art.arcane.adapt.content.adaptation.agility.motion.AgilityKernels;
+import art.arcane.adapt.content.mutation.pairs.herbalism.Thistledown;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.data.DataCodec;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -41,12 +42,6 @@ public final class HerbalismDeclarations {
       .seeThrough()
       .state("facing", 4)
       .build();
-  /** Mushroom Wall's blocks: no drops, grown row by row, wilting in their last second. */
-  public static final CustomBlock.Definition<CustomBlock.Plain> MUSHROOM_WALL = CustomBlock
-      .builder(AdaptIds.Blocks.MUSHROOM_WALL, Id.minecraft("red_mushroom_block"))
-      .temporary()
-      .state("phase", 3)
-      .build();
   /** Who grew a crop: Forager's Edge and Homegrown Heads read it from the stack. */
   public static final ItemComponent.Definition<UUID> HOMEGROWN = ItemComponent.of(AdaptIds.Components.HOMEGROWN,
       DataCodecs.UUID_STRING);
@@ -58,22 +53,33 @@ public final class HerbalismDeclarations {
   public static final ItemComponent.Definition<Integer> HEIRLOOM_BANK = ItemComponent.of(Id.adapt("heirloom_bank"),
       DataCodecs.INT);
 
-  /** Every Herbalism cue, by name under {@code adapt:herbalism/}. */
-  public static final Binding DRIFT = Binding.builder(HerbalismMotion.DRIFT_BINDING, VanillaAction.SNEAK)
-      .category(HerbalismFidelity.SKILL).gesture(Gesture.HOLD).owner(BindingOwners.pair("herbalism", "chronos", AbilitySlot.THIRD)).build();
+  public static final Binding THISTLEDOWN = Binding.builder(Thistledown.BINDING, VanillaAction.JUMP)
+      .category(HerbalismFidelity.SKILL).gesture(Gesture.HOLD).owner(BindingOwners.pair("herbalism", "agility", AbilitySlot.SECOND)).build();
 
+  /** Every Herbalism cue, by name under {@code adapt:herbalism/}. */
   public static final List<String> CUES = List.of(
       "grow", "replant", "harvest_sweep", "cascade_wave", "spore_creep", "pollen_trail", "echo_swing",
-      "rift_harvest", "shepherds_field", "roots", "fungus_build", "blood_seep", "leaf_tuft", "spore_cloud",
-      "glint", "rooted_landing", "sprout_puff", "leaf_trail", "oven_puff", "xp_fold", "hippo_meal", "first_taste", "hand_baked", "compost_fill", "bale", "swarm_veil", "sting", "nylium_bloom",
-      "spore_wall", "blood_absorb", "pumpkin_wake", "forager_rush", "rain_shield", "night_snack", "moss_bloom", "moss_creep",
+      "rift_harvest", "shepherds_field", "hollow_hunger", "leaf_tuft",
+      "glint", "rooted_landing", "sprout_puff", "fieldfletch", "herbal_temper", "green_poultice", "hippo_meal", "first_taste", "swarm_veil", "sting",
+      "blood_absorb", "straw_frame", "wild_vigor", "rain_shield", "night_snack", "moss_bloom",
       "flower_lure", "scarecrow", "pollinate", "bee_pulse", "cascade_ring", "compost_ready", "leaf_compost", "valuable",
       "spin_silk", "cap_pair", "mycelium", "grass_blades",
       "catch_pluck", "pocket_full", "hunger_guard", "hunger_break", "seed_land", "bloom_front",
-      "bloom_settle", "bloom_fail", "bloom_charge", "cave_ripen", "drift_lift", "spring_coil", "breath_refill",
-      "vine_drape", "lore_glean", "sidestep_scuff", "melon_split", "canopy_shake", "planted_grip", "stance_brace",
-      "breakfast_dash", "arrow_pulse", "supper_heal", "till_scrape", "cloud_pulse", "steep_swirl", "vine_snare",
-      "thorn_prick", "warm_fists", "graze_heal", "seed_sow");
+      "bloom_settle", "bloom_fail", "bloom_charge", "cave_ripen", "breath_refill",
+      "lore_glean", "cleavers_supper", "honeyed_edge", "planted_grip", "stance_brace",
+      "arrow_pulse", "supper_heal", "steep_swirl", "vine_snare",
+      "leash_ivy", "warm_fists", "graze_heal", "seed_sow", "lumber_moon", "miners_lunch",
+      "second_helping", "spellseed", "bramble_mail", "iron_granary", "granary_fed", "void_compost", "fish_compost", "grave_compost", "blood_feed",
+      "bees_rise", "bees_settle", "swarm_patch", "warm_flush", "warm_knuckle", "planted_feet",
+      "vine_lash", "bulrush", "coiled_gut", "coiled_gut_store",
+      "trail_mix", "thistledown", "canopy_spring",
+      "grafted_template", "overgrowth", "living_mortar",
+      "hedgerow", "gut_guard", "spore_boss", "spore_boss_buds",
+      "fermented_gut", "physic_garden",
+      "sap_clock", "sap_clock_shot", "autumn_fuse", "autumn_fuse_aged", "deferred_wounds", "deferred_wounds_paid",
+      "terroir", "whispering_grass", "tasting_heart",
+      "earthen_gut", "sod_mortar", "rootway",
+      "wither_garden", "twisting_ascent", "kindling_field");
 
   private HerbalismDeclarations() {
   }
@@ -88,18 +94,14 @@ public final class HerbalismDeclarations {
 
   public static void declare(Declarations declarations) {
     declarations.item(Scarecrow.ITEM);
-    declarations.binding(DRIFT);
-
-    declarations.motion(HerbalismMotion.DANDELION_DRIFT, HerbalismMotion.DRIFT);
-    declarations.motion(HerbalismMotion.HUNGRY_SIDESTEP, HerbalismMotion.SIDESTEP);
-    declarations.motion(HerbalismMotion.GROWN_FOOTHOLDS, HerbalismMotion.FOOTHOLDS);
+    declarations.binding(THISTLEDOWN);
+    declarations.motion(Thistledown.KERNEL, AgilityKernels.drift(Thistledown.BINDING));
 
     for (String cue : CUES) {
       declarations.cue(HerbalismFidelity.cueId(cue), CueSource.renderer());
     }
 
     declarations.block(SCARECROW);
-    declarations.block(MUSHROOM_WALL);
     declarations.component(HOMEGROWN);
     declarations.component(HANDMADE);
     declarations.component(HEIRLOOM_BANK);

@@ -43,7 +43,7 @@ class SeabedBoreTest {
     sea.jet();
     sea.bench.advance(3);
 
-    assertThat(sea.bench.count(Id.minecraft("sand"))).isEqualTo(2);
+    assertThat(sea.bench.count(Id.minecraft("sand"))).isEqualTo(4);
     assertThat(sea.bench.world.blockAt(new BlockPos(1, SignatureBench.Y, 0)).type()).isEqualTo(Id.minecraft("air"));
   }
 

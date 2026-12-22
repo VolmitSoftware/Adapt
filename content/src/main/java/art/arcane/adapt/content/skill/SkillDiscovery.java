@@ -36,11 +36,13 @@ import art.arcane.adapt.api.fx.FxPresets;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.content.Mastery;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.api.player.DiscoveryKind;
 import art.arcane.adapt.api.player.DiscoverySubject;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
@@ -56,6 +58,9 @@ import art.arcane.adapt.content.adaptation.discovery.DiscoveryBetterMending;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryCartographerPulse;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFieldNotes;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryFindEvent;
+import art.arcane.adapt.content.adaptation.discovery.FoundGear;
+import art.arcane.adapt.content.adaptation.discovery.InsightLens;
+import art.arcane.adapt.content.adaptation.discovery.InsightReads;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryInsight;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryKeenEye;
 import art.arcane.adapt.content.adaptation.discovery.MarkViews;
@@ -81,6 +86,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityMountEvent;
 import art.arcane.adapt.platform.event.entity.EntityPickupItemEvent;
@@ -94,7 +100,9 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerLootGenerateEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -106,6 +114,8 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -116,6 +126,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 
 public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   public static final Id ID = Id.adapt("discovery");
@@ -127,13 +139,13 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   private final XpSource orbs = xpSource("orbs", Text.key("adapt.xp_guide.discovery.orbs"));
   static final String UNKNOWN_ENTITY_TYPE = "UNKNOWN";
   private static final double DISCOVERY_RARE_VALUE = 24.0D;
-  private static final Id BIOME_FIND = Id.minecraft("compass");
   private static final long TARGET_CHECK_INTERVAL_MILLIS = 500L;
   private static final long STUDIED_CHECK_INTERVAL_MILLIS = 500L;
   private static final String STUDIED_CHANNEL = ID + "/studied";
   private static final Rgb STUDIED = new Rgb(85, 255, 255);
   private static final GlowLayer STUDIED_LAYER = new GlowLayer(Id.adapt("glow/discovery_studied"), 440);
 
+  private static final List<BiConsumer<PlayerRef, Double>> NOVELTY = new CopyOnWriteArrayList<>();
   private final Cooldowns targetCheckThrottle = cooldowns();
   private final Map<UUID, TargetObservation> lastTargetObservations = playerState();
   private final Map<UUID, ItemScans> itemScans = playerState();
@@ -150,7 +162,7 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
   public SkillDiscovery() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x55FFFF));
+    setColor(SkillMaterial.DISCOVERY.primary());
     setInterval(50);
     setIcon(Id.minecraft("filled_map"));
     registerAdaptation(DiscoveryUnity.ID, DiscoveryUnity::new);
@@ -183,8 +195,8 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
         .upgrade(UnityPrime.ID, UnityPrime::new, List.of(DiscoveryUnity.ID, DiscoveryPolymath.ID), Set.of())
         .upgrade(ExplorersLuck.ID, ExplorersLuck::new,
             List.of(DiscoveryTrailblazer.ID, DiscoveryFieldNotes.ID, DiscoveryRelicAppraiser.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("item.spyglass.use"), Id.minecraft("block.note_block.pling"),
-            Id.minecraft("block.note_block.iron_xylophone"), Id.minecraft("block.note_block.harp")))
+        .sounds(SoundPalette.of(Id.minecraft("block.lodestone.hit"), Id.minecraft("item.spyglass.use"),
+            Id.minecraft("item.spyglass.stop_using"), Id.minecraft("entity.item_frame.rotate_item")))
         .tint(Rgb.of(0xd8f4ff))
         // Better Mending, also run by Unity Prime.
         .build());
@@ -558,13 +570,17 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     PlayerProfile profile = getPlayer(p);
     if (at.world() != null && profile != null && profile.discoverChunk(at.world().uid(), at.chunkX(), at.chunkZ())) {
       chunk.awardSilent(p, getConfig().discoverChunkXP);
-      found(p, at, true);
+      novelty(p, getConfig().discoverChunkXP);
+      found(p, at, null);
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerLootGenerateEvent e) {
-    shouldReturnForPlayer(e.player(), () -> lootContainer.award(e.player(), e.location(), getConfig().discoverLootContainerXP));
+    shouldReturnForPlayer(e.player(), () -> {
+      lootContainer.award(e.player(), e.location(), getConfig().discoverLootContainerXP);
+      novelty(e.player(), getConfig().discoverLootContainerXP);
+    });
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -604,9 +620,10 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     if (playerData.discover(DiscoveryKind.BLOCK, bd.type().toString(), new DiscoverySubject.Block(l))) {
       double value = getValue(bd);
       discovered.award(p, getConfig().discoverBlockBaseXP + (value * getConfig().discoverBlockValueXPMultiplier));
+      novelty(p, getConfig().discoverBlockBaseXP + (value * getConfig().discoverBlockValueXPMultiplier));
       addStat(p, "discovery.blocks", 1);
       celebrateDiscovery(p, l.add(0.5, 0.5, 0.5), value, bd.type());
-      found(p, l, false);
+      found(p, l, DiscoveryKind.BLOCK);
     }
 
     seeItem(p, bd.type());
@@ -633,20 +650,6 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     });
   }
 
-  /** A compass that floats up in front of the player and turns, with the biome named to clients that draw it. */
-  private void celebrateBiome(PlayerRef player, Id biome) {
-    Loc feet = player.location();
-    Vec3 facing = feet.direction().withY(0D);
-    facing = facing.lengthSquared() < 1.0E-4D ? new Vec3(0D, 0D, 1D) : facing.normalize();
-    Loc front = feet.add(facing.x() * 1.6D, 1.0D, facing.z() * 1.6D);
-    FxArgs.Builder args = FxArgs.builder();
-    if (biome != null) {
-      args.id("biome", biome);
-    }
-    FxPresets.discovery(this, player, front, args.build(), BIOME_FIND, FxPriority.TRANSITION, (FxEmitter accents) -> accents
-        .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F, Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.3F, 1.4F));
-  }
-
   public void seeItem(PlayerRef p, Id bd) {
     seeItem(p, bd, null);
   }
@@ -656,11 +659,12 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     if (playerData == null) {
       return;
     }
-    var subject = stack == null ? null : new DiscoverySubject.Item(stack);
+    DiscoverySubject subject = stack == null ? null : new DiscoverySubject.Item(stack);
     if (playerData.discover(DiscoveryKind.ITEM, DiscoveryNames.enumName(bd), subject)) {
       discovered.award(p, getConfig().discoverItemBaseXP + (getValue(bd) * getConfig().discoverItemValueXPMultiplier));
+      novelty(p, getConfig().discoverItemBaseXP + (getValue(bd) * getConfig().discoverItemValueXPMultiplier));
       addStat(p, "discovery.items", 1);
-      found(p, p.location(), false);
+      found(p, p.location(), DiscoveryKind.ITEM);
     }
   }
 
@@ -680,7 +684,8 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     }
     if (playerData.discover(DiscoveryKind.RECIPE, key)) {
       discovered.award(p, getConfig().discoverRecipeBaseXP);
-      found(p, p.location(), false);
+      novelty(p, getConfig().discoverRecipeBaseXP);
+      found(p, p.location(), DiscoveryKind.RECIPE);
     }
   }
 
@@ -691,8 +696,9 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     }
     if (playerData.discover(DiscoveryKind.FOOD, DiscoveryNames.enumName(bd))) {
       discovered.award(p, getConfig().discoverFoodTypeXP);
+      novelty(p, getConfig().discoverFoodTypeXP);
       addStat(p, "discovery.foods", 1);
-      found(p, p.location(), false);
+      found(p, p.location(), DiscoveryKind.FOOD);
     }
   }
 
@@ -704,8 +710,9 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     if (playerData.discover(DiscoveryKind.MOB, bd.type() == null ? UNKNOWN_ENTITY_TYPE : DiscoveryNames.enumName(bd.type()),
         new DiscoverySubject.Mob(bd))) {
       discovered.award(p, getConfig().discoverEntityTypeXP);
+      novelty(p, getConfig().discoverEntityTypeXP);
       addStat(p, "discovery.mobs", 1);
-      found(p, p.location(), false);
+      found(p, p.location(), DiscoveryKind.MOB);
     }
 
     if (bd instanceof PlayerRef seen) {
@@ -726,7 +733,8 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     }
     if (playerData.discover(DiscoveryKind.PERSON, bd.uuid().toString())) {
       discovered.award(p, getConfig().discoverPlayerXP);
-      found(p, p.location(), false);
+      novelty(p, getConfig().discoverPlayerXP);
+      found(p, p.location(), DiscoveryKind.PERSON);
     }
   }
 
@@ -737,7 +745,8 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     }
     if (playerData.discover(DiscoveryKind.ENCHANTMENT, DiscoveryNames.enchantment(bd) + " " + Format.toRoman(level))) {
       discovered.award(p, getConfig().discoverEnchantBaseXP + Math.min(getConfig().discoverEnchantMaxXP, level * getConfig().discoverEnchantLevelXPMultiplier));
-      found(p, p.location(), false);
+      novelty(p, getConfig().discoverEnchantBaseXP + Math.min(getConfig().discoverEnchantMaxXP, level * getConfig().discoverEnchantLevelXPMultiplier));
+      found(p, p.location(), DiscoveryKind.ENCHANTMENT);
     }
   }
 
@@ -748,7 +757,8 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     }
     if (playerData.discover(DiscoveryKind.WORLD, world.key() + "-" + world.seed())) {
       worlds.award(p, getConfig().discoverWorldXP);
-      found(p, p.location(), false);
+      novelty(p, getConfig().discoverWorldXP);
+      found(p, p.location(), DiscoveryKind.WORLD);
     }
 
     seeEnvironment(p, world.environment());
@@ -761,7 +771,8 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     }
     if (playerData.discover(DiscoveryKind.ENVIRONMENT, world.name())) {
       worlds.award(p, getConfig().discoverEnvironmentXP);
-      found(p, p.location(), false);
+      novelty(p, getConfig().discoverEnvironmentXP);
+      found(p, p.location(), DiscoveryKind.ENVIRONMENT);
     }
   }
 
@@ -772,7 +783,8 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     }
     if (playerData.discover(DiscoveryKind.POTION_EFFECT, DiscoveryNames.effect(e.type()) + " " + Format.toRoman(e.amplifier()).trim())) {
       discovered.award(p, getConfig().discoverPotionXP);
-      found(p, p.location(), false);
+      novelty(p, getConfig().discoverPotionXP);
+      found(p, p.location(), DiscoveryKind.POTION_EFFECT);
     }
   }
 
@@ -783,17 +795,33 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     }
     if (playerData.discover(DiscoveryKind.BIOME, e.toString())) {
       discovered.award(p, getConfig().discoverBiomeXP);
+      novelty(p, getConfig().discoverBiomeXP);
       addStat(p, "discovery.biomes", 1);
-      found(p, p.location(), false);
+      found(p, p.location(), DiscoveryKind.BIOME);
       return true;
     }
 
     return false;
   }
 
-  private static void found(PlayerRef p, Loc at, boolean chunk) {
+  private static void found(PlayerRef p, Loc at, @Nullable DiscoveryKind kind) {
     if (at != null) {
-      AdaptApi.events().post(new DiscoveryFindEvent(p, at, chunk));
+      AdaptApi.events().post(new DiscoveryFindEvent(p, at, kind));
+    }
+  }
+
+  /**
+   * Calls {@code listener} with the player and the configured amount each time Discovery pays novelty XP: a new
+   * chunk, loot container or first find. Orb experience and advancements are not novelty.
+   */
+  public static Subscription onNoveltyXp(BiConsumer<PlayerRef, Double> listener) {
+    NOVELTY.add(listener);
+    return () -> NOVELTY.remove(listener);
+  }
+
+  private static void novelty(PlayerRef player, double amount) {
+    for (BiConsumer<PlayerRef, Double> listener : NOVELTY) {
+      listener.accept(player, amount);
     }
   }
 
@@ -838,7 +866,39 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     }
 
     targetCheckThrottle.mark(playerId);
-    shouldReturnForPlayer(player, () -> seeTargetBlock(player));
+    shouldReturnForPlayer(player, () -> {
+      seeTargetBlock(player);
+      gaze(adaptPlayer, player);
+    });
+  }
+
+  /** One gaze sample for the Insight read registry, taken for players whose Discovery is mutated. */
+  private void gaze(PlayerProfile adaptPlayer, PlayerRef player) {
+    if (adaptPlayer.mutationOf(ID).isEmpty()) {
+      return;
+    }
+    InsightReads.observe(player, InsightLens.lookTarget(player, player.eyeLocation(), getConfig().insightReadRange),
+        AdaptApi.clock().millis(), getConfig().insightReadHoldMillis);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerQuitEvent e) {
+    InsightReads.forget(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    InsightReads.forget(e.player().uuid());
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void on(CreatureSpawnEvent e) {
+    FoundGear.markSpawned(e.entity(), e.reason());
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void markFoundLoot(PlayerLootGenerateEvent e) {
+    FoundGear.markLoot(e.loot());
   }
 
   private void seeTargetBlock(PlayerRef player) {
@@ -870,7 +930,8 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
       boolean discoveredBiome = seeBiome(player, biome);
       lastTargetObservations.put(playerId, observation);
       if (discoveredBiome) {
-        celebrateBiome(player, biome);
+        fx(player, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+            .chord(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.4F, 1.2F, Sounds.UI_TOAST_CHALLENGE_COMPLETE, 0.3F, 1.4F);
       }
     } catch (Throwable ex) {
       AdaptApi.log().verbose("Failed to get target block for " + player.name() + ": "
@@ -951,6 +1012,10 @@ public class SkillDiscovery extends SimpleSkill<SkillDiscovery.Config> {
     double capstoneStudiedRange = 32;
     @ConfigDoc(value = "Capstone: damage multiplier of your first hit on a Studied creature in each fight; 1.5 is the vanilla critical hit.", impact = "Higher values open fights harder.")
     double capstoneCritMultiplier = 1.5D;
+    @ConfigDoc(value = "Farthest creature a look counts as an Insight read for mutated Discovery abilities, in blocks.", impact = "Higher values let reads land from farther away but trace farther each check.")
+    double insightReadRange = 32D;
+    @ConfigDoc(value = "How long a look must stay on one creature to count as a read, in milliseconds. Checks run every half second.", impact = "Lower values read faster.")
+    long insightReadHoldMillis = 500L;
 
     public Config() {
     }

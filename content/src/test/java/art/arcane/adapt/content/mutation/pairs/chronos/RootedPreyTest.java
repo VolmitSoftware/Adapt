@@ -9,6 +9,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
+import art.arcane.adapt.testkit.RecordingFx;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,6 +65,23 @@ class RootedPreyTest {
     }
 
     assertThat(zombie.hasEffect(SLOWNESS)).isFalse();
+  }
+
+  @Test
+  void theRootDrawsABrassThreadWithBoneAndBloodForViewersWithoutCues() {
+    bench.ability("chronos", "hunter", AbilitySlot.SECOND, 1);
+    bench.upgrade("chronos", FrozenMoment.class, 1);
+    FakeLiving zombie = wounded();
+    for (int hit = 0; hit < 3; hit++) {
+      bench.kit.hit(bench.player, zombie, 0.1D, false);
+    }
+    bench.platform.fx().clear();
+
+    bench.kit.hit(bench.player, zombie, 0.1D, false);
+
+    assertThat(bench.platform.fx().particles()).noneMatch((RecordingFx.Particle p) -> p.spec().type().equals(Id.minecraft("wax_off")));
+    assertThat(bench.platform.fx().particles()).anyMatch((RecordingFx.Particle p) -> p.spec().type().equals(Id.minecraft("block")));
+    assertThat(bench.platform.fx().particles()).anyMatch((RecordingFx.Particle p) -> p.spec().type().equals(Id.minecraft("dust")));
   }
 
   private FakeLiving wounded() {

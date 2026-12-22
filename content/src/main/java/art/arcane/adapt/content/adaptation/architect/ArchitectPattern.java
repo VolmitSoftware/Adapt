@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.architect;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
@@ -11,14 +12,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * A copied build: block types and their states in a box, never items. Copying skips anything with contents or a
- * single-item cost that would not hold (containers, spawners, signs, banners, heads, double blocks, multi-face
- * blocks) and resets states that would give something for free (double slabs, stacked candles, waterlogging, filled
- * composters, charged anchors). Stamping turns the copy in quarter turns and mirrors it, states included.
+ * single-item cost that would not hold (containers, spawners, signs, banners, heads, multi-face blocks) and resets
+ * states that would give something for free (double slabs, stacked candles, waterlogging, filled composters, charged
+ * anchors). A two-block piece (door, bed, tall plant) is copied as its lower or foot half only; {@link #partner} gives
+ * the other half to lay once that one stands. Stamping turns the copy in quarter turns and mirrors it, states included.
  */
 public final class ArchitectPattern {
   private static final List<String> YAW = List.of("north", "east", "south", "west");
@@ -40,6 +44,7 @@ public final class ArchitectPattern {
   /** One palette state: a block type and its properties. */
   static final class Entry {
     String type;
+    boolean living;
     Map<String, String> properties = new LinkedHashMap<>();
   }
 
@@ -49,6 +54,16 @@ public final class ArchitectPattern {
 
   /** Copies the box between two corners in loaded chunks, or null when nothing in it can be copied. */
   public static @Nullable ArchitectPattern copy(WorldRef world, int ax, int ay, int az, int bx, int by, int bz) {
+    return copy(world, ax, ay, az, bx, by, bz, (BlockRef block) -> false, (Id type) -> false);
+  }
+
+  /**
+   * As {@link #copy(WorldRef, int, int, int, int, int, int)}, leaving out every block {@code skip} claims and keeping
+   * the single-height blocks of every type {@code living} claims even when their item is another (crops, saplings),
+   * reset to age and stage 0.
+   */
+  public static @Nullable ArchitectPattern copy(WorldRef world, int ax, int ay, int az, int bx, int by, int bz,
+                                                Predicate<BlockRef> skip, Predicate<Id> living) {
     ArchitectPattern pattern = new ArchitectPattern();
     int minX = Math.min(ax, bx);
     int minY = Math.min(ay, by);
@@ -68,7 +83,8 @@ public final class ArchitectPattern {
           if (wy < world.minHeight() || wy >= world.maxHeight() || !world.isChunkLoaded(wx >> 4, wz >> 4)) {
             continue;
           }
-          BlockStateRef state = copyable(world.blockAt(wx, wy, wz));
+          BlockRef block = world.blockAt(wx, wy, wz);
+          BlockStateRef state = skip.test(block) ? null : copyable(block, living);
           if (state == null) {
             continue;
           }
@@ -77,6 +93,7 @@ public final class ArchitectPattern {
           if (index == null) {
             Entry entry = new Entry();
             entry.type = state.type().toString();
+            entry.living = !state.type().equals(state.placementItem());
             entry.properties.putAll(state.properties());
             pattern.palette.add(entry);
             index = pattern.palette.size();
@@ -91,21 +108,34 @@ public final class ArchitectPattern {
   }
 
   /** The state a stamp may lay for this block, reset where it would give something for free; null when it cannot be copied. */
-  static @Nullable BlockStateRef copyable(BlockRef block) {
+  static @Nullable BlockStateRef copyable(BlockRef block, Predicate<Id> living) {
     if (block.isAir() || block.isLiquid() || block.container() != null) {
       return null;
     }
     BlockStateRef state = block.state();
     Id type = state.type();
     String path = type.path();
+    if (living.test(type) && state.placementItem() != null && !KEPT.contains(path) && state.property("part") == null
+        && state.property("half") == null) {
+      return young(single(state));
+    }
     if (KEPT.contains(path) || path.endsWith("_sign") || path.endsWith("_banner") || path.endsWith("_head")
         || path.endsWith("_skull") || path.startsWith("suspicious_") || path.contains("command_block")
         || path.contains("shulker_box") || !type.equals(state.placementItem())
-        || state.property("part") != null || "upper".equals(state.property("half"))
-        || "lower".equals(state.property("half"))) {
+        || "head".equals(state.property("part")) || "upper".equals(state.property("half"))) {
       return null;
     }
     return single(state);
+  }
+
+  private static BlockStateRef young(BlockStateRef state) {
+    BlockStateRef reset = state;
+    for (String growth : List.of("age", "stage")) {
+      if (reset.property(growth) != null) {
+        reset = reset.with(growth, "0");
+      }
+    }
+    return reset;
   }
 
   /** The state as one item lays it: single slab, one candle, dry, unlit, empty composter, uncharged anchor. */
@@ -218,6 +248,23 @@ public final class ArchitectPattern {
     return placements;
   }
 
+  /**
+   * The other half of a two-block piece whose lower or foot half {@code half} lays: the upper half above a door or
+   * tall plant, the head of a bed in its facing direction. Null for any other placement.
+   */
+  public static @Nullable Placement partner(Placement half) {
+    BlockStateRef state = half.state();
+    if ("lower".equals(state.property("half"))) {
+      return new Placement(half.block().relative(BlockFace.UP), state.with("half", "upper"));
+    }
+    String facing = state.property("facing");
+    if ("foot".equals(state.property("part")) && facing != null && YAW.contains(facing)) {
+      return new Placement(half.block().relative(BlockFace.valueOf(facing.toUpperCase(Locale.ROOT))),
+          state.with("part", "head"));
+    }
+    return null;
+  }
+
   /** The state turned like its block: mirrored east to west, then turned clockwise. */
   static BlockStateRef turn(BlockStateRef state, int quarterTurns, boolean mirror) {
     BlockStateRef turned = mirror ? mirror(state) : state;
@@ -326,7 +373,8 @@ public final class ArchitectPattern {
       return null;
     }
     BlockStateRef state = AdaptApi.platform().host().items().blockState(type);
-    if (state == null || state.isAir() || !type.equals(state.placementItem())) {
+    if (state == null || state.isAir() || state.placementItem() == null
+        || (!entry.living && !type.equals(state.placementItem()))) {
       return null;
     }
     if (entry.properties != null) {

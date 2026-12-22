@@ -1,44 +1,28 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.content.adaptation.rift.RiftFidelity;
-import art.arcane.adapt.content.adaptation.rift.RiftPearls;
+import art.arcane.adapt.content.adaptation.rift.RiftVoidEscape;
 import art.arcane.adapt.content.adaptation.rift.RiftVoidSkin;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
 
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
-/**
- * Rift leading Herbalism, third ability: with no plain ender pearl to spend, a Void Skin save spends chorus fruit
- * instead. Just before the save, the fruit is turned into the one pearl it pays; when no save follows, the trade is
- * undone.
- */
+/** Chorus fruit pays directly for Void Skin or Voidborn, including with a full backpack. */
 public final class ChorusEscape extends PairAbility<ChorusEscape.Config> {
   private static final Id CUE = Id.adapt("rift/chorus_escape");
 
-  private static final Id CHORUS_FRUIT = Id.minecraft("chorus_fruit");
-  private final Map<UUID, Integer> lent = new ConcurrentHashMap<>();
+  private Subscription offer = Subscription.NONE;
 
   public ChorusEscape(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("chorus_fruit"));
@@ -50,45 +34,20 @@ public final class ChorusEscape extends PairAbility<ChorusEscape.Config> {
     statLore(v, fruit(level), 1);
   }
 
-  @Handle(priority = EventPriority.HIGH)
-  public void lend(EntityDamageEvent e) {
-    if (!(e.entity() instanceof PlayerRef player) || !RiftVoidSkin.isLethalDamage(player.health(), e.finalDamage())) {
-      return;
-    }
-    int level = getActiveLevel(player);
-    if (level <= 0 || RiftSaveReactions.escaping(player)) {
-      return;
-    }
-    int reserve = RiftSaveReactions.reserve(player, System.currentTimeMillis());
-    int fruit = fruit(level);
-    if (reserve < 0 || RiftPearls.plainPearls(player) > reserve || !player.inventory().contains(CHORUS_FRUIT, fruit)) {
-      return;
-    }
-    player.inventory().removeItem(CHORUS_FRUIT, fruit);
-    giveOrDrop(player, AdaptApi.platform().host().items().create(RiftVoidSkin.ENDER_PEARL, 1));
-    Loc hand = RiftFidelity.hand(player);
-    RiftFidelity.intoTear(this, AdaptApi.platform().host().items().create(CHORUS_FRUIT, 1), hand.add(0D, 0.35D, 0D),
-        hand, player);
-    lent.put(player.uuid(), fruit);
+  @Override
+  protected void onRuntimeActivated() {
+    offer.cancel();
+    offer = RiftVoidEscape.offerFruit((PlayerRef player) -> {
+      int level = getActiveLevel(player);
+      return level <= 0 ? null : new RiftVoidEscape.FruitPayment(fruit(level),
+          (PlayerRef saved) -> fire(saved, null, saved.location(), false));
+    });
   }
 
-  @ReceiveCancelledEvents
-  @Handle(priority = EventPriority.MONITOR)
-  public void settle(EntityDamageEvent e) {
-    if (!(e.entity() instanceof PlayerRef player)) {
-      return;
-    }
-    Integer fruit = lent.remove(player.uuid());
-    if (fruit == null) {
-      return;
-    }
-    if (RiftSaveReactions.escaping(player)) {
-      fire(player, null, player.location(), false);
-      return;
-    }
-    if (RiftPearls.takePlainPearl(player)) {
-      giveOrDrop(player, AdaptApi.platform().host().items().create(CHORUS_FRUIT, fruit));
-    }
+  @Override
+  public void unregister() {
+    offer.cancel();
+    super.unregister();
   }
 
   @Override
@@ -99,17 +58,11 @@ public final class ChorusEscape extends PairAbility<ChorusEscape.Config> {
     return Outcome.INSTANT;
   }
 
-  private static void giveOrDrop(PlayerRef player, ItemRef item) {
-    for (ItemRef leftover : player.inventory().addItem(item)) {
-      player.world().dropItemNaturally(player.location().position(), leftover);
-    }
-  }
-
   private int fruit(int level) {
     return Math.max(1, byLevel(getConfig().fruitByLevel, level));
   }
 
-  @ConfigDescription("With no plain ender pearl, a Void Skin save spends chorus fruit instead.")
+  @ConfigDescription("Void Skin and Voidborn use ordinary chorus fruit before pearls. A failed escape returns the same fruit, even if every slot was occupied.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chorus fruit spent in place of one ender pearl, at levels 1, 2 and 3.", impact = "Higher values make each save cost more fruit.")
     int[] fruitByLevel = {3, 2, 1};

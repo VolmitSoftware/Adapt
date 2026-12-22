@@ -37,29 +37,29 @@ class StormPackTest {
   }
 
   @Test
-  void theTopLevelStrikesEverySecondBite() {
+  void theTopLevelStrikesEveryBiteInRain() {
     sea.ability(AbilitySlot.SECOND, 3, StormPack.class);
     sea.bench.upgrade("seaborne", Maelstrom.class, 1);
     sea.rain();
 
-    assertThat(bites(2)).isEqualTo(1);
+    assertThat(bites(2)).isEqualTo(2);
   }
 
   @Test
-  void theFirstLevelWaitsForTheFourthBite() {
+  void theFirstLevelNeedsThreeBitesInRain() {
     sea.ability(AbilitySlot.SECOND, 1, StormPack.class);
     sea.bench.upgrade("seaborne", Maelstrom.class, 1);
     sea.rain();
 
-    assertThat(bites(3)).isZero();
+    assertThat(bites(2)).isZero();
   }
 
   @Test
-  void dryBitesCallNothing() {
+  void dryBitesStrikeEverySecondTimeAtFullRank() {
     sea.ability(AbilitySlot.SECOND, 3, StormPack.class);
     sea.bench.upgrade("seaborne", Maelstrom.class, 1);
 
-    assertThat(bites(4)).isZero();
+    assertThat(bites(4)).isEqualTo(2);
   }
 
   private int bites(int count) {

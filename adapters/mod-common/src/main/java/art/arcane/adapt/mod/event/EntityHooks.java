@@ -1,9 +1,11 @@
 package art.arcane.adapt.mod.event;
 
+import art.arcane.adapt.api.world.LootPort;
 import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.mod.platform.ModRefs;
 import art.arcane.adapt.mod.platform.entity.ModItemEntityRef;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -113,7 +115,12 @@ public final class EntityHooks {
             event = new PlayerDeathEvent(ModRefs.player(player), killer, directRef, causingRef, cause, drops, frame.experience,
                 ruleKeep, ruleKeep, 0, 0, 0);
         } else {
-            event = new EntityDeathEvent(ModRefs.living(entity), killer, directRef, causingRef, cause, drops, frame.experience);
+            LivingRef victim = ModRefs.living(entity);
+            event = new EntityDeathEvent(victim, killer, directRef, causingRef, cause, drops, frame.experience);
+            if (killer != null) {
+                event.setLootRoller((int looting) -> LootPort.current().available()
+                    ? LootPort.current().rollMob(victim, killer, looting) : null);
+            }
         }
         ModEvents.post(event);
         for (ItemRef ref : event.drops()) {

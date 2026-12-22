@@ -48,25 +48,25 @@ class StillWaterTest {
   }
 
   @Test
-  void poisonRunsOutHalfAgainAsFastAtTheFirstLevel() {
+  void poisonRunsOutTwiceAsFastAtTheFirstLevel() {
     StillWater water = learn(1);
     moves.meditate();
     bench.player.addEffect(EffectInstance.of(Id.minecraft("poison"), 200, 0));
 
     water.onTick();
 
-    assertThat(bench.player.effect(Id.minecraft("poison")).durationTicks()).isEqualTo(190);
+    assertThat(bench.player.effect(Id.minecraft("poison")).durationTicks()).isEqualTo(180);
   }
 
   @Test
-  void theTopLevelRunsItOutTwoAndAHalfTimesAsFast() {
+  void theTopLevelRunsItOutFourTimesAsFast() {
     StillWater water = learn(3);
     moves.meditate();
     bench.player.addEffect(EffectInstance.of(Id.minecraft("wither"), 200, 0));
 
     water.onTick();
 
-    assertThat(bench.player.effect(Id.minecraft("wither")).durationTicks()).isEqualTo(170);
+    assertThat(bench.player.effect(Id.minecraft("wither")).durationTicks()).isEqualTo(140);
   }
 
   @Test

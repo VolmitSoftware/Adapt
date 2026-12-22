@@ -137,7 +137,7 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
     GolemRunicAugments.Config config = new GolemRunicAugments.Config();
 
     assertThat(config.extraSlotsByLevel).containsExactly(0, 1, 1, 2, 2);
-    assertThat(config.maxTierByLevel).containsExactly(1, 1, 2, 2, 3);
+    assertThat(config.maxTierByLevel).containsExactly(1, 1, 2, 2, 4);
     assertThat(config.frostSlots).isEqualTo(1);
     assertThat(config.boneSlots).isEqualTo(2);
     assertThat(config.copperSlots).isEqualTo(2);
@@ -193,7 +193,7 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
     assertThat(lore(2)).containsExactly("+ 1 Extra Rune Slots per Golem", "+ 1 Highest Usable Rune Tier", "+ Animus Plinth and Blank Runes Unlocked");
     assertThat(lore(3)).containsExactly("+ 1 Extra Rune Slots per Golem", "+ 2 Highest Usable Rune Tier", "+ Animus Plinth and Blank Runes Unlocked");
     assertThat(lore(4)).containsExactly("+ 2 Extra Rune Slots per Golem", "+ 2 Highest Usable Rune Tier", "+ Animus Plinth and Blank Runes Unlocked");
-    assertThat(lore(5)).containsExactly("+ 2 Extra Rune Slots per Golem", "+ 3 Highest Usable Rune Tier", "+ Animus Plinth and Blank Runes Unlocked");
+    assertThat(lore(5)).containsExactly("+ 2 Extra Rune Slots per Golem", "+ 4 Highest Usable Rune Tier", "+ Animus Plinth and Blank Runes Unlocked");
   }
 
   @Test
@@ -208,7 +208,7 @@ class GolemRunicAugmentsTest extends AdaptTestBase {
     assertThat(lore(1)).containsExactly("+ 1 Highest Usable Rune Tier", slots, one);
     assertThat(lore(2)).containsExactly("+ 1 Extra Rune Slots per Golem", "+ 1 Highest Usable Rune Tier", slots, one);
     assertThat(lore(3)).containsExactly("+ 1 Extra Rune Slots per Golem", "+ 2 Highest Usable Rune Tier", slots, one, two);
-    assertThat(lore(5)).containsExactly("+ 2 Extra Rune Slots per Golem", "+ 3 Highest Usable Rune Tier", slots, one, two, three);
+    assertThat(lore(5)).containsExactly("+ 2 Extra Rune Slots per Golem", "+ 4 Highest Usable Rune Tier", slots, one, two, three);
   }
 
   @Test

@@ -6,15 +6,15 @@ import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -48,6 +48,15 @@ class BurningClodsTest {
     return zombie;
   }
 
+
+  @Test
+  void aCrouchingThrowBurnsAndWeakensEvenWithOrdinaryDirt() {
+    FakeLiving zombie = learn(3);
+    bench.player.setSneaking(true);
+    Ground.clodAt(bench, zombie, "dirt");
+    assertThat(zombie.fireTicks()).isEqualTo(80);
+    assertThat(zombie.effect(Id.minecraft("weakness"))).isNotNull();
+  }
 
   @Test
   void aSoulSandClodSetsItsTargetAlight() {

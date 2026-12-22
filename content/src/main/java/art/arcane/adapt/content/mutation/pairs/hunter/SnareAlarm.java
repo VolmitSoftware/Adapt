@@ -132,7 +132,7 @@ public final class SnareAlarm extends PairAbility<SnareAlarm.Config> {
   @ConfigDescription("Omniscience shows the direction and distance of whatever your snare caught for a while.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the catch is shown at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep the readout longer.")
-    long[] shownMillisByLevel = {10_000L, 20_000L, 30_000L};
+    long[] shownMillisByLevel = {20_000L, 40_000L, 60_000L};
     @ConfigDoc(value = "Farthest you can be from the catch at levels 1, 2 and 3, in blocks.", impact = "Higher values keep the readout from farther away.")
     double[] reachByLevel = {64D, 128D, 256D};
   }

@@ -1,252 +1,408 @@
 {
- "adapt:discovery/upgrade/omniscience": {
-  "set": "discovery-cache",
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill discovery 30 player={actor}",
-   "adapt set skill blocking 30 player={actor}",
-   "adaptqa demo mutate {actor} discovery blocking",
-   "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 5"
-  ],
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 0,
-    "pitch": 5
-   },
-   {
-    "verb": "wait",
-    "ticks": 60
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 5
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "wait",
-    "ticks": 80
-   },
-   {
-    "verb": "look",
-    "yaw": 0,
-    "pitch": 5
-   },
-   {
-    "verb": "wait",
-    "ticks": 60
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 5
-   },
-   {
-    "verb": "wait",
-    "ticks": 60
-   }
-  ],
-  "expect": {
-   "visual": "Facing the cache, the readout names the chests and the spawner in view and their outlines glow; they fade after the actor turns away and return when it turns back."
+  "adapt:discovery/upgrade/omniscience": {
+    "site": "riverbank",
+    "view": "cutbank",
+    "set": "discovery-cache",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      236,
+      10
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill discovery 30 player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adaptqa demo mutate {actor} discovery blocking",
+      "adaptqa demo learn {actor} adapt:discovery/upgrade/omniscience 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_shovel",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 18",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.3 with minecraft:dirt 32",
+      "execute as {actor} at @s run setblock ~-3 ~ ~-4 minecraft:chest[facing=south]",
+      "execute as {actor} at @s run setblock ~3 ~ ~-4 minecraft:chest[facing=south]",
+      "execute as {actor} at @s run setblock ~-1 ~1 ~-5 minecraft:chest[facing=south]",
+      "execute as {actor} at @s run setblock ~1 ~ ~-5 minecraft:spawner"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -3.0
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 236,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          0.6
+        ],
+        "stop": 0.4
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 14
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "watch",
+        "at": [
+          0.5,
+          0.5,
+          -3.0
+        ],
+        "ticks": 30,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          3.5,
+          0.4,
+          -2.5
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 170,
+    "longWait": "the readout scans for containers on a timer, so the glow can take up to 30 ticks to appear after the turn",
+    "assert": [
+      {
+        "probe": "client",
+        "path": [
+          "marks"
+        ],
+        "op": "changed",
+        "at": "result",
+        "control": true,
+        "moddedOutlines": {
+          "channel": "adapt:discovery/upgrade/omniscience",
+          "count": 3,
+          "duringTake": true
+        },
+        "text": "the caches in view glow for the actor"
+      },
+      {
+        "probe": "ui",
+        "path": [
+          "hud",
+          "model",
+          "notices",
+          0,
+          "text"
+        ],
+        "op": "became",
+        "pattern": "Chests",
+        "at": "result",
+        "text": "one readout counts the chests and the spawner in view"
+      }
+    ],
+    "expect": {
+      "visual": "On the river cutbank the actor turns toward the bank; the chests and the spawner stashed at its foot glow and one HUD line counts them, Chests 3 and Spawners 1."
+    },
+    "adaptHud": true
   },
-  "maxTicks": 330,
-  "assert": [
-   {
-    "probe": "ui",
-    "path": [
-     "hud",
-     "model",
-     "notices",
-     0,
-     "text"
+  "adapt:discovery/upgrade/unity_prime": {
+    "site": "forest",
+    "view": "home",
+    "set": "axes-woodpile",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      10
     ],
-    "op": "match",
-    "value": "Chests \u00a7f[1-9]",
-    "text": "the readout counts the chests in view"
-   }
-  ]
- },
- "adapt:discovery/upgrade/unity_prime": {
-  "set": "arena",
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill discovery 30 player={actor}",
-   "adapt set skill blocking 30 player={actor}",
-   "adaptqa demo mutate {actor} discovery blocking",
-   "adaptqa demo learn {actor} adapt:discovery/upgrade/unity_prime 5"
-  ],
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 20
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:experience_orb ~ ~0.5 ~-4 {Value:7s}"
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:experience_orb ~-1.5 ~0.5 ~-4 {Value:7s}"
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} run summon minecraft:experience_orb ~1.5 ~0.5 ~-4 {Value:7s}"
-   },
-   {
-    "verb": "wait",
-    "ticks": 50
-   }
-  ],
-  "expect": {
-   "visual": "Each XP orb the actor collects feeds its lowest skills, with the upgrade's work cue."
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill discovery 30 player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adaptqa demo mutate {actor} discovery blocking",
+      "adaptqa demo learn {actor} adapt:discovery/upgrade/unity_prime 3"
+    ],
+    "pre": [
+      "xp set {actor} 15 levels",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe[minecraft:enchantments={'minecraft:mending':1},minecraft:damage=220]",
+      "item replace entity {actor} hotbar.1 with minecraft:oak_log 14",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "hand",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.4
+        ],
+        "stop": 0.3
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 13
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 21
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 9,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 130,
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "shot": "both",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} mainhand",
+        "op": "became",
+        "pattern": "\"damage\":0[,}]",
+        "at": "result",
+        "control": true,
+        "text": "Unity Prime runs Better Mending: one sneak swing mends the worn axe from the experience bar"
+      }
+    ],
+    "expect": {
+      "visual": "After a morning of felling, the actor crouches with a worn Mending axe and swings once at the air; a brass glint runs up the haft, the durability bar refills with a chime and the experience bar drops."
+    },
+    "povSubject": {
+      "point": [
+        0.68,
+        1.39,
+        -1.94
+      ]
+    }
   },
-  "maxTicks": 200,
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "discovery.unity-prime.skills-fed"
+  "adapt:discovery/upgrade/explorers_luck": {
+    "site": "ruins",
+    "view": "home",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      1.0,
+      0,
+      2.6,
+      160,
+      12
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "a collected orb feeds the lowest skills"
-   }
-  ]
- },
- "adapt:discovery/upgrade/explorers_luck": {
-  "set": "arena",
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill discovery 30 player={actor}",
-   "adapt set skill blocking 30 player={actor}",
-   "adaptqa demo mutate {actor} discovery blocking",
-   "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 5"
-  ],
-  "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:archer_pottery_sherd",
-   "item replace entity {actor} hotbar.1 with minecraft:music_disc_cat",
-   "item replace entity {actor} hotbar.2 with minecraft:coast_armor_trim_smithing_template"
-  ],
-  "prelude": [
-   {
-    "verb": "slot",
-    "index": 0
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 50
-   }
-  ],
-  "beats": [
-   {
-    "verb": "press",
-    "hold": [
-     "sneak"
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill discovery 30 player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adaptqa demo mutate {actor} discovery blocking",
+      "adaptqa demo learn {actor} adapt:discovery/upgrade/explorers_luck 3"
     ],
-    "ticks": 160
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "slot",
-    "index": 1
-   },
-   {
-    "verb": "wait",
-    "ticks": 5
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "slot",
-    "index": 2
-   },
-   {
-    "verb": "wait",
-    "ticks": 5
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   }
-  ],
-  "expect": {
-   "visual": "Right-clicking a pottery sherd, a music disc and a trim template appraises each one with a wax-on chime."
-  },
-  "maxTicks": 220,
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "discovery.explorers-luck.discoveries"
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:music_disc_cat",
+      "item replace entity {actor} hotbar.1 with minecraft:brush",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 12"
     ],
-    "op": "delta>=",
-    "value": 2,
-    "text": "appraising relics counts as discoveries that pay out and bank a bonus"
-   }
-  ]
- }
+    "subject": {
+      "point": [
+        -0.5,
+        0.08,
+        -4.5
+      ]
+    },
+    "interest": [
+      "hand",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 160,
+        "pitch": 12,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          0.6
+        ],
+        "stop": 0.3
+      },
+      {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 14
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 20
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 164,
+        "pitch": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 130,
+    "shot": "pov",
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "xp",
+          "discovery"
+        ],
+        "op": "delta>=",
+        "value": 15,
+        "at": "result",
+        "control": true,
+        "text": "Explorer's Luck appraises the disc and pays discovery XP that holding it never does"
+      }
+    ],
+    "expect": {
+      "visual": "At the ruins the actor crouches over a music disc found in the rubble and turns it in hand; a ring of light gathers in, a chime plays and the disc is marked Appraised."
+    },
+    "adaptHud": true
+  }
 }

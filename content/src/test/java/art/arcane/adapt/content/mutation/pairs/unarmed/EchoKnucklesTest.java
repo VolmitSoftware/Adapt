@@ -58,6 +58,7 @@ class EchoKnucklesTest {
   void theFourthComboPunchEchoesForAThirdAtTheFirstLevel() {
     learn(1);
     moves.combo(zombie, 1, 3);
+    bench.advance(21);
     double before = zombie.damageTaken();
 
     bench.kit.hit(bench.player, zombie, 10D, false);
@@ -71,6 +72,7 @@ class EchoKnucklesTest {
   void theTopLevelEchoesForHalf() {
     EchoKnuckles echo = learn(3);
     moves.combo(zombie, 1, 3);
+    bench.advance(21);
     double before = zombie.damageTaken();
 
     double dealt = bench.kit.hit(bench.player, zombie, 10D, false).damage();
@@ -85,6 +87,7 @@ class EchoKnucklesTest {
     learn(3);
     FakeLiving struck = bench.world.add(new PlatformHitZombie(new Loc(bench.world, 0.5D, SignatureBench.Y, 3.5D)));
     moves.combo(struck, 1, 3);
+    bench.advance(21);
     double before = struck.damageTaken();
 
     double dealt = bench.kit.hit(bench.player, struck, 10D, false).damage();
@@ -115,14 +118,15 @@ class EchoKnucklesTest {
   }
 
   @Test
-  void theThirdPunchDoesNotEcho() {
+  void aShortComboAlreadyEchoes() {
     learn(3);
     moves.combo(zombie, 1, 2);
+    bench.advance(21);
     double before = zombie.damageTaken();
 
     bench.kit.hit(bench.player, zombie, 10D, false);
     bench.advance(20);
 
-    assertThat(zombie.damageTaken()).isEqualTo(before);
+    assertThat(zombie.damageTaken()).isGreaterThan(before);
   }
 }

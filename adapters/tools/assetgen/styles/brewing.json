@@ -14,8 +14,8 @@
       "motion": "rise",
       "lifetime": 24,
       "size": [
-        0.18,
-        0.42
+        0.08,
+        0.16
       ],
       "tint": "caller",
       "fallback": "minecraft:effect"

@@ -35,6 +35,12 @@ final class DigSpeed {
         AttributeOperation.ADD_MULTIPLIED_BASE, durationTicks);
   }
 
+  /** True while a bonus applied earlier is still running for {@code player}. */
+  boolean active(PlayerRef player) {
+    Long until = expiresAt.get(player.uuid());
+    return until != null && until > System.currentTimeMillis();
+  }
+
   void end(PlayerRef player) {
     Long until = expiresAt.remove(player.uuid());
     if (until != null && until > System.currentTimeMillis()) {

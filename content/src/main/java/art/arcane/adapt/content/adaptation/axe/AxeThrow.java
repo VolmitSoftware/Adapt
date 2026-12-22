@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.axe;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -31,9 +32,12 @@ import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.display.Billboard;
 import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
+import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
@@ -48,6 +52,7 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
@@ -66,7 +71,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Thrown axes for Throwing Axe and Worldsplitter. A left-click in the air hurls the held axe as a snowball that deals
@@ -94,18 +102,35 @@ public final class AxeThrow {
   private static final Map<Id, ThrowShaper> THROW_SHAPERS = new ConcurrentHashMap<>();
   private static final Map<UUID, Id> MODDED_TYPES = new ConcurrentHashMap<>();
   private static final Map<UUID, Launch> MODDED_LAUNCHES = new ConcurrentHashMap<>();
+  private static final Map<UUID, Integer> HELD_RETURNS = new ConcurrentHashMap<>();
   private static final int STUCK_TICKS = 1200;
   private static final int STUCK_POLL_TICKS = 5;
   private static final double STUCK_PICKUP_DISTANCE = 2.2D;
   private static final long LAUNCH_WINDOW_NANOS = 120_000_000L;
   private static final Map<UUID, AxeThrow> LAST_GATE = new ConcurrentHashMap<>();
+  private static final Map<Id, Predicate<PlayerRef>> YIELDS = new ConcurrentHashMap<>();
+  private static final Map<UUID, UUID> SNEAK_THROWS = new ConcurrentHashMap<>();
+  private static final Set<AxeThrow> LIVE = ConcurrentHashMap.newKeySet();
+  private static final Map<Id, Steer> STEERS = new ConcurrentHashMap<>();
+  private static final Map<Id, ImpactHandler> RELAYS = new ConcurrentHashMap<>();
+  private static final Map<Id, BiConsumer<PlayerRef, ReturnStart>> RETURN_LISTENERS = new ConcurrentHashMap<>();
+  private static final Map<UUID, PendingReturn> PENDING_RETURNS = new ConcurrentHashMap<>();
+  private static final ThrowShape DEFAULT_SHAPE = new ThrowShape(1D, 0.05D, true);
+  private static final Map<UUID, Double> SPARES = new ConcurrentHashMap<>();
+  private static final Map<Id, Integer> RETURN_SLOTS = new ConcurrentHashMap<>();
+  /** Ticks a return waits for its landing smash to report before it starts without the smash victims. */
+  static final int LANDING_WAIT_TICKS = 20;
+  /** Most ticks a display flight flies out before it turns home. */
+  static final int DISPLAY_FLIGHT_TICKS = 40;
   private final Adaptation<?> owner;
   public final Cooldowns cooldowns;
   private final Rules rules;
   private final Map<UUID, ThrownAxe> inFlight = new ConcurrentHashMap<>();
   private final Map<UUID, Flung> flung = new ConcurrentHashMap<>();
   private final Map<UUID, Thrown> moddedInFlight = new ConcurrentHashMap<>();
+  private final Map<UUID, Pierce> piercing = new ConcurrentHashMap<>();
   private final Map<UUID, Long> gateMillis = new ConcurrentHashMap<>();
+  private final Map<UUID, Id> gateAxes = new ConcurrentHashMap<>();
   private final Set<AxeReplacementTicket> pendingReplacements = ConcurrentHashMap.newKeySet();
   private final Map<Id, PendingAxeDrop> pendingDrops = new ConcurrentHashMap<>();
   private final AxeRecoveryJournal recoveryJournal = AxeRecoveryJournal.createDefault();
@@ -142,6 +167,27 @@ public final class AxeThrow {
     /** The launch fixes the presentation, even when the axe arrives on another region's thread. */
     default void landed(PlayerRef owner, Loc impact, boolean quiet) {
       landed(owner, impact);
+    }
+
+    /** As {@link #landed(PlayerRef, Loc, boolean)}, with the id of the thrown axe that landed. */
+    default void landed(PlayerRef owner, UUID axe, Loc impact, boolean quiet) {
+      landed(owner, impact, quiet);
+    }
+
+    /** Runs on the player's thread right after {@link #thrown}, with the axe's id, its heading and the slot it left. */
+    default void launched(PlayerRef player, UUID axe, Vec3 direction, int sourceSlot) {
+    }
+
+    /**
+     * Runs on the target's thread after a throw's damage landed on {@code target}, going out or, with
+     * {@code returning}, on the way back; {@code killed} when that damage killed it.
+     */
+    default void landedHit(PlayerRef owner, LivingRef target, boolean returning, boolean killed) {
+    }
+
+    /** The creatures a returning axe strikes, from those on its path nearest the impact first; the path by default. */
+    default List<LivingRef> returnTargets(PlayerRef owner, List<LivingRef> path) {
+      return path;
     }
 
     /** Effects as the axe leaves the hand at {@code spawn} heading along {@code direction}, and along its flight. */
@@ -195,6 +241,66 @@ public final class AxeThrow {
     /** Runs on the owner's thread after a returning axe struck {@code hits}, nearest the impact first. */
     default void returned(PlayerRef owner, List<LivingRef> hits) {
     }
+
+    /**
+     * Whether {@link #landed(PlayerRef, UUID, Loc, boolean)} reports the creatures its landing struck through
+     * {@link AxeThrow#landingResolved}, so {@link AxeThrow#onReturn} waits for them.
+     */
+    default boolean reportsLanding() {
+      return false;
+    }
+
+    /** How many creatures the player's next throw passes through on its way out before it stops. */
+    default int pierces(PlayerRef owner) {
+      return 0;
+    }
+  }
+
+  /** Turns a flying thrown axe toward a target each tick. */
+  public interface Steer {
+    /** The entity the axe riding {@code axe} homes on this tick, or null to leave it alone. */
+    @Nullable EntityRef target(PlayerRef thrower, UUID axe);
+
+    /** The most degrees the axe turns per tick. */
+    double degreesPerTick(PlayerRef thrower);
+  }
+
+  /** Takes a thrown axe at an impact and relays it on as the same throw. */
+  @FunctionalInterface
+  public interface ImpactHandler {
+    /**
+     * Called on the impact's thread when a returning, recoverable throw strikes {@code hit} or a block; a non-null
+     * relay flies the same stamped stack on from there instead of returning it.
+     */
+    @Nullable Relay take(PlayerRef owner, EntityRef axe, ItemRef item, Loc at, @Nullable LivingRef hit);
+  }
+
+  /** Where a relayed throw flies on from, its velocity and how long it may fly. */
+  public record Relay(Loc from, Vec3 velocity, int flightTicks) {
+  }
+
+  /** A throw starting home: the axe's id, where it starts from and the creatures it struck going out and landing. */
+  public record ReturnStart(UUID projectile, Loc from, List<LivingRef> struck) {
+    public ReturnStart {
+      struck = List.copyOf(struck);
+    }
+  }
+
+  /** What a {@link #throwItem} throw struck: a creature, a block or neither when its flight ran out. */
+  public record ItemHit(UUID projectile, Loc at, @Nullable LivingRef entity, @Nullable BlockRef block) {
+  }
+
+  private record PendingReturn(PlayerRef owner, UUID projectile, Loc from, List<LivingRef> direct,
+                               boolean awaitsLanding) {
+  }
+
+  private static final class Pierce {
+    private final AtomicInteger left;
+    private final Set<UUID> struck = ConcurrentHashMap.newKeySet();
+
+    private Pierce(int left) {
+      this.left = new AtomicInteger(left);
+    }
   }
 
   /**
@@ -228,6 +334,7 @@ public final class AxeThrow {
 
   public void activate() {
     closing.set(false);
+    LIVE.add(this);
     for (PlayerRef player : host().onlinePlayers()) {
       AdaptApi.scheduler().runEntity(player, () -> recoverStampedAxes(player));
     }
@@ -339,7 +446,7 @@ public final class AxeThrow {
     }
     rules.flingFx(p, spawn, ball, fling.block(), flightTicks);
     if (!scheduleThrowExpiry(ballId, ball, state)) {
-      resolveThrow(ballId, ball, null, false);
+      resolveThrow(ballId, ball, null, null, false);
     }
     return true;
   }
@@ -370,7 +477,7 @@ public final class AxeThrow {
               AdaptApi.log().error("AxeThrow fling hit listener failed", error);
             }
           }
-          resolveThrow(id, hit.thrown().entity(), hit.entity(), true);
+          resolveThrow(id, hit.thrown().entity(), hit.entity(), hit.block(), true);
           hit.thrown().remove();
         })
         .build();
@@ -411,7 +518,7 @@ public final class AxeThrow {
     }
     rules.flingFx(p, spawn, flying.entity(), fling.block(), flightTicks);
     if (!scheduleThrowExpiry(id, flying.entity(), state)) {
-      resolveThrow(id, flying.entity(), null, false);
+      resolveThrow(id, flying.entity(), null, null, false);
     }
     return true;
   }
@@ -494,6 +601,7 @@ public final class AxeThrow {
     List<AxeReplacementTicket> replacements;
     List<PendingAxeDrop> drops;
     List<Map.Entry<UUID, ThrownAxe>> activeThrows;
+    LIVE.remove(this);
     synchronized (lifecycleLock) {
       closing.set(true);
       blockBreakSwingGuard.clear();
@@ -541,12 +649,62 @@ public final class AxeThrow {
     }
 
     PlayerRef p = e.player();
-    if (blockBreakSwingGuard.consume(p.uuid(), p.ticksLived())) {
+    if (blockBreakSwingGuard.consume(p.uuid(), p.ticksLived()) || yielded(p)) {
       return;
     }
 
     if (!BindingRoute.inputOn(owner, p, AxePreferences.SNEAK) || p.isSneaking()) {
       owner.withAdaptedPlayer(p, () -> throwAxe(p));
+    }
+  }
+
+  /**
+   * Skips the throw gesture while {@code when} holds for the player, on every throw ability, so an ability that uses
+   * the same click can take it; the skipped click starts no cooldown. A null {@code when} removes {@code owner}'s rule.
+   */
+  public static void yieldTo(Id owner, @Nullable Predicate<PlayerRef> when) {
+    if (when == null) {
+      YIELDS.remove(owner);
+    } else {
+      YIELDS.put(owner, when);
+    }
+  }
+
+  private static boolean yielded(PlayerRef p) {
+    for (Predicate<PlayerRef> when : YIELDS.values()) {
+      if (when.test(p)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Whether {@code player} was sneaking when they threw the axe riding {@code projectile}, while it is away. */
+  public static boolean thrownSneaking(UUID player, UUID projectile) {
+    return player.equals(SNEAK_THROWS.get(projectile));
+  }
+
+  /** Whether one of {@code player}'s thrown axes is still away, on any throw ability. */
+  public static boolean inFlight(UUID player) {
+    for (AxeThrow throwing : LIVE) {
+      for (ThrownAxe thrown : throwing.inFlight.values()) {
+        if (thrown.ownerId().equals(player)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /** Ends the player's throw cooldown on this ability, with its HUD glyph and the thrown axe's item cooldown. */
+  public void clearCooldown(PlayerRef p) {
+    UUID id = p.uuid();
+    cooldowns.clear(id);
+    gateMillis.remove(id);
+    HudStatus.clear(id, owner, HudGlyph.COOLDOWN);
+    Id axe = gateAxes.remove(id);
+    if (axe != null) {
+      p.setCooldown(axe, 0);
     }
   }
 
@@ -562,99 +720,209 @@ public final class AxeThrow {
 
 
   private void throwAxe(PlayerRef p) {
-    if (closing.get()) {
-      return;
-    }
+    launch(p, p.inventory().heldSlot(), p.eyeLocation().direction(), null, null, true, false);
+  }
+
+  /**
+   * Throws the axe in {@code sourceSlot} along {@code direction} as a full throw of this ability: its own damage,
+   * landing, durability and return, back into that slot while it is empty (the inventory otherwise, or dropped where
+   * the throw lands on death, quit or a world change). It skips this ability's throw cooldown and starts none; unless
+   * {@code skipItemCooldown}, an axe type on item cooldown is refused and the throw sets that cooldown. False when the
+   * slot holds no axe, the player lacks this ability or nothing flew.
+   */
+  public boolean throwFrom(PlayerRef player, int sourceSlot, Vec3 direction, boolean skipItemCooldown) {
+    return launch(player, sourceSlot, direction, null, null, false, skipItemCooldown);
+  }
+
+  /**
+   * Throws the held {@code item}, any item (a pickaxe included), along the look through the stamped path with
+   * {@code toss}: it returns to its slot or drops where it lands, across quits, crashes and shutdowns, never duplicated.
+   * A creature it may strike takes {@code toss.damage()}, then {@code onHit} runs on that creature's thread; a block hit
+   * or a spent flight runs {@code onHit} on the impact's thread. This ability's landing, hit rules and throw cooldown do
+   * not run; the item cooldown of {@code toss.cooldownMillis()} does. False when the main hand holds another type.
+   */
+  public boolean throwItem(PlayerRef p, ItemRef item, Toss toss, BiConsumer<PlayerRef, ItemHit> onHit) {
     ItemRef hand = p.inventory().mainHand();
-    if (!ItemKinds.isAxe(hand)) {
-      return;
+    if (item == null || item.isEmpty() || hand == null || hand.isEmpty() || !hand.type().equals(item.type())) {
+      return false;
+    }
+    return launch(p, p.inventory().heldSlot(), p.eyeLocation().direction(), toss, onHit, false, false);
+  }
+
+  /**
+   * Throws a spare: {@code look} flies this ability's throw at {@code damageScale} of its damage, and its landing reads
+   * the same scale through {@link #smashScale}; it crumbles where it lands. Nothing leaves the inventory, so there is
+   * no item, no pickup, no recovery stamp and no return. False when the player lacks this ability or nothing flew.
+   */
+  public boolean throwSpare(PlayerRef player, ItemRef look, double damageScale) {
+    if (closing.get() || look == null || look.isEmpty() || inFlight.size() >= MAX_IN_FLIGHT) {
+      return false;
+    }
+    int level = owner.getActiveLevel(player);
+    if (level <= 0) {
+      return false;
+    }
+    double scale = Math.max(0D, damageScale);
+    Toss toss = rules.toss(level, look.type());
+    Loc eye = player.eyeLocation();
+    Vec3 dir = eye.direction().normalize();
+    Loc spawn = eye.add(dir.multiply(0.6D));
+    Vec3 velocity = dir.multiply(toss.speed());
+    int flightTicks = Math.max(1, toss.flightTicks());
+    ItemRef shown = look.copyWithAmount(1);
+    UUID ownerId = player.uuid();
+    long deadline = flightDeadline(System.nanoTime(), flightTicks);
+    if (ThrownPort.current().available()) {
+      UUID[] entityId = new UUID[1];
+      Thrown flying = flyModded(player, shown, spawn, velocity, DEFAULT_SHAPE, flightTicks, true, 0, entityId);
+      if (flying == null) {
+        return false;
+      }
+      UUID id = flying.entity().uuid();
+      entityId[0] = id;
+      ThrownAxe state = spare(ownerId, shown, toss.damage() * scale, recoveryKey(id), deadline);
+      synchronized (lifecycleLock) {
+        if (closing.get()) {
+          flying.remove();
+          return false;
+        }
+        SPARES.put(id, scale);
+        inFlight.put(id, state);
+        moddedInFlight.put(id, flying);
+        MODDED_AXES.put(id, ownerId);
+        MODDED_TYPES.put(id, shown.type());
+      }
+      steer(id, flying.entity(), ownerId, flying);
+      if (!scheduleThrowExpiry(id, flying.entity(), state)) {
+        resolveThrow(id, flying.entity(), null, null, false);
+      }
+      return true;
+    }
+    ProjectileRef ball = spawnSnowball(player, shown, spawn, velocity);
+    if (ball == null) {
+      return false;
+    }
+    UUID id = ball.uuid();
+    ThrownAxe state = spare(ownerId, shown, toss.damage() * scale, recoveryKey(id), deadline);
+    SPARES.put(id, scale);
+    if (!registerThrow(ball, state)) {
+      SPARES.remove(id);
+      ball.remove();
+      return false;
+    }
+    rules.launchFx(player, spawn, dir, ball, flightTicks);
+    steer(id, ball, ownerId, null);
+    if (!scheduleThrowExpiry(id, ball, state)) {
+      resolveThrow(id, ball, null, null, false);
+    }
+    return true;
+  }
+
+  private static ThrownAxe spare(UUID ownerId, ItemRef look, double damage, Id recoveryKey, long deadline) {
+    return new ThrownAxe(ownerId, look, damage, false, false, false, recoveryKey, deadline, null, false, -1, null);
+  }
+
+  /**
+   * The share of its landing a throw's owner deals for the axe riding {@code axe}: a spare's damage scale while its
+   * landing runs, 1 for every other throw.
+   */
+  public static double smashScale(UUID axe) {
+    return SPARES.getOrDefault(axe, 1D);
+  }
+
+  private boolean launch(PlayerRef p, int slot, Vec3 direction, @Nullable Toss given,
+                         @Nullable BiConsumer<PlayerRef, ItemHit> impact, boolean gesture, boolean skipItemCooldown) {
+    if (closing.get() || inFlight.size() >= MAX_IN_FLIGHT || direction == null || direction.lengthSquared() <= 1.0E-9D) {
+      return false;
+    }
+    PlayerInventoryRef inventory = p.inventory();
+    boolean held = slot == inventory.heldSlot();
+    if (!held && (slot < 0 || slot >= inventory.size())) {
+      return false;
+    }
+    ItemRef stack = held ? inventory.mainHand() : inventory.item(slot);
+    if (stack == null || stack.isEmpty() || (given == null && !ItemKinds.isAxe(stack))) {
+      return false;
     }
 
-    int level = owner.getActiveLevel(p);
-    if (level <= 0) {
-      return;
+    Toss toss = given;
+    if (toss == null) {
+      int level = owner.getActiveLevel(p);
+      if (level <= 0) {
+        return false;
+      }
+      toss = rules.toss(level, stack.type());
     }
 
     UUID id = p.uuid();
-    Toss toss = rules.toss(level, hand.type());
     long cooldown = toss.cooldownMillis();
-    if (!cooldowns.isReady(id, gateMillis.getOrDefault(id, cooldown))) {
-      return;
+    if (gesture && !cooldowns.isReady(id, gateMillis.getOrDefault(id, cooldown))) {
+      return false;
     }
-
-    if (inFlight.size() >= MAX_IN_FLIGHT) {
-      return;
+    if (!gesture && !skipItemCooldown && p.cooldownTicks(stack.type()) > 0) {
+      return false;
     }
 
     // Decide once on the thrower's thread. The projectile may land in a different region.
-    ThrowShape shape = new ThrowShape(1D, 0.05D, true);
+    ThrowShape shape = DEFAULT_SHAPE;
     for (ThrowShaper shaper : THROW_SHAPERS.values()) {
       shape = shaper.shape(p, shape);
     }
     ItemOps items = items();
-    ItemRef consumedAxe = hand.copyWithAmount(1);
+    ItemRef consumedAxe = stack.copyWithAmount(1);
     ItemRef thrown = consumedAxe.copy();
     boolean broken = applyThrowDurability(thrown, toss.durabilityCost());
 
     AtomicBoolean defaultConsumed = new AtomicBoolean();
-    if (!owner.payItemCost(p, "throw", items.create(hand.type()), 1, () -> {
-      if (hand.amount() > 1) {
-        hand.setAmount(hand.amount() - 1);
-        p.inventory().setMainHand(hand);
-      } else {
-        p.inventory().setMainHand(items.empty());
+    if (!owner.payItemCost(p, "throw", items.create(stack.type()), 1, () -> {
+      ItemRef left = items.empty();
+      if (stack.amount() > 1) {
+        stack.setAmount(stack.amount() - 1);
+        left = stack;
       }
-
+      if (held) {
+        inventory.setMainHand(left);
+      } else {
+        inventory.setItem(slot, left);
+      }
       defaultConsumed.set(true);
       return true;
     })) {
-      return;
+      return false;
     }
 
+    int returnSlot = gesture ? -1 : slot;
     boolean recoverable = isRecoverableThrow(defaultConsumed.get(), broken);
     byte[] recoveryData = null;
     if (recoverable) {
       try {
         recoveryData = items.serialize(thrown);
       } catch (Throwable error) {
-        deliverAxe(p, consumedAxe);
+        deliverAxe(p, consumedAxe, returnSlot);
         rules.returnFx(p);
         AdaptApi.log().warn("Failed to prepare durable recovery for a thrown axe owned by " + p.name() + ".");
         AdaptApi.log().error("AxeThrow failed", error);
-        return;
+        return false;
       }
     }
 
     Loc eye = p.eyeLocation();
-    Vec3 dir = eye.direction().normalize();
-    double speed = toss.speed();
+    Vec3 dir = direction.normalize();
     Loc spawn = eye.add(dir.multiply(0.6D));
+    int pierces = impact == null ? Math.max(0, rules.pierces(p)) : 0;
+    Launching launching = new Launching(thrown, consumedAxe, defaultConsumed.get(), broken, recoverable, recoveryData,
+        toss, spawn, dir, shape, slot, returnSlot, impact, gesture, skipItemCooldown, pierces);
     if (ThrownPort.current().available()) {
-      throwModded(p, thrown, consumedAxe, defaultConsumed.get(), broken, recoverable, recoveryData, toss, spawn,
-          dir.multiply(speed), shape);
-      return;
+      return throwModded(p, launching);
     }
-    ProjectileRef ball;
-    try {
-      EntityRef spawned = p.world().spawn(SNOWBALL, spawn, entity -> {
-        if (entity instanceof ProjectileRef snowball) {
-          snowball.setItem(thrown.copy());
-          snowball.setShooter(p);
-          snowball.setVelocity(dir.multiply(speed));
-        }
-      });
-      if (!(spawned instanceof ProjectileRef projectile)) {
-        throw new IllegalStateException("The thrown axe projectile was not spawned");
-      }
-      ball = projectile;
-    } catch (Throwable error) {
+    ProjectileRef ball = spawnSnowball(p, thrown, spawn, dir.multiply(toss.speed()));
+    if (ball == null) {
       if (defaultConsumed.get()) {
-        deliverAxe(p, consumedAxe);
+        deliverAxe(p, consumedAxe, returnSlot);
         rules.returnFx(p);
       }
       AdaptApi.log().error("Failed to spawn a thrown axe for " + p.uuid() + ".", null);
-      AdaptApi.log().error("AxeThrow failed", error);
-      return;
+      return false;
     }
 
     UUID ballId = ball.uuid();
@@ -664,41 +932,97 @@ public final class AxeThrow {
         p.data().set(recoveryData(recoveryKey), recoveryData);
       } catch (Throwable error) {
         ball.remove();
-        deliverAxe(p, consumedAxe);
+        deliverAxe(p, consumedAxe, returnSlot);
         rules.returnFx(p);
         AdaptApi.log().warn("Failed to persist durable recovery for a thrown axe owned by " + p.name() + ".");
         AdaptApi.log().error("AxeThrow failed", error);
-        return;
+        return false;
       }
     }
     int flightTicks = Math.max(1, toss.flightTicks());
-    ThrownAxe state = new ThrownAxe(
-        id,
-        thrown,
-        toss.damage(),
-        toss.returns(),
-        defaultConsumed.get() && broken,
-        recoverable,
-        recoveryKey,
-        flightDeadline(System.nanoTime(), flightTicks),
-        null,
-        !shape.whirl()
-    );
+    ThrownAxe state = new ThrownAxe(id, thrown, toss.damage(), toss.returns(), defaultConsumed.get() && broken,
+        recoverable, recoveryKey, flightDeadline(System.nanoTime(), flightTicks), itemStrike(ballId, toss, impact),
+        !shape.whirl(), returnSlot, impact);
     if (!registerThrow(ball, state)) {
       ball.remove();
       recoverRetiredAxe(state);
-      return;
+      return false;
     }
-    startGate(p, thrown.type(), cooldown);
-    rules.thrown(p);
-
+    launched(p, ballId, recoveryKey, launching);
     if (!state.quiet()) {
       rules.launchFx(p, spawn, dir, ball, flightTicks);
     }
-
+    steer(ballId, ball, id, null);
     if (!scheduleThrowExpiry(ballId, ball, state)) {
-      resolveThrow(ballId, ball, null, false);
+      resolveThrow(ballId, ball, null, null, false);
     }
+    return true;
+  }
+
+  /** Everything one throw decided on the thrower's thread before it flies. */
+  private record Launching(ItemRef thrown, ItemRef consumedAxe, boolean defaultConsumed, boolean broken,
+                           boolean recoverable, @Nullable byte[] recoveryData, Toss toss, Loc spawn, Vec3 direction,
+                           ThrowShape shape, int sourceSlot, int returnSlot,
+                           @Nullable BiConsumer<PlayerRef, ItemHit> impact, boolean gesture, boolean skipItemCooldown,
+                           int pierces) {
+  }
+
+  /** Bookkeeping once a throw flies: cooldowns, the return slot, the pierce count and the owner's launch rules. */
+  private void launched(PlayerRef p, UUID axe, Id recoveryKey, Launching launching) {
+    Id type = launching.thrown().type();
+    long cooldown = launching.toss().cooldownMillis();
+    if (launching.gesture()) {
+      startGate(p, type, cooldown);
+    } else if (!launching.skipItemCooldown() && cooldown > 0L) {
+      p.setCooldown(type, (int) Math.max(1L, cooldown / 50L));
+    }
+    if (launching.returnSlot() >= 0) {
+      RETURN_SLOTS.put(recoveryKey, launching.returnSlot());
+    }
+    if (launching.pierces() > 0) {
+      piercing.put(axe, new Pierce(launching.pierces()));
+    }
+    if (p.isSneaking()) {
+      SNEAK_THROWS.put(axe, p.uuid());
+    }
+    if (launching.impact() == null) {
+      rules.thrown(p);
+      rules.launched(p, axe, launching.direction(), launching.sourceSlot());
+    }
+  }
+
+  /** The strike of a {@link #throwItem} throw: its damage, then the caller's hit. */
+  private static @Nullable Strike itemStrike(UUID axe, Toss toss, @Nullable BiConsumer<PlayerRef, ItemHit> impact) {
+    if (impact == null) {
+      return null;
+    }
+    return (PlayerRef owner, LivingRef target, Loc at) -> {
+      if (toss.damage() > 0D) {
+        AbilityDamage.deal(target, toss.damage(), owner);
+      }
+      impact.accept(owner, new ItemHit(axe, at, target, null));
+    };
+  }
+
+  private @Nullable ProjectileRef spawnSnowball(PlayerRef shooter, ItemRef look, Loc at, Vec3 velocity) {
+    try {
+      EntityRef spawned = at.world().spawn(SNOWBALL, at, (EntityRef entity) -> {
+        if (entity instanceof ProjectileRef snowball) {
+          snowball.setItem(look.copy());
+          snowball.setShooter(shooter);
+          snowball.setVelocity(velocity);
+        }
+      });
+      if (spawned instanceof ProjectileRef projectile) {
+        return projectile;
+      }
+      if (spawned != null) {
+        spawned.remove();
+      }
+    } catch (Throwable error) {
+      AdaptApi.log().error("AxeThrow failed", error);
+    }
+    return null;
   }
 
   private boolean registerThrow(ProjectileRef ball, ThrownAxe thrown) {
@@ -742,7 +1066,7 @@ public final class AxeThrow {
     try {
       return AdaptApi.scheduler().runEntity(
           ball,
-          () -> resolveThrow(projectileId, ball, null, false),
+          () -> resolveThrow(projectileId, ball, null, null, false),
           (int) Math.min(Integer.MAX_VALUE, remainingTicks)
       );
     } catch (Throwable error) {
@@ -754,6 +1078,10 @@ public final class AxeThrow {
 
   private void retireThrow(UUID ballId, Loc impact, EntityRemoveEvent.Cause cause) {
     ProjectileReplacements.unregister(ballId);
+    SNEAK_THROWS.remove(ballId);
+    piercing.remove(ballId);
+    SPARES.remove(ballId);
+    PENDING_RETURNS.remove(ballId);
     ThrownAxe thrown = inFlight.remove(ballId);
     if (thrown == null) {
       return;
@@ -773,7 +1101,45 @@ public final class AxeThrow {
     if (!isSnowball(ball) || !inFlight.containsKey(ball.uuid())) {
       return;
     }
-    resolveThrow(ball.uuid(), ball, e.hitEntity(), true);
+    Pierce pierce = piercing.get(ball.uuid());
+    if (pierce != null && e.hitEntity() != null && pierce.struck.contains(e.hitEntity().uuid())) {
+      return;
+    }
+    resolveThrow(ball.uuid(), ball, e.hitEntity(), e.hitBlock(), true);
+  }
+
+  /**
+   * Lets a throw with pierces left pass through the creature {@code e} reports: the creature takes the hit and the
+   * event is cancelled so the axe flies on. Call it before {@link #projectileHit}, at a priority that may cancel.
+   */
+  public void pierce(ProjectileHitEvent e) {
+    ProjectileRef ball = e.projectile();
+    if (e.hitEntity() instanceof LivingRef target && isSnowball(ball) && inFlight.containsKey(ball.uuid())
+        && pierceThrough(ball.uuid(), target, safeLocation(ball))) {
+      e.setCancelled(true);
+    }
+  }
+
+  /** True when the throw passes through {@code target}: a pierce it spends now, or one it already spent on it. */
+  private boolean pierceThrough(UUID axe, LivingRef target, @Nullable Loc at) {
+    Pierce pierce = piercing.get(axe);
+    if (pierce == null) {
+      return false;
+    }
+    if (pierce.struck.contains(target.uuid())) {
+      return true;
+    }
+    if (pierce.left.getAndUpdate((int left) -> Math.max(0, left - 1)) <= 0) {
+      return false;
+    }
+    pierce.struck.add(target.uuid());
+    ThrownAxe thrown = inFlight.get(axe);
+    PlayerRef thrower = thrown == null ? null : host().player(thrown.ownerId());
+    if (thrower != null) {
+      AdaptApi.scheduler().runEntity(target, () -> prepareThrowHit(target, thrower, thrown,
+          new RangedRicochetBolt.RicochetImpact(0, 0D), at));
+    }
+    return true;
   }
 
   public void entityRemoved(EntityRemoveEvent e) {
@@ -814,11 +1180,15 @@ public final class AxeThrow {
     }
   }
 
-  private void resolveThrow(UUID ballId, EntityRef ball, EntityRef hit, boolean landed) {
+  private void resolveThrow(UUID ballId, EntityRef ball, @Nullable EntityRef hit, @Nullable BlockRef block,
+                            boolean landed) {
     ProjectileReplacements.unregister(ballId);
+    SNEAK_THROWS.remove(ballId);
+    piercing.remove(ballId);
     ThrownAxe thrown = inFlight.remove(ballId);
     Thrown flying = moddedInFlight.remove(ballId);
     if (thrown == null) {
+      SPARES.remove(ballId);
       return;
     }
 
@@ -826,14 +1196,61 @@ public final class AxeThrow {
     PlayerRef thrower = host().player(thrown.ownerId());
     RangedRicochetBolt.RicochetImpact ricochet = ball instanceof ProjectileRef projectile
         ? RangedRicochetBolt.impactOf(projectile) : new RangedRicochetBolt.RicochetImpact(0, 0D);
+    boolean spare = SPARES.containsKey(ballId);
+    LivingRef struck = hit instanceof LivingRef living ? living : null;
 
-    if (hit instanceof LivingRef target && thrower != null) {
-      AdaptApi.scheduler().runEntity(target, () -> prepareThrowHit(target, thrower, thrown, ricochet, impact));
+    if (struck != null && thrower != null) {
+      AdaptApi.scheduler().runEntity(struck, () -> prepareThrowHit(struck, thrower, thrown, ricochet, impact));
     }
-    if (landed && thrower != null && impact != null) {
-      AdaptApi.scheduler().runAt(impact, () -> rules.landed(thrower, impact, thrown.quiet()));
+    BiConsumer<PlayerRef, ItemHit> onHit = thrown.impact();
+    boolean homeward = thrower != null && impact != null && onHit == null && thrown.returns() && thrown.recoverable()
+        && !thrown.broken();
+    PendingReturn pendingReturn = homeward ? pendingReturn(thrower, ballId, impact, struck, landed) : null;
+    if (onHit != null) {
+      if (struck == null && thrower != null && impact != null) {
+        AdaptApi.scheduler().runAt(impact, () -> onHit.accept(thrower, new ItemHit(ballId, impact, null, block)));
+      }
+      SPARES.remove(ballId);
+    } else if (landed && thrower != null && impact != null) {
+      boolean scheduled = AdaptApi.scheduler().runAt(impact, () -> {
+        try {
+          rules.landed(thrower, ballId, impact, thrown.quiet());
+        } finally {
+          SPARES.remove(ballId);
+        }
+        if (spare) {
+          rules.breakFx(thrower, impact);
+        }
+      });
+      if (!scheduled) {
+        SPARES.remove(ballId);
+      }
+    } else {
+      SPARES.remove(ballId);
+      if (spare && thrower != null && impact != null) {
+        rules.breakFx(thrower, impact);
+      }
     }
     endFling(ballId, impact, landed, thrower);
+
+    if (thrower != null && impact != null && onHit == null && !spare && thrown.recoverable() && !thrown.broken()
+        && !RELAYS.isEmpty()) {
+      Relay relay = relayFor(thrower, ball, thrown.axe(), impact, struck);
+      if (relay != null && relaunch(thrower, thrown, relay)) {
+        PENDING_RETURNS.remove(ballId);
+        if (flying != null) {
+          flying.remove();
+          forgetModded(ballId);
+        }
+        if (ball.isValid()) {
+          ball.remove();
+        }
+        return;
+      }
+    }
+    if (pendingReturn != null) {
+      startReturn(pendingReturn, impact);
+    }
 
     if (flying != null && thrower != null && impact != null && thrown.returns() && thrown.recoverable()
         && !thrown.broken() && flying.active()) {
@@ -862,73 +1279,405 @@ public final class AxeThrow {
   }
 
   /**
+   * Lets {@code handler} relay throws on from their impacts instead of returning them: the same stamped stack flies
+   * on as the same throw, with its damage, landing and recovery, and comes home once no handler relays it again.
+   * Registering again under {@code key} replaces the earlier handler; null removes it.
+   */
+  public static void onImpact(Id key, @Nullable ImpactHandler handler) {
+    if (handler == null) {
+      RELAYS.remove(key);
+    } else {
+      RELAYS.put(key, handler);
+    }
+  }
+
+  private static @Nullable Relay relayFor(PlayerRef owner, EntityRef axe, ItemRef item, Loc at, @Nullable LivingRef hit) {
+    for (ImpactHandler handler : RELAYS.values()) {
+      try {
+        Relay relay = handler.take(owner, axe, item.copy(), at, hit);
+        if (relay != null) {
+          return relay;
+        }
+      } catch (Throwable error) {
+        AdaptApi.log().error("AxeThrow relay failed", error);
+      }
+    }
+    return null;
+  }
+
+  /** Flies the same throw on from a relay; false leaves it to return as usual. */
+  private boolean relaunch(PlayerRef thrower, ThrownAxe thrown, Relay relay) {
+    Loc from = relay.from();
+    if (closing.get() || from == null || from.world() == null || relay.velocity() == null
+        || relay.velocity().lengthSquared() <= 1.0E-9D) {
+      return false;
+    }
+    int flightTicks = Math.max(1, relay.flightTicks());
+    ThrownAxe next = thrown.relaunched(flightDeadline(System.nanoTime(), flightTicks));
+    if (ThrownPort.current().available()) {
+      UUID[] entityId = new UUID[1];
+      Thrown flying = flyModded(thrower, thrown.axe(), from, relay.velocity(), DEFAULT_SHAPE, flightTicks,
+          next.returns(), 0, entityId);
+      if (flying == null) {
+        return false;
+      }
+      UUID id = flying.entity().uuid();
+      entityId[0] = id;
+      synchronized (lifecycleLock) {
+        if (closing.get()) {
+          flying.remove();
+          return false;
+        }
+        inFlight.put(id, next);
+        moddedInFlight.put(id, flying);
+        MODDED_AXES.put(id, thrown.ownerId());
+        MODDED_TYPES.put(id, thrown.axe().type());
+      }
+      if (!scheduleThrowExpiry(id, flying.entity(), next)) {
+        resolveThrow(id, flying.entity(), null, null, false);
+      }
+      return true;
+    }
+    ProjectileRef ball = spawnSnowball(thrower, thrown.axe(), from, relay.velocity());
+    if (ball == null) {
+      return false;
+    }
+    if (!registerThrow(ball, next)) {
+      ball.remove();
+      return false;
+    }
+    if (!scheduleThrowExpiry(ball.uuid(), ball, next)) {
+      resolveThrow(ball.uuid(), ball, null, null, false);
+    }
+    return true;
+  }
+
+  /**
+   * Hears every returning throw as it starts home, on the thrower's thread, with the creature it struck directly and,
+   * for an owner whose landing reports its victims, the creatures that landing struck. Registering again under
+   * {@code key} replaces the earlier listener; null removes it.
+   */
+  public static void onReturn(Id key, @Nullable BiConsumer<PlayerRef, ReturnStart> listener) {
+    if (listener == null) {
+      RETURN_LISTENERS.remove(key);
+    } else {
+      RETURN_LISTENERS.put(key, listener);
+    }
+  }
+
+  /**
+   * Reports the creatures the landing of the throw riding {@code axe} struck, which releases its {@link #onReturn}
+   * call; owners whose {@link Rules#reportsLanding} is true call it once their landing resolves.
+   */
+  public static void landingResolved(UUID axe, List<LivingRef> struck) {
+    PendingReturn pending = PENDING_RETURNS.remove(axe);
+    if (pending != null) {
+      publishReturn(pending, struck);
+    }
+  }
+
+  /**
+   * The return of a throw headed home, waiting in {@link #PENDING_RETURNS} for its landing's report when the owner
+   * gives one; registered before the landing runs, which may resolve at once. Null without return listeners.
+   */
+  private @Nullable PendingReturn pendingReturn(PlayerRef thrower, UUID axe, Loc impact, @Nullable LivingRef hit,
+                                                boolean landed) {
+    if (RETURN_LISTENERS.isEmpty()) {
+      return null;
+    }
+    List<LivingRef> direct = hit != null && isEligibleThrowTarget(hit, thrower.uuid()) ? List.of(hit) : List.of();
+    PendingReturn pending = new PendingReturn(thrower, axe, impact, direct, landed && rules.reportsLanding());
+    if (pending.awaitsLanding()) {
+      PENDING_RETURNS.put(axe, pending);
+    }
+    return pending;
+  }
+
+  private void startReturn(PendingReturn pending, Loc impact) {
+    if (!pending.awaitsLanding()) {
+      publishReturn(pending, List.of());
+      return;
+    }
+    UUID axe = pending.projectile();
+    if (PENDING_RETURNS.get(axe) == pending
+        && !AdaptApi.scheduler().runAt(impact, () -> landingResolved(axe, List.of()), LANDING_WAIT_TICKS)) {
+      landingResolved(axe, List.of());
+    }
+  }
+
+  private static void publishReturn(PendingReturn pending, List<LivingRef> landing) {
+    List<LivingRef> struck = new ArrayList<>(pending.direct());
+    Set<UUID> seen = new HashSet<>();
+    for (LivingRef target : pending.direct()) {
+      seen.add(target.uuid());
+    }
+    for (LivingRef target : landing) {
+      if (target != null && seen.add(target.uuid())) {
+        struck.add(target);
+      }
+    }
+    ReturnStart start = new ReturnStart(pending.projectile(), pending.from(), struck);
+    PlayerRef owner = pending.owner();
+    Runnable notify = () -> {
+      for (BiConsumer<PlayerRef, ReturnStart> listener : RETURN_LISTENERS.values()) {
+        try {
+          listener.accept(owner, start);
+        } catch (Throwable error) {
+          AdaptApi.log().error("AxeThrow return listener failed", error);
+        }
+      }
+    };
+    if (AdaptApi.scheduler().owns(owner)) {
+      notify.run();
+    } else {
+      AdaptApi.scheduler().runEntity(owner, notify);
+    }
+  }
+
+  /**
+   * Homes every throw on the target {@code steer} names, on the snowball and the modded paths alike, turning it at
+   * most {@link Steer#degreesPerTick} a tick and never toward a target behind a block; when several steers name a
+   * target the sharpest turn wins. Registering again under {@code owner} replaces the earlier steer; null removes it.
+   */
+  public static void steer(Id owner, @Nullable Steer steer) {
+    if (steer == null) {
+      STEERS.remove(owner);
+    } else {
+      STEERS.put(owner, steer);
+    }
+  }
+
+  private void steer(UUID axe, EntityRef flying, UUID ownerId, @Nullable Thrown modded) {
+    if (STEERS.isEmpty()) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(flying, () -> steerStep(axe, flying, ownerId, modded), 1);
+  }
+
+  private void steerStep(UUID axe, EntityRef flying, UUID ownerId, @Nullable Thrown modded) {
+    if (STEERS.isEmpty() || !inFlight.containsKey(axe) || !flying.isValid()) {
+      return;
+    }
+    PlayerRef thrower = host().player(ownerId);
+    if (thrower == null || !thrower.isOnline()) {
+      return;
+    }
+    EntityRef target = null;
+    double turn = 0D;
+    for (Steer steer : STEERS.values()) {
+      try {
+        EntityRef candidate = steer.target(thrower, axe);
+        double degrees = candidate == null ? 0D : steer.degreesPerTick(thrower);
+        if (candidate != null && degrees > turn) {
+          target = candidate;
+          turn = degrees;
+        }
+      } catch (Throwable error) {
+        AdaptApi.log().error("AxeThrow steer failed", error);
+      }
+    }
+    Vec3 steered = target == null ? null : steered(flying, target, turn);
+    if (steered != null) {
+      if (modded != null) {
+        modded.redirect(steered);
+      } else {
+        flying.setVelocity(steered);
+      }
+    }
+    AdaptApi.scheduler().runEntity(flying, () -> steerStep(axe, flying, ownerId, modded), 1);
+  }
+
+  /** The velocity of {@code flying} turned toward {@code target}'s middle, or null when it may not turn. */
+  private static @Nullable Vec3 steered(EntityRef flying, EntityRef target, double degrees) {
+    Loc at = flying.location();
+    Loc aim = target.isValid() ? target.location() : null;
+    if (at == null || aim == null || at.world() == null || aim.world() == null
+        || !at.world().uid().equals(aim.world().uid())) {
+      return null;
+    }
+    Vec3 from = at.position();
+    Vec3 toward = aim.position().add(0D, target.height() * 0.5D, 0D).subtract(from);
+    double distance = toward.length();
+    Vec3 velocity = flying.velocity();
+    if (distance <= 1.0E-6D || velocity.lengthSquared() <= 1.0E-9D
+        || at.world().rayTraceBlock(from, toward.multiply(1D / distance), distance, false) != null) {
+      return null;
+    }
+    return turn(velocity, toward, degrees);
+  }
+
+  /** {@code velocity} turned toward {@code toward} by at most {@code maxDegrees}, keeping its speed. */
+  static Vec3 turn(Vec3 velocity, Vec3 toward, double maxDegrees) {
+    double speed = velocity.length();
+    if (speed <= 1.0E-9D || toward.lengthSquared() <= 1.0E-12D || maxDegrees <= 0D) {
+      return velocity;
+    }
+    Vec3 from = velocity.multiply(1D / speed);
+    Vec3 to = toward.normalize();
+    double angle = Math.acos(Math.max(-1D, Math.min(1D, from.dot(to))));
+    double limit = Math.toRadians(maxDegrees);
+    if (angle <= limit) {
+      return to.multiply(speed);
+    }
+    Vec3 axis = from.cross(to);
+    if (axis.lengthSquared() <= 1.0E-12D) {
+      axis = Math.abs(from.y()) < 0.9D ? from.cross(new Vec3(0D, 1D, 0D)) : from.cross(new Vec3(1D, 0D, 0D));
+    }
+    axis = axis.normalize();
+    Vec3 rotated = from.multiply(Math.cos(limit)).add(axis.cross(from).multiply(Math.sin(limit)))
+        .add(axis.multiply(axis.dot(from) * (1D - Math.cos(limit))));
+    return rotated.normalize().multiply(speed);
+  }
+
+  /**
+   * Flies {@code look} as a display only from the player's eyes onto {@code target} at {@code speed} blocks a tick and
+   * back to the player along the same line: nothing leaves the inventory and nothing is spawned but the display. A
+   * block in the way turns it home; reaching the target runs {@code onHit} once on the target's thread. It turns home
+   * after {@value #DISPLAY_FLIGHT_TICKS} ticks out, and its display is never saved.
+   */
+  public static void displayFlight(Adaptation<?> owner, PlayerRef player, ItemRef look, LivingRef target, double speed,
+                                   Consumer<LivingRef> onHit) {
+    double step = Math.max(0.1D, speed);
+    Loc eye = player.eyeLocation();
+    DisplayRig rig = look == null || look.isEmpty() ? null
+        : DisplayRig.open(owner, eye, 64D, DISPLAY_FLIGHT_TICKS * 2 + 4, FxKind.AESTHETIC, player,
+            (PlayerRef viewer) -> true);
+    ItemDisplayRef shown = rig == null ? null : rig.item(look, flightPose(Vec3.ZERO, 0), Billboard.FIXED, null);
+    if (rig != null) {
+      rig.reveal();
+    }
+    DisplayFlight flight = new DisplayFlight(player, target, step, onHit, rig, shown, eye.position());
+    if (!AdaptApi.scheduler().runEntity(player, flight::step, 1)) {
+      flight.end();
+    }
+  }
+
+  static Transform flightPose(Vec3 offset, int tick) {
+    Quat spin = Quat.axisAngle(0F, 0F, 1F, (float) (tick * Math.PI / 3D));
+    return new Transform(offset, spin, new Vec3(0.75D, 0.75D, 0.75D), Quat.IDENTITY);
+  }
+
+  /** One display flight, stepped on the player's thread. */
+  private static final class DisplayFlight {
+    private final PlayerRef player;
+    private final LivingRef target;
+    private final double speed;
+    private final Consumer<LivingRef> onHit;
+    private final @Nullable DisplayRig rig;
+    private final @Nullable ItemDisplayRef shown;
+    private Vec3 position;
+    private boolean home;
+    private int tick;
+
+    private DisplayFlight(PlayerRef player, LivingRef target, double speed, Consumer<LivingRef> onHit,
+                          @Nullable DisplayRig rig, @Nullable ItemDisplayRef shown, Vec3 position) {
+      this.player = player;
+      this.target = target;
+      this.speed = speed;
+      this.onHit = onHit;
+      this.rig = rig;
+      this.shown = shown;
+      this.position = position;
+    }
+
+    private void step() {
+      tick++;
+      if (!player.isOnline() || player.isDead() || tick > DISPLAY_FLIGHT_TICKS * 2) {
+        end();
+        return;
+      }
+      WorldRef world = player.world();
+      if (home) {
+        Vec3 to = player.eyeLocation().position().subtract(position);
+        if (to.length() <= speed) {
+          end();
+          return;
+        }
+        position = position.add(to.normalize().multiply(speed));
+      } else {
+        Loc aim = target.isValid() && !target.isDead() ? target.location() : null;
+        if (aim == null || aim.world() == null || !aim.world().uid().equals(world.uid()) || tick > DISPLAY_FLIGHT_TICKS) {
+          home = true;
+        } else {
+          Vec3 to = aim.position().add(0D, target.height() * 0.5D, 0D).subtract(position);
+          double distance = to.length();
+          if (distance <= speed + target.width() * 0.5D) {
+            position = position.add(to);
+            home = true;
+            LivingRef struck = target;
+            AdaptApi.scheduler().runEntity(struck, () -> {
+              try {
+                onHit.accept(struck);
+              } catch (Throwable error) {
+                AdaptApi.log().error("AxeThrow display flight hit failed", error);
+              }
+            });
+          } else if (world.rayTraceBlock(position, to.multiply(1D / distance), speed, false) != null) {
+            home = true;
+          } else {
+            position = position.add(to.multiply(speed / distance));
+          }
+        }
+      }
+      if (rig != null && shown != null) {
+        rig.pose(shown, flightPose(position.subtract(rig.anchor().position()), tick), 1);
+      }
+      if (!AdaptApi.scheduler().runEntity(player, this::step, 1)) {
+        end();
+      }
+    }
+
+    private void end() {
+      if (rig != null) {
+        rig.close();
+      }
+    }
+  }
+
+  /**
    * The modded throw: the axe flies as its own entity, spinning end over end along a real arc. It owns the item the
    * same way the snowball does, through the recovery stamp under its entity's id.
    */
-  private void throwModded(PlayerRef p, ItemRef thrown, ItemRef consumedAxe, boolean defaultConsumed, boolean broken,
-                           boolean recoverable, byte[] recoveryData, Toss toss, Loc spawn, Vec3 velocity, ThrowShape shape) {
+  private boolean throwModded(PlayerRef p, Launching launching) {
     UUID ownerId = p.uuid();
     UUID[] entityId = new UUID[1];
-    velocity = velocity.multiply(shape.speedScale());
-    ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_AXE)
-        .spin(spinFor(velocity.length()))
-        .gravity(shape.gravity())
-        .drag(0.01D)
-        .returns(ThrownSpec.Return.NEVER, Math.max(MODDED_RETURN_TICKS, rules.returnTicks()))
-        .lifetimeTicks(Math.max(20, toss.flightTicks()) + (toss.returns() ? 0 : STUCK_TICKS))
-        .onHit((ThrownHit hit) -> {
-          if (entityId[0] == null || !inFlight.containsKey(entityId[0])) {
-            return;
-          }
-          PlayerRef thrower = host().player(ownerId);
-          if (thrower != null) {
-            for (BiConsumer<PlayerRef, ThrownHit> listener : MODDED_HITS.values()) {
-              try {
-                listener.accept(thrower, hit);
-              } catch (Throwable error) {
-                AdaptApi.log().error("AxeThrow hit listener failed", error);
-              }
-            }
-          }
-          resolveThrow(entityId[0], hit.thrown().entity(), hit.entity(), true);
-        })
-        .build();
-    Thrown flying;
-    try {
-      flying = ThrownPort.current().throwItem(p, thrown.copy(), spawn, velocity, spec).orElse(null);
-    } catch (Throwable error) {
-      AdaptApi.log().error("AxeThrow failed", error);
-      flying = null;
-    }
+    Toss toss = launching.toss();
+    ThrowShape shape = launching.shape();
+    Vec3 velocity = launching.direction().multiply(toss.speed() * shape.speedScale());
+    Thrown flying = flyModded(p, launching.thrown(), launching.spawn(), velocity, shape, toss.flightTicks(),
+        toss.returns(), launching.pierces(), entityId);
     if (flying == null) {
-      if (defaultConsumed) {
-        deliverAxe(p, consumedAxe);
+      if (launching.defaultConsumed()) {
+        deliverAxe(p, launching.consumedAxe(), launching.returnSlot());
         rules.returnFx(p);
       }
-      return;
+      return false;
     }
     UUID id = flying.entity().uuid();
     entityId[0] = id;
     Id recoveryKey = recoveryKey(id);
-    if (recoveryData != null) {
+    if (launching.recoveryData() != null) {
       try {
-        p.data().set(recoveryData(recoveryKey), recoveryData);
+        p.data().set(recoveryData(recoveryKey), launching.recoveryData());
       } catch (Throwable error) {
         flying.remove();
-        deliverAxe(p, consumedAxe);
+        deliverAxe(p, launching.consumedAxe(), launching.returnSlot());
         rules.returnFx(p);
         AdaptApi.log().error("AxeThrow failed", error);
-        return;
+        return false;
       }
     }
+    ItemRef thrown = launching.thrown();
     int flightTicks = Math.max(1, toss.flightTicks());
-    ThrownAxe state = new ThrownAxe(ownerId, thrown, toss.damage(), toss.returns(), defaultConsumed && broken,
-        recoverable, recoveryKey, flightDeadline(System.nanoTime(), flightTicks), null, !shape.whirl());
+    ThrownAxe state = new ThrownAxe(ownerId, thrown, toss.damage(), toss.returns(),
+        launching.defaultConsumed() && launching.broken(), launching.recoverable(), recoveryKey,
+        flightDeadline(System.nanoTime(), flightTicks), itemStrike(id, toss, launching.impact()), !shape.whirl(),
+        launching.returnSlot(), launching.impact());
     synchronized (lifecycleLock) {
       if (closing.get()) {
         flying.remove();
         recoverRetiredAxe(state);
-        return;
+        return false;
       }
       inFlight.put(id, state);
       moddedInFlight.put(id, flying);
@@ -936,16 +1685,59 @@ public final class AxeThrow {
       MODDED_TYPES.put(id, thrown.type());
       MODDED_LAUNCHES.put(ownerId, new Launch(flying, thrown.type(), thrown.copy(), System.nanoTime()));
     }
-    long cooldown = toss.cooldownMillis();
-    startGate(p, thrown.type(), cooldown);
-    rules.thrown(p);
+    launched(p, id, recoveryKey, launching);
     if (shape.whirl()) {
       Fx.cue(owner, flying.entity(), whirl(velocity.length()), FxPriority.TRAIL, FxKind.AESTHETIC, p,
           (FxEmitter fallback) -> fallback.sound(art.arcane.adapt.api.fx.Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 0.6F, 0.8F));
     }
+    steer(id, flying.entity(), ownerId, flying);
     if (!scheduleThrowExpiry(id, flying.entity(), state)) {
-      resolveThrow(id, flying.entity(), null, false);
+      resolveThrow(id, flying.entity(), null, null, false);
     }
+    return true;
+  }
+
+  /** Launches {@code look} as a modded thrown axe whose hits resolve the throw stored under {@code entityId[0]}. */
+  private @Nullable Thrown flyModded(PlayerRef p, ItemRef look, Loc spawn, Vec3 velocity, ThrowShape shape,
+                                     int flightTicks, boolean returns, int pierces, UUID[] entityId) {
+    UUID ownerId = p.uuid();
+    ThrownSpec.Builder spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_AXE)
+        .spin(spinFor(velocity.length()))
+        .gravity(shape.gravity())
+        .drag(0.01D)
+        .returns(ThrownSpec.Return.NEVER, Math.max(MODDED_RETURN_TICKS, rules.returnTicks()))
+        .lifetimeTicks(Math.max(20, flightTicks) + (returns ? 0 : STUCK_TICKS))
+        .onHit((ThrownHit hit) -> moddedHit(ownerId, entityId, hit));
+    if (pierces > 0) {
+      spec.pierce(pierces);
+    }
+    try {
+      return ThrownPort.current().throwItem(p, look.copy(), spawn, velocity, spec.build()).orElse(null);
+    } catch (Throwable error) {
+      AdaptApi.log().error("AxeThrow failed", error);
+      return null;
+    }
+  }
+
+  private void moddedHit(UUID ownerId, UUID[] entityId, ThrownHit hit) {
+    UUID id = entityId[0];
+    if (id == null || !inFlight.containsKey(id)) {
+      return;
+    }
+    if (hit.entity() instanceof LivingRef target && pierceThrough(id, target, hit.at())) {
+      return;
+    }
+    PlayerRef thrower = host().player(ownerId);
+    if (thrower != null) {
+      for (BiConsumer<PlayerRef, ThrownHit> listener : MODDED_HITS.values()) {
+        try {
+          listener.accept(thrower, hit);
+        } catch (Throwable error) {
+          AdaptApi.log().error("AxeThrow hit listener failed", error);
+        }
+      }
+    }
+    resolveThrow(id, hit.thrown().entity(), hit.entity(), hit.block(), true);
   }
 
   /**
@@ -999,22 +1791,36 @@ public final class AxeThrow {
     }
   }
 
+  /**
+   * Sets how many ticks the modded axe riding {@code projectile} flies back for once an ability has taken its stamp, so
+   * the flight ends when that ability hands the axe back.
+   */
+  public static void returnIn(UUID projectile, int ticks) {
+    HELD_RETURNS.put(projectile, Math.max(1, ticks));
+  }
+
   /** Flies a modded axe whose stamp an ability already took back to the hand, for show only. */
   private void flyBack(Thrown flying, PlayerRef thrower, UUID id) {
+    Integer held = HELD_RETURNS.remove(id);
+    int ticks = held == null ? MODDED_RETURN_TICKS : held;
     flying.recall();
     if (!AdaptApi.scheduler().runEntity(thrower, () -> {
       forgetModded(id);
       if (flying.active()) {
         flying.remove();
       }
-    }, MODDED_RETURN_TICKS)) {
+    }, ticks)) {
       forgetModded(id);
       flying.remove();
     }
   }
 
-  /** Drops the modded bookkeeping of a throw retired before it resolved; its later hit finds no throw to clear it. */
+  /** Drops the bookkeeping of a throw retired before it resolved; its later hit finds no throw to clear it. */
   private void retireModded(UUID id) {
+    SNEAK_THROWS.remove(id);
+    SPARES.remove(id);
+    PENDING_RETURNS.remove(id);
+    piercing.remove(id);
     Thrown flying = moddedInFlight.remove(id);
     forgetModded(id);
     if (flying != null) {
@@ -1025,6 +1831,7 @@ public final class AxeThrow {
   private static void forgetModded(UUID id) {
     MODDED_AXES.remove(id);
     MODDED_TYPES.remove(id);
+    HELD_RETURNS.remove(id);
   }
 
   /** The modded return: the axe flies back to the hand, striking what lies on the return line as it reaches it. */
@@ -1043,7 +1850,7 @@ public final class AxeThrow {
       boolean ignorePassive = rules.ignorePassiveMobs()
           || owner.preferenceEnabled(thrower, AxePreferences.IGNORE_PASSIVE);
       int index = 0;
-      for (LivingRef target : returnPath(thrower, from, to, sweep.width())) {
+      for (LivingRef target : rules.returnTargets(thrower, returnPath(thrower, from, to, sweep.width()))) {
         if (index++ >= sweep.maxTargets()) {
           break;
         }
@@ -1247,6 +2054,7 @@ public final class AxeThrow {
       thrown.strike().hit(thrower, target, impact == null ? target.location() : impact);
       return;
     }
+    double before = target.health();
     ThrowDamageAttempt attempt = new ThrowDamageAttempt(thrower, target);
     Deque<ThrowDamageAttempt> active = damageAttempts.get();
     if (active == null) {
@@ -1265,6 +2073,9 @@ public final class AxeThrow {
       if (active.isEmpty()) {
         damageAttempts.remove();
       }
+    }
+    if (attempt.successful() || target.isDead() || target.health() < before) {
+      rules.landedHit(thrower, target, false, attempt.killed() || target.isDead());
     }
     if (!attempt.successful()) {
       return;
@@ -1360,7 +2171,8 @@ public final class AxeThrow {
     double damage = thrown.damage() * sweep.damageRatio();
     boolean ignorePassive = rules.ignorePassiveMobs() || owner.preferenceEnabled(thrower, AxePreferences.IGNORE_PASSIVE);
     List<LivingRef> struck = new ArrayList<>();
-    for (LivingRef target : returnPath(thrower, impact.position(), thrower.eyeLocation().position(), sweep.width())) {
+    for (LivingRef target : rules.returnTargets(thrower,
+        returnPath(thrower, impact.position(), thrower.eyeLocation().position(), sweep.width()))) {
       if (struck.size() >= hitsAllowed) {
         break;
       }
@@ -1445,6 +2257,9 @@ public final class AxeThrow {
       }
     }
     boolean landed = attempt.successful() || target.isDead() || target.health() < before;
+    if (landed) {
+      rules.landedHit(thrower, target, true, attempt.killed() || target.isDead());
+    }
     if (landed && !quiet) {
       rules.hitFx(thrower, target);
     }
@@ -1459,9 +2274,22 @@ public final class AxeThrow {
   }
 
   private void deliverAxe(PlayerRef thrower, ItemRef axe) {
-    ItemRef main = thrower.inventory().mainHand();
+    deliverAxe(thrower, axe, -1);
+  }
+
+  /** Into {@code slot} while it is empty, else the empty main hand, else the inventory, the rest at the feet. */
+  private void deliverAxe(PlayerRef thrower, ItemRef axe, int slot) {
+    PlayerInventoryRef inventory = thrower.inventory();
+    if (slot >= 0 && slot < inventory.size() && slot != inventory.heldSlot()) {
+      ItemRef there = inventory.item(slot);
+      if (there == null || there.isEmpty()) {
+        inventory.setItem(slot, axe);
+        return;
+      }
+    }
+    ItemRef main = inventory.mainHand();
     if (main == null || main.isEmpty()) {
-      thrower.inventory().setMainHand(axe);
+      inventory.setMainHand(axe);
     } else {
       List<ItemRef> overflow = thrower.inventory().addItem(axe);
       for (ItemRef item : overflow) {
@@ -1487,6 +2315,7 @@ public final class AxeThrow {
       }
       try {
         data.remove(thrown.recoveryKey());
+        RETURN_SLOTS.remove(thrown.recoveryKey());
       } catch (Throwable error) {
         pendingDrops.remove(thrown.recoveryKey(), pending);
         AdaptApi.log().error("Failed to reserve a thrown axe impact drop.", null);
@@ -1503,6 +2332,7 @@ public final class AxeThrow {
   void startGate(PlayerRef p, Id axe, long cooldownMillis) {
     UUID id = p.uuid();
     gateMillis.put(id, cooldownMillis);
+    gateAxes.put(id, axe);
     LAST_GATE.put(id, this);
     cooldowns.mark(id, cooldownMillis);
     p.setCooldown(axe, (int) Math.max(1L, cooldownMillis / 50L));
@@ -1546,6 +2376,7 @@ public final class AxeThrow {
     UUID playerId = player.uuid();
     blockBreakSwingGuard.clear(playerId);
     gateMillis.remove(playerId);
+    gateAxes.remove(playerId);
     LAST_GATE.remove(playerId, this);
     MODDED_LAUNCHES.remove(playerId);
     for (AxeReplacementTicket replacement : new ArrayList<>(pendingReplacements)) {
@@ -1666,7 +2497,8 @@ public final class AxeThrow {
 
     try {
       data.remove(key);
-      deliverAxe(player, axe);
+      Integer slot = RETURN_SLOTS.remove(key);
+      deliverAxe(player, axe, slot == null ? -1 : slot);
     } catch (Throwable error) {
       try {
         data.set(recoveryData(key), encoded);
@@ -1833,15 +2665,23 @@ public final class AxeThrow {
       Id recoveryKey,
       long expiresAtNanos,
       @Nullable Strike strike,
-      boolean quiet
+      boolean quiet,
+      int returnSlot,
+      @Nullable BiConsumer<PlayerRef, ItemHit> impact
   ) {
     ThrownAxe(UUID ownerId, ItemRef axe, double damage, boolean returns, boolean broken, boolean recoverable,
               Id recoveryKey, long expiresAtNanos, @Nullable Strike strike) {
-      this(ownerId, axe, damage, returns, broken, recoverable, recoveryKey, expiresAtNanos, strike, false);
+      this(ownerId, axe, damage, returns, broken, recoverable, recoveryKey, expiresAtNanos, strike, false, -1, null);
     }
 
     ThrownAxe {
       axe = axe.copy();
+    }
+
+    /** The same throw flying on with a fresh deadline. */
+    ThrownAxe relaunched(long deadlineNanos) {
+      return new ThrownAxe(ownerId, axe, damage, returns, broken, recoverable, recoveryKey, deadlineNanos, strike, quiet,
+          returnSlot, impact);
     }
   }
 

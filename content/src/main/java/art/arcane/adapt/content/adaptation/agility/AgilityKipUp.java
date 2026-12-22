@@ -49,7 +49,10 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -60,9 +63,13 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 
 public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
   public static final Id ID = Id.adapt("agility/kip_up");
@@ -71,6 +78,8 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
   private final Cooldowns knockbackAt = cooldowns();
   private final Cooldowns kipCooldown = cooldowns();
   private final Map<UUID, Boolean> wasOnGround = playerState();
+  private final Map<UUID, UUID> attackers = playerState();
+  private static final List<BiConsumer<PlayerRef, LivingRef>> KIP_WATCHERS = new CopyOnWriteArrayList<>();
   private final MotionGrant kernel = MotionGrant.of(AgilityMotionIds.KERNEL_KIP_UP);
 
   public AgilityKipUp() {
@@ -104,7 +113,7 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
   private void grantKernel(PlayerRef p) {
     kernel.sync(p, ID, new MotionTuning(getActiveLevel(p), Map.of(
         "push", getConfig().recoverySpeed,
-        "cooldown", (double) Math.max(1L, SkillAgility.flowCooldown(this, p, getConfig().cooldownMillis) / 50L))));
+        "cooldown", (double) Math.max(1L, AgilityRecharge.scale(this, p, SkillAgility.flowCooldown(this, p, getConfig().cooldownMillis)) / 50L))));
   }
 
   private void armKernel(PlayerRef p) {
@@ -126,7 +135,7 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
     if (level <= 0) {
       return;
     }
-    long cooldownMillis = SkillAgility.flowCooldown(this, p, Math.max(0L, getConfig().cooldownMillis));
+    long cooldownMillis = AgilityRecharge.scale(this, p, SkillAgility.flowCooldown(this, p, Math.max(0L, getConfig().cooldownMillis)));
     if (!kipCooldown.isReady(p.uuid(), cooldownMillis)) {
       return;
     }
@@ -140,6 +149,28 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
     addStat(p, "agility.kip-up.recoveries", 1);
     SkillAgility.flow(this, p, "kip-up");
     xp(p, getConfig().xpPerRecovery);
+    launched(p);
+  }
+
+  /** Called as Kip-Up launches the player out of a hit, with the living attacker when there was one. */
+  public static void onKipUp(BiConsumer<PlayerRef, @Nullable LivingRef> listener) {
+    KIP_WATCHERS.add(listener);
+  }
+
+  private void launched(PlayerRef p) {
+    launched(p, attackers.remove(p.uuid()));
+  }
+
+  /** Includes recovery jumps made by the fused upgrade. */
+  public static void launched(PlayerRef p, @Nullable UUID attackerId) {
+    if (KIP_WATCHERS.isEmpty()) {
+      return;
+    }
+    EntityRef attacker = attackerId == null ? null : AdaptApi.platform().host().entity(attackerId);
+    LivingRef living = attacker instanceof LivingRef hitter && hitter.isValid() ? hitter : null;
+    for (BiConsumer<PlayerRef, LivingRef> watcher : KIP_WATCHERS) {
+      watcher.accept(p, living);
+    }
   }
 
   @Override
@@ -156,6 +187,10 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
   public void addStats(int level, StatLines v) {
     statLore(v, Format.duration(getRecoveryWindowMillis(level), 1), 1);
     statLore(v, TextFormat.YELLOW, "* ", getSpeedAmplifier(level) + 1, 2);
+  }
+
+  void finishCooldown(PlayerRef p) {
+    kipCooldown.clear(p.uuid());
   }
 
   /** Opens the recovery window for a masterworked player whose Cat Reflexes just dodged a shot. */
@@ -176,6 +211,12 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
     }
 
     if (hasActiveAdaptation(p)) {
+      EntityRef hitter = e.damager() instanceof ProjectileRef projectile ? projectile.shooter() : e.damager();
+      if (hitter instanceof LivingRef) {
+        attackers.put(p.uuid(), hitter.uuid());
+      } else {
+        attackers.remove(p.uuid());
+      }
       knockbackAt.mark(p.uuid());
       if (MotionGrant.live()) {
         armKernel(p);
@@ -210,6 +251,7 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
     UUID id = e.player().uuid();
     wasOnGround.remove(id);
     knockbackAt.clear(id);
+    attackers.remove(id);
   }
 
   private void attemptKip(PlayerRef p, PlayerMoveEvent e) {
@@ -227,7 +269,7 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
       return;
     }
 
-    long cooldownMillis = SkillAgility.flowCooldown(this, p, Math.max(0L, getConfig().cooldownMillis));
+    long cooldownMillis = AgilityRecharge.scale(this, p, SkillAgility.flowCooldown(this, p, Math.max(0L, getConfig().cooldownMillis)));
     if (!kipCooldown.isReady(id, cooldownMillis)) {
       return;
     }
@@ -249,6 +291,7 @@ public class AgilityKipUp extends SimpleAdaptation<AgilityKipUp.Config> {
     addStat(p, "agility.kip-up.recoveries", 1);
     SkillAgility.flow(this, p, "kip-up");
     xp(p, getConfig().xpPerRecovery);
+    launched(p);
   }
 
   private long getRecoveryWindowMillis(int level) {

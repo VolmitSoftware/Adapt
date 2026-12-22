@@ -87,6 +87,6 @@ public final class InscribedServant extends ServantRaiseAbility<InscribedServant
   @ConfigDescription("A servant raised with an enchanted book in your off hand takes its enchantments onto its weapon.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Enchantments carried from the book at levels 1, 2 and 3.", impact = "Higher values make inscribed servants stronger.")
-    int[] enchantmentsByLevel = {1, 1, 2};
+    int[] enchantmentsByLevel = {1, 2, 4};
   }
 }

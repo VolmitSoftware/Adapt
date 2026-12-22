@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.signature;
 
+import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.architect.ArchitectPattern;
 import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
 import art.arcane.adapt.content.item.MasonsTemplate;
@@ -76,6 +77,40 @@ class PrefabCrateTest {
     assertThat(bench.count(OAK)).isEqualTo(4);
     assertThat(bench.player.inventory().mainHand().isEmpty()).isTrue();
     assertThat(templates()).isEqualTo(1);
+  }
+
+  @Test
+  void aCrateDrawsWhatTheInventoryLacksFromStorageWithBillOfMaterials() {
+    bench.signature("crafting", "architect", 1);
+    bench.kit.learn("crafting", "architect", AbilitySlot.SECOND, 1);
+    bench.upgrade("architect", Skyhook.class, 1);
+    bench.player.inventory().setItem(20, FakeItem.empty());
+    bench.player.inventory().setItem(21, FakeItem.empty());
+    bench.world.set(3, 61, 0, "chest");
+    BlockRef chest = bench.world.blockAt(3, 61, 0);
+    chest.container().setItem(0, new FakeItem(STONE, 5));
+    chest.container().setItem(1, new FakeItem(OAK, 5));
+
+    CraftItemEvent craft = completedCraft();
+
+    assertThat(craft.isCancelled()).isFalse();
+    assertThat(chest.container().item(0).amount()).isEqualTo(3);
+    assertThat(chest.container().item(1).amount()).isEqualTo(4);
+  }
+
+  @Test
+  void aCrateStaysUnpackedWhenStorageIsNotReachableWithoutBillOfMaterials() {
+    bench.signature("crafting", "architect", 1);
+    bench.upgrade("architect", Skyhook.class, 1);
+    bench.player.inventory().setItem(20, FakeItem.empty());
+    bench.world.set(3, 61, 0, "chest");
+    BlockRef chest = bench.world.blockAt(3, 61, 0);
+    chest.container().setItem(0, new FakeItem(STONE, 5));
+
+    CraftItemEvent craft = craft();
+
+    assertThat(craft.isCancelled()).isTrue();
+    assertThat(chest.container().item(0).amount()).isEqualTo(5);
   }
 
   @Test

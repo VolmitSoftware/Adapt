@@ -34,25 +34,24 @@ public final class KineticsMotionIds {
   public static final Id CUE_HOOF_IMPACT = Id.adapt("kinetics/hoof_impact");
   public static final Id CUE_DEAD_ZONE = Id.adapt("kinetics/dead_zone");
   public static final Id CUE_COMET = Id.adapt("kinetics/comet");
-  public static final Id CUE_MOMENTUM_BANK = Id.adapt("kinetics/momentum_bank");
   public static final Id CUE_IMPACT = Id.adapt("kinetics/impact");
   public static final Id CUE_GLINT = Id.adapt("kinetics/glint");
   public static final Id CUE_RIPOSTE = Id.adapt("kinetics/riposte");
   public static final Id CUE_MOUNT_SURGE = Id.adapt("kinetics/mount_surge");
+  public static final Id CUE_FRAME_SHOVE = Id.adapt("kinetics/frame_shove");
+  public static final Id CUE_PIKEMAN_SHOVE = Id.adapt("kinetics/pikeman_shove");
 
-  public static final Id LAYER_SHRED = LayerLook.declare(Id.adapt("kinetics/shred"), LayerLook.crack(LayerLook.Anchor.CHEST));
-  public static final Id LAYER_PIN = LayerLook.declare(Id.adapt("kinetics/pin"), LayerLook.crack(LayerLook.Anchor.FEET));
-  public static final Id LAYER_SPRING = LayerLook.declare(Id.adapt("kinetics/spring"), LayerLook.aura(0x9FE8FF));
-  public static final Id LAYER_CRACKS = LayerLook.declare(Id.adapt("kinetics/cracks"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id CUE_SHRED = Id.adapt("kinetics/shred");
+
+  public static final Id LAYER_SHRED = LayerLook.declare(Id.adapt("kinetics/shred"), LayerLook.ARMOR_CRACK);
+  public static final Id LAYER_PIN = LayerLook.declare(Id.adapt("kinetics/pin"), LayerLook.NONE);
+  public static final Id LAYER_SPRING = LayerLook.declare(Id.adapt("kinetics/spring"), LayerLook.NONE);
   public static final Id LAYER_COILS = LayerLook.declare(Id.adapt("kinetics/coils"), LayerLook.pips(0x9FE8FF));
-  public static final Id LAYER_WARD_PLATES = LayerLook.declare(Id.adapt("kinetics/ward_plates"), LayerLook.pips(0x3F5FE0));
   public static final Id LAYER_STONE_SKIN = LayerLook.declare(Id.adapt("kinetics/stone_skin"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0));
-  public static final Id LAYER_BLEED = LayerLook.declare(Id.adapt("kinetics/bleed"), LayerLook.crack(LayerLook.Anchor.CHEST));
 
   public static final Id SOUND_WIND_LOOP = Id.adapt("kinetics.wind_loop");
   public static final Id SOUND_RUBBER_THUD = Id.adapt("kinetics.rubber_thud");
   public static final Id SOUND_CHAIN_TENSION = Id.adapt("kinetics.chain_tension");
-  public static final Id SOUND_ANVIL_THUD = Id.adapt("kinetics.anvil_thud");
 
   private KineticsMotionIds() {
   }

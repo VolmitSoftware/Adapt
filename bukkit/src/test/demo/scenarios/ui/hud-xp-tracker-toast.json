@@ -1,23 +1,42 @@
 {
-  "set": "arena",
-  "level": 0,
-  "grants": ["adapt unmutate all player={actor}", "adapt clear all player={actor}", "adapt set skill hunter 30 player={actor}"],
-  "prelude": [{"verb": "look", "yaw": 180, "pitch": 5}],
-  "expect": {"visual": "Unlock toasts slide in at the top of the HUD: the Hunter skill toast, then Hunter's Regen, Vanishing Stalker, Jump Boost and Strength as each adaptation is learned."},
-  "maxTicks": 500,
-  "beats": [
-    {"verb": "wait", "ticks": 40},
-    {"verb": "command", "text": "adaptqa demo learn {actor} adapt:hunter/regen 1"},
-    {"verb": "wait", "ticks": 90},
-    {"verb": "command", "text": "adaptqa demo learn {actor} adapt:hunter/invis 1"},
-    {"verb": "wait", "ticks": 80},
-    {"verb": "command", "text": "adaptqa demo learn {actor} adapt:hunter/jumpboost 1"},
-    {"verb": "wait", "ticks": 60},
-    {"verb": "command", "text": "adaptqa demo learn {actor} adapt:hunter/strength 1"},
-    {"verb": "wait", "ticks": 80}
+  "site": "forest", "view": "home",
+  "set": "arena", "level": 0,
+  "start": [0.5, 0, 2.5, 180, 8],
+  "grants": [
+    "adapt unmutate all player={actor}",
+    "adapt clear knowledge player={actor}",
+    "adapt set skill axes 0 player={actor}",
+    "adapt set skill axes 14 player={actor}"
   ],
+  "pre": [
+    "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+    "item replace entity {actor} hotbar.1 with minecraft:oak_log 9",
+    "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+    "item replace entity {actor} hotbar.3 with minecraft:torch 18",
+    "execute as {actor} at @s run fill ~ ~ ~-5 ~ ~1 ~-5 minecraft:oak_log",
+    "adaptqa demo forget-placed {actor} 12"
+  ],
+  "settle": 120,
+  "levelUp": {"skill": "adapt:axes", "level": 15, "short": 1},
+  "subject": {"point": [0.5, 1.4, -2.5]},
+  "interest": ["subject", "hud"],
+  "prelude": [{"verb": "slot", "index": 0}, {"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}],
+  "beats": [
+    {"verb": "approach", "to": [0.5, 0, -2.5], "stop": 2.6, "face": [0.5, 1.4, -2.5]},
+    {"verb": "press", "hold": ["attack"], "ticks": 16},
+    {"verb": "waitFor", "sound": "minecraft:block.wood.break", "timeout": 30},
+    {"verb": "mark", "name": "trigger"},
+    {"verb": "waitUi", "toast": "LEVEL_UP", "timeout": 28},
+    {"verb": "mark", "name": "result"},
+    {"verb": "idle", "ticks": 10},
+    {"verb": "look", "yaw": 177, "pitch": 4},
+    {"verb": "idle", "ticks": 6},
+    {"verb": "mark", "name": "settled"}
+  ],
+  "maxTicks": 300,
   "assert": [
-    {"probe": "snapshot", "path": ["learned", "adapt:hunter/regen"], "op": "after==", "value": 1, "text": "Hunter's Regen is learned"},
-    {"probe": "snapshot", "path": ["learned", "adapt:hunter/strength"], "op": "after==", "value": 1, "text": "Hunter's Strength is learned last"}
-  ]
+    {"probe": "snapshot", "path": ["committedXp", "axes"], "op": "became", "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$", "at": "result", "text": "the chop's XP carries Axes over the line into rank 15"},
+    {"probe": "ui", "path": ["hud", "model", "toasts", 0, "kind"], "op": "became", "value": "LEVEL_UP", "at": "result", "text": "a level-up toast is on the HUD"}
+  ],
+  "expect": {"visual": "In the forest the actor chops the top log off an oak stump: the Axes row in the top left fills its bar and a level-up toast for Axes rank 15 slides in at the top of the screen."}
 }

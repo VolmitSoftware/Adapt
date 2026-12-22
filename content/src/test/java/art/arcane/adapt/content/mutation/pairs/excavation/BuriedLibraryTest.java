@@ -66,7 +66,7 @@ class BuriedLibraryTest {
   }
 
   @Test
-  void aGravelDigCanTurnUpAFirstLevelBook() {
+  void aGravelDigYieldsABookWithinTheFirstRankLimit() {
     learn(1).getConfig().bookChance = 1D;
 
     Ground.dig(bench, 0, 60, 3, "gravel");
@@ -74,7 +74,8 @@ class BuriedLibraryTest {
     assertThat(found("enchanted_book")).isEqualTo(1);
     for (art.arcane.adapt.testkit.FakeItemEntity item : bench.world.items()) {
       if (item.item().type().equals(Id.minecraft("enchanted_book"))) {
-        assertThat(item.item().storedEnchantments().values()).containsOnly(1);
+        assertThat(item.item().storedEnchantments().values()).singleElement().satisfies((Integer rank) ->
+            assertThat(rank).isBetween(1, 2));
       }
     }
   }

@@ -14,8 +14,8 @@
       "motion": "decal",
       "lifetime": 6,
       "size": [
-        0.7,
-        0.95
+        0.3,
+        0.3
       ],
       "ramp": [
         "#4f6783",
@@ -31,8 +31,8 @@
       "motion": "decal",
       "lifetime": 8,
       "size": [
-        0.7,
-        1.0
+        0.3,
+        0.3
       ],
       "ramp": [
         "#9aa6b4",
@@ -49,8 +49,8 @@
       "motion": "decal",
       "lifetime": 6,
       "size": [
-        0.9,
-        1.0
+        0.3,
+        0.3
       ],
       "ramp": [
         "#6e0c1c",
@@ -66,7 +66,7 @@
       "motion": "glint",
       "lifetime": 10,
       "size": [
-        0.24,
+        0.2,
         0.02
       ],
       "ramp": [
@@ -153,8 +153,8 @@
       "motion": "drift",
       "lifetime": 26,
       "size": [
-        0.3,
-        0.5
+        0.2,
+        0.2
       ],
       "ramp": [
         "#9aa6b4",
@@ -170,7 +170,7 @@
       "motion": "fall",
       "lifetime": 24,
       "size": [
-        0.3,
+        0.2,
         0.12
       ],
       "ramp": [
@@ -186,7 +186,7 @@
       "motion": "decal",
       "lifetime": 10,
       "size": [
-        1.0,
+        0.3,
         0.15
       ],
       "ramp": [

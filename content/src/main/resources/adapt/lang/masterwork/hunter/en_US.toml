@@ -12,7 +12,7 @@ trophy_hunter = "Trophy Hunter"
 
 [skill.hunter.mastery_perk]
 cornered = "Below {health} health, your own hits also trigger your when-struck boons."
-stalker = "A snared mob leaves a blood trail and keeps your damage ramp while snared."
+stalker = "Your first hit on a mob your snare holds lands at your full Predator Focus ramp."
 trophy_hunter = "Big Game Hunter's bonus damage also hits any mob with {health}+ max health."
 
 [hunter.adrenaline]

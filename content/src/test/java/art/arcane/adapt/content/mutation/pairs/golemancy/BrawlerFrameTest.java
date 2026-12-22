@@ -30,12 +30,12 @@ class BrawlerFrameTest extends GolemAbilityTest {
   }
 
   @Test
-  void theSixthPunchHurlsTheTargetAtTheFirstLevel() {
+  void theFifthPunchHurlsTheTargetAtTheFirstLevel() {
     learn(1);
     assertThat(handler(BrawlerFrame.class)).isNotNull();
     GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
     FakeLiving zombie = mob("zombie", 4.5D, 0.5D);
-    for (int punch = 0; punch < 5; punch++) {
+    for (int punch = 0; punch < 4; punch++) {
       rig.hit(zombie, golem.mob(), 2D);
     }
     assertThat(zombie.velocity()).isEqualTo(Vec3.ZERO);
@@ -75,7 +75,7 @@ class BrawlerFrameTest extends GolemAbilityTest {
     learn(3);
     GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
     FakeLiving zombie = mob("zombie", 4.5D, 0.5D);
-    for (int punch = 0; punch < 3; punch++) {
+    for (int punch = 0; punch < 2; punch++) {
       rig.hit(zombie, golem.mob(), 2D);
     }
 

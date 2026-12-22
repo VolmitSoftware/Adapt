@@ -156,6 +156,11 @@ public class Featherweight extends SkillUpgrade<Featherweight.Config> {
     return PlatformNeed.usable(KineticsJumpBoost.NEEDS);
   }
 
+  /** Blocks Featherweight adds to a standing jump at {@code level}, for a mount's jump strength. */
+  public double getJumpBoost(int level) {
+    return getExtraJumpHeight(level);
+  }
+
   double getExtraJumpHeight(int level) {
     return getConfig().extraJumpHeightBase + (level * getConfig().extraJumpHeightPerLevel);
   }

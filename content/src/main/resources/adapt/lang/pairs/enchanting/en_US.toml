@@ -1,9 +1,12 @@
 # Abilities of the mutations enchanting leads: [mutated.signature.enchanting.<partner>.<first|second|third>]
 
 [mutated.signature.enchanting.axes.first]
-name = "Heartwood Tome"
-description = "Every log you chop charges the enchanted book in your off hand, as Echo of Knowledge does with experience."
-lore1 = "Charge per log"
+name = "Sunder Rune"
+description = "An axe hit on a target at full shred detonates it: extra damage for every enchantment level on your axe, half of it to the creatures around, and the shred starts over."
+usage = "Hit a creature at Sundering Cleave's full shred with an axe"
+lore1 = "Damage per enchantment level"
+lore2 = "Share to creatures around"
+lore3 = "Cooldown per target"
 
 [mutated.signature.enchanting.excavation.first]
 name = "Haunted Graves"
@@ -35,8 +38,9 @@ lore1 = "Save chance"
 
 [mutated.signature.enchanting.pickaxe.third]
 name = "Lapis Seam"
-description = "Lapis you mine yourself pays twice: each enchant you pay at the table hands some of it back."
+description = "Mined lapis pays twice. Enchanting returns the stones you spend and some experience until your mined supply runs out."
 lore1 = "Lapis returned per enchant"
+lore2 = "Experience per returned lapis"
 
 [mutated.signature.enchanting.taming.first]
 name = "Collar Binding"
@@ -57,23 +61,28 @@ description = "Experience from breeding your animals charges the enchanted book 
 lore1 = "Breeding charge multiplier"
 
 [mutated.signature.enchanting.agility.first]
-name = "Sprinter's Offer"
-description = "Enchanting boots or leggings can stamp a landing roll on them. While worn, the stamp takes part of every fall, whatever you have learned."
-lore1 = "Stamp chance"
-lore2 = "Fall damage taken away"
+name = "Windcut"
+description = "Your air dash carries your weapon: every creature you pass through takes its swing with all its enchantments. At the top level a dash kill readies another dash."
+usage = "Sprint-jump, then left-click the air with a weapon in your main hand"
+lore1 = "Weapon damage per creature"
+lore2 = "Creatures per dash"
+lore3 = "Dash kill readies another dash"
 
 [mutated.signature.enchanting.agility.second]
-name = "Grindstone Spring"
-description = "Grinding the enchantments off boots banks them as air dashes, one per level removed. Dash in mid air before they fade."
-usage = "Sneak + swing in mid air"
-lore1 = "Most dashes stored"
-lore2 = "Fade time"
+name = "Updraft Edge"
+description = "Hits you land in the air carry more of your weapon's enchantments, and every airborne kill gives back a mid-air charge."
+usage = "Hit and kill creatures while airborne"
+lore1 = "Extra enchantment damage in the air"
+lore2 = "Mid-air charges per airborne kill"
 
 [mutated.signature.enchanting.agility.third]
-name = "Lightfoot Blessing"
-description = "An enchant that needs level 3 or more leaves you light on your feet for a while: you jump higher and land softer."
-lore1 = "Duration"
-lore2 = "Fall damage taken away"
+name = "Blur Ward"
+description = "While you sprint, slide or fly, your armor's Protection gives a chance to dodge melee hits outright."
+usage = "Keep moving: sprint, slide or stay airborne"
+lore1 = "Dodge chance per Protection level"
+lore2 = "Most dodge chance against mobs"
+lore3 = "Most dodge chance against players"
+lore4 = "Dodges give back a mid-air charge"
 
 [mutated.signature.enchanting.golemancy.first]
 name = "Golem Inscription"
@@ -83,17 +92,20 @@ lore1 = "Enchantments per golem"
 lore2 = "Written enchantment strength"
 
 [mutated.signature.enchanting.golemancy.second]
-name = "Siphoning Golems"
-description = "Mobs in enchanted gear that your golems kill pay you part of the experience Arcane Siphon would."
-lore1 = "Experience share"
+name = "Golem Tooling"
+description = "Bind tool books into your golems: Breaker golems mine with Fortune or Silk Touch, Guardian golems burn and throw what they punch, frost golems throw Power snowballs."
+usage = "Use a Fortune, Silk Touch, Fire Aspect, Knockback, Thorns, Power, Punch or Flame book on your golem"
+lore1 = "Tool inscriptions per golem"
+lore2 = "Levels per inscription"
+lore3 = "Power damage per level"
 
 [mutated.signature.enchanting.golemancy.third]
-name = "Curse Sink"
-description = "Move curses from a cursed item onto your golem. A cursed golem hits harder but takes more damage."
-usage = "Click your golem with a cursed item"
-lore1 = "Curses per golem"
-lore2 = "Attack per curse"
-lore3 = "Damage taken per curse"
+name = "Rune Link"
+description = "While an inscribed Guardian golem defends you, part of every mob hit you take moves to it, and its runes strike back at the attacker. Player damage is never moved."
+usage = "Keep an inscribed Guardian golem set to defend you"
+lore1 = "Mob hit moved to the golem"
+lore2 = "Range in blocks"
+lore3 = "Damage returned per level"
 
 [mutated.signature.enchanting.ranged.first]
 name = "Book Shot"
@@ -114,13 +126,13 @@ lore1 = "Most orbs stored"
 
 [mutated.signature.enchanting.tragoul.first]
 name = "Blood Offer"
-description = "The levels an enchant takes are paid in health instead, never leaving you below one heart."
-lore1 = "Half-hearts per level"
-lore2 = "Most levels paid in health"
+description = "Refund the levels spent at the enchanting table. Your Crimson Tide reserve pays first, then spare health down to one heart."
+lore1 = "Blood or health per level"
+lore2 = "Maximum levels refunded"
 
 [mutated.signature.enchanting.tragoul.second]
 name = "Pained Echo"
-description = "The health Will of Pain drains charges the enchanted book in your main hand."
+description = "The health Will of Pain drains charges an enchanted book in your hand or hotbar."
 lore1 = "Half-hearts dealt per charge step"
 
 [mutated.signature.enchanting.tragoul.third]
@@ -129,21 +141,25 @@ description = "The Thorns on your armor bites back harder when you are struck, a
 lore1 = "Damage per Thorns level"
 
 [mutated.signature.enchanting.axes.second]
-name = "Timber Reroll"
-description = "Reroll an enchanting table's offers for logs when you are out of lapis."
-usage = "Sneak + right-click an enchanting table"
-lore1 = "Logs per reroll"
+name = "Runic Hurl"
+description = "Your thrown axe cuts through creatures on the way out, adds its enchantment bonus to every hit, fills their shred to full, and sets off Sunder Rune on anything already fully shredded."
+usage = "Left-click the air with an axe"
+lore1 = "Creatures cut on the way out"
+lore2 = "Enchantment bonus per hit"
 
 [mutated.signature.enchanting.axes.third]
-name = "Chopping Block"
-description = "Chopping a log splits single-enchant books off a multi-enchant book."
-usage = "Hold a book of 2+ enchantments in your off hand and right-click a log with an axe"
-lore1 = "Books split per chop"
+name = "Ring Count"
+description = "Natural logs you fell with Timberfall are banked as grain. Each axe swing that hits a mob spends one grain and counts the axe's enchantments a level higher, two at level 3, with no durability lost."
+usage = "Fell trees, then fight with your axe"
+lore1 = "Grain bank"
+lore2 = "Enchantment levels per grain swing"
+grain = "Grain {grain}"
 
 [mutated.signature.enchanting.discovery.first]
 name = "Ruin Table"
-description = "An enchanting table near a structure can offer its treasure enchantment: Swift Sneak by an ancient city, Soul Speed by a bastion, Frost Walker by an igloo or Mending by a stronghold."
+description = "Looting a chest in a structure attunes your enchanting tables to its treasure: Swift Sneak from an ancient city, Soul Speed from a bastion, Frost Walker from an igloo or Mending from a stronghold."
 lore1 = "Treasure chance per offer"
+lore2 = "Attunements stored"
 
 [mutated.signature.enchanting.discovery.second]
 name = "Relic Grind"
@@ -152,11 +168,17 @@ lore1 = "Books per piece"
 
 [mutated.signature.enchanting.discovery.third]
 name = "Seeking Tome"
-description = "A treasure book such as Mending, Frost Walker or Soul Speed turns a compass into a pointer to the nearest structure that holds that enchantment."
+description = "Any enchanted book turns a compass into a guide to treasure that fits it: frost to an igloo, fire to a ruined portal, tide to a wreck, blades to a temple, the rest to buried treasure."
 usage = "Click the book onto a compass, then use the compass"
 lore1 = "Compass uses per book"
 one_compass = "One compass at a time"
-not_found = "No {structure} nearby"
+not_found = "No {family} treasure nearby"
+family_frost = "frost"
+family_fire = "fire"
+family_tide = "tide"
+family_edge = "blade"
+family_ward = "ward"
+family_lore = "lore"
 
 [mutated.signature.enchanting.herbalism.first]
 name = "Verdant Table"
@@ -176,20 +198,28 @@ description = "An enchanted hoe in your hand ages the crops around you, one stag
 lore1 = "Most growth stages"
 
 [mutated.signature.enchanting.rift.first]
-name = "Ender Shelf"
-description = "Enchanted books kept in your ender chest add bookshelf power at any enchanting table you use."
-lore1 = "Most bookshelves"
+name = "Rift Rend"
+description = "Knockback and Punch hits blink mobs high into the air to fall; higher levels drop them onto other mobs and crush what they land beside. Never bosses or other players' animals."
+usage = "Hit a mob with a Knockback weapon or a Punch arrow"
+lore1 = "Blocks lifted before enchantment bonus"
+lore2 = "Lands on the nearest hostile mob"
+lore3 = "Landing crush"
 
 [mutated.signature.enchanting.rift.second]
 name = "Soulbound Rift"
-description = "When you die and lose your inventory, Soulbound Rift saves a limited number of Soul Link or Soulforged drops in free ender chest slots before the usual return on respawn."
+description = "When you die, up to 4, 8 or all of your enchanted items go into your ender chest instead of falling, for a level each, once every 15, 10 or 5 minutes. When a player kills you, only half are saved."
+usage = "Passive"
 lore1 = "Most items saved per death"
+lore2 = "Cooldown"
+lore3 = "Share saved when a player kills you"
 
 [mutated.signature.enchanting.rift.third]
-name = "Inked Pearls"
-description = "A Feather Falling book makes your ender pearls land you without damage. A Punch book instead knocks back mobs where you land."
-usage = "Click the book onto your ender pearls"
-lore1 = "Most pearls per book"
+name = "Pearl Strike"
+description = "An ender pearl that hits a creature lands you behind it, and your next hit within 2 seconds deals two to three times your weapon's enchantment bonus. Against players the pearl lands as normal."
+usage = "Throw an ender pearl at a creature"
+lore1 = "Opening hit enchantment bonus"
+lore2 = "Time to land the opening hit"
+lore3 = "Opening hit is a critical"
 
 [mutated.signature.enchanting.unarmed.first]
 name = "Knuckle Script"
@@ -204,8 +234,7 @@ lore1 = "Most Thorns levels counted"
 
 [mutated.signature.enchanting.unarmed.third]
 name = "Hex Punch"
-description = "A curse you lift at a grindstone stays on your fist. Your next punches turn it on the target: Binding roots it, Vanishing hides it and makes it forget its target."
-usage = "Sneak while taking the grindstone result"
+description = "Magic you grind off at a grindstone stays on your fist. Your next punches root what they hit; a lifted Curse of Vanishing hides the target and makes it forget you instead."
 lore1 = "Hexed punches"
 lore2 = "Duration"
 
@@ -217,7 +246,7 @@ lore1 = "Damage to that mob"
 
 [mutated.signature.enchanting.hunter.second]
 name = "Trophy Reroll"
-description = "Reroll an enchanting table's offers for gunpowder, bone, rotten flesh, string, blaze powder, ender pearls, redstone, porkchops or leather when you are out of lapis."
+description = "Sneak and use an enchanting table to reroll for ordinary trophy materials. The table is ready again in two seconds. Named and special items are spared."
 usage = "Sneak + right-click an enchanting table"
 lore1 = "Mob drops per reroll"
 
@@ -246,23 +275,30 @@ lore1 = "Experience levels per pairing"
 
 [mutated.signature.enchanting.blocking.first]
 name = "Rune Shield"
-description = "Protection, Thorns and Sharpness books work on a shield. Protection and Thorns work while it is raised, and Sharpness adds to the hits you land with it in your off hand."
-usage = "Click the books onto a shield"
+description = "Your shield takes weapon and armor books. Its Sharpness strengthens your hits and your parries' reflected damage, Fire Aspect burns and Knockback shoves what you parry, and Thorns and Protection guard you."
+usage = "Apply books to your shield"
 lore1 = "Highest enchantment level on a shield"
-lore2 = "Thorns from level"
-lore3 = "Sharpness from level"
+lore2 = "Reflected damage per Sharpness level"
+lore3 = "Burn time per Fire Aspect level"
+lore4 = "Shove in blocks per Knockback level"
 
 [mutated.signature.enchanting.blocking.second]
-name = "Held Knowledge"
-description = "Hits you block with a shield while an enchanted book is in your main hand charge that book, as if you had picked up experience."
-lore1 = "Experience counted per blocked hit"
+name = "Spellguard"
+description = "Your raised enchanted shield blocks magic from the front: fangs, beams, harmful potions, wither skulls and at the top level a warden's sonic boom. Blocked magic charges the shield, and your next timed block or bash releases it."
+usage = "Raise an enchanted shield toward the caster"
+lore1 = "Magic tiers blocked"
+lore2 = "Most rune charges"
+lore3 = "Burst damage per charge"
+lore4 = "Extra burst per shield enchantment level"
 
 [mutated.signature.enchanting.blocking.third]
-name = "Warding Tome"
-description = "Raise an enchanted book against one hit when you have no shield. Protection stored in the book makes the block stronger."
-usage = "Sneak with the book in your off hand and no shield"
-lore1 = "Share of the hit blocked"
-lore2 = "Extra share per Protection level"
+name = "Sigil Circle"
+description = "While your shield is up, a rune circle cuts hits to your sides and back, more with Protection armor. Against players it cuts at most 30% and breaks after 4 hits."
+usage = "Raise your shield"
+lore1 = "Flank cut"
+lore2 = "Extra cut per armor Protection level"
+lore3 = "Flank cut limit"
+lore4 = "Flank cut limit against players"
 
 [mutated.signature.enchanting.crafting.second]
 name = "Masterwork Offers"
@@ -277,19 +313,26 @@ lore1 = "Share of materials returned"
 
 [mutated.signature.enchanting.kinetics.first]
 name = "Weighted Books"
-description = "A Feather Falling book makes a mace Density, or a Knockback book makes it Wind Burst, level for level."
-usage = "Click the book onto a mace"
-lore1 = "Levels past the vanilla maximum"
+description = "Click books onto a mace: Feather Falling becomes Density, Knockback becomes Wind Burst and Protection becomes Breach, past their maximums at higher levels. Your mace can hold Density and Breach together; against players only the stronger one acts."
+usage = "Click a Feather Falling, Knockback or Protection book onto a mace"
+lore1 = "Density levels past the book"
+lore2 = "Wind Burst levels past the book"
+lore3 = "Breach levels past the book"
 
 [mutated.signature.enchanting.kinetics.second]
-name = "Heavy Lessons"
-description = "Experience from mobs your mace smash kills charges the enchanted book in your off hand at a higher rate."
-lore1 = "Smash kill charge multiplier"
+name = "Gravity Well"
+description = "Your mace smash pulls nearby mobs into the crater and holds them there; Density sets the pull range. At the top level held mobs also take part of the smash."
+usage = "Smash with a Density mace"
+lore1 = "Seconds held"
+lore2 = "Share of the Density bonus on held mobs"
 
 [mutated.signature.enchanting.kinetics.third]
-name = "Featherbound Boots"
-description = "When you land hard with a mace in hand, the Feather Falling on your boots counts for more."
-lore1 = "Feather Falling strength multiplier"
+name = "Joust"
+description = "After a charging spear hit you keep your speed for a moment, and every creature you run through takes the spear's hit with its enchantments."
+usage = "Hit with a spear at Lancer's speed and keep running"
+lore1 = "Seconds of joust"
+lore2 = "Creatures per joust"
+lore3 = "Spear hit per creature"
 
 [mutated.signature.enchanting.stealth.first]
 name = "Shadow Rune"
@@ -299,65 +342,85 @@ lore1 = "Sneak speed per level"
 
 [mutated.signature.enchanting.stealth.second]
 name = "Hidden Study"
-description = "Experience you collect while Shadowmeld hides you charges the enchanted book in your off hand at a higher rate."
+description = "Mobs you kill soon after a sneaking strike they never saw pour their experience into an enchanted book in your hand or hotbar."
 lore1 = "Hidden charge multiplier"
 
 [mutated.signature.enchanting.stealth.third]
 name = "Thorned Shadow"
-description = "A mob that finds you and hits you while you are hidden takes your Thorns at extra strength and goes blind for a moment."
+description = "A mob that hits you while you sneak pays for it: your Thorns bite at extra strength, it goes blind and loses track of you."
 lore1 = "Thorns multiplier"
 lore2 = "Blindness duration"
 
 [mutated.signature.enchanting.architect.first]
 name = "Warded Masonry"
-description = "Blast Protection makes placed building blocks immune to explosions, and Unbreaking makes them slower for anyone else to mine."
-usage = "Click the book onto a stack of building blocks"
-lore1 = "Most blocks per book"
+description = "Blocks your Architect tools place are warded against creepers, ghasts, withers, fire and endermen; player TNT still breaks them. Costs a level per block count, and the oldest ward lapses past the cap."
+usage = "Build with the Builder's Wand, Chalk Line or Mason's Template (at the top level, any block you place)"
+lore1 = "Warded blocks held"
+lore2 = "Blocks warded per level"
+lore3 = "Hand-placed blocks warded"
 
 [mutated.signature.enchanting.architect.second]
-name = "Builder's Echo"
-description = "Laying blocks while an enchanted book sits in your off hand charges that book, as Echo of Knowledge does."
-lore1 = "Blocks placed per charge step"
+name = "Wide Script"
+description = "Efficiency on your Chalk Wand widens your builder's wand faces and speeds up your chalk fills, to larger sizes at higher levels."
+usage = "Apply an Efficiency book to your Chalk Wand"
+lore1 = "Widest wand face"
+lore2 = "Chalk fill speed"
 
 [mutated.signature.enchanting.architect.third]
-name = "Swift Lift"
-description = "Efficiency links an Elevator block to one farther away, and Feather Falling makes trips down land softly."
-usage = "Use an enchanted book on an Elevator block"
-lore1 = "Extra link range"
+name = "Silken Erasure"
+description = "Your Chalk Wand erases natural terrain at the speed of your Silk Touch tool, a column or a 3x3 face at once, into your inventory as Silk Touch drops. Ores and blocks harder than deepslate are never erased. Each block costs the tool 1 durability, and Wrecking Hand can undo it."
+usage = "Break a natural block with the Chalk Wand while a Silk Touch tool is on your hotbar"
+lore1 = "Blocks erased per swing"
+lore2 = "Hardest block erased"
 
 [mutated.signature.enchanting.brewing.first]
-name = "Steeped Enchant"
-description = "A potion soaks into an item you enchant. While you wear or hold the item you have that effect at level I, for a set time of use in total."
-usage = "Hold the potion in your off hand while enchanting"
-lore1 = "Total time of use"
+name = "Ascendant Draught"
+description = "Brew an enchanted book into a draught only you can use. Drinking it raises that enchantment past its maximum on every item you carry for minutes. Looting and Fortune cannot be brewed."
+usage = "Brew an Awkward potion with an enchanted book, then drink it"
+lore1 = "Levels past the maximum"
+lore2 = "Draught duration"
+draught = "Ascendant Draught of {enchant}"
+risen = "{enchant} {level}"
 
 [mutated.signature.enchanting.brewing.second]
-name = "Brewed Insight"
-description = "Drinking a potion while an enchanted book is in your other hand charges the book, more for longer potions."
-lore1 = "Potion time per charge step"
+name = "Coated Steel"
+description = "Coat a weapon with a harmful potion to poison, slow or wither on every hit, or a piece of armor with a helpful one to keep it running while worn. Unbreaking makes coatings last longer. One armor coating runs at a time; instant potions cannot be coated."
+usage = "Left-click a potion onto a weapon or armor piece in your inventory"
+lore1 = "Effect time per hit"
+lore2 = "Hits per weapon coating"
+lore3 = "Armor coating time, as a share of the potion"
+refused = "That potion cannot coat this item"
 
 [mutated.signature.enchanting.brewing.third]
-name = "Witch Siphon"
-description = "A mob you kill under potion effects pays bonus experience for each effect and may drop a matching splash potion."
-lore1 = "Experience per effect"
-lore2 = "Potion chance"
+name = "Runed Splash"
+description = "Your harmful splash potions deal damage from the brew's own strength and carry the enchantments of the best weapon on your hotbar to every creature they dose."
+usage = "Throw a harmful splash or lingering potion"
+lore1 = "Damage per harmful effect level"
+lore2 = "Creatures struck per splash"
 
 [mutated.signature.enchanting.chronos.first]
-name = "Aged Tomes"
-description = "Enchanted books you carry age like wine: time in your inventory slowly adds Echo of Knowledge charge."
-lore1 = "Time between charges"
-lore2 = "Charge added (share of a level)"
+name = "Stasis Script"
+description = "Mobs held in your Frozen Moment field take damage every second from the best damage enchantment on your weapon, burn with its Fire Aspect, and are thrown out by its Knockback when the field ends."
+usage = "Throw a Frozen Moment shard with an enchanted weapon in hand or on your hotbar"
+lore1 = "Damage per second per damage enchantment level"
+lore2 = "Blocks thrown per Knockback level"
 
 [mutated.signature.enchanting.chronos.second]
-name = "Fate Glimpse"
-description = "Roll new enchanting offers for time from a Time in a Bottle."
-usage = "Sneak + right-click an enchanting table with a Time in a Bottle in your off hand"
-lore1 = "Bottled time per reroll"
+name = "Replayed Runes"
+description = "After a rewind your hits deal double their enchantment bonus for a few seconds, the first one replays the hits you took back, and each kill shortens Second Chance's cooldown."
+usage = "Rewind with Second Chance, then fight"
+lore1 = "Window after a rewind"
+lore2 = "Most replayed damage on the first hit"
+lore3 = "Second Chance time per kill"
+lore4 = "Most of the cooldown taken off per rewind"
 
 [mutated.signature.enchanting.chronos.third]
-name = "Spent Hours"
-description = "Each enchant you commit pours time into the Time in a Bottle you carry."
-lore1 = "Time per enchant"
+name = "Quickened Edge"
+description = "In a fight, every enchantment level on your melee weapon makes its swing recharge faster, up to 40%. Against players, at most 15%."
+usage = "Fight with an enchanted melee weapon"
+lore1 = "Recharge cut per enchantment level"
+lore2 = "Largest recharge cut"
+lore3 = "Largest cut against players"
 
 [mutated.signature.enchanting.nether.first]
 name = "Blackstone Library"
@@ -367,8 +430,8 @@ lore2 = "Levels past the vanilla maximum"
 
 [mutated.signature.enchanting.nether.second]
 name = "Fireproof Bond"
-description = "Items you have Soul Linked or Soulforged that drop near you never burn in lava or fire."
-lore1 = "Items covered per minute"
+description = "When you die in the Nether or to fire, your most enchanted drops never burn and float on lava until you come back for them."
+lore1 = "Items covered per death"
 
 [mutated.signature.enchanting.nether.third]
 name = "Hellfire Study"

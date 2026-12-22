@@ -114,7 +114,7 @@ public final class PackScouts extends PassiveSurvey<PackScouts.Config> {
   @ConfigDescription("Keen Eye outlines chests and spawners near your pets, and their first visits earn you rewards.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Outline reach around each pet at levels 1, 2 and 3, in blocks.", impact = "Higher values outline more around each pet.")
-    int[] reachByLevel = {6, 9, 12};
+    int[] reachByLevel = {8, 12, 16};
     @ConfigDoc(value = "Pets that scout at levels 1, 2 and 3.", impact = "Higher values scout with more pets.")
     int[] petsByLevel = {2, 3, 4};
     @ConfigDoc(value = "The level from which a pet's first visit earns a reward.", impact = "Lower values give the reward sooner.")

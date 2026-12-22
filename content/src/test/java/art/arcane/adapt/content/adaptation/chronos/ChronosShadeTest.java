@@ -1,10 +1,12 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
+import art.arcane.adapt.api.fx.RewindShade;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
@@ -39,6 +41,44 @@ class ChronosShadeTest {
     var raised = RewindShadows.swingPose(0, 0, 0, 5, 6, over).translation();
     var lowered = RewindShadows.swingPose(0, 0, 5, 5, 6, over).translation();
     assertThat(raised.y() - lowered.y()).isGreaterThan(0.8);
+  }
+
+  @Test
+  void theEchoShadeStandsClearOfItsOwnersCameraAndOutlivesTheCut() {
+    for (int tick : new int[] {0, 5}) {
+      var head = RewindShadows.swingPose(0, 0, tick, 5, 0, RewindShadows.Cut.OVERHAND).translation();
+      assertThat(Math.hypot(head.x(), head.z())).isGreaterThan(0.9);
+    }
+    assertThat(RewindShadows.SWING_LINGER).isGreaterThanOrEqualTo(20);
+  }
+
+  @Test
+  void theEchoShadeThinsAwayAtTheEndOfItsLingerInsteadOfVanishing() {
+    int impact = 5;
+    int end = impact + RewindShadows.SWING_LINGER;
+    for (int part = 0; part < 7; part++) {
+      double held = RewindShadows.swingPose(0, 0, end - RewindShadows.THIN, impact, part, RewindShadows.Cut.OVERHAND)
+          .scale().x();
+      double middle = RewindShadows.swingPose(0, 0, end - RewindShadows.THIN / 2, impact, part, RewindShadows.Cut.OVERHAND)
+          .scale().x();
+      double last = RewindShadows.swingPose(0, 0, end, impact, part, RewindShadows.Cut.OVERHAND).scale().x();
+      assertThat(held).isEqualTo(RewindShadows.swingPose(0, 0, impact, impact, part, RewindShadows.Cut.OVERHAND)
+          .scale().x());
+      assertThat(middle).isLessThan(held).isGreaterThan(last);
+      assertThat(last).isLessThan(held * 0.1);
+    }
+    Transform body = RewindShadows.swingPose(0, 0, end, impact, 1, RewindShadows.Cut.OVERHAND);
+    Transform full = RewindShadows.swingPose(0, 0, impact, impact, 1, RewindShadows.Cut.OVERHAND);
+    assertThat(body.scale().y()).isEqualTo(full.scale().y());
+  }
+
+  @Test
+  void aRewindShadeHoldsFullStrengthForOverASecondBeforeItThins() {
+    assertThat(RewindShade.strength(0)).isEqualTo(1);
+    assertThat(RewindShade.strength(24)).isEqualTo(1);
+    assertThat(RewindShade.strength(RewindShade.LIFE - 1)).isBetween(0.0, 0.2);
+    assertThat(RewindShade.strength(RewindShade.LIFE)).isZero();
+    assertThat(RewindShade.DURATION).isBetween(40, 70);
   }
 
   @BeforeEach

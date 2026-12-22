@@ -168,7 +168,7 @@ public final class HerbalismSowing {
   /** Sown crops count as placed, as hand-planted ones do, so seedlings washed or punched away cannot pay again. */
   private static void recordPlacements(List<BlockRef> crops) {
     for (BlockRef crop : crops) {
-      XpProvenance.recordPlacement(crop);
+      XpProvenance.recordPlacement(crop, null);
     }
   }
 
@@ -201,7 +201,7 @@ public final class HerbalismSowing {
   private void land(PlayerRef p, BlockRef crop, ItemRef seed, Id cropType) {
     if (crop.isAir()) {
       crop.setType(cropType, true);
-      XpProvenance.recordPlacement(crop);
+      XpProvenance.recordPlacement(crop, null);
       HerbalismSeedSower.plantFx(owner, p, crop);
     } else {
       crop.world().dropItemNaturally(crop.center().position(), seed.copy());

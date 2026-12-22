@@ -33,6 +33,7 @@ public final class DiscoveryXpShare {
 
   /** Raises every XP gain by {@code bonus} for {@code durationMillis}, replacing the previous bonus of {@code owner}. */
   public static void boost(PlayerProfile data, String owner, double bonus, long durationMillis) {
+    data.endBoosts(owner);
     data.boost(owner, bonus, durationMillis);
   }
 }

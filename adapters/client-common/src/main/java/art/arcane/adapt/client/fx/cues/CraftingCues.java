@@ -1,7 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.fx.CueKit;
-import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
@@ -12,14 +11,15 @@ public final class CraftingCues {
     private static final Rgb WOOD = Rgb.of(0xC59652);
     private static final Rgb GLYPH = Rgb.of(0xB58CFF);
     private static final Rgb GOLD = Rgb.of(0xE8C35A);
-    private static final Rgb STEEL = Rgb.of(0xC9D0D7);
     private static final Rgb STONE = Rgb.of(0x9A9A9A);
     private static final Rgb BONE = Rgb.of(0xE6E0C8);
     private static final Rgb LEATHER = Rgb.of(0x8B5A2B);
     private static final double DRIFT = 0.9D;
     private static final double RIBBON = 0.6D;
     private static final Vec3 DOWN = new Vec3(0.0D, -1.0D, 0.0D);
-    private static final Id STAR = Shells.texture("star");
+    private static final String[] SKULL_VOICES = {"minecraft:block.note_block.imitate.skeleton",
+            "minecraft:block.note_block.imitate.wither_skeleton", "minecraft:block.note_block.imitate.zombie",
+            "minecraft:block.note_block.imitate.creeper", "minecraft:block.note_block.imitate.ender_dragon"};
 
     private CraftingCues() {
     }
@@ -34,50 +34,45 @@ public final class CraftingCues {
         cues.cue("compact", 14, CraftingCues::compact);
         cues.cue("station", 10, CraftingCues::station);
         cues.cue("leather_smoulder", 14, CraftingCues::leatherSmoulder);
-        cues.cue("skull_forge", 14, CraftingCues::skullForge);
+        cues.cue("skull_forge", 8, CraftingCues::skullForge);
         cues.cue("reconstruct", 10, CraftingCues::reconstruct);
         cues.cue("thrifty_pop", 8, CraftingCues::thriftyPop);
         cues.cue("masterwork_roll", 12, CraftingCues::masterworkRoll);
         cues.cue("prefab_crate", 24, CraftingCues::prefabCrate);
         cues.cue("air_rations", 12, CraftingCues::airRations);
-        cues.cue("shield_clang", 8, CraftingCues::shieldClang);
         cues.cue("chisel", 8, CraftingCues::chisel);
-        cues.cue("clay_thrift", 8, CraftingCues::clayThrift);
-        cues.cue("clock_ring", 24, CraftingCues::clockRing);
         cues.cue("treat_eat", 12, CraftingCues::treatEat);
         cues.cue("deep_masterwork", 8, CraftingCues::deepMasterwork);
-        cues.cue("familiar_rewind", 12, CraftingCues::familiarRewind);
         cues.cue("field_smelter", 16, CraftingCues::fieldSmelter);
         cues.cue("grid_smelter", 12, CraftingCues::gridSmelter);
         cues.cue("gust_burst", 12, CraftingCues::gustBurst);
         cues.cue("homegrown", 12, CraftingCues::homegrown);
         cues.cue("hunters_rations", 12, CraftingCues::huntersRations);
-        cues.cue("mended_edge", 10, CraftingCues::mendedEdge);
         cues.cue("net_maker", 14, CraftingCues::netMaker);
         cues.cue("ossuary_mend", 10, CraftingCues::ossuaryMend);
-        cues.cue("patch_kit", 9, CraftingCues::patchKit);
-        cues.cue("rift_ripple", 12, CraftingCues::riftRipple);
         cues.cue("pocket_whetstone", 14, CraftingCues::pocketWhetstone);
         cues.cue("rift_artisan", 12, CraftingCues::riftArtisan);
-        cues.cue("running_bench", 10, CraftingCues::runningBench);
         cues.cue("tipping_batch", 14, CraftingCues::tippingBatch);
-        cues.cue("unpicked_rune", 14, CraftingCues::unpickedRune);
         cues.cue("bladesmith", 12, CraftingCues::bladesmith);
         cues.cue("rewrap", 8, CraftingCues::rewrap);
         CraftingHitCues.register(cues);
+        CraftingMutationCues.register(cues);
+        CraftingBrewCues.register(cues);
+        CraftingChronosCues.register(cues);
+        CraftingDiscoveryCues.register(cues);
+        CraftingEnchantingCues.register(cues);
+        CraftingExcavationCues.register(cues);
+        CraftingGolemancyCues.register(cues);
+        CraftingStealthCues.register(cues);
     }
 
-    /** The shears close, the item cracks and its parts hop out; failed shakes it whole, reverse draws the parts back in. */
+    /** The shears close, the item cracks and its parts hop out; failed shakes it whole. */
     private static void deconstruct(CueKit k) {
         if (k.flag("failed")) {
             deconstructFailed(k);
             return;
         }
-        if (k.flag("reverse")) {
-            reassemble(k);
-            return;
-        }
-        Rgb tint = k.color("tint", STONE);
+        Rgb tint = STONE;
         Vec3 core = k.at(0.0D, 0.25D, 0.0D);
         Vec3 side = CueKit.side(k.heading());
         if (k.age() <= 5) {
@@ -126,28 +121,6 @@ public final class CraftingCues {
         }
         if (k.at(8)) {
             k.cone(k.brush("adapt:smoke_volume", "minecraft:smoke"), core, Vec3.UP, 20.0D, 2, 0.02D, 0.04D);
-        }
-    }
-
-    private static void reassemble(CueKit k) {
-        Vec3 core = k.at(0.0D, 0.25D, 0.0D);
-        Rgb tint = k.color("tint", STONE);
-        if (k.during(0, 6) && k.every(2)) {
-            CueKit.Brush bit = k.brush("adapt:crafting/bit", "minecraft:crit").tint(tint);
-            int total = k.count(6);
-            for (int i = 0; i < total; i++) {
-                double angle = Math.PI * 2.0D * i / total + k.age() * 0.4D;
-                Vec3 from = k.at(Math.cos(angle) * 0.9D, 0.02D, Math.sin(angle) * 0.9D);
-                k.point(bit, from, aim(from, core, 9 - k.age(), DRIFT));
-            }
-        }
-        if (k.at(0)) {
-            k.sound(k.id("sound", Id.minecraft("entity.sheep.shear")), k.anchor(), 0.8D, 0.6D);
-        }
-        if (k.at(9)) {
-            CueMotifs.scatter(k, k.brush("adapt:ore_glint").tint(BRASS), core, 0.12D, 8, 0.03D, false);
-            k.sound("minecraft:block.beehive.shear", 0.6D, 0.6D);
-            k.sound("minecraft:block.amethyst_block.chime", 0.4D, 0.8D);
         }
     }
 
@@ -279,49 +252,13 @@ public final class CraftingCues {
         }
     }
 
-    /** One accent per skull at the crafter's feet, in the skull's tint, with its creature's voice. */
+    /** Sound only, private to the crafter: a bone knock, then the note-block imitation of the head's mob. */
     private static void skullForge(CueKit k) {
-        Rgb tint = k.color("tint", BONE);
-        int kind = k.integer("kind", 0);
-        Vec3 feet = k.at(0.0D, -0.9D, 0.0D);
-        skullTrace(k, kind);
         if (k.at(0)) {
-            k.sound("minecraft:particle.soul_escape", 0.7D, 0.6D);
-            k.sound("minecraft:block.bone_block.place", 0.8D, 0.8D);
+            k.sound("minecraft:block.bone_block.place", 0.6D, 0.9D);
         }
-        if (k.at(5)) {
-            switch (kind) {
-                case 1 -> {
-                    k.cone(k.brush("adapt:soul_wisp", "minecraft:soul").tint(Rgb.of(0x2A2A33)), feet, Vec3.UP, 30.0D, 5, 0.05D, 0.1D);
-                    k.sound("minecraft:entity.wither.spawn", 0.3D, 1.4D);
-                }
-                case 2 -> {
-                    k.cone(k.brush("adapt:mud", "minecraft:mycelium"), feet, Vec3.UP, 40.0D, 4, 0.03D, 0.06D);
-                    k.sound("minecraft:entity.zombie.ambient", 0.4D, 0.6D);
-                }
-                case 3 -> k.sound("minecraft:entity.creeper.primed", 0.4D, 1.2D);
-                case 4 -> k.sound("minecraft:entity.ender_dragon.growl", 0.3D, 0.8D);
-                default -> {
-                    k.cone(k.brush("adapt:thread", "minecraft:soul").tint(tint), feet, Vec3.UP, 30.0D, 4, 0.06D, 0.1D);
-                    k.sound("minecraft:entity.skeleton.ambient", 0.4D, 0.5D);
-                }
-            }
-        }
-    }
-
-    /** A short fuse sputters out at the heel. Dragon breath drags a long hooked tail. */
-    private static void skullTrace(CueKit k, int kind) {
-        if (k.age() < 5) {
-            return;
-        }
-        double drift = Shells.ease((k.age() - 4) / 7.0);
-        if (kind == 3 && k.age() < 11 && k.every(2)) {
-            k.point(k.brush("adapt:forge_spark", "minecraft:wax_on").tint(Rgb.of(0x85D872)),
-                    k.at(0.58 - drift * 0.41, -0.83, 0.29 + drift * 0.11), new Vec3(-0.02, 0.045, 0.01));
-        } else if (kind == 4) {
-            MeshArt.taper(k, 0, 0x8A4AD0, 0.064, Looks.strength(k, 2, 4), new Vec3(0.22, -0.81, 0.06),
-                    new Vec3(0.57, -0.73, 0.18), new Vec3(0.68, -0.61, -0.34 * drift),
-                    new Vec3(0.36, -0.74 + drift * 0.26, -0.51 * drift));
+        if (k.at(4)) {
+            k.sound(SKULL_VOICES[Math.clamp(k.integer("kind", 0), 0, SKULL_VOICES.length - 1)], 0.4D, 1.0D);
         }
     }
 
@@ -408,17 +345,6 @@ public final class CraftingCues {
         }
     }
 
-    /** The blocked hit: one short spark arc off the shield rim. */
-    private static void shieldClang(CueKit k) {
-        Vec3 heading = k.heading();
-        Vec3 rim = k.anchor().add(heading.multiply(0.6D)).subtract(CueKit.side(heading).multiply(0.35D));
-        if (k.at(0)) {
-            k.arc(k.brush("adapt:forge_spark"), rim, heading, 0.05D, 120.0D, 7, 0.25D, 0.1D);
-            k.sound("minecraft:item.shield.block", 0.7D, 1.2D);
-            k.sound("minecraft:block.anvil.land", 0.2D, 1.8D);
-        }
-    }
-
     /** Chips fly off the ore face toward the chisel with a metal tick. */
     private static void chisel(CueKit k) {
         Vec3 toward = k.vector("toward", Vec3.UP);
@@ -432,39 +358,6 @@ public final class CraftingCues {
         }
         if (k.at(3)) {
             k.cone(chip, face, toward, 25.0D, 3, 0.08D, 0.16D);
-        }
-    }
-
-    /** The clay comes back: a soft splat, nothing drawn over the crafting screen. */
-    private static void clayThrift(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.sand.step", 0.5D, 1.4D);
-        }
-        if (k.at(4)) {
-            k.sound("minecraft:block.mud.place", 0.3D, 1.2D);
-        }
-    }
-
-    /** A brass pendulum loses momentum. Tiny weights on its cord show the active stacks. */
-    static void clockRing(CueKit k) {
-        double strength = Looks.strength(k, 3, 6);
-        double t = k.age() / 24.0;
-        double sway = 0.58 * Math.cos(13 * t - 6 * t * t) * (1 - t);
-        Vec3 top = new Vec3(0.19, 0.44, 0.07);
-        Vec3 bob = new Vec3(0.19 + sway, -0.19 + sway * sway * 0.7, 0.13);
-        MeshArt.taper(k, 0, GOLD.packed(), 0.022, strength, top,
-                top.add(bob.subtract(top).multiply(0.57)), bob);
-        int stacks = Math.clamp(k.integer("stacks", 1), 0, 8);
-        for (int i = 0; i < stacks; i++) {
-            Vec3 point = bob.add(top.subtract(bob).multiply(i * 0.105));
-            double size = i == 0 ? 0.14 : 0.064;
-            k.mesh(1 + i, WorldMeshes.sprite(STAR, k.anchor().add(point), size, size).tint(BRASS.packed()).alpha(strength));
-        }
-        int[] steps = {0, 2, 5, 9, 14, 20};
-        for (int index = 0; index < steps.length; index++) {
-            if (k.at(steps[index])) {
-                k.sound("minecraft:block.note_block.hat", 0.3D, 1.8D - 0.15D * index);
-            }
         }
     }
 
@@ -484,13 +377,6 @@ public final class CraftingCues {
 
     /** Fires as each deep block starts to break; the faster dig is the feedback, so nothing is drawn or played. */
     private static void deepMasterwork(CueKit k) {
-    }
-
-    /** The rewound craft: three falling chimes, nothing drawn over the crafting screen. */
-    private static void familiarRewind(CueKit k) {
-        if (k.at(0) || k.at(4) || k.at(8)) {
-            k.sound("minecraft:block.note_block.chime", k.at(0) ? 0.4D : 0.3D, 1.6D - 0.075D * k.age());
-        }
     }
 
     /** One flare off the held furnace, then the smelted ingots glint out. */
@@ -551,13 +437,6 @@ public final class CraftingCues {
         }
     }
 
-    /** The kill mends the blade: one high chime, nothing drawn at the held sword. */
-    private static void mendedEdge(CueKit k) {
-        if (k.at(2)) {
-            k.sound("minecraft:block.amethyst_block.chime", 0.35D, 1.9D);
-        }
-    }
-
     /** A net of threads spreads on the water at the line, then is drawn in to the angler. */
     static void netMaker(CueKit k) {
         Vec3 line = k.anchor().add(k.vector("line", k.heading().multiply(3.0D).add(0.0D, -1.0D, 0.0D)));
@@ -594,36 +473,6 @@ public final class CraftingCues {
         }
     }
 
-    /** Three taps patch the shield: spark fans and wood or iron chips. */
-    private static void patchKit(CueKit k) {
-        Vec3 heading = k.heading();
-        Vec3 bench = k.anchor().add(heading.multiply(0.6D));
-        if (k.at(0) || k.at(3) || k.at(6)) {
-            int tap = k.age() / 3;
-            k.arc(k.brush("adapt:forge_spark"), bench, heading, 0.05D, 120.0D, 5, 0.15D, 0.1D);
-            k.cone(k.brush("adapt:crafting/part", "minecraft:crit").tint(k.flag("iron") ? STEEL : WOOD), bench, Vec3.UP, 40.0D, 3, 0.08D, 0.14D);
-            k.sound("minecraft:block.anvil.use", 0.4D, 1.5D + 0.1D * tap);
-        }
-    }
-
-    /** Two staggered tracks of light hurry in from behind as the pets return. */
-    static void riftRipple(CueKit k) {
-        Vec3 back = k.heading().multiply(-1);
-        Vec3 side = CueKit.side(back);
-        for (int i = 0; i < 2; i++) {
-            double t = Shells.ease((k.age() + 1 - 3 * i) / 7.0);
-            Vec3 paw = back.multiply(1.28 - t).add(side.multiply(i == 0 ? 0.41 : -0.37)).add(0, 0.08, 0);
-            MeshArt.taper(k, i, 0x9A5CE6, 0.046, 4 * t * (1 - t), paw.add(back.multiply(0.42)),
-                    paw.add(back.multiply(0.21)).add(0, 0.14, 0), paw);
-        }
-        if (k.at(0)) {
-            k.sound("minecraft:entity.enderman.teleport", 0.4D, 1.6D);
-        }
-        if (k.at(5)) {
-            k.sound("minecraft:entity.enderman.teleport", 0.25D, 1.9D);
-        }
-    }
-
     /** One short spray of sparks off the blade edge, aimed down and away from the view. */
     private static void pocketWhetstone(CueKit k) {
         Vec3 heading = k.heading();
@@ -652,12 +501,6 @@ public final class CraftingCues {
     }
 
     /** The armour bonus applies: an iron equip, nothing flying round the torso. */
-    private static void runningBench(CueKit k) {
-        if (k.at(5)) {
-            k.sound("minecraft:item.armor.equip_iron", 0.4D, 1.4D);
-        }
-    }
-
     /** The batch is tipped: the bottle empties and the tips glint once in the potion's colour. */
     private static void tippingBatch(CueKit k) {
         Vec3 heading = k.heading();
@@ -670,16 +513,6 @@ public final class CraftingCues {
                 k.point(k.brush("adapt:ore_glint").tint(tint), k.anchor().add(CueKit.turn(heading, i * 14.0D).multiply(0.25D)), Vec3.ZERO);
             }
             k.sound("minecraft:block.brewing_stand.brew", 0.4D, 1.4D);
-        }
-    }
-
-    /** The enchantment is kept as a book: page turn and book close, nothing drawn. */
-    private static void unpickedRune(CueKit k) {
-        if (k.at(8)) {
-            k.sound("minecraft:item.book.page_turn", 0.9D, 1.2D);
-        }
-        if (k.at(10)) {
-            k.sound("minecraft:item.book.put", 0.7D, 1.1D);
         }
     }
 

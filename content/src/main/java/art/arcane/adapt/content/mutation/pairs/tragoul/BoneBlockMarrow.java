@@ -100,14 +100,14 @@ public final class BoneBlockMarrow extends PairAbility<BoneBlockMarrow.Config> {
   @ConfigDescription("Out of loose bones, Marrow Armor breaks a bone block into nine stronger charges.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the hit a bone block charge soaks on top of a bone's, at levels 1, 2 and 3.", impact = "Higher values make bone blocks soak more.")
-    double[] extraShareByLevel = {0.10D, 0.15D, 0.20D};
+    double[] extraShareByLevel = {0.15D, 0.225D, 0.3D};
     @ConfigDoc(value = "Most of a hit one charge can soak.", impact = "Keeps hits from being soaked away entirely.")
     double maximumShare = 0.85D;
     @ConfigDoc(value = "Smallest hit, after armor, that spends a charge.", impact = "Higher values save charges for real hits.")
     double minimumDamage = 2D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{2_500L, 2_500L, 2_500L};
+      cooldownMillisByLevel = new long[]{2500L, 2000L, 1500L};
     }
   }
 }

@@ -103,7 +103,7 @@ class MonsoonFieldsTest {
   }
 
   @Test
-  void theFirstLevelReplantsFromSeed() {
+  void theFirstLevelReplantsWithOneStageOfGrowth() {
     bench.ability("herbalism", "seaborne", AbilitySlot.FIRST, 1);
     bench.upgrade("herbalism", HarvestMoon.class, 1);
     bench.player.setInWater(true);
@@ -114,7 +114,7 @@ class MonsoonFieldsTest {
     HerbalismG1Fixtures.click(bench, wart);
     bench.advance(2);
 
-    assertThat(wart.state().age()).isEqualTo(0);
+    assertThat(wart.state().age()).isEqualTo(1);
   }
 
   private List<BlockRef> field() {

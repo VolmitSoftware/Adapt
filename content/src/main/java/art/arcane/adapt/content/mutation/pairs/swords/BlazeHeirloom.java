@@ -103,8 +103,8 @@ public final class BlazeHeirloom extends PairAbility<BlazeHeirloom.Config> {
   @ConfigDescription("An heirloom sword that has killed enough blazes sets the creatures it hits on fire.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blaze kills an heirloom sword needs before it burns, at levels 1, 2 and 3.", impact = "Lower values wake the fire sooner.")
-    int[] blazeKillsByLevel = {25, 20, 15};
+    int[] blazeKillsByLevel = {12, 8, 5};
     @ConfigDoc(value = "How long a hit sets the target burning, in ticks, at levels 1, 2 and 3.", impact = "Higher values burn longer.")
-    int[] igniteTicksByLevel = {40, 60, 80};
+    int[] igniteTicksByLevel = {60, 100, 140};
   }
 }

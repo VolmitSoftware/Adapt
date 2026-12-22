@@ -1,10 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.adaptation.taming.TameInterceptor;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillArchitect;
 import art.arcane.adapt.content.skill.SkillTaming;
 import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
@@ -15,13 +18,15 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeItemEntity;
 import art.arcane.adapt.testkit.FakeProjectile;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -65,15 +70,16 @@ class PetEventsTest {
   }
 
   @Test
-  void bloodBondsSaveIsSeenOnTheCancelledHit() {
-    bench.upgrade("taming", BloodBond.class, 1);
+  void bloodBondsSaveSpendsThePetsCooldown() {
+    BloodBond bond = bench.upgrade("taming", BloodBond.class, 1);
     PetMob wolf = PetMob.pet(bench.platform, bench.player, 1.5D, 0.5D);
     wolf.setHealth(2D);
 
     EntityDamageEvent hit = bench.adapt.post(new EntityDamageEvent(wolf, DamageCause.ENTITY_ATTACK,
         Id.minecraft("mob_attack"), 10D, FinalDamage.IDENTITY));
 
-    assertThat(PetEvents.saved(hit)).isTrue();
+    assertThat(hit.isCancelled()).isTrue();
+    assertThat(bond.saveSpent(bench.player, wolf)).isTrue();
     assertThat(wolf.health()).isEqualTo(1D);
   }
 
@@ -85,22 +91,35 @@ class PetEventsTest {
     EntityDamageEvent hit = bench.adapt.post(new EntityDamageEvent(wolf, DamageCause.ENTITY_ATTACK,
         Id.minecraft("mob_attack"), 10D, FinalDamage.IDENTITY));
 
-    assertThat(PetEvents.saved(hit)).isFalse();
+    assertThat(hit.isCancelled()).isFalse();
   }
 
   @Test
-  void aCancelledShotAtABondedOwnerIsAnInterceptByTheNearestPet() {
-    bench.upgrade("taming", BloodBond.class, 3);
+  void onlyAcceptedInterceptsNotifyDefensesWithTheChosenPetAndItsShare() {
+    BloodBond bond = bench.upgrade("taming", BloodBond.class, 3);
     PetMob near = PetMob.pet(bench.platform, bench.player, 1.5D, 0.5D);
-    PetMob.pet(bench.platform, bench.player, 6.5D, 0.5D);
+    PetMob far = PetMob.pet(bench.platform, bench.player, 6.5D, 0.5D);
     FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"), new Loc(bench.world, 8D, 62D, 0.5D)));
     EntityDamageByEntityEvent shot = new EntityDamageByEntityEvent(bench.player, arrow, arrow, DamageCause.PROJECTILE,
         Id.minecraft("arrow"), 5D, false, FinalDamage.IDENTITY);
-    shot.setCancelled(true);
-
-    assertThat(PetEvents.intercepted(shot)).isTrue();
-    assertThat(PetEvents.interceptor(bench.player)).isSameAs(near);
-    assertThat(PetEvents.interceptDamage(5D)).isEqualTo(2D);
+    List<TameInterceptor.Interception> hits = new ArrayList<>();
+    Subscription hook = TameInterceptor.onIntercept((PlayerRef owner, TameInterceptor.Interception hit) -> hits.add(hit));
+    try {
+      shot.setCancelled(true);
+      bench.adapt.post(shot);
+      assertThat(hits).isEmpty();
+      new TameInterceptor(bond).intercept(bench.player, arrow, 5D, 12D, 0.6D, 1D);
+      assertThat(hits).hasSize(1);
+      assertThat(hits.getFirst().pet()).isSameAs(near);
+      assertThat(hits.getFirst().shot()).isSameAs(arrow);
+      assertThat(hits.getFirst().damage()).isEqualTo(2D);
+      assertThat(near.health()).isEqualTo(18D);
+      assertThat(far.health()).isEqualTo(20D);
+    } finally {
+      hook.cancel();
+    }
+    new TameInterceptor(bond).intercept(bench.player, null, 5D, 12D, 0.6D, 1D);
+    assertThat(hits).hasSize(1);
   }
 
   @Test

@@ -16,6 +16,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.projectile.ThrownHit;
@@ -23,15 +24,18 @@ import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.world.BuildPayment;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.axe.BlockFling;
 import art.arcane.adapt.content.mutation.pairs.architect.BrickbatHits;
+import art.arcane.adapt.content.mutation.pairs.rift.RiftEnderStash;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -57,8 +61,14 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.RayHit;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiConsumer;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Punching a creature, or swinging at one in reach, while holding a placeable block throws one block from the stack at
@@ -75,6 +85,11 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
       "powder_snow", "pointed_dripstone", "big_dripleaf", "small_dripleaf");
   private static final double LAUNCH_CUE_LEAD = 1.5D;
   private static final Set<String> SHATTERING = Set.of("ice", "packed_ice", "blue_ice", "brittle_ice", "glass", "glass_pane");
+  private static final double RETURN_SEARCH_RADIUS = 1.5D;
+  private static final int RETURN_WAIT_TICKS = 5;
+  private static final List<BiConsumer<PlayerRef, LivingRef>> HIT_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final Map<Id, ToDoubleFunction<PlayerRef>> COOLDOWN_FACTORS = new ConcurrentHashMap<>();
+  private static final Map<Id, ToDoubleFunction<PlayerRef>> RANGE_BONUSES = new ConcurrentHashMap<>();
 
   private final Cooldowns cooldowns = cooldowns();
   private final AxeThrow throwing = new AxeThrow(this, cooldowns, new AxeThrow.Rules() {
@@ -106,6 +121,13 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
       if (target.isDead() && masterworked(owner)) {
         cooldowns.clear(owner.uuid());
       }
+      for (BiConsumer<PlayerRef, LivingRef> listener : HIT_LISTENERS) {
+        try {
+          listener.accept(owner, target);
+        } catch (Throwable error) {
+          AdaptApi.log().error("Brickbat hit listener failed", error);
+        }
+      }
     }
 
     @Override
@@ -121,7 +143,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
       Vec3 heading = ball.velocity().lengthSquared() > 1.0E-6D ? ball.velocity().normalize() : spawn.direction();
       Fx.cue(ArchitectBrickbat.this, spawn.add(heading.multiply(LAUNCH_CUE_LEAD)), new FxCue(ArchitectDeclarations.Cues.BRICK_LAUNCH, FxArgs.builder()
               .id("block", block.type()).vector("direction", heading).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner,
-          (FxEmitter fallback) -> BlockFling.launchFx(ArchitectBrickbat.this, owner, spawn, ball, block, flightTicks));
+          (FxEmitter fallback) -> BlockFling.launchFallback(fallback, ArchitectBrickbat.this, owner, ball, block, flightTicks));
       BrickbatHits.launched(owner, block.type(), ball);
     }
 
@@ -251,7 +273,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
       return;
     }
     Loc eye = p.eyeLocation();
-    RayHit hit = p.world().rayTrace(eye.position(), eye.direction().normalize(), range(getLevelPercent(level)), false,
+    RayHit hit = p.world().rayTrace(eye.position(), eye.direction().normalize(), range(p, getLevelPercent(level)), false,
         0.3D, (EntityRef candidate) -> candidate instanceof LivingRef && !candidate.uuid().equals(p.uuid()));
     if (hit != null && hit.entity() instanceof LivingRef target) {
       hurl(p, target);
@@ -302,8 +324,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
   /** Throws one block from the main hand at {@code target}; true when it flew. */
   private boolean hurl(PlayerRef p, LivingRef target) {
     ItemRef hand = p.inventory().mainHand();
-    if (!throwable(hand) || target.uuid().equals(p.uuid()) || target.tameOwner() != null || !hits(target)
-        || !target.world().equals(p.world())) {
+    if (!throwable(hand) || !aimable(p, target)) {
       return false;
     }
     int level = getActiveLevel(p);
@@ -313,15 +334,13 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
     double f = getLevelPercent(level);
     Id type = hand.type();
     double heft = heft(type);
-    long cooldown = cooldownMillis(heft, f, getConfig());
-    Loc eye = p.eyeLocation();
-    double distance = eye.position().distance(BlockFling.aimPoint(target, 0));
-    if (distance > range(f) + 1D || !cooldowns.isReady(p.uuid(), cooldown) || !p.hasLineOfSight(target)
+    long cooldown = throwWait(p, cooldownMillis(heft, f, getConfig()));
+    double distance = p.eyeLocation().position().distance(BlockFling.aimPoint(target, 0));
+    if (distance > range(p, f) + 1D || !cooldowns.isReady(p.uuid(), cooldown) || !p.hasLineOfSight(target)
         || !canDamageTarget(p, target)) {
       return false;
     }
     ItemOps items = items();
-    BlockStateRef block = items.blockState(type);
     ItemRef carried = hand.copyWithAmount(1);
     boolean[] taken = new boolean[1];
     if (!payItemCost(p, "throw", items.create(type), 1, () -> {
@@ -337,16 +356,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
     })) {
       return false;
     }
-    Loc spawn = eye.add(eye.direction().normalize().multiply(0.6D));
-    int ticks = BlockFling.flightTicks(distance, getConfig().throwSpeed);
-    Vec3 velocity = BlockFling.launch(spawn.position(), BlockFling.aimPoint(target, ticks), ticks);
-    if (BrickbatHits.carried(p)) {
-      velocity = velocity.add(p.velocity().withY(0D));
-    }
-    boolean keeps = taken[0] && !shatters(type);
-    AxeThrow.Fling fling = new AxeThrow.Fling(carried, block, carried, velocity, damage(heft, f, getConfig()), false,
-        keeps, ticks + getConfig().flightGraceTicks, null);
-    if (!throwing.fling(p, spawn, fling, getConfig().maxInFlight)) {
+    if (!fly(p, target, carried, taken[0] && !shatters(type), damage(heft, f, getConfig()))) {
       if (taken[0]) {
         giveBack(p, carried);
       }
@@ -357,6 +367,130 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
     return true;
   }
 
+  private boolean aimable(PlayerRef p, LivingRef target) {
+    return !target.uuid().equals(p.uuid()) && target.tameOwner() == null && hits(target) && target.world().equals(p.world());
+  }
+
+  private boolean fly(PlayerRef p, LivingRef target, ItemRef carried, boolean keeps, double damage) {
+    Loc eye = p.eyeLocation();
+    double distance = eye.position().distance(BlockFling.aimPoint(target, 0));
+    Loc spawn = eye.add(eye.direction().normalize().multiply(0.6D));
+    int ticks = BlockFling.flightTicks(distance, getConfig().throwSpeed);
+    Vec3 velocity = BlockFling.launch(spawn.position(), BlockFling.aimPoint(target, ticks), ticks);
+    if (BrickbatHits.carried(p)) {
+      velocity = velocity.add(p.velocity().withY(0D));
+    }
+    BlockStateRef block = items().blockState(carried.type());
+    AxeThrow.Fling fling = new AxeThrow.Fling(carried, block, carried, velocity, damage, false, keeps,
+        ticks + getConfig().flightGraceTicks, null);
+    return throwing.fling(p, spawn, fling, getConfig().maxInFlight);
+  }
+
+  /**
+   * Throws one {@code block} at {@code target} on Brickbat's arc for {@code damage}, under Brickbat's player, pet and
+   * protection rules and its natural-mob XP, with no level, range or wind-up check. A spent item is taken from the
+   * thrower's inventory and drops where it lands; an unspent one vanishes. False when the block did not fly.
+   */
+  public static boolean launch(PlayerRef thrower, ItemRef block, LivingRef target, double damage, boolean spendItem) {
+    return AdaptApi.content().adaptation(ID).orElse(null) instanceof ArchitectBrickbat brickbat
+        && brickbat.launchBlock(thrower, block, target, damage, spendItem);
+  }
+
+  private boolean launchBlock(PlayerRef thrower, ItemRef block, LivingRef target, double damage, boolean spendItem) {
+    if (!throwable(block) || !aimable(thrower, target) || !canDamageTarget(thrower, target)) {
+      return false;
+    }
+    ItemRef carried = block.copyWithAmount(1);
+    if (spendItem) {
+      ItemRef paid = BuildPayment.player(thrower).take(carried);
+      if (paid == null) {
+        return false;
+      }
+      carried = paid;
+    }
+    if (!fly(thrower, target, carried, spendItem && !shatters(carried.type()), damage)) {
+      if (spendItem) {
+        giveBack(thrower, carried);
+      }
+      return false;
+    }
+    addStat(thrower, "architect.brickbat.thrown", 1);
+    return true;
+  }
+
+  /** Runs after every Brickbat throw damaged a creature, past Brickbat's protection and friendly-fire checks. */
+  public static Subscription onHit(BiConsumer<PlayerRef, LivingRef> listener) {
+    HIT_LISTENERS.add(listener);
+    return () -> HIT_LISTENERS.remove(listener);
+  }
+
+  /** The strongest active cooldown reduction applies to the next throw. */
+  public static Subscription throwWaitFactor(Id source, ToDoubleFunction<PlayerRef> factor) {
+    COOLDOWN_FACTORS.put(source, factor);
+    return () -> COOLDOWN_FACTORS.remove(source, factor);
+  }
+
+  public static long throwWait(PlayerRef player, long baseMillis) {
+    double share = 1D;
+    for (ToDoubleFunction<PlayerRef> factor : COOLDOWN_FACTORS.values()) {
+      double offered = factor.applyAsDouble(player);
+      if (Double.isFinite(offered) && offered > 0D) {
+        share = Math.min(share, offered);
+      }
+    }
+    return Math.max(0L, Math.round(baseMillis * share));
+  }
+
+  /** Lets {@code source} raise a player's throw range; the largest of Brickbat's own and every bonus wins. */
+  public static Subscription rangeBonus(Id source, ToDoubleFunction<PlayerRef> range) {
+    RANGE_BONUSES.put(source, range);
+    return () -> RANGE_BONUSES.remove(source, range);
+  }
+
+  /**
+   * Takes back the item a landed throw dropped and hands it to {@code owner}: inventory first, then their ender chest,
+   * then their feet. A drop not on the ground yet is collected when it lands, within a few ticks. False when the throw
+   * leaves nothing to return.
+   */
+  public boolean returnBrick(PlayerRef owner, BrickbatHits.Throw hit) {
+    if (!owner.isOnline() || shatters(hit.block()) || hit.impact().world() == null) {
+      return false;
+    }
+    if (collectBrick(owner, hit)) {
+      return true;
+    }
+    AtomicBoolean collected = new AtomicBoolean();
+    for (int wait = 1; wait <= RETURN_WAIT_TICKS; wait++) {
+      AdaptApi.scheduler().runAt(hit.impact(), () -> {
+        if (!collected.get() && collectBrick(owner, hit)) {
+          collected.set(true);
+        }
+      }, wait);
+    }
+    return true;
+  }
+
+  private static boolean collectBrick(PlayerRef owner, BrickbatHits.Throw hit) {
+    if (!owner.isOnline()) {
+      return false;
+    }
+    for (EntityRef near : hit.impact().world().nearbyEntities(hit.impact().position(), RETURN_SEARCH_RADIUS,
+        RETURN_SEARCH_RADIUS, RETURN_SEARCH_RADIUS)) {
+      if (near instanceof ItemEntityRef drop && !drop.isDead() && drop.item() != null
+          && hit.block().equals(drop.item().type())) {
+        ItemRef item = drop.item().copy();
+        drop.remove();
+        for (ItemRef leftover : owner.inventory().addItem(item)) {
+          if (!RiftEnderStash.store(owner, leftover)) {
+            owner.world().dropItem(owner.location().position(), leftover);
+          }
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+
   private static void giveBack(PlayerRef p, ItemRef item) {
     for (ItemRef leftover : p.inventory().addItem(item)) {
       p.world().dropItem(p.location().position(), leftover);
@@ -364,7 +498,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
   }
 
   /** A plain placeable block: no contents, no special state, breakable, and not a thin or living thing. */
-  static boolean throwable(ItemRef hand) {
+  public static boolean throwable(ItemRef hand) {
     if (hand == null || hand.isEmpty() || !hand.type().isMinecraft() || hand.maxDamage() > 0) {
       return false;
     }
@@ -394,7 +528,7 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
    * How hard a block hits: the square root of its hardness (capped at 50) plus the base-ten log of its blast
    * resistance, so obsidian, ancient debris and anvils hit hard while wool, leaves and glass barely sting.
    */
-  static double heft(Id type) {
+  public static double heft(Id type) {
     ItemOps items = items();
     return heft(items.blockHardness(type), items.blastResistance(type));
   }
@@ -423,6 +557,14 @@ public class ArchitectBrickbat extends SimpleAdaptation<ArchitectBrickbat.Config
 
   double range(double levelPercent) {
     return getConfig().rangeBase + (levelPercent * getConfig().rangeFactor);
+  }
+
+  double range(PlayerRef p, double levelPercent) {
+    double best = range(levelPercent);
+    for (ToDoubleFunction<PlayerRef> bonus : RANGE_BONUSES.values()) {
+      best = Math.max(best, bonus.applyAsDouble(p));
+    }
+    return best;
   }
 
   private static ItemOps items() {

@@ -1,336 +1,345 @@
 {
   "adapt:enchanting/anvil_savant": {
+    "site": "workshop",
+    "view": "home",
     "set": "enchanting-anvil",
     "level": 4,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      2.2,
+      180,
+      12
+    ],
     "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
       "item replace entity {actor} hotbar.0 with minecraft:diamond_sword",
       "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':5,'minecraft:unbreaking':3,'minecraft:looting':3,'minecraft:mending':1}]",
-      "xp add {actor} 30 levels"
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 21",
+      "item replace entity {actor} hotbar.4 with minecraft:iron_pickaxe",
+      "xp set {actor} 30 levels",
+      "xp set {actor} 0 points"
     ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.95, -0.4]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 30},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 31},
-      {"verb": "window", "action": "click", "slot": 1},
-      {"verb": "wait", "ticks": 18},
-      {"verb": "window", "action": "hover", "slot": 2},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "shift", "slot": 2},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 50}
-    ],
-    "expect": {
-      "visual": "The anvil prices the diamond sword plus the four-enchantment book at 9 levels instead of the vanilla 16, the actionbar reads - 7 Levels Saved, and taking the result lowers the XP level from 30 to 21."
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
     },
-    "maxTicks": 431,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.anvil-savant.levels-saved"], "op": "delta>", "value": 0, "text": "the anvil charges fewer levels"}]
-  },
-  "adapt:enchanting/arcane_siphon": {
-    "set": "enchanting-siphon",
-    "level": 5,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-      "execute at {actor} run summon minecraft:husk ~-1.75 ~ ~-1.0 {NoAI:1b,Health:1.0f,Rotation:[-60.0f,0.0f],drop_chances:{head:0.0f}}",
-      "execute at {actor} run summon minecraft:husk ~-1.0 ~ ~-1.75 {NoAI:1b,Health:1.0f,Rotation:[-30.0f,0.0f],drop_chances:{head:0.0f}}",
-      "execute at {actor} run summon minecraft:husk ~ ~ ~-2.0 {NoAI:1b,Health:1.0f,Rotation:[0.0f,0.0f],drop_chances:{head:0.0f}}",
-      "execute at {actor} run summon minecraft:husk ~1.0 ~ ~-1.75 {NoAI:1b,Health:1.0f,Rotation:[30.0f,0.0f],drop_chances:{head:0.0f}}",
-      "execute at {actor} run summon minecraft:husk ~1.75 ~ ~-1.0 {NoAI:1b,Health:1.0f,Rotation:[60.0f,0.0f],drop_chances:{head:0.0f}}",
-      "execute at {actor} run item replace entity @e[type=minecraft:husk,distance=..4] armor.head with minecraft:diamond_helmet[minecraft:enchantments={'minecraft:protection':2}]"
+    "interest": [
+      "subject",
+      "hud"
     ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [-1.25, 1.3, -0.5]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "lookAt", "offset": [-0.5, 1.3, -1.25], "ticks": 12},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "lookAt", "offset": [0.5, 1.3, -1.5], "ticks": 12},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "lookAt", "offset": [1.5, 1.3, -1.25], "ticks": 12},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "lookAt", "offset": [2.25, 1.3, -0.5], "ticks": 12},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 14},
-      {"verb": "look", "yaw": 180, "pitch": 40, "ticks": 12},
-      {"verb": "wait", "ticks": 40}
-    ],
-    "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "enchant"
+    "control": {
+      "expect": "absent"
     },
-    "maxTicks": 360,
-    "povCapture": true,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.arcane-siphon.books-siphoned"], "op": "delta>=", "value": 1, "text": "a kill drops a siphoned book"}]
-  },
-  "adapt:enchanting/bookshelf_attunement": {
-    "set": "enchanting-table",
-    "level": 4,
-    "povCapture": true,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
-      "xp add {actor} 30 levels"
-    ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.75, -0.5]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "shift", "slot": 29},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "shift", "slot": 30},
-      {"verb": "wait", "ticks": 50},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 25}
-    ],
-    "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "enchant"
-    },
-    "maxTicks": 258,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.bookshelf-attunement.enchants-boosted"], "op": "delta>=", "value": 1, "text": "the table offer is boosted by the shelves"}]
-  },
-  "adapt:enchanting/curse_cleansing": {
-    "set": "swords-grindstone",
-    "level": 4,
-    "povCapture": true,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:enchantments={'minecraft:vanishing_curse':1,'minecraft:sharpness':2}]"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.5, -0.5]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 30},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "window", "action": "hover", "slot": 2},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "press", "hold": ["sneak"], "ticks": 100},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "window", "action": "shift", "slot": 2},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "hover", "slot": 30},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 30}
-    ],
-    "expect": {
-      "sound": "minecraft:block.grindstone.use",
-      "particle": "end_rod"
-    },
-    "maxTicks": 390,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.curse-cleansing.curses-removed"], "op": "delta>=", "value": 1, "text": "the grindstone strips the curse"}]
-  },
-  "adapt:enchanting/echo_of_knowledge": {
-    "set": "arena",
-    "level": 5,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "look", "yaw": 180, "pitch": 25}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 15},
-      {"verb": "command", "text": "execute at {actor} run summon minecraft:experience_orb ~ ~0.5 ~-4 {Value:40s}"},
-      {"verb": "wait", "ticks": 80}
-    ],
-    "expect": {
-      "sound": "minecraft:block.enchantment_table.use",
-      "particle": "enchant"
-    },
-    "maxTicks": 200,
-    "povCapture": true,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.echo-of-knowledge.levels-charged"], "op": "delta>=", "value": 1, "text": "orb XP upgrades the held book"}]
-  },
-  "adapt:enchanting/grindstone_recovery": {
-    "set": "swords-grindstone",
-    "level": 5,
-    "povCapture": true,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "give {actor} minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':2}] 8"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.5, -0.5]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 30},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "hover", "slot": 2},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "shift", "slot": 2},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "click", "slot": 31},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 2},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "click", "slot": 32},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 2},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "click", "slot": 33},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 2},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "click", "slot": 34},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 2},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "click", "slot": 35},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 2},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "click", "slot": 36},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 2},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "window", "action": "shift", "slot": 2},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 25}
-    ],
-    "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "enchant"
-    },
-    "maxTicks": 679,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.grindstone-recovery.enchants-recovered"], "op": "delta>=", "value": 1, "text": "grinding recovers an enchantment onto a book"}]
-  },
-  "adapt:enchanting/infusion_transfer": {
-    "set": "enchanting-anvil",
-    "level": 5,
-    "povCapture": true,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':3,'minecraft:looting':2}]",
-      "xp add {actor} 10 levels"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.95, -0.4]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 30},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 31},
-      {"verb": "window", "action": "click", "slot": 1},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "window", "action": "click", "slot": 0, "button": 1},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "click", "slot": 0, "button": 1},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 25}
-    ],
-    "expect": {
-      "sound": "minecraft:block.anvil.use",
-      "particle": "enchant"
-    },
-    "maxTicks": 422,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.infusion-transfer.transfers"], "op": "delta>=", "value": 1, "text": "the anvil moves the enchantment to the sword"},
-               {"probe": "snapshot", "path": ["knowledge", "level"], "op": "delta<", "value": 0, "text": "the transfer charges levels"}]
-  },
-  "adapt:enchanting/lapis_return": {
-    "set": "enchanting-library",
-    "level": 3,
-    "povCapture": true,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
-      "xp set {actor} 30 levels"
-    ],
-    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
       {
         "verb": "slot",
         "index": 0
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.75,
-          -0.5
-        ]
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 20
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          0.8,
+          -0.5
+        ]
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "window",
-        "action": "list"
+        "action": "shift",
+        "slot": 30
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 31
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 2
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 30
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "xp query {actor} levels",
+        "op": "became",
+        "pattern": "has (19|2[0-3]) experience levels",
+        "at": "result",
+        "control": true,
+        "text": "the sword and four-enchantment book cost about 8 levels, where the vanilla anvil takes 16 and leaves 14"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "enchanting.anvil-savant.levels-saved"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "at": "result",
+        "text": "Anvil Savant records the levels it saved"
+      }
+    ],
+    "expect": {
+      "visual": "At the workshop anvil the actor combines a diamond sword with a four-enchantment book; the cost reads about 8 levels instead of 16, and after taking the sword the XP level drops from 30 to 22."
+    }
+  },
+  "adapt:enchanting/arcane_siphon": {
+    "site": "meadow-plains",
+    "view": "home",
+    "set": "arena",
+    "level": 5,
+    "rig": "the book drop is 50% at most; the take needs the drop every time, so the chance is set to 1",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      8
+    ],
+    "pre": [
+      "execute at {actor} run fill ~-2 ~ ~-6 ~2 ~1 ~-1 minecraft:air replace minecraft:tall_grass",
+      "execute at {actor} run fill ~-2 ~ ~-6 ~2 ~1 ~-1 minecraft:air replace minecraft:short_grass",
+      "adaptqa demo config {actor} adapt:enchanting/arcane_siphon dropChanceBase 1",
+      "adaptqa demo config {actor} adapt:enchanting/arcane_siphon maxDropChance 1",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':2}]",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 17",
+      "item replace entity {actor} hotbar.3 with minecraft:shield",
+      "item replace entity {actor} armor.chest with minecraft:iron_chestplate",
+      "adaptqa demo walkin siphonZ 0.5 0 -4.0 minecraft:zombie {Health:4f,equipment:{head:{id:\"minecraft:iron_helmet\",components:{\"minecraft:enchantments\":{\"minecraft:protection\":3}}},chest:{id:\"minecraft:iron_chestplate\",components:{\"minecraft:enchantments\":{\"minecraft:fire_protection\":2}}}},drop_chances:{head:0.0f,chest:0.0f}}",
+      "attribute @e[tag=siphonZ,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {
+      "target": "tag:siphonZ"
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          0.2,
+          -2.0
+        ]
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:siphonZ",
+          "within": 4
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "spar",
+        "target": "tag:siphonZ",
+        "swings": 1,
+        "range": [
+          2.38,
+          3.06
+        ],
+        "trigger": 1,
+        "timeout": 60
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.2,
+          -2.0
+        ],
+        "style": "pursuit",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 14,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..6,nbt={Item:{id:\"minecraft:enchanted_book\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the armoured zombie drops an enchanted book siphoned from its gear; a vanilla zombie never does"
+      }
+    ],
+    "expect": {
+      "visual": "In the plains a zombie in enchanted iron armour walks up; two sword swings drop it and violet glyphs lift off its armour into the actor while an enchanted book pops out with the drops."
+    }
+  },
+  "adapt:enchanting/bookshelf_attunement": {
+    "site": "workshop",
+    "view": "square",
+    "set": "enchanting-table",
+    "level": 4,
+    "start": [
+      0.5,
+      0,
+      2.2,
+      180,
+      12
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:golden_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
+      "xp set {actor} 30 levels"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.9,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 165,
+        "pitch": 14
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          0.8,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "window",
@@ -343,316 +352,1627 @@
         "slot": 30
       },
       {
-        "verb": "wait",
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "point",
+        "x": 352,
+        "y": 157,
+        "ticks": 15
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo offers {actor}",
+        "op": "became",
+        "pattern": "OFFERS \\S+ \\S+ (1[2-9]|[23][0-9]):",
+        "at": "result",
+        "control": true,
+        "text": "a table with no shelves offers a level 12 or higher top enchant; bare, vanilla tops out at 8"
+      }
+    ],
+    "expect": {
+      "visual": "A golden sword in a bare enchanting table gets an offer costing at least twelve levels without any surrounding shelves."
+    }
+  },
+  "adapt:enchanting/curse_cleansing": {
+    "site": "workshop",
+    "view": "home",
+    "shot": "both",
+    "set": "swords-grindstone",
+    "level": 4,
+    "start": [
+      0.5,
+      0,
+      2.2,
+      180,
+      12
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:enchantments={'minecraft:vanishing_curse':1,'minecraft:sharpness':4}]",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 15",
+      "item replace entity {actor} hotbar.3 with minecraft:shield"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.8,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 194,
+        "pitch": 14
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          0.8,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 30,
+        "pause": 5
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
         "ticks": 40
       },
       {
         "verb": "window",
-        "action": "list"
+        "action": "shift",
+        "slot": 2
       },
       {
-        "verb": "window",
-        "action": "hover",
-        "slot": 1
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "wait",
-        "ticks": 25
+        "verb": "idle",
+        "ticks": 8
       },
       {
-        "verb": "window",
-        "action": "button",
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "point",
+        "x": 248,
+        "y": 255,
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':4}] 0",
+        "op": "became",
+        "pattern": "Found 1 matching",
+        "at": "result",
+        "control": true,
+        "text": "the sword comes back with Sharpness IV and no curse; a vanilla grindstone keeps the curse and strips the Sharpness"
+      }
+    ],
+    "expect": {
+      "visual": "At the grindstone the actor puts in a Sharpness IV sword carrying Curse of Vanishing, crouches and takes the result; the curse burns off and the sword in the hotbar still reads Sharpness IV."
+    }
+  },
+  "adapt:enchanting/echo_of_knowledge": {
+    "site": "meadow-plains",
+    "view": "south-field",
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      10
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':1}]",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "execute at {actor} run summon minecraft:experience_orb ~-0.4 ~0.2 ~-8.2 {Value:14s}",
+      "execute at {actor} run summon minecraft:experience_orb ~0.5 ~0.2 ~-8.55 {Value:14s}",
+      "execute at {actor} run summon minecraft:experience_orb ~0.1 ~0.2 ~-8.84 {Value:14s}"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.3,
+        -6.0
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
         "index": 0
-      },
+      }
+    ],
+    "beats": [
       {
-        "verb": "wait",
-        "ticks": 5
-      },
-      {
-        "verb": "window",
-        "action": "close"
+        "verb": "slot",
+        "index": 1
       },
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 85,
-        "ticks": 4
+        "pitch": 15,
+        "ticks": 9,
+        "style": "pursuit"
       },
       {
-        "verb": "wait",
-        "ticks": 30
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 18
       },
       {
-        "verb": "click",
-        "key": "inventory"
+        "verb": "waitFor",
+        "sound": "minecraft:entity.experience_orb.pickup",
+        "timeout": 40
       },
       {
-        "verb": "wait",
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 25,
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
         "ticks": 10
       },
       {
-        "verb": "window",
-        "action": "list"
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 13,
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':2}] 0",
+        "op": "became",
+        "pattern": "Found 1 matching",
+        "at": "result",
+        "control": true,
+        "text": "the held Sharpness I book turns into Sharpness II from the XP it soaked up"
+      }
+    ],
+    "expect": {
+      "visual": "In the plains the actor switches to a Sharpness I book and walks over the XP orbs left in the grass; the orbs stream into the book, it flares, and the book now reads Sharpness II."
+    }
+  },
+  "adapt:enchanting/grindstone_recovery": {
+    "site": "workshop",
+    "view": "home",
+    "set": "swords-grindstone",
+    "level": 5,
+    "rig": "recovery is 35% at most; the take needs the recovered book every time, so the chance is set to 1",
+    "start": [
+      0.5,
+      0,
+      2.2,
+      180,
+      12
+    ],
+    "pre": [
+      "adaptqa demo config {actor} adapt:enchanting/grindstone_recovery recoverChanceBase 1",
+      "adaptqa demo config {actor} adapt:enchanting/grindstone_recovery maxRecoverChance 1",
+      "item replace entity {actor} hotbar.0 with minecraft:golden_sword[minecraft:enchantments={'minecraft:sharpness':3,'minecraft:looting':2}]",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 18"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.8,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          0.8,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "window",
-        "action": "hover",
-        "slot": 36
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
+        "action": "shift",
+        "slot": 30
       },
       {
         "verb": "window",
-        "action": "hover",
-        "slot": 37
+        "action": "shift",
+        "slot": 2
       },
       {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 30
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:enchanted_book 0",
+        "op": "became",
+        "pattern": "Found 1 matching",
+        "at": "result",
+        "control": true,
+        "text": "grinding the sword leaves an enchanted book of one of its enchantments; a vanilla grindstone only gives XP"
+      }
+    ],
+    "expect": {
+      "visual": "At the grindstone the actor grinds down an enchanted golden sword; besides the plain sword, an enchanted book carrying one of its enchantments lands in the hotbar."
+    }
+  },
+  "adapt:enchanting/infusion_transfer": {
+    "site": "workshop",
+    "view": "home",
+    "set": "enchanting-anvil",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.2,
+      180,
+      12
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:golden_sword[minecraft:enchantments={'minecraft:sharpness':4,'minecraft:unbreaking':1},minecraft:damage=25]",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "xp set {actor} 20 levels"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          0.8,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
       },
       {
         "verb": "window",
-        "action": "close"
+        "action": "shift",
+        "slot": 30
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 31
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 0,
+        "button": 1
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 30
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':4}] 0",
+        "op": "became",
+        "pattern": "Found 1 matching",
+        "at": "settled",
+        "control": true,
+        "text": "the plain iron sword now carries Sharpness IV from the golden sword; a vanilla anvil cannot combine two different swords"
+      }
+    ],
+    "expect": {
+      "visual": "At the anvil the actor puts a plain iron sword beside a worn golden sword with Sharpness IV and right-clicks the iron sword; violet script runs across and the iron sword now reads Sharpness IV."
+    }
+  },
+  "adapt:enchanting/lapis_return": {
+    "site": "workshop",
+    "view": "rise",
+    "set": "enchanting-library",
+    "level": 3,
+    "rig": "the refund is 30% at most; the take needs it every time, so the chance is set to 1",
+    "start": [
+      0.5,
+      0,
+      1.45,
+      180,
+      12
+    ],
+    "pre": [
+      "adaptqa demo config {actor} adapt:enchanting/lapis_return refundChanceBase 1",
+      "adaptqa demo config {actor} adapt:enchanting/lapis_return maxRefundChance 1",
+      "item replace entity {actor} hotbar.0 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 9",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 20",
+      "xp set {actor} 30 levels"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.9,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 165,
+        "pitch": 13
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
+          0.73,
+          -0.5
+        ],
+        "aimError": 0.4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 29
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 30
+      },
+      {
+        "verb": "window",
+        "action": "button",
+        "index": 2
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "point",
+        "x": 248,
+        "y": 255,
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:lapis_lazuli 0",
+        "op": "became",
+        "pattern": "Found 3 matching",
+        "at": "result",
+        "control": true,
+        "text": "the three lapis the top enchant spent fly back into the hotbar; vanilla keeps them"
+      }
+    ],
+    "expect": {
+      "visual": "Put the pickaxe and lapis into the table, take the third enchantment and follow the three refunded lapis to the hotbar."
+    }
+  },
+  "adapt:enchanting/offer_reroll": {
+    "site": "workshop",
+    "view": "rise",
+    "shot": "both",
+    "set": "enchanting-library",
+    "level": 4,
+    "start": [
+      0.5,
+      0,
+      1.9,
+      180,
+      12
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 24",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
+      "xp set {actor} 40 levels"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.9,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 13
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.05,
+        "face": [
+          0.5,
           0.75,
           -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 29
+      },
+      {
+        "verb": "point",
+        "x": 350,
+        "y": 157,
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
         ],
         "ticks": 12
       },
       {
-        "verb": "wait",
-        "ticks": 30
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.82,
+          -0.45
+        ],
+        "aimError": 0.5
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 29
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "point",
+        "x": 348,
+        "y": 157,
+        "ticks": 16
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 295,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "knowledge",
+          "seed"
+        ],
+        "op": "changed",
+        "at": "result",
+        "control": true,
+        "text": "the crouching click gives the table a new enchantment seed without enchanting anything, which vanilla cannot do"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "enchanting.offer-reroll.rerolls"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "at": "result",
+        "text": "the reroll is counted"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo offers {actor}",
+        "op": "became",
+        "pattern": "OFFERS \\d+:\\S+ \\d+:\\S+ \\d+:",
+        "at": "result",
+        "text": "The same sword is back on the table with all three enchantment rows available after the reroll."
       }
     ],
     "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "glow"
+      "visual": "Read the offers for the sword, close the table and crouch to reroll. Reopen the table and check the new third offer on the same sword."
     },
-    "maxTicks": 520,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.lapis-return.lapis-saved"], "op": "delta>", "value": 0, "text": "enchanting refunds lapis"}]
-  },
-  "adapt:enchanting/offer_reroll": {
-    "set": "enchanting-library",
-    "level": 4,
-    "povCapture": true,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
-      "xp add {actor} 30 levels"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.75, -0.5]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "shift", "slot": 29},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "shift", "slot": 30},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 20},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "click", "key": "use"},
-      {"verb": "lookAt", "offset": [0.5, 1.4, -0.5], "ticks": 12},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "lookAt", "offset": [0.5, 0.75, -0.5], "ticks": 12},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "shift", "slot": 29},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "shift", "slot": 30},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 20}
-    ],
-    "expect": {
-      "sound": "minecraft:block.enchantment_table.use",
-      "particle": "portal"
-    },
-    "maxTicks": 420,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.offer-reroll.rerolls"], "op": "delta>=", "value": 1, "text": "the sneak use rerolls the offers"},
-               {"probe": "snapshot", "path": ["knowledge", "seed"], "op": "changed", "text": "the enchantment seed changes"}]
+    "length": "Compare the enchantment rows on the same plain sword before and after paying to reroll. Both visits to the table are shown.",
+    "longWait": "The second table visit includes putting the unchanged sword back into the slot and reading the new offers."
   },
   "adapt:enchanting/quick_enchant": {
+    "site": "workshop",
+    "view": "square",
     "set": "enchanting-chest",
     "level": 7,
-    "povCapture": true,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':3,'minecraft:unbreaking':2}]"
+    "start": [
+      0.5,
+      0,
+      2.2,
+      180,
+      12
     ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.4 with minecraft:enchanted_book[minecraft:stored_enchantments={\"minecraft:sharpness\":3,\"minecraft:unbreaking\":2}]"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.8,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.5, -0.5]}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "window", "action": "click", "slot": 55},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "window", "action": "click", "slot": 54},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "hover", "slot": 54},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 13
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.55,
+          -0.5
+        ],
+        "aimError": 0.45
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 58,
+        "pause": 6
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 54,
+        "pause": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "point",
+        "x": 243,
+        "y": 251,
+        "ticks": 11
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':3,'minecraft:unbreaking':2}] 0",
+        "op": "became",
+        "pattern": "Found 1 matching",
+        "at": "result",
+        "control": true,
+        "text": "clicking the book onto the sword enchants it with no anvil; vanilla just swaps the two items"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.enchantment_table.use",
-      "particle": "enchant"
-    },
-    "maxTicks": 326,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.quick-enchant.books-applied"], "op": "delta>=", "value": 1, "text": "the cursor book enchants the sword"}]
+      "visual": "At the chest, take the enchanted book from the hotbar and click the sword. Hover the finished sword to read Sharpness III and Unbreaking II."
+    }
   },
   "adapt:enchanting/rune_sight": {
+    "site": "workshop",
+    "view": "rise",
     "set": "enchanting-library",
     "level": 3,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      1.45,
+      180,
+      12
+    ],
     "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
       "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
       "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
-      "xp add {actor} 30 levels"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.75, -0.5]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "shift", "slot": 30},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "shift", "slot": 29},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 50}
-    ],
-    "expect": {
-      "visual": "With the sword in the enchanting table, the actionbar names the enchantment, level and cost behind each of the three offers (for example sharpness 3 (21)) and stays readable after the screen closes."
-    },
-    "maxTicks": 268,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.rune-sight.offers-revealed"], "op": "delta>=", "value": 1, "text": "the table reveals hidden offers"}]
-  },
-  "adapt:enchanting/soul_link": {
-    "set": "enchanting-anvil",
-    "level": 5,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={'minecraft:efficiency':3}]",
-      "xp add {actor} 3 levels",
-      "execute at {actor} run spawnpoint {actor} ~ ~ ~",
-      "execute at {actor} run gamerule keep_inventory false",
-      "execute at {actor} run gamerule immediate_respawn true"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.95, -0.4]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 20},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "hit", "amount": 100},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "look", "yaw": 180, "pitch": 35, "ticks": 12},
-      {"verb": "wait", "ticks": 50},
-      {"verb": "command", "text": "execute at {actor} run gamerule keep_inventory true"},
-      {"verb": "command", "text": "execute at {actor} run gamerule immediate_respawn false"},
-      {"verb": "wait", "ticks": 10}
-    ],
-    "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "totem_of_undying"
-    },
-    "maxTicks": 272,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.soul-link.items-saved"], "op": "delta>=", "value": 1, "text": "the marked pickaxe survives death"}]
-  },
-  "adapt:enchanting/tome_rebinding": {
-    "set": "enchanting-anvil",
-    "level": 5,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':3,'minecraft:unbreaking':2,'minecraft:looting':2}]",
-      "xp add {actor} 5 levels"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.95, -0.4]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 15},
-      {"verb": "click", "key": "drop"},
-      {"verb": "wait", "ticks": 60}
-    ],
-    "expect": {
-      "sound": "minecraft:item.book.page_turn",
-      "particle": "enchant"
-    },
-    "maxTicks": 180,
-    "povCapture": true,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.tome-rebinding.books-split"], "op": "delta>=", "value": 1, "text": "the tossed tome splits into single books"},
-               {"probe": "snapshot", "path": ["knowledge", "level"], "op": "delta<", "value": 0, "text": "the split charges levels"}]
-  },
-  "adapt:enchanting/xp_return": {
-    "set": "enchanting-library",
-    "level": 7,
-    "povCapture": true,
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
-      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 19",
       "xp set {actor} 30 levels"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        0.9,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "skip": "the revealed enchantments show only as text in the actionbar and offer tooltips, and no probe reads either"
+    },
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.75, -0.5]}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 20},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "shift", "slot": 29},
-      {"verb": "window", "action": "shift", "slot": 30},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "button", "index": 0},
-      {"verb": "wait", "ticks": 35},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 35},
-      {"verb": "window", "action": "shift", "slot": 0},
-      {"verb": "wait", "ticks": 50},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 60}
+      {
+        "verb": "look",
+        "yaw": 164,
+        "pitch": 16
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.73,
+          -0.5
+        ],
+        "aimError": 0.4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 29
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 30
+      },
+      {
+        "verb": "point",
+        "x": 353,
+        "y": 120,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "point",
+        "x": 349,
+        "y": 157,
+        "ticks": 11
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "point",
+        "x": 356,
+        "y": 139,
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo offers {actor}",
+        "op": "became",
+        "pattern": "OFFERS [0-9]+:",
+        "at": "result",
+        "text": "the table shows offers for the sword"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "enchanting.rune-sight.offers-revealed"
+        ],
+        "op": "delta>=",
+        "value": 2,
+        "at": "result",
+        "text": "the table names the enchantments behind more than one offer"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "happy_villager"
+      "visual": "Inspect the sword and lapis in the library, then compare the named enchantment clues on the table rows without spending either item."
     },
-    "maxTicks": 420,
-    "assert": [{"probe": "snapshot", "path": ["stats", "enchanting.xp-return.levels-saved"], "op": "delta>", "value": 0, "text": "enchanting returns experience"}]
+    "adaptHud": true
+  },
+  "adapt:enchanting/soul_link": {
+    "site": "workshop",
+    "view": "home",
+    "shot": "both",
+    "set": "enchanting-anvil",
+    "level": 5,
+    "hitReason": "the clip tests what survives a death, and nothing at the workshop kills a player on cue",
+    "hurt": "the actor dies on purpose to show the linked pickaxe come back",
+    "start": [
+      0.5,
+      0,
+      2.2,
+      180,
+      12
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:enchantments={'minecraft:efficiency':3}]",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 22",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 30",
+      "xp set {actor} 15 levels",
+      "execute at {actor} run spawnpoint {actor} ~ ~ ~1 180",
+      "gamerule keep_inventory false",
+      "gamerule immediate_respawn true"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          0.9,
+          -0.5
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "hit",
+        "amount": 100
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 17
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 175,
+        "pitch": 26
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:diamond_pickaxe 0",
+        "op": "match",
+        "pattern": "Found 1 matching",
+        "at": "result",
+        "control": true,
+        "text": "after the death the linked pickaxe is back in the inventory; without the link it lies on the ground with everything else"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..8,nbt={Item:{id:\"minecraft:bread\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "the actor really died: the rest of the hotbar is scattered on the ground"
+      }
+    ],
+    "expect": {
+      "visual": "The actor crouches and right-clicks the anvil holding an Efficiency pickaxe to soul-link it, then dies; on respawn the bread, torches and cobblestone lie scattered in the grass but the pickaxe is back in hand."
+    },
+    "povSubject": {
+      "point": [
+        0.5,
+        0.9,
+        -0.47
+      ]
+    }
+  },
+  "adapt:enchanting/tome_rebinding": {
+    "site": "workshop",
+    "view": "home",
+    "set": "enchanting-anvil",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.15,
+      180,
+      10
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:enchanted_book[minecraft:stored_enchantments={'minecraft:sharpness':3,'minecraft:unbreaking':2,'minecraft:looting':2}]",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 13",
+      "xp set {actor} 15 levels"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.1,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 169,
+        "pitch": 16,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          0.9,
+          -0.5
+        ]
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.95,
+          -0.4
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "drop"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.0,
+          -0.2
+        ]
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.12,
+          0.94,
+          -0.32
+        ],
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..6,nbt={Item:{id:\"minecraft:enchanted_book\"}}]",
+        "op": "became",
+        "pattern": "Test passed[.,] [Cc]ount: 3\\b",
+        "at": "result",
+        "control": true,
+        "text": "The tossed book separates into three enchanted books on the anvil. An ordinary drop leaves one."
+      }
+    ],
+    "expect": {
+      "visual": "Holding a three-enchantment book, the actor tosses it at the anvil; it splits in the air and three single-enchantment books drop on the anvil."
+    }
+  },
+  "adapt:enchanting/xp_return": {
+    "site": "workshop",
+    "view": "rise",
+    "set": "enchanting-library",
+    "level": 7,
+    "start": [
+      0.5,
+      0,
+      1.45,
+      180,
+      12
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:lapis_lazuli 16",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
+      "xp set {actor} 30 levels",
+      "xp set {actor} 0 points"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.9,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 16
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.73,
+          -0.5
+        ],
+        "aimError": 0.4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 29
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 30
+      },
+      {
+        "verb": "window",
+        "action": "button",
+        "index": 2
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 192,
+        "pitch": 26
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "xp query {actor} points",
+        "op": "became",
+        "pattern": "has ([1-9][0-9]*) experience points",
+        "at": "result",
+        "control": true,
+        "text": "after the 3-level enchant an orb puts points back into the bar; vanilla leaves it empty at level 27"
+      }
+    ],
+    "expect": {
+      "visual": "The actor enchants a sword with the top offer; green XP swirls off the table, an orb pops at their feet and the emptied XP bar refills part way."
+    }
   }
 }

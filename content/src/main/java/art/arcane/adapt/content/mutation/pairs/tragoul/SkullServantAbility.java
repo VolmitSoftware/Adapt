@@ -18,54 +18,43 @@ import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
-import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A servant raised with a wither skeleton skull in the off hand spends the skull and wears it, and its hits wither
- * what they strike. The servant keeps its skeleton body: the pack can only raise skeletons.
+ * A servant raised while the ability is ready wears a head the subclass names, without spending anything, and its hits
+ * may wither what they strike. The servant keeps its skeleton body: the pack can only raise skeletons.
  */
 abstract class SkullServantAbility<C extends PairAbility.Config> extends ServantRaiseAbility<C> {
-  private static final Id SKULL = Id.minecraft("wither_skeleton_skull");
+  private static final Id WITHER_SKULL = Id.minecraft("wither_skeleton_skull");
   private static final Id WITHER = Id.minecraft("wither");
   private static final int MAX_TRACKED = 256;
 
-  private final Map<UUID, Integer> crowned = new ConcurrentHashMap<>();
+  private final Map<UUID, Crown> crowned = new ConcurrentHashMap<>();
 
   protected SkullServantAbility(MutationSlot slot, Class<C> config, Id icon) {
     super(slot, config, icon);
   }
 
   @Override
-  protected boolean ready(PlayerRef player) {
-    ItemRef off = player.inventory().offHand();
-    return off != null && !off.isEmpty() && SKULL.equals(off.type());
-  }
-
-  @Override
   public Outcome run(BlockUse use) {
     MobRef servant = context(MobRef.class);
     PlayerRef player = use.player();
-    ItemRef off = player.inventory().offHand();
-    if (servant == null || !servant.isValid() || off == null || off.isEmpty() || !SKULL.equals(off.type())) {
+    Id head = crown(player);
+    if (servant == null || !servant.isValid() || head == null) {
       return Outcome.MISSED;
     }
-    if (player.gameMode() != GameMode.CREATIVE) {
-      off.setAmount(off.amount() - 1);
-      player.inventory().setOffHand(off.amount() <= 0 ? AdaptApi.platform().host().items().empty() : off);
-    }
-    servant.setEquipment(EquipmentSlot.HEAD, AdaptApi.platform().host().items().create(SKULL));
+    servant.setEquipment(EquipmentSlot.HEAD, AdaptApi.platform().host().items().create(head));
     servant.setEquipmentDropChance(EquipmentSlot.HEAD, 0F);
     if (crowned.size() >= MAX_TRACKED) {
       crowned.keySet().removeIf((UUID id) -> {
@@ -73,13 +62,14 @@ abstract class SkullServantAbility<C extends PairAbility.Config> extends Servant
         return entity == null || !entity.isValid() || entity.isDead();
       });
     }
-    crowned.put(servant.uuid(), use.level());
+    crowned.put(servant.uuid(), new Crown(use.level(), head));
     crown(servant, use.level());
     Fx.attach(this, servant, FxCue.of(aura()), FxKind.AESTHETIC, player);
-    TragoulCues.play(this, servant.location().add(0, 1.6D, 0), TragOulDeclarations.CUE_SKULL_CROWN, FxArgs.EMPTY,
-        FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
+    boolean wither = WITHER_SKULL.equals(head);
+    TragoulCues.play(this, servant.location().add(0, 1.6D, 0), TragOulDeclarations.CUE_SKULL_CROWN,
+        FxArgs.builder().id("head", head).build(), FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
             .burst(Particles.SOUL_FIRE_FLAME, 10, 0.3D)
-            .sound(Sounds.ENTITY_WITHER_SKELETON_HURT, 0.8F, 0.7F));
+            .sound(wither ? Sounds.ENTITY_WITHER_SKELETON_HURT : Sounds.ENTITY_SKELETON_AMBIENT, 0.8F, 0.7F));
     return Outcome.INSTANT;
   }
 
@@ -88,8 +78,8 @@ abstract class SkullServantAbility<C extends PairAbility.Config> extends Servant
     if (!(e.damager() instanceof MobRef servant) || !(e.entity() instanceof LivingRef victim)) {
       return;
     }
-    Integer level = crowned.get(servant.uuid());
-    int ticks = level == null ? 0 : witherTicks(level);
+    Crown crown = crowned.get(servant.uuid());
+    int ticks = crown == null ? 0 : witherTicks(crown.level(), crown.head());
     if (ticks > 0 && !victim.isDead()) {
       victim.addEffect(EffectInstance.of(WITHER, ticks, 0));
       TragoulCues.play(this, victim.location().add(0, victim.height() * 0.6D, 0), TragOulDeclarations.CUE_WITHER_FLASH,
@@ -98,6 +88,9 @@ abstract class SkullServantAbility<C extends PairAbility.Config> extends Servant
     }
   }
 
+  /** The head a servant raised now by the player wears, read at the raise; null to leave it plain. */
+  protected abstract @Nullable Id crown(PlayerRef player);
+
   /** The cue the worn skull carries on the servant while it lives. */
   protected abstract Id aura();
 
@@ -105,6 +98,9 @@ abstract class SkullServantAbility<C extends PairAbility.Config> extends Servant
   protected void crown(MobRef servant, int level) {
   }
 
-  /** Ticks of Wither each hit of a crowned servant leaves at {@code level}; 0 for none. */
-  protected abstract int witherTicks(int level);
+  /** Ticks of Wither each hit of a servant crowned with {@code head} at {@code level} leaves; 0 for none. */
+  protected abstract int witherTicks(int level, Id head);
+
+  private record Crown(int level, Id head) {
+  }
 }

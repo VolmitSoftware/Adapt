@@ -14,7 +14,7 @@ public enum GolemRuneType {
   BULWARK("bulwark");
 
   public static final int MIN_TIER = 1;
-  public static final int MAX_TIER = 3;
+  public static final int MAX_TIER = 4;
 
   private final String id;
 

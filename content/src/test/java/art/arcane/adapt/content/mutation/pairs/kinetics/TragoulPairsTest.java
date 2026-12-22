@@ -18,6 +18,8 @@ import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
@@ -103,18 +105,19 @@ class TragoulPairsTest {
     return bystander.damageTaken() - before;
   }
 
-  @Test
-  void lanceDrainHealsYouOnARunningHit() {
-    k.learn(AbilitySlot.SECOND, 1, LanceDrain.class);
+  @ParameterizedTest
+  @CsvSource({"1, 0.24, 10.75", "1, 0.30, 11.5", "2, 0.30, 12", "3, 0.30, 13", "3, 0.36, 13"})
+  void lanceDrainHealsYouOnARunningHit(int level, double speed, double expectedHealth) {
+    k.learn(AbilitySlot.SECOND, level, LanceDrain.class);
     k.bench.upgrade("kinetics", Lancer.class, 1);
     k.holdSpear();
     k.bench.player.setHealth(10D);
     Loc from = k.bench.player.location();
-    k.bench.adapt.post(new PlayerMoveEvent(k.bench.player, from, from.add(0.3D, 0D, 0D)));
+    k.bench.adapt.post(new PlayerMoveEvent(k.bench.player, from, from.add(speed, 0D, 0D)));
 
     k.bench.kit.hit(k.bench.player, k.zombie(0.5D, 2.5D), 4D, false);
 
-    assertThat(k.bench.player.health()).isCloseTo(11D, within(1.0E-9D));
+    assertThat(k.bench.player.health()).isCloseTo(expectedHealth, within(1.0E-9D));
   }
 
   @Test

@@ -1,10 +1,18 @@
 package art.arcane.adapt.content.golem;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.content.golem.node.NodeContainers;
+import art.arcane.adapt.content.golem.node.NodeIndex;
+import art.arcane.adapt.content.golem.node.NodeKey;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,16 +20,19 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.DoubleSupplier;
 
 public final class GolemHandle {
   private final MobRef entity;
   private final UUID entityId;
   private final GolemState state;
   private final GolemPlatform platform;
+  private final GolemHeldTool heldTool = new GolemHeldTool(this);
   private final GolemWritePolicy writePolicy = new GolemWritePolicy();
   private volatile boolean dormant = true;
   private volatile ChunkPosition position;
   private volatile boolean validated;
+  private volatile boolean summoned;
   private volatile boolean retired;
   private volatile GolemStatPlan appliedStats;
   private volatile int patinaStage;
@@ -65,6 +76,84 @@ public final class GolemHandle {
     return state;
   }
 
+  public GolemMode mode() {
+    return state.mode();
+  }
+
+  /** The loaded home chest the owner may open, or null. */
+  public @Nullable InventoryRef homeInventory() {
+    GolemAnchor chest = state.homeChest();
+    WorldRef world = entity.world();
+    if (chest == null || world == null || !chest.world().equals(world.uid())) {
+      return null;
+    }
+    return accessibleContainer(world, chest.x(), chest.y(), chest.z());
+  }
+
+  /** The container of the nearest of the owner's nodes within {@code radius} that the owner may open, or null. */
+  public @Nullable InventoryRef nearestNode(double radius) {
+    WorldRef world = entity.world();
+    if (world == null || radius <= 0D) {
+      return null;
+    }
+    Loc here = entity.location();
+    List<NodeIndex.Entry> near = new ArrayList<>(platform.nodesNear(world.uid(), here.x(), here.y(), here.z(), radius));
+    near.sort((NodeIndex.Entry a, NodeIndex.Entry b) -> Double.compare(distanceSquared(a.key(), here), distanceSquared(b.key(), here)));
+    for (NodeIndex.Entry entry : near) {
+      if (!owner().equals(entry.record().owner())) {
+        continue;
+      }
+      InventoryRef inventory = accessibleContainer(world, entry.key().x(), entry.key().y(), entry.key().z());
+      if (inventory != null) {
+        return inventory;
+      }
+    }
+    return null;
+  }
+
+  /** Moves what fits of {@code items} into the home chest; returns the number of items moved. */
+  public int depositHome(List<ItemRef> items) {
+    InventoryRef inventory = homeInventory();
+    if (inventory == null) {
+      return 0;
+    }
+    int moved = 0;
+    for (ItemRef item : items) {
+      if (item == null || item.isEmpty()) {
+        continue;
+      }
+      int left = 0;
+      for (ItemRef rest : inventory.addItem(item.copy())) {
+        left += rest == null ? 0 : rest.amount();
+      }
+      moved += Math.max(0, item.amount() - left);
+    }
+    return moved;
+  }
+
+  /** Takes up to {@code amount} items of {@code type} out of the home chest; returns the number taken. */
+  public int takeHome(Id type, int amount) {
+    InventoryRef inventory = amount <= 0 ? null : homeInventory();
+    return inventory == null ? 0 : inventory.removeItem(type, amount);
+  }
+
+  private @Nullable InventoryRef accessibleContainer(WorldRef world, int x, int y, int z) {
+    Loc at = new Loc(world, x, y, z);
+    Adaptation<?> policy = platform.bindingPolicy();
+    PlayerRef player = platform.player(owner());
+    if (policy == null || player == null || !platform.owns(at) || !policy.canAccessChest(player, at)) {
+      return null;
+    }
+    return NodeContainers.inventory(world.blockAt(x, y, z)).orElse(null);
+  }
+
+  private static double distanceSquared(NodeKey key, Loc here) {
+    double dx = key.x() + 0.5D - here.x();
+    double dy = key.y() + 0.5D - here.y();
+    double dz = key.z() + 0.5D - here.z();
+    return dx * dx + dy * dy + dz * dz;
+  }
+
   public boolean isDormant() {
     return dormant;
   }
@@ -93,6 +182,25 @@ public final class GolemHandle {
     return toolNote;
   }
 
+  /** True for the temporary golem a pair summoned: it takes no roster slot and gives no loot, XP, node work, leash, Crook pickup or iron repair. */
+  public boolean summoned() {
+    return summoned;
+  }
+
+  void setSummoned() {
+    summoned = true;
+  }
+
+  /** A copy of the tool the golem holds, or empty. */
+  public Optional<ItemRef> heldTool() {
+    return heldTool.item();
+  }
+
+  /** Wears the held tool one use; true when it broke. */
+  public boolean wearHeldTool(DoubleSupplier random) {
+    return heldTool.wear(random);
+  }
+
   public boolean removeCarried(String encoded) {
     if (retired || !entity.isValid()) {
       return false;
@@ -116,8 +224,7 @@ public final class GolemHandle {
   }
 
   public boolean equip(GolemEquipmentSlot slot, ItemRef item) {
-    if (retired || !entity.isValid() || body() != GolemBody.BONE || item.amount() != 1 || !slot.accepts(item)
-        || state.equipment().containsKey(slot)) {
+    if (retired || !entity.isValid() || item.amount() != 1 || state.equipment().containsKey(slot) || !GolemEquipRule.allows(this, slot, item)) {
       return false;
     }
     state.setEquipment(slot, platform.encodeItem(item));
@@ -174,7 +281,7 @@ public final class GolemHandle {
   }
 
   void damageEquipment(GolemEquipmentSlot slot, int amount) {
-    if (retired || !entity.isValid() || body() != GolemBody.BONE || amount <= 0 || !state.equipment().containsKey(slot)) {
+    if (retired || !entity.isValid() || amount <= 0 || !state.equipment().containsKey(slot)) {
       return;
     }
     entity.damageEquipment(slot.slot(), amount);
@@ -182,7 +289,7 @@ public final class GolemHandle {
   }
 
   void equipmentChanged(GolemEquipmentSlot slot, ItemRef item) {
-    if (retired || !entity.isValid() || body() != GolemBody.BONE) {
+    if (retired || !entity.isValid()) {
       return;
     }
     String stored = state.equipment().get(slot);

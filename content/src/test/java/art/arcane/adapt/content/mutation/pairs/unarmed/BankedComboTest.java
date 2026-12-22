@@ -74,23 +74,23 @@ class BankedComboTest {
   }
 
   @Test
-  void threeBankedStacksAddTwelvePercentAtTheFirstLevel() {
+  void threeBankedStacksAddEighteenPercentAtTheFirstLevel() {
     learn(1);
     moves.combo(zombie, 1, 3);
 
     switchToBow();
 
-    assertThat(arrowHit(shoot())).isCloseTo(11.2D, within(1.0E-6D));
+    assertThat(arrowHit(shoot())).isCloseTo(11.8D, within(1.0E-6D));
   }
 
   @Test
-  void theTopLevelAddsEightPercentAStack() {
+  void theTopLevelAddsTenPercentAStack() {
     learn(3);
     moves.combo(zombie, 1, 3);
 
     switchToBow();
 
-    assertThat(arrowHit(shoot())).isCloseTo(12.4D, within(1.0E-6D));
+    assertThat(arrowHit(shoot())).isCloseTo(13D, within(1.0E-6D));
   }
 
   @Test
@@ -100,5 +100,39 @@ class BankedComboTest {
     switchToBow();
 
     assertThat(arrowHit(shoot())).isEqualTo(10D);
+  }
+
+  @Test
+  void theBankedArrowTrailsItsStacksAndItsHitMarksWhereItLands() {
+    learn(1);
+    moves.combo(zombie, 1, 3);
+    switchToBow();
+    try (UnarmedCueSpy spy = new UnarmedCueSpy()) {
+      FakeProjectile arrow = shoot();
+
+      UnarmedCueSpy.Sent trail = spy.named("banked").get(0);
+      assertThat(trail.attached()).isTrue();
+      assertThat(trail.entity()).isSameAs(arrow);
+      assertThat(trail.args().integer("stacks", 0)).isEqualTo(3);
+
+      arrowHit(arrow);
+
+      assertThat(trail.live()).isFalse();
+      assertThat(spy.named("banked_hit")).singleElement().satisfies((UnarmedCueSpy.Sent hit) -> {
+        assertThat(hit.args().integer("stacks", 0)).isEqualTo(3);
+        assertThat(hit.args().has("direction")).isTrue();
+      });
+    }
+  }
+
+  @Test
+  void anUnbankedArrowMarksNothing() {
+    learn(3);
+    switchToBow();
+    try (UnarmedCueSpy spy = new UnarmedCueSpy()) {
+      arrowHit(shoot());
+
+      assertThat(spy.all()).isEmpty();
+    }
   }
 }

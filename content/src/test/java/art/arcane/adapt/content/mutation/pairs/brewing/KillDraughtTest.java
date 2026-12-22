@@ -50,18 +50,18 @@ class KillDraughtTest {
 
     kill();
 
-    assertThat(bench.player.effect(BrewTestKit.SPEED).durationTicks()).isEqualTo(3660);
+    assertThat(bench.player.effect(BrewTestKit.SPEED).durationTicks()).isEqualTo(3700);
   }
 
   @Test
-  void theTopLevelAddsEightSeconds() {
+  void theTopLevelAddsFifteenSeconds() {
     bench.ability("brewing", "swords", AbilitySlot.THIRD, 3);
     drinkSwiftness();
     bench.player.holding(FakeItem.of("iron_sword"));
 
     kill();
 
-    assertThat(bench.player.effect(BrewTestKit.SPEED).durationTicks()).isEqualTo(3760);
+    assertThat(bench.player.effect(BrewTestKit.SPEED).durationTicks()).isEqualTo(3900);
   }
 
   @Test

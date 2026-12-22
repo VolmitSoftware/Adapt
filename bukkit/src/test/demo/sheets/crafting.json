@@ -1,611 +1,2005 @@
 {
   "adapt:crafting/backpacks": {
+    "site": "workshop",
+    "view": "lane",
     "set": "crafting-bench",
     "level": 1,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      1.94,
+      165,
+      9
+    ],
     "pre": [
       "item replace entity {actor} hotbar.0 with minecraft:leather 8",
       "item replace entity {actor} hotbar.1 with minecraft:chest 1",
-      "item replace entity {actor} hotbar.2 with minecraft:apple 3"
+      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.4 with minecraft:iron_pickaxe"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "slot",
+        "index": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 165,
+        "pitch": 9,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "window", "action": "click", "slot": 1, "button": 1},
-      {"verb": "window", "action": "click", "slot": 2, "button": 1},
-      {"verb": "window", "action": "click", "slot": 3, "button": 1},
-      {"verb": "window", "action": "click", "slot": 4, "button": 1},
-      {"verb": "window", "action": "click", "slot": 6, "button": 1},
-      {"verb": "window", "action": "click", "slot": 7, "button": 1},
-      {"verb": "window", "action": "click", "slot": 8, "button": 1},
-      {"verb": "window", "action": "click", "slot": 9, "button": 1},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "window", "action": "click", "slot": 5},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "shift", "slot": 0},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "slot", "index": 8},
-      {"verb": "look", "yaw": 180, "pitch": -15, "ticks": 12},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "window", "action": "click", "slot": 4},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 15},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "window", "action": "list"},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 20}
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 16
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.05,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 38
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 1,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 2,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 3,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 6,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 9,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 8,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 7,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 4,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "slot",
+        "index": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 3,
+        "aimError": 0.45
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 337,
+        "y": 156,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 520,
+    "length": "eight leather and a chest go into the grid one cell at a time before the craft",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} container.* minecraft:bundle",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "eight leather round a chest craft a Backpack; vanilla has no such recipe"
+      },
+      {
+        "probe": "client",
+        "path": [
+          "screen"
+        ],
+        "op": "became",
+        "pattern": "['\"]title['\"]:\\s*['\"][^'\"]*Backpack",
+        "at": "result",
+        "control": true,
+        "text": "looking up from the bench and using the crafted bundle opens the Backpack window"
+      }
     ],
     "expect": {
-      "sound": "minecraft:item.bundle.insert",
-      "particle": "portal"
-    },
-    "maxTicks": 611,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.backpacks.bundles-crafted"], "op": "delta>=", "value": 1, "text": "the leather-and-chest recipe produces a backpack bundle"}
-    ]
+      "visual": "The player rings a chest with leather, takes the Backpack, looks up from the bench and opens the pack from the last hotbar slot."
+    }
   },
   "adapt:crafting/bulk_artisan": {
+    "site": "workshop",
+    "view": "home",
     "set": "crafting-bench",
     "level": 5,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:oak_log 64"
+      "item replace entity {actor} hotbar.0 with minecraft:oak_log 2",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "item replace entity {actor} inventory.0 with minecraft:oak_log 40"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "window", "action": "click", "slot": 1, "button": 1},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "shift", "slot": 0},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.9,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 5
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.5,
+          0.8,
+          -0.9
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 300,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:oak_planks 0",
+        "op": "became",
+        "pattern": "Found (?:[3-9]\\d|1\\d\\d) matching",
+        "at": "result",
+        "control": true,
+        "text": "one shift-click on two logs makes far more than the eight planks the grid holds, drawing logs from the inventory"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.barrel.close",
-      "particle": "crit"
+      "visual": "On the workshop deck the actor drops two logs into the bench and shift-clicks the planks: the inventory fills with two full stacks of planks instead of eight."
     },
-    "maxTicks": 304,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.bulk-artisan.batch-crafted"], "op": "delta>=", "value": 1, "text": "the shift-craft turns the inventory logs into planks in one batch"}
-    ]
+    "length": "the grid clicks are budgeted at full cursor travel; the bench work runs about this long"
   },
   "adapt:crafting/compactor": {
+    "site": "workshop",
+    "view": "home",
     "set": "crafting-bench",
     "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.1,
+      180,
+      8
+    ],
     "pre": [
       "item replace entity {actor} hotbar.0 with minecraft:iron_ingot 64",
-      "item replace entity {actor} hotbar.1 with minecraft:iron_ingot 64",
-      "item replace entity {actor} hotbar.2 with minecraft:gold_ingot 64",
-      "item replace entity {actor} hotbar.3 with minecraft:copper_ingot 64",
-      "item replace entity {actor} hotbar.4 with minecraft:redstone 64",
-      "item replace entity {actor} hotbar.5 with minecraft:lapis_lazuli 64",
-      "item replace entity {actor} hotbar.6 with minecraft:diamond 64",
-      "item replace entity {actor} hotbar.7 with minecraft:emerald 64"
+      "item replace entity {actor} hotbar.1 with minecraft:raw_copper 64",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 15},
-      {"verb": "press", "hold": ["sneak"], "ticks": 60},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "swapHands"},
-      {"verb": "wait", "ticks": 70},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "hover", "slot": 45},
-      {"verb": "wait", "ticks": 35},
-      {"verb": "window", "action": "hover", "slot": 10},
-      {"verb": "wait", "ticks": 35},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 20}
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.0,
+        "face": [
+          0.5,
+          1.0,
+          -0.5
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 32
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "click",
+        "key": "swapHands"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 19
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "hand",
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:iron_block 0",
+        "op": "became",
+        "pattern": "Found 7 matching",
+        "at": "result",
+        "control": true,
+        "text": "a crouched hand swap at the bench packs the full stack of ingots into seven iron blocks; vanilla only swaps hands"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.stone.place",
-      "particle": "crit"
-    },
-    "maxTicks": 330,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.compactor.blocks-compacted"], "op": "delta>=", "value": 1, "text": "sneak and swap at the crafting table packs full stacks into blocks"}
-    ],
-    "povCapture": true
+      "visual": "At the bench the actor crouches with a full stack of iron ingots in hand and swaps hands: the ingots in the hand become seven iron blocks and the raw copper packs into blocks too."
+    }
   },
   "adapt:crafting/deconstruction": {
+    "site": "workshop",
+    "view": "rise",
     "set": "crafting-salvage",
     "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:shears 1",
-      "execute at {actor} run summon minecraft:item ~-1 ~ ~-2 {Item:{id:'minecraft:iron_chestplate',count:1},PickupDelay:40,Motion:[0.0,0.0,0.0]}",
-      "execute at {actor} run summon minecraft:item ~1 ~ ~-2 {Item:{id:'minecraft:diamond_chestplate',count:1},PickupDelay:40,Motion:[0.0,0.0,0.0]}"
+      "item replace entity {actor} hotbar.0 with minecraft:shears",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 4",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 30",
+      "execute as {actor} at @s run summon minecraft:item ~0 ~0.1 ~-4 {Item:{id:\"minecraft:iron_chestplate\",count:1},PickupDelay:600,Motion:[0.0,0.0,0.0]}"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [-0.5, 0.125, -1.5]}
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 120},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "look", "yaw": 153.43, "pitch": 27.12, "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "look", "yaw": -153.43, "pitch": 27.12, "ticks": 12},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 40}
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -1.5
+        ],
+        "stop": 2.68,
+        "face": [
+          0.5,
+          0.2,
+          -1.5
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 47
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.12,
+          -1.5
+        ],
+        "aimError": 0.4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "look",
+        "yaw": 187,
+        "pitch": 16
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.2,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "downward": "the dropped chestplate lies on the ground two blocks ahead, so the snip looks down at it",
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..5,nbt={Item:{id:\"minecraft:iron_ingot\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the dropped chestplate turns into iron ingots where it lies; plain shears do nothing to a drop"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.basalt.break",
-      "particle": "item"
-    },
-    "maxTicks": 244,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.deconstruction.items-deconstructed"], "op": "delta>=", "value": 1, "text": "the shears salvage a dropped chestplate into ingots"}
-    ]
+      "visual": "On the scrap patch by the workshop an old iron chestplate lies in the dirt; the actor crouches over it and snips it with shears, and it splits into four iron ingots on the spot."
+    }
   },
   "adapt:crafting/leather": {
+    "site": "workshop",
+    "view": "lane",
     "set": "crafting-campfire",
     "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:rotten_flesh 4"
+      "item replace entity {actor} hotbar.0 with minecraft:rotten_flesh 9",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 3",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 10"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.4, -0.5]}
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 130}
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.9,
+        "face": [
+          0.5,
+          0.45,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "watch",
+        "at": [
+          0.5,
+          0.45,
+          -0.5
+        ],
+        "ticks": 40,
+        "drift": 2
+      },
+      {
+        "verb": "glance",
+        "at": [
+          3.5,
+          1.4,
+          -2.5
+        ],
+        "hold": 12
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.3,
+          -0.2
+        ]
+      },
+      {
+        "verb": "watch",
+        "at": [
+          0.5,
+          0.4,
+          -0.5
+        ],
+        "ticks": 20,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.9,
+          0.2,
+          0.0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "downward": "the campfire sits on the ground two blocks ahead, so the actor looks down onto its grate",
+    "longWait": "the campfire cooks the flesh for its full five seconds before the leather drops",
+    "length": "the five second cook between laying the flesh and the leather dropping",
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 260,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:rotten_flesh 0",
+        "op": "became",
+        "pattern": "Found 8 matching",
+        "at": "trigger",
+        "text": "the flesh leaves the hand and goes onto the fire"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..5,nbt={Item:{id:\"minecraft:leather\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the campfire cooks the rotten flesh into leather; vanilla refuses flesh on a campfire"
+      }
     ],
     "expect": {
-      "sound": "minecraft:item.armor.equip_leather",
-      "particle": "flame"
-    },
-    "maxTicks": 240,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.leather.leather-crafted"], "op": "delta>=", "value": 1, "text": "a rotten flesh used on the campfire cures into leather"}
-    ]
+      "visual": "At a campfire on the village lane the actor lays a piece of rotten flesh on the grate; it smoulders with rising smoke, and once cooked a piece of leather pops off the fire."
+    }
   },
   "adapt:crafting/masterwork": {
+    "site": "workshop",
+    "view": "home",
     "set": "crafting-bench",
     "level": 5,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "rig": "Masterwork rolls 75 percent at level 5; luck makes the roll, its enchantment and its edge certain so one craft shows all three",
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:iron_ingot 6",
-      "item replace entity {actor} hotbar.1 with minecraft:iron_ingot 6",
-      "item replace entity {actor} hotbar.2 with minecraft:stick 6"
+      "adaptqa demo luck {actor} adapt:crafting/masterwork",
+      "item replace entity {actor} hotbar.0 with minecraft:iron_ingot 3",
+      "item replace entity {actor} hotbar.1 with minecraft:stick 2",
+      "item replace entity {actor} hotbar.2 with minecraft:stone_pickaxe[minecraft:damage=120]",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 5"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "window", "action": "click", "slot": 2},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "window", "action": "click", "slot": 5},
-      {"verb": "window", "action": "click", "slot": 39},
-      {"verb": "window", "action": "click", "slot": 8},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "window", "action": "click", "slot": 39},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "window", "action": "click", "slot": 40},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "window", "action": "click", "slot": 41},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "window", "action": "click", "slot": 42},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "hover", "slot": 42},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "slot", "index": 0},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.9,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "recipe",
+        "name": "Iron Pickaxe"
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 45
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.4,
+          0.8,
+          -0.8
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 400,
+    "length": "the pickaxe recipe takes five cells of the grid",
+    "longWait": "after the take the pickaxe is set in a hotbar slot so its tooltip shows; the lint budgets that click at full cursor travel",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:iron_pickaxe[!minecraft:max_damage=250] 0",
+        "op": "became",
+        "pattern": "Found 1 matching",
+        "at": "result",
+        "control": true,
+        "text": "the crafted pickaxe carries bonus durability; a plain iron pickaxe has 250"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.anvil.use",
-      "particle": "crit"
-    },
-    "maxTicks": 588,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.masterwork.pieces-forged"], "op": "delta>=", "value": 1, "text": "a crafted tool comes out as a Masterwork piece"}
-    ]
+      "visual": "At the bench the actor lays out an iron pickaxe to replace a worn stone one and takes it; set in the hotbar, its tooltip shows the Masterwork bonus line, an enchantment and the Masterwork Edge."
+    }
   },
   "adapt:crafting/provisioner": {
+    "site": "workshop",
+    "view": "square",
     "set": "crafting-bench",
     "level": 5,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      165,
+      9
+    ],
+    "rig": "Provisioner rolls 75 percent at level 5; luck makes the bonus certain for the one loaf",
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:wheat 6",
-      "item replace entity {actor} hotbar.1 with minecraft:wheat 6",
-      "item replace entity {actor} hotbar.2 with minecraft:wheat 6"
+      "adaptqa demo luck {actor} adapt:crafting/provisioner",
+      "item replace entity {actor} hotbar.0 with minecraft:wheat 3",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 14",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 9"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 165,
+        "pitch": 9,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "window", "action": "click", "slot": 1},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "window", "action": "click", "slot": 2},
-      {"verb": "window", "action": "click", "slot": 39},
-      {"verb": "window", "action": "click", "slot": 3},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 41},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "hover", "slot": 41},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 14
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.9,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 4,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 5,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 6,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 391,
+        "y": 255,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 320,
+    "length": "three wheat go into the grid one at a time",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:bread 0",
+        "op": "became",
+        "pattern": "Found [2-9] matching",
+        "at": "result",
+        "control": true,
+        "text": "three wheat bake more than the one loaf vanilla makes"
+      }
     ],
     "expect": {
-      "sound": "minecraft:entity.generic.eat",
-      "particle": "crit"
-    },
-    "maxTicks": 498,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.provisioner.bonus-portions"], "op": "delta>=", "value": 1, "text": "crafted bread yields bonus portions"}
-    ]
+      "visual": "At the bench on the village square the actor lays three wheat in a row and takes the bread: four loaves land in the hotbar instead of one."
+    }
   },
   "adapt:crafting/reconstruction": {
+    "site": "workshop",
+    "view": "rise",
     "set": "crafting-bench",
     "level": 1,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      165,
+      9
+    ],
     "pre": [
       "item replace entity {actor} hotbar.0 with minecraft:iron_ingot 8",
-      "item replace entity {actor} hotbar.1 with minecraft:stone 1"
+      "item replace entity {actor} hotbar.1 with minecraft:stone 1",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 165,
+        "pitch": 9,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "window", "action": "click", "slot": 1, "button": 1},
-      {"verb": "window", "action": "click", "slot": 2, "button": 1},
-      {"verb": "window", "action": "click", "slot": 3, "button": 1},
-      {"verb": "window", "action": "click", "slot": 4, "button": 1},
-      {"verb": "window", "action": "click", "slot": 6, "button": 1},
-      {"verb": "window", "action": "click", "slot": 7, "button": 1},
-      {"verb": "window", "action": "click", "slot": 8, "button": 1},
-      {"verb": "window", "action": "click", "slot": 9, "button": 1},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "window", "action": "click", "slot": 5},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "shift", "slot": 0},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "slot", "index": 8},
-      {"verb": "wait", "ticks": 40}
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 14
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.9,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 38
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 1,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 2,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 3,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 6,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 9,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 8,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 7,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 4,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 391,
+        "y": 255,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 520,
+    "length": "eight ingots round a stone go into the grid one cell at a time",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} container.* minecraft:iron_ore",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "eight iron ingots round a stone craft back into iron ore; vanilla has no such recipe"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.stone.place",
-      "particle": "crit"
-    },
-    "maxTicks": 441,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.reconstruction.ores-reconstructed"], "op": "delta>=", "value": 1, "text": "iron ingots around stone reconstruct into iron ore"}
-    ]
+      "visual": "At a bench on the rise the actor rings a stone block with eight iron ingots and takes an iron ore block out of the grid."
+    }
   },
   "adapt:crafting/skulls": {
+    "site": "workshop",
+    "view": "home",
     "set": "crafting-bench",
     "level": 1,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      165,
+      9
+    ],
     "pre": [
       "item replace entity {actor} hotbar.0 with minecraft:bone 8",
-      "item replace entity {actor} hotbar.1 with minecraft:bone_block 1"
+      "item replace entity {actor} hotbar.1 with minecraft:bone_block 1",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 165,
+        "pitch": 9,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "window", "action": "click", "slot": 1, "button": 1},
-      {"verb": "window", "action": "click", "slot": 2, "button": 1},
-      {"verb": "window", "action": "click", "slot": 3, "button": 1},
-      {"verb": "window", "action": "click", "slot": 4, "button": 1},
-      {"verb": "window", "action": "click", "slot": 6, "button": 1},
-      {"verb": "window", "action": "click", "slot": 7, "button": 1},
-      {"verb": "window", "action": "click", "slot": 8, "button": 1},
-      {"verb": "window", "action": "click", "slot": 9, "button": 1},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "window", "action": "click", "slot": 5},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "shift", "slot": 0},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "slot", "index": 8},
-      {"verb": "wait", "ticks": 40}
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 14
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.9,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 38
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 1,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 2,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 3,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 6,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 9,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 8,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 7,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 4,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 391,
+        "y": 255,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 520,
+    "length": "eight bones round a bone block go into the grid one cell at a time",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} container.* minecraft:skeleton_skull",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "eight bones round a bone block craft a skeleton skull; vanilla has no such recipe"
+      }
     ],
     "expect": {
-      "sound": "minecraft:particle.soul_escape",
-      "particle": "soul"
-    },
-    "maxTicks": 441,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.skulls.skulls-crafted"], "op": "delta>=", "value": 1, "text": "bones around a bone block craft into a skull"}
-    ]
+      "visual": "At the workshop bench the actor rings a bone block with eight bones and takes a skeleton skull, with a bone knock and the note-block skeleton voice."
+    }
   },
   "adapt:crafting/stations": {
+    "site": "workshop",
+    "view": "home",
     "set": "crafting-open",
     "level": 1,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      8
+    ],
     "pre": [
       "item replace entity {actor} hotbar.0 with minecraft:crafting_table 1",
-      "item replace entity {actor} hotbar.1 with minecraft:oak_log 1"
+      "item replace entity {actor} hotbar.1 with minecraft:oak_log 6",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "look", "yaw": 180, "pitch": -10}
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 15},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "window", "action": "click", "slot": 5},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "shift", "slot": 0},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 10
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "ticks": 13
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 308,
+        "y": 144,
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.2,
+        -1.5
+      ]
+    },
+    "interest": [
+      "hand",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "client",
+        "path": [
+          "screen"
+        ],
+        "op": "became",
+        "pattern": "['\\\"]class['\\\"]:\\s*['\\\"][^'\\\"]*\\.CraftingScreen['\\\"]",
+        "at": "result",
+        "control": true,
+        "text": "a swing of the held crafting table opens a crafting grid with no table placed"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "food"
+        ],
+        "op": "delta<",
+        "value": 0,
+        "at": "result",
+        "text": "opening the portable table costs hunger",
+        "control": true
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.ender_chest.open",
-      "particle": "reverse_portal"
-    },
-    "maxTicks": 295,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.stations.portable-opens"], "op": "delta>=", "value": 1, "text": "the held crafting table opens a workbench anywhere"},
-      {"probe": "snapshot", "path": ["food"], "op": "delta<", "value": 0, "text": "the portable workbench costs hunger"}
-    ]
+      "visual": "Out by the lake with no table in sight, the actor takes a crafting table in hand and swings it: a crafting grid opens straight from the hand."
+    }
   },
   "adapt:crafting/thrifty_hands": {
+    "site": "workshop",
+    "view": "lane",
     "set": "crafting-bench",
     "level": 5,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      165,
+      9
+    ],
+    "rig": "Thrifty Hands refunds 60 percent of the time at level 5; luck makes the refund certain for the one pie",
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:oak_planks 8",
-      "item replace entity {actor} hotbar.1 with minecraft:oak_planks 8",
-      "item replace entity {actor} hotbar.2 with minecraft:oak_planks 8",
-      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 8",
-      "item replace entity {actor} hotbar.4 with minecraft:cobblestone 8",
-      "item replace entity {actor} hotbar.5 with minecraft:cobblestone 8",
-      "item replace entity {actor} hotbar.6 with minecraft:cobblestone 8",
-      "item replace entity {actor} hotbar.7 with minecraft:iron_ingot 8",
-      "item replace entity {actor} hotbar.8 with minecraft:redstone 8"
+      "adaptqa demo luck {actor} adapt:crafting/thrifty_hands",
+      "item replace entity {actor} hotbar.0 with minecraft:pumpkin 1",
+      "item replace entity {actor} hotbar.1 with minecraft:sugar 1",
+      "item replace entity {actor} hotbar.2 with minecraft:egg 1",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.4 with minecraft:wheat 10"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "slot",
+        "index": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 165,
+        "pitch": 9,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "window", "action": "click", "slot": 1},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "window", "action": "click", "slot": 2},
-      {"verb": "window", "action": "click", "slot": 39},
-      {"verb": "window", "action": "click", "slot": 3},
-      {"verb": "window", "action": "click", "slot": 40},
-      {"verb": "window", "action": "click", "slot": 4},
-      {"verb": "window", "action": "click", "slot": 41},
-      {"verb": "window", "action": "click", "slot": 6},
-      {"verb": "window", "action": "click", "slot": 42},
-      {"verb": "window", "action": "click", "slot": 7},
-      {"verb": "window", "action": "click", "slot": 43},
-      {"verb": "window", "action": "click", "slot": 9},
-      {"verb": "window", "action": "click", "slot": 44},
-      {"verb": "window", "action": "click", "slot": 5},
-      {"verb": "window", "action": "click", "slot": 45},
-      {"verb": "window", "action": "click", "slot": 8},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 0},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "window", "action": "click", "slot": 36},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "hover", "slot": 10},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 30}
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 14
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.9,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 4
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 38
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 39
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 6
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 391,
+        "y": 255,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 380,
+    "length": "pumpkin, sugar and egg each go into the grid",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} * 0",
+        "op": "became",
+        "pattern": "Found 13 matching",
+        "at": "result",
+        "control": true,
+        "text": "after the pie one of its three ingredients is back in the inventory: 13 items where vanilla leaves 12"
+      }
     ],
     "expect": {
-      "sound": "minecraft:entity.item.pickup",
-      "particle": "crit"
-    },
-    "maxTicks": 650,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.thrifty-hands.ingredients-refunded"], "op": "delta>=", "value": 1, "text": "a crafted piston hands one ingredient back"}
-    ]
+      "visual": "At the bench on the village lane the actor makes a pumpkin pie from a pumpkin, sugar and an egg; as the pie lands one of the ingredients flies back into the hotbar."
+    }
   },
   "adapt:crafting/tinkerer": {
+    "site": "workshop",
+    "view": "home",
     "set": "crafting-bench",
     "level": 5,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      165,
+      9
+    ],
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:enchantments={'minecraft:sharpness':3},minecraft:damage=200] 1",
-      "item replace entity {actor} hotbar.1 with minecraft:iron_sword[minecraft:enchantments={'minecraft:unbreaking':2},minecraft:damage=200] 1"
+      "item replace entity {actor} hotbar.0 with minecraft:iron_sword[minecraft:enchantments={\"minecraft:sharpness\":3},minecraft:damage=200]",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword[minecraft:enchantments={\"minecraft:unbreaking\":2},minecraft:damage=190]",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
     ],
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 165,
+        "pitch": 9,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "window", "action": "click", "slot": 1},
-      {"verb": "window", "action": "click", "slot": 38},
-      {"verb": "window", "action": "click", "slot": 2},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "shift", "slot": 0},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "hover", "slot": 45},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "slot", "index": 8},
-      {"verb": "wait", "ticks": 40}
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 14
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.9,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 4
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 38
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 6
+      },
+      {
+        "verb": "window",
+        "action": "hover",
+        "slot": 0
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 391,
+        "y": 255,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 360,
+    "length": "both worn swords go into the grid and the preview is read before taking it",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute as {actor} if entity @s[nbt={Inventory:[{id:\"minecraft:iron_sword\",components:{\"minecraft:enchantments\":{\"minecraft:sharpness\":3,\"minecraft:unbreaking\":2}}}]}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the repaired sword keeps Sharpness III and Unbreaking II; a vanilla grid repair strips every enchantment"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.anvil.use",
-      "particle": "enchant"
-    },
-    "maxTicks": 396,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.tinkerer.tools-tinkered"], "op": "delta>=", "value": 1, "text": "two enchanted swords merge into one repaired sword"}
-    ]
+      "visual": "At the bench the actor lays two worn enchanted iron swords side by side; the preview glints and its tooltip lists Sharpness III and Unbreaking II, and the repaired sword lands in the hotbar still enchanted."
+    }
   },
   "adapt:crafting/xp": {
+    "site": "workshop",
+    "view": "square",
     "set": "crafting-bench",
     "level": 7,
-    "povCapture": true,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:oak_log 1"
+      "xp set {actor} 0 levels",
+      "xp set {actor} 0 points",
+      "item replace entity {actor} hotbar.0 with minecraft:oak_log 4",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
     ],
     "prelude": [
-      {"verb": "wait", "ticks": 400},
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.35, -0.05]}
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "click", "slot": 37},
-      {"verb": "window", "action": "click", "slot": 1},
-      {"verb": "wait", "ticks": 5},
-      {"verb": "window", "action": "hover", "slot": 0},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "shift", "slot": 0},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 50}
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 2.37,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 37
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 5
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.52,
+          -0.12
+        ]
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 26,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.9,
+        0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 300,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "xp query {actor} levels",
+        "op": "became",
+        "pattern": "has [1-9]\\d* experience level",
+        "at": "result",
+        "control": true,
+        "text": "the craft drops experience orbs that lift the bar to level 1; vanilla crafting pays no experience"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.amethyst_block.chime",
-      "particle": "glow"
+      "visual": "On the village square the actor crafts four logs into planks and closes the bench; experience orbs burst at their feet and the green bar fills to level 1."
     },
-    "maxTicks": 305,
-    "assert": [
-      {"probe": "snapshot", "path": ["stats", "crafting.xp.items-crafted"], "op": "delta>=", "value": 1, "text": "crafting a log pays experience for the crafted item"}
-    ]
+    "length": "the grid clicks are budgeted at full cursor travel; the bench work runs about this long"
   }
 }

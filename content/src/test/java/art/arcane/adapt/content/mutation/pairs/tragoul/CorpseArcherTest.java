@@ -60,7 +60,7 @@ class CorpseArcherTest {
     FakeProjectile shot = bench.player.launched().get(0);
     assertThat(shot.location().x()).isCloseTo(3.5D, within(1.0E-6D));
     assertThat(shot.velocity().x()).isPositive();
-    assertThat(shot.damage() * 2D).isCloseTo(2D * 3D * 0.6D, within(1.0E-9D));
+    assertThat(shot.damage() * 2D).isCloseTo(2D * 3D * 0.75D, within(1.0E-9D));
   }
 
   @Test

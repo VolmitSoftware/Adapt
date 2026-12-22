@@ -90,7 +90,7 @@ public final class BloodInTheWater extends PairAbility<BloodInTheWater.Config> {
   @ConfigDescription("A trailed mob in water draws dolphins and axolotls on it and is slowed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Dolphins and axolotls sent at levels 1, 2 and 3.", impact = "Higher values send a bigger hunting party.")
-    int[] huntersByLevel = {1, 2, 4};
+    int[] huntersByLevel = {2, 3, 5};
     @ConfigDoc(value = "How far the sea hunters answer at levels 1, 2 and 3, in blocks.", impact = "Higher values draw hunters from farther away.")
     double[] reachByLevel = {12D, 18D, 24D};
     @ConfigDoc(value = "How long the prey is slowed, in ticks.", impact = "Higher values keep it from outswimming you longer.")

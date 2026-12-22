@@ -93,7 +93,7 @@ public final class BloodLance extends LanceAbility<BloodLance.Config> {
   @ConfigDescription("A kill while holding a sword fires a lance carrying your sword's bleed and poison.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Length of the bleed and poison the lance carries, as a share of your sword's own, at levels 1, 2 and 3.", impact = "Higher values make the lance's bleed and poison last longer.")
-    double[] lengthByLevel = {0.5D, 0.75D, 1D};
+    double[] lengthByLevel = {0.75D, 0.9D, 1D};
     @ConfigDoc(value = "Damage each bleed pulse of the lance deals.", impact = "Higher values make the lance's bleed hurt more.")
     double bleedPerPulse = 0.5D;
     @ConfigDoc(value = "Amplifier of the poison the lance carries; 0 is Poison I.", impact = "Higher values make the poison stronger.")

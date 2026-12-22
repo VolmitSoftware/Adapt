@@ -2,6 +2,7 @@ package art.arcane.adapt.client.layer;
 
 import art.arcane.adapt.mod.platform.ModConversions;
 import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.platform.value.Id;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
@@ -12,25 +13,29 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * Draws {@link LayerClient} layers on living entities: shells on the entity's own model, carried items at body anchors
- * and count pips over the head. The model keeps its vanilla pose.
+ * Draws {@link LayerClient} layers on living entities: shells on the entity's own model, carried items at body anchors,
+ * inset cards flush on body faces and one row of count pips over the head. The model keeps its vanilla pose.
  */
 public final class LayerRender {
-    private static final ResourceLocation SWIRL = ResourceLocation.tryParse("minecraft:textures/entity/creeper/creeper_armor.png");
     private static final String PIP = "•";
     private static final float SHELL_GROWTH = 1.06F;
     private static final float ITEM_SCALE = 0.45F;
-    private static final float DECAL = 0.18F;
+    private static final float PIP_ROW = 0.18F;
     private static final float NAMEPLATE_LIFT = 0.8F;
     private static final int NAMEPLATE_BACKGROUND = 0x40000000;
 
@@ -47,27 +52,23 @@ public final class LayerRender {
         if (layers.isEmpty()) {
             return;
         }
-        float age = entity.tickCount + partialTick;
         float centre = 1.501F - (entity.getBbHeight() / Math.max(0.01F, entity.getScale())) * 0.5F;
         for (ClientLayer layer : layers) {
             LayerStyle look = LayerStyle.of(layer);
             if (look.shell() == LayerStyle.Shell.NONE) {
                 continue;
             }
-            RenderType type = look.shell() == LayerStyle.Shell.SWIRL
-                    ? RenderType.energySwirl(SWIRL, (age * 0.01F) % 1.0F, (age * 0.01F) % 1.0F)
-                    : RenderType.entityTranslucent(ResourceLocation.tryParse(look.texture()));
-            int color = look.shell() == LayerStyle.Shell.SWIRL ? dim(look.color()) : look.color();
+            RenderType type = RenderType.entityTranslucent(ResourceLocation.tryParse(look.texture(entity.getMainArm() == HumanoidArm.LEFT)));
             pose.pushPose();
             pose.translate(0.0F, centre, 0.0F);
             pose.scale(SHELL_GROWTH, SHELL_GROWTH, SHELL_GROWTH);
             pose.translate(0.0F, -centre, 0.0F);
-            ModelPaint.paint(model, pose, buffers.getBuffer(type), light, color);
+            ModelPaint.paint(model, pose, buffers.getBuffer(type), light, look.color());
             pose.popPose();
         }
     }
 
-    /** Carried items and pips, drawn at the entity's feet after the model. */
+    /** Carried items, insets and the pip row, drawn at the entity's feet after the model. */
     public static void renderAttached(LivingEntity entity, float partialTick, PoseStack pose, MultiBufferSource buffers,
                                       int light) {
         if (entity.isInvisible()) {
@@ -83,10 +84,10 @@ public final class LayerRender {
         float half = entity.getBbWidth() * 0.5F;
         float bodyRot = entity.yBodyRotO + (entity.yBodyRot - entity.yBodyRotO) * partialTick;
         float age = entity.tickCount + partialTick;
-        int pipRow = 0;
+        EnumMap<LayerLook.Anchor, Integer> insets = new EnumMap<>(LayerLook.Anchor.class);
         for (ClientLayer layer : layers) {
             LayerStyle look = LayerStyle.of(layer);
-            ItemStack stack = look.carries() ? stack(layer) : ItemStack.EMPTY;
+            ItemStack stack = stack(look.item());
             if (!stack.isEmpty()) {
                 pose.pushPose();
                 pose.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
@@ -97,31 +98,40 @@ public final class LayerRender {
                 pose.popPose();
             }
             if (look.decal() != null) {
+                int depth = insets.getOrDefault(look.anchor(), 0);
+                insets.put(look.anchor(), depth + 1);
+                InsetPlacement at = InsetPlacement.of(look.anchor(), height, half, depth);
                 pose.pushPose();
                 pose.mulPose(Axis.YP.rotationDegrees(180.0F - bodyRot));
-                anchor(pose, look.anchor(), height, half, entity.getEyeHeight(), age);
+                pose.translate(0.0F, at.y(), at.z());
+                if (at.back()) {
+                    pose.mulPose(Axis.YP.rotationDegrees(180.0F));
+                }
                 Decal.draw(pose, buffers.getBuffer(RenderType.entityTranslucent(ResourceLocation.tryParse(look.decal()))),
-                        light, DECAL);
+                        light, at.halfSize(), look.color());
                 pose.popPose();
             }
-            int pips = look.pipCount(layer.value());
-            if (pips > 0) {
-                Font font = minecraft.font;
-                String text = PIP.repeat(pips);
-                pose.pushPose();
-                pose.translate(0.0F, height + 0.35F + pipRow * 0.18F, 0.0F);
-                pose.mulPose(minecraft.getEntityRenderDispatcher().cameraOrientation());
-                pose.scale(-0.025F, -0.025F, 0.025F);
-                font.drawInBatch(text, -font.width(text) / 2.0F, 0.0F, 0xFF000000 | look.color(), false,
-                        pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, light);
-                pose.popPose();
-                pipRow++;
+        }
+        List<LayerStyle.PipRun> runs = LayerStyle.pipRow(layers);
+        if (!runs.isEmpty()) {
+            Font font = minecraft.font;
+            MutableComponent row = Component.empty();
+            for (LayerStyle.PipRun run : runs) {
+                row.append(Component.literal(PIP.repeat(run.count()))
+                        .withStyle(Style.EMPTY.withColor(TextColor.fromRgb(run.color() & 0xFFFFFF))));
             }
+            pose.pushPose();
+            pose.translate(0.0F, height + 0.35F, 0.0F);
+            pose.mulPose(minecraft.getEntityRenderDispatcher().cameraOrientation());
+            pose.scale(-0.025F, -0.025F, 0.025F);
+            font.drawInBatch(row, -font.width(row) / 2.0F, 0.0F, 0xFFFFFFFF, false, pose.last().pose(), buffers,
+                    Font.DisplayMode.NORMAL, 0, light);
+            pose.popPose();
         }
         if (nameplate != null) {
             Font font = minecraft.font;
             pose.pushPose();
-            pose.translate(0.0F, height + NAMEPLATE_LIFT + pipRow * 0.18F, 0.0F);
+            pose.translate(0.0F, height + NAMEPLATE_LIFT + (runs.isEmpty() ? 0.0F : PIP_ROW), 0.0F);
             pose.mulPose(minecraft.getEntityRenderDispatcher().cameraOrientation());
             pose.scale(-0.025F, -0.025F, 0.025F);
             font.drawInBatch(nameplate, -font.width(nameplate) / 2.0F, 0.0F, 0xFFFFFFFF, false, pose.last().pose(),
@@ -151,19 +161,11 @@ public final class LayerRender {
         }
     }
 
-    private static ItemStack stack(ClientLayer layer) {
-        if (layer.item() == null) {
+    private static ItemStack stack(Id id) {
+        if (id == null) {
             return ItemStack.EMPTY;
         }
-        Optional<Item> item = BuiltInRegistries.ITEM.getOptional(ModConversions.identifier(layer.item()));
+        Optional<Item> item = BuiltInRegistries.ITEM.getOptional(ModConversions.identifier(id));
         return item.map(ItemStack::new).orElse(ItemStack.EMPTY);
-    }
-
-    private static int dim(int color) {
-        int alpha = (color >>> 24) & 0xFF;
-        int red = ((color >> 16) & 0xFF) * alpha / 255 / 2;
-        int green = ((color >> 8) & 0xFF) * alpha / 255 / 2;
-        int blue = (color & 0xFF) * alpha / 255 / 2;
-        return 0xFF000000 | (red << 16) | (green << 8) | blue;
     }
 }

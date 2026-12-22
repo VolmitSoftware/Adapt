@@ -24,6 +24,7 @@ import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -91,30 +92,30 @@ public final class BottledBlink extends PairAbility<BottledBlink.Config> {
     double distance = byLevel(getConfig().distanceByLevel, use.level());
     Loc destination = RiftBlinkPath.find(player, player.eyeLocation().direction(), new RiftBlinkPath.Shape(distance,
         1.5D, (double vertical) -> false, RiftBlink.Targeting.DISTANCE, RiftBlink.Landing.NEAR, GROUND_SNAP, 0));
-    if (destination == null || !canInteract(player, destination)) {
+    Loc origin = player.location();
+    Loc admitted = destination == null ? null : RiftBlink.admitPredicted(this, player, origin, destination);
+    if (admitted == null || admitted.distanceSquared(destination) > 1.0E-6D
+        || !RiftBlinkPath.isSafeDestination(admitted, player.height())) {
       return Outcome.MISSED;
     }
-    Loc origin = player.location();
-    if (blink(player, distance)) {
-      cue(origin.add(0D, 1D, 0D), new FxCue(BrewingDeclarations.Cues.RIFT_SEAM,
-              FxArgs.builder().vector("to", destination.position()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
-          player, (FxEmitter fallback) -> fallback.particle(Particles.PORTAL, 20, 0.3D, 0.6D, 0.3D, 0.2D, 0D));
-      return Outcome.INSTANT;
+    Vec3 travel = admitted.position().subtract(origin.position());
+    if (!blink(player, travel)) {
+      player.teleport(admitted.withRotation(origin.yaw(), origin.pitch()), TeleportCause.PLUGIN);
     }
-    player.teleport(destination.withRotation(origin.yaw(), origin.pitch()), TeleportCause.PLUGIN);
     cue(origin.add(0D, 1D, 0D), new FxCue(BrewingDeclarations.Cues.RIFT_SEAM,
-            FxArgs.builder().vector("to", destination.position()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
+            FxArgs.builder().vector("to", admitted.position()).build()), FxPriority.TRANSITION, FxKind.AESTHETIC,
         player, (FxEmitter fallback) -> fallback.particle(Particles.PORTAL, 20, 0.3D, 0.6D, 0.3D, 0.2D, 0D));
     return Outcome.INSTANT;
   }
 
-  /** Gives the drinker one predicted blink along their look; false where kernels do not run. */
-  private boolean blink(PlayerRef player, double distance) {
+  /** Gives the drinker one predicted blink toward the checked landing; false where kernels do not run. */
+  private boolean blink(PlayerRef player, Vec3 travel) {
     MotionPort motion = MotionLedger.port();
     if (!motion.available()) {
       return false;
     }
-    motion.grant(player, BrewingDeclarations.BOTTLED_BLINK, new MotionTuning(1, Map.of("distance", distance)));
+    motion.grant(player, BrewingDeclarations.BOTTLED_BLINK, new MotionTuning(1, Map.of("distance", travel.length(),
+        "aimX", travel.x(), "aimY", travel.y(), "aimZ", travel.z())));
     motion.charge(player, BrewingDeclarations.BOTTLED_BLINK, 1, 0);
     return true;
   }
@@ -123,7 +124,7 @@ public final class BottledBlink extends PairAbility<BottledBlink.Config> {
     Vec3 center = splash.potion().location().position();
     int flung = 0;
     for (LivingRef living : splash.affected().keySet()) {
-      if (living.uuid().equals(use.player().uuid()) || !canDamageTarget(use.player(), living)) {
+      if (living instanceof PlayerRef || !TargetRules.harmable(this, use.player(), living)) {
         continue;
       }
       Vec3 away = living.location().position().subtract(center).withY(0D);
@@ -137,7 +138,7 @@ public final class BottledBlink extends PairAbility<BottledBlink.Config> {
   @ConfigDescription("An ender pearl brews a Rift Potion that blinks you when drunk and flings mobs when splashed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest the drink blinks you at levels 1, 2 and 3, in blocks.", impact = "Higher values blink farther.")
-    double[] distanceByLevel = {4D, 6D, 8D};
+    double[] distanceByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Sideways speed a splash flings mobs with.", impact = "Higher values throw mobs farther.")
     double flingStrength = 1.2D;
     @ConfigDoc(value = "Upward speed a splash flings mobs with.", impact = "Higher values throw mobs higher.")

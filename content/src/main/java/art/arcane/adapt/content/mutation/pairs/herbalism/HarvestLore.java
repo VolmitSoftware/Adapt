@@ -13,62 +13,65 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoOfKnowledge;
-import art.arcane.adapt.content.adaptation.enchanting.EnchantingEchoes;
-import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
+import art.arcane.adapt.content.adaptation.enchanting.upgraded.Soulforged;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.HarvestMoon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.enchanting.EnchantingPairKit;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Herbalism leading Enchanting, first ability: crops picked with Harvest &amp; Replant drop a little experience; with an
- * enchanted book in hand that experience charges Echo of Knowledge faster instead.
+ * Herbalism leading Enchanting, first ability: every naturally grown crop a Harvest Moon sweep takes pays experience
+ * orbs at the player's feet, which charge a Soulforged link as they are picked up; a chargeable book carried in hand or
+ * on the hotbar takes them at a higher rate instead. A rolling hourly cap bounds it.
  */
 public final class HarvestLore extends PairAbility<HarvestLore.Config> implements HarvestMoon.PickHook {
-  private static final Id ENCHANTED_BOOK = Id.minecraft("enchanted_book");
-  private static final Id XP_BOTTLE = Id.minecraft("experience_bottle");
-  private final Map<UUID, Integer> picked = new ConcurrentHashMap<>();
+  static final String CUE = "lore_glean";
+  private static final long HOUR_MILLIS = 3_600_000L;
+  private final Map<UUID, Deque<long[]>> paid = new ConcurrentHashMap<>();
 
   public HarvestLore(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
-    requires(HarvestMoon.ID);
+    requires(HarvestMoon.ID, Soulforged.ID);
   }
 
   @Override
-  public void addSignatureStats(int level, StatLines v) {
-    statLore(v, byLevel(getConfig().cropsPerPointByLevel, level), 1);
-    statLore(v, "x" + Format.f(byLevel(getConfig().chargeFactorByLevel, level), 1), 2);
-  }
-
-  @Override
-  public boolean paysOut() {
+  public boolean quietVoice() {
     return true;
   }
 
   @Override
+  public void addSignatureStats(int level, StatLines v) {
+    statLore(v, String.valueOf(byLevel(getConfig().pointsPerCropByLevel, level)), 1);
+  }
+
+  @Override
   public void picked(PlayerRef player, BlockRef target, boolean farmed, List<HarvestMoon.Pick> picks) {
-    int natural = HerbalismG2Parts.naturalReplants(picks).size();
-    if (getActiveLevel(player) > 0 && natural > 0) {
+    int natural = 0;
+    for (HarvestMoon.Pick pick : picks) {
+      natural += pick.farmed() ? 0 : 1;
+    }
+    if (natural > 0 && getActiveLevel(player) > 0) {
       fire(player, null, target.center(), false, new Picked(natural));
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    picked.remove(e.player().uuid());
+    paid.remove(e.player().uuid());
   }
 
   @Override
@@ -78,57 +81,56 @@ public final class HarvestLore extends PairAbility<HarvestLore.Config> implement
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    int perPoint = Math.max(1, byLevel(getConfig().cropsPerPointByLevel, use.level()));
-    int total = picked.merge(player.uuid(), crops.count(), Integer::sum);
-    int points = total / perPoint;
-    picked.put(player.uuid(), total % perPoint);
+    int points = allowance(player, crops.count() * byLevel(getConfig().pointsPerCropByLevel, use.level()));
     if (points <= 0) {
       return Outcome.MISSED;
     }
-    if (!charge(player, points, byLevel(getConfig().chargeFactorByLevel, use.level()))) {
-      player.world().spawnExperience(use.center().position(), points);
-    } else if (ExcavationFidelity.flyIn(AdaptApi.platform().host().items().create(XP_BOTTLE, Math.min(8, points)),
-        use.center(), player, Sounds.ITEM_BOOK_PAGE_TURN)) {
-      HerbalismFidelity.cue(this, player, "xp_fold", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-          (FxEmitter ignored) -> {
-          });
+    int slot = EnchantingPairKit.bookSlot(player);
+    boolean book = slot >= 0 && EnchantingPairKit.chargeSlot(player, slot,
+        (int) Math.round(points * getConfig().bookChargeFactor));
+    if (!book) {
+      player.world().spawnExperience(player.location().position(), points);
     }
-    HerbalismFidelity.cue(this, use.center(), "lore_glean", FxArgs.EMPTY, FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+    addStat(player, "herbalism.harvest_lore.points", points);
+    Vec3 toward = player.location().position().subtract(use.center().position());
+    HerbalismFidelity.cue(this, use.center(), CUE, FxArgs.builder().integer("points", points).vector("toward", toward)
+            .flag("book", book).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx
-            .particle(Particles.ENCHANT, 6, 0, 0.3D, 0, 0.3D, 0.05D));
-    return Outcome.INSTANT;
+            .particle(Particles.ENCHANT, 6, 0D, 0.3D, 0D, 0.3D, 0.05D)
+            .sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.3F, 1.2F));
+    return Outcome.QUIET;
   }
 
-  private boolean charge(PlayerRef player, int points, double factor) {
-    EnchantingEchoOfKnowledge echo = PairAbility.owned(EnchantingEchoOfKnowledge.ID, EnchantingEchoOfKnowledge.class);
-    ItemRef held = player.inventory().mainHand();
-    int echoLevel = HerbalismParts.level(EnchantingEchoOfKnowledge.ID, player);
-    if (echo == null || echoLevel <= 0 || held == null || !ENCHANTED_BOOK.equals(held.type()) || held.storedEnchantments().isEmpty()) {
-      return false;
+  /** How many of {@code want} points the player may still be paid this hour; the grant is logged. */
+  private int allowance(PlayerRef player, int want) {
+    Deque<long[]> log = paid.computeIfAbsent(player.uuid(), (UUID id) -> new ArrayDeque<>());
+    long now = AdaptApi.clock().millis();
+    synchronized (log) {
+      while (!log.isEmpty() && now - log.peekFirst()[0] >= HOUR_MILLIS) {
+        log.pollFirst();
+      }
+      int used = 0;
+      for (long[] entry : log) {
+        used += (int) entry[1];
+      }
+      int grant = Math.max(0, Math.min(want, getConfig().hourlyCap - used));
+      if (grant > 0) {
+        log.addLast(new long[]{now, grant});
+      }
+      return grant;
     }
-    ItemRef book = held.copy();
-    int gain = Math.max(1, (int) Math.round(points * echo.getChargeRate(echoLevel) * factor));
-    EnchantingEchoes.Charge charge = EnchantingEchoes.charge(book, gain, Math.max(1, getConfig().chargeThreshold));
-    if (!charge.changed()) {
-      return false;
-    }
-    player.inventory().setMainHand(book);
-    if (charge.upgraded() != null) {
-      EnchantingEchoes.announce(player, charge.upgraded());
-    }
-    return true;
   }
 
   private record Picked(int count) {
   }
 
-  @ConfigDescription("Harvest & Replant crops drop experience; an enchanted book in hand takes it as Echo of Knowledge charge.")
+  @ConfigDescription("Every naturally grown crop a Harvest Moon sweep takes pays experience at your feet, or charges a carried book faster.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Crops picked for each experience point at levels 1, 2 and 3.", impact = "Lower values pay experience more often.")
-    int[] cropsPerPointByLevel = {5, 4, 3};
-    @ConfigDoc(value = "How many times Echo of Knowledge's charge rate that experience charges a held book at levels 1, 2 and 3.", impact = "Higher values upgrade books sooner.")
-    double[] chargeFactorByLevel = {1.5D, 2D, 2D};
-    @ConfigDoc(value = "Charge an enchantment needs to rise, as Echo of Knowledge counts it.", impact = "Higher values make each upgrade take longer.")
-    int chargeThreshold = 120;
+    @ConfigDoc(value = "Experience points each natural crop pays at levels 1, 2 and 3.", impact = "Higher values pay more experience per sweep.")
+    int[] pointsPerCropByLevel = {2, 3, 4};
+    @ConfigDoc(value = "Most experience points a player is paid in any rolling hour.", impact = "Higher values let big farms keep paying.")
+    int hourlyCap = 3_000;
+    @ConfigDoc(value = "How many charge points a carried enchanted book gains for each experience point paid.", impact = "Higher values upgrade books sooner.")
+    double bookChargeFactor = 2D;
   }
 }

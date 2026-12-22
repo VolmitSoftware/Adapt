@@ -49,7 +49,7 @@ class ScaldingSkinTest {
 
     nether.bench.kit.hit(nether.bench.player, zombie, 4D, false);
 
-    assertThat(zombie.fireTicks()).isBetween(1, 20);
+    assertThat(zombie.fireTicks()).isBetween(1, 60);
   }
 
   @Test

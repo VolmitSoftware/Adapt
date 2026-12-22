@@ -3,12 +3,12 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -21,19 +21,18 @@ import art.arcane.adapt.content.item.BoundEyeOfEnder;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Taming leading Rift, third ability: a pet Last Breath saves is sent to the spot your bound Rift Gate eye points at
@@ -41,6 +40,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class GateHome extends PairAbility<GateHome.Config> {
   private final Map<UUID, Long> sentAt = new ConcurrentHashMap<>();
+
+  private Subscription saveHook = Subscription.NONE;
 
   public GateHome(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("obsidian"));
@@ -54,19 +55,18 @@ public final class GateHome extends PairAbility<GateHome.Config> {
 
   @Override
   public void unregister() {
+    saveHook.cancel();
     sentAt.clear();
     super.unregister();
   }
 
-  @ReceiveCancelledEvents
-  @Handle(priority = EventPriority.MONITOR)
-  public void onSave(EntityDamageEvent e) {
-    if (!PetEvents.saved(e)) {
-      return;
-    }
-    LivingRef pet = (LivingRef) e.entity();
-    PlayerRef owner = PetEvents.owner(pet);
-    if (owner != null && getActiveLevel(owner) > 0 && PetEvents.level(RiftGate.ID, owner) > 0) {
+  @Override
+  protected void onRuntimeActivated() {
+    saveHook = BloodBond.onLastStand(this::onSave);
+  }
+
+  private void onSave(PlayerRef owner, MobRef pet) {
+    if (getActiveLevel(owner) > 0 && PetEvents.level(RiftGate.ID, owner) > 0) {
       fire(owner, null, pet.location(), false, pet);
     }
   }

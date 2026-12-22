@@ -7,7 +7,6 @@ import art.arcane.adapt.content.adaptation.seaborrne.SeaborneStormStrike;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTidalWard;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
-import art.arcane.adapt.content.skill.SkillBlocking;
 import art.arcane.adapt.content.skill.SkillKinetics;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
@@ -57,22 +56,22 @@ class DisabledOriginalTest {
   }
 
   @Test
-  void leviathanBuildsWardShellWithTidalWardDisabled() {
-    SeaBench sea = new SeaBench(data, SkillBlocking.class, "blocking");
+  void leviathanBuildsSprayShieldsWardWithTidalWardDisabled() {
+    GuardRig rig = new GuardRig(data);
     try {
-      WardShell ability = sea.ability(AbilitySlot.SECOND, 1, WardShell.class);
-      sea.bench.upgrade("seaborne", Leviathan.class, 1);
-      disable(sea, SeaborneTidalWard.ID);
-      sea.rain();
-      sea.bench.player.inventory().setOffHand(FakeItem.of("shield"));
+      SprayShield ability = rig.sea.ability(AbilitySlot.SECOND, 1, SprayShield.class);
+      rig.arm();
+      rig.sea.bench.upgrade("seaborne", Leviathan.class, 1);
+      disable(rig.sea, SeaborneTidalWard.ID);
+      rig.blockedMelee(rig.zombie(2D), 4D);
 
       for (int tick = 0; tick < 10; tick++) {
-        ability.tick(sea.bench.player);
+        ability.tick(rig.player);
       }
 
-      assertThat(sea.bench.player.absorption()).isEqualTo(2D);
+      assertThat(rig.player.absorption()).isPositive();
     } finally {
-      sea.close();
+      rig.close();
     }
   }
 

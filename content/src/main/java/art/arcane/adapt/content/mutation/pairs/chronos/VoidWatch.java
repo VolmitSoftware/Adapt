@@ -13,6 +13,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.chronos.ChronosPocketWatch;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRewind;
 import art.arcane.adapt.content.adaptation.chronos.ChronosServerSnap;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.ChronosDeclarations;
@@ -28,6 +29,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -39,7 +41,13 @@ public final class VoidWatch extends PairAbility<VoidWatch.Config> {
   /** One cheap level: it only matters where the void is in reach, which is mostly the End. */
   static final MutationPrice PRICE = new MutationPrice(2, 2, 0D, 1);
 
-  private final Map<UUID, Loc> lastGround = new ConcurrentHashMap<>();
+  private static final Id PEARL = Id.minecraft("ender_pearl");
+  private static final Id LAVA = Id.minecraft("lava");
+  private static final Id RESISTANCE = Id.minecraft("fire_resistance");
+  private final Map<UUID, Foothold> lastGround = playerState();
+
+  private record Foothold(Loc at, long seen) {
+  }
   private final Map<UUID, Loc> snapping = new ConcurrentHashMap<>();
   private final ChronosServerSnap snap = new ChronosServerSnap(this::snapped);
 
@@ -65,15 +73,23 @@ public final class VoidWatch extends PairAbility<VoidWatch.Config> {
       return;
     }
     Loc at = player.location();
-    if (player.isOnGround()) {
+    boolean below = at.y() < at.world().minHeight() - getConfig().depthBelowFloor;
+    boolean lava = !below && (player.isInLava() || LAVA.equals(at.world().blockAt(at).type()));
+    if (!below && !lava && player.isOnGround()) {
       remember(player, at);
       return;
     }
-    ChronosPocketWatch watch = WatchKit.pocketWatch();
-    if (at.y() < at.world().minHeight() - getConfig().depthBelowFloor && watching(player) && watch != null
-        && watch.getActiveLevel(player) > 0 && lastGround.containsKey(player.uuid())) {
-      fire(player, null, at, false);
+    if ((!below && !lava) || (lava && player.effect(RESISTANCE) != null) || !lastGround.containsKey(player.uuid())) {
+      return;
     }
+    ChronosPocketWatch watch = WatchKit.pocketWatch();
+    boolean free = below && watching(player);
+    if (watch != null && watch.getActiveLevel(player) > 0 && (free || player.inventory().contains(PEARL, 1))) {
+      fire(player, null, at, false, new Rescue(free, lava));
+    }
+  }
+
+  private record Rescue(boolean free, boolean lava) {
   }
 
   /** Pocket Watch's key held: sneak on Bukkit, its binding where the client reports one. */
@@ -85,11 +101,24 @@ public final class VoidWatch extends PairAbility<VoidWatch.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    Loc ground = lastGround.get(player.uuid());
-    if (ground == null || !ground.sameWorld(player.location()) || !checkRegion(player, ground)) {
+    Rescue rescue = context(Rescue.class);
+    Foothold back = lastGround.get(player.uuid());
+    Loc from = player.location();
+    if (back == null || rescue == null || !back.at().sameWorld(from)
+        || AdaptApi.clock().millis() - back.seen() > getConfig().memoryMillis || !safe(back.at())) {
       return Outcome.MISSED;
     }
-    Loc from = player.location();
+    Loc ground = RiftBlink.admitPredicted(this, player, from, back.at());
+    if (ground == null || !safe(ground)) {
+      return Outcome.MISSED;
+    }
+    if (!rescue.free() && !payItemCost(player, "pearl", AdaptApi.platform().host().items().create(PEARL, 1), 1,
+        () -> player.inventory().removeItem(PEARL, 1) == 1)) {
+      return Outcome.MISSED;
+    }
+    if (rescue.lava()) {
+      player.setFireTicks(0);
+    }
     player.setVelocity(new Vec3(0D, 0D, 0D));
     player.setFallDistance(0F);
     snapping.put(player.uuid(), from);
@@ -134,21 +163,40 @@ public final class VoidWatch extends PairAbility<VoidWatch.Config> {
   }
 
   private void remember(PlayerRef player, Loc at) {
-    Loc known = lastGround.get(player.uuid());
-    if (known != null && known.sameWorld(at) && known.blockX() == at.blockX() && known.blockY() == at.blockY()
-        && known.blockZ() == at.blockZ()) {
+    Foothold known = lastGround.get(player.uuid());
+    long now = AdaptApi.clock().millis();
+    if (known != null && known.at().sameWorld(at) && known.at().blockX() == at.blockX()
+        && known.at().blockY() == at.blockY() && known.at().blockZ() == at.blockZ() && now - known.seen() < 500L) {
       return;
     }
-    BlockRef below = at.world().blockAt(at.blockX(), at.blockY() - 1, at.blockZ());
-    if (below.isSolid()) {
-      lastGround.put(player.uuid(), new Loc(at.world(), at.blockX() + 0.5D, at.blockY(), at.blockZ() + 0.5D));
+    Loc center = new Loc(at.world(), at.blockX() + 0.5D, at.blockY(), at.blockZ() + 0.5D, at.yaw(), at.pitch());
+    if (safe(center)) {
+      lastGround.put(player.uuid(), new Foothold(center, now));
     }
   }
 
-  @ConfigDescription("Falling into the void while sneaking with Pocket Watch blinks you back to your last solid ground.")
+  private static boolean safe(Loc at) {
+    int cx = at.blockX() >> 4;
+    int cz = at.blockZ() >> 4;
+    if (!at.world().isChunkLoaded(cx, cz) || !AdaptApi.scheduler().owns(at.world(), cx, cz)) {
+      return false;
+    }
+    BlockRef feet = at.world().blockAt(at);
+    BlockRef head = feet.relative(0, 1, 0);
+    BlockRef floor = feet.relative(0, -1, 0);
+    return floor.isSolid() && !HAZARDS.contains(floor.type().path()) && feet.isPassable() && !feet.isLiquid()
+        && head.isPassable() && !head.isLiquid() && !HAZARDS.contains(feet.type().path()) && !HAZARDS.contains(head.type().path());
+  }
+
+  private static final Set<String> HAZARDS = Set.of("cactus", "magma_block", "campfire", "soul_campfire",
+      "fire", "soul_fire", "powder_snow", "sweet_berry_bush", "wither_rose", "pointed_dripstone");
+
+  @ConfigDescription("Pocket Watch rescues you from lava or the void for a pearl. Sneak over the void to save the pearl.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks below the floor of the world you must fall before the blink.", impact = "Higher values let you fall further first.")
     double depthBelowFloor = 2D;
+    @ConfigDoc(value = "How long solid ground stays available as a landing.", impact = "Longer windows cover longer falls.")
+    long memoryMillis = 15_000L;
 
     public Config() {
       cooldownMillisByLevel = new long[]{15_000L};

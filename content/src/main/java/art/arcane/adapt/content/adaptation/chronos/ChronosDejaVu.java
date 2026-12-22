@@ -52,10 +52,12 @@ import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
   private static final Id SLOWNESS = Id.minecraft("slowness");
   public static final Id ID = Id.adapt("chronos/deja_vu");
+  private static final Map<UUID, Long> SKIPPED = new ConcurrentHashMap<>();
   private final Map<UUID, DamageMemory> memory = playerState();
   private final Cooldowns fxCooldown = cooldowns();
 
@@ -98,11 +100,26 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
     return Map.of("time", Format.duration((double) Math.max(0L, getConfig().masteryBorrowedHoursMemoryMillis), 0));
   }
 
+  /** Whether a hit of {@code cause} counts as familiar for the player at {@code now}. */
+  public boolean remembers(PlayerRef player, DamageCause cause, long now) {
+    DamageMemory previous = memory.get(player.uuid());
+    return previous != null && previous.cause() == cause && now - previous.timestamp() <= getConfig().memoryWindowMillis
+        || everything.getOrDefault(player.uuid(), 0L) > now;
+  }
+
+  /** Deja Vu takes nothing off this hit; the hit is still remembered. Call before HIGHEST. */
+  public static void skip(EntityDamageEvent e) {
+    if (e.entity() instanceof PlayerRef player) {
+      SKIPPED.put(player.uuid(), e.dispatchId());
+    }
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageEvent e) {
     if (!(e.entity() instanceof PlayerRef p)) {
       return;
     }
+    boolean skipped = SKIPPED.remove(p.uuid(), e.dispatchId());
 
     int level = getActiveLevel(p);
     if (level <= 0) {
@@ -114,8 +131,8 @@ public class ChronosDejaVu extends SimpleAdaptation<ChronosDejaVu.Config> {
     DamageMemory previous = memory.put(p.uuid(), new DamageMemory(cause, now));
     boolean familiar = previous != null && previous.cause() == cause && now - previous.timestamp() <= getConfig().memoryWindowMillis
         || everything.getOrDefault(p.uuid(), 0L) > now;
-    if (!familiar) {
-      if (previous == null || previous.cause() != cause) {
+    if (!familiar || skipped) {
+      if (!skipped && (previous == null || previous.cause() != cause)) {
         cue(p, FxCue.of(ChronosCues.DEJAVU), FxPriority.AMBIENT, FxKind.AESTHETIC, p,
             (FxEmitter cueFx) -> cueFx.dustBurst(1, 0.1D, 0.7F));
       }

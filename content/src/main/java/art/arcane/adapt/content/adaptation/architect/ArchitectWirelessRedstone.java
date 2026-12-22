@@ -72,6 +72,7 @@ import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -85,6 +86,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.UnaryOperator;
 
 public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWirelessRedstone.Config> {
   private static final Rgb SIGNAL_RED = new Rgb(255, 40, 40);
@@ -103,6 +105,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   private final Map<UUID, ArcOrigin> arcOrigins = new ConcurrentHashMap<>();
   private static final Id REDSTONE_TORCH = Id.minecraft("redstone_torch");
   private static final Id NOTE_BLOCK = Id.minecraft("note_block");
+  private static final Id REDSTONE_LAMP = Id.minecraft("redstone_lamp");
   private static final String LIT = "lit";
   private static final String POWER = "power";
   private static final String OPEN = "open";
@@ -416,17 +419,24 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     return !pulseCd.isReady(player, getConfig().cooldown);
   }
 
-  /** Pulses {@code item}'s target with the signal arc drawn from {@code arcFrom} instead of the player's eye. */
-  public void triggerPulse(PlayerRef player, ItemRef item, Vec3 arcFrom) {
-    arcOrigins.put(player.uuid(), new ArcOrigin(arcFrom, System.currentTimeMillis() + ARC_ORIGIN_MILLIS));
-    triggerPulse(player, item);
-  }
-
   private record ArcOrigin(Vec3 from, long untilMillis) {
   }
 
   public void triggerPulse(PlayerRef player, ItemRef item) {
-    PulseBinding binding = resolveBinding(BoundRedstoneTorch.getBinding(item));
+    BoundRedstoneTorch.Data data = BoundRedstoneTorch.getBinding(item);
+    sendPulse(player, data == null ? null : resolveBinding(data.getLocation(), data.getFace(), true));
+  }
+
+  /**
+   * Pulses {@code component} through {@code face} as a remote bound to it would, with the same checks, cooldown and
+   * feedback, and the signal arc drawn from {@code arcFrom}.
+   */
+  public void pulseAt(PlayerRef player, BlockRef component, BlockFace face, Vec3 arcFrom) {
+    arcOrigins.put(player.uuid(), new ArcOrigin(arcFrom, System.currentTimeMillis() + ARC_ORIGIN_MILLIS));
+    sendPulse(player, resolveBinding(component.location(), face, false));
+  }
+
+  private void sendPulse(PlayerRef player, @Nullable PulseBinding binding) {
     if (binding == null) {
       rejectPulse(player);
       return;
@@ -487,14 +497,12 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     }
   }
 
-  private PulseBinding resolveBinding(BoundRedstoneTorch.Data data) {
-    if (data == null || data.getLocation() == null || !isFinite(data.getLocation())
-        || !data.getLocation().world().isLoaded()
-        || !ArchitectRedstonePulse.isBindableFace(data.getFace())) {
+  private @Nullable PulseBinding resolveBinding(@Nullable Loc stored, @Nullable BlockFace face, boolean toggle) {
+    if (stored == null || !isFinite(stored) || !stored.world().isLoaded()
+        || !ArchitectRedstonePulse.isBindableFace(face)) {
       return null;
     }
 
-    Loc stored = data.getLocation();
     WorldRef world = stored.world();
     int targetX = stored.blockX();
     int targetY = stored.blockY();
@@ -507,7 +515,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
 
     ArchitectRedstonePulse.Emitter emitter = ArchitectRedstonePulse.emitter(
         world.uid(), targetX, targetY, targetZ);
-    return emitter == null ? null : new PulseBinding(targetLocation, data.getFace(), emitter);
+    return emitter == null ? null : new PulseBinding(targetLocation, face, emitter, toggle);
   }
 
   private static boolean isFinite(Loc location) {
@@ -515,9 +523,10 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   }
 
   /**
-   * Sends a real redstone signal into the bound block where the platform has one; otherwise drives the bound block
-   * itself, or the redstone components touching it when the block has no powered state of its own. No block is ever
-   * placed or swapped; only block data flips for the pulse window.
+   * A remote toggles a bound lamp, copper bulb, door, trapdoor or fence gate, or those touching the bound block, and
+   * leaves them so. Anything else, and every pulse sent without a remote, gets a real redstone signal where the platform
+   * can give that block one; otherwise the bound block itself, or the redstone components touching it, are driven for the pulse
+   * window. No block is ever placed or swapped; only block data flips.
    */
   private void beginPulse(PlayerRef player, PulseBinding binding) {
     if (!isRuntimeRegistered()
@@ -531,11 +540,11 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
 
     WorldRef world = binding.target().world();
     BlockRef targetBlock = world.blockAt(binding.target());
-    RedstonePort redstone = RedstonePort.current();
-    if (redstone.available()) {
-      BlockRef source = feedsThroughFace(targetBlock.state()) ? targetBlock.relative(binding.face()) : targetBlock;
-      if (authorizeBlock(player, targetBlock)
-          && redstone.pulse(source, MAX_POWER, ArchitectRedstonePulse.PULSE_TICKS)) {
+    List<ArchitectRedstonePulse.Snapshot> toggles = binding.toggle()
+        ? plan(targetBlock, binding.face(), ArchitectWirelessRedstone::toggledCopy) : List.of();
+    if (!toggles.isEmpty()) {
+      if (authorizeSnapshots(player, world, toggles)) {
+        applySnapshots(world, toggles, true);
         acceptPulse(player, binding.target());
       } else {
         rejectPulse(player);
@@ -543,7 +552,21 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
       return;
     }
 
-    List<ArchitectRedstonePulse.Snapshot> snapshots = planPulse(targetBlock, binding.face());
+    RedstonePort redstone = RedstonePort.current();
+    if (redstone.available()) {
+      BlockRef source = feedsThroughFace(targetBlock.state()) ? targetBlock.relative(binding.face()) : targetBlock;
+      if (!authorizeBlock(player, targetBlock)) {
+        rejectPulse(player);
+        return;
+      }
+      if (redstone.pulse(source, MAX_POWER, ArchitectRedstonePulse.PULSE_TICKS)) {
+        acceptPulse(player, binding.target());
+        return;
+      }
+    }
+
+    List<ArchitectRedstonePulse.Snapshot> snapshots = plan(targetBlock, binding.face(),
+        (BlockStateRef state) -> poweredCopy(state, true));
     if (snapshots.isEmpty()) {
       rejectPulse(player);
       return;
@@ -597,25 +620,26 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
         && ProtectionProbes.attemptBlockUse(player, block);
   }
 
-  private List<ArchitectRedstonePulse.Snapshot> planPulse(BlockRef block, BlockFace face) {
+  /** The bound block's change, or failing that the changes of the components touching it. */
+  private List<ArchitectRedstonePulse.Snapshot> plan(BlockRef block, BlockFace face, UnaryOperator<BlockStateRef> change) {
     List<ArchitectRedstonePulse.Snapshot> snapshots = new ArrayList<>();
-    addSnapshots(block, snapshots);
+    addSnapshots(block, snapshots, change);
     if (!snapshots.isEmpty()) {
       return snapshots;
     }
 
     if (ArchitectRedstonePulse.isBindableFace(face)) {
-      addSnapshots(block.relative(face), snapshots);
+      addSnapshots(block.relative(face), snapshots, change);
     }
     for (BlockFace neighbourFace : PULSE_NEIGHBOURS) {
-      addSnapshots(block.relative(neighbourFace), snapshots);
+      addSnapshots(block.relative(neighbourFace), snapshots, change);
     }
 
     return snapshots;
   }
 
-  private void addSnapshots(BlockRef block, List<ArchitectRedstonePulse.Snapshot> out) {
-    ArchitectRedstonePulse.Snapshot snapshot = snapshot(block, out);
+  private void addSnapshots(BlockRef block, List<ArchitectRedstonePulse.Snapshot> out, UnaryOperator<BlockStateRef> change) {
+    ArchitectRedstonePulse.Snapshot snapshot = snapshot(block, out, change);
     if (snapshot == null) {
       return;
     }
@@ -626,7 +650,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
       return;
     }
 
-    ArchitectRedstonePulse.Snapshot half = snapshot(block.relative(otherHalfFace), out);
+    ArchitectRedstonePulse.Snapshot half = snapshot(block.relative(otherHalfFace), out, change);
     if (half != null) {
       out.add(half);
     }
@@ -642,7 +666,8 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   }
 
   private ArchitectRedstonePulse.Snapshot snapshot(BlockRef block,
-                                                   List<ArchitectRedstonePulse.Snapshot> taken) {
+                                                   List<ArchitectRedstonePulse.Snapshot> taken,
+                                                   UnaryOperator<BlockStateRef> change) {
     for (ArchitectRedstonePulse.Snapshot existing : taken) {
       if (existing.x() == block.x() && existing.y() == block.y()
           && existing.z() == block.z()) {
@@ -651,7 +676,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
     }
 
     BlockStateRef original = block.state();
-    BlockStateRef powered = poweredCopy(original, true);
+    BlockStateRef powered = change.apply(original);
     if (powered == null || matches(powered, original)) {
       return null;
     }
@@ -661,7 +686,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   }
 
   private static boolean matches(BlockStateRef first, BlockStateRef second) {
-    return first.asString().equals(second.asString());
+    return first.type().equals(second.type()) && first.properties().equals(second.properties());
   }
 
   private void applySnapshots(WorldRef world, List<ArchitectRedstonePulse.Snapshot> snapshots,
@@ -739,6 +764,26 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
       return data.with(POWERED, Boolean.toString(powered));
     }
 
+    return null;
+  }
+
+  /**
+   * The state a remote leaves a lamp, copper bulb, door, trapdoor or fence gate in: lit or open flipped and kept, as a
+   * lever would hold it. Null for anything else, which a remote pulses instead.
+   */
+  static @Nullable BlockStateRef toggledCopy(@Nullable BlockStateRef data) {
+    if (data == null) {
+      return null;
+    }
+    String path = data.type().path();
+    String lit = data.property(LIT);
+    if (lit != null && (REDSTONE_LAMP.equals(data.type()) || path.endsWith("copper_bulb"))) {
+      return data.with(LIT, Boolean.toString(!Boolean.parseBoolean(lit)));
+    }
+    String open = data.property(OPEN);
+    if (open != null && (path.endsWith("_door") || path.endsWith("_trapdoor") || path.endsWith("_fence_gate"))) {
+      return data.with(OPEN, Boolean.toString(!Boolean.parseBoolean(open)));
+    }
     return null;
   }
 
@@ -1083,7 +1128,7 @@ public class ArchitectWirelessRedstone extends SimpleAdaptation<ArchitectWireles
   }
 
   private record PulseBinding(Loc target, BlockFace face,
-                              ArchitectRedstonePulse.Emitter emitter) {
+                              ArchitectRedstonePulse.Emitter emitter, boolean toggle) {
   }
 
   private record ShutdownRestorationTask(ArchitectRedstonePulse.Restoration restoration,

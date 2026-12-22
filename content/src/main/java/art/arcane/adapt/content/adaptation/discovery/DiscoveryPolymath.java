@@ -46,8 +46,8 @@ import java.util.UUID;
 
 public class DiscoveryPolymath extends SimpleAdaptation<DiscoveryPolymath.Config> {
   public static final Id ID = Id.adapt("discovery/polymath");
-  private static final int REFRESH_INTERVAL_MILLIS = 3000;
-  private static final int MULTIPLIER_DURATION_MILLIS = 2600;
+  static final int REFRESH_INTERVAL_MILLIS = 3000;
+  static final int MULTIPLIER_DURATION_MILLIS = 2 * REFRESH_INTERVAL_MILLIS;
   private static final long CHIME_INTERVAL_MILLIS = 30000L;
 
   private final Cooldowns chimeThrottle = cooldowns();

@@ -3,12 +3,13 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.testkit.FakeLiving;
+
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -28,6 +29,16 @@ class LeechingGuardTest {
   @AfterEach
   void stop() {
     shield.close();
+  }
+
+  @Test
+  void aHeavyBlowHasACappedDrain() {
+    shield.ability(AbilitySlot.FIRST, 3, LeechingGuard.class);
+    shield.bench.player.setHealth(5D);
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+    shield.blocked(attacker, 80D);
+    assertThat(attacker.damageTaken()).isEqualTo(6.25D);
+    assertThat(shield.bench.player.health()).isEqualTo(11.25D);
   }
 
   @Test

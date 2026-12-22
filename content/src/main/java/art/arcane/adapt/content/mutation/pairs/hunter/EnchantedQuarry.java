@@ -85,6 +85,6 @@ public final class EnchantedQuarry extends PairAbility<EnchantedQuarry.Config> {
   @ConfigDescription("Killing a trailed mob in enchanted gear can drop one of its enchantments as a book.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance of the book at levels 1, 2 and 3.", impact = "Higher values siphon more enchantments.")
-    double[] bookChanceByLevel = {0.5D, 0.75D, 1D};
+    double[] bookChanceByLevel = {0.75D, 0.9D, 1D};
   }
 }

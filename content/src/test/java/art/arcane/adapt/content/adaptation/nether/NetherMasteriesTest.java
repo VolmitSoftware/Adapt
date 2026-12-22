@@ -13,6 +13,7 @@ import art.arcane.adapt.engine.xp.XP;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.GameMode;
+import art.arcane.adapt.platform.event.block.BlockIgniteEvent;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
@@ -98,6 +99,36 @@ class NetherMasteriesTest {
   }
 
   @Test
+  void fireproofPutsOutTheFireAWardedBlastLights() {
+    buy(Fireproof.ID);
+    learn(NetherGhastWard.class, 1);
+
+    FakeProjectile ball = wardedFireball();
+
+    assertThat(blastFire(ball).isCancelled()).isTrue();
+    assertThat(blastFire(ball).isCancelled()).isTrue();
+  }
+
+  @Test
+  void aWardedBlastStillLightsFireWithoutFireproof() {
+    learn(NetherGhastWard.class, 1);
+
+    FakeProjectile ball = wardedFireball();
+
+    assertThat(blastFire(ball).isCancelled()).isFalse();
+  }
+
+  @Test
+  void fireproofLeavesTheFireOfAnotherBlastAlone() {
+    buy(Fireproof.ID);
+    learn(NetherGhastWard.class, 1);
+    wardedFireball();
+    FakeProjectile other = world.add(new FakeProjectile(Id.minecraft("fireball"), new Loc(world, 30.5D, 62D, 0.5D)));
+
+    assertThat(blastFire(other).isCancelled()).isFalse();
+  }
+
+  @Test
   void aWardedFireballKeepsItsFireAndKnockbackWithoutFireproof() {
     learn(NetherGhastWard.class, 1);
     player.setFireTicks(80);
@@ -177,13 +208,24 @@ class NetherMasteriesTest {
 
   /** A ghast's fireball hits the player; returns the knockback of its blast after the skill has seen it. */
   private EntityKnockbackEvent fireball() {
+    wardedFireball();
+    return adapt.post(new EntityKnockbackEvent(player, EntityKnockbackEvent.Cause.EXPLOSION, new Vec3(1D, 0.5D, 0D)));
+  }
+
+  /** A ghast's fireball that has just hit the player and been seen by the skill. */
+  private FakeProjectile wardedFireball() {
     FakeLiving ghast = world.add(new FakeLiving(Id.minecraft("ghast"), new Loc(world, 12.5D, 70D, 0.5D)));
     FakeProjectile ball = world.add(new FakeProjectile(Id.minecraft("fireball"), new Loc(world, 1.5D, 62D, 0.5D)));
     ball.trait(EntityTrait.FIREBALL);
     ball.setShooter(ghast);
     adapt.post(new EntityDamageByEntityEvent(player, ball, ghast, DamageCause.PROJECTILE, Id.minecraft("fireball"), 6D,
         false, FinalDamage.IDENTITY));
-    return adapt.post(new EntityKnockbackEvent(player, EntityKnockbackEvent.Cause.EXPLOSION, new Vec3(1D, 0.5D, 0D)));
+    return ball;
+  }
+
+  /** The fire the blast of {@code ball} tries to light beside the player. */
+  private BlockIgniteEvent blastFire(FakeProjectile ball) {
+    return adapt.post(new BlockIgniteEvent(world.blockAt(1, 61, 0), BlockIgniteEvent.Cause.EXPLOSION, null, ball));
   }
 
   private void witherAndKill(FakeLiving dead) {

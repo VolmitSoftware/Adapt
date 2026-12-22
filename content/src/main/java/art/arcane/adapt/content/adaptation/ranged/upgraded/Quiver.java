@@ -19,9 +19,12 @@ import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 /**
  * Stormshot's Quiver: holds plain, spectral, Snare and Ricochet arrows by count, takes back a share of the arrows that
@@ -32,6 +35,7 @@ public class Quiver extends MutationTool<Quiver.Data> {
   public static final CustomItem.Definition<Data> ITEM =
       ToolItems.builder(ID, Id.minecraft("rabbit_hide"), Data.class, new Data()).maxStackSize(1).build();
   private static final int STACK = 64;
+  private static final Map<Id, Predicate<ItemRef>> ACCEPTED = new ConcurrentHashMap<>();
 
   private final Stormshot owner;
 
@@ -97,15 +101,29 @@ public class Quiver extends MutationTool<Quiver.Data> {
     }
   }
 
+  /** Counts per {@link Kind} in {@code arrows}; other accepted arrows by their encoded single stack in {@code items}. */
   public static final class Data {
     Map<String, Integer> arrows = new LinkedHashMap<>();
+    Map<String, Integer> items = new LinkedHashMap<>();
 
     int stored() {
       int total = 0;
       for (int count : arrows.values()) {
         total += count;
       }
+      for (int count : items.values()) {
+        total += count;
+      }
       return total;
+    }
+
+    void addItem(String encoded, int amount) {
+      int next = items.getOrDefault(encoded, 0) + amount;
+      if (next <= 0) {
+        items.remove(encoded);
+      } else {
+        items.put(encoded, next);
+      }
     }
 
     int count(Kind kind) {
@@ -162,6 +180,97 @@ public class Quiver extends MutationTool<Quiver.Data> {
         lines.add(TextFormat.GRAY + label(kind).resolve() + ": " + TextFormat.WHITE + count);
       }
     }
+    ItemOps items = AdaptApi.platform().host().items();
+    for (Map.Entry<String, Integer> item : data.items.entrySet()) {
+      lines.add(TextFormat.GRAY + items.decode(item.getKey()).displayName() + ": " + TextFormat.WHITE + item.getValue());
+    }
+  }
+
+  /**
+   * Lets {@code source} have Quivers hold arrows {@code arrow} accepts beyond the four kinds, such as a pair's tagged
+   * arrows, each kept with its item data. Registering the same source again replaces its rule.
+   */
+  public static void accept(Id source, Predicate<ItemRef> arrow) {
+    ACCEPTED.put(source, arrow);
+  }
+
+  private static boolean accepted(ItemRef stack) {
+    for (Predicate<ItemRef> arrow : ACCEPTED.values()) {
+      if (arrow.test(stack)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Takes up to {@code amount} plain arrows out of the player's Quivers, as one stack, or null when they hold none or
+   * cannot use a Quiver.
+   */
+  public @Nullable ItemRef take(PlayerRef player, int amount) {
+    ItemRef unit = Kind.ARROW.unit();
+    if (unit == null || amount <= 0 || level(player) <= 0) {
+      return null;
+    }
+    InventoryRef inventory = player.inventory();
+    int taken = 0;
+    for (int slot = 0; slot < inventory.size() && taken < amount; slot++) {
+      ItemRef stack = inventory.item(slot);
+      Data data = single(stack);
+      int take = data == null ? 0 : Math.min(amount - taken, data.count(Kind.ARROW));
+      if (take > 0) {
+        data.add(Kind.ARROW, -take);
+        write(stack, data);
+        inventory.setItem(slot, stack);
+        taken += take;
+      }
+    }
+    return taken > 0 ? unit.copyWithAmount(taken) : null;
+  }
+
+  /**
+   * Takes one arrow that {@code match} accepts out of the player's Quivers, data and all, or null when none is held or
+   * the player has no Stormshot Quiver they can use.
+   */
+  public static @Nullable ItemRef takeArrow(PlayerRef player, Predicate<ItemRef> match) {
+    Quiver quiver = Mutations.tool(ID).filter(Quiver.class::isInstance).map(Quiver.class::cast).orElse(null);
+    return quiver == null || quiver.level(player) <= 0 ? null : quiver.takeOne(player, match);
+  }
+
+  private @Nullable ItemRef takeOne(PlayerRef player, Predicate<ItemRef> match) {
+    InventoryRef inventory = player.inventory();
+    ItemOps items = AdaptApi.platform().host().items();
+    for (int slot = 0; slot < inventory.size(); slot++) {
+      ItemRef stack = inventory.item(slot);
+      Data data = single(stack);
+      ItemRef taken = data == null ? null : takeOne(data, items, match);
+      if (taken != null) {
+        write(stack, data);
+        inventory.setItem(slot, stack);
+        return taken;
+      }
+    }
+    return null;
+  }
+
+  private static @Nullable ItemRef takeOne(Data data, ItemOps items, Predicate<ItemRef> match) {
+    for (Kind kind : Kind.values()) {
+      ItemRef unit = data.count(kind) > 0 ? kind.unit() : null;
+      if (unit != null && match.test(unit)) {
+        data.add(kind, -1);
+        return unit;
+      }
+    }
+    Iterator<Map.Entry<String, Integer>> stored = data.items.entrySet().iterator();
+    while (stored.hasNext()) {
+      Map.Entry<String, Integer> entry = stored.next();
+      ItemRef unit = items.decode(entry.getKey());
+      if (!unit.isEmpty() && match.test(unit)) {
+        data.addItem(entry.getKey(), -1);
+        return unit.copyWithAmount(1);
+      }
+    }
+    return null;
   }
 
   /** Arrows a Quiver holds for a holder at {@code level}. */
@@ -225,12 +334,17 @@ public class Quiver extends MutationTool<Quiver.Data> {
     for (int slot = 0; slot < inventory.size(); slot++) {
       ItemRef stack = inventory.item(slot);
       Kind kind = Kind.of(stack);
+      boolean other = kind == null && stack != null && !stack.isEmpty() && Mutations.tool(stack).isEmpty() && accepted(stack);
       int room = capacity - data.stored();
-      if (kind == null || room <= 0) {
+      if ((kind == null && !other) || room <= 0) {
         continue;
       }
       int moved = Math.min(room, stack.amount());
-      data.add(kind, moved);
+      if (kind != null) {
+        data.add(kind, moved);
+      } else {
+        data.addItem(AdaptApi.platform().host().items().encode(stack.copyWithAmount(1)), moved);
+      }
       if (moved >= stack.amount()) {
         inventory.clear(slot);
       } else {
@@ -246,6 +360,14 @@ public class Quiver extends MutationTool<Quiver.Data> {
       int take = unit == null ? 0 : Math.min(STACK, data.count(kind));
       if (take > 0) {
         data.add(kind, give(player, unit, take) - take);
+      }
+    }
+    ItemOps items = AdaptApi.platform().host().items();
+    for (Map.Entry<String, Integer> entry : List.copyOf(data.items.entrySet())) {
+      ItemRef unit = items.decode(entry.getKey());
+      int take = unit.isEmpty() ? 0 : Math.min(STACK, entry.getValue());
+      if (take > 0) {
+        data.addItem(entry.getKey(), give(player, unit, take) - take);
       }
     }
   }

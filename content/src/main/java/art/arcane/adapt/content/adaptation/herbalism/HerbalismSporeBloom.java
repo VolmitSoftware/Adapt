@@ -27,6 +27,7 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -502,6 +503,7 @@ public class HerbalismSporeBloom extends SimpleAdaptation<HerbalismSporeBloom.Co
       }
       player.setFoodLevel(Math.max(0, player.foodLevel() - charge.foodCost()));
       bloomCooldown.mark(player.uuid(), charge.cooldownMillis());
+      HudStatus.cooldown(player, this, charge.cooldownMillis());
       HerbalismFidelity.cue(this, charge.activation(), "bloom_charge", FxArgs.EMPTY, FxPriority.TRANSITION,
           FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
               .burst(Particles.SPORE_BLOSSOM_AIR, 5, 0.25D)

@@ -46,6 +46,7 @@ class AxeChopProtectionTest {
     BlockRef block = mock(BlockRef.class);
     Loc location = new Loc(world, 2, 64, 3);
     when(world.uid()).thenReturn(UUID.randomUUID());
+    when(player.location()).thenReturn(new Loc(world, 0.5D, 64D, 0.5D));
     when(block.world()).thenReturn(world);
     when(block.x()).thenReturn(2);
     when(block.y()).thenReturn(64);

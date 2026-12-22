@@ -46,13 +46,53 @@ public final class AxesSets implements DemoSetProvider {
         return SETS;
     }
 
+    /** Six chopping logs two high. On a natural site they lie end on to the actor, as a stacked woodpile does. */
     private static void buildWoodpile(World world, int x, int y, int z) {
+        boolean natural = AgilitySets.natural(world);
         Orientable log = (Orientable) Material.OAK_LOG.createBlockData();
-        log.setAxis(Axis.X);
+        log.setAxis(natural ? Axis.Z : Axis.X);
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = 0; dy <= 1; dy++) {
                 world.getBlockAt(x + dx, y + dy, z + WOODPILE_Z).setBlockData(log, false);
             }
+        }
+        if (natural) {
+            stackBehind(world, x, y, z + WOODPILE_Z);
+        }
+    }
+
+    /**
+     * On a natural site the six chopping logs are the front of a stack a woodcutter keeps: one more log at the east end
+     * of the bottom course so the face steps down, a back row one longer than the front with its ends out of line and a
+     * shorter course on it, a chopping block beside the stack and a log lying in the grass. Nothing is added in front of
+     * the front row or above it.
+     */
+    private static void stackBehind(World world, int x, int y, int front) {
+        Orientable log = (Orientable) Material.OAK_LOG.createBlockData();
+        log.setAxis(Axis.Z);
+        int back = front - 1;
+        ground(world, x + 2, y, front);
+        world.getBlockAt(x + 2, y, front).setBlockData(log, false);
+        for (int dx = -2; dx <= 1; dx++) {
+            ground(world, x + dx, y, back);
+            world.getBlockAt(x + dx, y, back).setBlockData(dx == -2 ? Material.OAK_WOOD.createBlockData() : log, false);
+        }
+        for (int dx = -1; dx <= 1; dx++) {
+            world.getBlockAt(x + dx, y + 1, back).setBlockData(log, false);
+        }
+        ground(world, x - 3, y, front + 1);
+        world.getBlockAt(x - 3, y, front + 1).setType(Material.STRIPPED_OAK_LOG, false);
+        Orientable loose = (Orientable) Material.OAK_LOG.createBlockData();
+        loose.setAxis(Axis.X);
+        ground(world, x - 3, y, back - 1);
+        world.getBlockAt(x - 3, y, back - 1).setBlockData(loose, false);
+    }
+
+    /** Makes sure the cell under a stack log is solid ground, so nothing floats where the pad meets the forest floor. */
+    private static void ground(World world, int x, int y, int z) {
+        Block below = world.getBlockAt(x, y - 1, z);
+        if (!below.getType().isSolid()) {
+            below.setType(Material.DIRT, false);
         }
     }
 

@@ -5,9 +5,12 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.BrewingRecipe;
 import art.arcane.adapt.api.world.BrewBoost;
+import art.arcane.adapt.content.adaptation.brewing.upgraded.WitchsShelf;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.inventory.BrewEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
@@ -15,6 +18,7 @@ import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BrewingStandRef;
@@ -84,6 +88,47 @@ public final class BrewingMixer {
       recipes.add(new MixingRecipe(level, levelRules.material(), taken, GLOWSTONE, levelRules.name(), levelRules.color()));
     }
     return List.copyOf(recipes);
+  }
+
+  /**
+   * Volatile Mix: gives every hostile mob within {@code radius} of {@code carrier} the brews {@code brewer} put on it,
+   * at their level and remaining length, credited to the brewer one hand-off further. Only where Witch's Shelf's
+   * protection rules let the brewer hurt the mob. Returns the mobs reached.
+   */
+  public static int volatileSpread(PlayerRef brewer, LivingRef carrier, double radius) {
+    if (!(AdaptApi.content().adaptation(WitchsShelf.ID).orElse(null) instanceof Adaptation<?> gate)) {
+      return 0;
+    }
+    List<EffectInstance> owned = new ArrayList<>();
+    int chain = 0;
+    for (EffectInstance effect : carrier.effects()) {
+      if (brewer.uuid().equals(EffectOwners.owner(carrier, effect.type())) && !effect.isInfinite()) {
+        owned.add(effect);
+        chain = Math.max(chain, EffectOwners.chain(carrier, effect.type()));
+      }
+    }
+    if (owned.isEmpty()) {
+      return 0;
+    }
+    int reached = 0;
+    Loc center = carrier.location();
+    for (EntityRef entity : carrier.nearbyEntities(radius, radius, radius)) {
+      if (!(entity instanceof LivingRef target) || target.uuid().equals(carrier.uuid()) || !WitchsShelf.hostile(target)
+          || target.location().distance(center) > radius || !gate.canDamageTarget(brewer, target)) {
+        continue;
+      }
+      boolean given = false;
+      for (EffectInstance effect : owned) {
+        if (target.addEffect(effect)) {
+          EffectOwners.record(target, effect.type(), brewer.uuid(), chain + 1);
+          given = true;
+        }
+      }
+      if (given) {
+        reached++;
+      }
+    }
+    return reached;
   }
 
   /** The mixed potion the bottles make under {@code rules}, or null when they cannot be mixed. */

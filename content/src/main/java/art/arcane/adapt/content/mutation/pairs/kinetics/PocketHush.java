@@ -66,6 +66,6 @@ public final class PocketHush extends PairAbility<PocketHush.Config> {
   @ConfigDescription("In Mass Shift's Pocket form, mobs notice you from a shorter distance.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How much shorter mobs notice you from at levels 1, 2 and 3, as a share of their follow range.", impact = "Higher values let a small player slip closer.")
-    double[] shorterByLevel = {0.3D, 0.45D, 0.6D};
+    double[] shorterByLevel = {0.45D, 0.6D, 0.75D};
   }
 }

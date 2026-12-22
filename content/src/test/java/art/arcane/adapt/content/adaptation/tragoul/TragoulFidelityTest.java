@@ -1,11 +1,6 @@
 package art.arcane.adapt.content.adaptation.tragoul;
 
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.input.VanillaAction;
-import art.arcane.adapt.api.motion.MotionResult;
-import art.arcane.adapt.api.motion.MotionState;
-import art.arcane.adapt.api.motion.MotionTuning;
-import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.WorldRef;
@@ -13,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -95,17 +89,5 @@ class TragoulFidelityTest {
 
     assertThat(args.names().size()).isLessThanOrEqualTo(FxArgs.MAX_ENTRIES);
     assertThat(args.integer("generation", 0)).isEqualTo(2);
-  }
-
-  @Test
-  void flightResponsePushesEachJumpOffTheGroundAlongTheLook() {
-    MotionResult result = TragOulDeclarations.flightResponse().step(
-        new KernelBodies.Body(true), new KernelBodies.Input(VanillaAction.JUMP),
-        MotionState.IDLE, new MotionTuning(1, Map.of("speed", 0.6D)));
-
-    assertThat(result.acted()).isTrue();
-    assertThat(result.velocity().x()).isEqualTo(0.6D);
-    assertThat(result.chargeSpend()).isZero();
-    assertThat(result.cue()).isNotNull();
   }
 }

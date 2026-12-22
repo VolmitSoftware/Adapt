@@ -31,26 +31,26 @@ class BleedingSnareTest {
   }
 
   @Test
-  void aSnaredMobBleedsAHeartAndAHalfOverThreeSeconds() {
+  void aSnaredMobBleedsTwoAndAQuarterHeartsOverThreeSeconds() {
     hunter.learn(AbilitySlot.SECOND, 1);
     HunterMob zombie = hunter.zombie(0.5D, 2.5D);
 
     hunter.snared(zombie);
     hunter.bench.advance(61);
 
-    assertThat(zombie.damageTaken()).isCloseTo(3D, within(1.0E-6D));
-    assertThat(hunter.bench.player.health()).isCloseTo(13D, within(1.0E-6D));
+    assertThat(zombie.damageTaken()).isCloseTo(4.5D, within(1.0E-6D));
+    assertThat(hunter.bench.player.health()).isCloseTo(14.5D, within(1.0E-6D));
   }
 
   @Test
-  void theTopLevelDrainsTwoASecond() {
+  void theTopLevelDrainsThreeAndAHalfASecond() {
     hunter.learn(AbilitySlot.SECOND, 3);
     HunterMob zombie = hunter.zombie(0.5D, 2.5D);
 
     hunter.snared(zombie);
     hunter.bench.advance(85);
 
-    assertThat(zombie.damageTaken()).isCloseTo(8D, within(1.0E-6D));
+    assertThat(zombie.damageTaken()).isCloseTo(14D, within(1.0E-6D));
   }
 
   @Test

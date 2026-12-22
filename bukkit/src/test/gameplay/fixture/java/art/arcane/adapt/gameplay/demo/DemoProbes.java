@@ -14,15 +14,19 @@ import art.arcane.adapt.engine.mutation.engine.MutationEngine;
 import art.arcane.adapt.engine.skill.SkillRegistry;
 import art.arcane.adapt.engine.world.AdaptPlayer;
 import art.arcane.adapt.gameplay.GameplayFixture;
+import art.arcane.adapt.gameplay.PaperFallback;
 import com.google.gson.JsonObject;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scoreboard.Scoreboard;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -30,6 +34,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -42,6 +47,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -52,6 +58,8 @@ public final class DemoProbes {
     private static final String READY_AT = "readyAt";
     private static final String COOLDOWNS = "cooldownMillisByLevel";
     private static final String SINGLE_COOLDOWN = "CooldownMillis";
+    private static final String DEMO_STORAGE = "adapt:demo";
+    private static final String SNAPSHOTS = "demo-probes";
 
     /**
      * The value every config field had before trace, luck or config first changed it, by config object and field name.
@@ -72,7 +80,9 @@ public final class DemoProbes {
         }
         GameplayFixture fixture = Objects.requireNonNull(GameplayFixture.get(), "Gameplay fixture is not running");
         JsonObject snapshot = fixture.studioSnapshot(player.getName());
-        Path folder = plugin.getDataFolder().toPath().resolve("demo-probes");
+        snapshot.add("carried", itemCounts(player.getInventory().getContents()));
+        snapshot.add("enderChest", itemCounts(player.getEnderChest().getContents()));
+        Path folder = plugin.getDataFolder().toPath().resolve(SNAPSHOTS);
         Path target = folder.resolve(label + ".json");
         Path partial = folder.resolve(label + ".json.part");
         try {
@@ -85,6 +95,19 @@ public final class DemoProbes {
         return "ADAPT_QA DEMO SNAPSHOT " + target.toAbsolutePath();
     }
 
+    /** Count every stack once, including the off hand. Do not clear, move or restack the player's items. */
+    private static JsonObject itemCounts(ItemStack[] stacks) {
+        Map<String, Integer> totals = new LinkedHashMap<>();
+        for (ItemStack stack : stacks) {
+            if (stack != null && !stack.getType().isAir() && stack.getAmount() > 0) {
+                totals.merge(stack.getType().getKey().toString(), stack.getAmount(), Integer::sum);
+            }
+        }
+        JsonObject counts = new JsonObject();
+        totals.forEach(counts::addProperty);
+        return counts;
+    }
+
     /** The time the mutated adaptation is next ready for the player, in epoch milliseconds; 0 when it never fired. */
     public String fired(Player player, String adaptation) {
         Map<String, Long> stamps = readyAt().get(player.getUniqueId());
@@ -92,12 +115,47 @@ public final class DemoProbes {
         return "ADAPT_QA DEMO FIRED " + adaptation + " " + stamp;
     }
 
+    /** How often the mutated adaptation fired for the player since reset-probes, and the server tick of the last fire. */
+    public String firedCount(Player player, String adaptation) {
+        Map<String, Long> held = readyAt().get(player.getUniqueId());
+        FireLedger.Fires fires = held instanceof FireLedger ledger ? ledger.fires(adaptation) : FireLedger.Fires.NONE;
+        return ProbeFormat.firedCount(adaptation, fires.count(), fires.lastTick());
+    }
+
+    /**
+     * Clears everything a take's assertions read that an earlier take could have left: the fire counts, the
+     * {@code adapt:demo} command storage, every score on the main scoreboard, the player's scoreboard tags, the table
+     * offers and barter and bite switches in {@link DemoHooks}, and the snapshot files. The studio calls it once per take,
+     * before the grants and the entry's pre commands.
+     */
+    public String resetProbes(Player player, DemoHooks hooks) {
+        int fires = FireLedger.install(readyAt(), player.getUniqueId(), PaperFallback::currentTick).resetFires();
+        clearDemoStorage();
+        Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
+        Set<String> entries = Set.copyOf(scoreboard.getEntries());
+        for (String entry : entries) {
+            scoreboard.resetScores(entry);
+        }
+        Set<String> tags = Set.copyOf(player.getScoreboardTags());
+        for (String tag : tags) {
+            player.removeScoreboardTag(tag);
+        }
+        hooks.reset(player);
+        deleteSnapshots();
+        return ProbeFormat.resetProbes(player.getName(), fires, entries.size(), tags.size());
+    }
+
     /**
      * Clears every mutation cooldown of the player, which `adapt unmutate all` keeps, and every death-save deadline, which
-     * the player's saved data keeps across takes, so each take starts ready.
+     * the player's saved data keeps across takes, so each take starts ready. The fire counts stay.
      */
     public String cooldownReset(Player player) {
-        readyAt().remove(player.getUniqueId());
+        Map<String, Long> held = readyAt().get(player.getUniqueId());
+        if (held instanceof FireLedger) {
+            held.clear();
+        } else {
+            readyAt().remove(player.getUniqueId());
+        }
         PersistentDataContainer data = player.getPersistentDataContainer();
         for (NamespacedKey key : List.copyOf(data.getKeys())) {
             if (key.getKey().startsWith("death_save_")) {
@@ -112,7 +170,22 @@ public final class DemoProbes {
      * sees abilities that would otherwise leave no trace. Abilities with a cooldown keep theirs.
      */
     public String trace(Player player, String id) {
-        Object config = config(heldAbility(player, id));
+        return traceCooldown(heldAbility(player, id));
+    }
+
+    static String traceCooldown(MutationAdaptation ability) {
+        String id = ability.getId().toString();
+        boolean recordsEveryLevel = true;
+        for (int level = 1; level <= ability.getMaxLevel(); level++) {
+            if (ability.getCooldownMillis(level) <= 0L) {
+                recordsEveryLevel = false;
+                break;
+            }
+        }
+        if (recordsEveryLevel) {
+            return "ADAPT_QA DEMO TRACE " + id + " using existing cooldown";
+        }
+        Object config = config(ability);
         for (Field field : configFields(config)) {
             if (field.getName().equals(COOLDOWNS) && field.getType() == long[].class) {
                 long[] cooldowns = (long[]) read(field, config);
@@ -126,7 +199,8 @@ public final class DemoProbes {
         // abilities such as Kelp Garden keep one cooldown for every level in a single <name>CooldownMillis field
         List<String> single = new ArrayList<>();
         for (Field field : configFields(config)) {
-            if (field.getType() == long.class && field.getName().endsWith(SINGLE_COOLDOWN)) {
+            if (field.getType() == long.class
+                    && (field.getName().equals("cooldownMillis") || field.getName().endsWith(SINGLE_COOLDOWN))) {
                 single.add(field.getName() + " was " + remember(field, config));
                 write(field, config, Math.max(1L, (long) read(field, config)));
             }
@@ -134,7 +208,7 @@ public final class DemoProbes {
         if (!single.isEmpty()) {
             return "ADAPT_QA DEMO TRACE " + id + " " + String.join(", ", single);
         }
-        throw new IllegalStateException("Ability config has no " + COOLDOWNS + " or *" + SINGLE_COOLDOWN + " field");
+        throw new IllegalStateException("Ability config has no " + COOLDOWNS + ", cooldownMillis or *" + SINGLE_COOLDOWN + " field");
     }
 
     /**
@@ -462,6 +536,37 @@ public final class DemoProbes {
             }
         }
         return "ADAPT_QA DEMO FORGET_PLACED " + cleared;
+    }
+
+    /** Bukkit has no command storage API, so this sets {@code adapt:demo} to an empty compound through the server, which deletes it. */
+    private static void clearDemoStorage() {
+        try {
+            Object server = Bukkit.getServer().getClass().getMethod("getServer").invoke(Bukkit.getServer());
+            Object storage = server.getClass().getMethod("getCommandStorage").invoke(server);
+            Method set = Arrays.stream(storage.getClass().getMethods())
+                    .filter((Method candidate) -> candidate.getName().equals("set") && candidate.getParameterCount() == 2)
+                    .findFirst()
+                    .orElseThrow(() -> new NoSuchMethodException("CommandStorage.set"));
+            Object id = set.getParameterTypes()[0].getMethod("parse", String.class).invoke(null, DEMO_STORAGE);
+            Object empty = set.getParameterTypes()[1].getConstructor().newInstance();
+            set.invoke(storage, id, empty);
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Command storage " + DEMO_STORAGE + " is not reachable", failure);
+        }
+    }
+
+    private void deleteSnapshots() {
+        Path folder = plugin.getDataFolder().toPath().resolve(SNAPSHOTS);
+        if (!Files.isDirectory(folder)) {
+            return;
+        }
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(folder, "*.json")) {
+            for (Path file : files) {
+                Files.deleteIfExists(file);
+            }
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
     }
 
     @SuppressWarnings("unchecked")

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.protection.Protector;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -94,5 +95,34 @@ class DustCloudTest {
     public boolean allows(ProtectionCheck check, PlayerRef player, Loc location, EntityRef victim, Id adaptation) {
       return check != ProtectionCheck.PVP;
     }
+  }
+
+  @Test
+  void aThrownDirtCloudLandsOnceWithTheDirtAndItsBreakSound() {
+    bench.ability("stealth", "excavation", AbilitySlot.FIRST, 1);
+    List<AdaptEffectEvent> landings = StealthCueLog.cues(bench, "pellet_land");
+
+    PairTests.throwPellet(bench, "dirt");
+    bench.advance(1);
+
+    assertThat(landings).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.args().id("block", null)).isEqualTo(Id.minecraft("dirt"));
+      assertThat(event.args().id("sound", null)).isEqualTo(
+          bench.platform.host().items().blockState(Id.minecraft("dirt")).breakSound());
+    });
+  }
+
+  @Test
+  void aGunpowderCloudLandsOnceWithNoBlockOrSound() {
+    bench.ability("stealth", "excavation", AbilitySlot.FIRST, 1);
+    List<AdaptEffectEvent> landings = StealthCueLog.cues(bench, "pellet_land");
+
+    PairTests.throwPellet(bench, "gunpowder");
+    bench.advance(1);
+
+    assertThat(landings).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.args().has("block")).isFalse();
+      assertThat(event.args().has("sound")).isFalse();
+    });
   }
 }

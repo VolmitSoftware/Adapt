@@ -148,7 +148,7 @@ public final class MarrowArrows extends PairAbility<MarrowArrows.Config> {
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
     List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = "Health a bone hit drains from the target to you at levels 1, 2 and 3.", impact = "Higher values heal you more.")
-    double[] drainByLevel = {0.5D, 1D, 2D};
+    double[] drainByLevel = {1D, 1.5D, 2.5D};
     @ConfigDoc(value = "Share of an arrow's damage a bone deals at levels 1, 2 and 3.", impact = "Higher values make bones hit harder.")
     double[] damageShareByLevel = {0.7D, 0.85D, 1D};
     @ConfigDoc(value = "Base damage of an arrow that bones are measured against.", impact = "Higher values make bones hit harder.")

@@ -1,0 +1,153 @@
+{
+  "id": "cliff",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1470,
+    63,
+    2076
+  ],
+  "biomes": [
+    "minecraft:windswept_hills",
+    "minecraft:plains",
+    "minecraft:meadow",
+    "minecraft:forest",
+    "minecraft:stony_peaks"
+  ],
+  "box": [
+    -16,
+    -2,
+    -24,
+    16,
+    24,
+    8
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -4,
+        -7,
+        5,
+        -2
+      ],
+      "y": 0,
+      "clear": 6,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -3,
+        0,
+        3,
+        4
+      ],
+      "y": 8,
+      "clear": 6,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        10,
+        -1,
+        12,
+        0
+      ],
+      "y": 0,
+      "clear": 5,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -3,
+            -16,
+            3,
+            -10
+          ],
+          "y": [
+            2,
+            11
+          ]
+        },
+        {
+          "rect": [
+            8,
+            -14,
+            14,
+            -8
+          ],
+          "y": [
+            2,
+            11
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bluff",
+      "at": [
+        11,
+        0,
+        0
+      ],
+      "hashed": false,
+      "cameraBands": [
+        {
+          "rect": [
+            14,
+            -16,
+            20,
+            -8
+          ],
+          "y": [
+            2,
+            11
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "ledge": "home",
+    "herbalism-ledge": "bluff"
+  },
+  "walls": [],
+  "views": {
+    "north": {
+      "min": 40,
+      "max": 190
+    },
+    "west": {
+      "min": 30,
+      "max": 190
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": true
+  },
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "ledge",
+    "herbalism-ledge"
+  ],
+  "skills": []
+}

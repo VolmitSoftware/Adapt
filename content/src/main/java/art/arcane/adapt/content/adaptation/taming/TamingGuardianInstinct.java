@@ -33,10 +33,12 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.fx.SpeciesSounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.fx.Looks;
@@ -47,18 +49,22 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 import java.util.UUID;
 
 public class TamingGuardianInstinct extends SimpleAdaptation<TamingGuardianInstinct.Config> {
   public static final Id ID = Id.adapt("tame/guardian_instinct");
+  private static final Id TRIDENT = Id.minecraft("trident");
+  private static final int CATCH_TICKS = 8;
   private final Cooldowns interceptCd = cooldowns();
   private final TameInterceptor interceptor = new TameInterceptor(this);
 
@@ -139,12 +145,32 @@ public class TamingGuardianInstinct extends SimpleAdaptation<TamingGuardianInsti
     }
   }
 
-  static void interceptFx(Adaptation<?> owner, PlayerRef p, Loc ownerChest) {
-    GuardFx.cue(owner, ownerChest, TamingDeclarations.CUE_GUARD_BRACE,
-        FxArgs.builder().vector("direction", p.location().direction()).build(), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-        (FxEmitter fallback) -> fallback
-            .dustBurst(Rgb.of(0x8FD3FF), 4, 0.3D, 1.0F)
-            .chord(Sounds.ITEM_SHIELD_BLOCK, 0.7F, 1.1F, Sounds.ENTITY_WOLF_HURT, 0.4F, 1.3F));
+  /** The bolt struck the pet: it catches the shot in its mouth and shakes off a puff of fur. */
+  static void catchFx(Adaptation<?> owner, PlayerRef p, LivingRef pet, ItemRef item, Id caught, Vec3 heading) {
+    if (!item.isEmpty()) {
+      GuardFx.layer(pet, LayerSpec.of(TamingDeclarations.LAYER_MOUTH).item(item).forTicks(CATCH_TICKS));
+    }
+    boolean shaft = !TRIDENT.equals(caught) && !item.isEmpty();
+    GuardFx.cue(owner, pet, TamingDeclarations.CUE_GUARD_CATCH,
+        FxArgs.builder().id("item", caught).id("species", pet.type()).vector("direction", heading).build(),
+        FxPriority.COMBAT, p, (FxEmitter fallback) -> {
+          furPuff(fallback, pet);
+          if (shaft) {
+            fallback.particle(Particles.itemCrack(item), 2, 0D, 0.1D, 0D, 0.2D, 0D);
+          }
+        });
+  }
+
+  /** The real projectile hit the pet and stays in the world: only the yelp and the fur. */
+  static void hitFx(Adaptation<?> owner, PlayerRef p, LivingRef pet, Vec3 heading) {
+    GuardFx.cue(owner, pet, TamingDeclarations.CUE_GUARD_HIT,
+        FxArgs.builder().id("species", pet.type()).vector("direction", heading).build(), FxPriority.COMBAT, p,
+        (FxEmitter fallback) -> furPuff(fallback, pet));
+  }
+
+  private static void furPuff(FxEmitter fallback, LivingRef pet) {
+    fallback.particle(Particles.CLOUD, 2, 0D, pet.height() * 0.6D, 0D, 0.15D, 0D);
+    fallback.sound(SpeciesSounds.of(pet.type(), SpeciesSounds.Voice.HURT).orElse(Sounds.ENTITY_WOLF_HURT), 0.5F, 1.3F);
   }
 
   public static void leapFx(Adaptation<?> owner, PlayerRef p, LivingRef pet, Loc ownerChest) {

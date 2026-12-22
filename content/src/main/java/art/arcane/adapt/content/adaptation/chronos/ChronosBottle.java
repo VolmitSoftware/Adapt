@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.field.Field;
@@ -9,6 +10,7 @@ import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.ChronosBind;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.world.TimePort;
@@ -39,6 +41,7 @@ import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.BrewingStandRef;
 import art.arcane.adapt.platform.world.CampfireRef;
 import art.arcane.adapt.platform.world.FurnaceRef;
+import org.jetbrains.annotations.Nullable;
 import static art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle.ANIMALS;
 import static art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle.BREWING;
 import static art.arcane.adapt.content.adaptation.chronos.ChronosTimeInABottle.CAMPFIRES;
@@ -54,10 +57,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
+import java.util.function.ToIntBiFunction;
 
 /**
  * Time in a Bottle's bottle: the first carried chrono bottle that is not full (every one, if the server allows) fills
@@ -104,6 +110,95 @@ public final class ChronosBottle {
     this.onSpent = onSpent;
     this.nextChargeAt = nextChargeAt;
     this.pendingCharges = pendingCharges;
+  }
+
+  /** What a bottle-time cost buys. Only ACCELERATE never reaches a shortfall payer. */
+  public enum CostKind {
+    RECALL, STASIS, BOMB, ACCELERATE
+  }
+
+  private record ShortfallPayer(BiPredicate<PlayerRef, CostKind> eligible, ToIntBiFunction<PlayerRef, Double> pay) {
+  }
+
+  private static final List<ShortfallPayer> SHORTFALL_PAYERS = new CopyOnWriteArrayList<>();
+
+  /**
+   * Covers what the carried bottles lack for a RECALL, STASIS or BOMB cost. {@code pay} gets the missing seconds and
+   * returns the seconds it covered: it pays all of them or takes nothing and returns 0. Payers run in registration
+   * order until one covers the gap.
+   */
+  public static Subscription shortfallPayer(BiPredicate<PlayerRef, CostKind> eligible,
+                                            ToIntBiFunction<PlayerRef, Double> pay) {
+    ShortfallPayer payer = new ShortfallPayer(eligible, pay);
+    SHORTFALL_PAYERS.add(payer);
+    return () -> SHORTFALL_PAYERS.remove(payer);
+  }
+
+  static boolean shortfallCovered(PlayerRef player, CostKind kind) {
+    if (kind == CostKind.ACCELERATE) {
+      return false;
+    }
+    for (ShortfallPayer payer : SHORTFALL_PAYERS) {
+      if (payer.eligible().test(player, kind)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Takes {@code seconds} from the carried bottles, and what they lack from a shortfall payer, or nothing. Bottles
+   * are drained only once a payer has covered the rest.
+   */
+  public static boolean pay(PlayerRef player, CostKind kind, double seconds) {
+    if (!Double.isFinite(seconds) || seconds < 0D) {
+      return false;
+    }
+    PlayerInventoryRef inventory = player.inventory();
+    double stored = ChronosRestoration.storedSeconds(inventory);
+    if (stored >= seconds) {
+      return ChronosRestoration.spendCharge(inventory, seconds);
+    }
+    if (kind == CostKind.ACCELERATE) {
+      return false;
+    }
+    double missing = seconds - stored;
+    for (ShortfallPayer payer : SHORTFALL_PAYERS) {
+      if (!payer.eligible().test(player, kind)) {
+        continue;
+      }
+      if (payer.pay().applyAsInt(player, missing) >= missing) {
+        ChronosRestoration.spendCharge(inventory, stored);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * The Time in a Bottle extension tier a field cast of {@code kind} takes: the owner's chosen tier when a shortfall
+   * payer could cover it, else the highest tier the carried bottles afford. OFF without an active Time in a Bottle.
+   * Snapshot on the owner's thread.
+   */
+  static ChronosTimeInABottle.Extension extension(Adaptation<?> source, @Nullable PlayerRef owner, CostKind kind) {
+    if (owner == null || !AdaptApi.scheduler().owns(owner) || source.getSkill() == null) {
+      return ChronosTimeInABottle.Extension.OFF;
+    }
+    for (Adaptation<?> sibling : source.getSkill().getAdaptations()) {
+      if (sibling instanceof ChronosTimeInABottle bottle && bottle.hasActiveAdaptation(owner)) {
+        ChronosTimeInABottle.Extension cap = bottle.preference(owner, ChronosTimeInABottle.EXTENSION);
+        if (cap == ChronosTimeInABottle.Extension.OFF || shortfallCovered(owner, kind)) {
+          return cap;
+        }
+        return cap.affordable(ChronosRestoration.storedSeconds(owner.inventory()));
+      }
+    }
+    return ChronosTimeInABottle.Extension.OFF;
+  }
+
+  /** Pays an extension tier through {@link #pay}; OFF is free. */
+  static boolean payExtension(PlayerRef owner, CostKind kind, ChronosTimeInABottle.Extension extension) {
+    return extension == ChronosTimeInABottle.Extension.OFF || pay(owner, kind, extension.cost());
   }
 
   public void forget(PlayerQuitEvent e) {

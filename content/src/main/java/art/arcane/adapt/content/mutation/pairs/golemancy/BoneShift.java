@@ -96,7 +96,7 @@ public final class BoneShift extends PairAbility<BoneShift.Config> {
   @ConfigDescription("A skeletal servant climbs out of each golem of yours that falls and fights on for a while.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the servant fights at levels 1, 2 and 3, in ticks.", impact = "Higher values keep it on its shift longer.")
-    long[] shiftTicksByLevel = {200L, 400L, 600L};
+    long[] shiftTicksByLevel = {400L, 800L, 1200L};
     @ConfigDoc(value = "Farthest you can be from the fallen golem for a servant to rise, in blocks.", impact = "Higher values cover golems working farther away.")
     double ownerReach = 64D;
   }

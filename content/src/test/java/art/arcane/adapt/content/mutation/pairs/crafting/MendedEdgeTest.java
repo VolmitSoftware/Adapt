@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -35,6 +36,13 @@ class MendedEdgeTest {
   }
 
   @Test
+  void repairingAMasterworkAlsoTempersTheNextBlow() {
+    craft.ability(AbilitySlot.THIRD, 3, MendedEdge.class);
+    killWith(Forging.mark(FakeItem.tool("iron_sword", 250), 30));
+    assertThat(craft.bench.player.effect(Id.minecraft("strength")).durationTicks()).isEqualTo(160);
+  }
+
+  @Test
   void aKillMendsOneAtTheFirstLevel() {
     craft.ability(AbilitySlot.THIRD, 1, MendedEdge.class);
 
@@ -53,6 +61,16 @@ class MendedEdgeTest {
     craft.ability(AbilitySlot.THIRD, 3, MendedEdge.class);
 
     assertThat(killWith(FakeItem.tool("iron_sword", 250))).isEqualTo(10);
+  }
+
+  @Test
+  void aMendingKillRingsTheGrindstoneNotAChime() {
+    craft.ability(AbilitySlot.THIRD, 1, MendedEdge.class);
+
+    killWith(Forging.mark(FakeItem.tool("iron_sword", 250), 30));
+
+    assertThat(craft.bench.player.heardSounds().contains(Id.minecraft("block.grindstone.use"))).isTrue();
+    assertThat(craft.bench.player.heardSounds().contains(Id.minecraft("block.amethyst_block.chime"))).isFalse();
   }
 
   private int killWith(ItemRef sword) {

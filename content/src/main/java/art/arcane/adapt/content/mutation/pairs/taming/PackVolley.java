@@ -9,6 +9,8 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.hud.HudGlyph;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -34,6 +36,7 @@ import java.util.UUID;
 public final class PackVolley extends PairAbility<PackVolley.Config> {
   private static final Set<Id> ARROWS = Set.of(Id.minecraft("arrow"), Id.minecraft("spectral_arrow"));
   private final Map<UUID, Integer> charges = playerState();
+  private final Map<UUID, Integer> full = playerState();
 
   public PackVolley(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("flint"));
@@ -65,10 +68,13 @@ public final class PackVolley extends PairAbility<PackVolley.Config> {
     }
     if (left == 1) {
       charges.remove(player.uuid());
+      full.remove(player.uuid());
       GuardFx.hide(player, TamingDeclarations.LAYER_BARBS);
+      HudStatus.clear(player.uuid(), this, HudGlyph.CHARGES);
     } else {
       charges.put(player.uuid(), left - 1);
       GuardFx.layer(player, LayerSpec.of(TamingDeclarations.LAYER_BARBS).value(left - 1));
+      HudStatus.charges(player.uuid(), this, left - 1, full.getOrDefault(player.uuid(), left));
     }
     arrow.setPierceLevel(arrow.pierceLevel() + 1);
   }
@@ -76,13 +82,17 @@ public final class PackVolley extends PairAbility<PackVolley.Config> {
   @Handle
   public void on(PlayerQuitEvent e) {
     charges.remove(e.player().uuid());
+    full.remove(e.player().uuid());
+    HudStatus.clear(e.player().uuid(), this, HudGlyph.CHARGES);
   }
 
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
     int now = charges.merge(player.uuid(), byLevel(getConfig().arrowsByLevel, use.level()), Math::max);
+    full.put(player.uuid(), now);
     GuardFx.layer(player, LayerSpec.of(TamingDeclarations.LAYER_BARBS).value(now));
+    HudStatus.charges(player.uuid(), this, now, now);
     cue(player.location().add(0, 1, 0), new FxCue(TamingDeclarations.CUE_VOLLEY_READY,
             FxArgs.builder().integer("arrows", now).build()),
         FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback.burst(Particles.CRIT, 6, 0.3D));
@@ -97,6 +107,6 @@ public final class PackVolley extends PairAbility<PackVolley.Config> {
   @ConfigDescription("Pet kills charge your next arrows to pierce one more mob.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Arrows charged by one pet kill at levels 1, 2 and 3; a new kill refills, it does not add.", impact = "Higher values give more piercing arrows per kill.")
-    int[] arrowsByLevel = {1, 2, 3};
+    int[] arrowsByLevel = {2, 4, 6};
   }
 }

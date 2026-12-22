@@ -148,7 +148,7 @@ class PackMasterworkTest {
   }
 
   @Test
-  void theConfirmationsButtonMasterworksOnceAndReturnsToTheSkill() {
+  void theConfirmationsButtonMasterworksOnceAndClosesTheMenuForTheCeremony() {
     gains(3);
     screens.openSkill(player, "adapt:agility");
     click(PackSkillScreen.MUTATE);
@@ -156,8 +156,7 @@ class PackMasterworkTest {
     assertThat(windows.window(player).click(confirm(), ClickKind.LEFT)).isTrue();
 
     assertThat(server.calls).containsExactly("masterwork adapt:agility");
-    assertThat(noticeShown("Agility masterworked")).isTrue();
-    assertThat(page()).doesNotContain("This cannot be undone");
+    assertThat(windows.window(player)).as("no menu hides the masterwork's title and ceremony").isNull();
   }
 
   @Test

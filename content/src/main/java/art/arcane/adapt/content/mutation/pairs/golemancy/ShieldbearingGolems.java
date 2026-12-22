@@ -68,7 +68,7 @@ public final class ShieldbearingGolems extends PairAbility<ShieldbearingGolems.C
       return;
     }
     int level = getActiveLevel(owner);
-    if (level <= 0 || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, level)
+    if (level <= 0 || ThreadLocalRandom.current().nextDouble() >= (shooter instanceof PlayerRef ? getConfig().playerShotChance : byLevel(getConfig().chanceByLevel, level))
         || bearer(owner, level) == null) {
       return;
     }
@@ -146,6 +146,8 @@ public final class ShieldbearingGolems extends PairAbility<ShieldbearingGolems.C
     double[] radiusByLevel = {4D, 6D, 8D};
     @ConfigDoc(value = "Chance a shot at you is caught and sent back at levels 1, 2 and 3. 1 is every shot.", impact = "Higher values return more shots.")
     double[] chanceByLevel = {1D / 3D, 0.5D, 1D};
+    @ConfigDoc(value = "Chance a shot from another player is caught and sent back, at every level.", impact = "Higher values leave player archers fewer windows.")
+    double playerShotChance = 1D / 3D;
     @ConfigDoc(value = "Durability a shield loses for each shot it returns.", impact = "Higher values wear shields out faster.")
     int wearPerShot = 1;
     @ConfigDoc(value = "Smallest speed a returned shot flies back at.", impact = "Higher values send shots back faster.")

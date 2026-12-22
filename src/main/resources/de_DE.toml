@@ -9522,10 +9522,6 @@ description = ["Aktiviert die Abfrage eigener Modelle aus der Modellkonfiguratio
 label = "Automatische Farbverläufe"
 description = ["Steuert automatische Farbverläufe im Abschnitt core.automaticGradients."]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "Verzögerung der Lernen/Verlernen-Schaltfläche in Ticks"
-description = ["Dauer oder Zeitsteuerung für den Abschnitt core.learnUnlearnButtonDelayTicks."]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "Vorsichtsgrenze für Rezeptlisten"
 description = ["Obergrenze für den Abschnitt core.maxRecipeListPrecaution."]
@@ -34944,7 +34940,6 @@ lore2 = "Dauer der behaltenen Geschwindigkeit"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Chorusgarten"
-description = "Jede reife Pflanze, die du erntest, lässt nahe Chorusblüten einen Schritt wachsen, als erzwungenes Wachstum. Chorusfrüchte schicken dich an die Stelle, die du ansiehst, statt an eine zufällige."
 lore1 = "Chorusfrucht-Reichweite in Blöcken"
 lore2 = "Blüten pro Ernte"
 
@@ -36530,7 +36525,6 @@ lore3 = "Meiste Explosionen"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "Rückrufgriff"
-description = "Ein Zurückspulen mit Zweite Chance, während du einen Mob im Griff von Seismischer Wurf hältst, nimmt den Mob mit. Schlepp einen Creeper dorthin, wo du vor ein paar Sekunden warst, und wirf ihn dann."
 lore1 = "Größter Mob, mal deine Größe"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "Schleichen + Linksklick oder Schleichen + Rechtsklick in die Luft mit e
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "Pfeilstopp"
-description = "Friere gegnerische Pfeile, Dreizacke und Feuerbälle in deiner Nähe ein. Laufen sie weiter, fliegen sie als deine eigenen Schüsse zu ihren Schützen zurück, mit dem Durchschuss von Sturmschuss und der Schlinge von Netz des Jägers."
 lore1 = "Einfrierradius in Blöcken"
 lore2 = "Eingefroren für"
 usage = "Schleichen + Rechtsklick in die Luft mit einer Uhr."
@@ -36614,7 +36607,6 @@ lore2 = "Gleichzeitig entzogene Mobs"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "Gezogene Bombe"
-description = "Tränke dein Feld von Gefrorener Augenblick in einen Trank: Schädliche Effekte halten auf den festgesetzten Mobs, hilfreiche auf dir darin."
 lore1 = "Trankstärke"
 usage = "Gefrorener Augenblick mit einem gebrauten Trank in der Zweithand werfen."
 
@@ -36658,8 +36650,6 @@ usage = "Schleichen + Rechtsklick mit einer Axt auf einen fallengelassenen Gegen
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "Wurf-Abriss"
-description = "Eine Wurfaxt, die zwischen fallengelassenen Gegenständen landet, zerlegt sie, und die Materialien bleiben liegen, wo sie fielen."
-lore1 = "Abgeworfene Stapel pro Wurf"
 lore2 = "Hauptmaterial zurück"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "Einen verzauberten Gegenstand mit Dekonstruktion zu zerlegen kann
 lore1 = "Buchchance"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "Zerlegte Ausrüstung"
-description = "Von einem Mob gedroppte Ausrüstung mit Dekonstruktion zu zerlegen zählt als Kills für die Feldnotizen dieser Art."
-lore1 = "Tötungen pro Stück"
 lore2 = "Tageslimit pro Art"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "Pro Rettung verbrannter Bonus"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "Blutiges Handwerk"
-description = "Eine aufbewahrte Kugel in deiner Zweithand wird bei der nächsten Werkzeug- oder Rüstungsherstellung verbraucht. Eine Blutkugel lässt sie Meisterwerk vom oberen Ende ihrer Spanne würfeln, auf Stufe 3 sicher; eine Knochenkugel gibt von jeder Zutat eine zurück."
 lore1 = "Blutkugel: oberer Anteil der Spanne"
 usage = "Über einer Blutkugel von Knochenernte schleichen, um sie zu behalten"
 
@@ -36908,9 +36894,7 @@ condition = "Kostet EP-Stufen; eine Herstellung nach der anderen"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Wandelnde Werkstatt"
-description = "Öffne einen Arbeitsblock aus der Heimtruhe eines deiner Golems, solange der Golem innerhalb von 96 Blöcken davon ist, ohne Hunger von Tragbare Tische. Zuerst eine Werkbank, ab Stufe 2 Steinsägen, Webstühle und Kartentische, auf Stufe 3 Ambosse und Schleifsteine. Er öffnet den Arbeitsblock der höchsten Stufe in der Truhe."
 lore1 = "Geöffnete Werkstationsarten"
-usage = "Schleichen + Rechtsklick mit leerer Hand auf deinen Golem"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "Risskunsthandwerk"
@@ -36929,7 +36913,6 @@ lore1 = "Zurückgegebene Geschwindigkeit"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "Laufende Werkbank"
-description = "Jede Herstellung, die du mitten im Sprint aus einem Tragbaren Tisch nimmst, speichert einige Sekunden Rüstung von Aufrüstung."
 lore1 = "Gehaltene Rüstung pro Herstellung"
 lore2 = "Längste Rüstungshaltezeit"
 
@@ -36952,8 +36935,6 @@ lore1 = "Durchsuchte Rucksäcke"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "Ballastpacken"
-description = "Volle getragene Rucksäcke beschweren dich nützlich: Beim Schleichen mit Streitkolben oder Speer erhöht jeder die Rückstoßresistenz von Schwerer Rahmen."
-lore1 = "Rückstoßresistenz pro Rucksack"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "Handbandagen"
@@ -37056,8 +37037,6 @@ lore1 = "Bonus-Stapel beim nächsten Treffer"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "Verzweifelte Zone"
-description = "Die Reichweite von Tote Zone wächst mit sinkender Gesundheit, wie Adrenalin deinen Schaden wachsen lässt."
-lore1 = "Zusätzliche Reichweite bei niedriger Gesundheit (Blöcke)"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "Gespannter Rahmen"
@@ -37106,7 +37085,6 @@ lore2 = "Schilddeaktivierungszeit"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "Baumbeben"
-description = "Mit einem Streitkolben neben einem Baum einzuschlagen rüttelt ihn auseinander. Stämme brechen wie gehackt und fallen in dein Inventar, und loses Laub kommt mit herunter."
 lore1 = "Meiste gefällte Stämme"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "Funde angezeigt für"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "Taschenbürsten"
-description = "In der Taschenform von Massenverschiebung pinselst du seltsamen Sand und Kies schneller ab, und Archäologe kann zweimal würfeln."
 lore1 = "Chance auf Doppelstrich"
 lore2 = "Chance auf zweiten Wurf"
 
@@ -37152,13 +37129,8 @@ lore2 = "Anteil des Schlags"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "Saatschlag"
-description = "Ein Streitkolben-Schmetterschlag auf Gras, Erde oder Ackerboden erblüht: Pflanzen in der Nähe wachsen, und getragene Samen bepflanzen den leeren Ackerboden in diesem Ring."
-lore1 = "Reichweite (Blöcke)"
-lore2 = "Wachstumsstufen"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "Luftaussaat"
-description = "Während du mit Fallmodus-Wechsel über Ackerboden schwebst, fallen Samen aus deinem Inventar und pflanzen sich unter dir."
 lore1 = "Gepflanzte Samen pro Sekunde"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "Meiste Pfeile"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "Gestütztes Spannen"
-description = "Das Abstützen mit Schwerer Rahmen beruhigt deine Zielhand. Der Tempoabzug von Schwerer Zug schrumpft, solange du stillhältst."
 lore1 = "Verringerte Einbuße"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "Schleichen halten und mit Blöcken in der Haupthand springen"
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "Wandstoß"
-description = "Ein Stoß von Tote Zone, der einen Angreifer gegen eine selbst gebaute Wand treibt, lässt ihn hart aufprallen: Er erleidet Schaden und wird verlangsamt."
 lore1 = "Aufprallschaden"
 lore2 = "Langsamkeit"
 
@@ -37335,7 +37305,6 @@ usage = "Vor Ende des Zeitfensters zu einer Uhr wechseln und damit rechtsklicken
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "Verzauberungsbrecher"
-description = "Ein gelandeter Streitkolben-Schmetterschlag schaltet eine Weile die höchste Verzauberung auf jedem Rüstungsteil eines Mobs ab. Auf Stufe 3 kann ein Kill in dieser Zeit eine davon als Buch droppen."
 lore1 = "Verzauberungen entfernt für"
 lore2 = "Buchchance"
 
@@ -37378,7 +37347,6 @@ lore2 = "Zusätzlicher Schaden mit Schwefelfeuer"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "Bebenunterschlupf"
-description = "Die Festigung von Bebenschutz mildert, solange sie hält, auch Explosionen und Feuerbälle."
 lore1 = "Weniger Explosionsschaden"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "Resistenzdauer"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "Sattelsprung"
-description = "Fällst du auf dein eigenes Pferd, deinen Esel, dein Maultier, Lama, deinen Schreiter oder dein Schwein, landest du ohne Fallschaden direkt im Sattel. Das Reittier erhält einen kurzen Schub Schnelligkeit."
 lore1 = "Tempostufe des Reittiers"
 lore2 = "Tempodauer des Reittiers"
 
@@ -37618,8 +37585,6 @@ lore2 = "Ladung einmal gespeichert pro"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "Wolkenstreifer"
-description = "Ein Rutschen durch eine von dir geworfene Verweilwolke saugt beim Durchqueren ihren Effekt auf. Du behältst ihn einige Sekunden nach Verlassen der Wolke."
-lore1 = "Zusätzliche Effektdauer"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "Flaschenausweichen"
@@ -37641,8 +37606,6 @@ lore1 = "Golem innerhalb von, in Blöcken"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "Golemfang"
-description = "Landest du auf einem deiner eigenen Golemantie-Golems, endet der Sturz dort. Du erleidest keinen Fallschaden, und der Golem nimmt einen kleinen Teil davon."
-lore1 = "Längster Sturz in Blöcken"
 lore2 = "Fallschadensanteil des Golems"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "Mobs pro Rutsche"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "Knochenrolle"
-description = "Ein Sturz, der für die Rolle von Unberührbar zu tief ist, wird trotzdem auf einem Knochen aus deinem Inventar abgerollt, und der Knochen nimmt einen Teil des Sturzes ab."
 lore1 = "Abgezogener Fallschaden"
 usage = "Beim Landen schleichen"
 
@@ -37809,8 +37771,6 @@ lore2 = "Chance pro Schuss"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "Torwächter"
-description = "Nimm Bastionshaltung ein, und deine Redstone-Fernsteuerung pulsiert ihren gebundenen Block, sodass das Aufpflanzen deines Schilds ein Tor zuschlagen oder ein Signal entzünden kann."
-lore1 = "Reichweite der Fernsteuerung"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "Rückwurfziegel"
@@ -37853,8 +37813,6 @@ lore1 = "Gebrannte Blöcke pro Minute"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "Mörtelträger"
-description = "Hat Versorgungslinie nichts mehr, um deinen letzten Block aufzufüllen, kommt dein nächster Esel, dein Maultier oder Lama herüber, damit du aus seinen Packtaschen nachfüllen kannst. Tiere mit Truhe kommen zuerst."
-lore1 = "Rufreichweite"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "Zwingerhof"
@@ -37864,8 +37822,6 @@ lore2 = "Tempo beim Aufstehen"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "Kreideleine"
-description = "Deine stehenden Haustiere in einem von dir gezeichneten Kreidelinie-Kreis bleiben darin und greifen Feinde an, die die Linie überqueren."
-lore1 = "Breitester Kreis, Blöcke im Durchmesser"
 usage = "Behalte den Kreidestab mit deinem Kreis in der Schnellleiste oder Zweithand"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "Nachfüllungen pro Minute"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "Versiegelte Brauerei"
-description = "Ein Braustand in einem selbst gebauten Raum mit Wänden, Boden und Dach braut schneller, und seine Tränke halten länger."
 lore1 = "Breitester Raum"
 lore2 = "Schnelleres Brauen"
 
@@ -37918,8 +37873,6 @@ lore1 = "Schaden"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "Signalpfeil"
-description = "Ein Pfeil, der einen von dir platzierten Zielblock trifft, löst deine Redstone-Fernsteuerungen aus, sodass ein Schuss ein fernes Tor öffnen oder eine Maschine starten kann."
-lore1 = "Reichweite zum gebundenen Block"
 lore2 = "Ausgelöste Fernsteuerungen pro Treffer"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "Sichtreichweite"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "Studierter Ziegelwurf"
-description = "Ein Ziegelwurf-Kill einer Art, die neu in deinen Feldnotizen ist, droppt zusätzliche Beutewürfe."
-lore1 = "Zusätzliche Beutewürfe"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "Sprungpolster"
@@ -38085,7 +38036,6 @@ lore2 = "Maximaler Zusatzschaden"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "Verstrebter Block"
-description = "Einige Sekunden nach einem gelandeten Streitkolben-Schmetterschlag sind deine platzierten Blöcke verstrebt: Explosionen und Kolben können sie eine Weile nicht bewegen."
 lore1 = "Verstrebte Blöcke"
 lore2 = "Verstrebt für"
 
@@ -38150,7 +38100,6 @@ lore1 = "Brennt für"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "Ghast-Bollwerk"
-description = "Wenn Ghastschutz einen auf dich gezielten Feuerball abschwächt, sind Blöcke, die du in den nächsten 2 Sekunden platzierst, eine Weile explosionsfest."
 lore1 = "Gesetzte Blöcke"
 lore2 = "Explosionssicher für"
 
@@ -38307,13 +38256,9 @@ lore1 = "Getragene Verzauberungen"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "Ungeschriebene Rüstung"
-description = "Jeder Zerfetzen-Stapel auf einem Ziel schwächt zudem den Schutz seiner Rüstung um eine Stufe, solange der Stapel hält. Verzauberte Ausrüstung ist keine Mauer mehr gegen deine Axt."
-lore1 = "Höchstzahl ignorierter Schutzstufen"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "Verbundener Wurf"
-description = "Verbinde eine verzauberte Axt per Seelenverbindung mit Seelengeschmiedet, und eine geworfene Axt, die verfehlt, fliegt nach einem Moment zurück in deine Hand, statt liegen zu bleiben."
-lore1 = "Rückkehrzeit"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "Stielfäller"
@@ -38324,8 +38269,6 @@ usage = "Schleichen und einen Karmesin- oder Wirrstiel mit einer Axt abbauen"
 
 [adapt.mutated.signature.axes.nether.third]
 name = "Verkohlte Rinde"
-description = "Solange du Rindenhaut-Absorption hast, frisst Brennen sie nicht mehr auf, und die Minderung von Ghastschutz gegen Feuerbälle und Explosionen ist stärker."
-lore1 = "Faktor der Explosionssenkung"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "Roter Bogen"
@@ -38352,8 +38295,6 @@ lore2 = "Schlagschaden pro Stapel"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "Rindenbrett"
-description = "Solange du Rindenhaut-Stapel hast, fressen geblockte Treffer Rinde statt Schildhaltbarkeit, und die verbrauchte Rinde repariert deinen Schild etwas."
-lore1 = "Geblockte Treffer pro Stapel"
 lore2 = "Reparierte Haltbarkeit pro Stapel"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "Anteil des Stoßes von Ausfallschuss"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "Fällschlag"
-description = "Ein Axttreffer auf einen schwebenden Mob beendet seine Schwebekraft und schmettert ihn zu Boden, mit Schaden bei der Landung."
 lore1 = "Aufprallschaden"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "Maximale Abpraller"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "Knochenrinde"
-description = "Ohne Knochen im Inventar kann Markrüstung stattdessen einen Rindenhaut-Stapel ausgeben und damit einen Teil eines schweren Treffers abfangen."
 lore1 = "Anteil des aufgenommenen Treffers"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "Mit einer Axt in die Luft auf einen fernen Stamm rechtsklicken"
 
 [adapt.mutated.signature.axes.rift.third]
 name = "Spaltender Blitz"
-description = "Ein Schildsplitter-Treffer auf einen blockenden Gegner lässt ihn rückwärts durch die Leere blinzeln und bringt ihn aus dem Stand."
 lore1 = "Zurückteleportierte Blöcke"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "Einige Sekunden nach dem Wurf deiner Axt fügen deine Treffer mit
 lore1 = "Fenster nach einem Wurf"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "Rindenknöchel"
-description = "Jeder getragene Rindenhaut-Stapel härtet deine Fäuste und erhöht den Schaden mit bloßer Hand."
 lore1 = "Schaden pro Stapel"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "Schleuderweite in Blöcken"
 lore2 = "Wartezeit pro Golem"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "Gedrillte Skelette"
-description = "Knochengolems mit einem Schwert kämpfen mit deinen Schwertfertigkeiten: Blutige Klinge lässt bluten, Vergiftete Klinge vergiftet, und Sehnenschnitt verlangsamt."
 lore1 = "Anteil deiner Schwert-Anpassungsstufen"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "Zeit zwischen Salven"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "Golem-Sprungbrett"
-description = "Dein eigener Golem zählt für dich als Schleimblock: Lande darauf, um ohne Fallschaden wieder hochzufedern. Ein Streitkolben-Schmetterschlag aus diesem Abprall zählt den Bogen als Fall."
 lore1 = "Abprallhöhe pro gefallenem Block"
 lore2 = "Als Fall gezählter Anteil des Abpralls"
 
@@ -38796,7 +38729,6 @@ lore1 = "Schnelleres Räumen von Nethergestein"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "Grabungsstätten-Golem"
-description = "Ein Brecher-Golem mit einem Pinsel in seiner Heimtruhe bearbeitet seltsamen Sand und Kies in seiner Nähe und würfelt deinen Archäologe-Bonus einmal pro Block. Der Block bleibt für dich zum Abpinseln."
 lore1 = "Anteil deiner Archäologen-Chance"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "Höchste gehaltene Erfahrungspunkte"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "Ruhende Stunden"
-description = "Jeder getragene Ruhende Golem speichert seine Schlafzeit in deiner getragenen Zeit in einer Flasche."
 lore1 = "Flaschenzeit pro Golem und Stunde"
 lore2 = "Höchste gespeicherte Zeit"
 
@@ -38907,7 +38838,6 @@ lore1 = "In der Endertruhe gehaltene Golems"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "Golem-Wetzstein"
-description = "Kupfergolems zu Hause mit einem Schleifstein in Reichweite schärfen Schwerter in ihrer Heimtruhe wie Schleifstein-Ritual, sodass deine Ersatzklingen bereit sind, wenn du sie aufnimmst."
 lore1 = "Bleibt scharf für"
 lore2 = "Zeit pro Schwert"
 lore3 = "Zusätzlicher Schaden pro Treffer"
@@ -38934,7 +38864,6 @@ lore1 = "Höchste Stufe von Langsamkeit und Schwäche"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "Deckungsmal"
-description = "Wenn Dazwischengehen einen Treffer für einen Verbündeten nimmt, markierst du den Angreifer. Deine Schwerttreffer auf ihn verursachen einige Sekunden lang mehr Schaden."
 lore1 = "Zusätzlicher Schwertschaden auf der Markierung"
 lore2 = "Markierung hält"
 
@@ -39007,8 +38936,6 @@ lore1 = "Blindheit"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "Runenstoß"
-description = "Ein Bollwerk-Stoß senkt die Verzauberungen auf der Waffe des getroffenen Mobs kurzzeitig um eine Stufe."
-lore1 = "Geschwächt für"
 lore2 = "Verzauberungen gesenkt"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "Auf einem Meisterwerk-Schild ausgebesserte Haltbarkeit"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "Saftflickung"
-description = "Geblockte Treffer können deinen Schild vom Hof aus reparieren: Greift die Reparatur, frisst sie Knochenmehl oder Samen aus deinem Inventar und repariert mehr."
 lore1 = "Haltbarkeit pro Knochenmehl"
-lore2 = "Haltbarkeit pro Samen"
 lore3 = "Chance, dass ein geblockter Treffer die Reparatur auslöst"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "Der Schildhaltbarkeit verbraucht"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Kettenpasser"
-description = "Jedes getragene Kettenrüstungsteil senkt die Haltbarkeit, die dein Schild durch geblockte Treffer verliert."
 lore1 = "Weniger Schildabnutzung pro Teil"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "Geteilter Trank"
-description = "Für einen Verbündeten dazwischenzugehen teilt eine Weile auch deine hilfreichen Trankeffekte mit ihm."
 lore1 = "Geteilt für"
 lore2 = "Wartezeit pro Spieler zwischen Teilungen"
 usage = "Schleichen und blocken in der Nähe eines Verbündeten unter 40% Gesundheit"
@@ -39092,11 +39015,9 @@ usage = "Schleichen und blocken in der Nähe eines Verbündeten unter 40% Gesund
 name = "Geteilte Speisekammer"
 description = "Schaden, den du mit Dazwischengehen auf deinen Schild ziehst, wird teils aus deiner Nahrung bezahlt, wie Hungriger Schild deine eigenen Treffer bezahlt, und schont den Schild."
 lore1 = "Aus Nahrung bezahlter Schaden"
-usage = "Schleichen und blocken in der Nähe eines Verbündeten unter 40% Gesundheit"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "Ferne Deckung"
-description = "Dazwischengehen erreicht Verbündete durch den Riss. Du kannst einen Teil eines Treffers für einen sichtbaren verwundeten Verbündeten weit über die normale Reichweite hinaus übernehmen."
 lore1 = "Zusätzliche Deckungsreichweite, in Blöcken"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "Beim Blocken schleichen"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "Den Sturz abfangen"
-description = "Dazwischengehen deckt auch Stürze: Landet ein Verbündeter in der Nähe hart, während du blockst, nimmt dein Schild einen Teil des Sturzes."
 lore1 = "Fallschaden auf deinem Schild"
 lore2 = "Deckungsreichweite, in Blöcken"
 
@@ -39177,7 +39097,6 @@ lore1 = "Weltrüstung erhöht um"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "Bienenwehr"
-description = "Geblockte Nahkampftreffer schicken Bienen aus der Nähe auf den Angreifer. Sie stechen einmal und fliegen heim, ohne zu sterben."
 lore1 = "Entsandte Bienen"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "Wartezeit pro Haustier"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "Sickerspritzer"
-description = "Ein selbst gebrauter Wurftrank, der an einem von dir platzierten Block zerbricht, sickert durch die verbundenen Blöcke, die du platziert hast. Jeder gibt den Effekt an das, was darauf steht, sodass eine Flasche eine selbst gebaute Wand oder einen Boden abdeckt."
 lore1 = "Verbundene Blöcke"
 lore2 = "Effektdauer an jedem Block"
 
@@ -39382,7 +39300,6 @@ lore1 = "Heilungsstärke"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "Patinagebräu"
-description = "Ein Spritzer Abgefüllter Verfall lässt deinen Kupfergolem für mehr Rüstung eine Patinastufe altern, und ein Spritzer Abgefüllte Eile kratzt ihn für mehr Tempo eine Stufe zurück. Die Stufe hält eine Weile."
 lore1 = "Stufe gehalten für"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "Längere Tränke"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "Grabertrank"
-description = "Trinke einen selbst gebrauten Trank der Eile mit einer Schaufel in der Hand, und Tunnelgräber gräbt bei jeder Grabung ohne Schleichen, solange er wirkt."
 lore1 = "Längste Grabzeit"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "Durch dein Redstone hinzugefügte Dauer"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "Beschichteter Rand"
-description = "Trinke einen selbst gebrauten schädlichen Trank mit einem Schild in der Hand, und er berührt dich nicht. Stattdessen legen deine nächsten geblockten Treffer diesen Effekt auf den Angreifer."
 lore1 = "Geblockte Treffer pro Beschichtung"
 lore2 = "Effekt auf den Angreifer"
 
@@ -39448,8 +39363,6 @@ lore1 = "Dauer des Tranks"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "Getränkte Bergung"
-description = "Pfeile, die du mit Pfeilbergung von einer Kreatur unter einem deiner Tränke zurückholst, können mit diesem Trank getränkt zurückkommen."
-lore1 = "Chance, dass ein geborgener Pfeil getränkt ist"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "Blutdestillat"
@@ -39459,7 +39372,6 @@ lore2 = "Zusätzliche Heilung durch Lebensraub"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "Lebenstinktur"
-description = "Ein selbst gebrautes Abgefülltes Leben zu trinken dreht Letzte Riten zurück und verkürzt seine restliche Abklingzeit."
 lore1 = "Abklingzeit gekürzt"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "Dauer des Tranks"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "Blanktonikum"
-description = "Ohne Rüstung, wie Glaskanone kämpft, halten selbst gebraute Tränke länger auf dir."
 lore1 = "Längere Gebräue"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "Trophäen von verfolgten Kills"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "Schlingenköder"
-description = "Ein selbst gebrauter Verweiltrank, geworfen auf eine Jägerschlinge, die du in den letzten 10 Minuten gestellt hast, zieht in sie ein. Löst ein Monster die Schlinge aus, platzt die Wolke um es herum auf."
 lore1 = "Breite des Ausbruchs in Blöcken"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "Gezeitentrank"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "Tintenflasche"
-description = "Ein selbst gebrauter Wurftrank der Blindheit oder Abgefüllte Dunkelheit, der im Wasser landet, breitet sich wie die Wolke von Tintenschleier aus, weiter als der Spritzer, und blendet jedes Monster darin."
 lore1 = "Zusätzliche Breite in Blöcken"
 lore2 = "Blind für"
 
@@ -39650,12 +39559,10 @@ lore2 = "Schleuderstärke"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "Federnder Nebel"
-description = "Du und deine Verbündeten, die in einer von dir geworfenen Verweilwolke landen, federn wie mit Gummi-Seele und erleiden dort keinen Fallschaden."
 lore1 = "Abprallstärke"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "Beschwerter Trank"
-description = "Einen selbst gebrauten Trank mit einem Streitkolben oder Speer in der Haupthand zu trinken gibt dir eine Weile die Rückstoßresistenz von Schwerer Rahmen, ohne die Verlangsamung."
 lore1 = "Standfestigkeit hält"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "Beim Trinken des Tranks schleichen"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "Schattengebräu"
-description = "Eigene Braustände in Dunkelheit erhalten einen größeren Bonus von Verweilendes Gebräu."
 lore1 = "Größerer Bonus von Meisterbrenner"
-lore2 = "Hellste Lichtstufe, die zählt"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "Verzauberte Fläschchen"
@@ -39688,7 +39593,6 @@ lore1 = "Verlorene Erfahrung"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "Reinigender Spritzer"
-description = "Ein selbst gebrauter Wurftrank der Heilung oder Regeneration, auf einen verfluchten Gegenstand am Boden geworfen, kann Fluch des Verschwindens oder der Bindung abwaschen."
 lore1 = "Chance pro Fluch"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "Rüstung hält"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "Glücksgrabung"
-description = "Solange Jägers Glück nach einem Treffer auf dir liegt, kommen die seltenen Belohnungen von Archäologe öfter."
 lore1 = "Chance auf seltenen Fund"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "Suchreichweite"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "Erster Fußtritt"
-description = "Landungen in einem nie besuchten Biom kosten dich weniger Fallschaden und geben dir einen Tempostoß."
 lore1 = "Abgenommener Fallschaden"
 lore2 = "Temposchub hält"
 
@@ -39816,7 +39718,6 @@ unseen = "Ahnt nichts von dir"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "Blindseitige Notizen"
-description = "Dein Feldnotizen-Schadensbonus für eine Art zählt mehr bei Treffern, die diese Kreatur nie kommen sah."
 lore1 = "Gesammelter Kill-Schaden bei ungesehenen Treffern"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "Zutatenchance"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "Mal des ersten Blicks"
-description = "Der erste Besuch eines Bioms oder Bauwerks markiert die Stelle. Eine Weile lang kannst du dorthin zurückkehren."
 lore1 = "Markierung hält"
 lore2 = "Rückkehrreichweite in Blöcken"
 usage = "Mit einer Uhr rechtsklicken"
@@ -40011,7 +39911,6 @@ lore3 = "Aufschaltung hält"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "Pulsleuchtkugel"
-description = "Ein Kartografen-Puls mit einem Bogen in der Zweithand feuert zudem einen brennenden Leuchtpfeil Richtung Bauwerk und hinterlässt eine Markierungslinie dorthin. Er verbraucht einen Pfeil."
 lore1 = "Leuchtkugel hält"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "Zusätzliche Heilung durch Purpurflut"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "Diener des Pilgers"
-description = "Jede erstmals gefundene Bauwerksart erweckt neben dir einen kostenlosen Skelettdiener, der mit dir hineingeht. Er braucht keine Knochen."
 lore1 = "Diener hält"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "Chance auf Schnüffler-Ei"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Heimischer Boden"
-description = "Ein Kartografen-Puls mit einem Setzling oder Samen in der Zweithand richtet deinen Kompass auf das nächste Land, wo diese Pflanze wild wächst."
 lore1 = "Suchreichweite in Blöcken"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "Reichweite um die Landung"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "Atlas-Rückruf"
-description = "Findet Leerengeboren keine sichere Stelle in der Nähe, lässt es dich zum nächsten Bauwerk in deinem Atlas des Entdeckers statt zum Weltspawn blinzeln."
 lore1 = "Strukturreichweite in Blöcken"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "Abgenommener Fallschaden"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "Schleifsteinfeder"
-description = "Die Verzauberungen von Stiefeln abzuschleifen speichert sie als Luft-Dashes, einen pro entfernter Stufe. Dashe in der Luft, bevor sie verfallen."
 lore1 = "Max. gespeicherte Sprints"
 lore2 = "Verfallszeit"
 usage = "Schleichen + Schwingen in der Luft"
@@ -40200,7 +40095,6 @@ lore2 = "Max. in Gesundheit bezahlte Stufen"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "Schmerzecho"
-description = "Die von Wille des Schmerzes entzogene Gesundheit lädt das verzauberte Buch in deiner Haupthand auf."
 lore1 = "Verursachte halbe Herzen pro Ladestufe"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "Ein Buch mit 2+ Verzauberungen in der Zweithand halten und mit einer Ax
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "Ruinentisch"
-description = "Ein Zaubertisch nahe einem Bauwerk kann dessen Schatzverzauberung anbieten: Huschen bei einer antiken Stadt, Seelenläufer bei einer Bastion, Eisläufer bei einem Iglu oder Reparatur bei einer Festung."
 lore1 = "Schatzchance pro Angebot"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "Bücher pro Teil"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "Suchender Foliant"
-description = "Ein Schatzbuch wie Reparatur, Eisläufer oder Seelenläufer macht einen Kompass zum Wegweiser zum nächsten Bauwerk, das diese Verzauberung birgt."
 lore1 = "Kompassnutzungen pro Buch"
 usage = "Das Buch auf einen Kompass klicken, dann den Kompass benutzen"
 one_compass = "Nur ein Kompass auf einmal"
-not_found = "Kein {structure} in der Nähe"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Grüner Tisch"
@@ -40284,7 +40175,6 @@ lore1 = "Max. gezählte Dornenstufen"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "Hexenschlag"
-description = "Ein Fluch, den du an einem Schleifstein löst, bleibt auf deiner Faust. Deine nächsten Schläge richten ihn gegen das Ziel: Bindung hält es fest, Verschwinden verbirgt es und lässt es sein Ziel vergessen."
 lore1 = "Verhexte Schläge"
 lore2 = "Dauer"
 usage = "Beim Entnehmen des Schleifstein-Ergebnisses schleichen"
@@ -40334,7 +40224,6 @@ lore3 = "Schärfe ab Stufe"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "Gehaltenes Wissen"
-description = "Treffer, die du mit einem Schild blockst, während ein verzaubertes Buch in deiner Haupthand liegt, laden dieses Buch auf, als hättest du Erfahrung aufgesammelt."
 lore1 = "Pro geblocktem Treffer gezählte Erfahrung"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "Beim Verzaubern von Hosen schleichen"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "Verstecktes Studium"
-description = "Erfahrung, die du sammelst, während Schattenverschmelzung dich verbirgt, lädt das verzauberte Buch in deiner Zweithand schneller auf."
 lore1 = "Versteckt-Ladungsfaktor"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "Dornenschatten"
-description = "Ein Mob, der dich im Verborgenen findet und trifft, erleidet deine Dornen mit zusätzlicher Stärke und erblindet kurz."
 lore1 = "Dornenfaktor"
 lore2 = "Dauer der Blindheit"
 
@@ -40447,8 +40334,6 @@ lore2 = "Stufen über dem Höchstwert des Originalspiels"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "Feuerfeste Bindung"
-description = "Gegenstände mit Seelenverbindung oder Seelengeschmiedet, die in deiner Nähe droppen, verbrennen nie in Lava oder Feuer."
-lore1 = "Geschützte Gegenstände pro Minute"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Höllenfeuerstudium"
@@ -40489,12 +40374,10 @@ lore1 = "Zeit pro Erz"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "Gehärteter Trank"
-description = "Trinke einen beliebigen Trank, auch Wasserflaschen, während deine andere Hand eine beschädigte Spitzhacke hält, und die Spitzhacke erhält etwas Haltbarkeit zurück. Es wirkt nur, solange du Reparaturrhythmus oder Ewige Spitzhacke hast (deine Spitzhacke geht nie kaputt und Abbauen repariert sie)."
 lore1 = "Wiederhergestellte Haltbarkeit"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "Lodernde Schmelze"
-description = "Passiv: Eisen-, Gold- und Kupfererz, das Hauptader schmilzt (diese Erze lassen mit einer Spitzhacke abgebaut Barren fallen), kann einen weiteren Barren fallen lassen, solange du Lohenstaub trägst. Ein Lohenstaub brennt für je einige so abgebaute Erze. Behutsamkeit schaltet es ab."
 lore1 = "Chance auf zusätzlichen Barren"
 lore2 = "Erze pro Staub"
 
@@ -40516,13 +40399,10 @@ lore2 = "Gescannte Stelle gemerkt für"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "Buchgebundene Spitzhacke"
-description = "Passiv: Trage ein verzaubertes Buch mit Glück oder Behutsamkeit, und Erz, das du mit einer Spitzhacke ohne beide Verzauberungen abbaust, leiht sie sich. Das Buch wird nie verbraucht."
-lore1 = "Höchste geliehene Glücksstufe"
 usage = "Beim Abbauen schleichen für Behutsamkeit, normal abbauen für Glück"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "Reparaturpakt"
-description = "Passiv: Rettet Ewige Spitzhacke eine Spitzhacke mit Reparatur vor dem Zerbrechen (sie stoppt bei ihrem letzten Haltbarkeitspunkt), werden Erfahrungskugeln um dich zu dir gezogen, damit Reparatur sie reparieren kann."
 lore1 = "Zugradius"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -40538,8 +40418,6 @@ usage = "Den Block unter deinen Füßen abbauen, ohne zu schleichen"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Steinbruchbeben"
-description = "Passiv: Alle paar abgebauten Blöcke heben die Abbau-Resistenz von Ewige Spitzhacke um eine Stufe. Jeder Keulenschlag, der landet, während sie auf dir liegt, gibt dir einige Sekunden zusätzliche Rüstungshärte, mehr für jede Stufe dieser Resistenz. Ein Keulenschlag ist ein Keulentreffer im Fall. Sie addiert sich zur Stütze von Bebenschutz."
-lore1 = "Härte pro Resistenzstufe"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "Aderstoß"
@@ -40576,7 +40454,6 @@ lore1 = "Diener hält für"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "Grabräuber"
-description = "Passiv: Ein natürlicher Kopf oder Schädel, den du mit einer Spitzhacke abbaust, kann außerdem eine Knochenkugel von Knochenernte fallen lassen. Hebe sie auf, bevor sie verschwindet, um kurze zufällige Boni zu erhalten."
 lore1 = "Kugelchance"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -40599,15 +40476,8 @@ name = "Steinbruchfäuste"
 description = "Passiv: Jeder Stein- oder Tiefenschieferblock, den du mit einer Spitzhacke abbaust, speichert etwas zusätzlichen Faustschaden, bis zu einer Grenze, einige Sekunden nach deinem letzten Block behalten. Wechsle zu leerer Hand, und dein nächster Treffer addiert alles davon."
 lore1 = "Höchster gespeicherter Faustschaden"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "Hände des letzten Schwungs"
-description = "Passiv: Mit Titanenfäuste bauen deine bloßen Hände, wenn Ewige Spitzhacke deine Spitzhacke vor dem Zerbrechen rettet (sie stoppt bei ihrem letzten Haltbarkeitspunkt), eine Weile Stein und Tiefenschiefer mit einem Anteil der Geschwindigkeit dieser Spitzhacke ab."
-lore1 = "Schnelle Hände halten"
-lore2 = "Anteil der Geschwindigkeit der Spitzhacke"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "Erdrutsch-Ansturm"
-description = "Passiv: Mit Titanenfäuste verbraucht ein sprintender Schlag mit leerer Hand, während die Abbau-Resistenz von Ewige Spitzhacke auf dir liegt (alle paar abgebauten Blöcke heben sie um eine Stufe), diese Resistenz, um das Ziel von dir wegzuschleudern, weiter für jede verbrauchte Stufe."
 lore1 = "Wurfweite pro Resistenzstufe"
 lore2 = "Höchstens verbrauchte Resistenzstufen"
 
@@ -40659,7 +40529,6 @@ lore1 = "Trophäenwürfe pro Spawner"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "Fallgrube"
-description = "Baue den Block, auf dem ein feindlicher Mob steht, mit einer Spitzhacke ab, um ihn in das Loch fallen zu lassen, einige Sekunden verlangsamt. Mit Pirschfährte beginnt auch seine Blutspur auf dem Mob (eine leuchtende Spur, die nur du siehst) bei jeder Gesundheit."
 lore1 = "Verlangsamt für"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -40674,7 +40543,6 @@ lore1 = "Höchstens umrissene Behälter"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "Löschschlag"
-description = "Passiv: Während du in Wasser oder Regen stehst, verwandelt das Abbauen eines Blocks neben Lava mit einer Spitzhacke die Lava, die diesen Block berührt, in Obsidian oder, wo die Lava fließt, in Bruchstein, bevor sie dich erreichen kann."
 lore1 = "Gelöschte Lavablöcke pro Block"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -40703,7 +40571,6 @@ lore1 = "Anteil des Vermessungsradius"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "Polierte Reliquie"
-description = "Passiv: Mit Entdeckerglück lässt jeder natürliche Kopf oder Schädel, den du mit einer Spitzhacke abbaust, wie ihn Trophäenpolitur belohnt, außerdem einen Schwall zusätzlicher Erfahrungskugeln fallen."
 lore1 = "Erfahrungsfaktor"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -40716,8 +40583,6 @@ usage = "Mit einer Spitzhacke auf ein Erz rechtsklicken"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "Glutschmelzer"
-description = "Passiv: Solange einer deiner Golems mit einer Glut-Rune (Runenverstärkung) in der Nähe ist, wird Eisen-, Gold- und Kupfererz, das du mit einer Spitzhacke abbaust, zu Barren geschmolzen, mit besserer Chance auf einen zusätzlichen, und die Barren gehen direkt in dein Inventar. Behutsamkeit schaltet es ab."
-lore1 = "Reichweite des Glut-Golems"
 lore2 = "Faktor der Chance auf zusätzlichen Barren"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -40729,7 +40594,6 @@ usage = "Mit einer Spitzhacke auf Eisen- oder Kupfererz rechtsklicken"
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "Ersatzspitzhacke"
-description = "Passiv: Rettet Ewige Spitzhacke deine Spitzhacke vor dem Zerbrechen (sie stoppt bei ihrem letzten Haltbarkeitspunkt), bringt dir dein nächster Kupfergolem oder Golem mit Sammler-Kern die beste Ersatzspitzhacke aus seiner Heimtruhe."
 lore1 = "Golemreichweite"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -40795,8 +40659,6 @@ lore1 = "Chance, das Schwert zu retten"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "Trophäenkerbe"
-description = "Passiv: Jeder natürliche Kopf oder Schädel, den du mit einer Spitzhacke abbaust, wie ihn Trophäenpolitur belohnt, zählt als Kills für das Erbstück-Klinge-Schwert in deiner Schnellleiste (ein am Amboss benanntes Schwert, das alle paar Kills stärker wird)."
-lore1 = "Hinzugefügte Kills pro Kopf"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "Bollwerk des Bergmanns"
@@ -40811,8 +40673,6 @@ lore1 = "Aufgefangene fallende Blöcke pro Minute"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "Felsenfest"
-description = "Passiv: Solange die Abbau-Resistenz von Ewige Spitzhacke über ihre erste Stufe hinaus aufgebaut ist (alle paar abgebauten Blöcke heben sie um eine Stufe), setzt ein Axttreffer, der deinen erhobenen Schild deaktiviert, ihn für weniger Zeit außer Gefecht."
-lore1 = "Schild früher zurück um"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "Ader zu Block"
@@ -40835,11 +40695,6 @@ name = "Erzhund"
 description = "Passiv: Wenn du ein Erz mit einer Spitzhacke abbaust, läuft dein nächster gezähmter Wolf zum nächsten anderen Block dieses Erzes in der Nähe und setzt sich dann hin, und dieses Erz leuchtet einige Sekunden für dich, auch durch Gestein."
 lore1 = "Erzsuchradius"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "Packlama"
-description = "Passiv: Hat dein Inventar keinen Platz, werden Drops von Blöcken, die du mit einer Spitzhacke abbaust, neben dein gezähmtes Lama in der Nähe verschoben, wo sie ohne zu verschwinden auf dich warten und nur du sie aufheben kannst."
-lore1 = "Lamareichweite"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "Rhythmusheilung"
 description = "Passiv: Jedes Mal, wenn Ewige Spitzhacke deine Spitzhacke beim Abbauen repariert, wird dein nächstes verletztes Haustier ein wenig geheilt."
@@ -40853,7 +40708,6 @@ usage = "Mit einem Schild in der Zweithand still schleichen"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "Stoßschuss"
-description = "Ein Pfeil kurz nach einem Bollwerk-Stoß fliegt als voll gespannter Schuss, und Schweber hebt den gestoßenen Mob beim Treffer an."
 lore1 = "Zeitfenster nach einem Stoß"
 lore2 = "Hubstärke"
 
@@ -40909,8 +40763,6 @@ description = "Pfeile, abgeschossen während dein eigenes Pferd galoppiert, nehm
 lore1 = "Zusätzlicher Schaden bei voller Geschwindigkeit"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "Späherpapagei"
-description = "Ist dein Papagei nicht auf deiner Schulter und in der Nähe, werden Feinde, die du nicht sehen kannst, umrissen, während du deinen Bogen spannst."
 lore1 = "Umrissreichweite"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -40921,7 +40773,6 @@ lore2 = "Schaden pro Abprall"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "Festgenagelt"
-description = "Ein Pfeiltreffer auf eine von deinem Fangpfeil festgesetzte Kreatur, die an einem von dir gesetzten Block steht, nagelt sie an die Wand. Sie kann sich kurz gar nicht bewegen."
 lore1 = "Festgenagelt für"
 lore2 = "Dasselbe Ziel erneut nach"
 
@@ -40940,7 +40791,6 @@ usage = "Einen Bogen voll spannen mit dem Trank in der Zweithand"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "Zerschmetternder Schuss"
-description = "Schieße einen Wurftrank aus der Luft, deinen oder den einer Hexe, und er platzt an dieser Stelle mit größerer Wolke."
 lore1 = "Faktor des Sprühradius"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -40967,12 +40817,9 @@ lore2 = "Faktor der Buchchance bei großer Entfernung"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "Schutzbrecher"
-description = "Durchschuss-Pfeile gehen durch Schutz, als wäre die Rüstung blank. Jede Stufe Schutz des Ziels erhöht den Schaden, statt ihn zu senken."
-lore1 = "Schaden pro Schutzstufe"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "Neuwurf-Schuss"
-description = "Ein voll gespannter Pfeil, der einen Zaubertisch trifft, mischt seine Angebote für dich neu, wie Angebote neu würfeln, für denselben Lapislazuli und dieselben Stufen."
 lore1 = "Weitester Tisch von dir entfernt"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -41136,7 +40983,6 @@ usage = "Eine Kreatur mit gespanntem Bogen betrachten"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "Pinselschuss"
-description = "Ein Pfeil in seltsamen Sand oder Kies pinselt ihn sofort mit den Würfen von Archäologe frei, und Holschuss bringt dir den Fund."
 lore1 = "Chance auf seltenen Fund"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -41159,18 +41005,14 @@ lore2 = "Zusätzlicher Schaden"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "Dornenpfeil"
-description = "Ein Pfeil, der in Gras, Erde oder Ackerboden stecken bleibt, pflanzt dort einen Süßbeerenstrauch und verbraucht eine Süßbeere aus deinem Inventar. Darin gefangene Mobs werden verlangsamt und verletzt wie von jedem Strauch."
-lore1 = "Wachstumsstufe des Strauchs"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "Pollenpfeil"
-description = "Der Pfeil zerplatzt beim Aufprall in Pollen und lässt die Pflanzen ringsum wachsen."
 lore1 = "Wachstumsradius"
 usage = "Mit einer Blume in der Zweithand schießen"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "Vogelscheuchenhaltung"
-description = "Pfeile, die du auf Ackerboden stehend abschießt, fliegen schneller, sodass du dein eigenes Feld bewachen kannst."
 lore1 = "Zusätzliche Pfeilgeschwindigkeit"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -41186,7 +41028,6 @@ lore1 = "Ziel brennt für"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "Goldener Schuss"
-description = "Der Piglin handelt mit dir, als hättest du ihm den Barren gegeben. Holschuss bringt dir das Ergebnis."
 lore1 = "Barren pro Schuss"
 usage = "Einen Piglin beschießen, während du einen Goldbarren in der Zweithand hältst"
 
@@ -41219,7 +41060,6 @@ lore1 = "Verlangsamt für"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "Jonglierschuss"
-description = "Ein Ziel, das dein Fangpfeil anhebt, ist offen für deinen fallenden Hieb: Schwert-Volltreffer darauf, der Schlag hinter Purpurzyklon, verursachen zusätzlichen Schaden."
 lore1 = "Zusätzlicher Schaden"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -41234,7 +41074,6 @@ lore1 = "Aus deiner Endertruhe verschobene Schilde pro Bruch"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "Pfeilhort"
-description = "Pfeile und Dreizacke, die dein Schild aufhält, werden in deine Endertruhe gezogen, statt zu Boden zu fallen."
 lore1 = "Zugreichweite in Blöcken"
 lore2 = "Stufe, ab der auch Dreizacke gezogen werden"
 
@@ -41410,8 +41249,6 @@ lore2 = "Golemreichweite in Blöcken"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "Erzbindung"
-description = "Markiere ein Erz mit einer einfachen Enderperle und wirf sie dann, um das Erz aus der Ferne abzubauen und seine Drops zu dir zu ziehen, geschmolzen, wenn Automatisches Schmelzen für dich wirkt."
-lore1 = "Am weitesten markiertes Erz (Blöcke)"
 usage = "Mit einer Enderperle schleichend ein Erz schlagen, dann werfen."
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -41421,7 +41258,6 @@ lore1 = "Festhalten bei Ankunft"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "Ankerriss"
-description = "Lässt dich Leerengeboren mit einem Streitkolben in der Hand aus der Schwebekraft fallen, wird der Fall zum Sturzflug von Meteor-Kadenz, und die Landung schmettert den Boden um dich umso härter, je tiefer du gefallen bist."
 lore1 = "Höchstens gezählte Fallblöcke"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -41471,9 +41307,6 @@ lore2 = "Arbeitende Crafter"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "Bergungs-Portschlüssel"
-description = "Binde eine versunkene Truhe oder ein Fass mit einem Reliquien-Portschlüssel und öffne sie von der Oberfläche aus."
-lore1 = "Bindereichweite in Blöcken"
-usage = "Schleichen + Linksklick mit einem Portschlüssel auf das Wasser, während du die Truhe ansiehst."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Fernfracht"
@@ -41573,7 +41406,6 @@ lore1 = "Unsichtbarkeitsdauer"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "Chorus-Flucht"
-description = "Leerengeboren kann Chorusfrüchte statt einer Enderperle verbrauchen, wenn du keine hast."
 lore1 = "Chorusfrucht pro Rettung"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -41695,7 +41527,6 @@ usage = "Einen Schild in der Zweithand halten und Hydrojet benutzen"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "Strahlspur"
-description = "Ein Hydrojet trägt deine Tränke mit. Spieler, an denen du vorbeischießt, erhalten kurz eine Kopie der positiven Effekte von Tränken, die du gebraut und getrunken hast."
 lore1 = "Kopien halten"
 lore2 = "Geteilte Effekte"
 
@@ -41756,7 +41587,6 @@ lore1 = "Chance auf zusätzlichen Fisch"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "Tiefe Leine"
-description = "Beim Angeln unter Y 0 können Fänge Roheisen, Rohgold oder Rohkupfer, Lapislazuli oder selten einen Diamanten bringen, und mit Hauptader kommen die Roherze als Barren."
 lore1 = "Erzanteil der Bonuswürfe"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -41838,7 +41668,6 @@ lore1 = "Festgehalten für"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "Donnersprint"
-description = "Im Regen ruft ein Luft-Dash, der binnen 2 Blöcken eines Mobs endet, die Blitze von Sturmschlag auf ihn herab."
 lore1 = "Sturmschlag-Schaden"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -41893,7 +41722,6 @@ lore1 = "Reliktchance"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "Taucherglocke"
-description = "Innerhalb von 3 Blöcken eines an dich gebundenen Eisengolems unter Wasser füllt sich deine Luft auf, als zöge Organischer Sauerstofftank sie aus dem Golem."
 lore1 = "Pro Sekunde aufgefüllte Luftblasen"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -42037,7 +41865,6 @@ lore2 = "Antwortende Haustiere"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "Schlammbrocken"
-description = "Klumpen aus Schlamm oder Ton von Erdbrockenwerfer kleben an Getroffenem, verlangsamen es und geben dir Raubtierfokus-Stapel, die dein nächster Nahkampftreffer darauf verbraucht."
 lore1 = "Langsamkeit"
 lore2 = "Fokus-Stapel pro Brocken"
 
@@ -42083,8 +41910,6 @@ lore1 = "Zusätzliche Steinblöcke pro Schacht"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "Schild-Schützenloch"
-description = "Einen Schacht von Landformer mit einem Schild zu senken macht ihn zum Schützenloch. Schüsse von oben werden geblockt, als wäre dein Schild erhoben."
-lore1 = "Deckungsdauer"
 usage = "Beim Senken eines Schachts von Landformer einen Schild in der Zweithand halten."
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -42099,7 +41924,6 @@ lore1 = "Ausgeglichener fehlender Zug"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "Flussbett-Bau"
-description = "Ein unter Wasser gesenkter Schacht von Landformer markiert für dich die um den Schacht vergrabenen Truhen und Fässer, wie Tiefenberger sie markiert."
 lore1 = "Suchradius"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -42151,10 +41975,7 @@ lore1 = "Höchste Verzauberungsstufe"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "Vergrabener Fluch"
-description = "Ein verfluchter Gegenstand, vergraben in einem selbst gegrabenen Loch, arbeitet sich nach einer Weile gereinigt wieder nach oben."
-lore1 = "Vergraben für"
 lore2 = "Gegenstände pro Loch"
-usage = "Einen verfluchten Gegenstand in ein Loch werfen, das du in den letzten 2 Minuten mit einer Schaufel gegraben hast, und es zuschütten."
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "Titanenbagger"
@@ -42263,7 +42084,6 @@ lore1 = "Anteil der Grundfundchance"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "Erdballast"
-description = "Ohne Enderperle verbraucht ein tödlicher Treffer Erde aus deiner Endertruhe, um dich davon wegblinzeln zu lassen, wie Leerenhaut es mit einer Perle tut."
 lore1 = "Erde pro Rettung"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -42377,7 +42197,6 @@ lore2 = "Buchladerate"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Überwucherungspass"
-description = "Sporenblüte lässt auch deine platzierten Blöcke in der Nähe verwittern: Bruchstein und Steinziegel werden bemoost, und Ranken hängen an ihrer Unterseite. Nur deine eigenen Platzierungen ändern sich."
 lore1 = "Verwitterungsreichweite"
 lore2 = "Ranken-Chance"
 
@@ -42394,7 +42213,6 @@ lore1 = "Chance auf Extrastufe pro Impuls"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "Sporenwolke"
-description = "Eine Sporenblüte mit einem Verweiltrank in der Zweithand lässt die Wolke dieses Tranks über dem erblühten Boden hängen. Die Flasche wird verbraucht."
 lore1 = "Wolkendauer"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -42415,7 +42233,6 @@ usage = "Schleichen + einen Karmesin- oder Wirrpilz auf Netherrack anwenden."
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "Schwarmklinge"
-description = "Mit einer Blume in der Zweithand folgen die Bienen um dich dem Ziel deines Schwerts und stechen es, und die Stiche tragen das Gift von Vergiftete Klinge."
 lore1 = "Bienen im Schwarm"
 lore2 = "Anteil der Giftdauer der Vergifteten Klinge"
 
@@ -42478,7 +42295,6 @@ lore1 = "Wachbogen"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "Feldbäcker"
-description = "Ein Erntemond-Durchgang mit einer Werkbank in der Zweithand verarbeitet die Ernte vor Ort: Weizen zu Brot, Kartoffeln zu Ofenkartoffeln und Rote Bete zu Suppe (je eine Schüssel). Ab Stufe 2 fügt Proviantmeister eine Portion hinzu."
 lore1 = "Gebackener Ernteanteil"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -42511,7 +42327,6 @@ lore2 = "Wegradius"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "Schwarmdeckung"
-description = "Während du eine Blume hältst, umschwärmen die Bienen um dich einen Mob, der dich anvisiert, und blenden ihn, sodass er dich verliert."
 lore1 = "Entsandte Bienen"
 lore2 = "Blindheit"
 
@@ -42579,7 +42394,6 @@ lore2 = "Eile-Dauer"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "Stockmarkierung"
-description = "Während du eine Blume hältst, greifen die Bienen um dich den Mob an, auf den du gerade geschossen hast, und kehren danach zu dir zurück."
 lore1 = "Entsandte Bienen"
 lore2 = "Verfolgungsdauer"
 
@@ -42640,7 +42454,6 @@ lore1 = "Perlenchance pro Pflanze"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "Grabkompost"
-description = "Kompostkaskade nimmt das verrottete Fleisch, die Knochen und die Knochenernte-Kugeln am Boden um sich. Jede Kugel lässt die Pflanzen in ihrer Reichweite wachsen."
 lore1 = "Stufen pro Kugel"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -42709,12 +42522,10 @@ lore1 = "Zusätzliche Regeneration pro Schicht"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "Großwild-Spaltung"
-description = "Mit Spitzenräuber erhöht jede Schicht Spaltender Hieb auf einem Verwüster, Wärter, Eisengolem oder anderem Großwild deinen Schaden gegen ihn."
 lore1 = "Schaden pro Zerfetzen-Stapel"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "Großwild-Kompass"
-description = "Allwissenheit meldet den nächsten wilden Verwüster, Wärter oder Großen Wächter mit Entfernung und Richtung."
 lore1 = "Reichweite in Blöcken"
 readout = "{name}: {distance} Blöcke {bearing}"
 
@@ -42749,7 +42560,6 @@ lore2 = "Gewicht der verlorenen Golem-Gesundheit"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "Schwarmruf"
-description = "Mit Wildwuchs schickt ein Treffer, während du eine Blume hältst, Bienen in der Nähe auf den Angreifer."
 lore1 = "Meiste entsandte Bienen"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -42792,7 +42602,6 @@ lore1 = "Wolkenradius in Blöcken"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "Schattenheilung"
-description = "Die Regeneration von Blutrausch nach einem Treffer ist eine Stufe stärker und hält länger, solange du unsichtbar oder in einer Rauchflucht-Wolke bist."
 lore1 = "Multiplikator der Regenerationszeit"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -42833,7 +42642,6 @@ lore1 = "Chance, einen Frontaltreffer zu stoppen"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "Hauerwache"
-description = "Mit Spitzenräuber verursacht das Blocken eines Verwüsters, Wärters, Eisengolems oder anderen Großwilds keinen Rückstoß und nutzt deinen Schild weniger ab."
 lore1 = "Weniger Schildverschleiß"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -42848,7 +42656,6 @@ lore1 = "Umgewandelte Drops pro Tötung"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "Glückshandwerk"
-description = "Jägers Glück aus einem Treffer erhöht eine Weile auch deine Meisterwerk-Würfe: Ohne Bonus hergestellte Ausrüstung erhält eine zweite Meisterwerk-Chance."
 lore1 = "Zweite Meisterwerk-Chance"
 lore2 = "Glückszeit nach einem Treffer"
 
@@ -42943,7 +42750,6 @@ lore1 = "Buchchance"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "Trophäenband"
-description = "Ein sauberer Kill an Großwild kann ein verzaubertes Buch für diese Art Beute hinterlassen: Bann für den Wither und untote Bosse, Harpune für große Wächter, Schärfe für den Rest."
 lore1 = "Buchchance"
 lore2 = "Buchstufe"
 
@@ -42993,7 +42799,6 @@ lore1 = "Zeit zwischen Blink-Zurücksetzungen"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "Perlenschlinge"
-description = "Ein Mob in deiner Schlinge wird markiert, sodass deine nächste Enderperle ihn an ihren Landepunkt versetzt."
 lore1 = "Markierung hält"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -43067,8 +42872,6 @@ lore1 = "Bearbeitete Drops"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "Glutholz"
-description = "Passiv: Solange du brennst, können Stämme und Holz, die du mit einer Axt in der Haupthand abbaust, stattdessen als Holzkohle fallen."
-lore1 = "Verkohlte Stämme"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "Piglin-Apotheker"
@@ -43113,7 +42916,6 @@ lore1 = "Chance auf zusätzlichen Gegenstand"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "Schmiedehände"
-description = "Passiv: Solange du brennst, können Eisen-, Gold- und Kupfererz, die du abbaust, Barren statt Roherz fallen lassen. Auf der höchsten Stufe fällt Antiker Schrott als Netherit-Altmetall."
 lore1 = "Geschmolzenes Erz"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -43177,7 +42979,6 @@ lore2 = "Entzündungschance beim Biss"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "Ascheschrift"
-description = "Passiv: Wenn du einen brennenden Mob tötest, während du brennst oder eine Waffe mit Verbrennung hältst, kann er ein verzaubertes Buch mit der höchsten Verzauberung auf seiner getragenen Ausrüstung fallen lassen. Nur Mobs mit verzauberter Ausrüstung zählen."
 lore1 = "Buchchance"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -43254,7 +43055,6 @@ lore1 = "Des Schädelschadens getrunken"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "Schädelflasche"
-description = "Ein Verweiltrank in deiner Zweithand reitet auf den Witherschädeln mit, die du mit Witherkönig wirfst: Wo der Schädel einschlägt, gibt eine Wolke einige Sekunden ihre Effekte an alles darin. Schädliche Effekte treffen nur andere, hilfreiche nur dich."
 lore1 = "Wolkenradius"
 lore2 = "Der Trankdauer"
 
@@ -43294,7 +43094,6 @@ lore2 = "Deines Ghastschutzes"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "Ghast-Unterstand"
-description = "Passiv: Solange du einen Schild hebst, erleiden Spieler hinter dir weniger Schaden durch Ghast-Feuerbälle und andere Explosionen."
 lore1 = "Deines Ghastschutzes"
 lore2 = "Deckungsreichweite"
 
@@ -43317,7 +43116,6 @@ lore2 = "Explosionsstärke"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "Abgeschüttelter Wither"
-description = "Passiv: Jedes Mal, wenn Wither-Schaden auf dich aufgehoben wird, etwa durch die Wither-Resistenz des Witherkönigs, werden deine nächsten Pfeile aufgeladen. Ein aufgeladener Pfeil gibt dem Mob oder Spieler, den er trifft, einige Sekunden lang Wither."
 lore1 = "Aufgeladene Pfeile"
 lore2 = "Wither beim Treffer"
 
@@ -43388,7 +43186,6 @@ lore2 = "Haustier-Reichweite"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Lavapflug"
-description = "Hebe deinen Schild, während du mit Höllenwanderer über Lava schreitest (Bewegung auf Lava schiebt dich darüber), um eine Welle vor dir herzuschieben, die Mobs vor dir in Brand setzt und zurückwirft. Jede Welle, die trifft, kostet einen Hungerpunkt (eine halbe Keule)."
 lore1 = "Wellenlänge"
 lore2 = "Brenndauer"
 
@@ -43420,12 +43217,10 @@ lore1 = "Pfadbreite"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "Schreiter-Ansturm"
-description = "Passiv: Solange du einen Schreiter reitest, verursachen deine Speertreffer umso mehr Schaden, je schneller der Schreiter sich bewegt, plus Bonus-Feuerschaden, und setzen das Ziel in Brand."
 lore1 = "Feuerschaden pro Treffer"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "Schreiter-Tor"
-description = "Passiv: Wenn dich eine Teleportation, etwa ein Risstor-Sprung (ein Torgegenstand, der dich an einen gebundenen Ort zurückbringt), bewegt, während du einen Schreiter reitest, wird der Schreiter mitgenommen, und du landest wieder in seinem Sattel."
 lore1 = "Weitester mitgenommener Sprung"
 
 [adapt.mutated.signature.stealth.nether.third]
@@ -43600,7 +43395,6 @@ lore2 = "Ring steht für"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "Versetzter Rauch"
-description = "Eine Rauchkugel mischt einen Verweiltrank in die Wolke. Darin geblendete Mobs erhalten auch seinen Effekt. Ein Trank pro Wurf."
 lore1 = "Anteil der Trankdauer"
 usage = "Einen Verweiltrank in der anderen Hand halten."
 
@@ -43612,12 +43406,9 @@ usage = "Schwarzpulver in der Zweithand halten."
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "Seuchenrauch"
-description = "Vergiftung oder Ausdörrung breitet sich durch eine Rauchkugel-Wolke aus: Ein Mob darin, der sie trägt, gibt sie an jeden anderen Mob in der Wolke weiter, einmal pro Kugel."
-lore1 = "Dauer des verbreiteten Effekts"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "Sprungangriff"
-description = "Ein ungesehener Treffer binnen 1 s nach einem Luft-Dash oder dem Loslassen einer Wand tötet sofort wie Todesmal, auch bei Mobs über dessen Gesundheitsgrenze."
 lore1 = "Gesundheitsgrenze von Todesmal erhöht auf"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "Anteil der erhaltenen Materialien"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "Gestohlenes Muster"
-description = "Ein ungesehener Treffer auf einen Plünderer, Diener oder Piglin kann das Muster seiner Waffe abschauen. Deine nächste Herstellung dieser Waffe gibt einen Teil ihrer Zutaten zurück."
 lore1 = "Chance pro ungesehenem Treffer"
 lore2 = "Anteil der zurückgegebenen Materialien"
 
@@ -43697,13 +43487,10 @@ lore2 = "Meiste Drops pro Zug"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Überlauf-Schnappen"
-description = "Ist dein Inventar voll, schickt Gegenstand-Schnappen das Gegriffene an deinen nächsten Sammler-Golem, der es heimbringt. Nur während du schleichst: Die Drops landen vor den Füßen des Golems, und ein arbeitender Sammler bringt sie heim."
 lore1 = "Reichweite des Sammler-Golems (Blöcke)"
-usage = "Mit vollem Inventar schleichen"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Lava-Schnappen"
-description = "Beim Schleichen zieht Gegenstand-Schnappen Drops aus Lava und Feuer, bevor sie verbrennen."
 lore1 = "Reichweite über Lava und Feuer (Blöcke)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "Erzreichweite (Blöcke)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "Leiser Holzfäller"
-description = "Während Schattenverschmelzung dich verbirgt, brechen mit der Axt gehackte Stämme deinen Schleier nicht, und das fallende Holz alarmiert niemanden."
-lore1 = "Stämme pro Ducken"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "Schattenerkundung"
@@ -43809,12 +43594,10 @@ lore1 = "Blöcke zum Wegschleichen"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "Blinder Fleck"
-description = "Henkersklinge erledigt eine Kreatur, die dich nicht gesehen hat, schon bei einem höheren Anteil ihrer Gesundheit."
 lore1 = "Zur Schwelle für wenig Gesundheit addiert"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "Zerbrochene Klinge"
-description = "Zerbricht dein Schwert oder verlässt es im Kampf deine Hand, sind deine Fäuste sofort bereit: Kombo-Kette beginnt mit Stapeln."
 lore1 = "Start-Kombostapel"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "Wiederhergestellte Gesundheit (halbe Herzen)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "Ziegelparade"
-description = "Einen Block zwischen dich und einen Angreifer zu setzen, genau wenn er zuschlägt, nimmt den Treffer als Block und bereitet dein Riposte-Fenster vor."
-lore1 = "Platzierungsfenster"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "Pfeil-Riposte"
@@ -43941,7 +43722,6 @@ lore2 = "Öl hält auf dem Schwert"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "Geschliffene Knöchel"
-description = "Schleifstein-Ritual schleift auch deine Knöchel: Eiserne Fäuste trifft härter, solange das Schwert scharf bleibt."
 lore1 = "Schlagschaden"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "Boden brennt für"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "Lavaausfall"
-description = "Ein Ausfallschlag über Lava trägt dich mit einem langen Schritt und Feuerresistenz hinüber, und deine Stiefel setzen auf der anderen Seite auf."
 lore1 = "Breiteste überquerte Lava"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "Anteil des Schlagschadens"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "Fließende Schrift"
-description = "Endet eine Klingenfluss-Serie, ohne dass du getroffen wurdest, fließen ihre Stapel als Ladung für Echo des Wissens in das verzauberte Buch in deiner Zweithand."
 lore1 = "Ladung pro Stapel"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "Trophäenchance"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "Lama-Artillerie"
-description = "Deine Lamas spucken auf alles, worauf du schießt oder was dich verletzt. Die Spucke trägt deinen Festnagelschuss, auf Stufe 3 dazu Schweber."
 lore1 = "Zeit zwischen Spucken pro Lama"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "Weiteste geholte Tötung in Blöcken"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "Reliktspürhund"
-description = "Ein untätiger Wolf von dir erschnüffelt seltsamen Sand und Kies in der Nähe, gräbt ihn aus und bringt dir, was Archäologe gefunden hätte."
 lore1 = "Schnüffelradius"
 lore2 = "Zeit zwischen Grabungen"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "Lava-Holen"
-description = "Deine untätigen Wölfe waten für einen fallengelassenen Gegenstand in Lava und bringen ihn zurück, dabei vor der Hitze geschützt. Ein Gegenstand, den sie holen, verbrennt nicht."
 lore1 = "Hol-Reichweite"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "Schleppen hält"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "Verfluchte Gemeinschaft"
-description = "Passiv: Jeder Fluch der Bindung oder Fluch des Verschwindens auf der Rüstung, die du trägst, lässt Purpurflut Angreifer härter bestrafen. Ein Mob oder Spieler, der dich trifft, verliert zusätzlich Gesundheit, die du gewinnst, und erleidet zusätzlichen Dornenschaden, mehr für jeden Fluch."
-lore1 = "Mehr Entzug pro Fluch"
-lore2 = "Dornenschaden pro Fluch"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "Widerhakenrückkehr"
@@ -44725,8 +44497,6 @@ lore1 = "Reichweite zu gebissenen Mobs"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "Fischgräten"
-description = "Passiv: Wenn ein Treffer landet, während du in Wasser oder Regen bist und keine Knochen mehr für Todlos hast (das einen Knochen verbraucht, um einen Teil eines schweren Treffers aufzusaugen), wird stattdessen ein roher Kabeljau oder Lachs verbraucht und saugt einen Teil des Treffers auf."
-lore1 = "Anteil der Absorption eines Knochens pro Fisch"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "Gezeitenschmerz"
@@ -44756,7 +44526,6 @@ lore2 = "Meiste gespeicherte Fallhöhe"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "Riss entzogen"
-description = "Passiv: Der Entzug von Purpurflut nimmt dem, der dich verletzt, Gesundheit und gibt sie dir. Trifft dich ein Mob oder Spieler, entzieht er zudem dem Mob in einer getragenen Perle von Ender-Perlenbindung (Schleichen + Linksklick mit einer Enderperle auf einen Mob) Gesundheit, sofern er in Reichweite ist."
 lore1 = "Blöcke Entfernung, aus der entzogen wird"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "Gesundheitsverlust pro Sekunde"
 lore2 = "Spur hält"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "Seelenerde-Entzug"
-description = "Passiv: Solange du auf Seelensand oder Seelenerde stehst, heilt dich der Schaden, den du verursachst, um einen zusätzlichen Anteil zur Heilung von Purpurflut (die einen Anteil jedes verursachten Schadens als Gesundheit zurückgibt), mit eigener Grenze pro Sekunde."
 lore1 = "Mehr Entzugsheilung"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "Verzögerter Schaden pro Tötung gelöscht"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "Schädel erhoben"
-description = "Ein skelettartiger Diener, erweckt mit einem Witherskelettschädel in deiner Zweithand, trägt den Schädel, der verbraucht wird, und verursacht mehr Schaden, und ab Stufe 3 verursachen seine Treffer auch Ausdörrung."
 lore1 = "Zusatzschaden"
-lore2 = "Wither bei Treffer"
-usage = "Schleichen + Rechtsklick mit Knochen, ein Witherskelettschädel in der Zweithand"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "Knochengräber"
@@ -44844,7 +44608,6 @@ usage = "Schleichen + Rechtsklick mit Knochen, ein verzaubertes Buch in der Zwei
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "Fallender Diener"
-description = "Ein skelettartiger Diener, erweckt während du fällst, landet ein paar Blöcke vor dir. Landet auch dein nächster Nahkampftreffer binnen weniger Sekunden im Fall, erleiden feindselige Mobs um diesen Diener einen Teil seines Schadens."
 lore1 = "Anteil deines Schlags"
 usage = "Beim Fallen Schleichen + Rechtsklick mit Knochen"
 
@@ -44855,7 +44618,6 @@ lore1 = "Getragene Fernkampfeffekte"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "Perlengrab"
-description = "Ein skelettartiger Diener, erweckt während deine Enderperle noch fliegt, geht an ihren Landepunkt, statt zu deinen Füßen zu bleiben."
 lore1 = "Diener pro Wurf"
 usage = "Eine Enderperle werfen, dann vor ihrer Landung Schleichen + Rechtsklick mit Knochen"
 
@@ -44872,9 +44634,7 @@ lore1 = "Dienerreichweite von dir"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "Von Eisen erhoben"
-description = "Ein skelettartiger Diener, erweckt während du mit dem Stab des Artefaktschmieds in der Zweithand einen deiner Golems ansiehst, erscheint neben diesem Golem und hält dort Wache, statt dir zu folgen."
 lore1 = "Golem-Reichweite"
-usage = "Schleichen + Rechtsklick mit Knochen beim Blick auf deinen Golem, den Stab des Artefaktschmieds in der Zweithand"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "Feldarbeiter"
@@ -44883,9 +44643,7 @@ lore1 = "Reichweite"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "Wither-Diener"
-description = "Ein skelettartiger Diener, erweckt mit einem Witherskelettschädel in deiner Zweithand, trägt den Schädel, der verbraucht wird, und jeder seiner Treffer verursacht einige Sekunden Ausdörrung."
 lore1 = "Wither pro Treffer"
-usage = "Schleichen + Rechtsklick mit Knochen, ein Witherskelettschädel in der Zweithand"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "Leise Diener"
@@ -44899,9 +44657,6 @@ lore1 = "Rüstungsabzug-Stapel pro Ziel"
 lore2 = "Schlägt Schilde nieder"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "Schildbrecher-Klatschen"
-description = "Ein Schockwellen-Klatscher stößt Kreaturen durch ihre erhobenen Schilde und setzt die Schilde außer Gefecht, wie eine Axt es täte."
-lore1 = "Schilde unten für"
 usage = "Schleichen und in die Luft schlagen"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "Feuerresistenz für"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "Taschendieb-Stoß"
-description = "Eine Finisher-Entwaffnung durch einen Treffer, den der Mob nicht kommen sah, kann den gelösten Gegenstand direkt in dein Inventar legen."
-lore1 = "Chance, ihn einzustecken"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "Nervenschlag"
@@ -44981,7 +44734,6 @@ lore1 = "Gespeicherte Herzen pro Sekunde"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "Seuchenklatschen"
-description = "Ein Schockwellen-Klatscher verbreitet Vergiftung und Ausdörrung der Kreaturen in seinem Kegel auf alles andere darin."
 lore1 = "Anteil der verbreiteten Zeit"
 usage = "Schleichen und in die Luft schlagen"
 
@@ -45062,7 +44814,6 @@ lore2 = "Nötige geschlossene Seiten, Dach eingeschlossen"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "Gestohlenes Tonikum"
-description = "Ein Sprintschlag reißt dem Ziel einen positiven Effekt ab und legt ihn mit seiner Restzeit auf dich. Verweilendes Gebräu verlängert, was du nimmst."
 lore1 = "Meiste genommene Zeit"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "Mal so schnell"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "Windstoß-Dosis"
-description = "Ein Schockwellen-Klatscher bläst eine Verweilwolke entlang seines Kegels nach vorn. Geschleuderte Mobs tragen den Effekt der Wolke mit sich."
 lore1 = "Effekt getragen für"
 usage = "Schleichen und in die Luft schlagen"
 
@@ -45088,19 +44838,13 @@ lore1 = "Mal so schnell"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "Entzugsschlag"
-description = "Schlägt der Finisher von Ungebrochene Kombo einem Mob einen verzauberten Gegenstand aus der Hand, kann seine höchste Verzauberung als Buch daneben fallen."
-lore1 = "Chance"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "Knockout-Wissen"
-description = "Ein Sprintschlag, der einen Mob in verzauberter Ausrüstung tötet, droppt die Erfahrung von Arkaner Entzug für diese Ausrüstung noch einmal zu deinen Füßen."
-lore1 = "Erfahrungsmultiplikator"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "Ungeschriebener Griff"
-description = "Erreiche hohe Stapel von Ungebrochene Kombo, und dein nächster Schlag hebt eine Weile die höchste Verzauberung von der gehaltenen Waffe des Ziels. Es kämpft mit blanker Klinge gegen dich."
 lore1 = "Nötige Kombostapel"
-lore2 = "Entfernt für"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "Fallklatschen"
@@ -45127,8 +44871,6 @@ lore2 = "Wandabpraller"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "Pfeilfang"
-description = "Fange anfliegende Pfeile mit bloßen Händen. Der Pfeil landet in deinem Inventar."
-lore1 = "Fangreichweite"
 usage = "Mit leeren Händen einen heranfliegenden Pfeil schlagen"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "Zusätzliche Reichweite in Blöcken"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "Klingenfang"
-description = "Schlägt der Finisher von Ungebrochene Kombo einem Mob ein Schwert aus der Hand, kann es in deiner leeren Haupthand landen. Dein erster Treffer damit ist ein Henkersklinge-Treffer, egal wie viel Gesundheit das Ziel hat."
-lore1 = "Fangchance"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "Hand zum Heft"
@@ -45228,7 +44968,6 @@ usage = "Mit leerer Hand den Fuß eines Baums schlagen"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "Gestohlenes Beil"
-description = "Ein Finisher von Ungebrochene Kombo, der eine Axt löst, schleudert sie als Wurfaxt-Treffer direkt auf ihren Träger zurück."
 lore1 = "Schaden"
 
 [adapt.mutated.signature.unarmed.axes.third]

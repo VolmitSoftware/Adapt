@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
@@ -75,5 +76,22 @@ class GroundTruthTest {
     AttributeMod mod = bench.player.modifier(Attributes.ARMOR,
         AdaptAttributeService.get().modifierKey(truth.getId().toString(), "armor"));
     return mod == null ? 0D : mod.amount();
+  }
+
+  @Test
+  void theDuelStartsWithOneGlintAndNoMotes() {
+    List<AdaptEffectEvent> truths = DiscoveryBench.cues(bench, "ground_truth");
+    List<AdaptEffectEvent> motes = DiscoveryBench.cues(bench, "armor_motes");
+    bench.ability("discovery", "swords", AbilitySlot.THIRD, 3);
+    GroundTruth truth = bench.handler("discovery", "swords", AbilitySlot.THIRD, GroundTruth.class);
+
+    truth.update(bench.player);
+    bench.player.setModifier(Attributes.ARMOR, new AttributeMod(
+        AdaptAttributeService.get().modifierKey(DiscoveryArmor.ID.toString(), "armor"), 8D, AttributeOperation.ADD_VALUE));
+    truth.update(bench.player);
+    bench.advance(1);
+
+    assertThat(truths).singleElement().satisfies((AdaptEffectEvent event) -> assertThat(event.args().entity("foe", null)).isNotNull());
+    assertThat(motes).isEmpty();
   }
 }

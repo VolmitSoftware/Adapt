@@ -245,7 +245,7 @@ public final class CatchAndThrow extends ShieldAbility<CatchAndThrow.Config> {
   @ConfigDescription("A melee parry grabs the attacker; a throw that hits a wall spends your counter stacks on it. Blocked hits build the stacks.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks you can hold the grabbed attacker at levels 1, 2 and 3.", impact = "Higher values hold it longer.")
-    int[] holdTicksByLevel = {20, 30, 40};
+    int[] holdTicksByLevel = {30, 50, 70};
     @ConfigDoc(value = "Most counter stacks a wall hit spends at levels 1, 2 and 3.", impact = "Higher values hit the wall harder.")
     int[] stacksSpentByLevel = {2, 3, 4};
     @ConfigDoc(value = "Blocks in front of your eyes the attacker is held.", impact = "Higher values hold it farther off.")

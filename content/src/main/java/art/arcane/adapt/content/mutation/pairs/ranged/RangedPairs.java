@@ -4,7 +4,6 @@ import art.arcane.adapt.api.addon.ContentRegistrar;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.mutation.signature.AirDraw;
-import art.arcane.adapt.content.mutation.signature.ReplayedShot;
 
 /** The abilities of the mutations Ranged leads. */
 public final class RangedPairs {
@@ -25,15 +24,15 @@ public final class RangedPairs {
     PairAbility.register(registrar, "ranged", "pickaxe", AbilitySlot.THIRD, SightedOre::new);
     PairAbility.register(registrar, "ranged", "taming", AbilitySlot.FIRST, MarkingShot::new);
     PairAbility.register(registrar, "ranged", "taming", AbilitySlot.SECOND, HorseArcher::new);
-    PairAbility.register(registrar, "ranged", "taming", AbilitySlot.THIRD, SpotterParrot::new);
-    PairAbility.register(registrar, "ranged", "architect", AbilitySlot.FIRST, BankShotWalls::new);
-    PairAbility.register(registrar, "ranged", "architect", AbilitySlot.SECOND, NailedDown::new);
-    PairAbility.register(registrar, "ranged", "architect", AbilitySlot.THIRD, LadderArrow::new);
+    PairAbility.register(registrar, "ranged", "taming", AbilitySlot.THIRD, SpotterPet::new);
+    PairAbility.register(registrar, "ranged", "architect", AbilitySlot.FIRST, SpanShot::new);
+    PairAbility.register(registrar, "ranged", "architect", AbilitySlot.SECOND, LongTrowel::new);
+    PairAbility.register(registrar, "ranged", "architect", AbilitySlot.THIRD, Watchtower::new);
     PairAbility.register(registrar, "ranged", "brewing", AbilitySlot.FIRST, VialArrow::new);
-    PairAbility.register(registrar, "ranged", "brewing", AbilitySlot.SECOND, ShatteringShot::new);
-    PairAbility.register(registrar, "ranged", "brewing", AbilitySlot.THIRD, LoftedDose::new);
-    PairAbility.register(registrar, "ranged", "chronos", AbilitySlot.SECOND, UnspentQuiver::new);
-    PairAbility.register(registrar, "ranged", "chronos", AbilitySlot.THIRD, SlowingPin::new);
+    PairAbility.register(registrar, "ranged", "brewing", AbilitySlot.SECOND, Contagion::new);
+    PairAbility.register(registrar, "ranged", "brewing", AbilitySlot.THIRD, BattleTonic::new);
+    PairAbility.register(registrar, "ranged", "chronos", AbilitySlot.SECOND, StoppedVolley::new);
+    PairAbility.register(registrar, "ranged", "chronos", AbilitySlot.THIRD, ClockstopArrows::new);
     PairAbility.register(registrar, "ranged", "enchanting", AbilitySlot.FIRST, DisenchantingShot::new);
     PairAbility.register(registrar, "ranged", "enchanting", AbilitySlot.SECOND, WardBreaker::new);
     PairAbility.register(registrar, "ranged", "enchanting", AbilitySlot.THIRD, RerollShot::new);
@@ -49,11 +48,11 @@ public final class RangedPairs {
     PairAbility.register(registrar, "ranged", "unarmed", AbilitySlot.FIRST, SofteningShot::new);
     PairAbility.register(registrar, "ranged", "unarmed", AbilitySlot.SECOND, DisarmingShot::new);
     PairAbility.register(registrar, "ranged", "unarmed", AbilitySlot.THIRD, BareDraw::new);
-    PairAbility.register(registrar, "ranged", "agility", AbilitySlot.SECOND, KickShot::new);
+    PairAbility.register(registrar, "ranged", "agility", AbilitySlot.SECOND, SlippedGuard::new);
     PairAbility.register(registrar, "ranged", "agility", AbilitySlot.THIRD, RunningRelease::new);
     PairAbility.register(registrar, "ranged", "excavation", AbilitySlot.FIRST, DiggingShot::new);
-    PairAbility.register(registrar, "ranged", "excavation", AbilitySlot.SECOND, SoftLandingRecovery::new);
-    PairAbility.register(registrar, "ranged", "excavation", AbilitySlot.THIRD, SprayRicochet::new);
+    PairAbility.register(registrar, "ranged", "excavation", AbilitySlot.SECOND, SleeperShot::new);
+    PairAbility.register(registrar, "ranged", "excavation", AbilitySlot.THIRD, ClodBurst::new);
     PairAbility.register(registrar, "ranged", "hunter", AbilitySlot.FIRST, BloodFletching::new);
     PairAbility.register(registrar, "ranged", "hunter", AbilitySlot.SECOND, SnareBolt::new);
     PairAbility.register(registrar, "ranged", "hunter", AbilitySlot.THIRD, SteadyAim::new);
@@ -67,11 +66,11 @@ public final class RangedPairs {
     PairAbility.register(registrar, "ranged", "discovery", AbilitySlot.SECOND, WeakSpot::new);
     PairAbility.register(registrar, "ranged", "discovery", AbilitySlot.THIRD, BrushShot::new);
     PairAbility.register(registrar, "ranged", "golemancy", AbilitySlot.FIRST, SpotterShot::new);
-    PairAbility.register(registrar, "ranged", "golemancy", AbilitySlot.SECOND, GolemRicochet::new);
+    PairAbility.register(registrar, "ranged", "golemancy", AbilitySlot.SECOND, IronMantlet::new);
     PairAbility.register(registrar, "ranged", "golemancy", AbilitySlot.THIRD, AvengingShot::new);
     PairAbility.register(registrar, "ranged", "herbalism", AbilitySlot.FIRST, BrambleArrow::new);
-    PairAbility.register(registrar, "ranged", "herbalism", AbilitySlot.SECOND, PollenArrow::new);
-    PairAbility.register(registrar, "ranged", "herbalism", AbilitySlot.THIRD, ScarecrowStance::new);
+    PairAbility.register(registrar, "ranged", "herbalism", AbilitySlot.SECOND, PoulticeShot::new);
+    PairAbility.register(registrar, "ranged", "herbalism", AbilitySlot.THIRD, ThornSeed::new);
     PairAbility.register(registrar, "ranged", "nether", AbilitySlot.FIRST, SkullArrow::new);
     PairAbility.register(registrar, "ranged", "nether", AbilitySlot.SECOND, HotRicochet::new);
     PairAbility.register(registrar, "ranged", "nether", AbilitySlot.THIRD, GoldenShot::new);

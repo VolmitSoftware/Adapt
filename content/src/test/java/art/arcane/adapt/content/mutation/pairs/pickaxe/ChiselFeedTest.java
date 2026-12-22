@@ -53,7 +53,7 @@ class ChiselFeedTest {
 
     chip();
 
-    assertThat(golem.health()).isEqualTo(12D);
+    assertThat(golem.health()).isEqualTo(14D);
     assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(2);
   }
 

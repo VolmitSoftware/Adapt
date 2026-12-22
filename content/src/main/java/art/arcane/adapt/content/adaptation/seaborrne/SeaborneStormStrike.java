@@ -14,10 +14,12 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.xp.MobOrigin;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
 import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -29,14 +31,22 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
+import java.util.function.DoubleConsumer;
 
 /**
  * Melee and trident hits call lightning while the attacker is wet: the first hit on each target and every few hits
@@ -48,6 +58,11 @@ import java.util.UUID;
 public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Config> {
   public static final Id ID = Id.adapt("seaborne/storm_strike");
   private static final int MAX_REMEMBERED_TARGETS = 32;
+  private static final List<StrikeListener> STRIKE_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final Map<Id, BiPredicate<PlayerRef, LivingRef>> WET_OVERRIDES = new ConcurrentHashMap<>();
+  private static final Map<Id, BiConsumer<PlayerRef, LivingRef>> LIGHTNING_LISTENERS = new ConcurrentHashMap<>();
+  /** Targets soaked for one player's strikes, by target. */
+  private static final Map<UUID, Soak> SOAKED_BY = new ConcurrentHashMap<>();
 
   private final Map<UUID, Tally> tallies = playerState();
   private final ThreadLocal<int[]> posting = ThreadLocal.withInitial(() -> new int[1]);
@@ -87,24 +102,102 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     if (strike == null) {
       return;
     }
-    PlayerRef attacker = strike.attacker();
-    LivingRef target = strike.target();
-    if ((!SeaborneWet.isWet(attacker) && !Stormlord.soaked(this, attacker, target)) || attacker.uuid().equals(target.tameOwner()) || Minions.isMinion(target)
+    land(strike.attacker(), strike.target(), strike.level(), posting.get()[0] > 1, strike.weapon(),
+        (double damage) -> e.setDamage(e.damage() + damage));
+  }
+
+  /**
+   * Runs Storm Strike for a hit its own handler cannot see, at the attacker's level: wet gate, cadence, damage,
+   * protection and player rules, capstone and masterwork arc. True when a bolt landed.
+   */
+  public boolean strikeAt(PlayerRef attacker, LivingRef target) {
+    int level = getActiveLevel(attacker);
+    if (level <= 0 || attacker.uuid().equals(target.uuid()) || target.isDead() || !canDamageTarget(attacker, target)) {
+      return false;
+    }
+    return land(attacker, target, level, false, null, (double damage) -> AdaptApi.scheduler().runEntity(target,
+        () -> AbilityDamage.deal(target, damage, attacker)));
+  }
+
+  /**
+   * Storm Strike's effect-only bolt on {@code target} at the attacker's level, {@code damageFactor} times its damage,
+   * with no wet gate and no cadence. False when the attacker lacks Storm Strike, the target is the attacker, their pet,
+   * a minion or one Storm Strike never strikes, protection refuses, or a flag asks for something the bolt never does.
+   */
+  public boolean strike(PlayerRef attacker, LivingRef target, double damageFactor, Flags flags) {
+    int level = getActiveLevel(attacker);
+    if (level <= 0 || flags.fire() || flags.chargeCreepers() || flags.convert() || target.isDead()
+        || attacker.uuid().equals(target.uuid()) || attacker.uuid().equals(target.tameOwner()) || Minions.isMinion(target)
+        || !strikes(target) || !canDamageTarget(attacker, target)) {
+      return false;
+    }
+    boolean thunder = SeaborneWet.isInThunderstorm(attacker);
+    double damage = getDamage(level, thunder) * Math.max(0D, damageFactor);
+    bolt(attacker, target, thunder);
+    if (damage > 0D) {
+      AdaptApi.scheduler().runEntity(target, () -> AbilityDamage.deal(target, damage, attacker));
+    }
+    return true;
+  }
+
+  /** Calls {@code listener} after each bolt Storm Strike lands on a hit, the lent Maelstrom strike included. */
+  public static Subscription onStrike(StrikeListener listener) {
+    STRIKE_LISTENERS.add(listener);
+    return () -> STRIKE_LISTENERS.remove(listener);
+  }
+
+  /** Also lets the wet gate pass for an attacker and target when {@code wet} holds; one per source, cancel to remove. */
+  public static Subscription wetOverride(Id source, BiPredicate<PlayerRef, LivingRef> wet) {
+    WET_OVERRIDES.put(source, wet);
+    return () -> WET_OVERRIDES.remove(source, wet);
+  }
+
+  /** Calls {@code listener} for every bolt Storm Strike calls on a creature, arcs included; same key replaces. */
+  public static void onLightning(Id key, BiConsumer<PlayerRef, LivingRef> listener) {
+    LIGHTNING_LISTENERS.put(key, listener);
+  }
+
+  /** Lets {@code player}'s Storm Strike treat {@code target} as wet until {@code until}, epoch millis. */
+  public static void soakedBy(UUID target, UUID player, long until) {
+    long now = System.currentTimeMillis();
+    SOAKED_BY.values().removeIf((Soak soak) -> soak.until() <= now);
+    SOAKED_BY.put(target, new Soak(player, until));
+  }
+
+  private static boolean soakedFor(PlayerRef attacker, LivingRef target) {
+    Soak soak = SOAKED_BY.get(target.uuid());
+    return soak != null && soak.player().equals(attacker.uuid()) && System.currentTimeMillis() < soak.until();
+  }
+
+  private static boolean overridden(PlayerRef attacker, LivingRef target) {
+    for (BiPredicate<PlayerRef, LivingRef> wet : WET_OVERRIDES.values()) {
+      if (wet.test(attacker, target)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private boolean land(PlayerRef attacker, LivingRef target, int level, boolean chained, @Nullable ItemRef weapon,
+                       DoubleConsumer applyDamage) {
+    boolean reallyWet = SeaborneWet.isWet(attacker) || Stormlord.soaked(this, attacker, target);
+    boolean overridden = !reallyWet && (soakedFor(attacker, target) || overridden(attacker, target));
+    if ((!reallyWet && !overridden) || attacker.uuid().equals(target.tameOwner()) || Minions.isMinion(target)
         || !strikes(target)) {
-      return;
+      return false;
     }
 
     boolean thunder = SeaborneWet.isInThunderstorm(attacker);
     long now = System.currentTimeMillis();
     Tally tally = tallies.computeIfAbsent(attacker.uuid(), (UUID ignored) -> new Tally());
-    boolean chained = posting.get()[0] > 1;
-    if (!tally.hit(target.uuid(), now, getStrikeEvery(strike.level(), thunder), getConfig(), chained)) {
-      return;
+    if (!tally.hit(target.uuid(), now, getStrikeEvery(level, thunder), getConfig(), chained)) {
+      return false;
     }
 
-    double damage = getDamage(strike.level(), thunder);
-    e.setDamage(e.damage() + damage);
+    double damage = getDamage(level, thunder);
+    applyDamage.accept(damage);
     bolt(attacker, target, thunder);
+    lightning(attacker, target);
     if (capstone(attacker)) {
       SeaborneWet.thunder(attacker.uuid());
     }
@@ -114,6 +207,16 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     addStat(attacker, "seaborne.storm-strike.strikes", 1);
     if (target.has(EntityTrait.ENEMY) && MobOrigin.paysKillReward(getSkill(), attacker, target)) {
       xp(attacker, target.location(), getConfig().xpPerStrike);
+    }
+    for (StrikeListener listener : STRIKE_LISTENERS) {
+      listener.struck(attacker, target, damage, overridden, weapon);
+    }
+    return true;
+  }
+
+  private static void lightning(PlayerRef attacker, LivingRef target) {
+    for (BiConsumer<PlayerRef, LivingRef> listener : LIGHTNING_LISTENERS.values()) {
+      listener.accept(attacker, target);
     }
   }
 
@@ -128,11 +231,14 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
       return null;
     }
     PlayerRef attacker;
+    ItemRef weapon;
     if (e.cause() == DamageCause.ENTITY_ATTACK && e.damager() instanceof PlayerRef melee) {
       attacker = melee;
+      weapon = melee.inventory().mainHand();
     } else if (e.damager() instanceof ProjectileRef thrown && SeaborneTridents.TRIDENT.equals(thrown.type())
-        && thrown.shooter() instanceof PlayerRef thrower) {
+        && thrown.shooter() instanceof PlayerRef thrower && !RangedProjectiles.isCopy(thrown)) {
       attacker = thrower;
+      weapon = thrown.item();
     } else {
       return null;
     }
@@ -140,7 +246,7 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     if (level <= 0 || attacker.uuid().equals(target.uuid()) || !canDamageTarget(attacker, target)) {
       return null;
     }
-    return new Strike(attacker, target, level);
+    return new Strike(attacker, target, level, weapon);
   }
 
   private boolean strikes(LivingRef target) {
@@ -191,6 +297,7 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
       if (struck.isValid() && !struck.isDead()) {
         AbilityDamage.deal(struck, damage, attacker);
         bolt(attacker, struck, thunder);
+        lightning(attacker, struck);
       }
     });
   }
@@ -212,7 +319,21 @@ public class SeaborneStormStrike extends SimpleAdaptation<SeaborneStormStrike.Co
     return max <= 1 ? 1D : Math.max(0D, Math.min(1D, (level - 1D) / (max - 1D)));
   }
 
-  private record Strike(PlayerRef attacker, LivingRef target, int level) {
+  private record Strike(PlayerRef attacker, LivingRef target, int level, @Nullable ItemRef weapon) {
+  }
+
+  private record Soak(UUID player, long until) {
+  }
+
+  /** What a pair bolt may do beyond its damage; Storm Strike's bolt does none of these, so only {@link #NONE} lands. */
+  public record Flags(boolean fire, boolean chargeCreepers, boolean convert) {
+    public static final Flags NONE = new Flags(false, false, false);
+  }
+
+  /** One landed Storm Strike bolt; {@code overridden} when only a soak or wet override let it through. */
+  @FunctionalInterface
+  public interface StrikeListener {
+    void struck(PlayerRef attacker, LivingRef target, double damage, boolean overridden, @Nullable ItemRef weapon);
   }
 
   /**

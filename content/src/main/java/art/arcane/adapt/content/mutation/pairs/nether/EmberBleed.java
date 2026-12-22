@@ -17,6 +17,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.nether.NetherBlazeFeed;
 import art.arcane.adapt.content.adaptation.nether.NetherMagmaRetort;
 import art.arcane.adapt.content.adaptation.sword.SwordBleed;
+import art.arcane.adapt.content.mutation.pairs.CritMarks;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.NetherDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -53,7 +54,26 @@ public final class EmberBleed extends PairAbility<EmberBleed.Config> {
     statLore(v, Format.pc(byLevel(getConfig().leechChanceByLevel, level), 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
+  /** The opening cut counts as a critical for other sword abilities. Vanilla criticals keep their own damage. */
+  @Handle(priority = EventPriority.NORMAL, ignoreCancelled = true)
+  public void openingCut(EntityDamageByEntityEvent e) {
+    if (e.damage() <= 0D || MAGIC.equals(e.damageType()) || CritMarks.isCritical(e)) {
+      return;
+    }
+    Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isSword);
+    if (hit == null || !NetherKit.burning(hit.attacker()) || !ready(hit.attacker(), System.currentTimeMillis())) {
+      return;
+    }
+    e.setDamage(e.damage() * Math.max(1D, getConfig().openingMultiplier));
+    CritMarks.mark(e);
+  }
+
+  private boolean ready(PlayerRef player, long now) {
+    Long last = lastBleed.get(player.uuid());
+    return last == null || now - last >= getConfig().bleedGapMillis;
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
   public void on(EntityDamageByEntityEvent e) {
     if (MAGIC.equals(e.damageType())) {
       pulse(e);
@@ -64,8 +84,7 @@ public final class EmberBleed extends PairAbility<EmberBleed.Config> {
       return;
     }
     long now = System.currentTimeMillis();
-    Long last = lastBleed.get(hit.attacker().uuid());
-    if (last != null && now - last < getConfig().bleedGapMillis) {
+    if (!ready(hit.attacker(), now)) {
       return;
     }
     if (bleed.start(hit.target(), hit.attacker(), getConfig().damagePerPulse, SwordBleed.procCount(getConfig().bleedMillis))) {
@@ -109,12 +128,12 @@ public final class EmberBleed extends PairAbility<EmberBleed.Config> {
     if ((last == null || now - last >= getConfig().feedGapMillis)
         && ThreadLocalRandom.current().nextDouble() < byLevel(getConfig().leechChanceByLevel, use.level())) {
       lastFeed.put(player.uuid(), now);
-      NetherBlazeFeed.feed(this, player, getConfig().foodRestore, getConfig().saturationRestore, getConfig().regenTicks, 0, false);
+      NetherBlazeFeed.feed(this, player, getConfig().foodRestore, getConfig().saturationRestore, getConfig().regenTicks, 0, false, target);
     }
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Sword hits while burning open a bleed whose pulses ignite the target and can feed you.")
+  @ConfigDescription("While burning, your opening sword cut is a critical. Its bleed ignites the target and can feed you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Damage each bleed pulse deals.", impact = "Higher values make the bleed hurt more.")
     double damagePerPulse = 0.5D;
@@ -134,5 +153,7 @@ public final class EmberBleed extends PairAbility<EmberBleed.Config> {
     double saturationRestore = 0.6D;
     @ConfigDoc(value = "Regeneration a feed gives, in ticks.", impact = "Higher values heal more.")
     int regenTicks = 40;
+    @ConfigDoc(value = "Damage multiplier for opening cuts that were not already critical.", impact = "Higher values deal more damage on the opening cut.")
+    double openingMultiplier = 1.5D;
   }
 }

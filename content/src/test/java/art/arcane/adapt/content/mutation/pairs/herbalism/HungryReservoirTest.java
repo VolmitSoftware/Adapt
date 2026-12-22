@@ -1,22 +1,28 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.IronStomach;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.content.skill.SkillTragOul;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.testkit.FakeItem;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -36,6 +42,21 @@ class HungryReservoirTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void aChosenMealUsesOnlyTheBloodNeededForMissingFood() {
+    learn(3);
+    bench.player.holding(FakeItem.empty());
+    bench.player.setFoodLevel(17);
+    bench.player.setSneaking(true);
+    double full = tide.blood(bench.player);
+    for (int use = 0; use < 2; use++) {
+      bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+          bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+    }
+    assertThat(bench.player.foodLevel()).isEqualTo(20);
+    assertThat(tide.blood(bench.player)).isEqualTo(full - 3D);
   }
 
   @Test

@@ -90,7 +90,7 @@ public final class SharedStillness extends PairAbility<SharedStillness.Config> {
   @ConfigDescription("While you meditate, your nearby pets share your absorption.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of your absorption your pets gain at levels 1, 2 and 3.", impact = "Higher values shield pets more.")
-    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    double[] shareByLevel = {0.75D, 1D, 1.25D};
     @ConfigDoc(value = "Radius around you in which pets share it, in blocks.", impact = "Higher values reach farther pets.")
     double radius = 8D;
     @ConfigDoc(value = "Ticks each refresh of the pets' absorption lasts.", impact = "Higher values keep it after you stop.")

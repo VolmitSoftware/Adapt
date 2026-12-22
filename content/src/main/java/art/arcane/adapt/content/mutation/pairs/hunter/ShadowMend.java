@@ -12,6 +12,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.hunter.HunterInvis;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -27,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Hunter leading Stealth, third ability: Blood Frenzy's regeneration after a hit is one level stronger and lasts
- * longer while you are invisible or inside a smoke cloud.
+ * longer while you sneak, are invisible or veiled, or stand inside a smoke cloud.
  */
 public final class ShadowMend extends PairAbility<ShadowMend.Config> {
   private final Set<UUID> healing = ConcurrentHashMap.newKeySet();
@@ -89,10 +90,11 @@ public final class ShadowMend extends PairAbility<ShadowMend.Config> {
   }
 
   private static boolean hidden(PlayerRef player) {
-    return player.isInvisible() || player.hasEffect(HunterKit.INVISIBILITY) || SmokeFlight.inCloud(player.location());
+    return player.isSneaking() || player.isInvisible() || player.hasEffect(HunterInvis.cloak())
+        || player.hasEffect(HunterKit.INVISIBILITY) || SmokeFlight.inCloud(player.location());
   }
 
-  @ConfigDescription("Blood Frenzy's regeneration is one level stronger and longer while you are invisible or in smoke.")
+  @ConfigDescription("Blood Frenzy's regeneration is one level stronger and longer while you sneak, are invisible or are in smoke.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How many times as long the regeneration lasts at levels 1, 2 and 3.", impact = "Higher values heal longer while hidden.")
     double[] lengthByLevel = {1.25D, 1.5D, 2D};

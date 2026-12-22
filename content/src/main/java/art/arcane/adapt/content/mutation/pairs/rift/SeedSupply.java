@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.rift;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -76,7 +77,8 @@ public final class SeedSupply extends PairAbility<SeedSupply.Config> {
     for (int slot = 0; slot < HOTBAR_SLOTS; slot++) {
       ItemRef stack = player.inventory().item(slot);
       if (ItemKinds.isItem(stack)) {
-        seeds[slot] = HerbalismSeedSower.cropType(stack.type()) != null ? stack.type() : null;
+        seeds[slot] = HerbalismSeedSower.cropType(stack.type()) != null
+            && stack.isSimilar(AdaptApi.platform().host().items().create(stack.type(), 1)) ? stack.type() : null;
       } else if (seeds[slot] != null) {
         ranOut = true;
       }
@@ -101,7 +103,10 @@ public final class SeedSupply extends PairAbility<SeedSupply.Config> {
         continue;
       }
       seeds[slot] = null;
-      List<ItemRef> taken = RiftItemMoves.take(player.enderChest(), budget - refilled, seed::equals);
+      ItemRef unit = AdaptApi.platform().host().items().create(seed, 1);
+      int room = Math.min(budget - refilled, AdaptApi.platform().host().items().maxStackSize(seed));
+      List<ItemRef> taken = RiftItemMoves.takeMatching(player.enderChest(), room,
+          (ItemRef stack) -> seed.equals(stack.type()) && stack.isSimilar(unit));
       if (taken.isEmpty()) {
         continue;
       }
@@ -118,9 +123,9 @@ public final class SeedSupply extends PairAbility<SeedSupply.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A hotbar seed stack that runs dry while Wildgrowth sows refills from your ender chest.")
+  @ConfigDescription("When Wildgrowth empties a hotbar seed stack, refill it from your ender chest. Named and special seeds stay put.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most seeds one refill takes from the ender chest at levels 1, 2 and 3.", impact = "Higher values keep a field going longer between refills; one stack is the most a slot holds.")
-    int[] seedsByLevel = {16, 32, 64};
+    int[] seedsByLevel = {24, 48, 64};
   }
 }

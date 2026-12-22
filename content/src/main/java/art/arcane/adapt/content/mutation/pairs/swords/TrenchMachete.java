@@ -85,7 +85,7 @@ public final class TrenchMachete extends PairAbility<TrenchMachete.Config> {
   @ConfigDescription("Machete's sweep also digs grass, dirt, sand and gravel into your inventory.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most soft blocks one swing digs at levels 1, 2 and 3.", impact = "Higher values dig wider trenches per swing.")
-    int[] blocksByLevel = {4, 8, 12};
+    int[] blocksByLevel = {6, 10, 16};
 
     public Config() {
       cooldownMillisByLevel = new long[]{1_500L, 1_250L, 1_000L};

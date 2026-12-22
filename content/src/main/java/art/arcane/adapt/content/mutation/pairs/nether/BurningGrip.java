@@ -73,7 +73,7 @@ public final class BurningGrip extends PairAbility<BurningGrip.Config> {
   }
 
   private void searHeld(PlayerRef player) {
-    if (!player.isOnline() || !NetherKit.burning(player) || bearsTool(player) || getActiveLevel(player) <= 0) {
+    if (!player.isOnline() || !NetherKit.kindled(player) || bearsTool(player) || getActiveLevel(player) <= 0) {
       return;
     }
     Hold hold = HoldPort.current().of(player).filter(Hold::active).orElse(null);
@@ -100,7 +100,7 @@ public final class BurningGrip extends PairAbility<BurningGrip.Config> {
     Adaptation.AttackContext hit = resolveAttackContext(e);
     if (hit == null || !(hit.target() instanceof LivingRef target)
         || !(hit.attacker().isSneaking() || heldBy(hit.attacker(), target))
-        || !NetherKit.burning(hit.attacker()) || bearsTool(hit.attacker())) {
+        || !NetherKit.kindled(hit.attacker()) || bearsTool(hit.attacker())) {
       return;
     }
     fire(hit.attacker(), target, target.location(), false);
@@ -205,12 +205,12 @@ public final class BurningGrip extends PairAbility<BurningGrip.Config> {
         .map((Hold hold) -> hold.active() && player.uuid().equals(hold.holder().uuid())).orElse(false);
   }
 
-  @ConfigDescription("Creatures you Grapple while burning burn and take damage while you hold them.")
+  @ConfigDescription("Grapple a creature in the Nether, under Fire Resistance or while burning. Your grip sets it alight and sears it every second you hold on.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Heaviest creature a burning grip lifts and holds, where creatures can be held.", impact = "Higher values let you hold bigger creatures while they burn.")
     double maxHeldMass = 40D;
     @ConfigDoc(value = "Fire damage each second a creature stays held, at levels 1, 2 and 3.", impact = "Higher values burn held creatures faster.")
-    double[] damagePerSecondByLevel = {1D, 2D, 3D};
+    double[] damagePerSecondByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Longest a hold keeps burning, in milliseconds.", impact = "Higher values let a long hold burn longer.")
     long holdMillis = 6000L;
     @ConfigDoc(value = "How far the held creature may be before the burn stops, in blocks.", impact = "Higher values keep burning a creature that drifts away.")

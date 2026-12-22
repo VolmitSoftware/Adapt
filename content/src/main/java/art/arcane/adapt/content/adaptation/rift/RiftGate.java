@@ -62,11 +62,14 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.InteractAction;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -103,7 +106,6 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
    * eye being used to locate a stronghold.
    */
   private static final Id ENDER_EYE = Id.minecraft("ender_eye");
-  private static final Id BLINDNESS = Id.minecraft("blindness");
   private static final Id LEVITATION = Id.minecraft("levitation");
 
   /**
@@ -114,6 +116,8 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
   private final ItemCooldowns gateCooldown = ItemCooldowns.forItem(BoundEyeOfEnder.ITEM).ownedBy(this);
   private final DataKey<byte[]> reservationKey;
   public final Map<UUID, GateChannel> pendingChannels = new ConcurrentHashMap<>();
+  private static final double CHANNEL_DRIFT = 0.6D;
+  private final Map<UUID, Channel> channels = new ConcurrentHashMap<>();
 
   public RiftGate() {
     super(ID);
@@ -248,7 +252,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
         openEye(p);
         GateChannel started = pendingChannels.get(p.uuid());
         if (started != null && started != before && masterworked(p)) {
-          RiftGateTimings.cut(p, getConfig().masterworkChannelShare, true);
+          RiftGateTimings.cut(p, getConfig().masterworkChannelShare);
         }
       } else if (getConfig().requireCraftedEye) {
         e.setCancelled(true);
@@ -403,7 +407,6 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
       return;
     }
 
-    p.addEffect(EffectInstance.of(BLINDNESS, 100, 10).withAmbient(true).withParticles(false).withIcon(false));
     p.addEffect(EffectInstance.of(LEVITATION, 85, 0).withAmbient(true).withParticles(false).withIcon(false));
     cue(destination, FxCue.of(RiftCues.GATE_CHANNEL), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
         (FxEmitter cueFx) -> cueFx
@@ -417,7 +420,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
   }
 
   /**
-   * The gate where doorways can stand: no blindness and no levitation, a doorway that forms at the player and at the
+   * The gate where doorways can stand: no levitation, a doorway that forms at the player and at the
    * bound spot over the channel and then stands open. The player walks through, and their pets and party may follow
    * while it is open; the eye is spent once anyone crosses, and a doorway nobody used closes and refunds it.
    */
@@ -592,7 +595,55 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     arrivalFx(this, p, origin, actualDestination);
   }
 
-  /** The closing ring and rising coil around a player channelling a gate for {@code ticks}. */
+  /**
+   * A gate channel outside the eye flow: the channel visuals for {@code ticks}, then {@code done}; moving off the
+   * spot, taking damage or leaving runs {@code broken} instead. A new channel breaks the player's last one.
+   */
+  public void channel(PlayerRef player, int ticks, Runnable done, Runnable broken) {
+    Channel previous = channels.get(player.uuid());
+    if (previous != null) {
+      breakChannel(player.uuid(), previous);
+    }
+    int length = Math.max(1, ticks);
+    Channel channel = new Channel(player.location(), channelFx(this, player, length), done, broken);
+    channels.put(player.uuid(), channel);
+    if (!AdaptApi.scheduler().runEntity(player, () -> {
+      if (channels.remove(player.uuid(), channel)) {
+        channel.done().run();
+      }
+    }, length)) {
+      breakChannel(player.uuid(), channel);
+    }
+  }
+
+  private void breakChannel(UUID player, Channel channel) {
+    if (channels.remove(player, channel)) {
+      channel.fx().cancel();
+      channel.broken().run();
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerMoveEvent event) {
+    Channel channel = channels.get(event.player().uuid());
+    if (channel != null && (!channel.origin().sameWorld(event.to())
+        || channel.origin().distanceSquared(event.to()) > CHANNEL_DRIFT * CHANNEL_DRIFT)) {
+      breakChannel(event.player().uuid(), channel);
+    }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(EntityDamageEvent event) {
+    Channel channel = event.entity() instanceof PlayerRef player ? channels.get(player.uuid()) : null;
+    if (channel != null && !event.isCancelled()) {
+      breakChannel(event.entity().uuid(), channel);
+    }
+  }
+
+  private record Channel(Loc origin, FxTimeline fx, Runnable done, Runnable broken) {
+  }
+
+  /** The closing ring and rising coil around a player channelling a gate for {@code ticks}, over the floor tear they rise from. */
   public static FxTimeline channelFx(Adaptation<?> owner, PlayerRef p, int ticks) {
     FxTimeline sounds = FxTimeline.follow(owner, p, FxKind.FUNCTIONAL, p)
         .duration(ticks)
@@ -604,6 +655,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
       if (tick % 16 == 0) {
         fx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, (float) (0.6 + (progress * 0.8)));
       }
+      charge.casterSparks(fx, tick);
     });
     charge.start();
     return charge;
@@ -684,10 +736,6 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
   }
 
   private void clearChannelEffects(PlayerRef p) {
-    EffectInstance blindness = p.effect(BLINDNESS);
-    if (isOwnedChannelEffect(blindness, 10, 100)) {
-      p.removeEffect(BLINDNESS);
-    }
     EffectInstance levitation = p.effect(LEVITATION);
     if (isOwnedChannelEffect(levitation, 0, 85)) {
       p.removeEffect(LEVITATION);
@@ -711,6 +759,10 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
 
   @Handle
   public void on(PlayerQuitEvent event) {
+    Channel external = channels.get(event.player().uuid());
+    if (external != null) {
+      breakChannel(event.player().uuid(), external);
+    }
     GateChannel channel = pendingChannels.remove(event.player().uuid());
     if (channel != null) {
       refundGateReservation(event.player(), channel.reservation().get(), AbilityRefundReason.PLAYER_LEFT);
@@ -843,7 +895,7 @@ public class RiftGate extends SimpleAdaptation<RiftGate.Config> {
     boolean requireCraftedEye = true;
     @ConfigDoc(value = "Ticks a gate doorway stands open after its channel, where doorways can stand.", impact = "Higher values give the player and followers longer to walk through.")
     int doorwayOpenTicks = 200;
-    @ConfigDoc(value = "Share of the channel a masterworked gate keeps; its arrival also skips Blindness.", impact = "Lower values make a masterworked gate channel shorter.")
+    @ConfigDoc(value = "Share of the channel a masterworked gate keeps.", impact = "Lower values make a masterworked gate channel shorter.")
     double masterworkChannelShare = 0.5;
 
     public Config() {

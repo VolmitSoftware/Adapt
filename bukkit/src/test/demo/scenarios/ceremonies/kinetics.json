@@ -1,0 +1,273 @@
+{
+  "level_up": {
+    "site": "meadow-flower",
+    "view": "home",
+    "set": "arena",
+    "grants": [],
+    "start": [
+      0.5,
+      0,
+      2.5,
+      168,
+      8
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_spear",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 18",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 24",
+      "adaptqa demo walkin ceremonyFoe 0.5 0 -2.6 minecraft:husk {IsBaby:0b}",
+      "attribute @e[tag=ceremonyFoe,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 179,
+        "pitch": 6
+      },
+      {
+        "verb": "track",
+        "target": "tag:ceremonyFoe",
+        "ticks": 38,
+        "lag": 2,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:ceremonyFoe",
+          "within": 4.4
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 18
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 15
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 170,
+    "subject": {
+      "target": "tag:ceremonyFoe"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 85
+    },
+    "levelUp": {
+      "skill": "adapt:kinetics",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "kinetics"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "text": "the XP for the spear jab carries Kinetics from under the rank 15 line to over it"
+      }
+    ],
+    "expect": {
+      "visual": "A husk walks up and the actor jabs it with the spear; that hit crosses into Kinetics rank 15 and the level-up plays round the actor, who glances up at the burst."
+    }
+  },
+  "masterwork": {
+    "site": "meadow-flower",
+    "view": "home",
+    "set": "arena",
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill kinetics 20 player={actor}",
+      "adaptqa proof masterwork {actor} kinetics off mw"
+    ],
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:mace",
+      "item replace entity {actor} hotbar.1 with minecraft:wind_charge 9",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 13
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:kinetics",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "point",
+        "x": 140,
+        "y": 271,
+        "ticks": 5
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        -0.5,
+        0.72,
+        -2.5
+      ]
+    },
+    "settle": 160,
+    "length": "the Masterwork sits three pages deep in the menu (skills, Kinetics, Masterwork) and is armed then confirmed",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "⚒ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Kinetics"
+      }
+    ],
+    "expect": {
+      "visual": "The actor opens the skills menu, picks Kinetics, arms Masterwork and confirms it; the page turns to Masterworked with the stars lit and the pointer rises to the Perpetual Motion perk."
+    }
+  }
+}

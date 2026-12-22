@@ -30,12 +30,14 @@ import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.fx.SpeciesSounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.fx.NatureLooks;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -55,6 +57,7 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
@@ -65,10 +68,10 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
   private static final LegacyModifierKey JUMP_KEY = LegacyModifierKey.of(Id.of("adapt", "tame-stable-jump"));
   private static final LegacyModifierKey FALL_KEY = LegacyModifierKey.of(Id.of("adapt", "tame-stable-fall"));
   private static final double FALL_BLOCKS_PER_BIAS = 10.0;
-  private static final List<ConfirmationDing> CONFIRMATION_DINGS = List.of(
-      new ConfirmationDing(0, 1.2F),
-      new ConfirmationDing(3, 1.5F),
-      new ConfirmationDing(6, 1.8F));
+  private static final Id HORSE = Id.minecraft("horse");
+  private static final Id CAT = Id.minecraft("cat");
+  private static final Id CAT_PURR = Id.minecraft("entity.cat.purr");
+  static final Id CONFIRMATION = Sounds.ITEM_LEAD_TIED;
   static double bias(double levelPercent, double base, double factor, double max) {
     return Math.min(max, base + (levelPercent * factor));
   }
@@ -101,8 +104,15 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
     return found.isEmpty() ? null : found.get(0);
   }
 
-  static List<ConfirmationDing> confirmationDings() {
-    return CONFIRMATION_DINGS;
+  /** The contented sound of a shaped animal: a horse breathes, a cat purrs, the rest use their ambient call. */
+  static Optional<Id> contentSound(Id species) {
+    if (HORSE.equals(species)) {
+      return Optional.of(Sounds.ENTITY_HORSE_BREATHE);
+    }
+    if (CAT.equals(species)) {
+      return Optional.of(CAT_PURR);
+    }
+    return SpeciesSounds.of(species, SpeciesSounds.Voice.AMBIENT);
   }
 
   public TamingStableHand() {
@@ -220,11 +230,13 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
 
   /** The rings, hearts and breath of an animal taking a stable-hand bias. */
   public static void shapedFx(Adaptation<?> owner, @Nullable PlayerRef p, LivingRef animal) {
-    Fx.cue(owner, animal, FxCue.of(TamingDeclarations.CUE_STABLE_BIAS), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
+    FxArgs args = FxArgs.builder().id("species", animal.type()).number("height", animal.height())
+        .number("width", animal.width()).build();
+    Fx.cue(owner, animal, new FxCue(TamingDeclarations.CUE_STABLE_BIAS, args), FxPriority.TRANSITION, FxKind.AESTHETIC, p,
         (FxEmitter fx) -> {
           NatureLooks.collarRig(owner, animal, 18, null, FxKind.AESTHETIC, p);
-          fx.column(Particles.HEART, 3, 1.0D)
-              .sound(Sounds.ENTITY_HORSE_BREATHE, 0.4F, 1.2F);
+          fx.column(Particles.HEART, 2, 1.0D);
+          contentSound(animal.type()).ifPresent((Id sound) -> fx.sound(sound, 0.4F, 1F));
         });
   }
 
@@ -247,18 +259,7 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
   }
 
   private void playConfirmation(PlayerRef owner) {
-    for (ConfirmationDing ding : CONFIRMATION_DINGS) {
-      Runnable playback = () -> {
-        if (owner.isOnline()) {
-          fx(owner, FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner).only(owner).sound(Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.65F, ding.pitch());
-        }
-      };
-      if (ding.delayTicks() == 0) {
-        playback.run();
-      } else {
-        AdaptApi.scheduler().runEntity(owner, playback, ding.delayTicks());
-      }
-    }
+    fx(owner, FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner).only(owner).sound(CONFIRMATION, 0.5F, 1.1F);
   }
 
   public double getBias(int level) {
@@ -282,8 +283,5 @@ public class TamingStableHand extends SimpleAdaptation<TamingStableHand.Config> 
       costFactor = 0.5;
       initialCost = 1;
     }
-  }
-
-  record ConfirmationDing(int delayTicks, float pitch) {
   }
 }

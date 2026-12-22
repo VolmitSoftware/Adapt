@@ -10,6 +10,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -85,6 +86,7 @@ public final class SplittingArrival extends PairAbility<SplittingArrival.Config>
       ShockPort.current().shock(at, new ShockSpec(radius, getConfig().force, 6, player));
     }
     smash.smash(player, at, radius, damage, damage * getConfig().edgeShare, getConfig().force, false);
+    HudStatus.cooldown(player, this, cooldownMillis(use.level()));
     cue(at, new FxCue(CUE, RiftCues.radius(radius)), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
         (FxEmitter cueFx) -> {
           cueFx.burst(Particles.REVERSE_PORTAL, 12, 0.5D).sound(Sounds.ENTITY_GENERIC_EXPLODE, 0.5F, 0.6F);

@@ -51,11 +51,10 @@ class StealthPairRequirementsTest {
 
   @Test
   void abilitiesThatActOnADecoyRequirePhantomDecoy() {
-    assertThat(required("hunter", AbilitySlot.SECOND, DecoyInstinct.class)).contains(PhantomDecoy.ID);
-    assertThat(required("axes", AbilitySlot.SECOND, ArmedDecoy.class)).contains(PhantomDecoy.ID);
-    assertThat(required("golemancy", AbilitySlot.FIRST, GolemDouble.class)).contains(PhantomDecoy.ID);
+    assertThat(required("hunter", AbilitySlot.SECOND, BorrowedBruises.class)).contains(PhantomDecoy.ID);
+    assertThat(required("axes", AbilitySlot.SECOND, WoodsmansSwitch.class)).contains(PhantomDecoy.ID);
     assertThat(required("swords", AbilitySlot.SECOND, DecoyBlade.class)).contains(PhantomDecoy.ID);
-    assertThat(required("blocking", AbilitySlot.FIRST, ShieldedDecoy.class)).contains(PhantomDecoy.ID);
+    assertThat(required("blocking", AbilitySlot.FIRST, BulwarkDouble.class)).contains(PhantomDecoy.ID);
     assertThat(required("seaborne", AbilitySlot.THIRD, BaitDecoy.class)).contains(PhantomDecoy.ID);
     assertThat(required("chronos", AbilitySlot.SECOND, RetracingDecoy.class)).contains(PhantomDecoy.ID);
     assertThat(required("enchanting", AbilitySlot.SECOND, ThornyDouble.class)).contains(PhantomDecoy.ID);

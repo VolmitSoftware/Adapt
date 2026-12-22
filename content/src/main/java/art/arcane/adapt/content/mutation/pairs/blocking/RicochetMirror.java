@@ -12,6 +12,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -23,6 +24,11 @@ import art.arcane.adapt.api.projectile.BoltSpec;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirror;
 import art.arcane.adapt.content.adaptation.blocking.BlockingMirrorBlock;
+import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
+import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
+import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
+import art.arcane.adapt.content.adaptation.ranged.RangedShots;
+import art.arcane.adapt.content.adaptation.ranged.upgraded.Stormshot;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
@@ -47,12 +53,14 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Blocking leading Ranged, second ability: a parried shot flies back at its shooter, and when it lands it pins its
- * target, as Pinning Shot does, and bounces on to nearby enemies, as Ricochet Bolt does.
+ * Blocking leading Ranged, second ability: any shot your shield sends back, a parry, Mirror Guard or a Pavise Draw
+ * block, flies as a Stormshot arrow. It pierces its shooter, roots every mob it hits and bounces on through the pack. A
+ * player shooter is hit once by the plain return, with no bounce and no root.
  */
 public final class RicochetMirror extends ShieldAbility<RicochetMirror.Config> {
   private static final double HOMING_DEGREES = 45D;
   private static final DataKey<Integer> BOUNCES = DataKey.adapt("ricochet-mirror-bounces", DataCodecs.INT);
+  private static final ProjectileMemo<Boolean> FROM_PLAYER = ProjectileMemo.create();
   private final BlockingMirror mirror = new BlockingMirror(this, "ricochet-mirror-damage-factor",
       (PlayerRef defender, BlockingMirror.Reflection reflection) -> BlockingMirrorBlock.mirrorFlash(this, defender));
 
@@ -63,17 +71,46 @@ public final class RicochetMirror extends ShieldAbility<RicochetMirror.Config> {
   @Override
   protected void onRuntimeActivated() {
     mirror.activate();
+    BlockingMirror.onReflect(getId(), this::reflected);
   }
 
   @Override
   public void unregister() {
+    BlockingMirror.onReflect(getId(), null);
     mirror.close();
     super.unregister();
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.f(byLevel(getConfig().bouncesByLevel, level), 0), 1);
+    statLore(v, Format.pc(byLevel(getConfig().speedBonusByLevel, level), 0), 1);
+    statLore(v, byLevel(getConfig().pierceByLevel, level), 2);
+    statLore(v, byLevel(getConfig().bouncesByLevel, level), 3);
+    statLore(v, Format.duration(getConfig().rootTicks * 50L, 1), 4);
+  }
+
+  /** Remembers whether a player fired a shot that is about to reach the defender's shield, before any mirror sends it back. */
+  @Handle(priority = EventPriority.LOWEST)
+  public void struck(EntityDamageByEntityEvent e) {
+    if (e.entity() instanceof PlayerRef defender && e.damager() instanceof ProjectileRef shot && getActiveLevel(defender) > 0) {
+      FROM_PLAYER.set(shot, shot.shooter() instanceof PlayerRef);
+    }
+  }
+
+  /** A shot any mirror of the defender just sent back: Stormshot speed, pierce and damage, and the bounces to come. */
+  private void reflected(PlayerRef defender, ProjectileRef shot) {
+    int level = getActiveLevel(defender);
+    if (level <= 0 || !usable() || FROM_PLAYER.getOrDefault(shot, false) || shot.data().hasAny(BOUNCES.id())
+        || !ShotFilter.projectile(getConfig().projectiles, shot)) {
+      return;
+    }
+    RangedShots.quicken(shot, byLevel(getConfig().speedBonusByLevel, level));
+    RangedShots.pierce(shot, byLevel(getConfig().pierceByLevel, level));
+    new Stormshot.Carry(level, 0, null).apply(shot);
+    shot.data().set(BOUNCES, byLevel(getConfig().bouncesByLevel, level));
+    Fx.attachForClients(this, shot, new FxCue(RangedFidelity.CUE_STORMSHOT, FxArgs.builder().integer("level", level).build()),
+        FxKind.AESTHETIC, defender);
+    addStat(defender, "blocking.ricochet-mirror.shots-charged", 1);
   }
 
   @Override
@@ -90,7 +127,6 @@ public final class RicochetMirror extends ShieldAbility<RicochetMirror.Config> {
         || !mirror.reflect(use.player(), shot, new BlockingMirror.Shot(1D, 1D, 0L, 0.08D, 1.2D))) {
       return Outcome.MISSED;
     }
-    shot.data().set(BOUNCES, byLevel(getConfig().bouncesByLevel, use.level()));
     return Outcome.INSTANT;
   }
 
@@ -101,9 +137,13 @@ public final class RicochetMirror extends ShieldAbility<RicochetMirror.Config> {
       return;
     }
     int bounces = shot.data().getOrDefault(BOUNCES, 0);
+    if (struck instanceof PlayerRef) {
+      shot.data().remove(BOUNCES.id());
+      return;
+    }
     shot.data().remove(BOUNCES.id());
     pin(struck);
-    double damage = e.damage() * getConfig().bounceShare;
+    double damage = e.damage();
     if (ricochet(p, shot, struck, bounces, damage)) {
       return;
     }
@@ -169,7 +209,7 @@ public final class RicochetMirror extends ShieldAbility<RicochetMirror.Config> {
 
   private void pin(LivingRef target) {
     AdaptAttributeService.get().applyTimed(target, getId().toString(), "pin", Attributes.MOVEMENT_SPEED, -1D,
-        AttributeOperation.ADD_MULTIPLIED_TOTAL, getConfig().pinTicks);
+        AttributeOperation.ADD_MULTIPLIED_TOTAL, getConfig().rootTicks);
   }
 
   private @Nullable LivingRef nearest(PlayerRef p, LivingRef from, List<UUID> skip) {
@@ -189,15 +229,19 @@ public final class RicochetMirror extends ShieldAbility<RicochetMirror.Config> {
     return best;
   }
 
-  @ConfigDescription("A parried shot flies back, pins what it hits and bounces on to nearby enemies.")
+  @ConfigDescription("Shots your shield sends back fly as Stormshot arrows that pierce, root mobs and bounce on through the pack.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Enemies the sent-back shot bounces on to at levels 1, 2 and 3.", impact = "Higher values hit more of the crowd.")
-    int[] bouncesByLevel = {1, 2, 3};
-    @ConfigDoc(value = "Share of the shot's damage each bounce deals.", impact = "Higher values make bounces hurt more.")
-    double bounceShare = 0.5D;
+    @ConfigDoc(value = "Extra launch speed of a sent-back shot at levels 1, 2 and 3.", impact = "Higher values return shots faster.")
+    double[] speedBonusByLevel = {0.65D, 0.9D, 1.15D};
+    @ConfigDoc(value = "Targets a sent-back shot pierces at levels 1, 2 and 3.", impact = "Higher values let it pass through more of the pack.")
+    int[] pierceByLevel = {1, 2, 3};
+    @ConfigDoc(value = "Further enemies the sent-back shot bounces on to at levels 1, 2 and 3.", impact = "Higher values hit more of the crowd.")
+    int[] bouncesByLevel = {2, 3, 4};
     @ConfigDoc(value = "Blocks a bounce reaches to the next enemy.", impact = "Higher values bounce farther.")
-    double bounceRadius = 6D;
-    @ConfigDoc(value = "Ticks a struck enemy is pinned in place.", impact = "Higher values pin longer.")
-    int pinTicks = 30;
+    double bounceRadius = 8D;
+    @ConfigDoc(value = "Ticks a mob the shot strikes is rooted in place.", impact = "Higher values root longer.")
+    int rootTicks = 30;
+    @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
+    List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
   }
 }

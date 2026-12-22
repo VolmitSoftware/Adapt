@@ -93,7 +93,7 @@ public final class DeepTome extends PairAbility<DeepTome.Config> {
   @ConfigDescription("A catch can be an enchanted book holding one enchantment already on your rod or trident, one level higher at the top level.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a catch brings up a book at levels 1, 2 and 3.", impact = "Higher values give books more often.")
-    double[] chanceByLevel = {0.05D, 0.1D, 0.15D};
+    double[] chanceByLevel = {0.1D, 0.16D, 0.25D};
     @ConfigDoc(value = "Levels the book holds above your rod's enchantment at levels 1, 2 and 3.", impact = "Higher values give stronger books.")
     int[] extraLevelsByLevel = {0, 0, 1};
   }

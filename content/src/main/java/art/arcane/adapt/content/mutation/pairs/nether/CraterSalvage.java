@@ -117,12 +117,12 @@ public final class CraterSalvage extends PairAbility<CraterSalvage.Config> {
   @ConfigDescription("Blocks a ghast fireball knocks loose near you drop into your inventory.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Radius around the blast whose blocks you salvage, at levels 1, 2 and 3.", impact = "Higher values salvage more of the crater.")
-    double[] radiusByLevel = {1D, 2D, 3D};
+    double[] radiusByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "How near the blast you must be to salvage it, in blocks.", impact = "Higher values salvage blasts further away.")
     double reach = 8D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 20_000L, 20_000L};
+      cooldownMillisByLevel = new long[]{16_000L, 12_000L, 8000L};
     }
   }
 }

@@ -11,17 +11,21 @@ import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
 import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -45,6 +49,15 @@ class DroppedWeightTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void fullDrawCracksACreatureBackedAgainstStoneButPartialDrawsDoNot() {
+    bench.ability("ranged", "kinetics", AbilitySlot.THIRD, 3);
+    bench.upgrade("ranged", HuntersWeb.class, 1);
+    bench.world.set(new BlockPos(0, SignatureBench.Y, 9), FakeBlockState.of("stone"));
+    assertThat(archery.hit(archery.loose(0.5F, new Vec3(0D, 0D, 1D)), zombie, 4D).damage()).isEqualTo(4D);
+    assertThat(archery.hit(archery.loose(), zombie, 4D).damage()).isEqualTo(12D);
   }
 
   @Test

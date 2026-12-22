@@ -51,12 +51,15 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 
 public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Config> {
   public static final Id ID = Id.adapt("architect/supply_line");
@@ -67,6 +70,7 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
   public static final PlayerPreference<CommonPreferences.Toggle> NAMED = CommonPreferences.toggle("named-containers", Text.key("adapt.architectsupplyline.preferences.preference_named"), CommonPreferences.Toggle.ON);
 
   private static final int STORAGE_SLOTS = 36;
+  private static final Map<Id, BiFunction<PlayerRef, ItemRef, @Nullable ItemRef>> SHORT_CUTTERS = new ConcurrentHashMap<>();
   private final Map<UUID, RefillWindow> windows = playerState();
   private final Cooldowns failCd = cooldowns();
 
@@ -133,7 +137,7 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
    * placement time, or already reports zero on servers that consume the item
    * before monitor handlers run.
    */
-  static boolean consumesLastOfStack(ItemRef hand) {
+  public static boolean consumesLastOfStack(ItemRef hand) {
     return hand != null && !hand.type().isAir() && hand.amount() <= 1;
   }
 
@@ -160,6 +164,9 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
 
     ItemRef pulled = pullMatching(p, template);
     if (pulled == null) {
+      pulled = cutShort(p, template);
+    }
+    if (pulled == null) {
       return;
     }
 
@@ -184,6 +191,29 @@ public class ArchitectSupplyLine extends SimpleAdaptation<ArchitectSupplyLine.Co
     addStat(p, "architect.supply-line.refills", 1);
     Mutations.landed(this, p);
     xp(p, getConfig().xpPerRefill);
+  }
+
+  /**
+   * Asked when a hand refill finds no matching stack anywhere; the cutter returns the stack it made for the empty hand
+   * (having taken its own materials) or null. {@code key} replaces an earlier cutter under the same key.
+   */
+  public static void onShort(Id key, BiFunction<PlayerRef, ItemRef, @Nullable ItemRef> cutter) {
+    SHORT_CUTTERS.put(key, cutter);
+  }
+
+  /** Drops the cutter added under {@code key}. */
+  public static void removeShort(Id key) {
+    SHORT_CUTTERS.remove(key);
+  }
+
+  static @Nullable ItemRef cutShort(PlayerRef p, ItemRef template) {
+    for (BiFunction<PlayerRef, ItemRef, @Nullable ItemRef> cutter : SHORT_CUTTERS.values()) {
+      ItemRef cut = cutter.apply(p, template);
+      if (cut != null && !cut.isEmpty()) {
+        return cut;
+      }
+    }
+    return null;
   }
 
   private void playRefillFailure(PlayerRef player) {

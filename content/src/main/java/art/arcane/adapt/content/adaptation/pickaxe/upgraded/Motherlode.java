@@ -13,6 +13,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.item.ItemWear;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
@@ -44,11 +45,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static art.arcane.adapt.api.world.BlockFlag.VEIN_MINED;
 
@@ -64,6 +68,8 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
 
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
   private static final DataKey<String> WARDED_SPAWNER = DataKey.adapt("motherlode_warded_spawner", DataCodecs.STRING);
+
+  private static final Map<Id, VeinHook> VEIN_HOOKS = new ConcurrentHashMap<>();
 
   private final Map<UUID, PendingSpawner> pendingSpawners = playerState();
 
@@ -163,9 +169,7 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
     }
     int cost = getConfig().spawnerDurability;
     payDurabilityCost(player, "spawner", cost, () -> {
-      ItemRef pickaxe = player.inventory().mainHand();
-      pickaxe.setDamage(pickaxe.damage() + cost);
-      player.inventory().setMainHand(pickaxe);
+      ItemWear.setDamage(player, player.inventory().heldSlot(), player.inventory().mainHand().damage() + cost);
       return true;
     });
     addStat(player, "pickaxe.motherlode.spawners-kept", 1);
@@ -245,16 +249,77 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
         }, (int broken) -> veinMined(player, origin, ore, family, natural, mined, broken));
   }
 
-  private void veinMined(PlayerRef player, BlockRef origin, Id ore, Id family, List<BlockRef> natural,
+  /**
+   * Motherlode's sneak veinmine from a break of {@code origin} the caller is making, with {@code tool} doing the
+   * breaking wherever it sits: the same trigger and vein rules as a pickaxe swing, the vein planned now and broken a
+   * tick later once the origin is gone, one durability per block off {@code tool} and its Fortune, Silk Touch and
+   * smelting on the drops. Spawners are left to the swing.
+   */
+  public void veinmine(PlayerRef p, BlockRef origin, ItemRef tool) {
+    Id ore = origin.type();
+    if (PickaxeSilkSpawner.SPAWNER.equals(ore) || !ItemKinds.isPickaxe(tool)
+        || !PickaxePreferences.triggered(this, PickaxeVeinminer.ID, p) || VEIN_MINED.get(origin)
+        || !PickaxeVein.isVeinminable(ore) || BonusBreaks.isActive(p) || Mutations.farmed(origin)) {
+      return;
+    }
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return;
+    }
+    Id family = PickaxeVein.veinFamily(ore);
+    List<BlockRef> siblings = PickaxeVein.siblings(this, p, origin, getVeinRadius(level), getConfig().maxBlocks);
+    siblings.removeIf(Mutations::farmed);
+    List<BlockRef> naturalSiblings = tool.enchantments().containsKey(SILK_TOUCH) ? null : siblings;
+    AdaptApi.scheduler().runEntity(p, () -> mineVeinWith(p, origin, ore, family, siblings, naturalSiblings, tool), 1);
+  }
+
+  private void mineVeinWith(PlayerRef player, BlockRef origin, Id ore, Id family, List<BlockRef> siblings,
+                            @Nullable List<BlockRef> natural, ItemRef tool) {
+    if (!player.isOnline() || !player.world().uid().equals(origin.world().uid())
+        || PickaxeVein.veinFamily(origin.type()).equals(family) || getActiveLevel(player) <= 0) {
+      return;
+    }
+    List<BlockRef> mined = new ArrayList<>(siblings.size());
+    for (BlockRef sibling : siblings) {
+      if (!BonusBreaks.canCharge(tool, 1)) {
+        break;
+      }
+      if ((AdaptApi.scheduler().isRegionized() && !AdaptApi.scheduler().owns(sibling.location()))
+          || !PickaxeVein.veinFamily(sibling.type()).equals(family) || Mutations.farmed(sibling)
+          || !canBlockBreak(player, sibling.location())) {
+        continue;
+      }
+      BlockStateRef state = sibling.state();
+      VEIN_MINED.add(sibling);
+      try {
+        if (BonusBreaks.breakBlockWith(player, sibling, tool, 1, BonusBreaks.Drops.WORLD)) {
+          mined.add(sibling);
+          cue(sibling.center(), new FxCue(PickaxesDeclarations.CUE_VEIN_CRUMB, FxArgs.builder().id("block", state.type())
+                  .vector("to", origin.center().position()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+              (FxEmitter fallback) -> fallback.particle(Particles.blockCrack(state), 4, 0, 0, 0, 0.3, 0.0));
+        }
+      } finally {
+        VEIN_MINED.remove(sibling);
+      }
+    }
+    veinMined(player, origin, ore, family, natural, mined, mined.size() + 1);
+  }
+
+  private void veinMined(PlayerRef player, BlockRef origin, Id ore, Id family, @Nullable List<BlockRef> natural,
                          List<BlockRef> mined, int broken) {
     if (broken <= 0) {
       return;
     }
 
-    ItemRef bonus = naturalVeinBroken(family, natural) >= getConfig().bonusVeinSize ? bonusOre(ore) : null;
+    int naturalBroken = naturalVeinBroken(family, natural);
+    ItemRef bonus = naturalBroken >= getConfig().bonusVeinSize ? bonusOre(ore) : null;
     if (bonus != null) {
       origin.world().dropItemNaturally(origin.center().position(), bonus);
     }
+    for (VeinHook hook : VEIN_HOOKS.values()) {
+      hook.mined(player, ore, List.copyOf(mined), naturalBroken);
+    }
+    PickaxeVeinminer.veinBroken(player, ore, origin, new LinkedHashSet<>(mined));
     xpOnBlocks(player, mined, getConfig().xpPerOre);
     addStat(player, "pickaxe.motherlode.ores-mined", broken);
     cue(player, MutationCue.WORK);
@@ -266,7 +331,7 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
             FxKind.AESTHETIC, player));
   }
 
-  private static int naturalVeinBroken(Id family, List<BlockRef> natural) {
+  private static int naturalVeinBroken(Id family, @Nullable List<BlockRef> natural) {
     if (natural == null) {
       return 0;
     }
@@ -293,6 +358,38 @@ public class Motherlode extends SkillUpgrade<Motherlode.Config> {
       chiseled.setAmount(amount);
     }
     return chiseled;
+  }
+
+  /**
+   * The vein Motherlode would take from {@code origin} for {@code p}: its family and reach at the player's level (level
+   * 1 without the upgrade), up to {@code cap} blocks and Motherlode's own limit, origin and placed blocks left out.
+   */
+  public List<BlockRef> veinOf(PlayerRef p, BlockRef origin, int cap) {
+    if (cap <= 0 || !PickaxeVein.isVeinminable(origin.type())) {
+      return List.of();
+    }
+    int limit = Math.min(cap, getConfig().maxBlocks);
+    List<BlockRef> vein = PickaxeVein.siblings(this, p, origin, getVeinRadius(Math.max(1, getActiveLevel(p))), limit + 1);
+    vein.removeIf(Mutations::farmed);
+    return vein.size() > limit ? new ArrayList<>(vein.subList(0, limit)) : vein;
+  }
+
+  /**
+   * Hears every Motherlode vein under {@code key} after it broke, with the cells broken and how many of the vein were
+   * natural; a later call with the same key replaces it, null removes it.
+   */
+  public static void onVein(Id key, @Nullable VeinHook hook) {
+    if (hook == null) {
+      VEIN_HOOKS.remove(key);
+    } else {
+      VEIN_HOOKS.put(key, hook);
+    }
+  }
+
+  /** Sees a finished Motherlode vein. */
+  @FunctionalInterface
+  public interface VeinHook {
+    void mined(PlayerRef p, Id ore, List<BlockRef> cells, int natural);
   }
 
   int getVeinRadius(int level) {

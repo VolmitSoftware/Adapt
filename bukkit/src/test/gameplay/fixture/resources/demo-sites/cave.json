@@ -1,0 +1,164 @@
+{
+  "id": "cave",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1274,
+    79,
+    1966
+  ],
+  "biomes": [
+    "minecraft:windswept_hills",
+    "minecraft:stony_peaks",
+    "minecraft:stony_shore",
+    "minecraft:plains",
+    "minecraft:forest"
+  ],
+  "box": [
+    -12,
+    -24,
+    -15,
+    10,
+    24,
+    8
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -2,
+        -13,
+        2,
+        2
+      ],
+      "y": 0,
+      "clear": 3,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -4,
+        2,
+        3,
+        7
+      ],
+      "y": 0,
+      "clear": 5,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -9,
+        -2,
+        -8,
+        6
+      ],
+      "y": 0,
+      "clear": 6,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -3,
+            11,
+            3,
+            16
+          ],
+          "y": [
+            0,
+            5
+          ]
+        },
+        {
+          "rect": [
+            -9,
+            9,
+            -5,
+            13
+          ],
+          "y": [
+            1,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dungeon",
+      "at": [
+        0,
+        0,
+        -5
+      ],
+      "hashed": false,
+      "cameraBands": []
+    },
+    {
+      "id": "cleft",
+      "at": [
+        -9,
+        0,
+        2
+      ],
+      "hashed": false,
+      "cameraBands": [
+        {
+          "rect": [
+            -12,
+            10,
+            -8,
+            14
+          ],
+          "y": [
+            1,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "pickaxe-spawner": "dungeon",
+    "corridor": "cleft"
+  },
+  "walls": [
+    "pickaxe-tunnel",
+    "corridor"
+  ],
+  "views": {
+    "north": {
+      "min": 6,
+      "max": 12
+    },
+    "west": {
+      "min": 2,
+      "max": 8
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear"
+  ],
+  "night": null,
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "pickaxe-tunnel",
+    "pickaxe-spawner",
+    "excavation-shaft",
+    "corridor",
+    "ladder"
+  ],
+  "skills": []
+}

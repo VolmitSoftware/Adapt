@@ -1,40 +1,152 @@
 {
+  "site": "forest",
+  "view": "streamside",
   "set": "arena",
   "level": 0,
-  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}", "adaptqa demo learn {actor} adapt:axe/bark_hide 3"],
-  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
-  "expect": {"visual": "On the Bark Hide page the refund chip shows what an unlearn gives back, two unlearns take the adaptation from level III to I, and the knowledge chip rises with each refund."},
-  "maxTicks": 700,
-  "beats": [
-    {"verb": "wait", "ticks": 15},
-    {"verb": "keybind", "name": "key.adapt.open_skills"},
-    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
-    {"verb": "wait", "ticks": 8},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 60},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "adaptation:adapt:axe/bark_hide", "ticks": 12},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "screen": "adapt-adaptation", "timeout": 60},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "point", "widget": "stat:refund", "ticks": 10},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "point", "widget": "unlearn", "ticks": 10},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "wait", "ticks": 45},
-    {"verb": "point", "widget": "stat:knowledge", "ticks": 10},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "unlearn", "ticks": 10},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "wait", "ticks": 60}
+  "start": [
+    0.5,
+    0,
+    0.5,
+    180,
+    8
   ],
+  "grants": [
+    "adapt unmutate all player={actor}",
+    "adapt clear knowledge player={actor}",
+    "adapt set skill axes 0 player={actor}",
+    "adapt set skill axes 30 player={actor}",
+    "adaptqa demo learn {actor} adapt:axe/bark_hide 3"
+  ],
+  "pre": [
+    "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
+    "item replace entity {actor} hotbar.1 with minecraft:oak_log 23",
+    "item replace entity {actor} hotbar.2 with minecraft:torch 12",
+    "item replace entity {actor} hotbar.3 with minecraft:cooked_porkchop 5"
+  ],
+  "prelude": [
+    {
+      "verb": "slot",
+      "index": 0
+    },
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 8,
+      "style": "instant"
+    }
+  ],
+  "beats": [
+    {
+      "verb": "look",
+      "yaw": 189,
+      "pitch": 11
+    },
+    {
+      "verb": "keybind",
+      "name": "key.adapt.open_skills"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-skills",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "skill:adapt:axes",
+      "ticks": 12
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-skill",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "adaptation:adapt:axe/bark_hide",
+      "ticks": 12
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-adaptation",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "stat:refund",
+      "ticks": 10
+    },
+    {
+      "verb": "point",
+      "widget": "unlearn",
+      "ticks": 10
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "idle",
+      "ticks": 5
+    },
+    {
+      "verb": "mark",
+      "name": "result"
+    },
+    {
+      "verb": "idle",
+      "ticks": 3
+    },
+    {
+      "verb": "point",
+      "widget": "stat:knowledge",
+      "ticks": 12
+    },
+    {
+      "verb": "idle",
+      "ticks": 6
+    },
+    {
+      "verb": "mark",
+      "name": "settled"
+    }
+  ],
+  "maxTicks": 400,
   "assert": [
-    {"probe": "snapshot", "path": ["learned", "adapt:axe/bark_hide"], "op": "after==", "value": 1, "text": "two unlearns leave Bark Hide at level I"},
-    {"probe": "ui", "path": ["state", "level"], "op": "after==", "value": "1", "text": "the adaptation page shows level 1"}
-  ]
+    {
+      "probe": "snapshot",
+      "path": [
+        "learned",
+        "adapt:axe/bark_hide"
+      ],
+      "op": "became",
+      "value": 2,
+      "at": "result",
+      "text": "one Unlearn click takes Bark Hide from level III to II"
+    },
+    {
+      "probe": "ui",
+      "path": [
+        "state",
+        "level"
+      ],
+      "op": "after==",
+      "value": "2",
+      "text": "the Bark Hide page shows level 2"
+    }
+  ],
+  "expect": {
+    "visual": "By the forest stream the actor opens Bark Hide at level III, checks the refund chip, clicks Unlearn: the top level pip empties and the knowledge chip rises by the refund."
+  }
 }

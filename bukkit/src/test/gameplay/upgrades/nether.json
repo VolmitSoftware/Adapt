@@ -20,7 +20,7 @@
       "class": "Brimstone",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/upgraded/Brimstone.java",
       "fuses": ["adapt:nether/magma_skin", "adapt:nether/blaze_leech", "adapt:nether/ghast_ward"],
-      "triggers": ["PiglinBarterEvent", "EntityTargetEvent", "PlayerInteractEvent", "BlockBreakEvent", "EntityDamageByEntityEvent", "EntityDamageEvent"]
+      "triggers": ["PiglinBarterEvent", "EntityTargetEvent", "PlayerInteractEvent", "BlockBreakEvent", "EntityDamageByEntityEvent", "EntityDamageEvent", "ItemSpawnEvent"]
     }
   ]
 }

@@ -39,19 +39,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pickaxes leading Golemancy, first ability: iron, gold and copper you mine are smelted by your nearest golem with an
- * Ember rune, with a better chance at Autosmelt's extra ingot, and the ingots come to your inventory.
+ * Pickaxes leading Golemancy, first ability: with Autosmelt learned, iron, gold and copper you mine near one of your
+ * golems are smelted and the ingots come to your inventory; an Ember rune on the golem raises Autosmelt's extra ingot
+ * chance.
  */
 public final class EmberSmelter extends PairAbility<EmberSmelter.Config> {
   private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
 
   public EmberSmelter(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("blast_furnace"));
+    requires(PickaxeSignals.AUTOSMELT);
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, byLevel(getConfig().golemRadiusByLevel, level), 1);
+    statLore(v, getConfig().golemRadius, 1);
     statLore(v, Format.f(byLevel(getConfig().extraChanceFactorByLevel, level), 2) + "x", 2);
   }
 
@@ -60,7 +62,8 @@ public final class EmberSmelter extends PairAbility<EmberSmelter.Config> {
     return true;
   }
 
-  @Handle(priority = EventPriority.HIGHEST)
+  // Ahead of Motherlode's HIGHEST smelt, so the raw drop is still there to smelt at the Ember chance.
+  @Handle(priority = EventPriority.HIGH)
   public void on(BlockDropItemEvent e) {
     PlayerRef player = e.player();
     Id ore = e.brokenState().type();
@@ -70,10 +73,10 @@ public final class EmberSmelter extends PairAbility<EmberSmelter.Config> {
         || tool.enchantments().containsKey(SILK_TOUCH)) {
       return;
     }
-    GolemHandle golem = OwnedGolems.nearest(player, e.block().center(), byLevel(getConfig().golemRadiusByLevel, level),
-        EmberSmelter::ember);
+    GolemHandle golem = OwnedGolems.nearest(player, e.block().center(), getConfig().golemRadius,
+        (GolemHandle handle) -> true);
     if (golem != null) {
-      fire(player, null, e.block().center(), Mutations.farmed(e.block()), new Smelt(e, golem.entity()));
+      fire(player, null, e.block().center(), Mutations.farmed(e.block()), new Smelt(e, golem.entity(), ember(golem)));
     }
   }
 
@@ -85,9 +88,11 @@ public final class EmberSmelter extends PairAbility<EmberSmelter.Config> {
     }
     BlockDropItemEvent e = smelt.event();
     PlayerRef player = use.player();
-    int autosmelt = Math.max(1, PickaxeSignals.level(PickaxeSignals.AUTOSMELT, player));
-    int boosted = (int) Math.max(1, Math.round(autosmelt * byLevel(getConfig().extraChanceFactorByLevel, use.level())));
-    if (!PickaxeAutosmelt.replaceRawDrops(e, e.brokenState().type(), this, boosted)) {
+    int autosmelt = PickaxeSignals.level(PickaxeSignals.AUTOSMELT, player);
+    int chanceLevel = smelt.ember()
+        ? (int) Math.round(autosmelt * byLevel(getConfig().extraChanceFactorByLevel, use.level()))
+        : autosmelt;
+    if (autosmelt <= 0 || !PickaxeAutosmelt.replaceRawDrops(e, e.brokenState().type(), this, chanceLevel)) {
       return Outcome.MISSED;
     }
     Id ingot = PickaxeAutosmelt.getIngotFor(e.brokenState().type());
@@ -109,13 +114,13 @@ public final class EmberSmelter extends PairAbility<EmberSmelter.Config> {
     if (smelt.golem() != null) {
       Loc golem = smelt.golem().location().add(0, 1.5D, 0);
       cue(golem, new FxCue(PickaxesDeclarations.CUE_GOLEM_SMELT, FxArgs.EMPTY), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-          (FxEmitter fallback) -> fallback.particle(Particles.FLAME, 8, 0, 0.3D, 0, 0.3D, 0.02D));
+          (FxEmitter fallback) -> fallback.particle(Particles.FLAME, smelt.ember() ? 8 : 4, 0, 0.3D, 0, 0.3D, 0.02D));
     }
     return Outcome.INSTANT;
   }
 
-  /** The drop event a nearby Ember golem smelts, and that golem. */
-  private record Smelt(BlockDropItemEvent event, @Nullable MobRef golem) {
+  /** The drop event a nearby golem smelts, that golem, and whether it carries an Ember rune. */
+  private record Smelt(BlockDropItemEvent event, @Nullable MobRef golem, boolean ember) {
   }
 
   static boolean metal(Id ore) {
@@ -132,11 +137,11 @@ public final class EmberSmelter extends PairAbility<EmberSmelter.Config> {
     return false;
   }
 
-  @ConfigDescription("Your nearest golem with an Ember rune smelts the iron, gold and copper you mine.")
+  @ConfigDescription("Your nearest golem smelts the iron, gold and copper you mine at Autosmelt's chance, raised by an Ember rune.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Blocks to the golem at levels 1, 2 and 3.", impact = "Higher values let the golem stand farther off.")
-    int[] golemRadiusByLevel = {8, 12, 16};
+    @ConfigDoc(value = "Blocks to the golem.", impact = "Higher values let the golem stand farther off.")
+    int golemRadius = 8;
     @ConfigDoc(value = "Times Autosmelt's extra ingot chance at levels 1, 2 and 3.", impact = "Higher values smelt more ingots.")
-    double[] extraChanceFactorByLevel = {1.25D, 1.5D, 2D};
+    double[] extraChanceFactorByLevel = {1.5D, 2D, 3D};
   }
 }

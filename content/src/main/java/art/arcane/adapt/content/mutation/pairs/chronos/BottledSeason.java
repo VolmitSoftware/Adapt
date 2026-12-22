@@ -151,7 +151,7 @@ public final class BottledSeason extends PairAbility<BottledSeason.Config> {
     @ConfigDoc(value = "Stored seconds that make one bottle charge.", impact = "Higher values make each use dearer.")
     double chargeSeconds = 60D;
     @ConfigDoc(value = "Uses one bottle charge pays for at levels 1, 2 and 3.", impact = "Higher values make each use cheaper.")
-    int[] usesPerChargeByLevel = {1, 2, 3};
+    int[] usesPerChargeByLevel = {3, 6, 9};
     @ConfigDoc(value = "Lowest level that works on beehives.", impact = "Lower values unlock hives sooner.")
     int hiveLevel = 2;
     @ConfigDoc(value = "Lowest level that works on saplings.", impact = "Lower values unlock saplings sooner.")

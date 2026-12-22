@@ -45,6 +45,8 @@ public final class CommandMessages {
   public static final TextKey HELP_TOGGLE_AESTHETIC_EFFECTS = AdaptKeys.text("command.help.toggle_aesthetic_effects", "Turn the aesthetic effects of your abilities on or off");
   public static final TextKey HELP_THEME = AdaptKeys.text("command.help.theme", "Show the Adapt book on light or dark paper");
   public static final TextKey HELP_THEME_TONE = AdaptKeys.text("command.help.theme_tone", "light or dark, omit to switch");
+  public static final TextKey HELP_HUD = AdaptKeys.text("command.help.hud", "Show or hide your skill XP gains, level-up notices or pack HUD widgets");
+  public static final TextKey HELP_HUD_LINE = AdaptKeys.text("command.help.hud_line", "xp, level or widgets");
   public static final TextKey HELP_TOGGLE_DEBUG_MODE_REVEALS_EVERY_SKILL_AND_ADAPTATION_AND_MAKES_LEARNING_FREE_AND_UNCAPPED = AdaptKeys.text("command.help.toggle_debug_mode_reveals_every_skill_and_adaptation_and_makes_learning_free_and_uncapped", "Toggle debug mode: reveals every skill and adaptation and makes learning free and uncapped");
   public static final TextKey HELP_TOGGLE_VERBOSE_MODE = AdaptKeys.text("command.help.toggle_verbose_mode", "Toggle verbose mode");
   public static final TextKey HELP_TOP_RESULTS_TO_PRINT = AdaptKeys.text("command.help.top_results_to_print", "Top results to print");
@@ -145,6 +147,8 @@ public final class CommandMessages {
     builder.add(HELP_TOGGLE_AESTHETIC_EFFECTS);
     builder.add(HELP_THEME);
     builder.add(HELP_THEME_TONE);
+    builder.add(HELP_HUD);
+    builder.add(HELP_HUD_LINE);
     builder.add(HELP_TOGGLE_DEBUG_MODE_REVEALS_EVERY_SKILL_AND_ADAPTATION_AND_MAKES_LEARNING_FREE_AND_UNCAPPED);
     builder.add(HELP_TOGGLE_VERBOSE_MODE);
     builder.add(HELP_TOP_RESULTS_TO_PRINT);

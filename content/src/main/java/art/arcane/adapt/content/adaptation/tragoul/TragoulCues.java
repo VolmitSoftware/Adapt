@@ -26,6 +26,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -88,6 +89,26 @@ public final class TragoulCues {
   public static FxArgs.Builder toward(Loc from, Loc to) {
     return FxArgs.builder().number("dx", to.x() - from.x()).number("dy", to.y() - from.y())
         .number("dz", to.z() - from.z());
+  }
+
+  /** The Minecraft yaw, in whole degrees, of where {@code entity} is heading: its level motion, else its look. */
+  public static int headingYaw(EntityRef entity) {
+    Vec3 motion = entity.velocity().withY(0D);
+    Vec3 heading = motion.lengthSquared() > 0.0025D ? motion : entity.location().direction().withY(0D);
+    return (int) Math.round(Math.toDegrees(Math.atan2(-heading.x(), heading.z())));
+  }
+
+  /** Adds hx and hz, the level unit vector from {@code at} toward {@code attacker}; nothing without one. */
+  public static FxArgs.Builder hitSide(FxArgs.Builder args, Loc at, @Nullable EntityRef attacker) {
+    if (attacker == null) {
+      return args;
+    }
+    Vec3 toward = attacker.location().position().subtract(at.position()).withY(0D);
+    if (toward.lengthSquared() < 1.0E-6D) {
+      return args;
+    }
+    Vec3 unit = toward.normalize();
+    return args.number("hx", unit.x()).number("hz", unit.z());
   }
 
   /** Flies {@code count} item sprites from {@code from} into {@code to}; false where fly-ins are not drawn. */

@@ -2,6 +2,7 @@ package art.arcane.adapt.bukkit.animation;
 
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwingAnimationType;
 import net.minecraft.world.item.component.SwingAnimation;
 import org.bukkit.craftbukkit.entity.CraftPlayer;
@@ -23,7 +24,7 @@ public final class ServerJabs {
   }
 
   private static Reader reader() {
-    // The 26.1.2 dev bundle exposes swing fields. Newer servers keep a fresh description for each swing.
+    // Since 26.3 the server keeps a fresh description for each swing.
     try {
       var lookup = MethodHandles.publicLookup();
       var method = LivingEntity.class.getMethod("getCurrentSwing");
@@ -41,11 +42,31 @@ public final class ServerJabs {
         }
       };
     } catch (NoSuchMethodException oldServer) {
-      return entity -> entity.swinging && entity.swingingArm == InteractionHand.MAIN_HAND
-          && entity.getMainHandItem().getSwingAnimation().type() == SwingAnimationType.STAB
-          ? entity.tickCount - entity.swingTime : null;
+      return legacyReader();
     } catch (IllegalAccessException failure) {
       throw new LinkageError("Could not access the current swing", failure);
+    }
+  }
+
+  // 26.1.2 and 26.2 expose swing fields and a single item animation.
+  private static Reader legacyReader() {
+    try {
+      var lookup = MethodHandles.publicLookup();
+      MethodHandle swinging = lookup.findGetter(LivingEntity.class, "swinging", boolean.class);
+      MethodHandle arm = lookup.findGetter(LivingEntity.class, "swingingArm", InteractionHand.class);
+      MethodHandle time = lookup.findGetter(LivingEntity.class, "swingTime", int.class);
+      MethodHandle animation = lookup.findVirtual(ItemStack.class, "getSwingAnimation", MethodType.methodType(SwingAnimation.class));
+      return entity -> {
+        try {
+          return (boolean) swinging.invokeExact(entity) && (InteractionHand) arm.invokeExact(entity) == InteractionHand.MAIN_HAND
+              && ((SwingAnimation) animation.invokeExact(entity.getMainHandItem())).type() == SwingAnimationType.STAB
+              ? entity.tickCount - (int) time.invokeExact(entity) : null;
+        } catch (Throwable failure) {
+          throw new LinkageError("Could not read the swing fields", failure);
+        }
+      };
+    } catch (ReflectiveOperationException failure) {
+      throw new LinkageError("Could not access the swing fields", failure);
     }
   }
 

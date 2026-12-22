@@ -38,8 +38,6 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
-import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.mutation.pairs.pickaxe.EndStoneRush;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -52,11 +50,14 @@ import art.arcane.adapt.platform.event.block.BlockDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.Set;
 
 public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Config> {
+  private static final Rgb CRYING_TINT = Rgb.of(0x8A2BE2);
   public static final Id ID = Id.adapt("pickaxe/obsidian_rush");
   private static final Id OBSIDIAN = Id.minecraft("obsidian");
   private static final Set<String> RUSH_PICKAXES = Set.of("diamond_pickaxe", "netherite_pickaxe");
@@ -138,22 +139,15 @@ public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Co
     }
 
     if (rush.surge(p, rushSpeedBonus(getAmplifier(context.level())), Borer.duration(this, p, durationTicks))) {
-      Rgb surge = CRYING_OBSIDIAN.equals(e.block().type()) ? Rgb.of(0x8A2BE2) : Rgb.of(0x3B2E5A);
       BlockRef struck = e.block();
-      AxeFidelity.cue(this, struck.center(), PickaxesDeclarations.CUE_FRACTURE, FxArgs.builder().color("color", surge)
-          .id("block", struck.type()).vector("direction", p.location().direction()).build(), FxPriority.TRANSITION,
-          FxKind.AESTHETIC, p, () -> {
-            Looks.gatherRig(this, p.location(), 0.7D, 2.2D, 10, surge, FxKind.AESTHETIC, p);
-            timeline(p, FxKind.AESTHETIC, p)
-                .duration(6)
-                .priority(FxPriority.TRANSITION)
-                .frame((fxE, tick, progress) -> {
-                  if (tick == 0 || tick == 2 || tick == 4) {
-                    fxE.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.5f, (float) (0.7D + (progress * 0.4D)));
-                  }
-                })
-                .start();
-          });
+      BlockStateRef state = struck.state();
+      Vec3 direction = p.location().direction();
+      Vec3 face = direction.multiply(-0.5D);
+      cue(struck.center(), new FxCue(PickaxesDeclarations.CUE_FRACTURE, FxArgs.builder().flag("surge", true)
+              .id("block", struck.type()).vector("direction", direction).build()), FxPriority.TRANSITION,
+          FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+              .particle(Particles.blockCrack(state), 4, face.x(), face.y(), face.z(), 0.15D, 0.05D)
+              .sound(Id.minecraft("block.glass.hit"), 0.45f, 0.6f));
     }
   }
 
@@ -170,14 +164,16 @@ public class PickaxeObsidianRush extends SimpleAdaptation<PickaxeObsidianRush.Co
     }
 
     addStat(p, "pickaxe.obsidian-rush.obsidian-mined", 1);
-    Rgb tint = CRYING_OBSIDIAN.equals(b.type()) ? Rgb.of(0x8A2BE2) : Rgb.of(0x2A2140);
-    cue(b.center(),
-        new FxCue(PickaxesDeclarations.CUE_FRACTURE,
-        FxArgs.builder().color("color", tint).id("block", b.type()).vector("direction",
-        p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-        .particle(Particles.blockCrack(b.state()), 8, 0, 0, 0, 0.2, 0.0)
-        .dustBurst(tint, 4, 0.2, 1.2f)
-        .sound(Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.7f, 1.2f));
+    boolean crying = CRYING_OBSIDIAN.equals(b.type());
+    cue(b.center(), new FxCue(PickaxesDeclarations.CUE_FRACTURE, FxArgs.builder().id("block", b.type())
+            .vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fallback) -> {
+          fallback.particle(Particles.blockCrack(b.state()), 8, 0, 0, 0, 0.2, 0.0);
+          if (crying) {
+            fallback.dustBurst(CRYING_TINT, 4, 0.2, 1.2f);
+          }
+          fallback.sound(Sounds.BLOCK_GLASS_BREAK, 0.35f, 0.55f);
+        });
   }
 
   @ConfigDescription("Gain a strong mining speed burst while mining obsidian with a diamond or netherite pickaxe.")

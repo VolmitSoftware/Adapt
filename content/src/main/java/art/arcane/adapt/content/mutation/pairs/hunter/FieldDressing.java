@@ -138,7 +138,7 @@ public final class FieldDressing extends PairAbility<FieldDressing.Config> {
   @ConfigDescription("Kill drops are dressed on the spot: bones to bone meal, string to wool, rotten flesh to leather.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Drop items converted per kill at levels 1, 2 and 3.", impact = "Higher values dress more of each kill.")
-    int[] itemsByLevel = {2, 4, 8};
+    int[] itemsByLevel = {4, 8, 16};
     @ConfigDoc(value = "Ticks the raw drop flies before it turns into its product where clients draw fly-ins.", impact = "Higher values show the change later.")
     int halfwayTicks = 6;
   }

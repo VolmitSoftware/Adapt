@@ -4,6 +4,7 @@ import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedIronFists;
 import art.arcane.adapt.content.skill.SkillNether;
 import art.arcane.adapt.content.skill.SkillSeaborne;
@@ -19,9 +20,11 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
+import art.arcane.adapt.testkit.RecordingFx;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
@@ -30,6 +33,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -223,5 +227,31 @@ class StealthAssassinateStrikeTest {
       }
     }
     throw new AssertionError("No adaptation " + type.getSimpleName());
+  }
+
+  @Test
+  void theWoundSitsOnTheVictimsNearSideAndTheExhaleFollowsTheStrike() {
+    learn("stealth", StealthAssassinate.class, 1);
+    List<AdaptEffectEvent> wounds = new ArrayList<>();
+    adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (Id.adapt("stealth/assassinate").equals(event.cue())) {
+        wounds.add(event);
+      }
+    });
+    FakeLiving zombie = target();
+
+    adapt.post(new EntityDamageByEntityEvent(zombie, player, player, DamageCause.ENTITY_ATTACK,
+        Id.minecraft("player_attack"), 9D, false, FinalDamage.IDENTITY));
+
+    assertThat(wounds).singleElement().satisfies((AdaptEffectEvent event) -> {
+      Loc at = event.location();
+      assertThat(at.x()).isBetween(1.5D - zombie.width() * 0.5D - TOLERANCE, 1.5D);
+      assertThat(at.y()).isCloseTo(61D + zombie.height() * 0.6D, within(TOLERANCE));
+      Vec3 direction = event.args().vector("direction", Vec3.ZERO);
+      assertThat(direction.y()).isZero();
+      assertThat(direction.length()).isCloseTo(1D, within(TOLERANCE));
+    });
+    assertThat(platform.fx().particles()).noneMatch((RecordingFx.Particle particle) ->
+        particle.spec().type().equals(Id.minecraft("crit")));
   }
 }

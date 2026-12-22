@@ -8,6 +8,7 @@ import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.Adapt;
 import art.arcane.adapt.engine.data.WorldData;
+import art.arcane.adapt.content.golem.GolemAnchor;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
@@ -45,6 +46,7 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.IronGolem;
+import org.bukkit.entity.Marker;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -107,7 +109,7 @@ public final class GolemancyDemoFixtures {
     private GolemancyDemoFixtures() {
     }
 
-    public static Cleared clearDemoState(World world, BoundingBox plate) {
+    public static Cleared clearDemoState(World world, BoundingBox volume) {
         List<Player> owners = demoOwners();
         stripNodeItems(owners);
         int golems = clearGolems(owners);
@@ -115,12 +117,12 @@ public final class GolemancyDemoFixtures {
         if (service.isEmpty()) {
             return new Cleared(golems, 0);
         }
-        Vector center = plate.getCenter();
+        Vector center = volume.getCenter();
         int nodes = 0;
-        for (NodeIndex.Entry entry : service.get().index().near(world.getUID(), center.getX(), center.getY(), center.getZ(), DemoScope.searchRadius(plate))) {
+        for (NodeIndex.Entry entry : service.get().index().near(world.getUID(), center.getX(), center.getY(), center.getZ(), DemoScope.searchRadius(volume))) {
             NodeKey key = entry.key();
             Player owner = Bukkit.getPlayer(entry.record().owner());
-            if (owner != null && DemoScope.ownsDemoState(owner.getName()) && DemoScope.contains(plate, key.x(), key.y(), key.z())
+            if (owner != null && DemoScope.ownsDemoState(owner.getName()) && DemoScope.contains(volume, key.x(), key.y(), key.z())
                 && service.get().remove(BukkitRefs.player(owner), key)) {
                 nodes++;
             }
@@ -185,6 +187,58 @@ public final class GolemancyDemoFixtures {
             }
         }
         throw new IllegalArgumentException("No golem tagged " + tag);
+    }
+
+    /** Bind existing storage and starting essence before a take. No tasks, damage or ability events are issued. */
+    public static String stock(Player owner, String tag, int points, String chestTag) {
+        GolemHandle golem = ownedGolem(owner, tag);
+        if (points < 0) {
+            throw new IllegalArgumentException("Starting essence cannot be negative");
+        }
+        if (!chestTag.equals("none")) {
+            Location chest = null;
+            for (Entity entity : owner.getWorld().getEntities()) {
+                if (entity instanceof Marker && entity.getScoreboardTags().contains(chestTag)
+                        && entity.getLocation().distanceSquared(owner.getLocation()) <= 32D * 32D) {
+                    if (chest != null) {
+                        throw new IllegalArgumentException("Ambiguous storage marker " + chestTag);
+                    }
+                    chest = entity.getLocation();
+                }
+            }
+            if (chest == null || (chest.getBlock().getType() != Material.CHEST
+                    && chest.getBlock().getType() != Material.ENDER_CHEST && chest.getBlock().getType() != Material.BARREL)) {
+                throw new IllegalArgumentException("No marked storage for " + chestTag);
+            }
+            golem.setHomeChest(GolemAnchor.of(owner.getWorld().getUID(), chest.getBlockX(), chest.getBlockY(), chest.getBlockZ()));
+        }
+        golem.setEssence(points);
+        return reserves(owner, tag);
+    }
+
+    public static String reserves(Player owner, String tag) {
+        GolemHandle golem = ownedGolem(owner, tag);
+        Mob mob = BukkitRefs.mob(golem.entity());
+        return "ADAPT_QA DEMO RESERVES " + tag + " essence=" + golem.state().essencePoints()
+                + " invisible=" + mob.isInvisible() + " silent=" + mob.isSilent();
+    }
+
+    private static GolemHandle ownedGolem(Player owner, String tag) {
+        GolemHandle result = null;
+        for (GolemHandle golem : loadedGolems(owner)) {
+            Mob mob = BukkitRefs.mob(golem.entity());
+            if (mob.getWorld() == owner.getWorld() && mob.getScoreboardTags().contains(tag)
+                    && mob.getLocation().distanceSquared(owner.getLocation()) <= 32D * 32D) {
+                if (result != null) {
+                    throw new IllegalArgumentException("Ambiguous golem tag " + tag);
+                }
+                result = golem;
+            }
+        }
+        if (result == null) {
+            throw new IllegalArgumentException("No owned golem with tag " + tag);
+        }
+        return result;
     }
 
     public static String warm() {

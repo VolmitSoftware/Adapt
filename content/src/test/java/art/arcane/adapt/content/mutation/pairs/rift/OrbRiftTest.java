@@ -40,12 +40,12 @@ class OrbRiftTest {
     bench.ability("rift", "enchanting", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("rift", "enchanting", AbilitySlot.SECOND, OrbRift.class)).isNotNull();
     Orb near = orb(4.5D);
-    Orb far = orb(8.5D);
+    Orb far = orb(10.5D);
 
     RiftArrivalMoves.pearl(bench, RiftArrivalMoves.far(bench));
 
     assertThat(near.location().distance(bench.player.location())).isLessThan(1D);
-    assertThat(far.location().x()).isEqualTo(8.5D);
+    assertThat(far.location().x()).isEqualTo(10.5D);
   }
 
   @Test

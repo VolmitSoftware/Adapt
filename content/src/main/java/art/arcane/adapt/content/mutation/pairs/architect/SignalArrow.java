@@ -6,83 +6,85 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.architect.ArchitectBuilds;
 import art.arcane.adapt.content.adaptation.architect.ArchitectWirelessRedstone;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
-import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
-import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
-/** Architect leading Ranged, third ability: an arrow hitting a target block you placed fires your Redstone Remotes. */
+/**
+ * Architect leading Ranged, third ability: an arrow hitting a lever or stone button you placed sends a Wireless Redstone
+ * pulse from it, as a Redstone Remote bound to it would. Wooden buttons are left out because vanilla arrows press them.
+ */
 public final class SignalArrow extends PairAbility<SignalArrow.Config> {
-  private static final Id TARGET = Id.minecraft("target");
-  private final PlacedBlocks targets = new PlacedBlocks(64);
+  private static final Set<Id> COMPONENTS = Set.of(Id.minecraft("lever"), Id.minecraft("stone_button"),
+      Id.minecraft("polished_blackstone_button"));
 
   public SignalArrow(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("redstone_torch"));
-    requires(ArchitectWirelessRedstone.ID);
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, byLevel(getConfig().reachByLevel, level), 1);
-    statLore(v, byLevel(getConfig().remotesByLevel, level), 2);
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(BlockPlaceEvent e) {
-    if (TARGET.equals(e.block().type()) && getActiveLevel(e.player()) > 0) {
-      targets.record(e.player(), e.block());
-    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ProjectileHitEvent e) {
     BlockRef hit = e.hitBlock();
     ProjectileRef arrow = e.projectile();
-    if (hit == null || arrow == null || !TARGET.equals(hit.type()) || !(arrow.shooter() instanceof PlayerRef player)
-        || !arrow.type().path().contains("arrow") || getActiveLevel(player) <= 0
-        || !targets.placedBy(hit, player.uuid())) {
+    if (hit == null || arrow == null || !COMPONENTS.contains(hit.type()) || !(arrow.shooter() instanceof PlayerRef player)
+        || !arrow.type().path().contains("arrow")) {
       return;
     }
-    fire(player, null, hit.center(), false);
-  }
-
-  @Handle
-  public void on(PlayerQuitEvent e) {
-    targets.forget(e.player().uuid());
+    int level = getActiveLevel(player);
+    double reach = byLevel(getConfig().reachByLevel, level);
+    if (level <= 0 || !hit.world().uid().equals(player.world().uid())
+        || hit.center().distanceSquared(player.location()) > reach * reach || !XpProvenance.wasPlaced(hit)) {
+      return;
+    }
+    fire(player, null, hit.center(), false, hit);
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    List<ItemRef> remotes = Remotes.bound(use.player(), byLevel(getConfig().reachByLevel, use.level()));
-    int most = byLevel(getConfig().remotesByLevel, use.level());
-    int sent = 0;
-    for (ItemRef remote : remotes) {
-      if (sent >= most) {
-        break;
-      }
-      if (Remotes.pulse(use.player(), remote, use.center().position())) {
-        sent++;
-      }
+    BlockRef hit = context(BlockRef.class);
+    ArchitectWirelessRedstone wireless = ArchitectBuilds.find(ArchitectWirelessRedstone.ID, ArchitectWirelessRedstone.class);
+    if (hit == null || wireless == null) {
+      return Outcome.MISSED;
     }
-    return sent > 0 ? Outcome.INSTANT : Outcome.MISSED;
+    wireless.pulseAt(use.player(), hit, mountFace(hit.state()), hit.center().position());
+    return Outcome.INSTANT;
   }
 
-  @ConfigDescription("An arrow hitting your own target block fires your Redstone Remotes.")
+  /** The side of the supporting block the lever or button sits on, where a remote bound to it sends its signal. */
+  private static BlockFace mountFace(BlockStateRef state) {
+    String face = state.property("face");
+    if ("floor".equals(face)) {
+      return BlockFace.UP;
+    }
+    if ("ceiling".equals(face)) {
+      return BlockFace.DOWN;
+    }
+    String facing = state.property("facing");
+    return facing == null ? BlockFace.UP : BlockFace.valueOf(facing.toUpperCase(Locale.ROOT));
+  }
+
+  @ConfigDescription("An arrow hitting a lever or stone button you placed fires a Wireless Redstone pulse.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Farthest a remote's bound block may be from you at levels 1, 2 and 3, in blocks.", impact = "Higher values reach farther machines.")
-    int[] reachByLevel = {32, 64, 96};
-    @ConfigDoc(value = "Most remotes one hit fires at levels 1, 2 and 3.", impact = "Higher values start more machines at once.")
-    int[] remotesByLevel = {1, 2, 3};
+    @ConfigDoc(value = "Farthest lever or button a shot can fire at levels 1, 2 and 3, in blocks.", impact = "Higher values work machines from farther away.")
+    int[] reachByLevel = {40, 64, 96};
 
     public Config() {
       cooldownMillisByLevel = new long[]{1_000L, 1_000L, 1_000L};

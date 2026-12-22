@@ -161,7 +161,7 @@ public final class CaveGarden extends PairAbility<CaveGarden.Config> {
   @ConfigDescription("Underground, the growth pulse ripens glow berries, spreads moss, lengthens dripstone and grows amethyst buds.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most cave blocks grown each pulse at levels 1, 2 and 3.", impact = "Higher values fill a cave faster.")
-    int[] blocksPerPulseByLevel = {1, 2, 3};
+    int[] blocksPerPulseByLevel = {3, 5, 8};
     @ConfigDoc(value = "Level from which amethyst buds grow on budding amethyst.", impact = "Lower values unlock amethyst sooner.")
     int amethystLevel = 3;
     @ConfigDoc(value = "Reach of the pulse around you, in blocks.", impact = "Higher values cover more of the cave.")

@@ -2,6 +2,7 @@ package art.arcane.adapt.testkit;
 
 import art.arcane.adapt.platform.entity.AnimalOps;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -39,7 +40,18 @@ public final class FakeAnimals implements AnimalOps {
   private final Map<UUID, LivingRef> provokers = new ConcurrentHashMap<>();
   private final Map<UUID, LivingRef> brainTargets = new ConcurrentHashMap<>();
   private final Map<UUID, DyeColor> collars = new ConcurrentHashMap<>();
-  private final Map<UUID, UUID> leashHolders = new ConcurrentHashMap<>();
+  private final Map<UUID, EntityRef> leashHolders = new ConcurrentHashMap<>();
+  private final Map<UUID, InventoryRef> packs = new ConcurrentHashMap<>();
+  private static final Id PIGLIN = Id.minecraft("piglin");
+  private static final Id GOLD_INGOT = Id.minecraft("gold_ingot");
+  private static final Id PANDA = Id.minecraft("panda");
+  private static final Id BEE = Id.minecraft("bee");
+  private static final Set<Id> ZOMBIFIABLE = Set.of(PIGLIN, Id.minecraft("piglin_brute"), Id.minecraft("hoglin"));
+  private final List<ItemRef> barterTable = new CopyOnWriteArrayList<>();
+  private final List<UUID> barterRolls = new CopyOnWriteArrayList<>();
+  private final Map<UUID, List<Id>> pandaGenes = new ConcurrentHashMap<>();
+  private final Set<UUID> zombificationImmune = ConcurrentHashMap.newKeySet();
+  private final Set<UUID> stungBees = ConcurrentHashMap.newKeySet();
 
   public FakeAnimals peaceful(Id type, Id... breedWith) {
     peacefulTypes.add(type);
@@ -71,9 +83,13 @@ public final class FakeAnimals implements AnimalOps {
     mobLoot = enabled;
   }
 
-  /** The entity holding {@code entity}'s lead, or null when it is not leashed. */
-  public UUID leashHolder(EntityRef entity) {
-    return leashHolders.get(entity.uuid());
+  /** Gives a donkey, mule or llama a chest holding {@code pack}, or takes the chest away when it is null. */
+  public void setPack(EntityRef entity, InventoryRef pack) {
+    if (pack == null) {
+      packs.remove(entity.uuid());
+    } else {
+      packs.put(entity.uuid(), pack);
+    }
   }
 
   public int loveTicks(EntityRef entity) {
@@ -167,8 +183,13 @@ public final class FakeAnimals implements AnimalOps {
     if (holder.world() == null || !holder.world().equals(entity.world())) {
       return false;
     }
-    leashHolders.put(entity.uuid(), holder.uuid());
+    leashHolders.put(entity.uuid(), holder);
     return true;
+  }
+
+  @Override
+  public EntityRef leashHolder(EntityRef entity) {
+    return entity == null ? null : leashHolders.get(entity.uuid());
   }
 
   @Override
@@ -178,7 +199,12 @@ public final class FakeAnimals implements AnimalOps {
 
   @Override
   public boolean carriesChest(EntityRef entity) {
-    return false;
+    return entity != null && packs.containsKey(entity.uuid());
+  }
+
+  @Override
+  public InventoryRef packInventory(EntityRef entity) {
+    return entity == null ? null : packs.get(entity.uuid());
   }
 
   @Override
@@ -336,5 +362,70 @@ public final class FakeAnimals implements AnimalOps {
   /** Entities that shook their head, in call order. */
   public List<UUID> headShakes() {
     return headShakes;
+  }
+
+  /** Sets the bartering table: each roll returns copies of {@code items}. */
+  public FakeAnimals barter(ItemRef... items) {
+    barterTable.clear();
+    barterTable.addAll(List.of(items));
+    return this;
+  }
+
+  @Override
+  public List<ItemRef> rollBarter(EntityRef piglin, ItemRef input, Random random) {
+    if (piglin == null || input == null || !PIGLIN.equals(piglin.type()) || !GOLD_INGOT.equals(input.type())) {
+      return List.of();
+    }
+    barterRolls.add(piglin.uuid());
+    return barterTable.stream().map(ItemRef::copy).toList();
+  }
+
+  /** Piglins that rolled a barter, in call order. */
+  public List<UUID> barterRolls() {
+    return List.copyOf(barterRolls);
+  }
+
+  @Override
+  public void setPandaGenes(EntityRef panda, Id main, Id hidden) {
+    if (panda != null && PANDA.equals(panda.type())) {
+      pandaGenes.put(panda.uuid(), List.of(main, hidden));
+    }
+  }
+
+  /** The main and hidden gene last set on the panda, or an empty list. */
+  public List<Id> pandaGenes(EntityRef panda) {
+    return pandaGenes.getOrDefault(panda.uuid(), List.of());
+  }
+
+  @Override
+  public void setImmuneToZombification(EntityRef entity, boolean immune) {
+    if (entity == null || !ZOMBIFIABLE.contains(entity.type())) {
+      return;
+    }
+    if (immune) {
+      zombificationImmune.add(entity.uuid());
+    } else {
+      zombificationImmune.remove(entity.uuid());
+    }
+  }
+
+  public boolean immuneToZombification(EntityRef entity) {
+    return zombificationImmune.contains(entity.uuid());
+  }
+
+  @Override
+  public void setHasStung(EntityRef bee, boolean stung) {
+    if (bee == null || !BEE.equals(bee.type())) {
+      return;
+    }
+    if (stung) {
+      stungBees.add(bee.uuid());
+    } else {
+      stungBees.remove(bee.uuid());
+    }
+  }
+
+  public boolean hasStung(EntityRef bee) {
+    return stungBees.contains(bee.uuid());
   }
 }

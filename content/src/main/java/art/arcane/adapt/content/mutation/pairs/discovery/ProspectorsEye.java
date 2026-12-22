@@ -126,7 +126,7 @@ public final class ProspectorsEye extends PassiveSurvey<ProspectorsEye.Config> {
     @ConfigDoc(value = "Reach of the ore outlines at levels 1, 2 and 3, in blocks.", impact = "Higher values outline ore farther away but scan more blocks.")
     int[] reachByLevel = {4, 6, 8};
     @ConfigDoc(value = "Ore of one kind you must have mined to see that kind, at levels 1, 2 and 3.", impact = "Lower values unlock ore kinds sooner.")
-    int[] minedPerFamilyByLevel = {128, 96, 64};
+    int[] minedPerFamilyByLevel = {48, 24, 12};
     @ConfigDoc(value = "Narrowest view alignment (cosine) that still outlines an ore.", impact = "Higher values only outline ore you look straight at.")
     double viewConeCos = 0.5D;
     @ConfigDoc(value = "Most ores outlined per pulse.", impact = "Lower values send fewer outlines.")

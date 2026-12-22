@@ -63,7 +63,7 @@ class PlatformSupportCatalogTest {
 
   @Test
   void nothingIsDisabledOrEmulatedOn26_4() throws IOException {
-    List<String> catalog = catalog("26.4", FakeGameContent.v26_4());
+    List<String> catalog = catalog("26.4.1", FakeGameContent.v26_4());
 
     assertThat(PlatformSupport.leftOut()).isEmpty();
     assertThat(catalog).allMatch((String row) -> row.equals(HEADER) || row.contains("\tworks\t"));

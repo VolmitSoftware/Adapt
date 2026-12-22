@@ -84,9 +84,46 @@ class GolemSpringboardTest extends GolemAbilityTest {
   }
 
   @Test
-  void landingBesideTheGolemHurtsAsUsual() {
+  void landingRightBesideYourGolemBounces() {
+    learn(1);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 0.5D, 0.5D);
+    double edge = golem.mob().width() * 0.5D;
+    bench.player.moveTo(new Loc(bench.world, 0.5D + edge + 1.4D, 61D, 0.5D));
+    bench.player.setFallDistance(8F);
+
+    EntityDamageEvent fall = land();
+
+    assertThat(fall.isCancelled()).as("a landing 1.4 blocks past the golem's edge no longer has to be on top of it").isTrue();
+    assertThat(bench.player.velocity().y()).isPositive();
+  }
+
+  @Test
+  void landingThreeBlocksPastTheEdgeHurtsAsUsual() {
     learn(3);
-    rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 6.5D, 0.5D);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 0.5D, 0.5D);
+    double edge = golem.mob().width() * 0.5D;
+    bench.player.moveTo(new Loc(bench.world, 0.5D + edge + 3D, 61D, 0.5D));
+    bench.player.setFallDistance(8F);
+
+    assertThat(land().isCancelled()).isFalse();
+  }
+
+  @Test
+  void sneakingBesideYourGolemHurtsAsUsual() {
+    learn(3);
+    rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 0.5D, 0.5D);
+    bench.player.moveTo(new Loc(bench.world, 1.5D, 61D, 0.5D));
+    bench.player.setSneaking(true);
+    bench.player.setFallDistance(8F);
+
+    assertThat(land().isCancelled()).isFalse();
+  }
+
+  @Test
+  void anotherPlayersGolemIsNoSpringboard() {
+    learn(3);
+    rig.golem(bench.platform.player("Stranger", 10.5D, 61D, 10.5D), GolemBody.IRON, GolemCoreType.GUARDIAN, 0.5D, 0.5D);
+    bench.player.moveTo(new Loc(bench.world, 1.5D, 61D, 0.5D));
     bench.player.setFallDistance(8F);
 
     assertThat(land().isCancelled()).isFalse();

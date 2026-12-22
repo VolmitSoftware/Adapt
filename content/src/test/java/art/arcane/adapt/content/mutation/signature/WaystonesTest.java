@@ -3,13 +3,16 @@ package art.arcane.adapt.content.mutation.signature;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.discovery.upgraded.Omniscience;
+import art.arcane.adapt.content.adaptation.rift.RiftTeleports;
 import art.arcane.adapt.content.adaptation.rift.upgraded.PocketRealm;
 import art.arcane.adapt.content.skill.SkillDiscovery;
 import art.arcane.adapt.content.skill.SkillRift;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.world.AdaptPlayer;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.player.PlayerLootGenerateEvent;
+import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.ChunkPos;
 import art.arcane.adapt.platform.value.Id;
@@ -24,6 +27,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -63,11 +67,12 @@ class WaystonesTest {
   }
 
   @Test
-  void theLevelCapsHowManyWaystonesStand() {
+  void theLevelCapsHowManyWaystonesStand() throws ReflectiveOperationException {
     prepare("rift", "discovery", 1);
     Waystones waystones = (Waystones) kit.adaptation("rift", "discovery", AbilitySlot.FIRST).getSignature();
     List<Omniscience.Structure> found = found();
     assertThat(found).hasSize(2);
+    setCaps(waystones, 1, 2, 3);
 
     waystones.run(player, found.get(0));
     waystones.run(player, found.get(1));
@@ -75,6 +80,48 @@ class WaystonesTest {
     assertThat(realm.waystone(player, found.get(0).id())).isNotNull();
     assertThat(realm.waystone(player, found.get(1).id())).isNull();
     assertThat(waystones.allowed(3)).isGreaterThan(waystones.allowed(2)).isGreaterThan(waystones.allowed(1));
+  }
+
+  @Test
+  void theDefaultCapsAreEightSixteenAndTwentyFour() {
+    prepare("rift", "discovery", 1);
+    Waystones waystones = (Waystones) kit.adaptation("rift", "discovery", AbilitySlot.FIRST).getSignature();
+
+    assertThat(waystones.allowed(1)).isEqualTo(8);
+    assertThat(waystones.allowed(2)).isEqualTo(16);
+    assertThat(waystones.allowed(3)).isEqualTo(24);
+  }
+
+  @Test
+  void waystonesNeverUseUpRiftAnchorSlots() throws ReflectiveOperationException {
+    prepare("rift", "discovery", 1);
+    Waystones waystones = (Waystones) kit.adaptation("rift", "discovery", AbilitySlot.FIRST).getSignature();
+    Field base = realm.getConfig().getClass().getDeclaredField("anchorsBase");
+    base.setAccessible(true);
+    base.setInt(realm.getConfig(), -100);
+    assertThat(realm.anchorCap(player)).as("one anchor slot").isEqualTo(1);
+    List<Omniscience.Structure> found = found();
+
+    waystones.run(player, found.get(0));
+    waystones.run(player, found.get(1));
+
+    assertThat(realm.waystone(player, found.get(0).id())).isNotNull();
+    assertThat(realm.waystone(player, found.get(1).id())).isNotNull();
+  }
+
+  @Test
+  void arrivingAtAWaystoneNamesTheStructure() {
+    prepare("rift", "discovery", 1);
+    Waystones waystones = (Waystones) kit.adaptation("rift", "discovery", AbilitySlot.FIRST).getSignature();
+    Omniscience.Structure village = found().getFirst();
+    waystones.run(player, village);
+    Loc column = new Loc(platform.world(), village.x() + 0.5D, 61D, village.z() + 0.5D);
+
+    RiftTeleports.travelling(player, column);
+    adapt.post(new PlayerTeleportEvent(player, player.location(), column, TeleportCause.PLUGIN));
+    platform.scheduler().advance(4);
+
+    assertThat(player.actionBars()).anyMatch((String line) -> line.contains(village.name()));
   }
 
   @Test
@@ -91,6 +138,12 @@ class WaystonesTest {
     waystones.run(player, village);
 
     assertThat(realm.anchors(player)).isEmpty();
+  }
+
+  private void setCaps(Waystones waystones, int... caps) throws ReflectiveOperationException {
+    Field field = waystones.getConfig().getClass().getDeclaredField("waystonesByLevel");
+    field.setAccessible(true);
+    field.set(waystones.getConfig(), caps);
   }
 
   private void prepare(String lead, String partner, int level) {

@@ -68,7 +68,7 @@ public final class FlowingPack extends PairAbility<FlowingPack.Config> {
   @ConfigDescription("Your Blade Flow stacks make your nearby pets' bites hit harder.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Radius around you in which pets share your flow at levels 1, 2 and 3, in blocks.", impact = "Higher values reach farther pets.")
-    double[] radiusByLevel = {8D, 10D, 12D};
+    double[] radiusByLevel = {12D, 18D, 24D};
     @ConfigDoc(value = "Share of your stacks the pets get at levels 1, 2 and 3.", impact = "Higher values give pets more of your flow.")
     double[] stackShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Extra bite damage per shared stack. 0.06 is 6%.", impact = "Higher values make the flow stronger.")

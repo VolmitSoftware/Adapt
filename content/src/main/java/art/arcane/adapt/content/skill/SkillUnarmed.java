@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationKit;
@@ -93,7 +94,7 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
   public SkillUnarmed() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFFFF55));
+    setColor(SkillMaterial.UNARMED.primary());
     setInterval(2579);
     registerAdaptation(UnarmedSuckerPunch.ID, UnarmedSuckerPunch::new);
     registerAdaptation(UnarmedPower.ID, UnarmedPower::new);
@@ -115,7 +116,7 @@ public class SkillUnarmed extends SimpleSkill<SkillUnarmed.Config> {
         .upgrade(UnbrokenCombo.ID, UnbrokenCombo::new,
             List.of(UnarmedComboChain.ID, UnarmedPressurePoint.ID, UnarmedDisarm.ID), Set.of())
         .upgrade(SeismicThrow.ID, SeismicThrow::new, List.of(UnarmedGrapple.ID, UnarmedShockwaveClap.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("entity.player.attack.strong"), Id.minecraft("block.wool.break"),
+        .sounds(SoundPalette.of(Id.minecraft("entity.player.attack.knockback"), Id.minecraft("entity.player.attack.strong"),
             Id.minecraft("item.armor.equip_generic"), Id.minecraft("block.wool.hit")))
         .tint(Rgb.of(0xf0b898))
         .build());

@@ -1,5 +1,3 @@
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import javax.inject.Inject
 import org.gradle.jvm.toolchain.JavaLauncher
 import org.gradle.jvm.toolchain.JavaLanguageVersion
@@ -12,9 +10,7 @@ abstract class ReleaseCompactionProcess {
 
 // Below this many bytes of headroom under the Spigot cap, verifyPackedHeadroom fails and names the largest payload groups.
 long headroomFloor = 50_000L
-File runtimeOrderSource = project.file('packaging/CompactRuntimeOrder.java')
 File headroomSource = project.file('packaging/PackedHeadroom.java')
-boolean compactRelease = providers.gradleProperty('compactRelease').map { it.toBoolean() }.getOrElse(false)
 def compaction = objects.newInstance(ReleaseCompactionProcess)
 Provider<JavaLauncher> launcher = javaToolchains.launcherFor {
     languageVersion = JavaLanguageVersion.of(25)
@@ -31,34 +27,6 @@ afterEvaluate {
     String classPath = [codeSource(packaging.loadClass('org.tukaani.xz.XZOutputStream')),
                         codeSource(packaging.loadClass('art.arcane.volmit.packaging.runtime.RuntimeContainer'))]
             .collect { File file -> file.absolutePath }.join(File.pathSeparator)
-
-    if (compactRelease) {
-        packedJar.configure { task ->
-            task.maximumBytes.set(Long.MAX_VALUE)
-            task.inputs.file(runtimeOrderSource).withPathSensitivity(PathSensitivity.RELATIVE)
-            task.doLast {
-                File artifact = task.outputJar.get().asFile
-                File temporary = new File(artifact.parentFile, "${artifact.name}.compacting")
-                try {
-                    compaction.execOperations.exec {
-                        executable = launcher.get().executablePath.asFile
-                        args '--class-path', classPath, runtimeOrderSource.absolutePath,
-                             artifact.absolutePath, temporary.absolutePath
-                    }
-                    if (!temporary.isFile() || temporary.length() > cap) {
-                        throw new GradleException("Packed Bukkit jar exceeds ${cap} bytes after compaction: ${temporary.length()}")
-                    }
-                    Files.move(temporary.toPath(), artifact.toPath(), StandardCopyOption.REPLACE_EXISTING,
-                            StandardCopyOption.ATOMIC_MOVE)
-                } catch (Exception failure) {
-                    Files.deleteIfExists(artifact.toPath())
-                    throw failure
-                } finally {
-                    Files.deleteIfExists(temporary.toPath())
-                }
-            }
-        }
-    }
 
     def verifyPackedHeadroom = tasks.register('verifyPackedHeadroom') {
         group = 'verification'

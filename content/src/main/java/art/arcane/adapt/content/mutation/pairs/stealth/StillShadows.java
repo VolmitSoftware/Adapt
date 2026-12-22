@@ -7,11 +7,16 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
-import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.adaptation.stealth.StealthCore;
@@ -19,6 +24,7 @@ import art.arcane.adapt.content.adaptation.stealth.StealthShadowmeld;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedFx;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.MobRef;
@@ -30,8 +36,11 @@ import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
+import art.arcane.adapt.platform.fx.ParticleData;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
@@ -47,11 +56,18 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class StillShadows extends PairAbility<StillShadows.Config> {
   private final Map<UUID, Field> domes = new ConcurrentHashMap<>();
   private static final Id SLOWNESS = Id.minecraft("slowness");
+  private static final Id CUE_RING = StealthDeclarations.cue("still_shadows");
+  private static final Id CUE_HOLD = StealthDeclarations.cue("still_hold");
+  private static final Id SAND = Id.minecraft("sand");
+  private static final Id FALLING_DUST = Id.minecraft("falling_dust");
+  private static final Id SAND_FALL = Id.minecraft("block.sand.fall");
 
   private final Map<UUID, Long> nextPulse = new ConcurrentHashMap<>();
   private final Map<UUID, List<Hold>> held = new ConcurrentHashMap<>();
   private final Map<UUID, Set<UUID>> spent = new ConcurrentHashMap<>();
   private final Set<UUID> stilling = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, FxAttach> rings = new ConcurrentHashMap<>();
+  private final Map<UUID, FxAttach> holdsShown = new ConcurrentHashMap<>();
 
   public StillShadows(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("cobweb"));
@@ -146,6 +162,12 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
           .args(FxArgs.builder().id("look", AdaptIds.Cues.STEALTH_STILL_DOME).number("alpha", 0D).build()).build())
           .ifPresent((Field opened) -> domes.put(player.uuid(), opened));
     }
+    FxAttach ring = rings.computeIfAbsent(player.uuid(), (UUID id) -> Fx.attachOwn(this, player,
+        new FxCue(CUE_RING, FxArgs.builder().number("radius", radius).build()), FxKind.AESTHETIC));
+    if (!ring.active()) {
+      fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).only(player)
+          .ring(sand(), radius, 6, 0.1D);
+    }
     int amplifier = byLevel(getConfig().slownessAmplifierByLevel, level);
     boolean freeze = level >= getConfig().projectilesFromLevel;
     int slowed = 0;
@@ -165,11 +187,13 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
       long now = System.currentTimeMillis();
       List<Hold> hanging = held.computeIfAbsent(player.uuid(), (UUID id) -> new CopyOnWriteArrayList<>());
       Set<UUID> done = spent.computeIfAbsent(player.uuid(), (UUID id) -> ConcurrentHashMap.newKeySet());
+      boolean changed = false;
       for (Hold hold : hanging) {
         if (hold.until() <= now || !hold.entity().isValid()) {
           hanging.remove(hold);
           done.add(hold.entity().uuid());
           letGo(hold.entity());
+          changed = true;
         }
       }
       for (EntityRef entity : player.world().entitiesIn(player.boundingBox().expand(radius),
@@ -182,12 +206,54 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
             entity.setVelocity(Vec3.ZERO);
             entity.setGravity(false);
           }
-          hanging.add(new Hold(entity, now + getConfig().maxHoldMillis));
+          hanging.add(new Hold(entity, now + getConfig().maxHoldMillis, entity.location().position()));
+          fx(entity.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).only(player)
+              .sound(SAND_FALL, 0.25F, 1.3F);
+          changed = true;
+        }
+      }
+      if (changed) {
+        showHolds(player, hanging);
+      }
+      FxAttach shown = holdsShown.get(player.uuid());
+      if (shown == null || !shown.active()) {
+        for (Hold hold : hanging) {
+          fx(hold.entity().location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).only(player)
+              .particle(sand(), 1, 0D, -0.2D, 0D, 0.05D, 0D);
         }
       }
     }
     List<Hold> hanging = held.get(player.uuid());
     return slowed > 0 || hanging != null && !hanging.isEmpty();
+  }
+
+  /** Keeps the owner's sand threads in step with what is held: opened on the first, updated, ended with the last. */
+  private void showHolds(PlayerRef player, List<Hold> hanging) {
+    if (hanging.isEmpty()) {
+      end(holdsShown.remove(player.uuid()));
+      return;
+    }
+    FxArgs.Builder args = FxArgs.builder().integer("count", hanging.size());
+    for (int index = 0; index < hanging.size(); index++) {
+      Hold hold = hanging.get(index);
+      args.entity("p" + index, hold.entity().uuid()).vector("at" + index, hold.at());
+    }
+    FxAttach shown = holdsShown.get(player.uuid());
+    if (shown == null) {
+      holdsShown.put(player.uuid(), Fx.attachOwn(this, player, new FxCue(CUE_HOLD, args.build()), FxKind.AESTHETIC));
+    } else {
+      shown.update(args.build());
+    }
+  }
+
+  private static ParticleSpec sand() {
+    return new ParticleSpec(FALLING_DUST, new ParticleData.Block(AdaptApi.platform().host().items().blockState(SAND)));
+  }
+
+  private static void end(@Nullable FxAttach attach) {
+    if (attach != null) {
+      attach.end();
+    }
   }
 
   private static boolean holding(List<Hold> hanging, EntityRef entity) {
@@ -208,6 +274,8 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
 
   private void release(PlayerRef player) {
     stilling.remove(player.uuid());
+    end(rings.remove(player.uuid()));
+    end(holdsShown.remove(player.uuid()));
     Field dome = domes.remove(player.uuid());
     if (dome != null) {
       dome.close();
@@ -231,6 +299,10 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
     }
     held.clear();
     spent.clear();
+    rings.values().forEach(FxAttach::end);
+    rings.clear();
+    holdsShown.values().forEach(FxAttach::end);
+    holdsShown.clear();
     nextPulse.clear();
     stilling.clear();
     super.unregister();
@@ -256,6 +328,6 @@ public final class StillShadows extends PairAbility<StillShadows.Config> {
     long maxHoldMillis = 10_000L;
   }
 
-  private record Hold(EntityRef entity, long until) {
+  private record Hold(EntityRef entity, long until, Vec3 at) {
   }
 }

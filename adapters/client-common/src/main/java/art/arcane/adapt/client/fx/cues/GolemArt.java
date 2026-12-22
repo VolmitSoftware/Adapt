@@ -51,6 +51,12 @@ final class GolemArt {
      */
     static void rope(Slots k, int first, int pieces, Vec3 from, Vec3 to, double bow, double reach, double width, double flow,
                      int tint, double alpha) {
+        rope(k, STRAND, first, pieces, from, to, bow, reach, width, flow, tint, alpha);
+    }
+
+    /** {@link #rope} drawn in {@code texture} instead of the strand. */
+    static void rope(Slots k, Id texture, int first, int pieces, Vec3 from, Vec3 to, double bow, double reach, double width,
+                     double flow, int tint, double alpha) {
         double shown = Math.max(0.0D, Math.min(1.0D, reach));
         double run = 0.0D;
         Vec3 last = point(from, to, bow, 0.0D);
@@ -61,7 +67,7 @@ final class GolemArt {
             double length = span.length();
             if (length > 1.0E-4D) {
                 double v = run / STRAND_BLOCKS - flow;
-                k.mesh(first + piece, WorldMeshes.lathe(STRAND, last, new double[]{width, width}, new double[]{length, 0.0D})
+                k.mesh(first + piece, WorldMeshes.lathe(texture, last, new double[]{width, width}, new double[]{length, 0.0D})
                         .axis(span).segments(6).rows(v + length / STRAND_BLOCKS, v).tint(tint).alpha(alpha));
             }
             run += length;
@@ -76,6 +82,22 @@ final class GolemArt {
 
     private static Vec3 point(Vec3 from, Vec3 to, double bow, double t) {
         return from.add(to.subtract(from).multiply(t)).add(0.0D, bow * Math.sin(Math.PI * t), 0.0D);
+    }
+
+    /** The level heading of a Minecraft yaw in degrees: 0 faces +z, 90 faces -x. */
+    static Vec3 heading(double yaw) {
+        double radians = Math.toRadians(yaw);
+        return new Vec3(-Math.sin(radians), 0.0D, Math.cos(radians));
+    }
+
+    /** The angle {@link WorldMeshes.Mesh#sweep} reads for a level direction: 0 along +x, turning toward -z. */
+    static double sweepAngle(Vec3 direction) {
+        return Math.atan2(-direction.z(), direction.x());
+    }
+
+    /** The level unit vector at a {@link WorldMeshes.Mesh#sweep} angle. */
+    static Vec3 atAngle(double angle) {
+        return new Vec3(Math.cos(angle), 0.0D, -Math.sin(angle));
     }
 
     /** Fades in over {@code in} ticks from the start and out over {@code out} ticks before {@code lifetime}. */

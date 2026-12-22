@@ -1,9 +1,15 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.AdaptationDamageTargets;
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -22,6 +28,7 @@ import art.arcane.adapt.content.adaptation.axe.AxePreferences;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataHolder;
@@ -32,12 +39,16 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.display.Billboard;
+import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
@@ -48,8 +59,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /**
  * What the Axes abilities read from the adaptations they build on: parent levels on a mutated line, thrown axes and
@@ -58,12 +76,22 @@ import java.util.function.Predicate;
 public final class AxesKit {
   private static final Id SNOWBALL = Id.minecraft("snowball");
   private static final Id IRON_AXE = Id.minecraft("iron_axe");
+  private static final Id UNBREAKING = Id.minecraft("unbreaking");
   private static final String RECOVERY_PREFIX = "throwing_axe_recovery_";
   private static final Id SUNDER_KEY = Id.of("adapt", "upgraded-axes-sundering-cleave");
   private static final String BARK_SLOT = "bark";
   private static final double BARK_POINTS = 4D;
   private static final long GONE_CHECK_TICKS = 5L;
   private static final int GONE_CHECKS = 240;
+  /** Where a returning axe ends: the thrower's body centre. */
+  public static final double RETURN_HEIGHT = 0.9D;
+  private static final double RETURN_LIFT = 0.6D;
+  private static final double PLAIN_SOUND_REACH = 16D;
+
+  private static final Map<Id, ToDoubleFunction<PlayerRef>> CLEAVE_RADII = new ConcurrentHashMap<>();
+  private static final Map<Id, BiFunction<PlayerRef, LivingRef, List<LivingRef>>> CLEAVE_TARGETS = new ConcurrentHashMap<>();
+  private static final Map<Id, BiPredicate<PlayerRef, ItemRef>> AXE_ALSO = new ConcurrentHashMap<>();
+  private static final Map<String, Subscription> SUBSCRIPTIONS = new ConcurrentHashMap<>();
 
   private AxesKit() {
   }
@@ -282,6 +310,55 @@ public final class AxesKit {
     }
   }
 
+  /**
+   * For players whose client draws no cues: the axe as an item display arcing from {@code from} to the player's body
+   * centre over {@code ticks}, spinning, then {@code arrive} runs once at the player.
+   */
+  public static void returnArc(PairAbility<?> owner, PlayerRef player, ItemRef axe, Loc from, int ticks, Runnable arrive) {
+    int span = Math.max(2, ticks);
+    DisplayRig rig = axe == null || axe.isEmpty() ? null
+        : DisplayRig.open(owner, from, 32D, span + 2, FxKind.AESTHETIC, player, DisplayRig::fallbackViewer);
+    if (rig == null) {
+      arrive.run();
+      return;
+    }
+    Vec3 home = player.location().add(0D, RETURN_HEIGHT, 0D).position().subtract(rig.anchor().position());
+    ItemDisplayRef shown = rig.item(axe, arcPose(home, 0D), Billboard.FIXED, null);
+    if (shown == null) {
+      rig.close();
+      arrive.run();
+      return;
+    }
+    rig.reveal();
+    for (int step = 2; step <= span; step += 2) {
+      double t = Math.min(1D, step / (double) span);
+      rig.later(step - 1, () -> rig.pose(shown, arcPose(home, t), 2));
+    }
+    rig.later(span, () -> {
+      rig.close();
+      arrive.run();
+    });
+  }
+
+  /** Plays {@code sound} at {@code at} to the players within 16 blocks whose client draws no cues. */
+  public static void plainSound(ContentComponent owner, Loc at, @Nullable PlayerRef cause, Id sound, float volume, float pitch) {
+    if (at == null || at.world() == null) {
+      return;
+    }
+    for (PlayerRef viewer : at.world().players()) {
+      Loc stands = viewer.location();
+      if (stands != null && stands.distanceSquared(at) <= PLAIN_SOUND_REACH * PLAIN_SOUND_REACH && DisplayRig.fallbackViewer(viewer)) {
+        Fx.now(owner, at, FxPriority.TRAIL, FxKind.AESTHETIC, cause).only(viewer).sound(sound, volume, pitch);
+      }
+    }
+  }
+
+  private static Transform arcPose(Vec3 home, double t) {
+    Vec3 at = home.multiply(t).add(0D, Math.sin(Math.PI * t) * RETURN_LIFT, 0D);
+    Quat spin = Quat.axisAngle(0F, 0F, 1F, (float) (t * Math.PI * 4D));
+    return new Transform(at, spin, new Vec3(0.6D, 0.6D, 0.6D), Quat.IDENTITY);
+  }
+
   /** Whether Throwing Axe still keeps a recovery stamp for the axe riding {@code projectile}. */
   public static boolean stamped(PlayerRef player, UUID projectile) {
     return player.data().has(stamp(recoveryKey(projectile)));
@@ -301,6 +378,20 @@ public final class AxesKit {
     return held;
   }
 
+
+  /**
+   * Replaces the axe Throwing Axe's recovery stamp holds for {@code projectile} with {@code axe}, so that copy is the
+   * one handed back. False, and nothing stamped, when there was no stamp to rewrite.
+   */
+  public static boolean restamp(PlayerRef player, UUID projectile, ItemRef axe) {
+    DataKey<byte[]> stamp = stamp(recoveryKey(projectile));
+    DataHolder data = player.data();
+    if (!data.has(stamp)) {
+      return false;
+    }
+    data.set(stamp, AdaptApi.platform().host().items().serialize(axe));
+    return true;
+  }
 
   /** The axe riding the thrown axe {@code projectile}, read from its recovery stamp; null when there is none. */
   public static @Nullable ItemRef carriedAxe(PlayerRef player, UUID projectile) {
@@ -398,14 +489,31 @@ public final class AxesKit {
   public static int addBark(PlayerRef player, int count) {
     AxeBarkHide bark = barkHide();
     int level = bark == null ? 0 : bark.getActiveLevel(player);
-    if (level <= 0 || count <= 0) {
+    return level <= 0 ? 0 : addBark(player, bark, level, count, bark.getGracePeriodTicks(level));
+  }
+
+  /**
+   * Adds {@code count} Bark Hide stacks held for {@code holdTicks} in place of Bark Hide's chop grace, still capped by
+   * its level cap; the stacks actually added, 0 without Bark Hide.
+   */
+  public static int addBark(PlayerRef player, int count, int holdTicks) {
+    AxeBarkHide bark = barkHide();
+    int level = bark == null ? 0 : bark.getActiveLevel(player);
+    return level <= 0 ? 0 : addBark(player, bark, level, count, Math.max(1, holdTicks));
+  }
+
+  private static int addBark(PlayerRef player, AxeBarkHide bark, int level, int count, int holdTicks) {
+    if (count <= 0) {
       return 0;
     }
     long now = System.currentTimeMillis();
     int grace = bark.getGracePeriodTicks(level);
     int current = AxeBarkHide.currentStacks(bark.states.get(player.uuid()), now, grace * 50L);
     int next = Math.min(bark.getAbsorptionCap(level), current + count);
-    bark.states.put(player.uuid(), new AxeBarkHide.BarkState(next, now, false));
+    // The stacks decay grace ticks after the last work, so a hold is written as work done that far ahead.
+    long lastWork = now + (holdTicks - grace) * 50L;
+    bark.states.put(player.uuid(), new AxeBarkHide.BarkState(next, lastWork, false));
+    grace = holdTicks;
     double points = AxeBarkHide.absorptionPoints(next);
     if (!AxeFidelity.barkHide(player, next, grace) && absorptionCeiling(player)) {
       AdaptAttributeService.get().applyTimed(player, bark.getId().toString(), BARK_SLOT, Attributes.MAX_ABSORPTION, points,
@@ -436,23 +544,197 @@ public final class AxesKit {
   }
 
   /**
-   * The creatures Sundering Cleave's arc strikes besides {@code primary} on this axe hit, found the way it finds them;
-   * empty without it.
+   * The creatures Sundering Cleave's arc strikes besides {@code primary} on this axe hit, as it finds them: its cone out
+   * to {@link #cleaveRadius}, where targets past its own radius need line of sight from {@code primary}, then the extra
+   * targets of {@link #onCleaveTargets}. Empty without it.
    */
   public static List<LivingRef> cleaveTargets(AxeCleaveArc arc, PlayerRef player, LivingRef primary) {
     SunderingCleave cleave = sunderingCleave(player);
     if (cleave == null) {
       return List.of();
     }
-    return arc.targets(player, primary, cleave.getConfig().radius, cleave.getHalfArcDegrees(cleave.getActiveLevel(player)),
+    double base = cleave.getConfig().radius;
+    double radius = cleaveRadius(player);
+    List<LivingRef> found = arc.targets(player, primary, radius, cleave.getHalfArcDegrees(cleave.getActiveLevel(player)),
         cleave.getConfig().maxTargets, cleave.preferenceEnabled(player, AxePreferences.PLAYERS),
-        cleave.preferenceEnabled(player, AxePreferences.IGNORE_PASSIVE));
+        cleave.ignoresPassive(player));
+    List<LivingRef> targets = new ArrayList<>(found.size());
+    Set<UUID> seen = new HashSet<>();
+    seen.add(primary.uuid());
+    seen.add(player.uuid());
+    Vec3 at = primary.location().position();
+    for (LivingRef target : found) {
+      if (radius <= base || target.location().position().distanceSquared(at) <= base * base
+          || primary.hasLineOfSight(target)) {
+        targets.add(target);
+        seen.add(target.uuid());
+      }
+    }
+    for (BiFunction<PlayerRef, LivingRef, List<LivingRef>> provider : CLEAVE_TARGETS.values()) {
+      List<LivingRef> extra = provider.apply(player, primary);
+      if (extra == null) {
+        continue;
+      }
+      for (LivingRef target : extra) {
+        if (target != null && !target.isDead() && seen.add(target.uuid()) && extraAllowed(cleave, player, target)) {
+          targets.add(target);
+        }
+      }
+    }
+    return targets;
   }
 
-  /** Sundering Cleave's arc radius for the player, or Cleave's default reach without it. */
+  private static boolean extraAllowed(SunderingCleave cleave, PlayerRef player, LivingRef target) {
+    if (target instanceof PlayerRef) {
+      if (!cleave.preferenceEnabled(player, AxePreferences.PLAYERS)) {
+        return false;
+      }
+    } else if (TargetRules.claimed(target)) {
+      return false;
+    }
+    return AdaptationDamageTargets.allows(target, cleave.ignoresPassive(player))
+        && TargetRules.harmable(cleave, player, target);
+  }
+
+  /** Sundering Cleave's arc radius for the player, or Cleave's default reach without it, raised by {@link #onCleaveRadius}. */
   public static double cleaveRadius(PlayerRef player) {
     SunderingCleave cleave = sunderingCleave(player);
-    return cleave == null ? 3D : cleave.getConfig().radius;
+    double radius = cleave == null ? 3D : cleave.getConfig().radius;
+    for (ToDoubleFunction<PlayerRef> provider : CLEAVE_RADII.values()) {
+      radius = Math.max(radius, provider.applyAsDouble(player));
+    }
+    return radius;
+  }
+
+  /**
+   * Lets {@code owner} raise the player's Sundering Cleave radius; the largest provided radius wins, and targets past
+   * the base radius need line of sight from the struck target. Registering again replaces the earlier provider.
+   */
+  public static void onCleaveRadius(PairAbility<?> owner, ToDoubleFunction<PlayerRef> radius) {
+    CLEAVE_RADII.put(owner.getId(), radius);
+  }
+
+  static void removeCleaveRadius(PairAbility<?> owner) {
+    CLEAVE_RADII.remove(owner.getId());
+  }
+
+  /**
+   * Lets {@code owner} add targets to a Sundering Cleave swing's arc, deduplicated and capped by the provider; extras
+   * still pass the damage, PvP and passive rules, the player's allies are spared and creatures {@link TargetRules#claimed}
+   * (other than players) are dropped.
+   */
+  public static void onCleaveTargets(PairAbility<?> owner, BiFunction<PlayerRef, LivingRef, List<LivingRef>> extra) {
+    CLEAVE_TARGETS.put(owner.getId(), extra);
+  }
+
+  /**
+   * Hears every axe swing Sundering Cleave handles, once, after its arc targets are found; arc strikes never call it
+   * again. Registering again under the same owner replaces the earlier listener.
+   */
+  public static void onCleave(PairAbility<?> owner, BiConsumer<PlayerRef, SunderingCleave.Cleave> listener) {
+    keep(owner, "cleave", SunderingCleave.onCleave(listener));
+  }
+
+  /**
+   * Hears Sundering Cleave's marks gain stacks from a swing, its arc, a throw or a hook call. Registering again under
+   * the same owner replaces the earlier listener.
+   */
+  public static void onShred(PairAbility<?> owner, SunderingCleave.ShredListener listener) {
+    keep(owner, "shred", SunderingCleave.onShred(listener));
+  }
+
+  private static void keep(PairAbility<?> owner, String event, Subscription subscription) {
+    Subscription old = SUBSCRIPTIONS.put(owner.getId() + "#" + event, subscription);
+    if (old != null) {
+      old.cancel();
+    }
+  }
+
+  /**
+   * Adds {@code stacks} Sunder stacks through the attacker's Sundering Cleave; the stacks the target gained, 0 without
+   * it.
+   */
+  public static int addSunder(PlayerRef attacker, LivingRef target, int stacks) {
+    SunderingCleave cleave = sunderingCleave(attacker);
+    if (cleave == null || stacks <= 0) {
+      return 0;
+    }
+    int before = cleave.stacks(attacker, target);
+    cleave.shred(attacker, target, stacks);
+    return Math.max(0, cleave.stacks(attacker, target) - before);
+  }
+
+  /**
+   * Hits {@code target} for {@code damage} as the player with {@code weapon}, which need not be in hand: ability damage
+   * under the PvP, protection and ally rules, then, when the weapon counts as an axe and the player holds Sundering
+   * Cleave, its shred and arc at their level. Charges one durability to {@code weapon} (Unbreaking applies, never
+   * breaking it), which the caller writes back when it passed a copy. False and nothing done when the target may not be
+   * hit or no Sundering Cleave is registered to answer for the rules.
+   */
+  public static boolean strikeWith(PlayerRef player, ItemRef weapon, LivingRef target, double damage) {
+    SunderingCleave rules = PairAbility.owned(SunderingCleave.ID, SunderingCleave.class);
+    if (rules == null || damage <= 0D || target.isDead() || !target.isValid()
+        || !TargetRules.harmable(rules, player, target)) {
+      return false;
+    }
+    AbilityDamage.deal(target, damage, player);
+    SunderingCleave cleave = sunderingCleave(player);
+    if (cleave != null && countsAsAxe(player, weapon)) {
+      int level = cleave.getActiveLevel(player);
+      cleave.cleave(player, target, damage, level, cleave.getDamageShare(level), cleave.getMaxTargets());
+    }
+    wear(weapon);
+    return true;
+  }
+
+  private static void wear(ItemRef weapon) {
+    if (weapon == null || weapon.isEmpty() || weapon.isUnbreakable() || weapon.maxDamage() <= 0
+        || weapon.damage() >= weapon.maxDamage() - 1) {
+      return;
+    }
+    int unbreaking = weapon.enchantmentLevel(UNBREAKING);
+    if (unbreaking > 0 && ThreadLocalRandom.current().nextInt(unbreaking + 1) != 0) {
+      return;
+    }
+    weapon.setDamage(weapon.damage() + 1);
+  }
+
+  /** Whether an item counts as an axe for the player's Sundering Cleave swings and axe pair hits. */
+  public static boolean countsAsAxe(PlayerRef player, ItemRef item) {
+    if (ItemKinds.isAxe(item)) {
+      return true;
+    }
+    if (item == null || item.isEmpty()) {
+      return false;
+    }
+    for (BiPredicate<PlayerRef, ItemRef> also : AXE_ALSO.values()) {
+      if (also.test(player, item)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Lets {@code owner} count more items as axes in {@link #countsAsAxe}; Shield Splitter and the vanilla shield
+   * disable keep the plain axe test. Registering again replaces the earlier rule.
+   */
+  public static void extendAxe(PairAbility<?> owner, BiPredicate<PlayerRef, ItemRef> also) {
+    AXE_ALSO.put(owner.getId(), also);
+  }
+
+  static void removeAxeExtension(PairAbility<?> owner) {
+    AXE_ALSO.remove(owner.getId());
+  }
+
+  /** Whether the player was sneaking as they threw the axe riding {@code projectile}, on either throw path. */
+  public static boolean thrownSneaking(PlayerRef player, UUID projectile) {
+    return AxeThrow.thrownSneaking(player.uuid(), projectile);
+  }
+
+  /** Whether one of the player's thrown axes is still away. */
+  public static boolean inFlight(PlayerRef player) {
+    return AxeThrow.inFlight(player.uuid());
   }
 
   /** Cue arguments for a sweep arc in front of {@code player}: radius, span and the facing yaw. */

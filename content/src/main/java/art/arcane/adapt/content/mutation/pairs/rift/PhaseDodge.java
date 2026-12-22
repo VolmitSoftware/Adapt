@@ -136,7 +136,7 @@ public final class PhaseDodge extends PairAbility<PhaseDodge.Config> {
   @ConfigDescription("With empty hands, a melee hit can pass through you as you phase a step aside.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a melee hit passes through you at levels 1, 2 and 3, from 0 to 1.", impact = "Higher values dodge more hits.")
-    double[] chanceByLevel = {0.10D, 0.15D, 0.20D};
+    double[] chanceByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "How far the dodge moves you to the side, in blocks.", impact = "Higher values put more room between you and the attacker.")
     double stepBlocks = 1.5D;
 

@@ -122,7 +122,7 @@ public final class TrailPearl extends PairAbility<TrailPearl.Config> {
     double[] rangeByLevel = {24D, 32D, 48D};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 25_000L, 20_000L};
+      cooldownMillisByLevel = new long[]{18_000L, 14_000L, 9000L};
     }
   }
 }

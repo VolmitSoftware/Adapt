@@ -8,18 +8,14 @@ import art.arcane.adapt.api.declare.CustomEffect;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.declare.EntityKind;
 import art.arcane.adapt.api.declare.EntityStyle;
-import art.arcane.adapt.api.declare.ItemComponent;
 import art.arcane.adapt.api.declare.SkillPalette;
 import art.arcane.adapt.api.fx.AdaptParticles;
 import art.arcane.adapt.api.input.Binding;
 import art.arcane.adapt.api.input.Gesture;
 import art.arcane.adapt.api.input.VanillaAction;
-import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneKernels;
 import art.arcane.adapt.content.declare.AdaptIds;
-import art.arcane.adapt.platform.data.DataCodec;
-import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -39,7 +35,6 @@ public final class SeaborneDeclarations {
   public static final class Cues {
     public static final Id SWIM = id("swim");
     public static final Id BLOOD_RETURN = coded("blood_return");
-    public static final Id TRIDENT_WRENCH = coded("trident_wrench");
     public static final Id INK_TRAIL = coded("ink_trail");
     public static final Id STORM_BITE = coded("storm_bite");
     public static final Id THUNDER_FIST = coded("thunder_fist");
@@ -47,21 +42,22 @@ public final class SeaborneDeclarations {
     public static final Id CATCH_FLY = coded("catch_fly");
     public static final Id MUD_CLOUD = coded("mud_cloud");
     public static final Id CHUM_SINK = coded("chum_sink");
-    public static final Id POND_RIPPLE = coded("pond_ripple");
+    public static final Id PIER_DRIVER = coded("pier_driver");
     public static final Id CORAL_GROW = coded("coral_grow");
     public static final Id CRACK_BUBBLES = coded("crack_bubbles");
     public static final Id AIR_RISE = coded("air_rise");
     public static final Id BRINE_DROPS = coded("brine_drops");
-    public static final Id RELIC_GLOW = coded("relic_glow");
-    public static final Id STUDY_GLYPH = coded("study_glyph");
-    public static final Id WET_SPLASH = coded("wet_splash");
+    public static final Id SONAR_TRIDENT = coded("sonar_trident");
+    public static final Id TIDE_OF_KNOWLEDGE = coded("tide_of_knowledge");
+    public static final Id TAUGHT_TINES = coded("taught_tines");
+    public static final Id FLOODGATE = coded("floodgate");
     public static final Id RAIN_FEED = coded("rain_feed");
     public static final Id SHELL_THICKEN = coded("shell_thicken");
     public static final Id TIDE_SPIRAL = coded("tide_spiral");
     public static final Id BRINE_SHEEN = coded("brine_sheen");
     public static final Id LUCKY_BITE = coded("lucky_bite");
     public static final Id ARROW_RETURN = coded("arrow_return");
-    public static final Id REEF_SHARDS = coded("reef_shards");
+    public static final Id MASONS_TRIDENT = coded("masons_trident");
     public static final Id SURFACE_GASP = coded("surface_gasp");
     public static final Id DIVE_SEAL = coded("dive_seal");
     public static final Id BREATH_COLUMN = coded("breath_column");
@@ -81,7 +77,6 @@ public final class SeaborneDeclarations {
     public static final Id FORTUNE_SHIMMER = coded("fortune_shimmer");
     public static final Id FORTUNE_CATCH = coded("fortune_catch");
     public static final Id WRECK_SALVAGE = coded("wreck_salvage");
-    public static final Id CHART_UNFURL = coded("chart_unfurl");
     public static final Id TRIDENT_WAKE = coded("trident_wake");
     public static final Id TRIDENT_STRIKE = coded("trident_strike");
     public static final Id SEEK_STRIKE = coded("seek_strike");
@@ -92,31 +87,48 @@ public final class SeaborneDeclarations {
     public static final Id POTION_COAT = coded("potion_coat");
     public static final Id LANCE_IMPACT = coded("lance_impact");
     public static final Id JET_PUNCH_IMPACT = coded("jet_punch_impact");
-    public static final Id RAM_IMPACT = coded("ram_impact");
-    public static final Id WAKE_SHARE = coded("wake_share");
+    public static final Id RAIN_DILUTION = coded("rain_dilution");
+    public static final Id TIPPED_SPLASH = coded("tipped_splash");
+    public static final Id CLOUDBURST = coded("cloudburst");
     public static final Id MAELSTROM_SURGE = coded("maelstrom_surge");
-    public static final Id SURFACE_LAUNCH = coded("surface_launch");
-    public static final Id BREACH_LANDING = coded("breach_landing");
+    public static final Id STORM_DASH = coded("storm_dash");
+    public static final Id STORM_DASH_TRAIL = coded("storm_dash_trail");
+    public static final Id JAVELIN_RUN = coded("javelin_run");
+    public static final Id SKY_CURRENT = coded("sky_current");
     public static final Id LAVA_HAUL = coded("lava_haul");
-    public static final Id THUNDER_DASH_STRIKE = coded("thunder_dash_strike");
-    public static final Id STORM_CHAIN = coded("storm_chain");
+    public static final Id STORM_CHARGE = coded("storm_charge");
     public static final Id SUNDER_SHRED = coded("sunder_shred");
-    public static final Id FROST_LOCK = coded("frost_lock");
-    public static final Id FRAILTY_CURSE = coded("frailty_curse");
     public static final Id RIFT_EXIT = coded("rift_exit");
+    public static final Id BRINE_FILM = coded("brine_film");
+    public static final Id INK_CLOUD = coded("ink_cloud");
+    public static final Id STORMLORD_SOAK = coded("stormlord_soak");
+    public static final Id TIMBER_TIDE = coded("timber_tide");
+    public static final Id BREACH_BURST = coded("breach_burst");
+    public static final Id STORM_HATCHET = coded("storm_hatchet");
+    public static final Id ECHO_STRIKE = coded("echo_strike");
+    public static final Id GUTTING_CUT = coded("gutting_cut");
+    public static final Id SALVAGE_MEND = coded("salvage_mend");
+    public static final Id DROWNED_SIPHON = coded("drowned_siphon");
+    public static final Id SPADE_SPRAY = coded("spade_spray");
+    public static final Id RIPTIDE_MUSTER = coded("riptide_muster");
+    public static final Id HARPOON_TRAIL = coded("harpoon_trail");
+    public static final Id GUST_TRIDENT = coded("gust_trident");
+    public static final Id CURSED_INK = coded("cursed_ink");
+    public static final Id THUNDER_PYRE = coded("thunder_pyre");
+    public static final Id BOSUNS_HEAVE = coded("bosuns_heave");
+    public static final Id TRIDENT_GUARD = coded("trident_guard");
+    public static final Id SPRAY_SHIELD = coded("spray_shield");
+    public static final Id LIGHTNING_ROD = coded("lightning_rod");
     public static final Id DOLPHIN_KICK = id("dolphin_kick");
     public static final Id TIDE_DASH = id("tide_dash");
     public static final Id JET = id("jet");
-    public static final Id INK_VEIL = id("ink_veil");
     public static final Id RECALL = id("recall");
     public static final Id STORM = id("storm");
     public static final Id SALVAGE = id("salvage");
     public static final Id TIDE_SHRINE = id("tide_shrine");
     public static final Id BREACH = id("breach");
-    public static final Id CURRENT_WIND = id("current_wind");
     public static final Id ECHO_TRIDENT = id("echo_trident");
     public static final Id FROZEN_BOLT = id("frozen_bolt");
-    public static final Id JET_WAKE = id("jet_wake");
     public static final Id LAVA_JET = id("lava_jet");
     public static final Id LAVA_BOBBER = coded("lava_bobber");
     public static final Id LAVA_CATCH = coded("lava_catch");
@@ -127,9 +139,8 @@ public final class SeaborneDeclarations {
     public static final Id SEEK_LINE = id("seek_line");
     public static final Id HARPOON = id("harpoon");
     public static final Id TIPPED_TRIDENT = id("tipped_trident");
-    public static final Id BREATH_BANK = id("breath_bank");
+    public static final Id UNDERTOW_HOUR = id("undertow_hour");
     public static final Id KELP_GARDEN = id("kelp_garden");
-    public static final Id PROW_GUARD = id("prow_guard");
     public static final Id JET_DECOY = id("jet_decoy");
 
     private Cues() {
@@ -139,11 +150,9 @@ public final class SeaborneDeclarations {
   /** Static render layers on players and mobs. */
   public static final class Layers {
     public static final Id WATER_SHELL = LayerLook.declare(id("water_shell"), LayerLook.tint(Id.minecraft("water_still"), 0x993F76E4));
-    public static final Id SUNDER_CRACK = LayerLook.declare(id("sunder_crack"), LayerLook.crack(LayerLook.Anchor.CHEST));
-    public static final Id SOUL_INK = LayerLook.declare(id("soul_ink"), LayerLook.tint(Id.minecraft("black_concrete"), 0xB0202028));
-    public static final Id FROST = LayerLook.declare(id("frost"), LayerLook.tint(Id.minecraft("packed_ice"), 0xB0C8E8FF));
-    public static final Id POD = LayerLook.declare(id("pod"), LayerLook.aura(0x3F76E4));
-    public static final Id CHARGED = LayerLook.declare(id("charged"), LayerLook.aura(0x9FE8FF));
+    public static final Id SUNDER_CRACK = LayerLook.declare(id("sunder_crack"), LayerLook.ARMOR_CRACK);
+    public static final Id POD = LayerLook.declare(id("pod"), LayerLook.NONE);
+    public static final Id CHARGED = LayerLook.declare(id("charged"), LayerLook.NONE);
 
     private Layers() {
     }
@@ -197,20 +206,6 @@ public final class SeaborneDeclarations {
           Id.minecraft("luck"))
       .category(EffectCategory.BENEFICIAL).color(Rgb.of(0x59C27A)).build();
 
-  /** Charted Catch's chart: a registered item that carries the structure it points at. */
-  public static final CustomItem.Definition<CustomItem.Plain> SEA_CHART =
-      CustomItem.builder(AdaptIds.Items.SEA_CHART, Id.minecraft("paper")).maxStackSize(1).build();
-
-  /** Where a sea chart points: block x and z of the structure. */
-  public record ChartTarget(int x, int z) {
-  }
-
-  public static final DataCodec<ChartTarget> CHART_TARGET_CODEC = DataCodecs.map(DataCodecs.INT_ARRAY,
-      (ChartTarget target) -> new int[] {target.x(), target.z()},
-      (int[] stored) -> stored.length < 2 ? null : new ChartTarget(stored[0], stored[1]));
-  public static final ItemComponent.Definition<ChartTarget> CHART_TARGET =
-      ItemComponent.of(Id.adapt("chart_target"), CHART_TARGET_CODEC);
-
   private SeaborneDeclarations() {
   }
 
@@ -231,24 +226,22 @@ public final class SeaborneDeclarations {
     declarations.entityStyle(new EntityStyle(AdaptIds.EntityStyles.TIDE_DOME, EntityKind.FIELD,
         Id.minecraft("area_effect_cloud")));
     declarations.block(TIDE_SHRINE);
-    declarations.item(SEA_CHART);
-    declarations.component(CHART_TARGET);
     declarations.effect(TIDE_SIGHT);
     declarations.effect(BITTEN_LUCK);
     declarations.binding(Bindings.HYDRO_JET);
     declarations.binding(Bindings.TIDE_DASH);
     declarations.binding(Bindings.DOLPHIN_KICK);
     declarations.binding(Bindings.TIDE_MEDITATION);
-    declarations.motion(Kernels.HYDRO_JET, SeaborneKernels.hydroJet(Bindings.HYDRO_JET.id(), Cues.JET));
+    declarations.motion(Kernels.HYDRO_JET, SeaborneKernels.hydroJet(Bindings.HYDRO_JET.id(), Cues.JET, Cues.LAVA_JET));
     declarations.motion(Kernels.TIDE_DASH, SeaborneKernels.tideDash(Bindings.TIDE_DASH.id(), Cues.TIDE_DASH));
     declarations.motion(Kernels.DOLPHIN_KICK, SeaborneKernels.dolphinKick(Bindings.DOLPHIN_KICK.id(),
         Cues.DOLPHIN_KICK));
     declarations.motion(Kernels.SWIM, SeaborneKernels.swim());
     declarations.motion(Kernels.BREACH_LEAP, SeaborneKernels.breachLeap(Cues.BREACH));
-    for (Id cue : List.of(Cues.SWIM, Cues.DOLPHIN_KICK, Cues.TIDE_DASH, Cues.JET, Cues.INK_VEIL, Cues.RECALL,
-        Cues.STORM, Cues.SALVAGE, Cues.BREACH, Cues.CURRENT_WIND, Cues.ECHO_TRIDENT, Cues.FROZEN_BOLT,
-        Cues.JET_WAKE, Cues.LAVA_JET, Cues.LAVA_BOBBER, Cues.PEARL_RIDE, Cues.QUENCH, Cues.RIFT_HOOK,
-        Cues.RIPTIDE_CUT, Cues.SEEK_LINE, Cues.HARPOON, Cues.TIPPED_TRIDENT, Cues.BREATH_BANK, Cues.KELP_GARDEN, Cues.PROW_GUARD,
+    for (Id cue : List.of(Cues.SWIM, Cues.DOLPHIN_KICK, Cues.TIDE_DASH, Cues.JET, Cues.RECALL,
+        Cues.STORM, Cues.SALVAGE, Cues.BREACH, Cues.ECHO_TRIDENT, Cues.FROZEN_BOLT,
+        Cues.LAVA_JET, Cues.LAVA_BOBBER, Cues.PEARL_RIDE, Cues.QUENCH, Cues.RIFT_HOOK,
+        Cues.RIPTIDE_CUT, Cues.SEEK_LINE, Cues.HARPOON, Cues.TIPPED_TRIDENT, Cues.UNDERTOW_HOUR,Cues.KELP_GARDEN,
         Cues.JET_DECOY)) {
       declarations.cue(cue, source(cue));
       declared.add(cue);

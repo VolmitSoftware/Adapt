@@ -7,12 +7,18 @@ import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.projectile.ThrownHit;
 import art.arcane.adapt.api.projectile.ThrownPort;
 import art.arcane.adapt.api.projectile.ThrownSpec;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.fx.FieldVolumeRig;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.GameMode;
@@ -20,10 +26,13 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -33,8 +42,6 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
-
-import org.jetbrains.annotations.Nullable;
 
 /**
  * Smoke Pellet's cloud: pulses that blind everything inside the thrower may harm, hide and conceal the players in it,
@@ -51,10 +58,13 @@ public final class StealthSmoke {
   private static final Id GUNPOWDER = Id.minecraft("gunpowder");
   private static final double PELLET_SPEED = 1.3D;
   private static final int PELLET_TICKS = 60;
+  private static final int LAND_PUFFS = 6;
+  private static final Rgb SMOKE_GREY = new Rgb(140, 135, 148);
 
   private final PulseFx pulseFx;
   private final Adaptation<?> owner;
   private final ConcurrentHashMap<UUID, Long> concealmentLeases = new ConcurrentHashMap<>();
+  private final Set<CloudState> clouds = ConcurrentHashMap.newKeySet();
   private final AtomicBoolean closed = new AtomicBoolean();
   private final AtomicLong concealmentSequence = new AtomicLong();
 
@@ -84,13 +94,37 @@ public final class StealthSmoke {
     int lifetime = Math.max(1, pulses) * PULSE_INTERVAL_TICKS;
     Field field = FieldPort.current().open(center, FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius)
         .shape(FieldSpec.Shape.SPHERE, radius).lifetimeTicks(lifetime).owner(cause)
-        .blocksSight().args(StealthFx.shellless(look)).build()).orElse(null);
+        .blocksSight().args(StealthFx.smokeArgs(look, lifetime)).build()).orElse(null);
     if (field != null) {
-      StealthFx.smokeScreen(owner, center, radius, lifetime, look, cause);
+      FieldVolumeRig.pack(owner, center, FxKind.FUNCTIONAL, cause,
+          PackLook.sized(PackLook.VEIL_SMALL, PackLook.VEIL, PackLook.VEIL_LARGE, radius), null, SMOKE_GREY,
+          FieldSpec.Shape.SPHERE, radius, radius, lifetime);
     }
     CloudState cloud = new CloudState(cause, center, radius, pulses, field != null);
+    clouds.add(cloud);
     AdaptApi.scheduler().runAt(center, () -> cloudPulse(cloud));
     return field;
+  }
+
+  /**
+   * The pellet bursting at {@code at} into a cloud of {@code radius}: a smoke ring on the ground and puffs, dusted and
+   * sounded by {@code ammo} when it is a block. Plays once per cloud.
+   */
+  public void land(PlayerRef cause, Loc at, double radius, @Nullable Id ammo) {
+    FxCue cue = StealthFx.pelletLand(radius, ammo);
+    Id block = cue.args().id("block", null);
+    Id sound = cue.args().id("sound", null);
+    Fx.cue(owner, at, cue, FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause, (FxEmitter fallback) -> {
+      ParticleSpec puff = block == null ? Particles.LARGE_SMOKE
+          : Particles.blockCrack(AdaptApi.platform().host().items().blockState(block));
+      fallback.ring(puff, radius * 0.4D, LAND_PUFFS, 0.1D);
+      if (sound != null) {
+        fallback.sound(sound, 0.5F, 0.8F);
+      } else {
+        fallback.sound(Sounds.BLOCK_FIRE_EXTINGUISH, 0.5F, 0.65F);
+      }
+    });
+    StealthFx.pack(owner, at, cause, PackLook.VEIL_SMALL, SMOKE_GREY, Math.max(0.5D, radius * 0.4D), 6, null);
   }
 
   /**
@@ -132,6 +166,28 @@ public final class StealthSmoke {
     concealmentLeases.remove(player.uuid());
   }
 
+  /** Where one of this owner's clouds stands. */
+  public record Cloud(Loc center, double radius) {
+  }
+
+  /** The cloud of this owner that holds {@code player}, the one whose centre is nearest when several do; null outside all. */
+  public @Nullable Cloud cloudAround(PlayerRef player) {
+    Loc at = player.location();
+    CloudState holding = null;
+    double nearest = Double.MAX_VALUE;
+    for (CloudState cloud : clouds) {
+      if (!cloud.center.world().equals(at.world())) {
+        continue;
+      }
+      double distance = cloud.center.distanceSquared(at);
+      if (distance <= cloud.radius * cloud.radius && distance < nearest) {
+        holding = cloud;
+        nearest = distance;
+      }
+    }
+    return holding == null ? null : new Cloud(holding.center, holding.radius);
+  }
+
   static boolean currentConcealmentLease(Long currentLease, long expectedLease) {
     return currentLease != null && currentLease == expectedLease;
   }
@@ -144,11 +200,13 @@ public final class StealthSmoke {
   public void close() {
     closed.set(true);
     concealmentLeases.clear();
+    clouds.clear();
   }
 
   private void cloudPulse(CloudState cloud) {
     Loc center = cloud.center;
     if (closed.get() || cloud.pulsesLeft <= 0) {
+      clouds.remove(cloud);
       return;
     }
 
@@ -179,6 +237,8 @@ public final class StealthSmoke {
     cloud.pulsesLeft--;
     if (cloud.pulsesLeft > 0) {
       AdaptApi.scheduler().runAt(center, () -> cloudPulse(cloud), PULSE_INTERVAL_TICKS);
+    } else {
+      AdaptApi.scheduler().runAt(center, () -> clouds.remove(cloud), PULSE_INTERVAL_TICKS);
     }
   }
 

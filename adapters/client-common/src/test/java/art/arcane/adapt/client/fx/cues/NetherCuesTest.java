@@ -15,7 +15,6 @@ import java.util.Random;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NetherCuesTest {
@@ -233,31 +232,30 @@ class NetherCuesTest {
         }
     }
 
-    private static List<Drawn> launch(int age) {
+    private static Recorder drawn(java.util.function.Consumer<CueKit> look, int age, FxArgs args) {
         Recorder recorder = new Recorder();
-        NetherCues.skullLaunch(new CueKit(recorder, age, NetherCues.LAUNCH_TICKS, false, ANCHOR, FxArgs.EMPTY, 7,
-                Id.adapt("nether"), new Random(3L)));
-        return recorder.drawn;
+        look.accept(new CueKit(recorder, age, 1, true, ANCHOR, args, 7, Id.adapt("nether"), new Random(age)));
+        return recorder;
     }
 
     @Test
-    void skullLaunchBlastsAwayFromTheThrow() {
-        List<Drawn> burst = launch(0);
-        Vec3 sum = Vec3.ZERO;
-        for (Drawn drawn : burst) {
-            assertFalse(drawn.spec().type().equals(Id.minecraft("explosion")));
-            sum = sum.add(drawn.velocity());
-        }
-        assertFalse(burst.isEmpty());
-        assertTrue(sum.z() < 0.0D, "the burst goes back along the throw");
-        assertTrue(sum.y() < 0.0D, "and down");
-        assertEquals(0.0D, sum.x() / burst.size(), 0.05D);
+    void aHeldCreatureCarriesAStillFlameAtItsFeet() {
+        FxArgs args = FxArgs.builder().flag("member", true).integer("ticks", 40).build();
+        Recorder held = drawn(NetherCues::witheringHour, 10, args);
+        assertTrue(!held.meshes.isEmpty(), "soul flame at the feet");
     }
 
     @Test
-    void skullLaunchLeavesAWakeAfterTheBurst() {
-        for (int age = 1; age < NetherCues.LAUNCH_TICKS - 1; age++) {
-            assertFalse(launch(age).isEmpty(), "tick " + age);
-        }
+    void quickenedFlameRushesUpAndEndsInEmbers() {
+        FxArgs args = FxArgs.builder().number("damage", 12.0D).build();
+        assertTrue(!drawn(NetherPairCuesF::quickenedFlame, 1, args).meshes.isEmpty(), "flames and the clock ring");
+        Recorder burst = drawn(NetherPairCuesF::quickenedFlame, 5, args);
+        assertTrue(burst.drawn.stream().anyMatch((Drawn d) -> d.at().y() > ANCHOR.y()), "embers leave the chest");
+    }
+
+    @Test
+    void borrowedHeatPuffsAshAtTheOwnerWhenThePayerIsOutOfSight() {
+        Recorder puff = drawn(NetherPairCuesF::borrowedHeat, 0, FxArgs.EMPTY);
+        assertTrue(!puff.drawn.isEmpty() && puff.meshes.isEmpty());
     }
 }

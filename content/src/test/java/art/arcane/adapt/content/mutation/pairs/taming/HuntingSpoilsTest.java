@@ -35,7 +35,32 @@ class HuntingSpoilsTest {
   }
 
   @Test
-  void aPetsCowKillCanDropCookedBeef() {
+  void aMealFeedsThePackOnceEvenWhenTwoStacksCook() {
+    pets.learn(3);
+    pets.original("crafting", CraftingLeather.class, 1);
+    PetMob hunter = pets.wolf(1.5D, 0.5D);
+    PetMob companion = pets.wolf(3.5D, 0.5D);
+    hunter.setHealth(4D);
+    companion.setHealth(5D);
+    pets.kill(pets.animal("cow", 2.5D, 0.5D), hunter, FakeItem.of("beef"), FakeItem.of("beef"));
+
+    assertThat(hunter.health()).isEqualTo(12D);
+    assertThat(companion.health()).isEqualTo(13D);
+  }
+
+  @Test
+  void leatherAloneIsNotAMeal() {
+    pets.learn(3);
+    pets.original("crafting", CraftingLeather.class, 1);
+    PetMob hunter = pets.wolf(1.5D, 0.5D);
+    hunter.setHealth(4D);
+    pets.kill(pets.animal("cow", 2.5D, 0.5D), hunter, FakeItem.of("leather"));
+
+    assertThat(hunter.health()).isEqualTo(4D);
+  }
+
+  @Test
+  void aPetsCowKillAlwaysCooksBeefAtFullLevel() {
     pets.learn(3);
     pets.original("crafting", CraftingLeather.class, 1);
     PetMob wolf = pets.wolf(1.5D, 0.5D);
@@ -45,7 +70,7 @@ class HuntingSpoilsTest {
       cooked += (int) death.drops().stream().map(ItemRef::type).filter(Id.minecraft("cooked_beef")::equals).count();
     }
 
-    assertThat(cooked).isBetween(10, 40);
+    assertThat(cooked).isEqualTo(40);
   }
 
   @Test
@@ -58,7 +83,7 @@ class HuntingSpoilsTest {
   }
 
   @Test
-  void theTopLevelCooksThreeInFour() {
-    assertThat(PairAbility.byLevel(new HuntingSpoils.Config().cookedShareByLevel, 3)).isEqualTo(0.75D);
+  void theTopLevelCooksEveryDrop() {
+    assertThat(PairAbility.byLevel(new HuntingSpoils.Config().cookedShareByLevel, 3)).isEqualTo(1D);
   }
 }

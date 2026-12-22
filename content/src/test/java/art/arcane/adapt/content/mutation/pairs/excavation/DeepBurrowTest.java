@@ -52,7 +52,7 @@ class DeepBurrowTest {
   }
 
   @Test
-  void theShaftCutsTwoStoneBlocksWithTheHotbarPickaxe() {
+  void theShaftCutsFourStoneBlocksWithTheHotbarPickaxe() {
     bench.player.inventory().setItem(1, FakeItem.tool("iron_pickaxe", 250));
     for (int y = 50; y <= 53; y++) {
       bench.world.set(0, y, 0, "stone");
@@ -63,7 +63,9 @@ class DeepBurrowTest {
 
     assertThat(bench.world.blockAt(0, 54, 0).isAir()).isTrue();
     assertThat(bench.world.blockAt(0, 53, 0).isAir()).isTrue();
-    assertThat(bench.world.blockAt(0, 52, 0).type()).isEqualTo(Id.minecraft("stone"));
+    assertThat(bench.world.blockAt(0, 52, 0).isAir()).isTrue();
+    assertThat(bench.world.blockAt(0, 51, 0).isAir()).isTrue();
+    assertThat(bench.world.blockAt(0, 50, 0).type()).isEqualTo(Id.minecraft("stone"));
   }
 
   @Test

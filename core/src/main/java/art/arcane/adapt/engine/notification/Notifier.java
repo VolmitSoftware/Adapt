@@ -30,6 +30,7 @@ import art.arcane.adapt.client.protocol.ServerFrame;
 import art.arcane.adapt.client.server.hud.XpEarnCoalescer;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.util.common.format.C;
+import art.arcane.adapt.engine.preference.HudLines;
 import art.arcane.volmlib.util.collection.KList;
 import art.arcane.volmlib.util.collection.KMap;
 import art.arcane.volmlib.util.format.Form;
@@ -79,7 +80,7 @@ public class Notifier extends TickedObject {
   }
 
   public void notifyXP(String line, double value) {
-    if (AdaptHud.capable(playerId)) {
+    if (AdaptHud.capable(playerId) || !HudLines.shows(HudLines.Line.XP, playerId)) {
       return;
     }
     try {
@@ -110,7 +111,7 @@ public class Notifier extends TickedObject {
    * {@link XpEarnCoalescer#INTERVAL_MILLIS} per skill. Pooled payout is unaffected.
    */
   public void xpEarned(PlayerSkillLine line, double amount) {
-    if (!AdaptHud.capable(playerId) || !AdaptConfig.get().isActionbarNotifyXp()) {
+    if (!AdaptHud.capable(playerId) || !HudLines.shows(HudLines.Line.XP, playerId)) {
       return;
     }
     boolean waiting;
@@ -293,6 +294,7 @@ public class Notifier extends TickedObject {
     if (title.isEmpty()) {
       return;
     }
+    title.append(boostTag(target.getData().getMultiplier()));
 
     target.getActionBarNotifier().queue(ActionBarNotification.builder()
         .duration(0)
@@ -301,6 +303,12 @@ public class Notifier extends TickedObject {
         .title(title.toString())
         .group("xp")
         .build());
+  }
+
+  /** The player's active XP boost after the XP gains, such as " +24%"; empty when no boost rounds to 1% or more. */
+  static String boostTag(double multiplier) {
+    long percent = Double.isFinite(multiplier) ? Math.round((multiplier - 1D) * 100D) : 0L;
+    return percent < 1L ? "" : C.GREEN + "+" + percent + "%";
   }
 
   private void cleanupSkills() {

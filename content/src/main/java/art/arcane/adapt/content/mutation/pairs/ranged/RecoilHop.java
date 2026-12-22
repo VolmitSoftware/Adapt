@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
-import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -11,7 +10,9 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.motion.MotionLedger;
+import art.arcane.adapt.content.mutation.pairs.Momentum;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -33,6 +34,9 @@ import java.util.Map;
  * as Moon Jump lifts a jump.
  */
 public final class RecoilHop extends PairAbility<RecoilHop.Config> {
+  private record RunningShot(EntityShootBowEvent event, double share) {
+  }
+
   private static final double GRAVITY = 0.08D;
   private static final double DRAG = 0.98D;
 
@@ -53,14 +57,21 @@ public final class RecoilHop extends PairAbility<RecoilHop.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityShootBowEvent e) {
     PlayerRef player = ArrowShots.archer(e, getConfig().launchers, getConfig().projectiles);
-    if (player == null || player.isOnGround() || player.isFlying() || !ArrowShots.fullDraw(e) || getActiveLevel(player) <= 0) {
+    if (player == null || e.isCancelled() || player.isFlying() || !ArrowShots.fullDraw(e) || getActiveLevel(player) <= 0) {
       return;
     }
     Vec3 aim = ArrowShots.arrow(e).velocity();
-    if (aim.lengthSquared() < 1.0E-6D || aim.normalize().y() > -getConfig().downwardness) {
+    if (aim.lengthSquared() < 1.0E-6D) {
       return;
     }
-    fire(player, null, player.location(), false);
+    if (!player.isOnGround() && aim.normalize().y() <= -getConfig().downwardness) {
+      fire(player, null, player.location(), false);
+    } else {
+      double travel = Momentum.approach(player, aim, getConfig().startSpeed, getConfig().topSpeed);
+      if (travel > 0D) {
+        fire(player, null, player.location(), false, new RunningShot(e, travel));
+      }
+    }
   }
 
   @Override
@@ -98,6 +109,14 @@ public final class RecoilHop extends PairAbility<RecoilHop.Config> {
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
+    RunningShot shot = context(RunningShot.class);
+    if (shot != null) {
+      Vec3 velocity = ArrowShots.arrow(shot.event()).velocity();
+      double multiplier = 1D + shot.share() * byLevel(getConfig().speedBonusByLevel, use.level());
+      ArrowShots.arrow(shot.event()).setVelocity(velocity.multiply(Math.clamp(multiplier, 1D, 2D)));
+      GearRigs.shock(this, player.eyeLocation(), 0.15D, 0.55D, GearRigs.CLOUD, 5, FxKind.AESTHETIC, player, GearRigs.EVERYONE);
+      return Outcome.INSTANT;
+    }
     if (predict(player, use.level())) {
       MotionLedger.port().charge(player, RangedFidelity.KERNEL_RECOIL_HOP, 0,
           (int) Math.min(Integer.MAX_VALUE, cooldownMillis(use.level()) / 50L));
@@ -127,8 +146,14 @@ public final class RecoilHop extends PairAbility<RecoilHop.Config> {
     return speed;
   }
 
-  @ConfigDescription("A fully drawn shot fired straight down in the air kicks you upward.")
+  @ConfigDescription("Advance while you release a full draw to put your speed into the arrow. Fire down in midair to kick yourself upward instead.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Forward speed in blocks per second where a full draw starts taking your momentum.", impact = "Lower values allow slower shots to carry momentum.")
+    double startSpeed = 0.8D;
+    @ConfigDoc(value = "Forward speed giving a full transfer in blocks per second.", impact = "Lower values reach full transfer sooner.")
+    double topSpeed = 5.6D;
+    @ConfigDoc(value = "Maximum projectile speed bonus when advancing at each level.", impact = "Higher values give a flatter trajectory and a harder impact.")
+    double[] speedBonusByLevel = {0.35D, 0.55D, 0.8D};
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
     List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)

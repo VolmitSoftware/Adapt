@@ -1,20 +1,26 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
+import art.arcane.adapt.content.adaptation.sword.KernelGrants;
 import art.arcane.adapt.content.adaptation.sword.SwordsLungeStrike;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -22,14 +28,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
-import art.arcane.adapt.content.adaptation.sword.KernelGrants;
-import art.arcane.adapt.content.skill.SwordsDeclarations;
-import art.arcane.adapt.platform.entity.TeleportCause;
+
+import org.jetbrains.annotations.Nullable;
 
 /** Movement, footing and golem lookups the lunge and cyclone abilities share. */
-final class LungeHelpers {
+public final class LungeHelpers {
   private static final double GRAVITY = 0.08D;
+  /** Share of horizontal speed a walking body keeps each tick on plain ground: block slipperiness 0.6 times air drag 0.91. */
+  private static final double GROUND_KEEP = 0.546D;
   /** Server-decided pushes of the acting player, played at once on their client where movement is predicted. */
   static final KernelGrants LUNGE_PUSH = SwordsLungeStrike.PUSH;
   static final KernelGrants BLINK = new KernelGrants(SwordsDeclarations.KERNEL_BLINK);
@@ -39,11 +47,58 @@ final class LungeHelpers {
   private LungeHelpers() {
   }
 
-  /** Puts the player at {@code destination}: a predicted rift dash where movement is predicted, else a teleport. */
-  static void blink(KernelGrants via, PlayerRef player, Loc destination) {
-    if (!via.moveTo(player, destination, 2)) {
-      player.teleport(destination, TeleportCause.PLUGIN);
+  /** A directed strike must land at the checked spot. A redirect elsewhere would give the swing remote reach. */
+  static boolean blink(Adaptation<?> owner, KernelGrants via, PlayerRef player, Loc destination) {
+    return blink(owner, via, player, destination, null);
+  }
+
+  static boolean blink(Adaptation<?> owner, KernelGrants via, PlayerRef player, Loc destination,
+                       @Nullable Runnable landed) {
+    if (!player.location().sameWorld(destination) || !RiftBlinkPath.isSafeDestination(destination, player.height())) {
+      return false;
     }
+    Loc admitted = RiftBlink.admitPredicted(owner, player, player.location(), destination);
+    if (admitted == null || admitted.distanceSquared(destination) > 1.0E-6D) {
+      return false;
+    }
+    if (via.moveTo(player, admitted, 2)) {
+      if (landed != null) {
+        landed.run();
+      }
+      return true;
+    }
+    CompletableFuture<Boolean> moved = player.teleport(admitted, TeleportCause.PLUGIN);
+    if (moved.isDone()) {
+      if (moved.isCompletedExceptionally() || !Boolean.TRUE.equals(moved.getNow(false))) {
+        return false;
+      }
+      if (landed != null) {
+        landed.run();
+      }
+    } else if (landed != null) {
+      moved.thenAccept((Boolean success) -> {
+        if (Boolean.TRUE.equals(success)) {
+          AdaptApi.scheduler().runEntity(player, () -> {
+            Loc actual = player.location();
+            if (player.isOnline() && !player.isDead() && actual.sameWorld(admitted)
+                && actual.distanceSquared(admitted) <= 1D) {
+              landed.run();
+            }
+          });
+        }
+      });
+    }
+    return true;
+  }
+
+  /**
+   * The ground velocity that slides the player about {@code blocks} toward {@code target} on plain ground, level with
+   * the ground; along the player's facing when the target is straight above or below.
+   */
+  public static Vec3 dash(PlayerRef player, LivingRef target, double blocks) {
+    Vec3 toward = target.location().position().subtract(player.location().position()).withY(0D);
+    Vec3 direction = toward.lengthSquared() < 1.0E-6D ? facing(player) : toward.normalize();
+    return direction.multiply(Math.max(0D, blocks) * (1D - GROUND_KEEP));
   }
 
   /** The player's horizontal facing as a unit vector; +z when they look straight up or down. */

@@ -1,212 +1,462 @@
 {
- "adapt:pickaxe/upgrade/motherlode": {
-   "set": "arena",
-   "pre": [
-     "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe[minecraft:enchantments={efficiency:5}]",
-     "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~5 ~-1 minecraft:air",
-     "execute at {actor} run fill ~-3 ~-1 ~-4 ~3 ~-1 ~1 minecraft:stone",
-     "execute at {actor} run fill ~-1 ~ ~-2 ~1 ~2 ~-2 minecraft:diamond_ore",
-     "effect give {actor} minecraft:haste 20 7 true"
-   ],
-   "prelude": [],
-   "beats": [
-     {
-       "verb": "wait",
-       "ticks": 9
-     },
-     {
-       "verb": "press",
-       "hold": [
-         "sneak"
-       ],
-       "ticks": 90
-     },
-     {
-       "verb": "wait",
-       "ticks": 5
-     },
-     {
-       "verb": "lookAt",
-       "offset": [
-         0.5,
-         1.55,
-         -1.5
-       ],
-       "ticks": 3
-     },
-     {
-       "verb": "click",
-       "key": "attack"
-     },
-     {
-       "verb": "wait",
-       "ticks": 12
-     }
-   ],
-   "expect": {
-     "visual": "One break of a diamond ore takes the whole 11-ore vein with it."
-   },
-   "maxTicks": 200,
-   "level": 5,
-   "grants": [
-     "adapt unmutate all player={actor}",
-     "adapt set skill pickaxe 30 player={actor}",
-     "adapt set skill brewing 30 player={actor}",
-     "adaptqa demo mutate {actor} pickaxe brewing",
-     "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 5"
-   ],
-   "assert": [
-     {
-       "probe": "snapshot",
-       "path": [
-         "stats",
-         "pickaxe.motherlode.ores-mined"
-       ],
-       "op": "delta>=",
-       "value": 8,
-       "text": "one break mines at least eight ores of the vein"
-     },
-     {
-       "probe": "command",
-       "op": "match",
-       "value": "Test passed",
-       "text": "a neighboring ore away from the crosshair was mined",
-       "command": "execute at {actor} if block ~1 ~2 ~-2 minecraft:air"
-     },
-     {
-       "probe": "command",
-       "op": "match",
-       "command": "execute at {actor} if block ~ ~1 ~-2 minecraft:air",
-       "value": "Test passed",
-       "text": "the actual dig removed the ore under the crosshair"
-     }
-   ]
- },
- "adapt:pickaxe/upgrade/earthshaker": {
-  "set": "pickaxe-tunnel",
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
-  ],
-  "prelude": [
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 0
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "sneak",
-     "attack"
+  "adapt:pickaxe/upgrade/motherlode": {
+    "site": "quarry",
+    "view": "home",
+    "shot": "both",
+    "set": "pickaxe-vein",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      4.0,
+      180,
+      8
     ],
-    "ticks": 55
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   }
-  ],
-  "expect": {
-   "visual": "Each stone break opens a 3 by 3 face and the tunnel advances."
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} pickaxe brewing",
+      "adaptqa demo learn {actor} adapt:pickaxe/upgrade/motherlode 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":3}]",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "execute at {actor} run fill ~-2 ~0 ~-6 ~2 ~4 ~-5 minecraft:air",
+      "execute at {actor} run fill ~-2 ~0 ~-8 ~2 ~4 ~-7 minecraft:iron_ore replace minecraft:diamond_ore"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.98
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 20
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 25
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.51,
+          -2.05
+        ],
+        "aimError": 1.15
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak",
+          "attack"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 19
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.56,
+          0.85,
+          -2.3
+        ],
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -3 0 -5 3 5 -3 minecraft:iron_ore",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "control": true,
+        "text": "one crouched break takes all eleven ores of the vein; a plain break takes one"
+      },
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..5,nbt={Item:{id:\"minecraft:iron_ingot\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the vein comes out as iron ingots, not raw iron"
+      }
+    ],
+    "expect": {
+      "visual": "A crooked iron vein runs up the quarry face; the actor crouches and mines its middle block, chips run along the seam to the struck spot, every ore goes at once with a gold ring, and iron ingots, one extra among them, spill onto the floor."
+    }
   },
-  "maxTicks": 200,
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill pickaxe 30 player={actor}",
-   "adapt set skill brewing 30 player={actor}",
-   "adaptqa demo mutate {actor} pickaxe brewing",
-   "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 5"
-  ],
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "pickaxe.earthshaker.blocks-bored"
+  "adapt:pickaxe/upgrade/earthshaker": {
+    "site": "quarry",
+    "view": "home",
+    "shot": "both",
+    "set": "pickaxe-deepslate",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      2.15,
+      180,
+      6
     ],
-    "op": "delta>=",
-    "value": 4,
-    "text": "each break bores the blocks around it"
-   }
-  ]
- },
- "adapt:pickaxe/upgrade/eternal_pick": {
-   "set": "arena",
-   "pre": [
-     "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe[minecraft:damage=200,minecraft:enchantments={efficiency:5}]",
-     "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~5 ~-1 minecraft:air",
-     "execute at {actor} run fill ~-3 ~-1 ~-4 ~3 ~-1 ~1 minecraft:stone",
-     "execute at {actor} run setblock ~ ~ ~-1 minecraft:stone",
-     "effect give {actor} minecraft:haste 20 1 true"
-   ],
-   "prelude": [
-     {
-       "verb": "lookAt",
-       "offset": [
-         0.5,
-         0.5,
-         -0.01
-       ]
-     }
-   ],
-   "beats": [
-     {
-       "verb": "wait",
-       "ticks": 9
-     },
-     {
-       "verb": "click",
-       "key": "attack"
-     },
-     {
-       "verb": "wait",
-       "ticks": 12
-     }
-   ],
-   "expect": {
-     "visual": "The damaged pickaxe repairs as the floor stones break."
-   },
-   "maxTicks": 398,
-   "level": 5,
-   "grants": [
-     "adapt unmutate all player={actor}",
-     "adapt set skill pickaxe 30 player={actor}",
-     "adapt set skill brewing 30 player={actor}",
-     "adaptqa demo mutate {actor} pickaxe brewing",
-     "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 5"
-   ],
-   "assert": [
-     {
-       "probe": "snapshot",
-       "path": [
-         "stats",
-         "pickaxe.eternal-pick.durability-restored"
-       ],
-       "op": "delta>=",
-       "value": 1,
-       "text": "mined blocks restore durability to the damaged pickaxe"
-     },
-     {
-       "probe": "command",
-       "op": "match",
-       "value": "Test passed",
-       "text": "the bot physically removed the only staged stone block",
-       "command": "execute at {actor} if block ~ ~ ~-1 minecraft:air"
-     },
-     {
-       "probe": "command",
-       "op": "match",
-       "value": "entity data: (\\d{1,2}|1\\d{2})$",
-       "command": "data get entity {actor} SelectedItem.components.\"minecraft:damage\"",
-       "text": "the same pickaxe has less damage than its starting value of 200"
-     }
-   ]
- }
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} pickaxe brewing",
+      "adaptqa demo learn {actor} adapt:pickaxe/upgrade/earthshaker 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        2.5,
+        -0.98
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        2.62,
+        2.65,
+        1.46
+      ],
+      "fit": 2
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 169,
+        "pitch": -8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": -15,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 32
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          2.52,
+          -1.04
+        ],
+        "aimError": 1.15,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak",
+          "attack"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.deepslate.break",
+        "timeout": 20
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 17
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": -11,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -1 1 -2 1 3 -2 minecraft:deepslate",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "control": true,
+        "text": "one crouched break bores the whole 3 by 3 of deepslate; a plain break takes one block of nine"
+      }
+    ],
+    "expect": {
+      "visual": "At the deepslate seam in the quarry face the actor crouches and strikes the middle of it; the block goes as fast as stone and the eight deepslate blocks round it go with it, leaving a square hole in the seam."
+    }
+  },
+  "adapt:pickaxe/upgrade/eternal_pick": {
+    "site": "quarry",
+    "view": "home",
+    "shot": "both",
+    "set": "pickaxe-stonewall",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} pickaxe brewing",
+      "adaptqa demo learn {actor} adapt:pickaxe/upgrade/eternal_pick 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:netherite_pickaxe[minecraft:damage=2030]",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "execute at {actor} run fill ~-2 ~0 ~-4 ~2 ~4 ~-3 minecraft:air",
+      "execute at {actor} run fill ~-1 ~1 ~-5 ~0 ~1 ~-5 minecraft:stone"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.98
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand",
+      "hud"
+    ],
+    "camera": {
+      "mode": "tripod",
+      "x": -3.15,
+      "y": 1.74,
+      "z": -0.63,
+      "yaw": -95,
+      "pitch": 6,
+      "fit": 1.6
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "keys",
+        "ticks": 8,
+        "hold": [
+          "forward"
+        ]
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          1.5,
+          -2.08
+        ],
+        "aimError": 2,
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 15
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -2.08
+        ],
+        "aimError": 2,
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 15
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 22
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} 0 1 -3 0 1 -3 #minecraft:base_stone_overworld",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "control": true,
+        "text": "the pick spends its last point on the first block and still takes the second; a plain pick shatters and a bare hand cannot"
+      },
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} weapon.mainhand minecraft:netherite_pickaxe",
+        "op": "steady",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the pickaxe is still in hand after the last point was spent"
+      }
+    ],
+    "expect": {
+      "visual": "The actor mines the quarry face with a netherite pickaxe on its last sliver of durability; on the first block two stone plates clamp round the head instead of it shattering, and the second block draws grit into the head as the durability bar climbs."
+    }
+  }
 }

@@ -131,9 +131,9 @@ public final class GolemInscription extends PairAbility<GolemInscription.Config>
 
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageEvent e) {
-    int protection = inscribed(e.entity(), PROTECTION);
-    if (protection > 0 && e.damage() > 0D) {
-      e.setDamage(e.damage() * (1D - Math.min(getConfig().maximumProtection, protection * getConfig().protectionPerLevel)));
+    double cut = protectionCut(e.entity());
+    if (cut > 0D && e.damage() > 0D) {
+      e.setDamage(e.damage() * (1D - cut));
     }
     if (e instanceof EntityDamageByEntityEvent hit) {
       int sharpness = inscribed(hit.damager(), SHARPNESS);
@@ -141,6 +141,22 @@ public final class GolemInscription extends PairAbility<GolemInscription.Config>
         e.setDamage(e.damage() + (sharpness * getConfig().attackPerLevel));
       }
     }
+  }
+
+  /** The share of damage the Protection written on {@code golem} cuts; 0 when it carries none. */
+  double protectionCut(EntityRef golem) {
+    return Math.min(getConfig().maximumProtection, inscribed(golem, PROTECTION) * getConfig().protectionPerLevel);
+  }
+
+  /** The Sharpness level written on {@code golem}, scaled by the strength it was written at. */
+  static int sharpness(EntityRef golem) {
+    return inscribed(golem, SHARPNESS);
+  }
+
+  /** Whether any enchantment is written on {@code golem}, a bound golem of an online owner. */
+  static boolean carries(EntityRef golem) {
+    String raw = golem.data().get(INSCRIPTION);
+    return raw != null && !EnchantingPairKit.readLevels(raw).isEmpty() && GolemOwners.owner(golem) != null;
   }
 
   /** The level of {@code enchant} written on {@code golem}, scaled by the strength it was written at; 0 when unowned. */

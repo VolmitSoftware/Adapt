@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.engine.player.PlayerApi;
 import art.arcane.adapt.platform.event.entity.DamageCause;
@@ -21,13 +22,14 @@ import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 /** Steps the Discovery ability tests share. */
 final class DiscoveryBench {
-  private static final Set<Id> CUE = Set.of(Id.minecraft("item.spyglass.use"), Id.minecraft("block.note_block.pling"),
-      Id.minecraft("block.note_block.iron_xylophone"), Id.minecraft("block.note_block.harp"));
+  private static final Set<Id> CUE = Set.of(Id.minecraft("block.lodestone.hit"), Id.minecraft("item.spyglass.use"),
+      Id.minecraft("item.spyglass.stop_using"), Id.minecraft("entity.item_frame.rotate_item"));
 
   private DiscoveryBench() {
   }
@@ -96,5 +98,17 @@ final class DiscoveryBench {
   static EntityDamageEvent nearlyFatal(SignatureBench bench) {
     return bench.adapt.post(new EntityDamageEvent(bench.player, DamageCause.ENTITY_ATTACK, Id.minecraft("mob_attack"), 15D,
         FinalDamage.IDENTITY));
+  }
+
+  /** The effects of the cue {@code discovery/<name>} posted from now on, cues and attachments alike. */
+  static List<AdaptEffectEvent> cues(SignatureBench bench, String name) {
+    Id cue = Id.adapt("discovery/" + name);
+    List<AdaptEffectEvent> cues = new ArrayList<>();
+    bench.adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if ((event.type() == AdaptEffectEvent.Type.CUE || event.type() == AdaptEffectEvent.Type.ATTACH) && cue.equals(event.cue())) {
+        cues.add(event);
+      }
+    });
+    return cues;
   }
 }

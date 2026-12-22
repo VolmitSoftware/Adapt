@@ -46,23 +46,24 @@ class VoidReturnTest {
   }
 
   @Test
-  void aBrokenChestplateReturnsAQuarterOfItsIronAtTheFirstLevel() {
+  void aBrokenChestplateReturnsFortyPercentOfItsIronAtTheFirstLevel() {
     bench.ability("rift", "crafting", AbilitySlot.THIRD, 1);
     assertThat(bench.handler("rift", "crafting", AbilitySlot.THIRD, VoidReturn.class)).isNotNull();
 
     breakChestplate();
 
-    assertThat(bench.player.enderChest().contains(IRON, 2)).isTrue();
-    assertThat(bench.player.enderChest().contains(IRON, 3)).isFalse();
+    assertThat(bench.player.enderChest().contains(IRON, 3)).isTrue();
+    assertThat(bench.player.enderChest().contains(IRON, 4)).isFalse();
   }
 
   @Test
-  void theTopLevelReturnsHalf() {
+  void theTopLevelReturnsEightyPercent() {
     bench.ability("rift", "crafting", AbilitySlot.THIRD, 3);
 
     breakChestplate();
 
-    assertThat(bench.player.enderChest().contains(IRON, 4)).isTrue();
+    assertThat(bench.player.enderChest().contains(IRON, 6)).isTrue();
+    assertThat(bench.player.enderChest().contains(IRON, 7)).isFalse();
   }
 
   @Test

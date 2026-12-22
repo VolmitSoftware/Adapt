@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillNether;
@@ -54,5 +55,32 @@ class EmberPelletTest {
     PairTests.throwPellet(bench, "gunpowder");
 
     assertThat(mob.fireTicks()).isZero();
+  }
+
+  @Test
+  void eachPulseRaisesAnEmberInsteadOfTheOldBurstAndTheFirechargeSoundsOnce() {
+    bench.ability("stealth", "nether", AbilitySlot.FIRST, 1);
+    bench.world.environment(Environment.NETHER, 0L);
+    List<AdaptEffectEvent> embers = StealthCueLog.cues(bench, "ember_pulse");
+    List<AdaptEffectEvent> bursts = StealthCueLog.cues(bench, "pellet_burst");
+
+    PairTests.throwPellet(bench, "gunpowder");
+    bench.advance(200);
+
+    assertThat(embers).isNotEmpty().allSatisfy((AdaptEffectEvent event) -> assertThat(event.args().flag("soul")).isFalse());
+    assertThat(bursts).isEmpty();
+    assertThat(bench.player.heardSounds().stream()
+        .filter((Id sound) -> sound.equals(Id.minecraft("item.firecharge.use"))).count()).isEqualTo(1L);
+  }
+
+  @Test
+  void soulFireNearTheCloudTurnsTheEmbersBlue() {
+    bench.ability("stealth", "nether", AbilitySlot.FIRST, 1);
+    bench.world.set(0, SignatureBench.Y, 2, "soul_fire");
+    List<AdaptEffectEvent> embers = StealthCueLog.cues(bench, "ember_pulse");
+
+    PairTests.throwPellet(bench, "gunpowder");
+
+    assertThat(embers).isNotEmpty().allSatisfy((AdaptEffectEvent event) -> assertThat(event.args().flag("soul")).isTrue());
   }
 }

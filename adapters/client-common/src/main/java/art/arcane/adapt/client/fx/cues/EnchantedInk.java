@@ -1,12 +1,29 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
 import static art.arcane.adapt.client.fx.cues.MeshArt.taper;
 
 /** Enchantments leave traces in the material they touch. All points are relative to that contact. */
 final class EnchantedInk {
+    static final double FEED_LENGTH = 0.9D;
+    static final double FEED_HEAD_WIDTH = 0.07D;
+    static final double FEED_TAIL_WIDTH = 0.01D;
+    static final double FEED_ALPHA = 0.9D;
+    private static final double FEED_MIN = 0.05D;
+    private static final int FEED_POINTS = 8;
+    static final double AWAKEN_RADIUS = 0.3D;
+    static final double AWAKEN_LIFT = 0.25D;
+    static final double AWAKEN_WIDTH = 0.04D;
+    private static final double AWAKEN_TIP = 0.8D;
+    private static final int AWAKEN_POINTS = 16;
+    private static final int AWAKEN_RISE = 9;
+    private static final int AWAKEN_GONE = 12;
+
     private EnchantedInk() {
     }
 
@@ -70,12 +87,114 @@ final class EnchantedInk {
         }
     }
 
+    /** A violet curl winds up round the hand and ends in a green tip, then fades. */
     static void awaken(CueKit k) {
-        double wake = phase(k, 0, 9);
-        double curl = phase(k, 5, 6);
-        taper(k, 0, 0xFAD65A, 0.05, Looks.strength(k, 2, 4), new Vec3(-0.26, -0.74 + curl, 0.24),
-                new Vec3(-0.53, -0.58 + wake * 0.65, 0.17), new Vec3(-0.31, -0.33 + wake * 0.71, 0.35),
-                new Vec3(-0.49 - 0.14 * curl, -0.12 + wake * 0.79, 0.25));
+        double wake = phase(k, 0, AWAKEN_RISE);
+        double strength = Math.min(Shells.ease((k.age() + 1.0D) / 2.0D), Shells.ease((AWAKEN_GONE - k.age()) / 3.0D))
+                * k.nearCamera(k.anchor());
+        if (wake <= 0.0D || strength <= 0.0D) {
+            return;
+        }
+        Vec3[] curl = new Vec3[AWAKEN_POINTS];
+        for (int i = 0; i < AWAKEN_POINTS; i++) {
+            double t = wake * i / (AWAKEN_POINTS - 1.0D);
+            double angle = Math.PI * 2.0D * t;
+            curl[i] = new Vec3(Math.cos(angle) * AWAKEN_RADIUS, AWAKEN_LIFT * t, Math.sin(angle) * AWAKEN_RADIUS);
+        }
+        int split = (int) Math.round((AWAKEN_POINTS - 1) * AWAKEN_TIP);
+        k.mesh(0, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), slice(curl, 0, split + 1), widths(split + 1, 0.4D, 1.0D))
+                .tint(SkillMaterial.ENCHANTING_INK.packed()).alpha(strength));
+        k.mesh(1, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), slice(curl, split, AWAKEN_POINTS), widths(AWAKEN_POINTS - split, 1.0D, 0.1D))
+                .tint(SkillMaterial.ENCHANTING_EXPERIENCE.packed()).alpha(strength));
+    }
+
+    private static Vec3[] slice(Vec3[] points, int from, int to) {
+        Vec3[] part = new Vec3[to - from];
+        System.arraycopy(points, from, part, 0, part.length);
+        return part;
+    }
+
+    private static double[] widths(int count, double first, double last) {
+        double[] widths = new double[count];
+        for (int i = 0; i < count; i++) {
+            double t = count == 1 ? 0.0D : (double) i / (count - 1);
+            widths[i] = AWAKEN_WIDTH * (first + (last - first) * t);
+        }
+        return widths;
+    }
+
+    /** Knot {@code index} of the feed curve the server sent as {@code x0..z3}, relative to the anchor. */
+    static Vec3 knot(CueKit k, int index) {
+        return new Vec3(k.number("x" + index, 0.0D), k.number("y" + index, 0.0D), k.number("z" + index, 0.0D));
+    }
+
+    /** Where the feed curve ends: the book. */
+    static Vec3 book(CueKit k) {
+        return k.anchor().add(knot(k, 3));
+    }
+
+    /** The tick the head of a feed starting at {@code start} reaches the book. */
+    static int arrival(int start, int travel) {
+        return start + travel - 1;
+    }
+
+    static Vec3 curve(Vec3[] knots, double t) {
+        double u = 1.0D - t;
+        return knots[0].multiply(u * u * u).add(knots[1].multiply(3.0D * u * u * t)).add(knots[2].multiply(3.0D * u * t * t))
+                .add(knots[3].multiply(t * t * t));
+    }
+
+    /**
+     * A violet ribbon running along the feed curve from the anchor to the book: its head leaves at {@code start} and
+     * reaches the book after {@code travel} ticks, the tail two ticks behind and never more than {@link #FEED_LENGTH}
+     * long. With {@code arrive} a green glint and a page turn mark the arrival at the book.
+     */
+    static void feed(CueKit k, int slot, int start, int travel, boolean arrive) {
+        int into = k.age() - start;
+        if (into < 0) {
+            return;
+        }
+        Vec3[] knots = {knot(k, 0), knot(k, 1), knot(k, 2), knot(k, 3)};
+        double head = Math.min(1.0D, (into + 1.0D) / travel);
+        double tail = Math.max(0.0D, Math.min(1.0D, (into - 1.0D) / travel));
+        tail = Math.max(tail, capped(knots, head));
+        Vec3 tip = k.anchor().add(curve(knots, head));
+        if (head - tail > 1.0E-3D && knots[3].subtract(knots[0]).length() > FEED_MIN) {
+            Vec3[] points = new Vec3[FEED_POINTS];
+            double[] widths = new double[FEED_POINTS];
+            for (int i = 0; i < FEED_POINTS; i++) {
+                double share = (double) i / (FEED_POINTS - 1);
+                points[i] = curve(knots, tail + (head - tail) * share);
+                widths[i] = FEED_TAIL_WIDTH + (FEED_HEAD_WIDTH - FEED_TAIL_WIDTH) * share;
+            }
+            double alpha = FEED_ALPHA * k.nearCamera(tip);
+            if (alpha > 0.0D) {
+                k.mesh(slot, WorldMeshes.ribbon(MeshArt.BAND, k.anchor(), points, widths)
+                        .tint(SkillMaterial.ENCHANTING_INK.packed()).alpha(alpha));
+            }
+        }
+        if (arrive && into == travel - 1) {
+            Vec3 book = book(k);
+            k.point(k.brush("adapt:xp_glint", "minecraft:happy_villager").tint(SkillMaterial.ENCHANTING_EXPERIENCE), book,
+                    new Vec3(0.0D, 0.02D, 0.0D));
+            k.sound(Id.minecraft("item.book.page_turn"), book, 0.35D, 1.2D + 0.2D * k.random().nextDouble());
+        }
+    }
+
+    /** The lowest tail share that keeps the ribbon from {@code head} back no longer than {@link #FEED_LENGTH}. */
+    private static double capped(Vec3[] knots, double head) {
+        double run = 0.0D;
+        Vec3 last = curve(knots, head);
+        for (int step = 1; step <= 24; step++) {
+            double t = head * (1.0D - step / 24.0D);
+            Vec3 next = curve(knots, t);
+            run += next.subtract(last).length();
+            if (run > FEED_LENGTH) {
+                return t;
+            }
+            last = next;
+        }
+        return 0.0D;
     }
 
     /** The fist drives a hooked barb down through the hit and pulls it back. */
@@ -91,18 +210,6 @@ final class EnchantedInk {
         taper(k, 0, 0xB4D766, 0.047, bow * Looks.strength(k, 1, 4), new Vec3(-0.09, 0.62, 0.06),
                 new Vec3(-0.04, 0.91, 0), new Vec3(0.08 + bow * 0.18, 1.08 - bow * 0.1, 0.04),
                 new Vec3(0.08 + bow * 0.31, 1.15 - bow * 0.38, 0.13));
-    }
-
-    /** A vertical tear opens from the middle and closes from the bottom. */
-    static void rift(CueKit k) {
-        double close = phase(k, 6, 6);
-        double gap = phase(k, 0, 4) * (1 - close);
-        for (int i = 0; i < 2; i++) {
-            double x = i == 0 ? -0.23 : 0.14;
-            taper(k, i, i == 0 ? 0x965AE6 : 0x49346D, 0.069, gap, new Vec3(0.06, -0.71 + close, 0.14),
-                    new Vec3(x * gap, -0.23 + close * 0.62, 0.19), new Vec3(0.08 + x * gap, 0.24, 0.05),
-                    new Vec3(-0.04, 0.58, 0.08));
-        }
     }
 
     static void draw(CueKit k) {
@@ -124,14 +231,6 @@ final class EnchantedInk {
                 new Vec3(-0.46 + slide * 0.29, 0.72 - settle * 0.51, 0.25));
     }
 
-    static void lift(CueKit k) {
-        double pull = phase(k, 1, 10);
-        double lead = phase(k, 0, 7);
-        taper(k, 0, Looks.tint(k), 0.046, Looks.strength(k, 2, 4),
-                new Vec3(-0.47, 0.06 + pull, 0.46), new Vec3(-0.55, 0.25 + 1.24 * pull, 0.38),
-                new Vec3(-0.43, 0.39 + 1.43 * lead, 0.22), new Vec3(-0.53, 0.41 + 1.61 * lead, 0.18));
-    }
-
     /** Two short ends of a collar pull taut at the buckle, then one flicks loose. */
     static void bind(CueKit k) {
         double tug = phase(k, 0, 4);
@@ -140,45 +239,5 @@ final class EnchantedInk {
         taper(k, 0, 0xB9764D, 0.05, Looks.strength(k, 1, 4),
                 knot.add(-0.31, -0.19 + 0.24 * tug, 0), knot.add(-0.13, -0.12 + 0.14 * tug, 0.06),
                 knot, knot.add(0.12 + flick * 0.13, -0.15 + flick * 0.24, -0.08));
-    }
-
-    static void soak(CueKit k) {
-        double fall = phase(k, 0, 4);
-        double spread = phase(k, 3, 6);
-        Vec3 drop = new Vec3(-0.18 * spread, 0.81 - fall * 0.48, 0.18);
-        taper(k, 0, 0xAD75C8, 0.071, Looks.strength(k, 1, 3),
-                drop.add(-0.06, 0.21 * (1 - spread), -0.07), drop,
-                drop.add(0.07 + 0.33 * spread, -0.07, 0.09 - spread * 0.21));
-    }
-
-    static void stamp(CueKit k) {
-        double stop = phase(k, 0, 3);
-        double skid = phase(k, 2, 6);
-        taper(k, 0, 0xE8E2D6, 0.061, Looks.strength(k, 1, 3), new Vec3(-0.21, 0.84 - stop * 0.4, 0.71 - skid),
-                new Vec3(-0.19, 0.61 - stop * 0.24, 0.35 - skid * 0.83),
-                new Vec3(-0.09, 0.53 - stop * 0.19, 0.21 - skid * 0.89));
-    }
-
-    static void down(CueKit k) {
-        double drift = phase(k, 0, 8);
-        Vec3 quill = new Vec3(0.32 + 0.25 * drift, 0.08 + 0.48 * drift * (1 - drift), -0.12);
-        taper(k, 0, 0xF4F1FF, 0.062, Looks.strength(k, 1, 3), quill.add(-0.12, 0, 0.08), quill,
-                quill.add(0.08, 0.07, -0.13), quill.add(0.13, 0.21 - 0.23 * drift, -0.15));
-    }
-
-    static void cushion(CueKit k) {
-        double press = phase(k, 0, 3) - phase(k, 3, 5);
-        for (int i = 0; i < 2; i++) {
-            double side = i == 0 ? -1 : 1;
-            taper(k, i, 0xD6EDFF, 0.037, Looks.strength(k, 1, 4), new Vec3(side * 0.1, 0.18 - 0.13 * press, 0),
-                    new Vec3(side * 0.33, 0.08, 0.15), new Vec3(side * (0.48 + 0.29 * press), 0.29 - 0.21 * press, 0.05));
-        }
-    }
-
-    static void scuff(CueKit k) {
-        double scrape = phase(k, 0, 6);
-        Vec3 toe = new Vec3(-0.13, 0.04, 0.1);
-        taper(k, 0, 0xD4BA89, 0.029, Looks.strength(k, 1, 4), toe, toe.add(0.12, 0.02, 0.22 * scrape),
-                toe.add(0.1, 0.13 * scrape, 0.51 * scrape));
     }
 }

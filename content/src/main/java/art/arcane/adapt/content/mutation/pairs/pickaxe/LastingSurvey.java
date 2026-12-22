@@ -137,7 +137,7 @@ public final class LastingSurvey extends PairAbility<LastingSurvey.Config> {
     @ConfigDoc(value = "How many times the base outline time they last at levels 1, 2 and 3.", impact = "Higher values keep outlines up longer.")
     int[] glowFactorByLevel = {2, 3, 4};
     @ConfigDoc(value = "How long a scanned spot is remembered at levels 1, 2 and 3, in milliseconds.", impact = "Higher values let you come back later.")
-    long[] memoryMillisByLevel = {120_000L, 240_000L, 360_000L};
+    long[] memoryMillisByLevel = {240_000L, 480_000L, 900_000L};
     @ConfigDoc(value = "Blocks around the scanned spot that count as returning to it.", impact = "Higher values show the outlines again from farther away.")
     double returnRadius = 3D;
     @ConfigDoc(value = "Radius of the remembered scan in blocks.", impact = "Higher values find ore farther away but scan more blocks.")

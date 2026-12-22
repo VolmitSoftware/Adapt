@@ -114,7 +114,7 @@ public final class FalseCorpse extends RitesSaveAbility<FalseCorpse.Config> {
   @ConfigDescription("A Last Rites save leaves a decoy that holds the hunters while you stay invisible until you strike.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the decoy holds the hunters at levels 1, 2 and 3.", impact = "Higher values keep mobs off you longer.")
-    int[] holdTicksByLevel = {40, 60, 100};
+    int[] holdTicksByLevel = {60, 100, 140};
     @ConfigDoc(value = "Blocks around the decoy in which mobs turn on it.", impact = "Higher values pull mobs from further away.")
     double pullRadius = 16D;
     @ConfigDoc(value = "Longest the invisibility lasts if you never strike, in ticks.", impact = "Higher values let you stay hidden longer.")

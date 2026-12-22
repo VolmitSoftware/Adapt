@@ -119,7 +119,7 @@ public final class ShadowDrop extends PairAbility<ShadowDrop.Config> {
   @ConfigDescription("A mace smash on a mob that has not noticed you adds part of Assassinate's multiplier to the hit.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of Assassinate's multiplier the smash adds at levels 1, 2 and 3.", impact = "Higher values make an unseen smash hit much harder.")
-    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    double[] shareByLevel = {0.75D, 0.9D, 1D};
     @ConfigDoc(value = "Assassinate's damage multiplier this draws on; its first level by default.", impact = "Higher values make unseen smashes hit harder.")
     double assassinateMultiplier = 1.7D;
   }

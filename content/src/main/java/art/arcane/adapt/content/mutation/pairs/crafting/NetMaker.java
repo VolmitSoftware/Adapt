@@ -104,7 +104,7 @@ public final class NetMaker extends PairAbility<NetMaker.Config> {
   @ConfigDescription("Fishing rods you craft roll Masterwork, and fishing with a Masterwork rod adds a chance of a Fisher's Fantasy bonus.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra bonus chance per catch at levels 1, 2 and 3.", impact = "Higher values give bonus catches more often.")
-    double[] chanceByLevel = {0.05D, 0.1D, 0.15D};
+    double[] chanceByLevel = {0.15D, 0.25D, 0.4D};
     @ConfigDoc(value = "Experience orbs a bonus catch awards, as Fisher's Fantasy does.", impact = "Higher values make each bonus richer.")
     int bonusXp = 4;
     @ConfigDoc(value = "Blocks out along your look where the bonus catch starts its flight in where clients draw fly-ins.", impact = "Higher values start it farther out.")

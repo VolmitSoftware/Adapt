@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.stealth;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillStealth;
@@ -86,5 +87,20 @@ class SilentPackTest {
   private double bite(FakeLiving pet, StealthPairMob mob) {
     return bench.adapt.post(new EntityDamageByEntityEvent(mob, pet, pet, DamageCause.ENTITY_ATTACK,
         Id.minecraft("mob_attack"), 4D, false, FinalDamage.IDENTITY)).damage();
+  }
+
+  @Test
+  void theFirstBiteSendsItsOwnBiteCueAndNoAssassinate() {
+    bench.ability("stealth", "taming", AbilitySlot.FIRST, 1);
+    hide();
+    FakeLiving pet = pet(3.5D);
+    StealthPairMob mob = StealthPairMob.at(bench.world, 5.5D, SignatureBench.Y, 0.5D);
+    List<AdaptEffectEvent> bites = StealthCueLog.cues(bench, "silent_pack_bite");
+    List<AdaptEffectEvent> stabs = StealthCueLog.cues(bench, "assassinate");
+
+    bite(pet, mob);
+
+    assertThat(bites).singleElement().satisfies((AdaptEffectEvent event) -> assertThat(event.args().has("direction")).isFalse());
+    assertThat(stabs).isEmpty();
   }
 }

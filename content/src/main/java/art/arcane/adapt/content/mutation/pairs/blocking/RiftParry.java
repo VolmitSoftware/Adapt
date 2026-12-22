@@ -10,11 +10,13 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.rift.RiftBlink;
 import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
@@ -59,22 +61,24 @@ public final class RiftParry extends ShieldAbility<RiftParry.Config> {
     if (shooter == null || !shooter.isValid()) {
       return Outcome.MISSED;
     }
-    Loc spot = beside(p, shooter);
+    Loc from = p.location();
+    Loc beside = beside(p, shooter);
+    Loc spot = beside == null ? null : RiftBlink.admitPredicted(this, p, from, beside);
     if (spot == null) {
       return Outcome.MISSED;
     }
-    Loc from = p.location();
+    HudStatus.cooldown(p, this, cooldownMillis(use.level()));
     GuardFx.cue(this, from.add(0, 1D, 0), BlockingDeclarations.CUE_RIFT_TEAR, FxArgs.builder().vector("to", spot.position()).build(),
         FxPriority.COMBAT, p, (FxEmitter emitter) -> emitter.particle(Particles.PORTAL, 20, 0, 0.3D, 0.6D, 0.3D, 0.2D));
     if (GuardFx.fire(p, BlockingDeclarations.KERNEL_BLINK, use.level())) {
       AdaptApi.scheduler().runEntity(p, () -> {
-        p.teleport(spot, TeleportCause.PLUGIN);
+        p.teleport(spot, TeleportCause.ENDER_PEARL);
         GuardFx.cue(this, spot.add(0, 1D, 0), BlockingDeclarations.CUE_RIFT_TEAR, FxArgs.EMPTY, FxPriority.COMBAT, p,
             (FxEmitter emitter) -> emitter.sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 1.2F));
       }, BLINK_TICKS);
       return Outcome.INSTANT;
     }
-    p.teleport(spot, TeleportCause.PLUGIN);
+    p.teleport(spot, TeleportCause.ENDER_PEARL);
     fx(spot.add(0, 1D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.8F, 1.2F);
     return Outcome.INSTANT;
   }

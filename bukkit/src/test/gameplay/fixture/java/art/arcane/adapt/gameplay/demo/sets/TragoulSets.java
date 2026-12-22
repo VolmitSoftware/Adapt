@@ -1,11 +1,9 @@
 package art.arcane.adapt.gameplay.demo.sets;
 
-import art.arcane.adapt.gameplay.demo.DemoGeometry;
 import art.arcane.adapt.gameplay.demo.DemoSet;
 import art.arcane.adapt.gameplay.demo.DemoSetProvider;
 import art.arcane.adapt.gameplay.demo.SimpleSet;
 import java.util.List;
-import org.bukkit.Material;
 import org.bukkit.World;
 
 public final class TragoulSets implements DemoSetProvider {
@@ -54,7 +52,7 @@ public final class TragoulSets implements DemoSetProvider {
     }
 
     private static void buildSenseWall(World world, int x, int y, int z) {
-        DemoGeometry.fill(world, Material.STONE_BRICKS, x + SENSE_WALL_WEST_X, y, z + SENSE_WALL_Z,
+        FieldStone.wall(world, x + SENSE_WALL_WEST_X, y, z + SENSE_WALL_Z,
                 x + SENSE_WALL_EAST_X, y + SENSE_WALL_HEIGHT - 1, z + SENSE_WALL_Z);
     }
 }

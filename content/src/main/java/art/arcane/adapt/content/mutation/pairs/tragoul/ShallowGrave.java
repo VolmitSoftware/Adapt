@@ -68,19 +68,20 @@ public final class ShallowGrave extends PairAbility<ShallowGrave.Config> {
       return;
     }
     BlockRef ground = e.entity().world().blockAt(e.entity().location()).relative(0, -1, 0);
-    if (!graveGround(ground.type())) {
+    if (!graveGround(ground.type()) || !canBlockBreak(killer, ground.location())) {
       return;
     }
     Deque<Grave> dug = graves.computeIfAbsent(killer.uuid(), (UUID id) -> new ArrayDeque<>());
     synchronized (dug) {
-      dug.removeIf((Grave grave) -> grave.at().equals(ground.pos()));
+      dug.removeIf((Grave grave) -> grave.world().equals(ground.world().uid()) && grave.at().equals(ground.pos()));
       dug.addLast(new Grave(ground.world().uid(), ground.pos()));
       while (dug.size() > byLevel(getConfig().gravesByLevel, getActiveLevel(killer))) {
         dug.removeFirst();
       }
     }
     BlockRef marker = ground.relative(0, 1, 0);
-    if (TragoulCues.registered() && marker.isAir() && TragOulDeclarations.SHALLOW_GRAVE.place(marker, MARKER_TICKS)) {
+    if (TragoulCues.registered() && marker.isAir() && canBlockPlace(killer, marker.location())
+        && TragOulDeclarations.SHALLOW_GRAVE.place(marker, MARKER_TICKS)) {
       TragoulCues.play(this, marker.center(), TragOulDeclarations.CUE_GRAVE, FxArgs.EMPTY, FxPriority.TRANSITION, killer,
           (FxEmitter fx) -> fx.sound(Sounds.BLOCK_GRAVEL_BREAK, 0.6F, 0.6F));
       return;
@@ -94,17 +95,15 @@ public final class ShallowGrave extends PairAbility<ShallowGrave.Config> {
   public void on(BlockBreakEvent e) {
     PlayerRef player = e.player();
     Deque<Grave> dug = graves.get(player.uuid());
-    if (dug == null || getActiveLevel(player) <= 0 || !shovel(player.inventory().mainHand())) {
+    if (e.isCancelled() || dug == null || getActiveLevel(player) <= 0 || !shovel(player.inventory().mainHand())) {
       return;
     }
     BlockRef block = e.block();
     if (TragOulDeclarations.SHALLOW_GRAVE.is(block)) {
       block = block.relative(0, -1, 0);
-    } else {
-      BlockRef above = block.relative(0, 1, 0);
-      if (TragOulDeclarations.SHALLOW_GRAVE.is(above)) {
-        TragOulDeclarations.SHALLOW_GRAVE.remove(above);
-      }
+    }
+    if (!canBlockBreak(player, block.location())) {
+      return;
     }
     BlockRef dugAt = block;
     boolean found;
@@ -112,6 +111,10 @@ public final class ShallowGrave extends PairAbility<ShallowGrave.Config> {
       found = dug.removeIf((Grave grave) -> grave.world().equals(dugAt.world().uid()) && grave.at().equals(dugAt.pos()));
     }
     if (found) {
+      BlockRef above = dugAt.relative(0, 1, 0);
+      if (TragOulDeclarations.SHALLOW_GRAVE.is(above) && canBlockBreak(player, above.location())) {
+        TragOulDeclarations.SHALLOW_GRAVE.remove(above);
+      }
       fire(player, null, dugAt.location(), Mutations.farmed(dugAt), e);
     }
   }
@@ -150,12 +153,12 @@ public final class ShallowGrave extends PairAbility<ShallowGrave.Config> {
   private record Grave(UUID world, BlockPos at) {
   }
 
-  @ConfigDescription("Kills on soft ground leave graves that pay extra Grave Digger loot when dug with a shovel.")
+  @ConfigDescription("Dig up a kill on soft ground for two to four extra Grave Digger rolls. Keep up to twelve graves and gain a Bone Harvest boon at top rank.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra Grave Digger loot rolls a dug grave gives at levels 1, 2 and 3.", impact = "Higher values give more loot per grave.")
-    int[] rollsByLevel = {1, 2, 2};
+    int[] rollsByLevel = {2, 3, 4};
     @ConfigDoc(value = "Most open graves at once at levels 1, 2 and 3; the oldest closes first.", impact = "Higher values keep more graves waiting.")
-    int[] gravesByLevel = {3, 4, 5};
+    int[] gravesByLevel = {4, 8, 12};
     @ConfigDoc(value = "Lowest level at which a dug grave also grants a Bone Harvest globe's boon.", impact = "Lower values bring the globe sooner.")
     int globeLevel = 3;
   }

@@ -10,9 +10,12 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -27,6 +30,7 @@ import java.util.function.BiConsumer;
  */
 public final class BlockingMirror {
   private static final DataKey<Byte> REFLECTED_KEY = DataKey.adapt("mirror-reflected", DataCodecs.BYTE);
+  private static final Map<Id, BiConsumer<PlayerRef, ProjectileRef>> REFLECT_LISTENERS = new ConcurrentHashMap<>();
   private final Adaptation<?> owner;
   private final DataKey<Double> damageFactorKey;
   private final BiConsumer<PlayerRef, Reflection> onReflected;
@@ -58,6 +62,22 @@ public final class BlockingMirror {
 
   public static boolean reflected(ProjectileRef projectile) {
     return projectile.data().hasAny(REFLECTED_KEY.id());
+  }
+
+  static void markReflected(ProjectileRef projectile) {
+    projectile.data().set(REFLECTED_KEY, (byte) 1);
+  }
+
+  /**
+   * Has {@code reflected} hear every reflection any mirror sends on its way, on the projectile's thread, with the
+   * defender and the reflected shot; a null {@code reflected} ends it.
+   */
+  public static void onReflect(Id owner, @Nullable BiConsumer<PlayerRef, ProjectileRef> reflected) {
+    if (reflected == null) {
+      REFLECT_LISTENERS.remove(owner);
+    } else {
+      REFLECT_LISTENERS.put(owner, reflected);
+    }
   }
 
   static boolean teleportCompleted(Boolean success, Throwable failure) {
@@ -164,9 +184,12 @@ public final class BlockingMirror {
 
       RangedProjectiles.redirect(projectile, defender);
       projectile.setVelocity(reflection.velocity());
-      projectile.data().set(REFLECTED_KEY, (byte) 1);
+      markReflected(projectile);
       projectile.data().set(damageFactorKey, reflection.damageFactor());
       BlockingMirrorBlock.reflectTrail(owner, projectile, defender);
+      for (BiConsumer<PlayerRef, ProjectileRef> listener : REFLECT_LISTENERS.values()) {
+        listener.accept(defender, projectile);
+      }
       boolean scheduled = AdaptApi.scheduler().runEntity(defender, () ->
           commitReflection(defender, reflection));
       if (!scheduled) {

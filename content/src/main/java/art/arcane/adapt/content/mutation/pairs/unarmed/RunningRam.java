@@ -78,7 +78,7 @@ public final class RunningRam extends PairAbility<RunningRam.Config> {
   @ConfigDescription("A Battering Charge hits harder the faster you are moving.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most extra damage at full speed at levels 1, 2 and 3.", impact = "Higher values reward fast charges more.")
-    double[] maxBonusByLevel = {2D, 3D, 4D};
+    double[] maxBonusByLevel = {3D, 5D, 7D};
     @ConfigDoc(value = "Blocks per tick that count as walking, with no bonus.", impact = "Higher values need more speed for any bonus.")
     double walkSpeed = 0.2D;
     @ConfigDoc(value = "Blocks per tick that give the full bonus.", impact = "Lower values reach the full bonus sooner.")

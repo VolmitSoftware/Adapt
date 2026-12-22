@@ -115,14 +115,14 @@ public final class DryCaisson extends PairAbility<DryCaisson.Config> {
   @ConfigDescription("A Builder's Wand fill underwater pumps out the water it closes in around you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most water blocks pumped out at levels 1, 2 and 3; a bigger body of water is left alone.", impact = "Higher values dry bigger rooms.")
-    int[] waterByLevel = {24, 48, 64};
+    int[] waterByLevel = {32, 48, 64};
     @ConfigDoc(value = "Ticks after the fill before the room is pumped, so the wand can finish.", impact = "Higher values wait longer for big fills.")
     int settleTicks = 20;
     @ConfigDoc(value = "Ticks of Turtle Miner's haste given inside the dried room from level 2.", impact = "Higher values keep the haste longer.")
     int hasteTicks = 400;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 20_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{15_000L, 10_000L, 5000L};
     }
   }
 }

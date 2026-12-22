@@ -50,7 +50,7 @@ class BoneBlockMarrowTest {
 
     EntityDamageByEntityEvent hit = OverflowHealBench.struck(bench, OverflowHealBench.zombie(bench, 1.5D, 0.5D), 10D);
 
-    assertThat(hit.damage()).isCloseTo(10D * (1D - (armor.getAbsorbPercent(3) + 0.1D)), within(1.0E-9D));
+    assertThat(hit.damage()).isCloseTo(10D * (1D - (armor.getAbsorbPercent(3) + 0.15D)), within(1.0E-9D));
     assertThat(bench.count(BONE_BLOCK)).isZero();
     assertThat(BoneBlockMarrow.charges(bench.player)).isEqualTo(8);
   }

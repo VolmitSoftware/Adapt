@@ -1,8 +1,8 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
@@ -20,6 +20,7 @@ import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthSmokePellet;
 import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
+import art.arcane.adapt.content.adaptation.taming.TameInterceptor.Interception;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -28,16 +29,15 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 
 /**
  * Taming leading Stealth, third ability: when one of your pets takes an arrow for you with Guardian Instinct, it bursts
  * into a Smoke Pellet cloud and you slip from sight inside it.
  */
-public final class CoveringSmoke extends PairAbility<CoveringSmoke.Config> {
+public final class CoveringSmoke extends InterceptAbility<CoveringSmoke.Config> {
+  private static final Id LEATHER = Id.minecraft("leather");
   public CoveringSmoke(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("gunpowder"));
     requires(BloodBond.ID, StealthSmokePellet.ID);
@@ -49,23 +49,11 @@ public final class CoveringSmoke extends PairAbility<CoveringSmoke.Config> {
     statLore(v, Format.duration(byLevel(getConfig().cloudTicksByLevel, level) * 50D, 0), 1);
   }
 
-  @ReceiveCancelledEvents
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(EntityDamageByEntityEvent e) {
-    if (!PetEvents.intercepted(e) || getActiveLevel((PlayerRef) e.entity()) <= 0 || PetEvents.level(StealthSmokePellet.ID, (PlayerRef) e.entity()) <= 0) {
-      return;
-    }
-    LivingRef pet = PetEvents.interceptor((PlayerRef) e.entity());
-    if (pet != null) {
-      fire((PlayerRef) e.entity(), null, pet.location(), false, e);
-    }
-  }
-
   @Override
-  public Outcome run(BlockUse use) {
-    LivingRef pet = PetEvents.interceptor(use.player());
+  protected Outcome defend(BlockUse use, Interception hit) {
+    LivingRef pet = hit.pet();
     PlayerRef player = use.player();
-    if (pet == null) {
+    if (PetEvents.level(StealthSmokePellet.ID, player) <= 0) {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().cloudTicksByLevel, use.level());
@@ -77,16 +65,19 @@ public final class CoveringSmoke extends PairAbility<CoveringSmoke.Config> {
       }
     }
     FieldPort fields = FieldPort.current();
-    if (fields.available()) {
-      if (fields.open(pet.location(), FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius * 0.5D)
-          .shape(FieldSpec.Shape.SPHERE, radius * 0.5D).lifetimeTicks(ticks).owner(player).blocksSight()
-          .args(StealthFx.shellless(FxArgs.EMPTY)).build()).isPresent()) {
-        StealthFx.smokeScreen(this, pet.location().add(0D, 0.6D, 0D), radius * 0.5D, ticks, FxArgs.EMPTY, player);
-      }
+    boolean opened = fields.available() && fields.open(pet.location(), FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius * 0.5D)
+        .shape(FieldSpec.Shape.SPHERE, radius * 0.5D).lifetimeTicks(ticks).owner(player).blocksSight()
+        .args(StealthFx.smokeArgs(FxArgs.EMPTY, ticks)).build()).isPresent();
+    if (!opened) {
+      StealthFx.smokeScreen(this, pet.location().add(0D, 0.6D, 0D), radius * 0.5D, ticks, FxArgs.EMPTY, player);
     }
-    cue(pet.location().add(0, 0.8D, 0), new FxCue(TamingDeclarations.CUE_SMOKE_COVER, FxArgs.EMPTY),
+    double height = pet.height();
+    ParticleSpec fur = Particles.itemCrack(AdaptApi.platform().host().items().create(LEATHER));
+    cue(pet, new FxCue(TamingDeclarations.CUE_SMOKE_COVER,
+            FxArgs.builder().id("species", pet.type()).number("height", height).build()),
         FxPriority.COMBAT, FxKind.FUNCTIONAL, player, (FxEmitter fallback) -> fallback
-        .particle(Particles.LARGE_SMOKE, 3, 0D, 0D, 0D, 0.24D, 0.007D));
+            .particle(Particles.LARGE_SMOKE, 3, 0D, 0.8D, 0D, 0.24D, 0.007D)
+            .particle(fur, 3, 0D, height * 0.8D, 0D, 0.2D, 0.05D));
     return Outcome.INSTANT;
   }
 

@@ -37,6 +37,7 @@ import art.arcane.adapt.api.content.Mastery;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.content.SkillConfig;
 import art.arcane.adapt.api.content.XpSource;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.item.Tools;
 import art.arcane.adapt.api.mutation.MutationKit;
@@ -105,7 +106,7 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
     super(ID);
     xpNote(Text.key("adapt.xp_guide.excavation.throw"));
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFFFF55));
+    setColor(SkillMaterial.EXCAVATION.primary());
     setInterval(5953);
     setIcon(Id.minecraft("diamond_shovel"));
     registerAdaptation(ExcavationHaste.ID, ExcavationHaste::new);
@@ -129,8 +130,8 @@ public class SkillExcavation extends SimpleSkill<SkillExcavation.Config> {
         .upgrade(DeepSight.ID, DeepSight::new, List.of(ExcavationSpelunker.ID, ExcavationSeismicPing.ID), Set.of())
         .upgrade(Gravekeeper.ID, Gravekeeper::new,
             List.of(ExcavationTreasureHunter.ID, ExcavationGraveDigger.ID, ExcavationMudlark.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("item.shovel.flatten"), Id.minecraft("block.gravel.break"),
-            Id.minecraft("block.sand.fall"), Id.minecraft("block.mud.step")))
+        .sounds(SoundPalette.of(Id.minecraft("block.rooted_dirt.break"), Id.minecraft("item.shovel.flatten"),
+            Id.minecraft("block.gravel.break"), Id.minecraft("block.gravel.step")))
         .tint(Rgb.of(0xb07048))
         .build());
     registerAdvancement(AdaptAdvancement.builder()

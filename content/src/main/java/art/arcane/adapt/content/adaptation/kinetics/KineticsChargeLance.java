@@ -9,6 +9,9 @@ import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToDoubleFunction;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
@@ -16,7 +19,6 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -24,7 +26,10 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.platform.value.Id;
+import org.jetbrains.annotations.Nullable;
 
 
 public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Config> {
@@ -33,6 +38,8 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
   private final KineticsStride stride = new KineticsStride(playerState());
   private final KineticsPin pin = new KineticsPin(this);
   private final Map<UUID, Dash> dashes = playerState();
+  private static final Map<UUID, SpeedGrant> OVERRIDES = new ConcurrentHashMap<>();
+  private static final Map<Id, ToDoubleFunction<PlayerRef>> CONTRIBUTIONS = new ConcurrentHashMap<>();
 
   public KineticsChargeLance() {
     super(ID);
@@ -47,6 +54,7 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
   @Override
   public void unregister() {
     stride.clear();
+    OVERRIDES.clear();
     KineticsLanceSpeed.withdraw(ID);
     super.unregister();
   }
@@ -61,7 +69,7 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
   public void on(PlayerMoveEvent event) {
     PlayerRef player = event.player();
     stride.track(event, player.vehicle() == null && hasActiveAdaptation(player)
-        && ItemKinds.isSpear(player.inventory().mainHand()));
+        && KineticsSpears.holds(player, player.inventory().mainHand()));
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -71,7 +79,9 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSpear);
+    PlayerRef holder = e.damager() instanceof PlayerRef damager ? damager : null;
+    MeleeContext combat = resolveMeleeContext(e, (ItemRef item) -> holder == null ? ItemKinds.isSpear(item)
+        : KineticsSpears.holds(holder, item));
     if (combat == null) {
       return;
     }
@@ -85,7 +95,9 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
       return;
     }
 
-    double speed = Math.max(KineticsLanceSpeed.speed(p, stride.speed(p)), Charger.dashSpeed(this, p));
+    double speed = Math.max(Math.max(KineticsLanceSpeed.speed(p, stride.speed(p)), Charger.dashSpeed(this, p)),
+        contributed(p));
+    speed = Math.max(speed, takeOverride(p, combat.target().uuid()));
     double bonus = chargeBonus(speed, getConfig().minSpeed, getSpeedDamageFactor(combat.level()), getBonusCap(combat.level()));
     if (bonus <= 0D) {
       return;
@@ -118,6 +130,50 @@ public class KineticsChargeLance extends SimpleAdaptation<KineticsChargeLance.Co
   }
 
   private record Dash(double speed, long at) {
+  }
+
+  private record SpeedGrant(@Nullable UUID target, double speed, long untilMillis) {
+  }
+
+  /**
+   * The player's next spear hit before {@code untilMillis}, on {@code target} when set, counts {@code speed} as its
+   * Charge Lance speed; one use per grant.
+   */
+  public static void overrideSpeed(PlayerRef player, @Nullable UUID target, double speed, long untilMillis) {
+    OVERRIDES.put(player.uuid(), new SpeedGrant(target, speed, untilMillis));
+  }
+
+  private static double takeOverride(PlayerRef player, UUID target) {
+    SpeedGrant override = OVERRIDES.get(player.uuid());
+    if (override == null) {
+      return 0D;
+    }
+    if (System.currentTimeMillis() > override.untilMillis()) {
+      OVERRIDES.remove(player.uuid(), override);
+      return 0D;
+    }
+    if (override.target() != null && !override.target().equals(target)) {
+      return 0D;
+    }
+    OVERRIDES.remove(player.uuid(), override);
+    return override.speed();
+  }
+
+  /** An extra speed sample in blocks per tick, taken with max beside Lance Speed and Charger's dash. */
+  public static Subscription contributeSpeed(Id source, ToDoubleFunction<PlayerRef> speed) {
+    CONTRIBUTIONS.put(source, speed);
+    return () -> CONTRIBUTIONS.remove(source, speed);
+  }
+
+  private static double contributed(PlayerRef player) {
+    double best = 0D;
+    for (ToDoubleFunction<PlayerRef> contribution : CONTRIBUTIONS.values()) {
+      double value = contribution.applyAsDouble(player);
+      if (Double.isFinite(value) && value > best) {
+        best = value;
+      }
+    }
+    return best;
   }
 
   private double getSpeedDamageFactor(int level) {

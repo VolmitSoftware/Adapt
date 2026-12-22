@@ -123,12 +123,12 @@ public final class LungeShade extends PairAbility<LungeShade.Config> {
   @ConfigDescription("A spear lunge leaves a shadow where it started, so the mobs you lunged past turn back to the wrong spot.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Time the mobs chase the shadow at levels 1, 2 and 3, in ticks.", impact = "Higher values keep them fooled longer.")
-    int[] decoyTicksByLevel = {40, 60, 80};
+    int[] decoyTicksByLevel = {60, 90, 120};
     @ConfigDoc(value = "Reach of the shadow around where the lunge began, in blocks.", impact = "Higher values fool mobs farther away.")
     double radius = 10D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};
+      cooldownMillisByLevel = new long[]{10_000L, 8000L, 6000L};
     }
   }
 }

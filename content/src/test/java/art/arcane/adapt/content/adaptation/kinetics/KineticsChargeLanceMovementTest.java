@@ -89,7 +89,7 @@ class KineticsChargeLanceMovementTest extends AdaptTestBase {
         when(player.ticksLived()).thenReturn(state.equals("stale") ? 103 : 100 + age);
         EntityDamageByEntityEvent hit = mock(EntityDamageByEntityEvent.class);
         when(hit.damage()).thenReturn(10D);
-        doReturn(new Adaptation.MeleeContext(player, mock(LivingRef.class), spear, 5))
+        doReturn(new Adaptation.MeleeContext(player, mock(LivingRef.class), spear, 5, null))
                 .when(adaptation).resolveMeleeContext(eq(hit), any());
         adaptation.on(hit);
         if (expected >= 0) verify(hit).setDamage(expected);

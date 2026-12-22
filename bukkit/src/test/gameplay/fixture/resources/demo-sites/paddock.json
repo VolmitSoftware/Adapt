@@ -1,0 +1,172 @@
+{
+  "id": "paddock",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1844,
+    69,
+    2100
+  ],
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow"
+  ],
+  "box": [
+    -16,
+    -2,
+    -32,
+    40,
+    16,
+    12
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -5,
+        -13,
+        5,
+        4
+      ],
+      "y": 0,
+      "clear": 6,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        26,
+        -26,
+        34,
+        -8
+      ],
+      "y": 0,
+      "clear": 6,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            3,
+            3,
+            7,
+            7
+          ],
+          "y": [
+            1,
+            7
+          ]
+        },
+        {
+          "rect": [
+            5,
+            -7,
+            10,
+            6
+          ],
+          "y": [
+            1,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lakeside",
+      "at": [
+        30,
+        0,
+        -14
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [35, -15, 40, -10],
+          "y": [
+            1,
+            7
+          ]
+        },
+        {
+          "rect": [35, -21, 39, -17],
+          "y": [
+            1,
+            7
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "hunter-golem": "lakeside"
+  },
+  "walls": [],
+  "spread": [
+    "taming-stable"
+  ],
+  "views": {
+    "north": {
+      "min": 16,
+      "max": 30
+    },
+    "west": {
+      "min": 30,
+      "max": 190
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": false
+  },
+  "pens": [
+    {
+      "id": "horses-west",
+      "rect": [
+        -50,
+        -24,
+        -42,
+        -12
+      ],
+      "fence": "minecraft:oak_fence"
+    }
+  ],
+  "backdrop": [
+    {
+      "type": "HORSE",
+      "at": [
+        -46.5,
+        -20.5
+      ],
+      "pen": "horses-west"
+    },
+    {
+      "type": "HORSE",
+      "at": [
+        -45.5,
+        -15.5
+      ],
+      "pen": "horses-west"
+    }
+  ],
+  "features": [],
+  "sets": [
+    "taming-stable",
+    "hunter-golem"
+  ],
+  "skills": []
+}

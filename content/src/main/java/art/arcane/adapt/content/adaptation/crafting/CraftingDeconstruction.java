@@ -64,8 +64,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
-import art.arcane.adapt.platform.value.Rgb;
-import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.content.adaptation.crafting.upgraded.Unmaker;
 
 public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruction.Config> {
   public static final Id ID = Id.adapt("crafting/deconstruction");
@@ -371,6 +370,9 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       }
       return false;
     }
+    if (Unmaker.intercepted(player, forStuff)) {
+      return false;
+    }
     List<ItemRef> offerings = getDeconstructionOfferings(forStuff);
     Loc itemLocation = itemEntity.location();
 
@@ -396,7 +398,7 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
       for (int index = 1; index < offerings.size(); index++) {
         itemLocation.world().dropItem(itemLocation.position(), offerings.get(index));
       }
-      cue(itemLocation, deconstructCue(forStuff, false, false, null), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+      cue(itemLocation, deconstructCue(forStuff, false), FxPriority.COMBAT, FxKind.AESTHETIC, player,
           (FxEmitter fx) -> {
             TradeLooks.fractureRig(this, itemLocation, 0.7D, null, 0, 12, FxKind.AESTHETIC, player);
             fx.particle(Particles.itemCrack(forStuff), 12, 0, 0, 0, 0.15D, 0.15D)
@@ -430,7 +432,7 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
     }
     if (!extra) {
       HudStatus.show(player, this, Text.key("adapt.crafting.deconstruction.nothing"));
-      cue(itemLocation, deconstructCue(forStuff, true, false, null), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
+      cue(itemLocation, deconstructCue(forStuff, true), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player,
           (FxEmitter fx) -> fx
               .burst(Particles.SMOKE, 4, 0.15D)
               .particle(Particles.WAX_ON, 2, 0, 0.2D, 0, 0.06D, 0.02D)
@@ -441,15 +443,11 @@ public class CraftingDeconstruction extends SimpleAdaptation<CraftingDeconstruct
 
   /**
    * The deconstruct cue: the shears snip and {@code item} comes apart into part sprites, shedding glyphs when
-   * enchanted. {@code failed} shakes it and leaves it whole; {@code reverse} plays the parts reassembling.
+   * enchanted. {@code failed} shakes it and leaves it whole.
    */
-  public static FxCue deconstructCue(ItemRef item, boolean failed, boolean reverse, @Nullable Rgb tint) {
-    FxArgs.Builder args = FxArgs.builder().id("item", item.type()).flag("failed", failed).flag("reverse", reverse)
-        .flag("enchanted", !item.enchantments().isEmpty()).id("sound", CraftingDeclarations.DECONSTRUCT_SOUND.id());
-    if (tint != null) {
-      args.color("tint", tint);
-    }
-    return new FxCue(CraftingDeclarations.CUE_DECONSTRUCT, args.build());
+  public static FxCue deconstructCue(ItemRef item, boolean failed) {
+    return new FxCue(CraftingDeclarations.CUE_DECONSTRUCT, FxArgs.builder().id("item", item.type()).flag("failed", failed)
+        .flag("enchanted", !item.enchantments().isEmpty()).id("sound", CraftingDeclarations.DECONSTRUCT_SOUND.id()).build());
   }
 
   private boolean isLowerValue(ItemRef source, List<ItemRef> offerings) {

@@ -145,7 +145,7 @@ public final class SeabedBore extends PairAbility<SeabedBore.Config> {
   @ConfigDescription("A Hydro Jet aimed into sand, gravel, clay or mud bores straight through, and the dug blocks land in your inventory.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks one jet bores at levels 1, 2 and 3.", impact = "Higher values bore longer tunnels.")
-    int[] blocksByLevel = {2, 4, 6};
+    int[] blocksByLevel = {4, 6, 9};
     @ConfigDoc(value = "Distance ahead of you checked for soft ground, in blocks.", impact = "Higher values start boring from farther.")
     double reach = 1.2D;
     @ConfigDoc(value = "Ticks after the jet that soft ground can still be reached.", impact = "Higher values cover longer jets.")

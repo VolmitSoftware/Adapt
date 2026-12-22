@@ -56,7 +56,7 @@ class PulseLeapTest {
 
     DiscoveryBench.pulse(bench);
 
-    assertThat(bench.player.velocity().x()).isCloseTo(Math.sqrt(12D) * 0.35D, within(1.0E-6D));
+    assertThat(bench.player.velocity().x()).isCloseTo(Math.sqrt(18D) * 0.35D, within(1.0E-6D));
   }
 
   @Test

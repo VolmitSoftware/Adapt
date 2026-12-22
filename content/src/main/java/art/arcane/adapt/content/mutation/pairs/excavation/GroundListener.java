@@ -73,7 +73,7 @@ public final class GroundListener extends PairAbility<GroundListener.Config> {
   @ConfigDescription("Shovel digs outline hidden hostiles near you for a moment.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks around you searched at levels 1, 2 and 3.", impact = "Higher values hear farther.")
-    double[] radiusByLevel = {8D, 12D, 16D};
+    double[] radiusByLevel = {12D, 18D, 24D};
     @ConfigDoc(value = "Ticks a heard mob stays outlined.", impact = "Higher values keep it lit longer.")
     int glowTicks = 40;
     @ConfigDoc(value = "Most mobs one listen outlines.", impact = "Higher values show more of a crowd.")

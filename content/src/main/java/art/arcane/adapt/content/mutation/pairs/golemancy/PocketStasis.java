@@ -108,6 +108,6 @@ public final class PocketStasis extends PairAbility<PocketStasis.Config> {
   @ConfigDescription("Golems you pack with Stasis go straight into your ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most Dormant Golems your ender chest holds this way at levels 1, 2 and 3.", impact = "Higher values store more golems.")
-    int[] heldByLevel = {1, 2, 3};
+    int[] heldByLevel = {2, 4, 6};
   }
 }

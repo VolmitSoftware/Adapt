@@ -28,12 +28,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import art.arcane.adapt.api.fx.FxAnchors;
+import art.arcane.adapt.testkit.RecordingFx;
+
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** Architect leading Rift, second ability: Pocket Wand tops up a short wand stack from the ender chest. */
 class PocketWandTest {
@@ -73,6 +77,35 @@ class PocketWandTest {
 
     assertThat(rig.bench.player.inventory().mainHand().amount()).isEqualTo(3);
     assertThat(rig.bench.player.enderChest().item(0).amount()).isEqualTo(8);
+  }
+
+  @Test
+  void theRefillShowsAtTheMainHandNotAheadOfTheFeet() {
+    rig.learn(AbilitySlot.SECOND, 1, PocketWand.class);
+    rig.bench.upgrade("architect", MasterBuilder.class, 3);
+    rig.bench.player.setSneaking(true);
+    for (int x = -1; x <= 1; x++) {
+      rig.block(x, SignatureBench.Y, 3, "stone");
+    }
+    FakeItem stored = FakeItem.of("stone");
+    stored.setAmount(10);
+    rig.bench.player.enderChest().setItem(0, stored);
+    FakeItem hand = FakeItem.of("stone");
+    rig.bench.player.holding(hand);
+    rig.bench.platform.fx().clear();
+
+    rig.block(0, SignatureBench.Y, 4, "stone");
+    rig.bench.adapt.post(new BlockPlaceEvent(rig.bench.player, rig.bench.world.blockAt(0, SignatureBench.Y, 4), FakeBlockState.of("air"),
+        rig.bench.world.blockAt(0, SignatureBench.Y, 3), hand, Hand.MAIN_HAND));
+
+    Loc point = FxAnchors.hand(rig.bench.player, Hand.MAIN_HAND);
+    List<RecordingFx.Particle> pocket = rig.bench.platform.fx().particles().stream()
+        .filter((RecordingFx.Particle p) -> p.spec().type().equals(Id.minecraft("reverse_portal"))).toList();
+    assertThat(pocket).isNotEmpty().allSatisfy((RecordingFx.Particle p) -> {
+      assertThat(p.x()).isCloseTo(point.x(), within(1.0E-6D));
+      assertThat(p.y()).isCloseTo(point.y(), within(1.0E-6D));
+      assertThat(p.z()).isCloseTo(point.z(), within(1.0E-6D));
+    });
   }
 
   @Test

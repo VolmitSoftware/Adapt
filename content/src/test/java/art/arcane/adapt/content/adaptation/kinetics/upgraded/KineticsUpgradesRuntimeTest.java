@@ -6,6 +6,7 @@ import art.arcane.adapt.api.mutation.SkillPair;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.content.adaptation.kinetics.KineticsMassShift;
+import art.arcane.adapt.content.mutation.pairs.kinetics.KineticsCueSpy;
 import art.arcane.adapt.content.skill.SkillKinetics;
 import art.arcane.adapt.content.skill.SkillStealth;
 import art.arcane.adapt.engine.attribute.AdaptAttributeKey;
@@ -29,6 +30,7 @@ import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
 import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -135,6 +137,53 @@ class KineticsUpgradesRuntimeTest {
     adapt.post(new PlayerMoveEvent(player, at(0.5D, 70D, 0.5D), at(0.5D, 69.5D, 0.5D)));
 
     assertThat(player.velocity().y()).isCloseTo(-0.5D - comet.getDownwardAcceleration(1), within(1.0E-9D));
+  }
+
+  @Test
+  void aCometDiveTrailsOneMeteorConeThatEndsOnLanding() {
+    mutate();
+    learn(Comet.class, 1);
+    player.holding(FakeItem.tool("mace", 500));
+    player.setOnGround(false);
+    player.setSneaking(true);
+    player.setVelocity(new Vec3(0D, -0.5D, 0D));
+    try (KineticsCueSpy spy = new KineticsCueSpy()) {
+      adapt.post(new PlayerMoveEvent(player, at(0.5D, 70D, 0.5D), at(0.5D, 69.5D, 0.5D)));
+      adapt.post(new PlayerMoveEvent(player, at(0.5D, 69.5D, 0.5D), at(0.5D, 69D, 0.5D)));
+      List<KineticsCueSpy.Sent> meteors = spy.named("meteor");
+
+      assertThat(meteors).hasSize(1);
+      assertThat(meteors.get(0).attach()).isNotNull();
+      assertThat(meteors.get(0).attach().ended()).isFalse();
+
+      player.setOnGround(true);
+      adapt.post(new PlayerMoveEvent(player, at(0.5D, 69D, 0.5D), at(0.5D, 68.9D, 0.5D)));
+
+      assertThat(meteors.get(0).attach().ended()).isTrue();
+    }
+  }
+
+  @Test
+  void releasingSneakMidAirEndsTheCometMeteorCone() {
+    mutate();
+    learn(Comet.class, 1);
+    player.holding(FakeItem.tool("mace", 500));
+    player.setOnGround(false);
+    player.setSneaking(true);
+    player.setVelocity(new Vec3(0D, -0.5D, 0D));
+    try (KineticsCueSpy spy = new KineticsCueSpy()) {
+      adapt.post(new PlayerMoveEvent(player, at(0.5D, 70D, 0.5D), at(0.5D, 69.5D, 0.5D)));
+      List<KineticsCueSpy.Sent> meteors = spy.named("meteor");
+      assertThat(meteors).hasSize(1);
+      assertThat(meteors.get(0).attach().ended()).isFalse();
+
+      player.setSneaking(false);
+      adapt.post(new PlayerToggleSneakEvent(player, false));
+      adapt.post(new PlayerMoveEvent(player, at(0.5D, 69.5D, 0.5D), at(0.5D, 69D, 0.5D)));
+
+      assertThat(meteors.get(0).attach().ended()).isTrue();
+      assertThat(spy.named("meteor")).hasSize(1);
+    }
   }
 
   @Test

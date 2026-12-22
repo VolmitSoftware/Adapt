@@ -130,6 +130,7 @@ class BlockingMasteriesTest {
   @Test
   void turnaboutParriesAHitThatComesJustAfterThePerfectGuardWindow() throws InterruptedException {
     BlockingPerfectGuard guard = learn(BlockingPerfectGuard.class, 5);
+    guard.getConfig().raiseDelayMillis = 0L;
     guard.getConfig().windowMillisBase = 0D;
     guard.getConfig().windowMillisFactor = 0D;
     buy(Turnabout.ID);
@@ -147,6 +148,7 @@ class BlockingMasteriesTest {
   @Test
   void aLateRaiseParriesNothingWithoutTurnabout() throws InterruptedException {
     BlockingPerfectGuard guard = learn(BlockingPerfectGuard.class, 5);
+    guard.getConfig().raiseDelayMillis = 0L;
     guard.getConfig().windowMillisBase = 0D;
     guard.getConfig().windowMillisFactor = 0D;
     FakeLiving zombie = zombie(2D);

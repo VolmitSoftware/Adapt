@@ -74,7 +74,7 @@ class AxeShieldSplitterCooldownTest extends AdaptTestBase {
         when(event.entity()).thenReturn(blocker);
         when(event.damager()).thenReturn(attacker);
         doReturn(true).when(adaptation).isRuntimeRegistered();
-        doReturn(new Adaptation.MeleeContext(attacker, blocker, mock(ItemRef.class), 4))
+        doReturn(new Adaptation.MeleeContext(attacker, blocker, mock(ItemRef.class), 4, null))
                 .when(adaptation).resolveMeleeContext(eq(event), any());
         List<Runnable> pending = new ArrayList<>();
         try (MockedStatic<Tasks> scheduling = SchedulerForwarding.mockTasks()) {

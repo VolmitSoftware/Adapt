@@ -37,7 +37,7 @@ final class Footing {
     if (!block.type().equals(type)) {
       return false;
     }
-    XpProvenance.recordPlacement(block);
+    XpProvenance.recordPlacement(block, null);
     return true;
   }
 }

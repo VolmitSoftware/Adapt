@@ -5,14 +5,13 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
-/** Excavation's digging states and their beats: haste, wet and dry digs, held gravel, shafts, burials and pet trails. */
+/** Excavation's digging states and their beats: haste, wet and dry digs, shafts, burials and pet trails. */
 final class ExcavationDigCues {
     /** Slowest level speed, in blocks per tick, at which a running pet still leaves a trail. */
     static final double REST = 0.03D;
     /** Longest a pet trails bones after it is sent, should the server never end the cue. */
     static final int TRAIL_TICKS = 400;
     static final int DRY_TICKS = 600;
-    static final int HOLD_TICKS = 160;
     static final int SOFT_BEAT = 4;
     private static final double EYE = 1.55D;
     private static final Rgb SOIL = Rgb.of(0x86603F);
@@ -25,12 +24,10 @@ final class ExcavationDigCues {
 
     static void register(CueSet cues) {
         cues.cue("bone_trail", 1, ExcavationDigCues::boneTrail);
-        cues.cue("buried_curse", 1, ExcavationDigCues::buriedCurse);
         cues.cue("dry_dig", DRY_TICKS, ExcavationDigCues::dryDig);
         cues.cue("enchant_clod", 10, ExcavationDigCues::enchantClod);
         cues.cue("haste_chips", 1, ExcavationDigCues::hasteChips);
         cues.cue("haste_onset", 12, ExcavationDigCues::hasteOnset);
-        cues.cue("held_gravel", HOLD_TICKS + 1, ExcavationDigCues::heldGravel);
         cues.cue("mixed_face", SOFT_BEAT + 1, ExcavationDigCues::mixedFace);
         cues.cue("silt_cloud", 12, ExcavationDigCues::siltCloud);
         cues.cue("soul_shaft", 1, ExcavationDigCues::soulShaft);
@@ -71,18 +68,6 @@ final class ExcavationDigCues {
         if (k.envelope(8, 0) >= 1.0D) {
             k.cone(k.brush("adapt:bone_shard", "minecraft:white_ash"), heel.add(0.0D, 0.1D, 0.0D), back.add(0.0D, 0.9D, 0.0D),
                     30.0D, 1, 0.08D, 0.16D);
-        }
-    }
-
-    /** Over a buried cursed item a thread of shade seeps out of the soil now and then, and the soil settles. */
-    static void buriedCurse(CueKit k) {
-        if (!k.every(40)) {
-            return;
-        }
-        Vec3 soil = k.at(0.0D, -0.18D, 0.0D);
-        k.point(k.brush("adapt:shade_seep", "minecraft:smoke"), soil.add(k.gauss(0.15D), 0.0D, k.gauss(0.15D)), new Vec3(0.0D, 0.02D, 0.0D));
-        if (k.every(80)) {
-            CueMotifs.wake(k, k.brush("adapt:dirt_clod", "minecraft:ash").tint(SOIL), soil, 0.3D, 4, -0.01D, 0.05D);
         }
     }
 
@@ -143,25 +128,6 @@ final class ExcavationDigCues {
         }
         if (!k.firstPersonActor()) {
             Looks.swirl(k, 2, feet, 0.5D, 0.3D + 1.5D * TradeArt.eased(k), k.age() * 0.1D, Looks.strength(k, 2.0D, 5.0D), GILT.packed());
-        }
-    }
-
-    /** Held gravel: grit hangs still under the block for as long as it is held, then drops when it lets go. */
-    static void heldGravel(CueKit k) {
-        int ticks = Math.max(1, Math.min(HOLD_TICKS, k.integer("ticks", 40)));
-        int blocks = Math.max(1, Math.min(8, k.integer("blocks", 1)));
-        Vec3 under = k.at(0.0D, -0.5D, 0.0D);
-        if (k.age() == ticks) {
-            k.cone(k.brush("adapt:sand_grain", "minecraft:white_ash"), under, new Vec3(0.0D, -1.0D, 0.0D), 25.0D, 4 + blocks, 0.02D, 0.1D);
-            return;
-        }
-        if (k.age() > ticks || !k.every(10)) {
-            return;
-        }
-        CueKit.Brush grit = k.brush("adapt:held_grit", "minecraft:white_ash");
-        int grains = k.count(2 + blocks, held(k, ticks, 6, 12));
-        for (int grain = 0; grain < grains; grain++) {
-            k.point(grit, under.add(k.gauss(0.3D), -0.05D - k.random().nextDouble() * 0.35D, k.gauss(0.3D)), Vec3.ZERO);
         }
     }
 

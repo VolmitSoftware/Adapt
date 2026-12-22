@@ -28,8 +28,7 @@ class AgilityKineticsBindingOwnersTest {
   void everyBindingHasAnOwnerThatExists() throws IOException {
     Set<Id> known = knownOwners();
     List<Binding> bindings = Stream.concat(AgilityDeclarations.BINDINGS.stream(), Stream.of(
-        KineticsDeclarations.MASS_SHIFT, KineticsDeclarations.METEOR_DIVE, KineticsDeclarations.TERMINAL_TOGGLE,
-        KineticsDeclarations.STEPPING_HOP))
+        KineticsDeclarations.MASS_SHIFT, KineticsDeclarations.METEOR_DIVE, KineticsDeclarations.TERMINAL_TOGGLE))
         .toList();
 
     for (Binding binding : bindings) {
@@ -43,6 +42,18 @@ class AgilityKineticsBindingOwnersTest {
     assertThat(AgilityDeclarations.WALL_JUMP.ownedBy(Id.adapt("agility/wall_jump"))).isTrue();
     assertThat(AgilityDeclarations.WALL_JUMP.ownedBy(Id.adapt("mutated/agility/adapt/ranged/signature/first")))
         .isTrue();
+  }
+
+  @Test
+  void eachRedesignedAbilityShowsTheKeyThatTriggersItsMove() {
+    Id lookout = Id.adapt("mutated/agility/adapt/discovery/signature/first");
+    Id hopscotch = Id.adapt("mutated/agility/adapt/kinetics/signature/second");
+    Id runAndGun = Id.adapt("mutated/agility/adapt/ranged/signature/second");
+    Id harpoon = Id.adapt("mutated/agility/adapt/seaborne/signature/second");
+    assertThat(AgilityDeclarations.SUPER_JUMP.owners()).contains(lookout);
+    assertThat(AgilityDeclarations.AIR_DASH.owners()).contains(hopscotch, harpoon).doesNotContain(lookout);
+    assertThat(AgilityDeclarations.WALL_JUMP.owners()).doesNotContain(harpoon);
+    assertThat(AgilityDeclarations.SLIDE.owners()).doesNotContain(hopscotch, runAndGun);
   }
 
   private static Set<Id> knownOwners() throws IOException {

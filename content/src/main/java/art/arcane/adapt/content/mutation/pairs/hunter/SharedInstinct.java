@@ -10,14 +10,17 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.hunter.HunterFidelity;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.HunterResistance;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
+import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -72,19 +75,34 @@ public final class SharedInstinct extends PairAbility<SharedInstinct.Config> {
     if (shared.isEmpty()) {
       return Outcome.MISSED;
     }
+    int ticks = 0;
+    for (EffectInstance effect : shared) {
+      ticks = Math.max(ticks, effect.durationTicks());
+    }
     int given = 0;
     for (GolemHandle handle : HunterKit.golems(player, byLevel(getConfig().radiusByLevel, use.level()))) {
       MobRef golem = handle.entity();
+      boolean quiet = given >= Signature.ACCENT_CAP;
+      int lit = ticks;
       AdaptApi.scheduler().runEntity(golem, () -> {
         for (EffectInstance effect : shared) {
           if (effect.durationTicks() > 0) {
             golem.addEffect(effect);
           }
         }
-        HunterFidelity.layer(golem, HunterFidelity.LAYER_INSTINCT_AURA, 0, HunterFidelity.FOCUS,
-            (int) Math.round(getConfig().frenzyTicks * share));
-        cue(golem.location().add(0D, golem.height(), 0D), new FxCue(HunterPairCues.ROUSE, FxArgs.builder().color("tint", HunterFidelity.FOCUS).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
-            .burst(Particles.ANGRY_VILLAGER, 2, 0.3D));
+        String body = GolemBody.of(golem).map(GolemBody::id).orElse(GolemBody.IRON.id());
+        FxArgs.Builder args = FxArgs.builder().integer("ticks", lit).text("body", body);
+        if (quiet) {
+          args.flag("quiet", true);
+        }
+        cue(golem, new FxCue(HunterPairCues.SHARED_INSTINCT, args.build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+            (FxEmitter emitter) -> {
+              emitter.particle(Particles.dust(SkillMaterial.GOLEMANCY_RUNE, 0.6F), 4, 0D, golem.height() * 0.88D, 0D, 0.12D, 0D)
+                  .particle(Particles.WAX_OFF, 4, 0D, golem.height() * 0.62D, 0D, 0.3D, 0D);
+              if (!quiet) {
+                emitter.sound(Sounds.BLOCK_COPPER_PLACE, 0.6F, 1.0F);
+              }
+            });
       });
       given++;
     }
@@ -96,7 +114,7 @@ public final class SharedInstinct extends PairAbility<SharedInstinct.Config> {
     @ConfigDoc(value = "How far from you golems share the buffs at levels 1, 2 and 3, in blocks.", impact = "Higher values reach golems farther away.")
     double[] radiusByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Share of the buff's length the golems get at levels 1, 2 and 3.", impact = "Higher values keep golems buffed longer.")
-    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    double[] shareByLevel = {0.7D, 0.85D, 1D};
     @ConfigDoc(value = "Full length of the strength and speed golems take from Blood Frenzy, in ticks.", impact = "Higher values keep golems strong and fast longer.")
     int frenzyTicks = 100;
   }

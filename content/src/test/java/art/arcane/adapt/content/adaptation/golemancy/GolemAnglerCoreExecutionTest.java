@@ -105,7 +105,7 @@ class GolemAnglerCoreExecutionTest extends AdaptTestBase {
   void theDefaultsFollowThePlan() {
     GolemAnglerCore.Config config = new GolemAnglerCore.Config();
 
-    assertThat(config.catchIntervalSecondsByLevel).containsExactly(60, 50, 40, 32, 25);
+    assertThat(config.catchIntervalSecondsByLevel).containsExactly(50, 42, 34, 26, 20);
     assertThat(config.luckByLevel).containsExactly(0, 0, 1, 1, 2);
     assertThat(config.junkFilterLevel).isEqualTo(3);
     assertThat(config.rainLevel).isEqualTo(4);
@@ -143,11 +143,11 @@ class GolemAnglerCoreExecutionTest extends AdaptTestBase {
     String rain = "+ 25% Shorter Catch Time in Rain";
     String rod = "+ Fishes with a Fishing Rod from the Home Chest";
 
-    assertThat(lore(1)).containsExactly("* 60 Seconds per Catch", rod);
-    assertThat(lore(2)).containsExactly("* 50 Seconds per Catch", rod);
-    assertThat(lore(3)).containsExactly("* 40 Seconds per Catch", "+ 1 Fishing Luck", junk, rod);
-    assertThat(lore(4)).containsExactly("* 32 Seconds per Catch", "+ 1 Fishing Luck", junk, rain, rod);
-    assertThat(lore(5)).containsExactly("* 25 Seconds per Catch", "+ 2 Fishing Luck", junk, rain, "+ 10% Chance of a Double Catch", rod);
+    assertThat(lore(1)).containsExactly("* 50 Seconds per Catch", rod);
+    assertThat(lore(2)).containsExactly("* 42 Seconds per Catch", rod);
+    assertThat(lore(3)).containsExactly("* 34 Seconds per Catch", "+ 1 Fishing Luck", junk, rod);
+    assertThat(lore(4)).containsExactly("* 26 Seconds per Catch", "+ 1 Fishing Luck", junk, rain, rod);
+    assertThat(lore(5)).containsExactly("* 20 Seconds per Catch", "+ 2 Fishing Luck", junk, rain, "+ 10% Chance of a Double Catch", rod);
   }
 
   @Test

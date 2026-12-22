@@ -10,6 +10,7 @@ import art.arcane.adapt.gameplay.demo.BlastRiderTrace;
 import art.arcane.adapt.gameplay.demo.DemoHooks;
 import art.arcane.adapt.gameplay.demo.DemoScope;
 import art.arcane.adapt.gameplay.demo.DemoProbes;
+import art.arcane.adapt.gameplay.demo.DemoProgression;
 import art.arcane.adapt.gameplay.demo.DemoSkin;
 import art.arcane.adapt.gameplay.demo.DemoStudio;
 import art.arcane.adapt.gameplay.demo.HurdleJumpProbe;
@@ -30,6 +31,7 @@ import org.bukkit.entity.Horse;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.logging.Level;
 
@@ -53,6 +55,11 @@ public final class AdaptGameplayFixture extends JavaPlugin {
             DemoSkin.install(this);
             Bukkit.getPluginManager().registerEvents(demoHooks, this);
             Bukkit.getPluginManager().registerEvents(demoStudio, this);
+            try {
+                demoStudio.enableSites();
+            } catch (RuntimeException failure) {
+                getLogger().log(Level.SEVERE, "Demo sites could not load; the demo set and site routes are off", failure);
+            }
         } catch (IllegalStateException failure) {
             getLogger().log(Level.SEVERE, "Adapt gameplay fixture refused this server", failure);
             Bukkit.getPluginManager().disablePlugin(this);
@@ -163,17 +170,52 @@ public final class AdaptGameplayFixture extends JavaPlugin {
         }
     }
 
+    /** {@code demo set <name> <site> [view=<viewpoint>] [key=<entry key>]}. */
+    private String siteSet(String[] args) {
+        String viewpoint = null;
+        String key = null;
+        for (int index = 4; index < args.length; index++) {
+            if (args[index].startsWith("view=")) {
+                viewpoint = args[index].substring("view=".length());
+            } else if (args[index].startsWith("key=")) {
+                key = args[index].substring("key=".length());
+            } else {
+                throw new IllegalArgumentException("demo set takes view=<viewpoint> and key=<entry key> after the site, not " + args[index]);
+            }
+        }
+        return demoStudio.set(args[2], args[3], viewpoint, key);
+    }
+
     private String demo(String[] args) {
         return switch (args[1]) {
-            case "world" -> demoStudio.world(demoArgument(args, 2));
             case "flourish" -> flourish(args);
             case "warm" -> GolemancyDemoFixtures.warm();
-            case "locate" -> demoStudio.locate(Integer.parseInt(demoArgument(args, 2)), Integer.parseInt(demoArgument(args, 3)));
-            case "plate" -> demoStudio.plate(Integer.parseInt(demoArgument(args, 2)), Integer.parseInt(demoArgument(args, 3)));
-            case "set" -> demoStudio.set(demoArgument(args, 2));
-            case "actor" -> demoStudio.actor(demoArgument(args, 2), opponentRole(args));
-            case "park" -> demoStudio.park(demoArgument(args, 2));
+            case "set" -> siteSet(args);
+            case "site-audit" -> demoStudio.siteAudit(demoArgument(args, 2), args.length > 4 && args[3].equals("page")
+                    ? Integer.valueOf(args[4]) : null);
+            case "site" -> demoStudio.site(demoArgument(args, 2));
+            case "site-build" -> demoStudio.siteBuild(demoArgument(args, 2));
+            case "site-digest" -> demoStudio.siteDigest(demoArgument(args, 2));
+            case "sightline" -> {
+                demoArgument(args, 7);
+                yield demoStudio.sightline(Double.parseDouble(args[2]), Double.parseDouble(args[3]), Double.parseDouble(args[4]),
+                        Double.parseDouble(args[5]), Double.parseDouble(args[6]), Double.parseDouble(args[7]));
+            }
+            case "worlds" -> demoStudio.worlds();
+            case "actor" -> demoStudio.actor(ordinaryPlayer(demoArgument(args, 2)).getName(), opponentRole(args));
+            case "park" -> demoStudio.park(ordinaryPlayer(demoArgument(args, 2)).getName());
             case "sparring" -> demoStudio.sparring();
+            case "crafted" -> DemoProgression.crafted(ordinaryPlayer(demoArgument(args, 2)), Integer.parseInt(demoArgument(args, 3)));
+            case "tame" -> DemoProgression.tame(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
+            case "aggro" -> DemoProgression.aggro(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), demoArgument(args, 4));
+            case "forge-stamp" -> DemoProgression.armor(ordinaryPlayer(demoArgument(args, 2)));
+            case "line-tier" -> DemoProgression.line(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
+            case "atlas-pin" -> DemoProgression.pin(ordinaryPlayer(demoArgument(args, 2)),
+                    Integer.parseInt(demoArgument(args, 3)), Integer.parseInt(demoArgument(args, 4)),
+                    Integer.parseInt(demoArgument(args, 5)));
+            case "village-approach" -> DemoProgression.villageApproach(ordinaryPlayer(demoArgument(args, 2)));
+            case "survey-approach" -> DemoProgression.surveyApproach(ordinaryPlayer(demoArgument(args, 2)));
+            case "village-reading" -> DemoProgression.villageReading(ordinaryPlayer(demoArgument(args, 2)));
             case "ruin-interior" -> nativeRuinSites.interior(ordinaryPlayer(demoArgument(args, 2)));
             case "ruin-interior-receipt" -> nativeRuinSites.receipt(ordinaryPlayer(demoArgument(args, 2)));
             case "hit" -> demoStudio.hit(demoArgument(args, 2), demoArgument(args, 3));
@@ -185,13 +227,41 @@ public final class AdaptGameplayFixture extends JavaPlugin {
             case "give" -> GolemancyDemoFixtures.give(ordinaryPlayer(demoArgument(args, 2)), Integer.parseInt(demoArgument(args, 3)),
                     demoArgument(args, 4), Integer.parseInt(demoArgument(args, 5)));
             case "bind" -> GolemancyDemoFixtures.bind(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3), demoArgument(args, 4));
+            case "stock" -> GolemancyDemoFixtures.stock(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3),
+                    Integer.parseInt(demoArgument(args, 4)), demoArgument(args, 5));
+            case "reserves" -> GolemancyDemoFixtures.reserves(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             case "probe" -> loggedProbe(ordinaryPlayer(demoArgument(args, 2)));
             case "near" -> GolemancyDemoFixtures.near(ordinaryPlayer(demoArgument(args, 2)));
             case "lumber" -> lumber(args);
             case "reset" -> demoStudio.reset();
-            case "studio-actor" -> "ADAPT_QA DEMO STUDIO_ACTOR " + Objects.requireNonNullElse(Fixtures.studioActor(), "none");
+            case "studio-actor" -> "ADAPT_QA DEMO STUDIO_ACTOR " + Fixtures.studioActor();
             case "snapshot" -> demoProbes.snapshot(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
             case "fired" -> demoProbes.fired(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
+            case "fired-count" -> demoProbes.firedCount(ordinaryPlayer(demoArgument(args, 2)), demoArgument(args, 3));
+            case "count-blocks" -> demoStudio.countBlocks(ordinaryPlayer(demoArgument(args, 2)), Integer.parseInt(demoArgument(args, 3)),
+                    Integer.parseInt(demoArgument(args, 4)), Integer.parseInt(demoArgument(args, 5)), Integer.parseInt(demoArgument(args, 6)),
+                    Integer.parseInt(demoArgument(args, 7)), Integer.parseInt(demoArgument(args, 8)), demoArgument(args, 9));
+            // a selector may hold spaces; the field list is always the last word
+            case "entity" -> {
+                demoArgument(args, 3);
+                yield demoStudio.entity(String.join(" ", Arrays.copyOfRange(args, 2, args.length - 1)), args[args.length - 1]);
+            }
+            case "reset-probes" -> demoProbes.resetProbes(ordinaryPlayer(demoArgument(args, 2)), demoHooks);
+            case "walkin" -> demoStudio.walkin(demoArgument(args, 2), Double.parseDouble(demoArgument(args, 3)),
+                    Double.parseDouble(demoArgument(args, 4)), Double.parseDouble(demoArgument(args, 5)), demoArgument(args, 6),
+                    args.length > 7 ? String.join(" ", Arrays.copyOfRange(args, 7, args.length)) : null);
+            case "walkin-go" -> demoStudio.walkinGo();
+            case "ghast-shot" -> demoStudio.prepareGhastShot();
+            case "archer-warmup" -> demoStudio.archer(true);
+            case "archer-ready" -> demoStudio.archer(false);
+            case "launch-speed" -> demoStudio.arrowSpeed();
+            case "arrow-flight" -> demoStudio.arrowFlight();
+            case "watch-impact" -> demoStudio.watchImpact(demoArgument(args, 2));
+            case "impact" -> demoStudio.impactReport();
+            case "ration" -> demoStudio.ration(Integer.parseInt(demoArgument(args, 2)), Integer.parseInt(demoArgument(args, 3)));
+            case "compass" -> demoStudio.compass();
+            case "shadows" -> demoStudio.shadows();
+            case "breath" -> demoStudio.breath(Integer.parseInt(demoArgument(args, 2)));
             case "mounted-jump" -> mountedJump(ordinaryPlayer(demoArgument(args, 2)));
             case "bearing-dash" -> demoStudio.bearingDash(demoArgument(args, 2), demoArgument(args, 3));
             case "hurdle-jump" -> hurdleJumpProbe.execute(BukkitRefs.player(ordinaryPlayer(demoArgument(args, 2))), demoArgument(args, 3));

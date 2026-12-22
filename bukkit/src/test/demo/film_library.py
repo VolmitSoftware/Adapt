@@ -42,6 +42,8 @@ def validate(root: Path, clips: list[dict], rejected: set[str]) -> None:
             raise ValueError('Rejected take ' + str(path))
         if clip.get('frames', 0) <= 0 or clip.get('fps', 0) <= 0:
             raise ValueError('Missing duration for ' + str(path))
+        if not (clip.get('width') or 0) > 0 or not (clip.get('height') or 0) > 0:
+            raise ValueError('Missing resolution for ' + str(path))
         if clip['category'] in ('Mutations', 'Adaptations', 'Upgrades') and not verified_gameplay(clip):
             raise ValueError('Unverified gameplay in ' + str(path))
         with path.open('rb') as stream:

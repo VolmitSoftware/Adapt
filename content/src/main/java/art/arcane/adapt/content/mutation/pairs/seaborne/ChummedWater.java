@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -54,7 +55,7 @@ public final class ChummedWater extends PairAbility<ChummedWater.Config> {
     if (SeaborneKit.caught(e) == null || getActiveLevel(player) <= 0 || !BAIT.contains(player.inventory().offHand().type())) {
       return;
     }
-    fire(player, null, player.location(), false, e);
+    fire(player, null, e.hook() == null ? player.location() : e.hook().location(), false, e);
   }
 
   @Override
@@ -64,16 +65,20 @@ public final class ChummedWater extends PairAbility<ChummedWater.Config> {
     if (!BAIT.contains(bait.type())) {
       return Outcome.MISSED;
     }
+    ItemRef spent = bait.copy();
+    spent.setAmount(1);
     bait.setAmount(bait.amount() - 1);
     player.inventory().setOffHand(bait.amount() <= 0 ? AdaptApi.platform().host().items().empty() : bait);
     double chance = Math.min(1D, getConfig().baseChance * byLevel(getConfig().multiplierByLevel, use.level()));
-    if (ThreadLocalRandom.current().nextDouble() < chance) {
+    boolean bonus = ThreadLocalRandom.current().nextDouble() < chance;
+    if (bonus) {
       SeaborneCatches.award(player, getConfig().vanillaXp);
-      cue(player.location().add(0D, 0.5D, 0D), new FxCue(SeaborneDeclarations.Cues.CHUM_SINK, FxArgs.EMPTY),
-          FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-          .particle(Particles.SPLASH, 8, 0D, 0.3D, 0D, 0.3D, 0.05D)
-          .sound(Sounds.ENTITY_FISHING_BOBBER_SPLASH, 0.6F, 1.3F));
     }
+    Fx.cue(this, use.center(), new FxCue(SeaborneDeclarations.Cues.CHUM_SINK, FxArgs.builder().id("bait", spent.type())
+            .flag("bonus", bonus).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+        .particle(Particles.itemCrack(spent), 6, 0D, 0D, 0D, 0.15D, 0D)
+        .particle(Particles.SPLASH, 4, 0D, 0.1D, 0D, 0.2D, 0.05D)
+        .sound(Sounds.ENTITY_FISHING_BOBBER_SPLASH, 0.4F, 0.9F));
     return Outcome.INSTANT;
   }
 

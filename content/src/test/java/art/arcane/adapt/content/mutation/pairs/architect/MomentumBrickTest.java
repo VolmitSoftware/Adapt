@@ -38,6 +38,17 @@ class MomentumBrickTest {
   }
 
   @Test
+  void aWallBackedTargetTakesTheFullCrushingBonus() {
+    rig.learn(AbilitySlot.SECOND, 3, MomentumBrick.class);
+    rig.brickbat(5, "stone", 5);
+    rig.bench.player.setMovement(new Vec3(0.3D, 0D, 0D));
+    FakeLiving zombie = rig.zombie(0.5D, SignatureBench.Y, 3.5D);
+    rig.block(0, SignatureBench.Y, 4, "stone");
+    rig.throwAt(zombie);
+    assertThat(zombie.damageTaken()).isGreaterThanOrEqualTo(10D);
+  }
+
+  @Test
   void speedAddsDamageUpToTheCap() {
     MomentumBrick brick = rig.learn(AbilitySlot.SECOND, 1, MomentumBrick.class);
     rig.bench.player.setMovement(new Vec3(0.3D, 0D, 0D));

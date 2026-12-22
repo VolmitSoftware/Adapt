@@ -68,6 +68,27 @@ class HellforgedSmithingTest {
     assertThat(burn.isCancelled()).isTrue();
   }
 
+  @Test
+  void aShrugHissesOnceASecondHowEverOftenTheFireTicks() {
+    HellforgedSmithing smithing = craft.ability(AbilitySlot.FIRST, 3, HellforgedSmithing.class);
+    smithing.getConfig().resistPerPieceByLevel = new double[]{1D, 1D, 1D};
+    craft.learn("nether", "nether/fire_resist", 1, NetherFireResist.class);
+    craft.bench.player.inventory().setArmor(EquipmentSlot.CHEST, Forging.mark(FakeItem.tool("netherite_chestplate", 592), 50));
+
+    boolean first = burn().isCancelled();
+    boolean second = burn().isCancelled();
+
+    assertThat(first).isTrue();
+    assertThat(second).isTrue();
+    assertThat(craft.bench.player.heardSounds()).containsOnlyOnce(Id.minecraft("block.fire.extinguish"))
+        .doesNotContain(Id.minecraft("block.anvil.hit"));
+  }
+
+  private EntityDamageEvent burn() {
+    return craft.bench.adapt.post(new EntityDamageEvent(craft.bench.player, DamageCause.FIRE_TICK,
+        Id.minecraft("on_fire"), 1D, FinalDamage.IDENTITY));
+  }
+
   private ItemRef upgrade() {
     ItemRef result = FakeItem.tool("netherite_pickaxe", 2031);
     return craft.bench.adapt.post(new PrepareResultEvent(craft.bench.player, InventoryKind.SMITHING,

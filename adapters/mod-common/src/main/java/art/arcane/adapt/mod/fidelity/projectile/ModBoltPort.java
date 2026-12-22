@@ -1,5 +1,6 @@
 package art.arcane.adapt.mod.fidelity.projectile;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.projectile.Bolt;
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
@@ -45,6 +46,9 @@ public final class ModBoltPort implements BoltPort {
             BoltFlight flight = new BoltFlight(spec, from.position(), launch, ProjectileRuntime.id(shooter));
             ModBolt bolt = new ModBolt(body, flight, spec, shooter);
             body.place(from.position(), launch, 0.0F);
+            if (spec.shows() != null && ModRefs.entity(bolt.entity()) instanceof AdaptEntity entity) {
+                entity.shownItem(ModRefs.item(AdaptApi.platform().host().items().create(spec.shows())));
+            }
             runtime.add(bolt);
             return bolt;
         });
@@ -107,6 +111,6 @@ public final class ModBoltPort implements BoltPort {
     private static BoltSpec withoutInheritance(BoltSpec spec) {
         return new BoltSpec(spec.style(), spec.gravity(), spec.drag(), spec.bounces(), spec.pierce(), spec.damage(),
                 spec.pins(), spec.lifetimeTicks(), spec.trail(), spec.onHit(), spec.waterSkips(), spec.waterDrag(),
-                spec.bounceOn(), spec.keepLook(), 0.0D);
+                spec.bounceOn(), spec.keepLook(), 0.0D, spec.shows());
     }
 }

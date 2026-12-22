@@ -3,9 +3,11 @@ package art.arcane.adapt.client.protocol.fidelity;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxShape;
 import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.client.protocol.ClientProtocolException;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -108,6 +110,8 @@ public final class FxFrameCodec {
       out.f64(flyIn.arc());
       out.optionalId(flyIn.arriveSound());
       out.i32(flyIn.experience());
+      out.u8(flyIn.end().ordinal());
+      out.u8(flyIn.orientation().ordinal());
     } else if (frame instanceof FxFrame.EnchantClues clues) {
       out.u8(clues.slot());
       if (clues.enchantments().size() > 255) {
@@ -202,8 +206,7 @@ public final class FxFrameCodec {
       case 13:
         return new FxFrame.Shock(in.vec3(), in.f64(), in.f64(), in.i32(), in.vec3(), in.f64());
       case 14:
-        return new FxFrame.FlyIn(in.id(), in.i32(), in.vec3(), in.vec3(), in.i32(), in.i32(), in.f64(),
-            in.optionalId(), in.i32());
+        return flyIn(in);
       case 15:
         return new FxFrame.TickScale(in.i32(), in.f64(), in.i32());
       case 16:
@@ -223,6 +226,25 @@ public final class FxFrameCodec {
       default:
         throw new ClientProtocolException("unknown fx opcode " + opcode);
     }
+  }
+
+  private static FxFrame.FlyIn flyIn(FidelityCodec.Reader in) throws ClientProtocolException {
+    Id item = in.id();
+    int count = in.i32();
+    Vec3 from = in.vec3();
+    Vec3 to = in.vec3();
+    int toEntityId = in.i32();
+    int travelTicks = in.i32();
+    double arc = in.f64();
+    Id arriveSound = in.optionalId();
+    int experience = in.i32();
+    int end = in.u8();
+    int orientation = in.u8();
+    if (end >= FlyInSpec.FlightEnd.values().length || orientation >= FlyInSpec.Orientation.values().length) {
+      throw new ClientProtocolException("unknown fly-in end " + end + "/" + orientation);
+    }
+    return new FxFrame.FlyIn(item, count, from, to, toEntityId, travelTicks, arc, arriveSound, experience,
+        FlyInSpec.FlightEnd.values()[end], FlyInSpec.Orientation.values()[orientation]);
   }
 
   private static LayerLook look(FidelityCodec.Reader in) throws ClientProtocolException {

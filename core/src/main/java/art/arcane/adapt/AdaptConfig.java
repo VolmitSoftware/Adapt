@@ -128,13 +128,12 @@ public class AdaptConfig {
   private boolean guiBackButton = true;
   private boolean customModels = true;
   private boolean automaticGradients = false;
-  private int learnUnlearnButtonDelayTicks = 14;
   private int maxRecipeListPrecaution = 25;
-  @ConfigDoc(value = "Shows aggregated skill XP gains on the action bar.", impact = "Disable this to suppress only the skill XP ticker; XP awards and progression continue normally.")
+  @ConfigDoc(value = "Whether players see aggregated skill XP gains on the action bar until they choose for themselves.", impact = "Each player can change it in the settings menu or with /adapt hud xp; XP awards and progression continue either way.")
   private boolean actionbarNotifyXp = true;
   @ConfigDoc(value = "Milliseconds an aggregated skill XP gain remains visible on the action bar.", impact = "Clamped to 100-60000 milliseconds and hot-reloadable. This has no effect while actionbarNotifyXp is disabled.")
   private long actionbarXpDurationMillis = 1_500L;
-  @ConfigDoc(value = "Shows skill-level notifications on the action bar.", impact = "Disable this to suppress skill-level text while leaving progression and level-up sounds controlled independently.")
+  @ConfigDoc(value = "Whether players see skill-level notifications on the action bar until they choose for themselves.", impact = "Each player can change it in the settings menu or with /adapt hud level; a player who hides them also hides master-level notifications. Level-up sounds are controlled independently.")
   private boolean actionbarNotifyLevel = true;
   @ConfigDoc(value = "Shows master-level and maximum-power notifications on the action bar.", impact = "Disable this to suppress the account-wide level popup while leaving progression and level-up sounds controlled independently.")
   private boolean actionbarNotifyMasterLevel = true;
@@ -605,6 +604,8 @@ public class AdaptConfig {
 
   @Getter
   public static class Pack {
+    private static final String DEFAULT_RELEASE_URL = "https://media.volmitsoftware.com/packs/adapt/Adapt.Pack.v3.0.0.zip";
+
     @ConfigDoc(value = "Offers players without the Adapt client mod a resource pack that turns Adapt menus into book pages.", impact = "Unless required is on, players who decline or cannot load it keep the chest menus. Fabric, Forge and NeoForge servers for Minecraft 1.20.1 and 1.21.1 never offer it, since those clients cannot load it. Applies on restart.")
     private boolean enabled = true;
     @ConfigDoc(value = "When the pack is offered: join, first-open or off.", impact = "join offers it on every join once the client mod handshake window has passed, first-open when the player first opens an Adapt menu on each join, off only through /adapt pack. A player the pack is required for is offered it at join under every value. Applies on restart.")
@@ -625,7 +626,7 @@ public class AdaptConfig {
     private boolean required = false;
     @ConfigDoc(value = "Plays vanilla click and page sounds to the player using pack book menus.", impact = "effects.aestheticSounds and the player's aesthetic effects preference also mute them. Applies on config reload.")
     private boolean uiSounds = true;
-    @ConfigDoc(value = "Where players using the pack see skill xp, ability cooldowns and statuses: corner, hotbar or off.", impact = "corner draws parchment rows in the top left of the screen through the pack's text shader, as the client mod does; hotbar draws one line of icons and bars above the hotbar, for players whose other packs replace the text shader; off shows them the plain text everyone else sees. Notices stay above the hotbar. Applies on config reload.")
+    @ConfigDoc(value = "Where players using the pack see skill xp, ability cooldowns and statuses: corner, hotbar or off.", impact = "corner draws parchment rows in the top left of the screen through the pack's text shader, as the client mod does; hotbar draws one line of icons and bars above the hotbar, for players whose other packs replace the text shader; off shows them the plain text everyone else sees. Each player can hide or show the widgets for themselves in the settings menu or with /adapt hud widgets; off sets hidden as their default, and showing them then draws the corner. Notices stay above the hotbar. Applies on config reload.")
     private String hud = "corner";
     @ConfigDoc(value = "Milliseconds after joining that Adapt waits for the Adapt client mod before offering the pack.", impact = "Players whose client mod answers in this window are never offered the pack. Clamped to 0-60000. Applies on restart.")
     private long handshakeWindowMillis = 3_000L;
@@ -640,7 +641,7 @@ public class AdaptConfig {
     @ConfigDoc(value = "Address of a pack you host yourself; {sha1} is replaced with the pack hash.", impact = "When set, the built-in listener stays closed and players download from this address. Applies on restart.")
     private String externalUrl = "";
     @ConfigDoc(value = "Address of the released Adapt pack.", impact = "Fetched at start, every 12 hours and after a failed player download. Players download from it while externalUrl is blank, the server has only built-in content and the fetched pack holds everything it draws; otherwise the built-in listener serves the pack. Blank turns it off. Applies on restart.")
-    private String releaseUrl = "https://github.com/VolmitSoftware/Adapt/releases/download/ResourcePack/Adapt.Pack.zip";
+    private String releaseUrl = DEFAULT_RELEASE_URL;
     @ConfigDoc(value = "Language key of the text shown in the pack prompt.", impact = "Unknown keys fall back to the built-in prompt. Applies on restart.")
     private String promptKey = "adapt.pack.prompt";
     @ConfigDoc(value = "Writes the pack zip and its unzipped files to pack/export for merging into Nexo, ItemsAdder or CraftEngine.", impact = "Rewritten only when the pack's hash differs from the export already there. Applies on restart.")
@@ -689,6 +690,11 @@ public class AdaptConfig {
       publicUrl = publicUrl == null ? "" : publicUrl.trim();
       externalUrl = externalUrl == null ? "" : externalUrl.trim();
       releaseUrl = releaseUrl == null ? "" : releaseUrl.trim();
+      // Follow the official mirror on upgrades without overriding a private host or an explicit opt-out.
+      if (releaseUrl.equals("https://github.com/VolmitSoftware/Adapt/releases/download/ResourcePack/Adapt.Pack.zip")
+          || releaseUrl.equals("https://packs.volmitsoftware.com/adapt/Adapt.Pack.v{version}.zip")) {
+        releaseUrl = DEFAULT_RELEASE_URL;
+      }
       promptKey = promptKey == null || promptKey.isBlank() ? "adapt.pack.prompt" : promptKey.trim();
       bakeThreads = Math.max(0, Math.min(16, bakeThreads));
     }

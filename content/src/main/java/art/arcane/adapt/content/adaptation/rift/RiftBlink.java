@@ -44,6 +44,7 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionTuning;
@@ -84,7 +85,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
 public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements RiftManualBlink {
@@ -126,6 +130,8 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
   private static final Map<String, Map<Id, ToDoubleFunction<PlayerRef>>> CONTRIBUTIONS = new ConcurrentHashMap<>();
   private static final Map<Id, Function<PlayerRef, Loc>> TARGETS = new ConcurrentHashMap<>();
   private static final Set<Id> FACING = ConcurrentHashMap.newKeySet();
+  private static final Set<BiConsumer<PlayerRef, Loc>> BLINK_LISTENERS = ConcurrentHashMap.newKeySet();
+  private static final Map<Id, Takeover> TAKEOVERS = new ConcurrentHashMap<>();
 
   private static final Id GLOWING = Id.minecraft("glowing");
   private static final long CHARGE_GAP_TICKS = 4L;
@@ -222,6 +228,15 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
       return;
     }
     Activation activation = preference(p, ACTIVATION);
+    Takeover takeover = activation == Activation.MANUAL ? takeover(p) : null;
+    if (takeover != null) {
+      predicted.sync(p, null);
+      movement.remove(p.uuid());
+      if (doubleJump.update(p)) {
+        takeover.use().accept(p);
+      }
+      return;
+    }
     if (KernelGrants.available()) {
       boolean swapping = activation == Activation.MANUAL && hasFreshSwapTag(p);
       predicted.sync(p, activation == Activation.MANUAL && !swapping ? kernelTuning(p) : null);
@@ -342,6 +357,40 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
     FACING.add(source);
   }
 
+  /** Told with the departure point after every accepted Rift Blink. */
+  public static Subscription onBlink(BiConsumer<PlayerRef, Loc> listener) {
+    BLINK_LISTENERS.add(listener);
+    return () -> BLINK_LISTENERS.remove(listener);
+  }
+
+  /**
+   * While {@code takes} holds for a player, Rift Blink's own press calls {@code use} instead of blinking and spends no
+   * charge; the predicted blink is withheld meanwhile so the client never moves first.
+   */
+  public static Subscription pressTakeover(Id source, Predicate<PlayerRef> takes, Consumer<PlayerRef> use) {
+    Takeover takeover = new Takeover(takes, use);
+    TAKEOVERS.put(source, takeover);
+    return () -> TAKEOVERS.remove(source, takeover);
+  }
+
+  private static @Nullable Takeover takeover(PlayerRef player) {
+    for (Takeover takeover : TAKEOVERS.values()) {
+      if (takeover.takes().test(player)) {
+        return takeover;
+      }
+    }
+    return null;
+  }
+
+  private record Takeover(Predicate<PlayerRef> takes, Consumer<PlayerRef> use) {
+  }
+
+  private static void fireBlink(PlayerRef player, Loc origin) {
+    for (BiConsumer<PlayerRef, Loc> listener : BLINK_LISTENERS) {
+      listener.accept(player, origin);
+    }
+  }
+
   /** The predicted blink's tuning: this level's reach and the server's landing and cooldown rules. */
   private MotionTuning kernelTuning(PlayerRef player) {
     int level = getActiveLevel(player);
@@ -429,6 +478,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
       addStat(p, "rift.teleports", 1);
       addStat(p, "rift.blink.blinks", 1);
       addStat(p, "rift.blink.distance-blinked", (int) Math.round(offset.length()));
+      fireBlink(p, origin);
     });
   }
 
@@ -778,6 +828,7 @@ public class RiftBlink extends SimpleAdaptation<RiftBlink.Config> implements Rif
       if (operation.origin().sameWorld(actualDestination)) {
         addStat(p, "rift.blink.distance-blinked", (int) operation.origin().distance(actualDestination));
       }
+      fireBlink(p, operation.origin());
     })) {
       pendingBlinks.remove(operation.playerId(), operation.ticket());
     }

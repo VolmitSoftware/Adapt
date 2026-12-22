@@ -12,6 +12,8 @@ import art.arcane.adapt.engine.mutation.upgrade.SkillUpgrades;
 import art.arcane.adapt.engine.mutation.upgrade.Lending;
 import art.arcane.adapt.engine.preference.AestheticEffects;
 import art.arcane.adapt.engine.preference.DarkMode;
+import art.arcane.adapt.engine.preference.HudLines;
+import art.arcane.adapt.engine.preference.PlayerSetting;
 import art.arcane.adapt.engine.preference.PlayerPreferences;
 import art.arcane.adapt.engine.skill.SkillHost;
 import art.arcane.adapt.engine.skill.SkillMenus;
@@ -85,6 +87,9 @@ public final class PlayerViews {
     }
     preferences.add(new PreferenceValue(new PreferenceKey(PreferenceOwner.PLAYER, "", AestheticEffects.PREFERENCE.id()),
         AestheticEffects.resolve(data).name()));
+    for (PlayerSetting<CommonPreferences.Toggle> line : HudLines.settings()) {
+      preferences.add(new PreferenceValue(new PreferenceKey(PreferenceOwner.PLAYER, "", line.preference().id()), line.resolve(data).name()));
+    }
     preferences.add(new PreferenceValue(new PreferenceKey(PreferenceOwner.PLAYER, "", DarkMode.ID), DarkMode.SETTING.resolve(data).name()));
     preferences.sort(Comparator.comparing(PreferenceValue::key));
     PlayerAccess access = ref == null ? PlayerAccess.NONE

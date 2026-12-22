@@ -8,11 +8,17 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxAnchors;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.adaptation.ranged.RangedForce;
 import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
@@ -25,6 +31,7 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -38,6 +45,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * hand when it hits. From level 2 it pierces one more creature, and at level 3 a block hit bounces once into a creature.
  */
 public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
+  private static final int RETURN_TICKS = 8;
+  private static final Id TRIDENT_RETURN = Id.minecraft("item.trident.return");
+  private static final Id ARROW_HIT = Id.minecraft("entity.arrow.hit");
   private final Map<UUID, Integer> flights = new ConcurrentHashMap<>();
 
   public RangersHatchet(MutationSlot slot) {
@@ -109,9 +119,12 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
       Vec3 heading = e.velocity().lengthSquared() > 1.0E-6D ? e.velocity().normalize()
           : struck.location().position().subtract(player.location().position()).normalize();
       strike(player, next(player, impact.add(heading.multiply(getConfig().pierceReach * 0.5D)), getConfig().pierceReach,
-          struck), damage);
+          struck), damage, impact);
     } else if (struck == null && e.hitBlock() != null && use.level() >= getConfig().bounceLevel) {
-      strike(player, next(player, impact, getConfig().bounceReach, null), damage);
+      strike(player, next(player, impact, getConfig().bounceReach, null), damage, impact);
+    }
+    if (!e.modded()) {
+      flyHome(player, e, impact);
     }
     AxesKit.recall(player, e.axe());
     return Outcome.INSTANT;
@@ -125,10 +138,30 @@ public final class RangersHatchet extends PairAbility<RangersHatchet.Config> {
         .orElse(null);
   }
 
-  private static void strike(PlayerRef player, LivingRef target, double damage) {
-    if (target != null) {
-      AdaptApi.scheduler().runEntity(target, () -> AbilityDamage.deal(target, damage, player));
+  private void strike(PlayerRef player, LivingRef target, double damage, Loc impact) {
+    if (target == null) {
+      return;
     }
+    AdaptApi.scheduler().runEntity(target, () -> AbilityDamage.deal(target, damage, player));
+    Loc chest = target.location().add(0D, target.height() * FxAnchors.CONTACT_HEIGHT, 0D);
+    Fx.cue(this, chest, new FxCue(AxesDeclarations.CUE_RANGER_STRIKE, FxArgs.builder().vector("from", impact.position()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
+            .particle(Particles.CRIT, 4, 0D, 0D, 0D, 0.2D, 0.1D)
+            .sound(ARROW_HIT, 0.6F, 1.1F));
+  }
+
+  /**
+   * The snowball axe coming home: the real axe drawn arcing back to the hand where clients draw fly-ins, and as an
+   * item display for players whose client draws no cues.
+   */
+  private void flyHome(PlayerRef player, AxesKit.Impact e, Loc impact) {
+    ItemRef axe = e.entity() instanceof ProjectileRef ball ? ball.item() : null;
+    if (axe == null || axe.isEmpty()) {
+      return;
+    }
+    FlyInPort.current().fly(axe, impact, player, new FlyInSpec(1, RETURN_TICKS, 0.5D, TRIDENT_RETURN));
+    AxesKit.returnArc(this, player, axe, impact, RETURN_TICKS,
+        () -> AxesKit.plainSound(this, player.location(), player, TRIDENT_RETURN, 0.5F, 1.3F));
   }
 
   private double speedBonus(PlayerRef player) {

@@ -141,7 +141,7 @@ public final class DryDig extends PairAbility<DryDig.Config> {
   @ConfigDescription("Shovel digs under water leave dry air the water cannot fill for a while.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the dug cell stays dry at levels 1, 2 and 3.", impact = "Higher values keep the tunnel open longer.")
-    int[] dryTicksByLevel = {200, 400, 600};
+    int[] dryTicksByLevel = {400, 800, 1200};
     @ConfigDoc(value = "Level from which dry digs of loose ground roll treasure.", impact = "Lower values roll treasure sooner; above 3 turns it off.")
     int treasureLevel = 3;
     @ConfigDoc(value = "Chance a dry dig of loose ground rolls treasure.", impact = "Higher values find more.")

@@ -57,7 +57,7 @@ class HomingHatchetTest {
   @Test
   void aLongThrowComesBackOnlyAtAHigherLevel() {
     axes.bench.ability("axes", "rift", AbilitySlot.FIRST, 1);
-    FakeLiving far = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 20.5D);
+    FakeLiving far = MutationKit.zombie(axes.bench.world, 0.5D, 61D, 28.5D);
     ProjectileRef first = stamped();
     first.teleport(far.location(), null);
 

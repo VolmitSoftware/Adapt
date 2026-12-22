@@ -71,7 +71,7 @@ final class RuneLore {
 
   private static void effective(List<String> lines, GolemRune rune, GolemMastery.Perks perks) {
     if (perks.tierUp()) {
-      GolemRuneEffects.Tier tier = GolemRuneEffects.effectiveTier(rune.tier(), true, perks.tierThreeBoost());
+      GolemRuneEffects.Tier tier = GolemRuneEffects.effectiveTier(rune.aspect(), rune.tier(), true, perks.tierThreeBoost());
       lines.add(Text.key("adapt.golemancy.help.rune.effective").withMarkup("tier", String.valueOf(tier.tier())).withMarkup("value", number(tier.multiplier())).resolve());
     }
   }

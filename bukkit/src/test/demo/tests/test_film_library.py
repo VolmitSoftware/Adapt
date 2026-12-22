@@ -15,8 +15,8 @@ class FilmLibraryTest(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name)
         (self.root / 'demo.mp4').write_bytes(b'clip')
-        self.clip = dict(file='demo.mp4', category='Adaptations', gameplay_id='base:demo', fps=20, frames=25,
-                         passed=True, truncated=False, assertions=['PASS a check'], name='</script>Example',
+        self.clip = dict(file='demo.mp4', category='Adaptations', gameplay_id='base:demo', fps=60, frames=75, width=1920,
+                         height=1080, passed=True, assertions=['PASS a check'], name='</script>Example',
                          sha256=hashlib.sha256(b'clip').hexdigest())
 
     def test_index_escapes_closing_tags_and_preserves_the_manifest(self):
@@ -46,8 +46,8 @@ class FilmLibraryTest(unittest.TestCase):
         self.assertNotIn('Stealth%20highlights.mp4', page)
 
     def test_damaged_or_unverified_evidence_cannot_replace_the_index(self):
-        for change in [dict(passed=False), dict(truncated=True), dict(sha256='stale'), dict(file='../demo.mp4'),
-                       dict(assertions=[]), dict(assertions=['FAIL missing']), dict(frames=0)]:
+        for change in [dict(passed=False), dict(sha256='stale'), dict(file='../demo.mp4'), dict(assertions=[]),
+                       dict(assertions=['FAIL missing']), dict(frames=0), dict(width=0), dict(height=None)]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 film_library.validate(self.root, [dict(self.clip, **change)], set())
         with self.assertRaises(ValueError):

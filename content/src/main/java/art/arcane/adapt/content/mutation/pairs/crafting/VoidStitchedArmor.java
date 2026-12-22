@@ -114,6 +114,6 @@ public final class VoidStitchedArmor extends PairAbility<VoidStitchedArmor.Confi
   @ConfigDescription("Void Skin can spend part of a worn Masterwork piece's bonus in place of an ender pearl.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the piece's Masterwork bonus a save burns at levels 1, 2 and 3.", impact = "Lower values keep more of the bonus per save.")
-    double[] costByLevel = {0.4D, 0.3D, 0.2D};
+    double[] costByLevel = {0.3D, 0.2D, 0.1D};
   }
 }

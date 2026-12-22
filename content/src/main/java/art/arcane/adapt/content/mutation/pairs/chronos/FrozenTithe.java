@@ -117,6 +117,6 @@ public final class FrozenTithe extends PairAbility<FrozenTithe.Config> {
     @ConfigDoc(value = "Health drained from each pinned mob every second at levels 1, 2 and 3.", impact = "Higher values heal you faster.")
     double[] drainPerSecondByLevel = {1D, 1.5D, 2D};
     @ConfigDoc(value = "Most pinned mobs drained at once at levels 1, 2 and 3.", impact = "Higher values drain more of a crowd.")
-    int[] maxMobsByLevel = {3, 4, 5};
+    int[] maxMobsByLevel = {4, 6, 8};
   }
 }

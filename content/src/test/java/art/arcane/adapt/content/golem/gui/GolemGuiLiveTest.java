@@ -183,6 +183,7 @@ class GolemGuiLiveTest extends AdaptTestBase {
     lenient().when(handle.workStatus()).thenReturn(GolemWorkStatus.WAITING);
     lenient().when(handle.entity()).thenReturn(golem);
     lenient().when(handle.owner()).thenReturn(OWNER);
+    lenient().when(handle.body()).thenAnswer(invocation -> body.get());
     lenient().when(handle.id()).thenReturn(UUID.randomUUID());
     lenient().when(handle.isRetired()).thenAnswer(invocation -> retired.get());
     lenient().when(handle.state()).thenAnswer(invocation -> {

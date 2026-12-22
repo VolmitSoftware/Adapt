@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.herbalism;
 import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.engine.masterwork.SkillMasterworks;
 import art.arcane.adapt.engine.world.AdaptPlayer;
@@ -22,11 +23,17 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.longThat;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
 
 /** A masterworked Spore Bloom pays the same food and mushroom, converts the same ground, and spreads twice as fast. */
 class HerbalismSporeBloomMasterworkTest {
@@ -95,6 +102,15 @@ class HerbalismSporeBloomMasterworkTest {
     assertThat(plainFirstPulse).isPositive();
     assertThat(masterFirstPulse).isEqualTo(2 * plainFirstPulse + 1);
     assertThat(converted(MASTER_X)).isEqualTo(converted(PLAIN_X));
+  }
+
+  @Test
+  void aBloomStartsTheHudCooldown() {
+    try (MockedStatic<HudStatus> hud = mockStatic(HudStatus.class, CALLS_REAL_METHODS)) {
+      bloom(plain, PLAIN_X);
+
+      hud.verify(() -> HudStatus.cooldown(eq(plain), any(HerbalismSporeBloom.class), longThat((Long ms) -> ms > 0L)));
+    }
   }
 
   private AdaptPlayer prepare(FakePlayer player, int originX) {

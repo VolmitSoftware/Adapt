@@ -155,7 +155,7 @@ public final class SummitSurvey extends PairAbility<SummitSurvey.Config> {
   @ConfigDescription("At the top of a Moon Jump, Sixth Sense lists several structures around you for a moment.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Structures listed at levels 1, 2 and 3.", impact = "Higher values list more structures at once.")
-    int[] listedByLevel = {2, 3, 4};
+    int[] listedByLevel = {3, 4, 6};
     @ConfigDoc(value = "Search range before the level's bonus, in blocks.", impact = "Higher values find structures farther away but sweep more chunks.")
     double baseRange = 256D;
     @ConfigDoc(value = "Search range bonus at levels 1, 2 and 3, as a share.", impact = "Higher values search farther.")
@@ -164,7 +164,7 @@ public final class SummitSurvey extends PairAbility<SummitSurvey.Config> {
     int listTicks = 100;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 10_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4000L};
     }
   }
 }

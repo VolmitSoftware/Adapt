@@ -10,7 +10,6 @@ import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.ObjDoubleConsumer;
 
@@ -55,7 +54,8 @@ public final class AgilityRunRamp {
     State state = states.computeIfAbsent(id, (UUID ignored) -> new State());
     double elapsedTicks = elapsedTicks(state.lastUpdateAt, now);
     state.lastUpdateAt = now;
-    if (elapsedTicks <= 0D) {
+    // A blink can fill the ramp between two movement events with the same timestamp.
+    if (elapsedTicks <= 0D && !state.snapNext) {
       return;
     }
     state.runningTicks += elapsedTicks;
@@ -65,13 +65,13 @@ public final class AgilityRunRamp {
         ? Math.min(((state.runningTicks - 0) / (ticksToMax - 0)), 1)
         : state.runningTicks / ticksToMax;
     applyBoost(p, state, ramp.bonus().applyAsDouble(progress), ramp.smoothingPerTick(), elapsedTicks);
+    if (elapsedTicks <= 0D) {
+      return;
+    }
     emitChargeFeedback(p, state, progress);
 
     if (progress >= 1.0 && isMovingHorizontally(p, ramp.velocityThreshold())) {
       atFullSpeed.accept(p, elapsedTicks);
-      if (ThreadLocalRandom.current().nextDouble() < 0.25) {
-        AgilityWindUp.fullSpeedTrailFx(owner, p);
-      }
     }
   }
 

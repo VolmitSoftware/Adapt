@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Quat;
@@ -10,8 +11,11 @@ import art.arcane.adapt.platform.value.Vec3;
 
 /** Herbalism's secondary cues: pops, ticks, fails and side effects that used to be tinted vanilla particles. */
 final class HerbalismHitCues {
+    private static final int LORE_MOTES = 6;
+    private static final int LORE_POINTS_PER_PAIR = 20;
     private static final Rgb WILT = Rgb.of(0x7A5A2A);
-    private static final Rgb AMBER = Rgb.of(0xD28C28);
+    private static final Rgb FOOD_AMBER = Rgb.of(0xC8963C);
+    private static final Rgb MYCELIUM = Rgb.of(0x8A7A9A);
     private static final Rgb FLUFF = Rgb.of(0xF4F4EC);
     private static final Rgb CAP_RED = Rgb.of(0xB8322A);
     private static final Rgb CAP_BROWN = Rgb.of(0x9A6A44);
@@ -55,7 +59,7 @@ final class HerbalismHitCues {
             }
         });
         cues.cue("pocket_full", 10, HerbalismHitCues::pocketFull);
-        cues.cue("hunger_guard", 6, HerbalismHitCues::hungerGuard);
+        cues.cue("hunger_guard", 14, HerbalismHitCues::hungerGuard);
         cues.cue("hunger_break", 10, HerbalismHitCues::hungerBreak);
         cues.cue("seed_land", 1, (CueKit k) -> {
             if (k.at(0)) {
@@ -68,32 +72,21 @@ final class HerbalismHitCues {
         cues.cue("bloom_charge", 14, HerbalismHitCues::bloomCharge);
         cues.cue("cave_ripen", 1, (CueKit k) -> {
         });
-        cues.cue("drift_lift", 10, HerbalismHitCues::driftLift);
-        cues.cue("spring_coil", 12, HerbalismTendrils::spring);
         cues.cue("breath_refill", 1, (CueKit k) -> {
         });
-        cues.cue("vine_drape", 1, HerbalismHitCues::vineDrape);
         cues.cue("lore_glean", 10, HerbalismHitCues::loreGlean);
-        cues.cue("sidestep_scuff", 8, HerbalismHitCues::sidestepScuff);
-        cues.cue("melon_split", 2, HerbalismHitCues::melonSplit);
-        cues.cue("canopy_shake", 10, HerbalismHitCues::canopyShake);
         cues.cue("planted_grip", 8, HerbalismHitCues::plantedGrip);
+        cues.cue("planted_feet", 10, HerbalismHitCues::plantedFeet);
         cues.cue("stance_brace", 8, HerbalismTendrils::brace);
-        cues.cue("breakfast_dash", 2, HerbalismHitCues::breakfastDash);
         cues.cue("arrow_pulse", 10, HerbalismHitCues::arrowPulse);
         cues.cue("supper_heal", 10, HerbalismHitCues::supperHeal);
-        cues.cue("till_scrape", 1, HerbalismHitCues::tillScrape);
-        cues.cue("cloud_pulse", 10, HerbalismHitCues::cloudPulse);
         cues.cue("steep_swirl", 12, HerbalismTendrils::steam);
         cues.cue("vine_snare", 10, HerbalismTendrils::snare);
-        cues.cue("thorn_prick", 8, HerbalismTendrils::thorn);
         cues.cue("warm_fists", 14, HerbalismHitCues::warmFists);
+        cues.timed("warm_flush", 400, HerbalismHitCues::warmFlush);
+        cues.cue("warm_knuckle", 8, HerbalismHitCues::warmKnuckle);
         cues.cue("graze_heal", 2, HerbalismHitCues::grazeHeal);
         cues.cue("seed_sow", 1, HerbalismHitCues::seedSow);
-    }
-
-    private static CueKit.Brush sprout(CueKit k) {
-        return k.brush("adapt:sprout", "minecraft:happy_villager");
     }
 
     private static CueKit.Brush leaf(CueKit k) {
@@ -121,18 +114,36 @@ final class HerbalismHitCues {
         double spread = Shells.ease((k.age() + 1.0D) / 12.0D);
         NatureLooks.sprouts(k, 0, k.at(0, 0.5D, 0), 0.5D + (reach - 0.5D) * spread, 0.3D, Looks.strength(k, 2.0D, 4.0D),
                 LEAF_GREEN.packed());
-        if (k.age() <= 12 && k.age() % 3 == 0) {
-            k.sound("minecraft:block.note_block.hat", 0.3D, 1.1D + (k.age() / 3) * 0.12D);
+        if (k.age() > 0 && k.age() <= 12 && k.age() % 3 == 0) {
+            k.sound("minecraft:block.moss.place", 0.3D, 0.9D + (k.age() / 3) * 0.1D);
         }
         if (k.at(0)) {
             k.sound("minecraft:block.composter.fill", 0.8D, 1.25D);
         }
     }
 
-    /** The full bin pushes a sprout stalk up out of its mouth that opens into a crown. */
+    /** The full bin pushes a tapering stalk up out of its mouth, two leaves open on it, then it opens into a crown. */
     private static void compostReady(CueKit k) {
-        if (k.age() < 8 && k.every(2)) {
-            k.point(sprout(k), k.at(0, 0.5D + 0.15D * k.age(), 0), new Vec3(0, 0.02D, 0));
+        double grow = Shells.ease((k.age() + 1.0D) / 8.0D);
+        double fade = Looks.strength(k, 1.0D, 4.0D);
+        Vec3 side = CueKit.side(k.heading());
+        Vec3[] knots = new Vec3[4];
+        for (int knot = 0; knot < knots.length; knot++) {
+            double share = knot / 3.0D;
+            double bend = knot == 1 ? 0.06D : knot == 2 ? -0.06D : 0.0D;
+            knots[knot] = side.multiply(bend * grow).add(0.0D, 0.45D + 1.1D * share * grow, 0.0D);
+        }
+        MeshArt.taper(k, 2, SkillMaterial.HERBALISM_LEAF.packed(), 0.06D, fade, knots);
+        for (int leaf = 0; leaf < 2; leaf++) {
+            int opens = 4 + 2 * leaf;
+            if (k.age() < opens) {
+                continue;
+            }
+            double open = Shells.ease((k.age() - opens + 1.0D) / 3.0D);
+            Vec3 out = side.multiply(leaf == 0 ? 1.0D : -1.0D);
+            Vec3 axis = Vec3.UP.multiply(0.5D).add(out.multiply(0.4D + 0.5D * open)).normalize();
+            k.mesh(3 + leaf, HerbalismArt.leaf(k.at(0, leaf == 0 ? 0.9D : 1.25D, 0), axis, k.heading(), 0.10D * open,
+                    SkillMaterial.HERBALISM_LEAF.packed(), fade));
         }
         if (k.age() >= 7) {
             double open = Shells.ease((k.age() - 6.0D) / 5.0D);
@@ -256,16 +267,40 @@ final class HerbalismHitCues {
         }
     }
 
-    /** Food takes the hit: a shield knock and amber crumbs shaken loose at the feet. */
+    /**
+     * Food takes the hit: crumbs and two leaves shake off the body at the waist and fall to the ground, with a chewing
+     * crunch. The owner in first person gets none in front of the view.
+     */
     private static void hungerGuard(CueKit k) {
-        int intensity = Math.max(2, k.integer("intensity", 4));
-        if (k.at(2)) {
-            k.scatter(k.dust(AMBER, 1.0F), k.at(0, -0.85D, 0), k.count(Math.min(6, intensity)), 0.3D, 0.04D);
+        int crumbs = Math.min(6, Math.max(2, k.integer("intensity", 4)));
+        double floor = k.ground().y();
+        Vec3 look = CueKit.flat(k.look());
+        boolean skipFront = k.firstPersonActor() && look.lengthSquared() > 1.0E-6D;
+        Vec3 ahead = skipFront ? look.normalize() : Vec3.ZERO;
+        for (int crumb = 0; crumb < crumbs; crumb++) {
+            Vec3 out = ring(crumb, crumbs, ahead, skipFront);
+            HerbalismArt.crumb(k, crumb, k.anchor().add(out.multiply(0.35D)).add(0.0D, 0.9D, 0.0D), out.multiply(0.03D),
+                    floor, 0.05D, (crumb % 2 == 0 ? FOOD_AMBER : SkillMaterial.HERBALISM_ROOT).packed(), 0, 8, 14, 1.0D);
+        }
+        if (k.at(1)) {
+            for (int leaf = 0; leaf < 2; leaf++) {
+                Vec3 out = ring(leaf, 2, ahead, skipFront);
+                k.point(leaf(k).tint(SkillMaterial.HERBALISM_LEAF), k.anchor().add(out.multiply(0.35D)).add(0.0D, 0.9D, 0.0D),
+                        out.multiply(0.02D).add(0.0D, -0.03D, 0.0D));
+            }
         }
         if (k.at(0)) {
-            k.sound("minecraft:item.shield.block", 0.5D, 0.9D);
-            k.sound("minecraft:block.grass.break", 0.4D, 0.7D);
+            k.sound("minecraft:entity.generic.eat", 0.35D, 0.7D);
+            k.sound("minecraft:block.grass.break", 0.3D, 0.8D);
         }
+    }
+
+    /** Direction of piece {@code index} of {@code count} round the body, leaving out the 90 degrees ahead when asked. */
+    static Vec3 ring(int index, int count, Vec3 ahead, boolean skipFront) {
+        double from = skipFront ? Math.atan2(ahead.z(), ahead.x()) + Math.toRadians(45.0D) : 0.0D;
+        double span = skipFront ? Math.toRadians(270.0D) : Math.PI * 2.0D;
+        double angle = from + span * (index + 0.5D) / count;
+        return new Vec3(Math.cos(angle), 0.0D, Math.sin(angle));
     }
 
     /** The shell gives: wilted leaves drop round the feet and a stale puff follows. */
@@ -274,8 +309,7 @@ final class HerbalismHitCues {
         NatureLooks.wreath(k, 0, k.at(0, -0.3D - 0.6D * drop, 0), 0.5D + 0.15D * drop, 0.25D, Looks.strength(k, 1.0D, 4.0D),
                 WILT.packed());
         if (k.at(0)) {
-            k.sound("minecraft:block.note_block.bass", 0.4D, 0.6D);
-            k.sound("minecraft:item.shield.block", 0.3D, 0.5D);
+            k.sound("minecraft:block.big_dripleaf.tilt_down", 0.5D, 0.7D);
         }
         if (k.at(4)) {
             k.cone(k.brush("adapt:smoke_volume", "minecraft:smoke"), k.at(0, -0.8D, 0), Vec3.UP, 30.0D, 2, 0.01D, 0.03D);
@@ -285,7 +319,7 @@ final class HerbalismHitCues {
     /** At the creeping edge a few small caps push up through the new mycelium. */
     private static void bloomFront(CueKit k) {
         NatureLooks.creep(k, 0, k.at(0, 0.0D, 0), 0.2D + 0.3D * Shells.ease((k.age() + 1.0D) / 4.0D),
-                Looks.strength(k, 1.0D, 3.0D), Rgb.of(0x8A7A9A).packed());
+                Looks.strength(k, 1.0D, 3.0D), MYCELIUM.packed());
         if (k.at(0)) {
             k.sound("minecraft:block.fungus.place", 0.45D, 0.75D);
         }
@@ -307,7 +341,7 @@ final class HerbalismHitCues {
             }
         }
         if (k.at(0)) {
-            k.sound("minecraft:entity.enderman.ambient", 0.3D, 0.7D);
+            k.sound("minecraft:block.moss_carpet.place", 0.35D, 0.8D);
             k.sound("minecraft:block.fungus.place", 0.35D, 0.9D);
         }
     }
@@ -324,73 +358,49 @@ final class HerbalismHitCues {
         }
     }
 
-    /** Spores wind inward to the bloom's seed point, then the bloom fires upward. */
+    /** Spores roll in along the ground to the bloom's seed point under a shrinking grey creep, then the bloom fires upward. */
     private static void bloomCharge(CueKit k) {
-        if (k.age() < 10) {
-            Looks.gather(k, 0, k.at(0, 0.1D, 0), 1.2D, 0.9D, Rgb.of(0xC9A2C8).packed());
+        Vec3 ground = k.ground();
+        if (k.age() <= 8) {
+            double close = Shells.ease((k.age() + 1.0D) / 9.0D);
+            NatureLooks.creep(k, 0, ground, 1.2D - 0.9D * close, Looks.strength(k, 1.0D, 4.0D), MYCELIUM.packed());
+        }
+        if (k.at(0)) {
+            CueKit.Brush spore = spore(k);
+            int spores = k.count(8);
+            for (int i = 0; i < spores; i++) {
+                Vec3 out = HerbalismArt.round(360.0D * i / spores);
+                k.point(spore, ground.add(out.multiply(1.2D)).add(0.0D, 0.05D, 0.0D), out.multiply(-1.2D / 8.0D));
+            }
         }
         if (k.at(9)) {
             k.cone(spore(k), k.anchor(), Vec3.UP, 25.0D, k.count(10), 0.12D, 0.3D);
-            k.sound("minecraft:entity.enderman.ambient", 0.45D, 0.55D);
+            k.sound("minecraft:block.moss.place", 0.5D, 0.8D);
         }
         if (k.at(0)) {
             k.sound("minecraft:block.fungus.place", 0.4D, 0.6D);
         }
     }
 
-    /** Seed fluff lets go of the flower overhead. */
-    private static void driftLift(CueKit k) {
-        double open = Shells.ease((k.age() + 1.0D) / 4.0D);
-        NatureLooks.bloom(k, 0, k.at(0, 2.1D, 0), 0.25D, 6, 0.4D + 0.6D * open, Looks.strength(k, 1.0D, 4.0D), FLUFF.packed());
-        if (k.at(2)) {
-            k.scatter(pollen(k).tint(FLUFF), k.at(0, 2.2D, 0), 4, 0.15D, 0.04D);
-            k.sound("minecraft:block.flowering_azalea.break", 0.4D, 1.6D);
-        }
-    }
-
-    /** Each vine grown under the climber is a block to see; only its placing sound. */
-    private static void vineDrape(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.vine.place", 0.5D, 1.0D);
-        }
-    }
-
-    /** Glyph motes lift off the harvested row once as the lesson is taken in. */
+    /**
+     * Glyph motes lift off the harvested crops as the lesson is taken in and a stream of them runs on to the player, one
+     * more pair for every twenty points paid.
+     */
     private static void loreGlean(CueKit k) {
         Looks.gather(k, 0, k.anchor(), 0.6D, 0.8D, Rgb.of(0xB07CFF).packed());
-        if (k.at(0)) {
-            k.sound("minecraft:block.enchantment_table.use", 0.3D, 1.6D);
-        }
-    }
-
-    /** The dodge scores a scuff along the ground and kicks grass back the way you came. */
-    private static void sidestepScuff(CueKit k) {
-        Vec3 step = k.heading();
-        if (k.at(0)) {
-            k.cone(leaf(k), k.at(0, 0.1D, 0), step.multiply(-1.0D).add(0, 0.3D, 0), 30.0D, 4, 0.1D, 0.2D);
-            k.sound("minecraft:block.grass.step", 0.6D, 1.2D);
-        }
-    }
-
-    /** The fruit splits: rind chunks skid out flat. */
-    private static void melonSplit(CueKit k) {
-        if (k.at(0)) {
-            k.scatter(k.block(k.id("block", Id.minecraft("melon"))), k.at(0, -0.3D, 0), 6, 0.3D, 0.1D);
-            k.sound("minecraft:block.wood.break", 0.4D, 1.3D);
-        }
-    }
-
-    /** The canopy shakes: a short fall of leaves from across the crown. */
-    private static void canopyShake(CueKit k) {
-        if (k.every(3)) {
-            for (int i = 0; i < 2; i++) {
-                double angle = k.random().nextDouble() * Math.PI * 2.0D;
-                double r = k.random().nextDouble() * 1.6D;
-                k.point(leaf(k), k.at(Math.cos(angle) * r, k.gauss(0.3D), Math.sin(angle) * r), new Vec3(0, -0.05D, 0));
+        Vec3 toward = k.vector("toward", Vec3.ZERO);
+        if (k.every(2)) {
+            int motes = Math.min(LORE_MOTES, 1 + k.integer("points", 0) / LORE_POINTS_PER_PAIR * 2);
+            double along = (k.age() + 1.0D) / k.lifetime();
+            for (int mote = 0; mote < motes; mote++) {
+                Vec3 spread = HerbalismArt.round(mote * 360.0D / motes + k.age() * 20.0D).multiply(0.15D * (1.0D - along));
+                Vec3 at = k.anchor().add(0.0D, 0.4D, 0.0D).add(toward.multiply(along)).add(spread);
+                k.point(k.brush("adapt:glyph", "minecraft:enchant")
+                        .tint(mote % 2 == 0 ? SkillMaterial.HERBALISM_LEAF : SkillMaterial.HERBALISM_POLLEN), at, toward.multiply(0.02D));
             }
         }
         if (k.at(0)) {
-            k.sound("minecraft:block.azalea_leaves.break", 0.5D, 0.9D);
+            k.sound("minecraft:block.enchantment_table.use", 0.3D, 1.6D);
         }
     }
 
@@ -416,14 +426,6 @@ final class HerbalismHitCues {
         }
     }
 
-    /** The sprint breaks out: leaves kicked back off the heels. */
-    private static void breakfastDash(CueKit k) {
-        if (k.at(0)) {
-            k.cone(leaf(k), k.at(0, 0.1D, 0), k.heading().multiply(-1.0D).add(0, 0.25D, 0), 25.0D, 2, 0.09D, 0.17D);
-            k.sound("minecraft:block.grass.step", 0.5D, 1.3D);
-        }
-    }
-
     /** Each growth pulse marks the seeded arrow's reach with one sprout ring. */
     private static void arrowPulse(CueKit k) {
         double reach = Math.max(1.0D, k.number("radius", 2.0D));
@@ -443,20 +445,6 @@ final class HerbalismHitCues {
         }
     }
 
-    /** The shovel tills the cell; the tilled block shows it, so only the scrape. */
-    private static void tillScrape(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:item.shovel.flatten", 0.5D, 1.1D);
-        }
-    }
-
-    /** Each cloud pulse rolls one low spore ring out over the bloom; the cloud field itself shows the area. */
-    private static void cloudPulse(CueKit k) {
-        double radius = Math.max(1.0D, k.number("radius", 3.0D));
-        NatureLooks.creep(k, 0, k.at(0, -0.45D, 0), radius * (0.5D + 0.3D * Shells.ease((k.age() + 1.0D) / 6.0D)),
-                Looks.strength(k, 2.0D, 4.0D) * 0.7D, k.color("tint", Rgb.of(0x6E8A3A)).packed());
-    }
-
     /** The overfed hands run warm; the flush layer shows it, so only the crackle. */
     private static void warmFists(CueKit k) {
         if (k.at(0)) {
@@ -473,6 +461,64 @@ final class HerbalismHitCues {
         for (int i = 0; i < points; i++) {
             k.point(heat, k.at(0, -0.1D, 0).add(side).add(front), new Vec3(k.gauss(0.01D), 0.04D, k.gauss(0.01D)));
             k.point(heat, k.at(0, -0.1D, 0).subtract(side).add(front), new Vec3(k.gauss(0.01D), 0.04D, k.gauss(0.01D)));
+        }
+    }
+
+    /**
+     * The overfed hands run warm for the buff's length: for everyone but the owner looking through their own eyes, a
+     * faint warm wisp rises and curls off each hand once a second.
+     */
+    private static void warmFlush(CueKit k) {
+        if (k.firstPersonActor()) {
+            return;
+        }
+        int phase = k.age() % 20;
+        if (phase >= 14) {
+            return;
+        }
+        double rise = Shells.ease((phase + 1.0D) / 12.0D);
+        double fade = 0.35D * Math.min(Shells.ease((phase + 1.0D) / 3.0D), 1.0D - Shells.ease((phase - 10.0D) / 4.0D));
+        Vec3 ahead = CueKit.flat(k.look()).normalize().multiply(0.15D);
+        for (int hand = 0; hand < 2; hand++) {
+            Vec3 side = k.handSide(hand == 0);
+            Vec3 base = side.multiply(0.35D).add(ahead).add(0.0D, 0.7D, 0.0D);
+            MeshArt.taper(k, hand, SkillMaterial.UNARMED.secondary().packed(), 0.02D, fade, base,
+                    base.add(0.0D, 0.1D * rise, 0.0D), base.add(side.multiply(0.04D * rise)).add(0.0D, 0.18D * rise, 0.0D),
+                    base.add(side.multiply(0.02D * rise)).add(ahead.multiply(-0.3D * rise)).add(0.0D, 0.25D * rise, 0.0D));
+        }
+    }
+
+    /** A boosted bare-hand punch lands: a short warm-white ring at the contact point and a flicked linen scrap. */
+    private static void warmKnuckle(CueKit k) {
+        Vec3 hit = k.anchor();
+        MotionArt.impact(k, 0, hit, 0.3D, 0, 6, SkillMaterial.UNARMED.primary().packed());
+        double fly = (k.age() + 1.0D);
+        Vec3 side = CueKit.side(k.heading());
+        Vec3 scrap = HerbalismArt.fall(hit, side.multiply(0.05D).add(0.0D, 0.04D, 0.0D), fly, Double.NaN);
+        double alpha = 0.9D * (1.0D - Shells.ease((k.age() - 4.0D) / 4.0D));
+        if (alpha > 0.0D) {
+            k.mesh(1, WorldMeshes.card(MeshArt.BAND, scrap, new double[]{0.02D, 0.02D}, new double[]{0.06D, -0.06D})
+                    .axis(new Vec3(Math.cos(fly * 0.9D), 0.3D, Math.sin(fly * 0.9D))).tint(SkillMaterial.UNARMED.primary().packed())
+                    .alpha(alpha));
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:block.wool.hit", 0.3D, 1.2D);
+        }
+    }
+
+    /**
+     * Knockback taken on soil: a root drives into the ground behind the rear heel on the pushed side, and a linen wrap
+     * tightens round that ankle outside the leg.
+     */
+    private static void plantedFeet(CueKit k) {
+        HerbalismTendrils.brace(k);
+        Vec3 side = CueKit.side(k.heading().multiply(-1.0D));
+        double wrap = Shells.ease((k.age() + 1.0D) / 4.0D);
+        k.mesh(2, WorldMeshes.arcBand(MeshArt.BAND, k.anchor().add(side.multiply(0.125D)).add(0.0D, 0.12D, 0.0D), 0.16D,
+                        -0.0175D, 0.0175D, 0.0D, Math.toRadians(300.0D) * wrap).segments(20)
+                .tint(SkillMaterial.UNARMED.primary().packed()).alpha(0.8D * Looks.strength(k, 1.0D, 3.0D)));
+        if (k.at(2)) {
+            k.sound("minecraft:block.wool.hit", 0.25D, 0.9D);
         }
     }
 

@@ -456,8 +456,8 @@ public class GolemRunicAugments extends SimpleAdaptation<GolemRunicAugments.Conf
   protected static class Config extends AdaptationConfig {
     @ConfigDoc(value = "Extra rune slots every bound golem you own gets on top of its body's slots, by Runic Augments level from level 1 upward.", impact = "Higher values let golems hold more runes.")
     List<Integer> extraSlotsByLevel = new ArrayList<>(List.of(0, 1, 1, 2, 2));
-    @ConfigDoc(value = "Highest rune tier your bound golems can use, by Runic Augments level from level 1 upward. Slotted runes above it stay in place but do nothing.", impact = "Higher values let golems use stronger runes sooner.")
-    List<Integer> maxTierByLevel = new ArrayList<>(List.of(1, 1, 2, 2, 3));
+    @ConfigDoc(value = "Highest rune tier your bound golems can use, by Runic Augments level from level 1 upward. Tier 4 runes come only from outside the plinth. Slotted runes above it stay in place but do nothing.", impact = "Higher values let golems use stronger runes sooner.")
+    List<Integer> maxTierByLevel = new ArrayList<>(List.of(1, 1, 2, 2, 4));
     @ConfigDoc(value = "Rune slots a bound frost golem has before Runic Augments adds extra slots, from 0 to 9.", impact = "Higher values let frost golems hold more runes.")
     int frostSlots = 1;
     @ConfigDoc(value = "Rune slots a bound bone golem has before Runic Augments adds extra slots, from 0 to 9.", impact = "Higher values let bone golems hold more runes.")

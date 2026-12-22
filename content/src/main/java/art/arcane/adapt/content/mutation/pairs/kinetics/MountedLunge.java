@@ -99,10 +99,10 @@ public final class MountedLunge extends PairAbility<MountedLunge.Config> {
   @ConfigDescription("A Lunge spear jab while riding your own horse carries the horse along the dash.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Dash length at levels 1, 2 and 3, in blocks.", impact = "Higher values carry the horse farther.")
-    double[] dashBlocksByLevel = {4D, 6D, 8D};
+    double[] dashBlocksByLevel = {6D, 8D, 10D};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4500L};
     }
   }
 }

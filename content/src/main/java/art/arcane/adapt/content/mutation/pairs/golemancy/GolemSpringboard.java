@@ -35,8 +35,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Golemancy leading Kinetics, first ability: your own golem works as a slime block for you. Landing on it bounces you
- * back up with no fall damage, and a mace smash from that bounce counts part of the arc as fall.
+ * Golemancy leading Kinetics, first ability: your own golem works as a slime block for you. Landing on it or right
+ * beside it bounces you back up with no fall damage, and a mace smash from that bounce counts part of the arc as fall.
  */
 public final class GolemSpringboard extends PairAbility<GolemSpringboard.Config> {
   private final Map<UUID, Arc> arcs = playerState();
@@ -108,17 +108,17 @@ public final class GolemSpringboard extends PairAbility<GolemSpringboard.Config>
   }
 
   /**
-   * The player's own golem the player came down on, or null. Players pass through mobs, so the fall ends on the floor
-   * at the golem's feet: any height from its feet to just over its head counts.
+   * The player's own golem the player came down on or right beside, or null. Players pass through mobs, so the fall
+   * ends on the floor at the golem's feet: any height from its feet to just over its head counts.
    */
   private @Nullable GolemHandle springboard(PlayerRef player) {
     return landedOn(player, getConfig().searchRadius, getConfig().topMargin, getConfig().edgeMargin);
   }
 
   /**
-   * The player's own awake golem within {@code searchRadius} whose body the player's feet are on: from {@code topMargin}
-   * under its feet to {@code topMargin} over its head, and no farther than {@code edgeMargin} past its edge. Null for
-   * none.
+   * The player's own awake golem within {@code searchRadius} the player's feet came down on or beside: from
+   * {@code topMargin} under its feet to {@code topMargin} over its head, and no farther than {@code edgeMargin} past its
+   * edge. Null for none.
    */
   public static @Nullable GolemHandle landedOn(PlayerRef player, double searchRadius, double topMargin, double edgeMargin) {
     Loc feet = player.location();
@@ -139,10 +139,10 @@ public final class GolemSpringboard extends PairAbility<GolemSpringboard.Config>
   private record Arc(double fall, long until) {
   }
 
-  @ConfigDescription("Your own golems bounce you like a slime block, and a mace smash from the bounce counts the arc as fall.")
+  @ConfigDescription("Your own golems bounce you like a slime block when you land on or beside them, and a mace smash from the bounce counts the arc as fall.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Bounce height as a multiple of the fall at levels 1, 2 and 3.", impact = "Higher values bounce you higher.")
-    double[] bounceByLevel = {1.25D, 1.5D, 2D};
+    double[] bounceByLevel = {1.5D, 2D, 2.5D};
     @ConfigDoc(value = "Share of the bounce height a mace smash counts as fall at levels 1, 2 and 3.", impact = "Higher values make bounce smashes hit harder.")
     double[] arcByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Highest bounce, in blocks.", impact = "Higher values allow taller bounces.")
@@ -159,7 +159,7 @@ public final class GolemSpringboard extends PairAbility<GolemSpringboard.Config>
     double searchRadius = 4D;
     @ConfigDoc(value = "How far over the golem's head or under its feet your feet may be, in blocks.", impact = "Higher values forgive late landings.")
     double topMargin = 0.6D;
-    @ConfigDoc(value = "How far past the golem's edge you may land, in blocks.", impact = "Higher values forgive near misses.")
-    double edgeMargin = 0.4D;
+    @ConfigDoc(value = "How far past the golem's edge a landing still counts, in blocks.", impact = "Higher values bounce landings farther from the golem.")
+    double edgeMargin = 1.5D;
   }
 }

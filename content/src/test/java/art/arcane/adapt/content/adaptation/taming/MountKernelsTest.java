@@ -83,13 +83,20 @@ class MountKernelsTest {
   }
 
   @Test
-  void killRushSpendsTheGrantedCharge() {
-    MotionAbility rush = MountKernels.killRush();
-    assertThat(rush.step(FakeMotion.body(), FakeMotion.input(), MotionState.IDLE, TUNING).acted()).isFalse();
-    MotionResult fired = rush.step(FakeMotion.body(), FakeMotion.input(), MotionState.IDLE.withCharges(1), TUNING);
-    assertThat(fired.acted()).isTrue();
-    assertThat(fired.chargeSpend()).isEqualTo(1);
-    assertThat(fired.velocity().z()).isCloseTo(0.9D, within(1.0E-9D));
+  void steedBacksAndStrafesWithTheMovementKeys() {
+    MotionAbility steed = MountKernels.steed();
+    FakeMotion.Input input = FakeMotion.input();
+    input.look = new Vec3(1.0D, 0.0D, 0.0D);
+    input.forward = -1.0F;
+    assertThat(steed.step(FakeMotion.body(), input, MotionState.IDLE, TUNING).velocity().x()).isCloseTo(-0.18D, within(1.0E-9D));
+    input.forward = 0.0F;
+    input.strafe = 1.0F;
+    MotionResult left = steed.step(FakeMotion.body(), input, MotionState.IDLE, TUNING);
+    assertThat(left.velocity().z()).isCloseTo(-0.18D, within(1.0E-9D));
+    input.forward = 1.0F;
+    MotionResult diagonal = steed.step(FakeMotion.body(), input, MotionState.IDLE, TUNING);
+    double speed = Math.sqrt(diagonal.velocity().x() * diagonal.velocity().x() + diagonal.velocity().z() * diagonal.velocity().z());
+    assertThat(speed).isCloseTo(0.18D, within(1.0E-9D));
   }
 
   @Test
@@ -104,27 +111,6 @@ class MountKernelsTest {
     assertThat(sinking.velocity().y()).isGreaterThanOrEqualTo(0.0D);
     wet.velocity = new Vec3(0.0D, 0.5D, 0.0D);
     assertThat(swim.step(wet, FakeMotion.input(), MotionState.IDLE, TUNING).velocity().y()).isEqualTo(0.06D);
-  }
-
-  @Test
-  void sureHoovesHopsFencesButNotWalls() {
-    MotionAbility hooves = MountKernels.sureHooves();
-    FakeMotion.Input input = FakeMotion.input();
-    input.forward = 1.0F;
-    FakeMotion.Body open = FakeMotion.body();
-    assertThat(hooves.step(open, input, MotionState.IDLE, TUNING).acted()).isFalse();
-
-    FakeMotion.Body step = FakeMotion.body();
-    step.solid = (Vec3 offset) -> offset.y() < 1.0D;
-    assertThat(hooves.step(step, input, MotionState.IDLE, TUNING).velocity().y()).isEqualTo(0.5D);
-
-    FakeMotion.Body fence = FakeMotion.body();
-    fence.solid = (Vec3 offset) -> offset.y() < 1.5D;
-    assertThat(hooves.step(fence, input, MotionState.IDLE, TUNING).velocity().y()).isEqualTo(0.65D);
-
-    FakeMotion.Body wall = FakeMotion.body();
-    wall.solid = (Vec3 offset) -> true;
-    assertThat(hooves.step(wall, input, MotionState.IDLE, TUNING).acted()).isFalse();
   }
 
   @Test

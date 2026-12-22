@@ -1,0 +1,278 @@
+{
+  "level_up": {
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "observer",
+    "set": "arena",
+    "grants": [],
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      10
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:swiftness\"}]",
+      "item replace entity {actor} hotbar.1 with minecraft:clock",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 12,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 34
+      },
+      {
+        "verb": "wait",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 6,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "wait",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 196,
+        "pitch": -10,
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 160,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "tripod",
+      "x": 2.0,
+      "y": 1.8,
+      "z": -2.0,
+      "yaw": 31,
+      "pitch": 15
+    },
+    "levelUp": {
+      "skill": "adapt:chronos",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "effects",
+          0,
+          "type"
+        ],
+        "op": "became",
+        "value": "minecraft:speed",
+        "at": "result",
+        "text": "drinking the potion gives the actor Speed, the Chronos XP that crosses rank 15"
+      }
+    ],
+    "expect": {
+      "visual": "In the flower meadow the actor drinks a Potion of Swiftness; the XP from it crosses Chronos rank 15 and the level-up plays round the actor, who looks up at it."
+    }
+  },
+  "masterwork": {
+    "site": "meadow-flower",
+    "view": "home",
+    "set": "arena",
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill chronos 20 player={actor}",
+      "adaptqa proof masterwork {actor} chronos off mw"
+    ],
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      4
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+      "item replace entity {actor} hotbar.1 with minecraft:clock",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 4,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          2.5,
+          0.3,
+          -4.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:chronos",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "settle": 110,
+    "subject": {
+      "point": [
+        0.5,
+        1.62,
+        -3.5
+      ]
+    },
+    "length": "the Masterwork sits three pages deep in the menu (skills, Chronos, Masterwork) and is armed then confirmed",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "🕒 [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Chronos"
+      }
+    ],
+    "expect": {
+      "visual": "The actor opens the skills menu, picks Chronos, arms Masterwork and confirms it; the page turns to Masterworked under the Master of Time stars and the pointer rises to the Stop the Clock perk."
+    }
+  }
+}

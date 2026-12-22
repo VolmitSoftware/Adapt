@@ -24,10 +24,7 @@ import java.util.Set;
  */
 public final class MasonsTemplate extends MutationTool<MasonsTemplate.Data> {
   public static final Id ID = Id.adapt("architect/tool/masons_template");
-  /** Template Copy's craft, the one recipe outside the template's own that may take a template. */
-  public static final Id COPY_RECIPE = Id.adapt("crafting-template-copy");
-  public static final CustomItem.Definition<Data> ITEM = ToolItems.builder(ID, Id.minecraft("paper"), Data.class, new Data())
-      .consumableBy((Id recipe) -> ToolItems.toolRecipe(recipe) || COPY_RECIPE.equals(recipe)).build();
+  public static final CustomItem.Definition<Data> ITEM = ToolItems.builder(ID, Id.minecraft("paper"), Data.class, new Data()).build();
   private static final int HOTBAR_SLOTS = 9;
   private final Skyhook owner;
 

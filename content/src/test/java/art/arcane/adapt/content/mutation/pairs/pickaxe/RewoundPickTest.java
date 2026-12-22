@@ -4,15 +4,20 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
 import art.arcane.adapt.content.skill.SkillPickaxes;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerItemDamageEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.testkit.FakeItem;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -33,6 +38,28 @@ class RewoundPickTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void switchingMaterialsCannotTransferWear() {
+    bench.kit.learn("pickaxe", "chronos", AbilitySlot.FIRST, 3);
+    wear(3);
+    bench.player.holding(FakeItem.tool("diamond_pickaxe", 1561).withDamage(50));
+    bench.player.setSneaking(true);
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+    assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(50);
+  }
+
+  @Test
+  void aManualRewindSpendsOnlyWearFromThisToolAndSlot() {
+    bench.kit.learn("pickaxe", "chronos", AbilitySlot.FIRST, 3);
+    wear(3);
+    bench.player.inventory().mainHand().setDamage(50);
+    bench.player.setSneaking(true);
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+    assertThat(bench.player.inventory().mainHand().damage()).isEqualTo(20);
   }
 
   @Test

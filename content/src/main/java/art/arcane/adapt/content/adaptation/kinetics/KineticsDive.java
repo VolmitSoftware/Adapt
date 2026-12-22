@@ -8,6 +8,13 @@ import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.PlatformNeed;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -19,8 +26,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * A mace dive: heavier gravity, less air drag and extra downward speed each tick until the player lands. The dive maps
- * belong to the owning adaptation, and the attribute slots carry its name.
+ * A mace dive: heavier gravity, less air drag and extra downward speed each tick until the player lands, trailing one
+ * vapour cone from its first refresh until it ends. The dive maps belong to the owning adaptation, and the attribute
+ * slots carry its name.
  */
 public final class KineticsDive {
   public static final List<PlatformNeed> NEEDS = List.of(PlatformNeed.nativeAttribute(Attributes.GRAVITY));
@@ -31,11 +39,14 @@ public final class KineticsDive {
   private final Adaptation<?> owner;
   private final Map<UUID, Boolean> diveMarked;
   private final Map<UUID, Integer> acceleratedAtTick;
+  private final Map<UUID, FxAttach> meteors;
 
-  public KineticsDive(Adaptation<?> owner, Map<UUID, Boolean> diveMarked, Map<UUID, Integer> acceleratedAtTick) {
+  public KineticsDive(Adaptation<?> owner, Map<UUID, Boolean> diveMarked, Map<UUID, Integer> acceleratedAtTick,
+                      Map<UUID, FxAttach> meteors) {
     this.owner = owner;
     this.diveMarked = diveMarked;
     this.acceleratedAtTick = acceleratedAtTick;
+    this.meteors = meteors;
   }
 
   /** How hard one dive pulls the player down. */
@@ -50,10 +61,40 @@ public final class KineticsDive {
       attributes.applyTimed(p, owner.getId().toString(), SLOT_DRAG, Attributes.AIR_DRAG_MODIFIER, -pull.dragCut(), AttributeOperation.ADD_MULTIPLIED_TOTAL, REFRESH_TICKS);
     }
     accelerate(p, pull);
+    if (!meteors.containsKey(p.uuid())) {
+      openMeteor(p, pull.terminalFallSpeed());
+    }
     return diveMarked.putIfAbsent(p.uuid(), Boolean.TRUE) == null;
   }
 
+  /** One vapour cone for the whole dive; viewers without cues get a single cloud puff at its start. */
+  private void openMeteor(PlayerRef p, double cap) {
+    FxAttach meteor = Fx.attach(owner, p, new FxCue(KineticsMotionIds.CUE_METEOR, FxArgs.builder().number("cap", cap).build()),
+        FxKind.AESTHETIC, p);
+    meteors.put(p.uuid(), meteor);
+    if (!meteor.active()) {
+      Fx.now(owner, p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+          .particle(Particles.CLOUD, 2, 0, 1.25D, 0, 0.65D * 0.24D, 0.012D);
+    }
+  }
+
+  private void endMeteor(PlayerRef p) {
+    FxAttach meteor = meteors.remove(p.uuid());
+    if (meteor != null) {
+      meteor.end();
+    }
+  }
+
+  /** Ends every vapour cone, for an owner that is going away. */
+  public void endMeteors() {
+    for (FxAttach meteor : meteors.values()) {
+      meteor.end();
+    }
+    meteors.clear();
+  }
+
   public void end(PlayerRef p) {
+    endMeteor(p);
     if (diveMarked.isEmpty() && acceleratedAtTick.isEmpty()) {
       return;
     }
@@ -64,12 +105,14 @@ public final class KineticsDive {
       hadDiveState = true;
     }
     if (hadDiveState) {
-      removeModifiers(p);
+      release(p);
       MotionGrant.of(KineticsMotionIds.KERNEL_METEOR).charge(p, 0, 0);
     }
   }
 
-  public void removeModifiers(PlayerRef p) {
+  /** Stops the dive's pull and its vapour cone; a later refresh starts both again. */
+  public void release(PlayerRef p) {
+    endMeteor(p);
     AdaptAttributeService attributes = AdaptAttributeService.get();
     attributes.remove(p, owner.getId().toString(), SLOT_GRAVITY, Attributes.GRAVITY);
     if (attributeExists(Attributes.AIR_DRAG_MODIFIER)) {

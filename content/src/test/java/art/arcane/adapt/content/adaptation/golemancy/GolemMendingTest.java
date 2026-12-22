@@ -31,6 +31,7 @@ import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerInventoryRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEntityEvent;
@@ -52,6 +53,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -410,9 +412,53 @@ class GolemMendingTest extends AdaptTestBase {
       when(handle.isValidated()).thenReturn(false);
       assertThat(mender.shatters(handle)).isFalse();
       assertThat(mender.regen(handle, new GolemMend.RegenSenses(2D, 2D, true))).isEqualTo(1D);
+      LivingRef pet = mock(LivingRef.class);
+      when(pet.location()).thenReturn(new Loc(world, 0D, 64D, 0D));
+      lenient().when(player.location()).thenReturn(new Loc(world, 0D, 64D, 2D));
+      assertThat(mender.regenFor(pet, player)).isZero();
     } finally {
       learned.unregister();
     }
+  }
+
+  @Test
+  void coreDropRelocatorsChooseWhereTheShatteredCoreFalls() {
+    GolemMending learned = learned(0);
+    GolemHandle handle = mock(GolemHandle.class);
+    Loc fell = new Loc(world, 1D, 64D, 1D);
+    Loc moved = new Loc(world, 9D, 70D, 9D);
+    BiFunction<GolemHandle, Loc, Loc> relocate = (GolemHandle golem, Loc at) -> moved;
+    learned.onRuntimeActivated();
+    try {
+      GolemMend.Mender mender = menders.registered().getFirst();
+      assertThat(mender.coreDrop(handle, fell)).isSameAs(fell);
+      GolemMending.onCoreDrop(relocate);
+      assertThat(mender.coreDrop(handle, fell)).isSameAs(moved);
+    } finally {
+      GolemMending.clearCoreDrop(relocate);
+      learned.unregister();
+    }
+  }
+
+  @Test
+  void reviveAwakensTheShatteredGolemAtFullHealth() {
+    GolemState state = GolemState.create(new GolemState.Seed(UUID.randomUUID(), player.uuid(), GolemBody.IRON, GolemCoreType.BLANK,
+        GolemAnchor.of(WORLD, 0, 64, 0)));
+    GolemSnapshot snapshot = GolemSnapshot.capture(state, new GolemSnapshot.Traits(null, 20D, 0, false, false), 0L);
+    Loc at = new Loc(world, 3D, 64D, 3D);
+
+    assertThat(adaptation.revive(player, snapshot, at)).isNull();
+
+    GolemRegistry registry = mock(GolemRegistry.class);
+    GolemHandle handle = mock(GolemHandle.class);
+    MobRef body = mock(MobRef.class);
+    when(handle.entity()).thenReturn(body);
+    when(registry.awakenBlock(at, snapshot)).thenReturn(Optional.empty());
+    when(registry.awaken(eq(player), eq(at), any(GolemRegistry.Restore.class), any())).thenReturn(Optional.of(handle));
+    runtime.when(GolemancyRuntime::registry).thenReturn(Optional.of(registry));
+
+    assertThat(adaptation.revive(player, snapshot, at)).isSameAs(body);
+    verify(handle).restoreFullHealth();
   }
 
   @Test

@@ -62,7 +62,7 @@ class MasterworkFletchingTest {
     FakeProjectile arrow = shoot(Forging.mark(CraftingBench.item("arrow"), 20));
 
     assertThat(arrow.velocity().length()).isCloseTo(1.3D, within(1.0E-6D));
-    assertThat(arrow.pierceLevel()).isEqualTo(1);
+    assertThat(arrow.pierceLevel()).isEqualTo(2);
   }
 
   @Test

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
@@ -99,5 +100,22 @@ class SnaringFinishTest {
 
     assertThat(cut.dropItems()).isFalse();
     assertThat(cut.experience()).isZero();
+  }
+
+  @Test
+  void theSnareSproutsOnceWhenPlacedAndLetsGoOnceWhenItExpires() {
+    learn(1);
+    BlockRef feet = feet();
+    try (UnarmedCueSpy spy = new UnarmedCueSpy()) {
+      moves.finish(zombie, 1);
+
+      assertThat(spy.named("snare_sprout")).singleElement()
+          .satisfies((UnarmedCueSpy.Sent sprout) -> assertThat(sprout.at().position()).isEqualTo(feet.center().position()));
+      assertThat(spy.sent("snare_release")).isFalse();
+
+      bench.advance(20);
+
+      assertThat(bench.player.heardSounds()).filteredOn(Sounds.BLOCK_GRASS_BREAK::equals).hasSize(1);
+    }
   }
 }

@@ -1,802 +1,1912 @@
 {
   "adapt:architect/chalk_line": {
+    "site": "lot",
+    "view": "home",
+    "shot": "pov",
     "set": "architect-lawn",
-    "level": 4,
-    "povCapture": true,
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
-      "item replace entity {actor} hotbar.1 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"polyline\"}},minecraft:custom_name={text:\"Chalk Polyline Wand\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
-      "item replace entity {actor} hotbar.2 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"compass\"}},minecraft:custom_name={text:\"Chalk Circle Compass\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
-      "item replace entity {actor} hotbar.3 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"arc_bow\"}},minecraft:custom_name={text:\"Chalk Arc Bow\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      1.8,
+      157,
+      22
     ],
+    "downward": "a chalk point is set on the ground within arm's reach, so each click looks down at the turf",
+    "pre": [
+      "adapt give architect/chalk/wand amount=1 player={actor}",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_bricks 24",
+      "item replace entity {actor} hotbar.2 with minecraft:oak_planks 16",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 16"
+    ],
+    "subject": {
+      "point": [
+        0.65,
+        0.12,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "slot",
-        "index": 0
+        "verb": "look",
+        "yaw": 157,
+        "pitch": 22,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.26,
+          0.0,
+          -1.5
+        ],
+        "aimError": 0.6
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.26,
+          0,
+          -1.5
+        ],
+        "aimError": 0.6
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 23
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "data get entity {actor} SelectedItem.components.\"minecraft:custom_data\"",
+        "op": "changed",
+        "at": "result",
+        "control": true,
+        "text": "the wand stores the two clicked points as a guide; without Chalk Line both clicks are refused and the wand stays blank"
+      }
+    ],
+    "expect": {
+      "visual": "The player taps two patches of turf with the wand. A short chalk guide joins them, and the player looks along the new line."
+    }
+  },
+  "adapt:architect/demolition": {
+    "site": "lot",
+    "view": "frame-east",
+    "shot": "pov",
+    "set": "architect-yard",
+    "level": 2,
+    "start": [
+      -1.5,
+      0,
+      0.0,
+      180,
+      10
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_bricks 3",
+      "item replace entity {actor} hotbar.1 with minecraft:oak_planks 14",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5"
+    ],
+    "subject": {
+      "point": [
+        -1.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.5,
+          1.0,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
       },
       {
         "verb": "lookAt",
         "offset": [
           -1.5,
-          -0.02,
-          -1.5
+          1.5,
+          -2.0
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.0,
+          1.3,
+          -2.6
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:stone_bricks 0",
+        "op": "became",
+        "pattern": "Found 3 matching",
+        "at": "result",
+        "control": true,
+        "text": "one tap breaks the fresh brick at once and it goes back into the stack; a bare tap on stone bricks only starts to crack it"
+      }
+    ],
+    "expect": {
+      "visual": "At the house's half-built east bay the actor sets a brick on the footing course, sees it is in the wrong spot, taps it once and it pops straight back into the hotbar, leaving the course clean."
+    }
+  },
+  "adapt:architect/elevator": {
+    "site": "lot",
+    "view": "frame-west",
+    "shot": "observer",
+    "set": "adapt:architect/elevator",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.9,
+      180,
+      14
+    ],
+    "pre": [
+      "adapt give architect/elevator amount=2 player={actor}",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_bricks 20",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 4"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          4.0,
+          -0.5
         ]
       }
     ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 115
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 40,
+        "style": "instant"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          -1.0,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          3.5,
+          -1.0
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14,
+        "style": "instant"
+      }
+    ],
     "beats": [
       {
-        "verb": "click",
-        "key": "inventory"
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          3.5,
+          -1.0
+        ]
       },
       {
-        "verb": "wait",
-        "ticks": 8
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 0.1,
+        "face": false
       },
       {
-        "verb": "window",
-        "action": "hover",
-        "slot": 36
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          4.6,
+          -1.4
+        ]
       },
       {
-        "verb": "wait",
-        "ticks": 20
+        "verb": "tap",
+        "key": "jump",
+        "ticks": 3
       },
       {
-        "verb": "window",
-        "action": "close"
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "wait",
+        "verb": "idle",
         "ticks": 10
       },
       {
-        "verb": "click",
-        "key": "attack"
+        "verb": "mark",
+        "name": "result"
       },
       {
-        "verb": "wait",
+        "verb": "idle",
         "ticks": 8
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          2.5,
-          -0.02,
-          -1.5
+        "verb": "look",
+        "yaw": 215,
+        "pitch": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "y"
         ],
-        "ticks": 14
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.0,
-          -2.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
-      },
-      {
-        "verb": "slot",
-        "index": 1
-      },
-      {
-        "verb": "click",
-        "key": "inventory"
-      },
-      {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
-        "verb": "window",
-        "action": "hover",
-        "slot": 37
-      },
-      {
-        "verb": "wait",
-        "ticks": 20
-      },
-      {
-        "verb": "window",
-        "action": "close"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -1.5,
-          -0.02,
-          -1.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -1.5,
-          -0.02,
-          -2.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.5,
-          -0.02,
-          -2.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          2.5,
-          -0.02,
-          -1.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.0,
-          -2.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
-      },
-      {
-        "verb": "slot",
-        "index": 2
-      },
-      {
-        "verb": "click",
-        "key": "inventory"
-      },
-      {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
-        "verb": "window",
-        "action": "hover",
-        "slot": 38
-      },
-      {
-        "verb": "wait",
-        "ticks": 20
-      },
-      {
-        "verb": "window",
-        "action": "close"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          -0.02,
-          -2.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          2.5,
-          -0.02,
-          -2.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.0,
-          -3.0
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
-      },
-      {
-        "verb": "slot",
-        "index": 3
-      },
-      {
-        "verb": "click",
-        "key": "inventory"
-      },
-      {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
-        "verb": "window",
-        "action": "hover",
-        "slot": 39
-      },
-      {
-        "verb": "wait",
-        "ticks": 20
-      },
-      {
-        "verb": "window",
-        "action": "close"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -1.5,
-          -0.02,
-          -1.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          -0.02,
-          -3.5
-        ],
-        "ticks": 14
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          2.5,
-          -0.02,
-          -1.5
-        ],
-        "ticks": 14
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.0,
-          -2.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
+        "op": "delta>=",
+        "value": 3,
+        "at": "result",
+        "control": true,
+        "text": "one jump on the elevator set in the pit at the foot of the wall lifts the actor four blocks to the elevator on the wall top; without Elevator the blocks never place or link and the jump lands back where it started"
       }
     ],
     "expect": {
-      "sound": "minecraft:block.amethyst_block.chime"
-    },
-    "maxTicks": 1080,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.chalk-line.guides-drafted"], "op": "delta>=", "value": 6, "text": "all four chalk tools finish their guides: one straightedge, three polyline segments, one circle and one arc"}]
-  },
-  "adapt:architect/demolition": {
-    "set": "architect-yard",
-    "level": 5,
-    "povCapture": true,
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:stone_bricks 16"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [-0.5, -0.02, -1.5]}
-    ],
-    "beats": [
-      {"verb": "click", "key": "inventory"},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "window", "action": "hover", "slot": 36},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "window", "action": "hover", "slot": 37},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [0.5, -0.02, -1.5], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [1.5, -0.02, -1.5], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 15},
-      {"verb": "slot", "index": 8},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "lookAt", "offset": [-0.5, 0.5, -1.05], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "lookAt", "offset": [0.5, 0.5, -1.05], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "lookAt", "offset": [1.5, 0.5, -1.05], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "click", "key": "inventory"},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "window", "action": "hover", "slot": 36},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "hover", "slot": 37},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 10}
-    ],
-    "expect": {
-      "sound": "minecraft:block.amethyst_block.hit",
-      "particle": "scrape"
-    },
-    "maxTicks": 540,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.demolition.blocks-demolished"], "op": "delta>=", "value": 3, "text": "the three freshly placed stone bricks are demolished by bare-hand hits"},
-               {"probe": "command", "command": "clear {actor} minecraft:stone_bricks 0", "op": "match", "value": "Found 16 matching", "text": "every demolished brick comes back to the inventory, which bare-hand mining of stone bricks never does"}]
-  },
-  "adapt:architect/elevator": {
-    "set": "adapt:architect/elevator",
-    "level": 1,
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:note_block[minecraft:custom_data={PublicBukkitValues:{\"adapt:elevator\":0b}},minecraft:custom_name={text:\"Elevator Block\",italic:false}] 2"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, -1.02, -0.5]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "lookAt", "offset": [0.5, 3.5, -1.05], "ticks": 12},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 12},
-      {"verb": "look", "yaw": 180, "pitch": 10, "ticks": 12},
-      {"verb": "keys", "hold": ["forward"], "ticks": 10},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "tap", "key": "jump", "ticks": 3},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "tap", "key": "sneak", "ticks": 4},
-      {"verb": "wait", "ticks": 40}
-    ],
-    "expect": {
-      "sound": "minecraft:entity.enderman.teleport",
-      "particle": "portal"
-    },
-    "maxTicks": 264,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.elevator.trips"], "op": "delta>=", "value": 2, "text": "a jump rides the elevator up and a sneak rides it back down"},
-               {"probe": "command", "command": "clear {actor} minecraft:note_block 0", "op": "match", "value": "No items were found", "text": "both elevator blocks were placed from the hand"}]
+      "visual": "At the house front the actor has set one elevator block in the pit at the foot of the stone wall and a second against the wall top above it; they step onto the lower one, jump once and are lifted straight up four blocks to stand on the upper one, then look out over the lot."
+    }
   },
   "adapt:architect/foundation": {
+    "site": "lot",
+    "view": "bank",
+    "shot": "observer",
     "set": "architect-ledge",
-    "level": 5,
-    "pre": [
-      "execute as {actor} at @s run tp @s ~1 ~ ~",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
+    "level": 3,
+    "start": [
+      0.5,
+      4,
+      2.2,
+      180,
+      10
     ],
+    "downward": "the actor watches the dark glass form under their feet as they step out over the drop",
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:oak_planks 20",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_bricks 16",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        3.5,
+        -1.2
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "actor"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -80
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "look", "yaw": 180, "pitch": 55}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 100},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak", "forward"], "ticks": 100},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "press", "hold": ["back"], "off": ["sneak", "forward"], "ticks": 16},
-      {"verb": "wait", "ticks": 70}
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 18
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          4,
+          0.9
+        ],
+        "stop": 0.1,
+        "face": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 56
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          3.4,
+          -1.6
+        ],
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 196,
+        "pitch": 24
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if block ~ ~-1 ~ minecraft:tinted_glass",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "dark glass forms under each step past the edge; without it a sneaking player stops at the lip of the knoll"
+      }
     ],
     "expect": {
-      "sound": "minecraft:block.note_block.hat"
-    },
-    "maxTicks": 220,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.foundation.blocks-placed"], "op": "delta>=", "value": 2, "text": "sneak-walking off the ledge raises temporary foundation blocks under the feet"}]
+      "visual": "On the rocky knoll at the foot of the slope the actor sneaks to the edge and keeps walking out over the four-block drop, a square of dark glass forming under each step, and stops two blocks out standing on air."
+    }
   },
   "adapt:architect/gravity_shift": {
-    "skip": "Needs the GRAVITY_FRAMES engine feature, which only the modded adapters provide; BukkitEngineFeatures reports it false, so the Paper demo stage cannot turn gravity."
-  },
-  "adapt:architect/glass": {
-    "set": "architect-window",
-    "level": 1,
-    "camera": {
-      "x": 2.5,
-      "y": 2.6,
-      "z": 3.0,
-      "yaw": 156.0,
-      "pitch": 18.0
-    },
-    "prelude": [
-      {"verb": "lookAt", "offset": [0.5, 1.5, -1.5]},
-      {"verb": "command", "text": "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "keys", "hold": ["attack"], "ticks": 24},
-      {"verb": "wait", "ticks": 15},
-      {"verb": "lookAt", "offset": [0.5, 0.5, -1.5], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "keys", "hold": ["attack"], "ticks": 24},
-      {"verb": "wait", "ticks": 40}
-    ],
-    "expect": {
-      "sound": "minecraft:block.large_amethyst_bud.break",
-      "particle": "reverse_portal"
-    },
-    "maxTicks": 212,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.glass.blocks-recovered"], "op": "delta>=", "value": 2, "text": "both bare-hand glass breaks recover the glass block instead of shattering it"}]
-  },
-  "adapt:architect/placement": {
-    "set": "architect-planks",
-    "level": 1,
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:oak_planks 32",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 1.85, -2.05]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 100},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "press", "hold": ["back"], "off": ["sneak"], "ticks": 12},
-      {"verb": "wait", "ticks": 35}
-    ],
-    "expect": {
-      "sound": "minecraft:block.amethyst_block.place",
-      "particle": "dust"
-    },
-    "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.placement.blocks-placed"], "op": "delta>=", "value": 8, "text": "one sneak placement copies the plank wall's face into eight more blocks"},
-               {"probe": "command", "command": "clear {actor} minecraft:oak_planks 0", "op": "match", "value": "Found 23 matching", "text": "the nine-block plane is paid with exactly nine planks"}]
-  },
-  "adapt:architect/scaffolder": {
-    "set": "architect-yard",
-    "level": 1,
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:stone_bricks 16",
-      "execute at {actor} run gamerule random_tick_speed 0",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [-0.5, 0.33, -1.5]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 120},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "lookAt", "offset": [0.5, 0.33, -1.5], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "lookAt", "offset": [1.5, 0.33, -1.5], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 230}
-    ],
-    "expect": {
-      "sound": "minecraft:block.deepslate.place",
-      "particle": "reverse_portal"
-    },
-    "maxTicks": 384,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.scaffolder.blocks-scaffolded"], "op": "delta>=", "value": 3, "text": "the three sneak-placed bricks are registered as scaffolds"},
-               {"probe": "command", "command": "clear {actor} minecraft:stone_bricks 0", "op": "match", "value": "Found 16 matching", "text": "the scaffolds dissolve within the take and refund all three bricks"}]
-  },
-  "adapt:architect/smart_shape": {
-    "set": "architect-logs",
-    "level": 1,
-    "pre": ["execute at {actor} run fill ~-1 ~1 ~-2 ~1 ~1 ~-2 minecraft:oak_log[axis=y]"],
-    "prelude": [
-      {"verb": "lookAt", "offset": [-0.5, 1.5, -1.5]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 140},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 15},
-      {"verb": "lookAt", "offset": [0.5, 1.5, -1.5], "ticks": 8},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 15},
-      {"verb": "lookAt", "offset": [1.5, 1.5, -1.5], "ticks": 8},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 30}
-    ],
-    "expect": {
-      "sound": "minecraft:item.axe.strip",
-      "particle": "crit"
-    },
-    "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.smart-shape.rotations"], "op": "delta>=", "value": 3, "text": "each empty-hand sneak punch rotates a different log"}]
-  },
-  "adapt:architect/steady_hands": {
-    "set": "architect-ledge",
-    "level": 5,
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:stone_bricks 16",
-      "execute as {actor} at @s run tp @s ~1 ~ ~",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "look", "yaw": 0, "pitch": 80}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak", "back"], "ticks": 200},
-      {"verb": "wait", "ticks": 18},
-      {"verb": "press", "hold": ["sneak"], "off": ["back"], "ticks": 200},
-      {"verb": "lookAt", "offset": [1.5, 3.55, 0.02], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak", "back"], "ticks": 200},
-      {"verb": "wait", "ticks": 18},
-      {"verb": "press", "hold": ["sneak"], "off": ["back"], "ticks": 200},
-      {"verb": "lookAt", "offset": [1.5, 3.55, -0.98], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak", "back"], "ticks": 200},
-      {"verb": "wait", "ticks": 18},
-      {"verb": "press", "hold": ["sneak"], "off": ["back"], "ticks": 200},
-      {"verb": "lookAt", "offset": [1.5, 3.55, -1.98], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 30}
-    ],
-    "expect": {
-      "sound": "minecraft:block.wool.step",
-      "particle": "dust"
-    },
-    "maxTicks": 276,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.steady-hands.bridge-blocks"], "op": "delta>=", "value": 3, "text": "the three sneak placements over open air count as steady-hands bridge blocks"}]
-  },
-  "adapt:architect/stonecutter_savant": {
-    "set": "architect-cutter",
-    "level": 1,
-    "povCapture": true,
-    "camera": {
-      "x": 3.0,
-      "y": 2.0,
-      "z": -2.0,
-      "yaw": 45.0,
-      "pitch": 17.3
-    },
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-      "execute at {actor} run gamerule show_advancement_messages false",
-      "item replace entity {actor} weapon.offhand with minecraft:stonecutter",
-      "item replace entity {actor} hotbar.1 with minecraft:stone 16"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "look", "yaw": 180, "pitch": 35}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 14},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 12},
-      {"verb": "window", "action": "list"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "window", "action": "shift", "slot": 30},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "list"},
-      {"verb": "window", "action": "button", "index": 0},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "window", "action": "hover", "slot": 1},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "window", "action": "shift", "slot": 1},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "window", "action": "close"},
-      {"verb": "wait", "ticks": 15}
-    ],
-    "expect": {
-      "sound": "minecraft:block.grindstone.use",
-      "particle": "enchant"
-    },
-    "maxTicks": 335,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.stonecutter-savant.uses"], "op": "delta>=", "value": 1, "text": "the empty-hand sneak punch opens the portable stonecutter from the offhand"},
-               {"probe": "command", "command": "clear {actor} minecraft:stone 0", "op": "match", "value": "No items were found|Found ([0-9]|1[0-5]) matching", "text": "stone is cut in the portable stonecutter with no stonecutter block nearby"},
-               {"probe": "command", "command": "clear {actor} minecraft:chiseled_stone_bricks 0", "op": "match", "value": "Found 16 matching", "text": "all 16 chiseled stone bricks reach the player's inventory"}]
-  },
-  "adapt:architect/supply_line": {
-    "set": "architect-yard",
-    "level": 5,
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:stone_bricks 2",
-      "item replace entity {actor} inventory.0 with minecraft:stone_bricks 16",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [-0.5, -0.02, -2.5]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "lookAt", "offset": [0.5, -0.02, -2.5], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "lookAt", "offset": [1.5, -0.02, -2.5], "ticks": 12},
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 30}
-    ],
-    "expect": {
-      "sound": "minecraft:block.composter.fill",
-      "particle": "wax_on"
-    },
-    "maxTicks": 224,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.supply-line.refills"], "op": "delta>=", "value": 1, "text": "placing the last brick in hand pulls the reserve stack into the hand"},
-               {"probe": "command", "command": "clear {actor} minecraft:stone_bricks 0", "op": "match", "value": "Found 15 matching", "text": "the third brick is placed from the refilled hand (18 bricks minus three; without the refill the third click places nothing and 16 remain)"}],
-    "povCapture": true
-  },
-  "adapt:architect/wireless_redstone": {
-    "set": "architect-signal",
-    "level": 1,
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:redstone_torch[minecraft:custom_data={PublicBukkitValues:{\"adapt:1798296241\":\"{}\"}},minecraft:custom_name={text:\"Redstone Remote\",italic:false},minecraft:enchantment_glint_override=true]"
-    ],
-    "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 1.85, -2.05]}
-    ],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "press", "hold": ["sneak"], "ticks": 30},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 22},
-      {"verb": "press", "hold": ["back"], "off": ["sneak"], "ticks": 14},
-      {"verb": "wait", "ticks": 18},
-      {"verb": "lookAt", "offset": [0.5, 1.5, -2.5], "ticks": 12},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 20},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 30}
-    ],
-    "expect": {
-      "sound": "minecraft:block.note_block.pling",
-      "particle": "electric_spark"
-    },
-    "maxTicks": 252,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.wireless-redstone.pulses"], "op": "delta>=", "value": 3, "text": "each of the three remote uses pulses the bound lamp"}]
-  },
-  "adapt:architect/brickbat": {
+    "site": "lot",
+    "view": "home",
+    "shot": "observer",
     "set": "architect-yard",
     "level": 3,
-    "camera": {"x": 9.5, "y": 2.5, "z": -3.5, "yaw": 90.0, "pitch": 8.0},
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-      "item replace entity {actor} hotbar.0 with minecraft:stone 8",
-      "execute at {actor} run summon minecraft:cow ~ ~ ~-8 {NoAI:1b,PersistenceRequired:1b,Health:40.0f,attributes:[{id:\"minecraft:max_health\",base:40.0d},{id:\"minecraft:knockback_resistance\",base:1.0d}]}"
+    "start": [
+      0.5,
+      0,
+      1.4,
+      180,
+      8
     ],
+    "pre": [
+      "item replace entity {actor} hotbar.1 with minecraft:stone_bricks 24",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 12",
+      "execute as {actor} at @s run fill ~-1 ~ ~-3 ~-1 ~2 ~-3 minecraft:oak_log",
+      "execute as {actor} at @s run fill ~1 ~ ~-3 ~1 ~2 ~-3 minecraft:oak_log",
+      "execute as {actor} at @s run fill ~-1 ~3 ~-3 ~1 ~3 ~-1 minecraft:oak_planks"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          3.0,
+          -1.0
+        ]
+      }
+    ],
+    "camera": {
+      "mode": "tripod",
+      "x": 2.75,
+      "y": 2.25,
+      "z": 4.68,
+      "yaw": 157,
+      "pitch": 8,
+      "fit": 2
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
-      {"verb": "slot", "index": 0},
-      {"verb": "lookAt", "offset": [0.5, 0.9, -7.5]}
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -24,
+        "style": "instant"
+      }
     ],
     "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 60}
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 68
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          3.0,
+          -1.2
+        ],
+        "ticks": 15,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 215,
+        "pitch": -30,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "y"
+        ],
+        "op": "delta>=",
+        "value": 1.0,
+        "at": "result",
+        "control": true,
+        "text": "the sneak-click on the underside of the roof drops the actor upward onto it; without Gravity Shift the click does nothing and they stay on the ground"
+      }
     ],
     "expect": {
-      "sound": "minecraft:entity.snowball.throw",
-      "particle": "block"
+      "visual": "Under the plank roof of a small lean-to on the lot the actor looks up, sneaks and clicks the underside of the roof with an empty hand, and falls upward to stand upside down on the ceiling."
+    }
+  },
+  "adapt:architect/glass": {
+    "site": "lot",
+    "view": "frame-west",
+    "shot": "pov",
+    "set": "architect-window",
+    "level": 1,
+    "start": [
+      0.3,
+      0,
+      0.4,
+      180,
+      6
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_bricks 12",
+      "item replace entity {actor} hotbar.1 with minecraft:glass 3",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 4"
+    ],
+    "subject": {
+      "point": [
+        -0.5,
+        1.5,
+        -1.5
+      ]
     },
-    "maxTicks": 160,
-    "assert": [{"probe": "snapshot", "path": ["stats", "architect.brickbat.thrown"], "op": "delta>=", "value": 2, "text": "two air swings with stone in hand throw two blocks at the cow eight blocks away"},
-               {"probe": "snapshot", "path": ["stats", "architect.brickbat.hits"], "op": "delta>=", "value": 2, "text": "both thrown blocks hit the cow, far outside melee reach"},
-               {"probe": "command", "command": "clear {actor} minecraft:stone 0", "op": "match", "value": "Found 6 matching", "text": "each throw spends one block from the stack"}]
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          1.5,
+          -1.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.4,
+          -1.6
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:glass 0",
+        "op": "became",
+        "pattern": "Found 4 matching",
+        "at": "result",
+        "control": true,
+        "text": "the punched pane comes away whole and flies into the hotbar beside the other three panes; a bare punch shatters glass to nothing"
+      }
+    ],
+    "expect": {
+      "visual": "At the window of the half-built house the actor punches out the top left pane with a brick in hand, and instead of shattering it lifts out whole and flies into the hotbar as a glass block."
+    }
+  },
+  "adapt:architect/placement": {
+    "site": "lot",
+    "view": "frame-east",
+    "shot": "pov",
+    "set": "architect-planks",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.4,
+      180,
+      4
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:oak_planks 32",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.2 with minecraft:glass 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -2.0
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 4,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          1.2
+        ],
+        "stop": 0.1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 60
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.3,
+          1.3,
+          -2.0
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -2.0
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 193,
+        "pitch": 5,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:oak_planks 0",
+        "op": "became",
+        "pattern": "Found 23 matching",
+        "at": "result",
+        "control": true,
+        "text": "one placement covers the whole 3 by 3 face and pays nine planks, where a plain click lays one"
+      }
+    ],
+    "expect": {
+      "visual": "At the plank wall of the half-built house the actor sneaks, a ghost layer shows over the wall, and one click lays a full new 3 by 3 course of planks across its face."
+    }
+  },
+  "adapt:architect/scaffolder": {
+    "site": "lot",
+    "view": "frame-east",
+    "shot": "both",
+    "set": "architect-yard",
+    "level": 1,
+    "start": [
+      -1.5,
+      0,
+      0.9,
+      180,
+      10
+    ],
+    "grants": [
+      "adaptqa demo config {actor} adapt:architect/scaffolder minDurationSeconds 1",
+      "adaptqa demo config {actor} adapt:architect/scaffolder maxDurationSeconds 1"
+    ],
+    "rig": "a level 1 scaffold stands 5 s; the take shortens it to 1 s so the brick dissolves and returns inside the clip",
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_bricks 3",
+      "item replace entity {actor} hotbar.1 with minecraft:oak_planks 16",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5"
+    ],
+    "subject": {
+      "point": [
+        -1.5,
+        2.24,
+        -0.96
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 120
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 7,
+        "ticks": 6,
+        "style": "pursuit",
+        "scan": true
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.5,
+          1.0,
+          -2.5
+        ],
+        "aimError": 1,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.5,
+          2.0,
+          -2.4
+        ],
+        "aimError": 1,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 24,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": -6,
+        "ticks": 7,
+        "style": "pursuit",
+        "scan": true
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:stone_bricks 0",
+        "op": "became",
+        "pattern": "Found 2 matching",
+        "at": "result",
+        "control": true,
+        "text": "the sneak-placed brick dissolves on its own and comes back to the stack, while the plain brick under it stays"
+      }
+    ],
+    "expect": {
+      "visual": "At the house's half-built east bay the actor lays a brick on the footing, sneak-sets a second one on top as a stand-in for the next course, and a second later the top brick crumbles away in a puff and flies back to the hotbar while the first stays."
+    }
+  },
+  "adapt:architect/smart_shape": {
+    "site": "lot",
+    "view": "frame-west",
+    "shot": "pov",
+    "set": "architect-logs",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.3,
+      180,
+      6
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.1 with minecraft:oak_log 10",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 12",
+      "execute as {actor} at @s run summon minecraft:marker ~ ~1.5 ~-1.8 {Tags:[\"shapeTop\"]}"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.0,
+          -1.2
+        ],
+        "aimError": 1,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 40
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -1.1
+        ],
+        "aimError": 1,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 4,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=shapeTop,limit=1] if block ~ ~ ~ minecraft:oak_log[axis=z]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "a bare-hand punch turns the upright log onto its side without breaking it; a plain punch leaves it standing"
+      }
+    ],
+    "expect": {
+      "visual": "At an oak post in the house front the actor looks the post over, punches its top log with a bare hand and the log flips onto its side in place, ring end now facing the camera, ready to carry a lintel."
+    }
+  },
+  "adapt:architect/steady_hands": {
+    "site": "lot",
+    "view": "bank",
+    "shot": "both",
+    "set": "architect-ledge",
+    "level": 3,
+    "opponent": true,
+    "start": [
+      0.5,
+      4,
+      0.8,
+      0,
+      20
+    ],
+    "hurt": "the opponent punches the actor on the bridge end to show the punch moves them nowhere",
+    "downward": "bridging backwards off a ledge means aiming at the side of the block under the feet",
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_bricks 16",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 10",
+      "item replace entity {opponent} weapon.mainhand with minecraft:stick",
+      "execute as {actor} at @s run tp {opponent} ~ ~ ~3.3 180 15"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "opponent"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": 90
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 20,
+        "style": "instant"
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 15,
+        "style": "instant",
+        "actor": "opponent"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 110
+      },
+      {
+        "verb": "look",
+        "yaw": 0,
+        "pitch": 70
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 11,
+        "actor": "opponent"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          3.5,
+          -0.02
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "track",
+        "target": "opponent",
+        "ticks": 9,
+        "lag": 3
+      },
+      {
+        "verb": "click",
+        "key": "attack",
+        "actor": "opponent"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          3.7,
+          -1.6
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "y"
+        ],
+        "op": "delta>=",
+        "value": -0.5,
+        "at": "result",
+        "control": true,
+        "text": "the punch lands while the actor bridges and they stay on the bridge end, where knockback throws a bridging player off the drop"
+      }
+    ],
+    "expect": {
+      "visual": "The actor sneak-bridges backwards off the rocky knoll, laying a brick out over the drop; the opponent strides up and punches them, and the actor does not budge from the end of the bridge."
+    },
+    "povSubject": {
+      "target": "opponent"
+    }
+  },
+  "adapt:architect/stonecutter_savant": {
+    "site": "lot",
+    "view": "frame-west",
+    "shot": "pov",
+    "set": "architect-yard",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.6,
+      180,
+      8
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.1 with minecraft:stone 32",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5",
+      "item replace entity {actor} inventory.4 with minecraft:stonecutter"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.2,
+        -1.6
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.64,
+          2.28,
+          -1.9
+        ],
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.2,
+          -1.9
+        ],
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "point",
+        "x": 0.55,
+        "y": 0.36,
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "client",
+        "path": [
+          "screen"
+        ],
+        "op": "became",
+        "pattern": "(?i)stonecutter",
+        "at": "result",
+        "control": true,
+        "text": "the sneak-punch opens a stonecutter with no stonecutter block anywhere near"
+      }
+    ],
+    "expect": {
+      "visual": "At the bare stone front of the half-built house, with raw stone in the pack and no workstation anywhere, the actor looks up at the next course, sneak-swings at the empty window opening and a stonecutter screen opens on the spot; the pointer drifts to the stone bricks recipe."
+    }
+  },
+  "adapt:architect/supply_line": {
+    "site": "lot",
+    "view": "frame-east",
+    "shot": "pov",
+    "set": "architect-yard",
+    "level": 3,
+    "start": [
+      -1.0,
+      0,
+      0.35,
+      180,
+      10
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_bricks 2",
+      "item replace entity {actor} hotbar.1 with minecraft:bundle[minecraft:bundle_contents=[{id:\"minecraft:stone_bricks\",count:16}]]",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 4",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 8"
+    ],
+    "subject": {
+      "point": [
+        -1.5,
+        1.51,
+        -1.96
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 12,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.5,
+          1.0,
+          -2.5
+        ],
+        "aimError": 1.3,
+        "style": "pursuit",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          1.0,
+          -2.5
+        ],
+        "aimError": 1.3,
+        "style": "pursuit",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.5,
+          2.0,
+          -2.5
+        ],
+        "aimError": 1.3,
+        "style": "pursuit",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 3,
+        "ticks": 8,
+        "style": "pursuit",
+        "scan": true
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:stone_bricks 0",
+        "op": "became",
+        "pattern": "Found 15 matching",
+        "at": "result",
+        "control": true,
+        "text": "the empty hand refills with the bundle's sixteen bricks and the third brick goes down; with an empty hand vanilla places nothing"
+      }
+    ],
+    "expect": {
+      "visual": "Laying the next course on the house footing, the actor sets the last two bricks in hand; the hand refills from the bundle in the hotbar and the third brick goes on top without a pause."
+    }
+  },
+  "adapt:architect/wireless_redstone": {
+    "site": "lot",
+    "view": "frame-east",
+    "shot": "pov",
+    "set": "architect-signal",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.2,
+      180,
+      6
+    ],
+    "pre": [
+      "adapt give architect/bound_redstone_torch amount=1 player={actor}",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_bricks 12",
+      "item replace entity {actor} hotbar.2 with minecraft:oak_planks 10",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 4",
+      "execute as {actor} at @s run summon minecraft:marker ~ ~2.5 ~-2.7 {Tags:[\"signalLamp\"]}"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -2.0
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "keys",
+        "hold": [
+          "back"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          2.4,
+          -2.6
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=signalLamp,limit=1] if block ~ ~ ~ minecraft:redstone_lamp[lit=true]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "a right-click with the linked remote from across the strip lights the lamps round the bound brick"
+      }
+    ],
+    "expect": {
+      "visual": "The actor sneak-taps the brick at the centre of a cross of redstone lamps on the house front with the remote, a red tether flicks to it, they back off across the strip and click into the air, and all five lamps flash on."
+    }
+  },
+  "adapt:architect/brickbat": {
+    "site": "lot",
+    "view": "home",
+    "shot": "both",
+    "set": "architect-yard",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:cobblestone 16",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "adaptqa demo walkin bbZombie 0.5 0 -5.5 minecraft:zombie",
+      "attribute @e[tag=bbZombie,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {
+      "target": "tag:bbZombie"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 160,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:bbZombie",
+          "within": 9
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "track",
+        "target": "tag:bbZombie",
+        "ticks": 6,
+        "lag": 3
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:bbZombie",
+        "ticks": 9,
+        "lag": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "track",
+        "target": "tag:bbZombie",
+        "ticks": 8,
+        "lag": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 12
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=bbZombie,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "a swing from eight blocks away hurls the cobblestone into the zombie, far past melee reach"
+      }
+    ],
+    "expect": {
+      "visual": "A zombie shambles across the lot toward the actor from the half-built house; still eight blocks off, the actor swings with the cobblestone in hand and the block flies, smacks the zombie so it flinches red, and drops at its feet."
+    }
   }
 }

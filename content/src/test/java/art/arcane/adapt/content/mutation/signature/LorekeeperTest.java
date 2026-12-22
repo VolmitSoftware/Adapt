@@ -9,7 +9,10 @@ import art.arcane.adapt.platform.event.player.PlayerLootGenerateEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.value.ChunkPos;
+import art.arcane.adapt.platform.world.GeneratedStructure;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
@@ -30,12 +33,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mockStatic;
 
-/** Discovery and Enchanting, either leading, fill the first ability slot with Lorekeeper. */
+/** Discovery leading Enchanting, first ability: Lorekeeper raises first-opened structure loot and adds a signature book. */
 class LorekeeperTest {
   private static final Id SHARPNESS = Id.minecraft("sharpness");
   private static final Id UNBREAKING = Id.minecraft("unbreaking");
   private static final Id MENDING = Id.minecraft("mending");
   private static final Id SMITE = Id.minecraft("smite");
+  private static final Id PROTECTION = Id.minecraft("protection");
 
   @TempDir
   Path data;
@@ -63,37 +67,73 @@ class LorekeeperTest {
   }
 
   @Test
-  void theFirstLevelRaisesOneEnchantmentOneLevelWithEitherLead() {
-    kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 1);
+  void theFirstLevelRaisesBooksToMaximumAndLeavesGear() {
+    learnAt(1);
     assertThat(kit.adaptation("discovery", "enchanting", AbilitySlot.FIRST).getSignature()).isInstanceOf(Lorekeeper.class);
-    assertThat(kit.mutated("discovery", "enchanting").getMutationAdaptation(AbilitySlot.FIRST).getSignature())
-        .isInstanceOf(Lorekeeper.class);
 
     open();
 
-    assertThat(raised()).isEqualTo(1);
+    assertThat(chest.item(3).storedEnchantments()).containsEntry(SHARPNESS, 5).containsEntry(UNBREAKING, 3);
+    assertThat(chest.item(7).storedEnchantments()).containsEntry(SMITE, 5);
+    assertThat(chest.item(9).enchantmentLevel(PROTECTION)).isEqualTo(2);
+    assertThat(chest.item(0)).satisfiesAnyOf((ItemRef item) -> assertThat(item).isNull(), (ItemRef item) -> assertThat(item.isEmpty()).isTrue());
   }
 
   @Test
-  void theTopLevelRaisesEveryEnchantmentOfOneBookOnly() {
-    kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 3);
+  void theSecondLevelRaisesEnchantedGearToo() {
+    learnAt(2);
 
     open();
 
-    assertThat(raised()).isEqualTo(2);
-    assertThat(chest.item(3).storedEnchantments()).containsEntry(SHARPNESS, 4).containsEntry(UNBREAKING, 3);
-    assertThat(chest.item(7).storedEnchantments()).containsEntry(SMITE, 1);
+    assertThat(chest.item(9).enchantmentLevel(PROTECTION)).isEqualTo(4);
+    assertThat(chest.item(3).storedEnchantments()).containsEntry(SHARPNESS, 5);
+  }
+
+  @Test
+  void theTopLevelAddsASignatureBookByStructure() {
+    learnAt(3);
+    structure("ancient_city");
+
+    open();
+
+    assertThat(chest.item(0).storedEnchantments()).containsExactly(Map.entry(Id.minecraft("swift_sneak"), 3));
+  }
+
+  @Test
+  void aBastionChestAddsSoulSpeedAndAStrongholdMending() {
+    learnAt(3);
+    structure("bastion_remnant");
+    open();
+    assertThat(chest.item(0).storedEnchantments()).containsExactly(Map.entry(Id.minecraft("soul_speed"), 3));
+
+    platform.world().set(6, 61, 6, "chest");
+    InventoryRef other = platform.world().blockAt(6, 61, 6).container();
+    platform.world().structuresAt(new ChunkPos(0, 0), List.of(structure("stronghold", 5D, 7D)));
+    adapt.post(new PlayerLootGenerateEvent(player, new Loc(platform.world(), 6.5D, 61D, 6.5D)));
+    other.setItem(3, book(Map.of(SHARPNESS, 1)));
+    platform.scheduler().advance(2);
+
+    assertThat(other.item(0).storedEnchantments()).containsExactly(Map.entry(MENDING, 1));
+  }
+
+  @Test
+  void aChestOutsideEveryMappedStructureAddsOneRandomBookAtMaximum() {
+    learnAt(3);
+
+    open();
+
+    ItemRef added = chest.item(0);
+    assertThat(added.storedEnchantments()).hasSize(1);
+    Map.Entry<Id, Integer> only = added.storedEnchantments().entrySet().iterator().next();
+    assertThat(only.getValue()).isEqualTo(Lorekeeper.maximum(only.getKey()));
   }
 
   @Test
   void nothingRisesWithoutTheMutationOrPastTheVanillaMaximum() {
     open();
-    assertThat(raised()).isZero();
+    assertThat(chest.item(3).storedEnchantments()).containsEntry(SHARPNESS, 3).containsEntry(UNBREAKING, 2);
 
-    kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 3);
+    learnAt(3);
     platform.world().set(6, 61, 6, "chest");
     InventoryRef other = platform.world().blockAt(6, 61, 6).container();
     adapt.post(new PlayerLootGenerateEvent(player, new Loc(platform.world(), 6.5D, 61D, 6.5D)));
@@ -108,28 +148,29 @@ class LorekeeperTest {
 
   @Test
   void booksAlreadyInTheChestBeforeTheRollStayAsTheyWere() {
-    kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 3);
-    chest.setItem(0, book(Map.of(SHARPNESS, 1)));
+    learnAt(3);
+    chest.setItem(5, book(Map.of(SHARPNESS, 1)));
 
     open();
 
-    assertThat(chest.item(0).storedEnchantments()).containsEntry(SHARPNESS, 1);
-    assertThat(raised()).isEqualTo(2);
+    assertThat(chest.item(5).storedEnchantments()).containsEntry(SHARPNESS, 1);
+    assertThat(chest.item(3).storedEnchantments()).containsEntry(SHARPNESS, 5);
   }
 
   @Test
-  void aChestRaisesBooksOnlyTheFirstTimeAPlayerOpensIt() {
-    kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 1);
+  void aChestChangesNothingTheSecondTimeAPlayerOpensIt() {
+    learnAt(3);
+    structure("ancient_city");
     open();
-    assertThat(raised()).isEqualTo(1);
+    assertThat(chest.item(3).storedEnchantments()).containsEntry(SHARPNESS, 5);
 
-    chest.clear(3);
-    chest.clear(7);
-    open();
+    chest.clear(0);
+    chest.setItem(3, book(Map.of(SHARPNESS, 2)));
+    adapt.post(new PlayerLootGenerateEvent(player, new Loc(platform.world(), 4.5D, 61D, 4.5D)));
+    platform.scheduler().advance(2);
 
-    assertThat(raised()).isZero();
+    assertThat(chest.item(3).storedEnchantments()).containsEntry(SHARPNESS, 2);
+    assertThat(chest.item(0)).satisfiesAnyOf((ItemRef item) -> assertThat(item).isNull(), (ItemRef item) -> assertThat(item.isEmpty()).isTrue());
   }
 
   @Test
@@ -140,16 +181,30 @@ class LorekeeperTest {
   }
 
   @Test
-  void aChestAPlayerPlacedRaisesNothing() {
-    kit.mutate("discovery", "enchanting");
-    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, 3);
+  void aChestAPlayerPlacedNeverRolls() {
+    learnAt(3);
+    structure("ancient_city");
 
     try (MockedStatic<XpProvenance> provenance = mockStatic(XpProvenance.class, CALLS_REAL_METHODS)) {
       provenance.when(() -> XpProvenance.isPlayerPlaced(any(BlockRef.class))).thenReturn(true);
       open();
     }
 
-    assertThat(raised()).isZero();
+    assertThat(chest.item(3).storedEnchantments()).containsEntry(SHARPNESS, 3);
+    assertThat(chest.item(0)).satisfiesAnyOf((ItemRef item) -> assertThat(item).isNull(), (ItemRef item) -> assertThat(item.isEmpty()).isTrue());
+  }
+
+  private void learnAt(int level) {
+    kit.mutate("discovery", "enchanting");
+    kit.learn("discovery", "enchanting", AbilitySlot.FIRST, level);
+  }
+
+  private void structure(String name) {
+    platform.world().structuresAt(new ChunkPos(0, 0), List.of(structure(name, 0D, 16D)));
+  }
+
+  private static GeneratedStructure structure(String name, double from, double to) {
+    return new GeneratedStructure(Id.minecraft(name), Id.minecraft(name), new Box(from, 50D, from, to, 70D, to));
   }
 
   /** The chest's loot rolls for the player: the event fires first, then the roll fills the chest. */
@@ -157,16 +212,8 @@ class LorekeeperTest {
     adapt.post(new PlayerLootGenerateEvent(player, new Loc(platform.world(), 4.5D, 61D, 4.5D)));
     chest.setItem(3, book(Map.of(SHARPNESS, 3, UNBREAKING, 2)));
     chest.setItem(7, book(Map.of(SMITE, 1)));
+    chest.setItem(9, FakeItem.tool("diamond_leggings", 495).enchant("protection", 2));
     platform.scheduler().advance(2);
-  }
-
-  private int raised() {
-    ItemRef firstBook = chest.item(3);
-    ItemRef secondBook = chest.item(7);
-    Map<Id, Integer> first = firstBook == null || firstBook.isEmpty() ? Map.of() : firstBook.storedEnchantments();
-    Map<Id, Integer> second = secondBook == null || secondBook.isEmpty() ? Map.of() : secondBook.storedEnchantments();
-    return (first.getOrDefault(SHARPNESS, 3) - 3) + (first.getOrDefault(UNBREAKING, 2) - 2)
-        + (second.getOrDefault(SMITE, 1) - 1);
   }
 
   private static ItemRef book(Map<Id, Integer> enchantments) {

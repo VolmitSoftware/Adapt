@@ -21,9 +21,14 @@ final class AgilityJumpPhysics {
     double verticalVelocity = jumpStrength;
     for (int tick = 0; tick < MAX_ASCENT_TICKS && verticalVelocity > 0D; tick++) {
       height += verticalVelocity;
-      verticalVelocity = (verticalVelocity - GRAVITY_PER_TICK) * VERTICAL_DRAG;
+      verticalVelocity = nextVerticalVelocity(verticalVelocity);
     }
     return height;
+  }
+
+  /** The vertical velocity one airborne tick after {@code verticalVelocity}. */
+  static double nextVerticalVelocity(double verticalVelocity) {
+    return (verticalVelocity - GRAVITY_PER_TICK) * VERTICAL_DRAG;
   }
 
   static double strengthForHeight(double targetHeight) {

@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -8,6 +9,7 @@ import art.arcane.adapt.platform.value.Vec3;
  * stall or tick backward, and dashed bands that turn round a body.
  */
 final class ChronosStateCues {
+    private static final double[][] CREST = {{-0.18D, 0.2D}, {0.18D, 0.2D}, {-0.18D, 0.0D}, {0.18D, 0.0D}, {0.0D, -0.25D}};
     static final String DIAL = "adapt:chrono_dial";
     static final String DIAL_SMALL = "adapt:chrono_dial_small";
     static final String HAND = "adapt:chrono_hand";
@@ -145,7 +147,7 @@ final class ChronosStateCues {
         Vec3 back = motion.normalize().multiply(-1.0D);
         Vec3 side = CueKit.side(back);
         double strength = k.envelope(6, 0);
-        CueKit.Brush sweep = k.brush(SWEEP, ROD);
+        CueKit.Brush sweep = k.brush(SWEEP, ROD).tint(ChronosArt.SHADE);
         int streaks = k.count(2, strength);
         for (int streak = 0; streak < streaks; streak++) {
             Vec3 spot = k.anchor().add(back.multiply(0.5D + k.random().nextDouble() * 0.5D)).add(side.multiply(k.gauss(0.22D)))
@@ -167,7 +169,7 @@ final class ChronosStateCues {
         Vec3 along = path.normalize();
         double from = (double) k.age() / k.lifetime();
         double to = (k.age() + 1.0D) / k.lifetime();
-        CueKit.Brush hand = k.brush(HAND, ROD);
+        CueKit.Brush hand = k.brush(HAND, ROD).tint(ChronosArt.SHADE);
         int streaks = k.count((int) Math.max(1L, Math.min(8L, Math.ceil(length * (to - from) / (HAND_REACH * 2.0D)))));
         for (int streak = 0; streak < streaks; streak++) {
             double t = from + (to - from) * (streak + 0.5D) / streaks;
@@ -177,14 +179,29 @@ final class ChronosStateCues {
     }
 
     /**
-     * A shot caught in the shield's stopped air: a level dashed band closes round it. The bubble's own pulses draw
-     * nothing; its stopped air look already stands for as long as the shield holds.
+     * A shot caught in the shield's stopped air: a level dashed band closes round it with a small shield crest in glass
+     * dust, and a shot the bubble sends back rings a soft shield knock. The bubble's own pulses draw nothing; its
+     * stopped air look already stands for as long as the shield holds.
      */
     static void shieldBubble(CueKit k) {
+        if (k.flag("release")) {
+            if (k.at(0)) {
+                k.sound("minecraft:item.shield.block", 0.3D, 1.3D);
+                k.scatter(k.dust(SkillMaterial.BLOCKING_GLASS, 0.6F), k.anchor(), 3, 0.15D, 0.02D);
+            }
+            return;
+        }
         double radius = k.number("radius", 1.0D);
         if (radius >= 0.5D) {
             return;
         }
         band(k, k.anchor(), Vec3.UP, Math.max(0.2D, radius), 4, 45.0D);
+        if (k.at(0)) {
+            Vec3 across = CueKit.side(k.look());
+            CueKit.Brush glass = k.dust(SkillMaterial.BLOCKING_GLASS, 0.5F);
+            for (double[] mark : CREST) {
+                k.point(glass, k.anchor().add(across.multiply(mark[0])).add(0.0D, mark[1], 0.0D), Vec3.ZERO);
+            }
+        }
     }
 }

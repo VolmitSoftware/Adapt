@@ -1,5 +1,7 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.Ease;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
@@ -16,6 +18,13 @@ final class GolemancyHitCues {
     private static final Rgb BRONZE = Rgb.of(0xD8A040);
     private static final double CORE_HEIGHT = 1.15D;
     private static final double PLINTH_HEIGHT = 0.55D;
+    private static final int CLEAVE_TICKS = 10;
+    private static final int SWEEP_TICKS = 3;
+    private static final int CLEAVE_SEGMENTS = 6;
+    private static final double BITE = Math.toRadians(8.0D);
+    private static final int NICK_GONE = 8;
+    private static final int CLAP_SLAM = 7;
+    private static final int CLAP_PUSH = 10;
 
     private GolemancyHitCues() {
     }
@@ -25,7 +34,7 @@ final class GolemancyHitCues {
     }
 
     static void register(CueSet cues) {
-        cues.released("bound", 12, GolemancyHitCues::bound);
+        cues.cue("bound", 12, GolemancyHitCues::bound);
         cues.cue("bind_fizzle", 1, GolemancyHitCues::bindFizzle);
         cues.cue("reborn", 1, GolemancyHitCues::reborn);
         cues.cue("core_crumble", 4, GolemancyHitCues::coreCrumble);
@@ -38,21 +47,244 @@ final class GolemancyHitCues {
         cues.cue("built", 1, GolemancyHitCues::built);
         cues.cue("repair", 1, GolemancyHitCues::repair);
         cues.cue("plinth", 12, GolemancyHitCues::plinth);
-        cues.released("infusion_swirl", 1, GolemancyHitCues::infusionSwirl);
-        cues.released("infusion_burst", 14, GolemancyHitCues::infusionBurst);
-        cues.released("infusion_fizzle", 10, GolemancyHitCues::infusionFizzle);
+        cues.cue("infusion_swirl", 1, GolemancyHitCues::infusionSwirl);
+        cues.cue("infusion_burst", 14, GolemancyHitCues::infusionBurst);
+        cues.cue("infusion_fizzle", 10, GolemancyHitCues::infusionFizzle);
         cues.cue("brawler_hurl", 1, GolemancyHitCues::brawlerHurl);
         cues.cue("brew_rune", 1, GolemancyHitCues::brewRune);
         cues.cue("riposte_strike", 1, GolemancyHitCues::riposteStrike);
         cues.cue("springboard", 1, GolemancyHitCues::springboard);
         cues.cue("opening_bell", 6, GolemancyHitCues::openingBell);
         cues.cue("shield_toss", 1, GolemancyHitCues::shieldToss);
-        cues.cue("sidestep", 1, GolemancyHitCues::sidestep);
         cues.cue("sentry_ambush", 1, GolemancyHitCues::sentryAmbush);
         cues.cue("kennel_freeze", 1, GolemancyHitCues::kennelFreeze);
         cues.cue("kennel_wake", 1, GolemancyHitCues::kennelWake);
         cues.cue("temper", 1, GolemancyHitCues::temper);
-        cues.cue("axe_throw", 7, GolemancyHitCues::axeThrow);
+        cues.cue("golem_cleave", CLEAVE_TICKS, GolemancyHitCues::golemCleave);
+        cues.cue("golem_sunder", 14, GolemancyHitCues::golemSunder);
+        cues.cue("golem_clap", 18, GolemancyHitCues::golemClap);
+        cues.cue("masterwork_set", 16, GolemancyHitCues::masterworkSet);
+        cues.cue("core_set", 10, GolemancyHitCues::coreSet);
+    }
+
+    /**
+     * The golem's punch sweeps its cleave cone: a steel band at arm height runs across the arc in the direction of the
+     * swing, a turquoise line rides its inner side and its leading edge bites in amber. Each swept mob shows a steel
+     * nick where the edge met it and kicks dust as it is shoved. An owner standing in the cone sees no band in the
+     * middle of the view, and none after tick 4. A Heavy Blow runs the band over twice the arc with a thicker amber edge.
+     */
+    static void golemCleave(CueKit k) {
+        int age = k.age();
+        double height = Math.max(0.5D, k.number("height", 2.7D));
+        double radius = Math.max(0.5D, k.number("radius", 3.0D));
+        double half = Math.toRadians(Math.max(10.0D, Math.min(170.0D, k.number("half", 60.0D))));
+        Vec3 heading = GolemArt.heading(k.number("yaw", 0.0D));
+        double centre = GolemArt.sweepAngle(heading);
+        double start = centre + half;
+        double share = Ease.OUT_QUAD.apply(Math.min(1.0D, (age + 1.0D) / SWEEP_TICKS));
+        double edge = start - 2.0D * half * share;
+        double fade = age <= SWEEP_TICKS ? 1.0D : Math.max(0.0D, 1.0D - (age - SWEEP_TICKS) / 6.0D);
+        Vec3 arm = k.at(0.0D, height * 0.45D, 0.0D);
+        boolean inCone = cameraInCone(k, heading, radius, half);
+        if (!inCone || age <= SWEEP_TICKS) {
+            for (int segment = 0; segment < CLEAVE_SEGMENTS; segment++) {
+                double from = start - (start - edge) * segment / CLEAVE_SEGMENTS;
+                double to = start - (start - edge) * (segment + 1.0D) / CLEAVE_SEGMENTS;
+                Vec3 middle = arm.add(GolemArt.atAngle((from + to) * 0.5D).multiply(radius * 0.85D));
+                if (inCone && k.inCentreThird(middle)) {
+                    continue;
+                }
+                double near = k.nearCamera(middle);
+                k.mesh(segment, WorldMeshes.arcBand(MeshArt.BAND, arm, radius * 0.85D, -0.10D, 0.10D, Math.min(from, to), Math.max(from, to))
+                        .segments(6).tint(SkillMaterial.AXES_STEEL.packed()).alpha(0.75D * fade * near));
+                k.mesh(CLEAVE_SEGMENTS + segment, WorldMeshes.arcBand(MeshArt.BAND, arm, radius * 0.80D, -0.03D, 0.03D, Math.min(from, to),
+                        Math.max(from, to)).segments(6).tint(SkillMaterial.GOLEMANCY_RUNE.packed()).alpha(0.7D * fade * near));
+            }
+            double bite = Math.min(start, edge + BITE);
+            Vec3 leading = arm.add(GolemArt.atAngle(edge).multiply(radius * 0.85D));
+            if (!(inCone && k.inCentreThird(leading))) {
+                double thick = k.flag("heavy") ? 0.2D : 0.1D;
+                k.mesh(2 * CLEAVE_SEGMENTS, WorldMeshes.arcBand(MeshArt.BAND, arm, radius * 0.855D, -thick, thick, edge, bite).segments(3)
+                        .tint(SkillMaterial.AXES_AMBER.packed()).alpha((k.flag("heavy") ? 1.0D : 0.8D) * fade * k.nearCamera(leading)));
+            }
+        }
+        int nicks = 0;
+        for (int index = 0; index < 3; index++) {
+            Vec3 offset = k.args().vector("t" + index, null);
+            if (offset == null) {
+                continue;
+            }
+            nicks++;
+            Vec3 contact = k.anchor().add(offset);
+            Vec3 bearing = CueKit.flat(offset);
+            double angle = bearing.lengthSquared() < 1.0E-6D ? centre : GolemArt.sweepAngle(bearing);
+            int struck = Math.max(0, Math.min(SWEEP_TICKS - 1, (int) Math.round((start - angle) / (2.0D * half) * SWEEP_TICKS) - 1));
+            if (age < struck) {
+                continue;
+            }
+            double grow = Math.min(1.0D, (age - struck + 1.0D));
+            double left = Math.max(0.0D, 1.0D - (age - struck) / (double) (NICK_GONE - struck));
+            Vec3 tangent = GolemArt.atAngle(angle - Math.PI * 0.5D);
+            Vec3 tilt = tangent.add(0.0D, -Math.tan(Math.toRadians(15.0D)), 0.0D);
+            k.mesh(2 * CLEAVE_SEGMENTS + 1 + index, WorldMeshes.card(MeshArt.BAND, contact, new double[]{0.02D, 0.02D},
+                    new double[]{0.175D * grow, -0.175D * grow}).axis(tilt).across(Vec3.UP).tint(SkillMaterial.AXES_STEEL.packed())
+                    .alpha(0.9D * left * k.nearCamera(contact)));
+            if (k.at(struck)) {
+                Vec3 feet = k.groundAt(contact);
+                Vec3 shove = bearing.lengthSquared() < 1.0E-6D ? heading : bearing.normalize();
+                Id ground = k.id("g" + index, null);
+                CueKit.Brush dust = ground == null ? k.brush("minecraft:poof") : k.block(ground);
+                for (int puff = 0; puff < 2; puff++) {
+                    k.point(dust, feet == null ? contact : feet, shove.multiply(0.08D).add(k.gauss(0.02D), 0.03D, k.gauss(0.02D)));
+                }
+            }
+        }
+        if (k.at(0) && nicks > 0) {
+            k.sound("minecraft:item.axe.scrape", 0.4D, 1.2D + k.random().nextDouble() * 0.1D);
+        }
+    }
+
+    /** Whether this client's camera stands inside the cone a cleave sweeps, a little wider than the cone itself. */
+    private static boolean cameraInCone(CueKit k, Vec3 heading, double radius, double half) {
+        CueKit.Camera camera = k.camera();
+        if (camera == null) {
+            return false;
+        }
+        Vec3 toward = CueKit.flat(camera.position().subtract(k.anchor()));
+        double distance = toward.length();
+        if (distance > radius + 0.5D) {
+            return false;
+        }
+        return distance < 1.0E-3D || heading.dot(toward.normalize()) >= Math.cos(half + Math.toRadians(15.0D));
+    }
+
+    /**
+     * Sunder bites the primary target: flakes of its armour, or of its hide when unarmoured, break from the side facing
+     * the golem, fall, bounce once and lie at its feet, more of them the more stacks it carries.
+     */
+    static void golemSunder(CueKit k) {
+        Id armor = k.id("armor", null);
+        Vec3 from = k.vector("from", k.anchor().add(k.heading()));
+        Vec3 at = AxesArt.struckPoint(k.anchor(), Math.max(0.5D, k.number("height", 1.8D)), from);
+        AxesArt.armorFlakes(k, 0, at, armor, from, Math.max(1, k.integer("stacks", 1)));
+        if (k.at(0)) {
+            if (metal(armor)) {
+                k.sound("minecraft:block.chain.break", 0.4D, 0.9D);
+            } else {
+                k.sound("minecraft:item.axe.strip", 0.4D, 1.2D);
+            }
+        }
+    }
+
+    /**
+     * The guardian's clap, played at the owner's feet: on its slam a turquoise ring breaks on the ground at its feet,
+     * a pressure front runs flat along the ground to the owner, and as it arrives a linen ring rolls out round the owner
+     * and dust kicks at each pushed mob's feet.
+     */
+    static void golemClap(CueKit k) {
+        int age = k.age();
+        Vec3 offset = k.vector("from", Vec3.ZERO);
+        Vec3 golemFeet = k.anchor().add(offset);
+        Vec3 golemGround = ground(k, golemFeet);
+        Id ground = k.id("ground", null);
+        CueKit.Brush dust = ground == null ? k.brush("minecraft:poof") : k.block(ground);
+        int rune = SkillMaterial.GOLEMANCY_RUNE.packed();
+        if (age >= CLAP_SLAM && age <= CLAP_SLAM + 4) {
+            double out = Shells.ease((age - CLAP_SLAM + 1.0D) / 3.0D);
+            double left = 1.0D - Shells.ease((age - CLAP_SLAM) / 4.0D);
+            k.mesh(0, GolemArt.edgeDisc(golemGround, Vec3.UP, 0.3D + 0.5D * out, 0.2D, rune, 0.7D * left));
+        }
+        if (k.at(CLAP_SLAM)) {
+            k.cone(dust, golemGround, Vec3.UP, 60.0D, 3, 0.05D, 0.12D);
+            k.sound(Id.minecraft("entity.iron_golem.attack"), golemFeet, 0.9D, 0.8D);
+        }
+        Vec3 path = CueKit.flat(offset.multiply(-1.0D));
+        if (age >= CLAP_SLAM && age < CLAP_PUSH && path.lengthSquared() > 1.0E-6D) {
+            double share = (age - CLAP_SLAM + 1.0D) / (CLAP_PUSH - CLAP_SLAM);
+            Vec3 along = path.normalize();
+            Vec3 at = golemFeet.add(path.multiply(share));
+            Vec3 floor = ground(k, at);
+            k.mesh(1, WorldMeshes.card(MeshArt.BAND, floor, new double[]{0.35D, 0.35D}, new double[]{0.125D, -0.125D}).axis(along)
+                    .across(CueKit.side(along)).tint(rune).alpha(0.6D * k.nearCamera(floor)));
+            k.point(dust, floor.add(along.multiply(0.15D)), along.multiply(0.04D).add(0.0D, 0.04D, 0.0D));
+        }
+        if (age >= CLAP_PUSH) {
+            double radius = Math.max(0.6D, k.number("radius", 4.0D));
+            double out = Shells.ease((age - CLAP_PUSH + 1.0D) / 6.0D);
+            Vec3 floor = k.ground();
+            k.mesh(2, GolemArt.edgeDisc(floor, Vec3.UP, 0.5D + (radius - 0.5D) * out, 0.35D, SkillMaterial.UNARMED_LINEN.packed(),
+                    0.8D * (1.0D - out) * k.nearCamera(floor)));
+        }
+        if (k.at(CLAP_PUSH)) {
+            for (int index = 0; index < 6; index++) {
+                Vec3 mob = k.args().vector("m" + index, null);
+                if (mob == null) {
+                    continue;
+                }
+                Vec3 away = CueKit.flat(mob);
+                Vec3 push = away.lengthSquared() < 1.0E-6D ? Vec3.UP : away.normalize();
+                Vec3 feet = ground(k, k.anchor().add(mob));
+                for (int puff = 0; puff < 3; puff++) {
+                    k.point(dust, feet, push.multiply(0.07D).add(k.gauss(0.02D), 0.05D, k.gauss(0.02D)));
+                }
+            }
+            k.sound("minecraft:entity.player.attack.knockback", 0.7D, 0.9D + k.random().nextDouble() * 0.2D);
+        }
+    }
+
+    /** The ground under {@code at}, or {@code at} itself over open air. */
+    private static Vec3 ground(CueKit k, Vec3 at) {
+        Vec3 floor = k.groundAt(at);
+        return floor == null ? at : floor;
+    }
+
+    /**
+     * The Masterwork Heart takes, after the menu closes: a copper rune ring closes on the golem's chest, a turquoise
+     * heart flares at its centre as it shuts, and the ring fades into the filigree plate the golem then wears.
+     */
+    static void masterworkSet(CueKit k) {
+        int age = k.age();
+        double height = Math.max(0.5D, k.number("height", 2.7D));
+        Vec3 chest = k.at(0.0D, height * 0.55D, 0.0D);
+        double close = Shells.ease((age + 1.0D) / 8.0D);
+        double radius = 0.9D - (0.9D - (0.2D + 0.15D * height)) * close;
+        double fade = age < 10 ? Shells.ease((age + 1.0D) / 2.0D) : 1.0D - Shells.ease((age - 9.0D) / 6.0D);
+        k.mesh(0, GolemArt.runeRing(chest, Vec3.UP, radius, 0.18D, age * 0.05D, SkillMaterial.GOLEMANCY_COPPER.packed(), 0.9D * fade));
+        if (age >= 8) {
+            double flare = Shells.ease((age - 7.0D) / 2.0D);
+            double settle = 1.0D - Shells.ease((age - 10.0D) / 2.0D);
+            Vec3 front = chest.add(CueKit.flat(k.heading()).multiply(0.2D + 0.15D * height));
+            k.mesh(1, GolemArt.mark(GolemArt.STAR, front, 0.2D * flare, 0.0D, SkillMaterial.GOLEMANCY_RUNE.packed(), flare * settle));
+        }
+        if (k.at(8)) {
+            k.sound("minecraft:entity.iron_golem.repair", 0.8D, 1.1D);
+            k.sound("minecraft:block.copper.place", 0.7D, 0.9D);
+        }
+    }
+
+    /** The second core sets: a turquoise star flares where the second gem sits on the chest, with a small clink. */
+    static void coreSet(CueKit k) {
+        int age = k.age();
+        double height = Math.max(0.5D, k.number("height", 2.7D));
+        Vec3 facing = CueKit.flat(k.heading());
+        Vec3 gem = k.at(0.0D, height * 0.55D + 0.11D, 0.0D).add(facing.multiply(0.2D + 0.15D * height + 0.02D))
+                .add(CueKit.side(facing).multiply(0.08D));
+        double flare = Shells.ease((age + 1.0D) / 2.0D);
+        double left = 1.0D - Shells.ease((age - 2.0D) / 6.0D);
+        k.mesh(0, GolemArt.mark(GolemArt.STAR, gem, 0.2D * flare, 0.0D, SkillMaterial.GOLEMANCY_RUNE.packed(), flare * left));
+        if (k.at(0)) {
+            k.sound("minecraft:block.copper.place", 0.6D, 1.3D);
+            k.sound("minecraft:block.chain.place", 0.4D, 1.6D);
+        }
+    }
+
+    private static boolean metal(Id armor) {
+        if (armor == null) {
+            return false;
+        }
+        String path = armor.path();
+        return path.startsWith("iron_") || path.startsWith("chainmail_") || path.startsWith("golden_") || path.startsWith("diamond_")
+                || path.startsWith("netherite_") || path.startsWith("copper_");
     }
 
     private static Rgb body(CueKit k) {
@@ -367,11 +599,6 @@ final class GolemancyHitCues {
         k.sound("minecraft:item.shield.block", 0.6D, 1.1D);
     }
 
-    /** The frame sidesteps the shot, as sound only. */
-    private static void sidestep(CueKit k) {
-        k.sound("minecraft:entity.iron_golem.step", 0.5D, 1.4D);
-    }
-
     /** A sentry's ambush: a crack star breaks out where it struck. */
     private static void sentryAmbush(CueKit k) {
         k.point(k.brush("adapt:steel_spark", "minecraft:crit"), k.anchor(), new Vec3(0.06D, 0.05D, 0.018D));
@@ -394,23 +621,5 @@ final class GolemancyHitCues {
     private static void temper(CueKit k) {
         int stacks = Math.max(1, Math.min(5, k.integer("stacks", 1)));
         k.sound("minecraft:block.stone.place", 0.6D, 1.2D - 0.08D * stacks);
-    }
-
-    /** A thrown axe turns over and over along its arc and bites at the end. */
-    private static void axeThrow(CueKit k) {
-        Vec3 span = k.vector("span", Vec3.ZERO);
-        if (k.during(0, 5)) {
-            double t = (k.age() + 1) / 6.0D;
-            Vec3 at = k.anchor().add(span.multiply(t)).add(0, 0.8D * t * (1.0D - t), 0);
-            Vec3 spin = CueKit.side(span.lengthSquared() < 1.0E-6D ? new Vec3(1, 0, 0) : span.normalize())
-                    .multiply(Math.cos(k.age() * 1.6D) * 0.25D).add(0, Math.sin(k.age() * 1.6D) * 0.25D, 0);
-            k.point(k.brush("adapt:steel_spark", "minecraft:crit"), at.add(spin), Vec3.ZERO);
-        }
-        if (k.at(0)) {
-            k.sound("minecraft:item.trident.throw", 0.4D, 1.3D);
-        }
-        if (k.at(6)) {
-            k.sound("minecraft:item.axe.strip", 0.6D, 1.1D);
-        }
     }
 }

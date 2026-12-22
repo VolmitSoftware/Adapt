@@ -1,12 +1,22 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.FxPiece;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Rift's coded cues for access, anchors, arrivals, blinks, chorus, conduits and craters. */
 final class RiftArrivalCues {
     private static final int DIRT = 0x8A6A48;
+    static final int PEARL_TEAL = 0x1E5E55;
+    static final int PEARL_DARK = 0x0C2A26;
+    static final int PEARL_SHARDS = 4;
+    private static final int SHARD_TICKS = 10;
+    private static final double SHARD_GRAVITY = 0.04D;
 
     private RiftArrivalCues() {
     }
@@ -19,11 +29,10 @@ final class RiftArrivalCues {
         cues.cue("anchor_rift", 3, RiftArrivalCues::anchorRift);
         cues.cue("anchor_rift_dive", 1, RiftArrivalCues::anchorRiftDive);
         cues.cue("arrival", 1, RiftArrivalCues::arrival);
-        cues.cue("arrival_splash", 2, RiftArrivalCues::arrivalSplash);
-        cues.cue("axe_anchor", 1, RiftArrivalCues::axeAnchor);
         cues.cue("bleeding_pull", 1, RiftArrivalCues::bleedingPull);
         cues.cue("blink", 1, RiftArrivalCues::blink);
         cues.cue("blink_bulwark", 1, RiftArrivalCues::blinkBulwark);
+        cues.cue("blinkstrider", 12, RiftArrivalCues::blinkstrider);
         cues.cue("blink_burrow", 1, RiftArrivalCues::blinkBurrow);
         cues.cue("blink_draw", 3, RiftArrivalCues::blinkDraw);
         cues.cue("blink_fizzle", 3, RiftArrivalCues::blinkFizzle);
@@ -34,8 +43,7 @@ final class RiftArrivalCues {
         cues.cue("chorus_orchard", 1, RiftArrivalCues::chorusOrchard);
         cues.cue("conduit", 1, RiftArrivalCues::conduit);
         cues.cue("conduit_crafter", 1, RiftArrivalCues::conduitCrafter);
-        cues.cue("conduit_supply", 1, RiftArrivalCues::conduitSupply);
-        cues.cue("cornered_void", 1, RiftArrivalCues::corneredVoid);
+        cues.cue("cornered_void", 12, RiftArrivalCues::corneredVoid);
         cues.cue("crater_clod", 3, RiftArrivalCues::craterClod);
         cues.cue("crater_landing", 1, RiftArrivalCues::craterLanding);
     }
@@ -104,21 +112,6 @@ final class RiftArrivalCues {
             RiftArt.blink(k, k.at(0, 1.05D, 0).subtract(k.heading().multiply(0.48D)), k.heading());
         }
         k.sound("minecraft:block.amethyst_block.resonate", 0.35D, 1.4D);
-    }
-
-    private static void arrivalSplash(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:entity.splash_potion.break", 0.8D, 1.1D);
-        }
-        if (k.at(1)) {
-            RiftFolds.ARRIVAL_SPLASH.play(k, k.at(0.0D, -0.4D, 0.0D), 1.35);
-        }
-    }
-
-    /** The blink snaps to a thrown axe: steel sparks at the spot. */
-    private static void axeAnchor(CueKit k) {
-        k.scatter(k.brush("adapt:steel_spark"), k.anchor(), 5, 0.12D, 0.08D);
-        k.sound("minecraft:item.trident.return", 0.6D, 1.2D);
     }
 
     /** A withering creature is dragged: a thread along the pull. */
@@ -218,14 +211,55 @@ final class RiftArrivalCues {
         k.sound("minecraft:ui.stonecutter.take_result", 0.3D, 1.4D);
     }
 
-    /** Supply refills the hand: the pickup sound; the flying item is the read. */
-    private static void conduitSupply(CueKit k) {
-        k.sound("minecraft:entity.item.pickup", 0.4D, 1.4D);
+    /**
+     * A save sets off the Hunter reactions: the violet fold of the save closes at the feet, and a dark-red ring pushes
+     * out across the ground from the body.
+     */
+    static void corneredVoid(CueKit k) {
+        int age = k.age();
+        if (k.at(0)) {
+            RiftFolds.CORNERED_VOID.play(k, k.at(0.0D, 0.05D, 0.0D), 1.45, SkillMaterial.RIFT_VIOLET.packed());
+            k.sound("minecraft:entity.fox.aggro", 0.55D, 0.8D);
+        }
+        if (age >= 1 && age <= 10) {
+            double radius = 0.3D + 0.9D * (age - 1) / 9.0D;
+            double alpha = 0.8D * Math.min(1.0D, (11.0D - age) / 5.0D);
+            k.mesh(0, WorldMeshes.disc(MeshArt.RIPPLE, k.at(0.0D, 0.03D, 0.0D), Math.max(0.02D, radius - 0.12D), radius)
+                    .segments(24).tint(SkillMaterial.HUNTER_BLOOD.packed()).alpha(alpha));
+        }
     }
 
-    private static void corneredVoid(CueKit k) {
-        RiftFolds.CORNERED_VOID.play(k, k.at(0.0D, 0.05D, 0.0D), 1.45, RiftArt.AMBER.packed());
-        k.sound("minecraft:entity.wolf.growl", 0.5D, 1.2D);
+    /**
+     * Sneaking snaps the player to their flying pearl: a blink slit opens where they stood and another behind them at
+     * the pearl, and the pearl breaks into dark shards that fall away.
+     */
+    static void blinkstrider(CueKit k) {
+        Vec3 path = RiftArt.path(k);
+        Vec3 end = RiftArt.pathEnd(k);
+        Vec3 heading = RiftArt.unit(path == null ? null : CueKit.flat(path), k.heading());
+        if (k.at(0)) {
+            RiftArt.blink(k, k.at(0.0D, 1.05D, 0.0D), heading);
+            RiftArt.blink(k, end.add(0.0D, 1.05D, 0.0D).subtract(heading.multiply(0.48D)), heading);
+            k.sound(Id.minecraft("entity.enderman.teleport"), end, 0.6D, 1.2D);
+            k.sound(Id.minecraft("entity.ender_eye.death"), end, 0.4D, 1.3D);
+            for (int mote = 0; mote < 2; mote++) {
+                k.point(k.brush(RiftArt.MOTE, "minecraft:portal"), end.add(k.gauss(0.08D), k.gauss(0.08D), k.gauss(0.08D)),
+                        new Vec3(0.0D, 0.01D, 0.0D));
+            }
+        }
+        int age = k.age();
+        if (age >= SHARD_TICKS) {
+            return;
+        }
+        for (int shard = 0; shard < PEARL_SHARDS; shard++) {
+            Vec3 out = ChronosArt.spoke(30.0D + shard * 90.0D);
+            double speed = 0.06D + 0.04D * (shard % 2);
+            Vec3 at = end.add(out.multiply(speed * age)).add(0.0D, 0.03D * age - 0.5D * SHARD_GRAVITY * age * age, 0.0D);
+            Quat spin = Quat.axisAngle((float) out.z(), 0.0F, (float) -out.x(), age * 0.5F + shard);
+            Transform pose = new Transform(Vec3.ZERO, spin, new Vec3(0.08D, 0.03D, 0.03D), Quat.IDENTITY);
+            double alpha = Math.min(1.0D, (SHARD_TICKS - age) / 4.0D);
+            k.mesh(shard, WorldMeshes.piece(at, FxPiece.SHARD, pose).tint(shard % 2 == 0 ? PEARL_TEAL : PEARL_DARK).alpha(alpha));
+        }
     }
 
     /** A clod is hurled at a mob: clods fly the path and burst where they strike. */

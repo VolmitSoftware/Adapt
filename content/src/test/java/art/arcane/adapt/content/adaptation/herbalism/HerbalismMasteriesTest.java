@@ -81,6 +81,13 @@ class HerbalismMasteriesTest {
   }
 
   @Test
+  void noHerbalismMasteryVoiceIsTheBurp() {
+    assertThat(herbalism.getMasteries()).extracting((Mastery mastery) -> mastery.voice().sound())
+        .doesNotContain(Id.minecraft("entity.player.burp"))
+        .contains(Id.minecraft("block.sweet_berry_bush.pick_berries"));
+  }
+
+  @Test
   void herbalismDeclaresThreeMasteriesOverTenAdaptationsAndACapstone() {
     assertThat(herbalism.getMasteries()).extracting((Mastery mastery) -> mastery.id())
         .containsExactly(TendedGround.ID, FieldHand.ID, ForagersTable.ID);

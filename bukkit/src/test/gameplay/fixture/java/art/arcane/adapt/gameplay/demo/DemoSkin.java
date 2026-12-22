@@ -21,40 +21,51 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Stream;
 
 /**
- * The actor's signed skin for an offline opponent stage. An online stage exports the authenticated textures property
- * of the studio actor; the studio copies that file into the offline stage before it boots, and the fixture puts it
- * on the actor's profile at pre-login so every client, the actor's own included, draws that skin.
+ * Signed skins for an offline stage. An online stage exports the authenticated textures property of a filmed account;
+ * the recorder copies one file per account into {@link #STAGE_FOLDER} before the stage boots, and the fixture puts each
+ * on the profile it names at pre-login so every client, that player's own included, draws that skin.
  */
 public final class DemoSkin implements Listener {
-    /** The file the studio copies into the data folder of an offline opponent stage. */
-    public static final String STAGE_FILE = "studio-skin.json";
+    /** The folder of {@code <player>.json} skins the recorder copies into the data folder of an offline stage. */
+    public static final String STAGE_FOLDER = "studio-skins";
     private static final String TEXTURES = "textures";
     private static final String EXPORTS = "skins";
     private static final String FILE_NAME = "[A-Za-z0-9_-]{1,64}";
 
     private final JavaPlugin plugin;
-    private final String actor;
-    private final ProfileProperty texture;
+    private final Map<String, ProfileProperty> textures;
 
-    private DemoSkin(JavaPlugin plugin, String actor, ProfileProperty texture) {
+    private DemoSkin(JavaPlugin plugin, Map<String, ProfileProperty> textures) {
         this.plugin = plugin;
-        this.actor = actor;
-        this.texture = texture;
+        this.textures = textures;
     }
 
-    /** Applies the staged skin when the studio copied one into the data folder; a stage without the file is left alone. */
+    /** Applies every staged skin to the studio player it names; a stage without the folder is left alone. */
     public static void install(JavaPlugin plugin) {
-        Path path = plugin.getDataFolder().toPath().resolve(STAGE_FILE);
-        if (!Files.isRegularFile(path)) {
+        Path folder = plugin.getDataFolder().toPath().resolve(STAGE_FOLDER);
+        if (!Files.isDirectory(folder)) {
             return;
         }
-        JsonObject document = read(path);
-        String actor = text(document, "name");
-        DemoSkin skin = new DemoSkin(plugin, actor, texture(document));
-        plugin.getServer().getPluginManager().registerEvents(skin, plugin);
-        plugin.getLogger().info("Staged the signed skin of " + actor + " for the studio actor");
+        Map<String, ProfileProperty> textures = new HashMap<>();
+        try (Stream<Path> files = Files.list(folder)) {
+            for (Path path : files.filter((Path file) -> file.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                JsonObject document = read(path);
+                String name = text(document, "name");
+                if (!Fixtures.isStudioPlayer(name) || !path.getFileName().toString().equals(name + ".json")) {
+                    throw new IllegalStateException("Staged skin " + path.getFileName() + " must be <name>.json for a studio player, found " + name);
+                }
+                textures.put(name, texture(document));
+            }
+        } catch (IOException failure) {
+            throw new UncheckedIOException(failure);
+        }
+        plugin.getServer().getPluginManager().registerEvents(new DemoSkin(plugin, Map.copyOf(textures)), plugin);
+        plugin.getLogger().info("Staged the signed skins of " + String.join(", ", textures.keySet().stream().sorted().toList()));
     }
 
     /** Writes the player's signed textures property to {@code skins/<file name>.json} and replies with its path. */
@@ -95,9 +106,8 @@ public final class DemoSkin implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPreLogin(AsyncPlayerPreLoginEvent event) {
         String name = event.getName();
-        String claimed = Fixtures.studioActor();
-        if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED || !name.equals(actor) || Fixtures.isQaPlayer(name)
-                || claimed != null && !claimed.equals(name)) {
+        ProfileProperty texture = textures.get(name);
+        if (event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED || texture == null) {
             return;
         }
         PlayerProfile profile = event.getPlayerProfile();

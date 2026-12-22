@@ -1,6 +1,6 @@
 {
   "skill": "adapt:taming",
-  "color": "#6CAE56",
+  "color": "#A07850",
   "swaps": [
     {
       "vanilla": "minecraft:heart",
@@ -13,7 +13,7 @@
     {
       "vanilla": "minecraft:composter",
       "particle": "adapt:paw",
-      "tint": "#8FD16A"
+      "tint": "#A07850"
     },
     {
       "vanilla": "minecraft:end_rod",

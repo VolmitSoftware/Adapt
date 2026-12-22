@@ -62,6 +62,14 @@ class FieldLooksTest {
     }
 
     @Test
+    void aFieldCanNameTheSharedVolumeAsItsLookAndItTakesNoSkillTint() {
+        FxArgs args = FxArgs.builder().id("look", FieldLooks.VOLUME).number("alpha", 0.45D).build();
+
+        assertEquals(FieldLooks.VOLUME, FieldLooks.look(SMOKE, args, TABLE));
+        assertNull(FieldLooks.skill(FieldLooks.VOLUME));
+    }
+
+    @Test
     void theShippedTableGivesEveryFieldStyleALook() throws IOException {
         Map<Id, Id> table;
         try (InputStream stream = FieldLooksTest.class.getResourceAsStream("/assets/adapt/adapt_fx/fields.json")) {

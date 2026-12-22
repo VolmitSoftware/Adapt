@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
@@ -45,8 +47,8 @@ class BloodlineDashTest {
     AgilityParents.sprintJump(bench);
     AgilityParents.leftClickAir(bench);
 
-    assertThat(first.damageTaken() + second.damageTaken()).isEqualTo(2D);
-    assertThat(bench.player.health()).isEqualTo(12D);
+    assertThat(first.damageTaken() + second.damageTaken()).isEqualTo(6D);
+    assertThat(bench.player.health()).isEqualTo(16D);
   }
 
   @Test
@@ -73,6 +75,39 @@ class BloodlineDashTest {
     AgilityParents.leftClickAir(bench);
 
     assertThat(bench.player.health()).isEqualTo(10D);
+  }
+
+  @Test
+  void theDrainSendsTheTrueFeetToFeetOffset() {
+    learn(1);
+    AgilityMob first = AgilityMob.at(bench, "zombie", 0.5D, 1.5D);
+    AgilityEffects effects = AgilityEffects.watch(bench);
+
+    AgilityParents.sprintJump(bench);
+    AgilityParents.leftClickAir(bench);
+
+    assertThat(effects.cues("bloodline_drain")).isNotEmpty().first().satisfies((AdaptEffectEvent drain) ->
+        assertThat(drain.args().number("dy", Double.NaN)).isCloseTo(bench.player.location().y() - first.location().y(), within(0.5D)));
+  }
+
+  @Test
+  void thePlainBeamStopsShortOfTheDasher() {
+    Loc from = new Loc(bench.world, 0D, 64D, 0D);
+    Loc to = new Loc(bench.world, 4D, 64D, 0D);
+
+    assertThat(BloodlineDash.shortOf(from, to).x()).isCloseTo(2.5D, within(1.0E-9D));
+  }
+
+  @Test
+  void aFinishingDashOnlyHealsForTheHealthActuallyTaken() {
+    learn(3);
+    bench.player.setAttributeBase(Attributes.MAX_HEALTH, 20D);
+    bench.player.setHealth(10D);
+    AgilityMob mob = AgilityMob.at(bench, "zombie", 0.5D, 1.5D);
+    mob.setHealth(1D);
+    AgilityParents.sprintJump(bench);
+    AgilityParents.leftClickAir(bench);
+    assertThat(bench.player.health()).isEqualTo(11D);
   }
 
   private void learn(int level) {

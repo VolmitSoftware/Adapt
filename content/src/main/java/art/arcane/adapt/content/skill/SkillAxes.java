@@ -30,6 +30,7 @@ import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.item.ItemKinds;
@@ -93,6 +94,8 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
   private final Cooldowns cooldowns = cooldowns();
   /** The target each masterworked player is chaining axe hits on. */
   private final Map<UUID, HitChain> chains = playerState();
+  /** Ticks a vanilla axe hit keeps a raised shield down. */
+  private static final int VANILLA_SHIELD_DISABLE_TICKS = 100;
   private final ToolSkillRules toolRules = new ToolSkillRules(ToolKind.AXE, ID);
 
   public SkillAxes() {
@@ -102,7 +105,7 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
   SkillAxes(boolean irisTreeFellerAvailable) {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFFFF55));
+    setColor(SkillMaterial.AXES.primary());
     setInterval(5251);
     setIcon(Id.minecraft("golden_axe"));
     registerAdaptation(AxeGroundSmash.ID, AxeGroundSmash::new);
@@ -125,8 +128,8 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
         .upgrade(Timberfall.ID, Timberfall::new, List.of(AxeChop.ID, AxeWoodVeinminer.ID, AxeLeafVeinminer.ID), Set.of())
         .upgrade(SunderingCleave.ID, SunderingCleave::new, List.of(AxeSunder.ID, AxeCleave.ID), Set.of())
         .upgrade(Worldsplitter.ID, Worldsplitter::new, List.of(AxeGroundSmash.ID, AxeThrowingAxe.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("item.axe.strip"), Id.minecraft("block.wood.break"),
-            Id.minecraft("item.armor.equip_leather"), Id.minecraft("block.wood.hit")))
+        .sounds(SoundPalette.of(Id.minecraft("block.wood.fall"), Id.minecraft("item.axe.strip"),
+            Id.minecraft("block.wood.break"), Id.minecraft("block.wood.hit")))
         .tint(Rgb.of(0xe8946a))
         .build());
     registerAdvancement(AdaptAdvancement.builder()
@@ -206,30 +209,57 @@ public class SkillAxes extends SimpleSkill<SkillAxes.Config> {
   @Handle(priority = EventPriority.NORMAL)
   public void onChain(EntityDamageByEntityEvent e) {
     if (!(e.damager() instanceof PlayerRef p) || !(e.entity() instanceof LivingRef target) || e.cause() != DamageCause.ENTITY_ATTACK
-        || !ItemKinds.isAxe(p.inventory().mainHand()) || !masterworked(p) || !checkValidEntity(target)) {
+        || !ItemKinds.isAxe(p.inventory().mainHand()) || !checkValidEntity(target)) {
       return;
     }
-    shouldReturnForPlayer(p, () -> {
-      long now = System.currentTimeMillis();
-      HitChain chain = chains.get(p.uuid());
-      boolean capstone = capstone(p);
-      long window = capstone ? getConfig().capstoneChainMillis : getConfig().masterworkChainMillis;
-      int hits = chain != null && chain.target().equals(target.uuid()) && now - chain.at() <= window ? chain.hits() + 1 : 1;
-      if (hits < getConfig().masterworkChainHits) {
-        chains.put(p.uuid(), new HitChain(target.uuid(), hits, now, false));
-        return;
-      }
-      chains.put(p.uuid(), new HitChain(target.uuid(), 0, now, true));
-      Vec3 away = target.location().position().subtract(p.location().position()).withY(0D);
-      Vec3 push = away.lengthSquared() < 1.0E-6D ? Vec3.ZERO : away.normalize().multiply(getConfig().masterworkLaunchPush);
-      AdaptApi.scheduler().runEntity(target, () -> target.setVelocity(push.withY(getConfig().masterworkLaunchLift)), 1L);
-      if (capstone) {
-        AxeSunder.shredFully(this, p, target);
-      }
-      fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
-          .particle(Particles.CRIT, 12, 0, 0, 0, 0.35D, 0.12D)
-          .chord(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.4F);
-    });
+    if (!masterworked(p)) {
+      // A mutation may have called landHeavyBlow on the previous swing.
+      chains.remove(p.uuid());
+      return;
+    }
+    shouldReturnForPlayer(p, () -> chainHit(p, target));
+  }
+
+  /**
+   * Adds one hit to the masterwork Heavy Blow chain on {@code target}, as an axe hit would; true when it made a Heavy
+   * Blow, which lands at once. False without the masterwork or on a target the perk skips.
+   */
+  public boolean countChainHit(PlayerRef player, LivingRef target) {
+    return masterworked(player) && checkValidEntity(target) && chainHit(player, target);
+  }
+
+  /** Lands a Heavy Blow on {@code target} on demand: the shield disable, the launch and its effects. */
+  public void landHeavyBlow(PlayerRef player, LivingRef target) {
+    chains.put(player.uuid(), new HitChain(target.uuid(), 0, System.currentTimeMillis(), true));
+    AxeShieldSplitter.disable(player, target, VANILLA_SHIELD_DISABLE_TICKS);
+    heavy(player, target, capstone(player));
+  }
+
+  private boolean chainHit(PlayerRef p, LivingRef target) {
+    long now = System.currentTimeMillis();
+    HitChain chain = chains.get(p.uuid());
+    boolean capstone = capstone(p);
+    long window = capstone ? getConfig().capstoneChainMillis : getConfig().masterworkChainMillis;
+    int hits = chain != null && chain.target().equals(target.uuid()) && now - chain.at() <= window ? chain.hits() + 1 : 1;
+    if (hits < getConfig().masterworkChainHits) {
+      chains.put(p.uuid(), new HitChain(target.uuid(), hits, now, false));
+      return false;
+    }
+    chains.put(p.uuid(), new HitChain(target.uuid(), 0, now, true));
+    heavy(p, target, capstone);
+    return true;
+  }
+
+  private void heavy(PlayerRef p, LivingRef target, boolean capstone) {
+    Vec3 away = target.location().position().subtract(p.location().position()).withY(0D);
+    Vec3 push = away.lengthSquared() < 1.0E-6D ? Vec3.ZERO : away.normalize().multiply(getConfig().masterworkLaunchPush);
+    AdaptApi.scheduler().runEntity(target, () -> target.setVelocity(push.withY(getConfig().masterworkLaunchLift)), 1L);
+    if (capstone) {
+      AxeSunder.shredFully(this, p, target);
+    }
+    fx(target.location().add(0D, target.height() * 0.5D, 0D), FxPriority.COMBAT, FxKind.FUNCTIONAL, p)
+        .particle(Particles.CRIT, 12, 0, 0, 0, 0.35D, 0.12D)
+        .chord(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9F, 0.7F, Sounds.BLOCK_ANVIL_LAND, 0.3F, 1.4F);
   }
 
   /** Whether the hit {@code player} is landing on {@code target} right now is a Heavy Blow. */

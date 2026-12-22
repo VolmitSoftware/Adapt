@@ -170,7 +170,7 @@ class HerbalismFarmXpTest {
     platform.world().set(new BlockPos(2, 61, 2), FakeBlockState.of("oak_leaves"));
     BlockRef leaf = platform.world().blockAt(2, 61, 2);
     if (placed) {
-      XpProvenance.recordPlacement(leaf);
+      XpProvenance.recordPlacement(leaf, null);
     }
     player.inventory().setItem(9, new FakeItem(Id.minecraft("wheat_seeds"), 1));
     player.setSneaking(true);

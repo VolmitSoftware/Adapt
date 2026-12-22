@@ -113,7 +113,7 @@ public final class BelowTheSurface extends PairAbility<BelowTheSurface.Config> {
   @ConfigDescription("Sneaking in water hides you from mobs within reach even when they look at you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Mobs within this many blocks do not see you while you sneak in water, at levels 1, 2 and 3.", impact = "Higher values hide you from more mobs.")
-    double[] hiddenWithinByLevel = {8D, 16D, 24D};
+    double[] hiddenWithinByLevel = {12D, 20D, 28D};
     @ConfigDoc(value = "Farthest a watching mob can be and still see you, in blocks.", impact = "Lower values hide you more easily.")
     double watchRadius = 24D;
     @ConfigDoc(value = "Level from which guardians and drowned cannot target you while you stay down.", impact = "Lower values unlock it sooner.")

@@ -62,6 +62,6 @@ public final class BreathTaken extends PairAbility<BreathTaken.Config> {
   @ConfigDescription("A bare-hand kill in water refills your air and gives you Dolphin's Grace.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks of Dolphin's Grace at levels 1, 2 and 3.", impact = "Higher values keep you fast longer.")
-    int[] graceTicksByLevel = {60, 100, 160};
+    int[] graceTicksByLevel = {120, 240, 400};
   }
 }

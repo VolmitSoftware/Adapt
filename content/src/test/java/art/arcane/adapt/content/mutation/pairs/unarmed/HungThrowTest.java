@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillChronos;
@@ -15,11 +16,17 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 
 import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
 
 /** Unarmed leading Chronos, second ability: Hung Throw holds a thrown creature at the top of its arc. */
 class HungThrowTest {
@@ -101,6 +108,21 @@ class HungThrowTest {
     moves.fly(zombie, new Vec3(0D, -0.1D, 0D), false);
 
     assertThat(zombie.hasGravity()).isTrue();
+  }
+
+  @Test
+  void theShellCueLastsTheHoldPlusTheShardFallAndPlainViewersKeepTheRingForTheWholeHold() {
+    bench.ability("unarmed", "chronos", AbilitySlot.SECOND, 1);
+    try (UnarmedCueSpy spy = new UnarmedCueSpy(); MockedStatic<Looks> looks = mockStatic(Looks.class, CALLS_REAL_METHODS)) {
+      throwToTheTop();
+
+      assertThat(spy.named("hung")).singleElement().satisfies((UnarmedCueSpy.Sent hung) -> {
+        assertThat(hung.args().integer("hold", 0)).isEqualTo(20);
+        assertThat(hung.args().integer("ticks", 0)).isEqualTo(28);
+        assertThat(hung.args().number("height", 0D)).isEqualTo(zombie.height());
+      });
+      looks.verify(() -> Looks.waveRig(any(), any(), anyDouble(), anyDouble(), eq(20), any(), any(), any()));
+    }
   }
 
   private void throwToTheTop() {

@@ -150,7 +150,7 @@ public final class BloodMortar extends PairAbility<BloodMortar.Config> {
     @ConfigDoc(value = "Golem health mended for each point of spare healing, at levels 1, 2 and 3.", impact = "Higher values mend golems faster.")
     double[] golemHealthPerPointByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Blocks around you a golem can be to be mended, at levels 1, 2 and 3.", impact = "Higher values reach golems farther off.")
-    double[] reachByLevel = {8D, 12D, 16D};
+    double[] reachByLevel = {12D, 18D, 24D};
     @ConfigDoc(value = "Ticks after a golem is mended in which further mending plays no new cue.", impact = "Higher values keep a long fight quieter.")
     int quietTicks = 60;
   }

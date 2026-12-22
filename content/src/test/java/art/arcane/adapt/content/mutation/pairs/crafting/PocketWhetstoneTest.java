@@ -3,14 +3,16 @@ package art.arcane.adapt.content.mutation.pairs.crafting;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.sword.SwordsWhetstoneRitual;
 import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,6 +31,26 @@ class PocketWhetstoneTest {
   @AfterEach
   void stop() {
     craft.close();
+  }
+
+  @Test
+  void aShieldKeepsPriorityOverThePackedGrindstone() {
+    craft.ability(AbilitySlot.SECOND, 3, PocketWhetstone.class);
+    craft.learn("swords", "sword/whetstone_ritual", 1, SwordsWhetstoneRitual.class);
+    craft.bench.player.inventory().setItem(12, FakeItem.of("grindstone"));
+    craft.bench.player.inventory().setOffHand(FakeItem.of("shield"));
+    craft.sneakUse(FakeItem.tool("iron_sword", 250));
+    assertThat(swordHit()).isEqualTo(2D);
+  }
+
+  @Test
+  void aPackedGrindstoneWorksWithAnEmptyOffHand() {
+    craft.ability(AbilitySlot.SECOND, 3, PocketWhetstone.class);
+    craft.learn("swords", "sword/whetstone_ritual", 1, SwordsWhetstoneRitual.class);
+    craft.bench.player.inventory().setItem(12, FakeItem.of("grindstone"));
+    craft.sneakUse(FakeItem.tool("iron_sword", 250));
+    assertThat(swordHit()).isGreaterThan(2D);
+    assertThat(craft.bench.count(Id.minecraft("grindstone"))).isOne();
   }
 
   @Test

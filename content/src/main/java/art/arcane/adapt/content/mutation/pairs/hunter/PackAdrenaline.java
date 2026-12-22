@@ -73,7 +73,7 @@ public final class PackAdrenaline extends PairAbility<PackAdrenaline.Config> {
   @ConfigDescription("When a hit sets off Blood Frenzy, pets near you get speed and strength at half its length.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How far from you pets share the frenzy at levels 1, 2 and 3, in blocks.", impact = "Higher values reach pets farther away.")
-    double[] radiusByLevel = {8D, 12D, 16D};
+    double[] radiusByLevel = {12D, 18D, 24D};
     @ConfigDoc(value = "Full length of Blood Frenzy's speed and strength for pets, in ticks; pets get half.", impact = "Higher values keep pets frenzied longer.")
     int frenzyTicks = 100;
   }

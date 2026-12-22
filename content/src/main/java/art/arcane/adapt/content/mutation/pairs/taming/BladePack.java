@@ -97,7 +97,7 @@ public final class BladePack extends PairAbility<BladePack.Config> {
   @ConfigDescription("Your pets' bites slow fleeing targets and hit wounded ones harder.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of your Swords strength the bites carry at levels 1, 2 and 3.", impact = "Higher values make the bites slow longer and hit harder.")
-    double[] strengthByLevel = {0.5D, 0.75D, 1D};
+    double[] strengthByLevel = {0.7D, 0.85D, 1D};
     @ConfigDoc(value = "Slowness ticks a bite gives a fleeing target at the full share.", impact = "Higher values slow fleeing targets longer.")
     int hamstringTicks = 60;
     @ConfigDoc(value = "Amplifier of the bite's Slowness, 0 for Slowness I.", impact = "Higher values slow harder.")

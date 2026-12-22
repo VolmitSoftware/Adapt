@@ -46,14 +46,14 @@ class StoneBoundTest {
   void stacksRaiseWorldArmor() {
     stacks(2);
 
-    assertThat(armor(1)).isCloseTo(0.8D, within(1.0E-6D));
+    assertThat(armor(1)).isCloseTo(1.2D, within(1.0E-6D));
   }
 
   @Test
   void theTopLevelRaisesItMorePerStack() {
     stacks(2);
 
-    assertThat(armor(3)).isCloseTo(1.6D, within(1.0E-6D));
+    assertThat(armor(3)).isCloseTo(2.8D, within(1.0E-6D));
   }
 
   @Test
@@ -63,7 +63,7 @@ class StoneBoundTest {
         AdaptAttributeService.get().modifierKey(UnityPrime.ID.toString(), "armor"), 4D, AttributeOperation.ADD_VALUE));
     stacks(2);
 
-    assertThat(armor(1)).isCloseTo(0.8D, within(1.0E-6D));
+    assertThat(armor(1)).isCloseTo(1.2D, within(1.0E-6D));
   }
 
   @Test

@@ -1,213 +1,320 @@
 {
- "adapt:ranged/upgrade/stormshot": {
-  "set": "ranged-column",
-  "camera": {
-   "x": 9.5,
-   "y": 2.8,
-   "z": -6.5,
-   "yaw": 90,
-   "pitch": 5
+  "adapt:ranged/upgrade/stormshot": {
+    "site": "range",
+    "view": "home",
+    "set": "arena",
+    "level": 3,
+    "start": [0.5, 0, 2.5, 180, 8],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adapt set skill crafting 30 player={actor}",
+      "adaptqa demo mutate {actor} ranged crafting",
+      "adaptqa demo learn {actor} adapt:ranged/upgrade/stormshot 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin ssA 0.5 0 -10.1 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}",
+      "adaptqa demo walkin ssB 0.5 0 -12.15 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+    ],
+    "subject": {"target": "tag:ssA"},
+    "interest": ["subject", {"target": "tag:ssB"}],
+    "control": {"expect": "absent"},
+    "prelude": [{"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 7,
+        "ticks": 8,
+        "style": "pursuit",
+        "scan": true
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "track",
+        "target": "tag:ssA",
+        "ticks": 26,
+        "lag": 2,
+        "wait": false,
+        "offset": [
+          0,
+          0.18,
+          0
+        ]
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.arrow.shoot",
+        "timeout": 22
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "look",
+        "yaw": 181,
+        "pitch": 8,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "style": "pursuit",
+        "scan": true,
+        "yaw": 174,
+        "pitch": 14,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {"probe": "command", "command": "execute at {actor} unless entity @e[tag=ssB,distance=..24]", "op": "became", "pattern": "Test passed", "at": "result", "control": true, "text": "one arrow goes through the front zombie and kills the one walking behind it; a plain arrow stops in the first"}
+    ],
+    "expect": {"visual": "Two zombies come up the range in single file; one heavy release sends a pale wake down the lane, a ring of air punches out of the back of each zombie with two rising thuds, and both fall."}
   },
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:bow",
-   "execute at {actor} as @e[type=minecraft:chicken,distance=..64] run tp @s ~ -200 ~",
-   "give {actor} minecraft:arrow 16",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:knockback_resistance base set 1",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:max_health base set 200",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run data merge entity @s {Health:200.0f}"
-  ],
-  "prelude": [
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.5,
-     -12.5
-    ]
-   }
-  ],
-  "beats": [
-   {
-    "verb": "keys",
-    "hold": [
-     "use"
+  "adapt:ranged/upgrade/hunters_web": {
+    "site": "range",
+    "view": "home",
+    "set": "arena",
+    "level": 3,
+    "start": [0.5, 0, 2.5, 180, 8],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adapt set skill crafting 30 player={actor}",
+      "adaptqa demo mutate {actor} ranged crafting",
+      "adaptqa demo learn {actor} adapt:ranged/upgrade/hunters_web 3"
     ],
-    "ticks": 25
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   }
-  ],
-  "expect": {
-   "visual": "One fast arrow passes through the row of zombies and hits each."
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "adapt give ranged/tool/snare_arrow amount=8 player={actor}",
+      "item replace entity {actor} hotbar.2 with minecraft:stone_sword",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin hwZ 0.5 0 -9.2 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+    ],
+    "subject": {"target": "tag:hwZ"},
+    "interest": ["subject"],
+    "control": {"expect": "absent"},
+    "prelude": [{"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 7,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "track",
+        "target": "tag:hwZ",
+        "ticks": 26,
+        "lag": 2,
+        "wait": false,
+        "offset": [
+          0,
+          -0.16,
+          0
+        ]
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.arrow.shoot",
+        "timeout": 22
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:hwZ",
+        "ticks": 26,
+        "lag": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "look",
+        "style": "pursuit",
+        "scan": true,
+        "yaw": 172,
+        "pitch": -6,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {"probe": "command", "command": "adaptqa demo entity @e[tag=hwZ,limit=1] pos", "op": "became", "pattern": "\"pos\":\\[[-0-9.]+,[1-4]\\.[0-9]", "at": "result", "control": true, "text": "the snared zombie hangs more than a block off the grass; a plain arrow leaves it on its feet"}
+    ],
+    "expect": {"visual": "A zombie strides up the range; one snare arrow hits it, webbing wraps round it and it is hoisted a block off the grass, hanging in the web and kicking while the actor looks it over."}
   },
-  "maxTicks": 160,
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill ranged 30 player={actor}",
-   "adapt set skill crafting 30 player={actor}",
-   "adaptqa demo mutate {actor} ranged crafting",
-   "adaptqa demo learn {actor} adapt:ranged/upgrade/stormshot 5"
-  ],
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "ranged.stormshot.hits"
+  "adapt:ranged/upgrade/trueflight": {
+    "site": "range",
+    "view": "home",
+    "set": "arena",
+    "level": 3,
+    "start": [0.5, 0, 2.5, 180, 8],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adapt set skill crafting 30 player={actor}",
+      "adaptqa demo mutate {actor} ranged crafting",
+      "adaptqa demo learn {actor} adapt:ranged/upgrade/trueflight 3"
     ],
-    "op": "delta>=",
-    "value": 2,
-    "text": "one arrow pierces and hits at least two zombies"
-   }
-  ]
- },
- "adapt:ranged/upgrade/hunters_web": {
-  "set": "ranged-lane",
-  "camera": {
-   "x": 12.0,
-   "y": 3.5,
-   "z": -6.0,
-   "yaw": 90,
-   "pitch": -8
-  },
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:bow",
-   "execute at {actor} as @e[type=minecraft:chicken,distance=..64] run tp @s ~ -200 ~",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0",
-   "item replace entity {actor} hotbar.1 with minecraft:arrow[minecraft:custom_data={PublicBukkitValues:{\"adapt:ranged/tool/snare_arrow\":\"INSTANCE\"}}] 8"
-  ],
-  "prelude": [
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.8,
-     -12.5
-    ]
-   }
-  ],
-  "beats": [
-   {
-    "verb": "keys",
-    "hold": [
-     "use"
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin tfA -3.5 0 -10.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}",
+      "adaptqa demo walkin tfB 0.5 0 -11.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}",
+      "adaptqa demo walkin tfC 4.5 0 -10.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}",
+      "attribute @e[tag=tfA,limit=1] minecraft:movement_speed base set 0.11",
+      "attribute @e[tag=tfB,limit=1] minecraft:movement_speed base set 0.11",
+      "attribute @e[tag=tfC,limit=1] minecraft:movement_speed base set 0.11"
     ],
-    "ticks": 26
-   },
-   {
-    "verb": "wait",
-    "ticks": 70
-   }
-  ],
-  "expect": {
-   "visual": "The snare arrow wraps the zombie in cobwebs and lifts it off the ground."
-  },
-  "maxTicks": 200,
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill ranged 30 player={actor}",
-   "adapt set skill crafting 30 player={actor}",
-   "adaptqa demo mutate {actor} ranged crafting",
-   "adaptqa demo learn {actor} adapt:ranged/upgrade/hunters_web 5"
-  ],
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "ranged.hunters-web.targets-caged"
+    "subject": {"target": "tag:tfB"},
+    "interest": ["subject", {"target": "tag:tfA"}, {"target": "tag:tfC"}],
+    "control": {"expect": "absent"},
+    "prelude": [{"verb": "look", "yaw": 146, "pitch": 11, "style": "instant"}],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 162,
+        "pitch": 4,
+        "ticks": 6,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 31
+      },
+      {
+        "verb": "track",
+        "target": "tag:tfA",
+        "ticks": 7,
+        "lag": 2
+      },
+      {
+        "verb": "track",
+        "target": "tag:tfB",
+        "ticks": 7,
+        "lag": 2
+      },
+      {
+        "verb": "track",
+        "target": "tag:tfC",
+        "ticks": 7,
+        "lag": 2
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.arrow.shoot",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:tfB",
+        "ticks": 15,
+        "lag": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 8,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "the snare arrow hit cages the zombie"
-   },
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "ranged.hunters-web.webs-spun"
+    "maxTicks": 200,
+    "assert": [
+      {"probe": "command", "command": "adaptqa demo entity @e[tag=tfB,limit=1] health", "op": "became", "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]", "at": "result", "control": true, "text": "the middle zombie, never under the crosshair at the release, is hit by a volley arrow; one plain arrow goes only where the bow points"}
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "the cage spins cobwebs around the zombie"
-   }
-  ]
- },
- "adapt:ranged/upgrade/trueflight": {
-  "set": "ranged-lane",
-  "camera": {
-   "x": 0.5,
-   "y": 7.0,
-   "z": 6.0,
-   "yaw": 180,
-   "pitch": 28
-  },
-  "pre": [
-   "item replace entity {actor} weapon.mainhand with minecraft:bow",
-   "execute at {actor} as @e[type=minecraft:chicken,distance=..64] run tp @s ~ -200 ~",
-   "give {actor} minecraft:arrow 16",
-   "execute at {actor} as @e[type=minecraft:zombie,distance=..40] run attribute @s minecraft:movement_speed base set 0"
-  ],
-  "prelude": [
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.2,
-     -12.5
-    ]
-   }
-  ],
-  "beats": [
-   {
-    "verb": "press",
-    "hold": [
-     "use"
-    ],
-    "ticks": 30
-   },
-   {
-    "verb": "wait",
-    "ticks": 6
-   },
-   {
-    "verb": "look",
-    "yaw": 204,
-    "pitch": -6
-   },
-   {
-    "verb": "wait",
-    "ticks": 64
-   }
-  ],
-  "expect": {
-   "visual": "A drawn bow locks the zombie and the arrow loosed off to the side curves into it."
-  },
-  "maxTicks": 200,
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill ranged 30 player={actor}",
-   "adapt set skill crafting 30 player={actor}",
-   "adaptqa demo mutate {actor} ranged crafting",
-   "adaptqa demo learn {actor} adapt:ranged/upgrade/trueflight 5"
-  ],
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "ranged.trueflight.hits"
-    ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "the arrow loosed away from the locked zombie is guided into it"
-   }
-  ]
- }
+    "expect": {"visual": "Three zombies spread across the range; the actor draws on the left one, sweeps the bow across the other two as a numbered lock pip lands on each, and one release sends three arrows curving out to all three."}
+  }
 }

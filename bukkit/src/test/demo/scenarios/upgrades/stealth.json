@@ -1,175 +1,328 @@
 {
   "adapt:stealth/upgrade/umbral_form": {
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "both",
     "set": "arena",
     "level": 5,
+    "opponent": true,
+    "start": [
+      0.5,
+      0,
+      3.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill stealth 30 player={actor}",
       "adapt set skill pickaxe 30 player={actor}",
       "adaptqa demo mutate {actor} stealth pickaxe",
-      "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 5"
-    ],
-    "pre": [],
-    "prelude": [
-      {
-        "verb": "look",
-        "yaw": 180,
-        "pitch": 10
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 15
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 150
-      },
-      {
-        "verb": "wait",
-        "ticks": 60
-      },
-      {
-        "verb": "command",
-        "text": "damage {actor} 4 minecraft:mob_attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
-      }
-    ],
-    "expect": {
-      "visual": "The player vanishes while crouched. A hit breaks the armor layer with one wisp of smoke."
-    },
-    "maxTicks": 240,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "stealth.umbral-form.layers-broken"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the unseen sneak builds a shadow armor layer that the next hit breaks"
-      }
-    ]
-  },
-  "adapt:stealth/upgrade/death_mark": {
-    "set": "stealth-backstab",
-    "level": 4,
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill stealth 30 player={actor}",
-      "adapt set skill pickaxe 30 player={actor}",
-      "adaptqa demo mutate {actor} stealth pickaxe",
-      "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 4"
+      "adaptqa demo learn {actor} adapt:stealth/upgrade/umbral_form 3"
     ],
     "pre": [
-      "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..12,limit=1,sort=nearest] {NoAI:1b,Rotation:[180.0f,0.0f]}"
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "item replace entity {opponent} weapon.mainhand with minecraft:bread 5",
+      "effect give {opponent} minecraft:hunger 3 255 true",
+      "execute as {actor} at @s run tp {opponent} ~0.2 ~ ~-10.0 182 12"
     ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hud",
+      {
+        "target": "opponent"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 15
+        "pitch": 8,
+        "style": "instant"
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 12,
+        "style": "instant",
+        "actor": "opponent"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 20
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 34,
+        "actor": "opponent"
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 10
+      },
+      {
+        "verb": "glance",
+        "target": "opponent",
+        "hold": 10
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
-        ],
-        "ticks": 200
-      },
-      {
-        "verb": "wait",
-        "ticks": 15
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak",
-          "forward"
-        ],
-        "ticks": 60
-      },
-      {
-        "verb": "wait",
-        "ticks": 24
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "off": [
-          "forward"
         ],
         "ticks": 100
       },
       {
-        "verb": "wait",
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sneak"
+        ],
+        "ticks": 22
+      },
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 30
+      },
+      {
+        "verb": "idle",
         "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "downward": "the tail looks down at the armor row the layer built over the hearts",
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "adapt:veil|minecraft:invisibility",
+        "at": "result",
+        "control": true,
+        "text": "the unseen crouch turns the actor invisible straight away; without Umbral Form a crouch hides nothing"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "z"
+        ],
+        "op": "delta<=",
+        "value": -4,
+        "at": "result",
+        "text": "the invisible actor crouch-walks at full walking speed"
+      }
+    ],
+    "expect": {
+      "visual": "Behind their friend's back, the actor drops into a crouch and fades from sight with a low smoke curl, armor icons building over the hearts, and slips up the rise toward him at a full walking pace."
+    },
+    "povSubject": {
+      "target": "opponent"
+    }
+  },
+  "adapt:stealth/upgrade/death_mark": {
+    "site": "meadow-flower",
+    "view": "lakeside",
+    "shot": "pov",
+    "set": "arena",
+    "level": 4,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill stealth 30 player={actor}",
+      "adapt set skill pickaxe 30 player={actor}",
+      "adaptqa demo mutate {actor} stealth pickaxe",
+      "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3",
+      "adaptqa demo learn {actor} adapt:stealth/upgrade/death_mark 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin dmZ 0.5 0 -8.0 minecraft:zombie {attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:dmZ"
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:dmZ",
+          "within": 8
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "tap",
+        "key": "sneak",
+        "ticks": 8
+      },
+      {
+        "verb": "approach",
+        "to": [
+          -2.0,
+          0,
+          2.0
+        ],
+        "stop": 0.3,
+        "face": false
+      },
+      {
+        "verb": "track",
+        "target": "tag:dmZ",
+        "ticks": 30,
+        "lag": 3,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:dmZ",
+          "within": 3.6
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "spar",
+        "target": "tag:dmZ",
+        "swings": 1,
+        "range": [
+          2.0,
+          3.0
+        ],
+        "trigger": 1,
+        "timeout": 60
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.5,
-          0.9,
-          -3.5
-        ],
+          0.3,
+          0.2,
+          2.0
+        ]
+      },
+      {
+        "verb": "idle",
         "ticks": 6
       },
       {
-        "verb": "wait",
-        "ticks": 4
-      },
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
       {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
+        "probe": "command",
+        "command": "execute at {actor} unless entity @e[tag=dmZ,distance=..16]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "one iron sword hit the zombie never saw coming kills it outright; a plain hit takes under a third of its health"
       }
     ],
     "expect": {
-      "visual": "One unseen bare-handed strike kills the cow outright."
-    },
-    "maxTicks": 276,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "stealth.death-mark.executions"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the unseen strike is counted as a Death Mark execution"
-      },
-      {
-        "probe": "command",
-        "command": "execute at {actor} unless entity @e[type=minecraft:cow,distance=..12] run data get entity {actor} Health",
-        "op": "match",
-        "value": "following entity data",
-        "text": "the cow is gone after a single fist hit"
-      }
-    ]
+      "visual": "By the lake the actor leaves a shadow double for a zombie to chase, steps aside and cuts it once from behind with a plain iron sword; smoke bursts down out of the wound and the full-health zombie drops dead."
+    }
   },
   "adapt:stealth/upgrade/phantom_decoy": {
-    "set": "stealth-lure",
+    "site": "meadow-flower",
+    "view": "home",
+    "shot": "pov",
+    "set": "arena",
     "level": 3,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill stealth 30 player={actor}",
@@ -178,32 +331,52 @@
       "adaptqa demo learn {actor} adapt:stealth/upgrade/phantom_decoy 3"
     ],
     "pre": [
-      "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] {NoAI:1b}",
-      "item replace entity {actor} weapon.mainhand with minecraft:firework_star[minecraft:custom_data={PublicBukkitValues:{\"adapt:stealth/tool/smoke_pellet\":\"INSTANCE\"}}] 8"
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa proof give {actor} stealth/tool/smoke_pellet 6 pl",
+      "adaptqa demo walkin pdZ 0.5 0 -9.0 minecraft:zombie {attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
     ],
+    "subject": {
+      "target": "tag:pdZ"
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 5
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 20
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..16,limit=1,sort=nearest] {NoAI:0b}"
-      },
-      {
-        "verb": "wait",
-        "ticks": 55
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:pdZ",
+          "within": 7
+        },
+        "timeout": 60
       },
       {
         "verb": "tap",
         "key": "sneak",
+        "ticks": 2
+      },
+      {
+        "verb": "idle",
         "ticks": 2
       },
       {
@@ -212,43 +385,51 @@
         "ticks": 2
       },
       {
-        "verb": "keys",
-        "hold": [
-          "back",
-          "right"
-        ],
-        "ticks": 14
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "wait",
-        "ticks": 100
+        "verb": "track",
+        "target": "tag:pdZ",
+        "ticks": 14,
+        "lag": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 196,
+        "pitch": 11
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=pdZ,limit=1] target",
+        "op": "became",
+        "pattern": "\"target\":\\{\"uuid\":\"[^\"]+\",\"type\":\"minecraft:(?!player\")",
+        "at": "result",
+        "control": true,
+        "text": "the zombie turns from the actor to the decoy the pellet left; a double crouch alone draws nothing off"
       }
     ],
     "expect": {
-      "visual": "A double sneak leaves a decoy that draws the zombie away from the actor."
-    },
-    "maxTicks": 300,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "stealth.phantom-decoy.decoys"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the double sneak spends a smoke pellet to leave a decoy"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "stealth.phantom-decoy.mobs-distracted"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the zombie turns on the decoy instead of the actor"
-      }
-    ]
+      "visual": "A zombie comes at the actor; they crouch twice, a smoke pellet pops and a shadow double steps out of the puff, and the zombie veers off the actor to claw at the double."
+    }
   }
 }

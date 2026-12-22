@@ -125,7 +125,7 @@ public final class SowingGolems extends PairAbility<SowingGolems.Config> {
   @ConfigDescription("Harvester golems plant empty farmland near their work with seeds from their home chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most farmland tiles planted after each task at levels 1, 2 and 3.", impact = "Higher values replant fields faster.")
-    int[] tilesByLevel = {4, 8, 12};
+    int[] tilesByLevel = {8, 12, 16};
     @ConfigDoc(value = "Blocks around the worked crop searched for empty farmland.", impact = "Higher values plant wider areas.")
     int reach = 4;
   }

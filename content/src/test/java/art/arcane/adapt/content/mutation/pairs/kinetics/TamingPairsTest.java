@@ -77,7 +77,7 @@ class TamingPairsTest {
 
     jab(horse, FakeItem.tool("iron_spear", 250).enchant("lunge", 1));
 
-    assertThat(horse.velocity().z()).isCloseTo(1.18D, within(.01D));
+    assertThat(horse.velocity().z()).isCloseTo(1.77D, within(.01D));
     assertThat(horse.velocity().y()).isEqualTo(.1D);
   }
 
@@ -95,7 +95,7 @@ class TamingPairsTest {
 
     var impulse = org.mockito.ArgumentCaptor.forClass(Vec3.class);
     verify(rider).sendMountMotion(eq(horse), impulse.capture());
-    assertThat(impulse.getValue().z()).isCloseTo(2.36D, within(.01D));
+    assertThat(impulse.getValue().z()).isCloseTo(2.95D, within(.01D));
     assertThat(impulse.getValue().y()).isEqualTo(.1D);
     assertThat(horse.velocity().lengthSquared()).isZero();
   }

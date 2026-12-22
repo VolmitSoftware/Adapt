@@ -10,18 +10,21 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.mutation.Signature;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.api.world.BuildBatch;
 import art.arcane.adapt.api.world.BuildBatches;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
-import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.api.world.GrownLedger;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.axe.AxeFelling;
 import art.arcane.adapt.content.adaptation.axe.AxeWood;
@@ -33,6 +36,7 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
+import art.arcane.adapt.platform.event.block.BlockChange;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.value.Id;
@@ -41,19 +45,31 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Axes leading Herbalism, first ability: every natural tree a Timberfall swing fells replants
- * itself from a sapling you carry, and saplings around it grow one stage, recorded as forced growth.
+ * Axes leading Herbalism, first ability: every natural tree a Timberfall swing fells replants itself from a sapling you
+ * carry, and the saplings nearest the stump grow into full trees, one a tick. Grown trees are stamped as forced growth,
+ * so they pay no XP and felling them grows nothing.
  */
 public final class ForestKeeper extends Signature<ForestKeeper.Config> {
-  private static final String STAGE = "stage";
   private static final Id PROPAGULE = Id.minecraft("mangrove_propagule");
-  private static final int MAX_SEARCHED = 2048;
+  private static final Map<String, List<String>> FEATURES = Map.of(
+      "oak_sapling", List.of("oak", "fancy_oak"),
+      "spruce_sapling", List.of("spruce", "pine"),
+      "birch_sapling", List.of("birch"),
+      "jungle_sapling", List.of("jungle_tree_no_vine"),
+      "acacia_sapling", List.of("acacia"),
+      "dark_oak_sapling", List.of("dark_oak"),
+      "cherry_sapling", List.of("cherry"),
+      "pale_oak_sapling", List.of("pale_oak"),
+      "mangrove_propagule", List.of("mangrove"));
   private final Map<UUID, Id> felled = new ConcurrentHashMap<>();
   private final Set<UUID> tending = ConcurrentHashMap.newKeySet();
 
@@ -70,9 +86,13 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
   }
 
   @Override
+  public boolean quietVoice() {
+    return true;
+  }
+
+  @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, saplings(level), 1);
-    statLore(v, radius(level), 2);
+    statLore(v, trees(level), 1);
   }
 
   @Override
@@ -91,7 +111,7 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
     }
     felled.put(player.uuid(), origin.type());
     try {
-      fire(player, null, origin.location(), Mutations.farmed(origin));
+      fire(player, null, origin.location(), Mutations.farmed(origin) || GrownLedger.isGrown(origin));
     } finally {
       felled.remove(player.uuid());
     }
@@ -119,7 +139,7 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
       tending.remove(player.uuid());
       return Outcome.MISSED;
     }
-    return Outcome.INSTANT;
+    return Outcome.QUIET;
   }
 
   private void tend(PlayerRef player, BlockRef origin, @Nullable Id sapling, int level) {
@@ -128,11 +148,16 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
       return;
     }
     cue(origin.center(), new FxCue(AxesDeclarations.CUE_FOREST_KEEPER, FxArgs.builder()
-            .vector("from", player.eyeLocation().position()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> {
-        });
+            .vector("from", player.location().add(0D, 1D, 0D).position()).flag("tree", false).number("height", 0D).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter plain) -> plain.particle(Particles.HAPPY_VILLAGER, 6, 0.3D, 0.2D, 0.3D, 0D, 0D)
+            .sound(Sounds.ITEM_BONE_MEAL_USE, 0.7F, 1.1F));
     replant(player, origin, sapling);
-    grow(player, origin, level);
+    List<BlockRef> young = saplingsAround(origin, trees(level));
+    for (int index = 0; index < young.size(); index++) {
+      BlockRef spot = young.get(index);
+      AdaptApi.scheduler().runAt(spot.location(), () -> grow(player, spot), 1L + (long) index * Math.max(1, getConfig().ticksPerTree));
+    }
   }
 
   private void replant(PlayerRef player, BlockRef spot, @Nullable Id sapling) {
@@ -147,23 +172,24 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
     }
     FlyInPort flyIn = FlyInPort.current();
     if (flyIn.available()) {
-      flyIn.fly(items.create(sapling, 1), player.eyeLocation(), spot.center(), FlyInSpec.SINGLE);
+      flyIn.fly(items.create(sapling, 1), player.location().add(0D, 1D, 0D), spot.center(), FlyInSpec.SINGLE);
     }
     BuildBatches.start(BuildBatch.of(this, player).limit(1).pace(1)
         .place(spot, state, items.create(sapling, 1)).build());
   }
 
-  /** Ages the young saplings nearest the stump by one stage, at most the level's count, reading a bounded area. */
-  private void grow(PlayerRef player, BlockRef origin, int level) {
-    int reach = radius(level);
+  /** The saplings nearest the stump, ring by ring out to the reach, at most {@code count}; the stump itself is left out. */
+  List<BlockRef> saplingsAround(BlockRef origin, int count) {
+    int reach = Math.max(0, getConfig().radius);
     int height = Math.max(0, getConfig().heightRange);
-    int left = saplings(level);
-    int searched = 0;
+    int budget = Math.max(1, getConfig().maxSearched);
+    List<BlockRef> found = new ArrayList<>(count);
     WorldRef world = origin.world();
-    for (int ring = 0; ring <= reach && left > 0 && searched < MAX_SEARCHED; ring++) {
-      for (int x = -ring; x <= ring && left > 0 && searched < MAX_SEARCHED; x++) {
-        for (int z = -ring; z <= ring && left > 0 && searched < MAX_SEARCHED; z++) {
-          if (Math.max(Math.abs(x), Math.abs(z)) != ring) {
+    int searched = 0;
+    for (int ring = 1; ring <= reach && found.size() < count && searched < budget; ring++) {
+      for (int x = -ring; x <= ring && found.size() < count && searched < budget; x++) {
+        for (int z = -ring; z <= ring && found.size() < count && searched < budget; z++) {
+          if (Math.max(Math.abs(x), Math.abs(z)) != ring || x * x + z * z > reach * reach) {
             continue;
           }
           int bx = origin.x() + x;
@@ -171,35 +197,62 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
           if (!world.isChunkLoaded(bx >> 4, bz >> 4)) {
             continue;
           }
-          for (int y = -height; y <= height && left > 0; y++) {
+          for (int y = -height; y <= height && found.size() < count; y++) {
             searched++;
             BlockRef block = world.blockAt(bx, origin.y() + y, bz);
-            if (age(player, block)) {
-              left--;
+            if (FEATURES.containsKey(block.type().isMinecraft() ? block.type().path() : "")) {
+              found.add(block);
             }
           }
         }
       }
     }
+    return found;
   }
 
-  private boolean age(PlayerRef player, BlockRef block) {
-    Id type = block.type();
-    if (!type.path().endsWith("_sapling") && !type.equals(PROPAGULE)) {
+  /**
+   * Grows the sapling at {@code spot} into the vanilla tree it would become, when every block the tree would place may
+   * be placed by the player and no protection plugin vetoes the growth. Every block of the tree is stamped as grown.
+   */
+  boolean grow(PlayerRef player, BlockRef spot) {
+    Id type = spot.type();
+    List<String> kinds = FEATURES.get(type.isMinecraft() ? type.path() : "");
+    if (kinds == null || !player.isOnline() || !AdaptApi.scheduler().owns(spot.location())
+        || !HerbalismGrowthPulses.mayGrow(this, player, spot)) {
       return false;
     }
-    BlockStateRef state = block.state();
-    if (!"0".equals(state.property(STAGE)) || !AdaptApi.scheduler().owns(block.location())
-        || !HerbalismGrowthPulses.mayGrow(this, player, block)) {
+    ThreadLocalRandom random = ThreadLocalRandom.current();
+    Id feature = Id.minecraft(kinds.get(random.nextInt(kinds.size())));
+    long seed = random.nextLong();
+    WorldRef world = spot.world();
+    List<BlockChange> plan = world.planTree(feature, spot.pos(), seed);
+    if (plan.isEmpty() || plan.size() > getConfig().maxTreeBlocks) {
       return false;
     }
-    block.setState(state.with(STAGE, "1"), true);
-    XpProvenance.recordBonemeal(block);
-    TimePort time = TimePort.current();
-    if (time.blocksAvailable() && !time.exempt(block)) {
-      time.accelerate(block, getConfig().tickFactor, getConfig().tickBoostTicks);
+    int top = spot.y();
+    for (BlockChange change : plan) {
+      Loc at = change.block().location();
+      if (!AdaptApi.scheduler().owns(at) || !canBlockPlace(player, at)) {
+        return false;
+      }
+      top = Math.max(top, change.block().y());
     }
-    fx(block.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).particle(Particles.HAPPY_VILLAGER, 4, 0.3D, 0.3D, 0.3D, 0D, 0D);
+    if (!ProtectionProbes.attemptTreeGrow(player, spot, feature, plan) || !world.growTree(feature, spot.pos(), seed)) {
+      return false;
+    }
+    for (BlockChange change : plan) {
+      XpProvenance.recordBonemeal(change.block());
+    }
+    XpProvenance.recordBonemeal(spot);
+    int height = top - spot.y() + 1;
+    addStat(player, "axes.forest-keeper.trees", 1D);
+    cue(spot.center(), new FxCue(AxesDeclarations.CUE_FOREST_KEEPER, FxArgs.builder()
+            .vector("from", spot.center().position()).flag("tree", true).number("height", height).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        (FxEmitter plain) -> plain
+            .helix(Particles.dust(SkillMaterial.HERBALISM_LEAF, 0.8F), 0.6D, height, height * 4, 0D)
+            .particle(Particles.HAPPY_VILLAGER, 8, 0.8D, height * 0.5D, 0.8D, 0D, 0D)
+            .sound(Sounds.BLOCK_AZALEA_LEAVES_PLACE, 0.8F, 0.9F));
     return true;
   }
 
@@ -214,36 +267,28 @@ public final class ForestKeeper extends Signature<ForestKeeper.Config> {
     return kind.equals("mangrove") ? PROPAGULE : Id.minecraft(kind + "_sapling");
   }
 
-  int saplings(int level) {
-    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().saplingsAtFirstLevel,
-        getConfig().saplingsAtTopLevel));
-  }
-
-  int radius(int level) {
-    return (int) Math.round(PairAbility.scaled(level, getMaxLevel(), getConfig().radiusAtFirstLevel,
-        getConfig().radiusAtTopLevel));
+  int trees(int level) {
+    return PairAbility.byLevel(getConfig().treesByLevel, level);
   }
 
   private static ItemOps items() {
     return AdaptApi.platform().host().items();
   }
 
-  @ConfigDescription("Every tree Timberfall fells replants itself and grows the saplings around it one stage.")
+  @ConfigDescription("Every natural tree Timberfall fells replants itself, and saplings near the stump grow into full trees.")
   public static class Config extends Signature.Config {
-    @ConfigDoc(value = "Saplings grown one stage per felled tree at level 1.", impact = "Higher values grow more saplings each fell.")
-    int saplingsAtFirstLevel = 4;
-    @ConfigDoc(value = "Saplings grown one stage per felled tree at the top level.", impact = "Higher values grow more saplings each fell.")
-    int saplingsAtTopLevel = 24;
-    @ConfigDoc(value = "Blocks around the stump searched for saplings at level 1.", impact = "Higher values reach farther saplings.")
-    int radiusAtFirstLevel = 6;
-    @ConfigDoc(value = "Blocks around the stump searched for saplings at the top level.", impact = "Higher values reach farther saplings.")
-    int radiusAtTopLevel = 12;
+    @ConfigDoc(value = "Saplings grown into full trees per natural fell at levels 1, 2 and 3.", impact = "Higher values raise more trees each fell.")
+    int[] treesByLevel = {1, 2, 3};
+    @ConfigDoc(value = "Blocks around the stump searched for saplings.", impact = "Higher values reach farther saplings.")
+    int radius = 12;
     @ConfigDoc(value = "Blocks above and below the stump searched for saplings.", impact = "Higher values reach saplings on slopes, at more cost per fell.")
     int heightRange = 2;
-    @ConfigDoc(value = "Random-tick speed-up on aged saplings on modded servers.", impact = "Higher values make them grow on faster.")
-    double tickFactor = 4D;
-    @ConfigDoc(value = "Ticks the sapling speed-up lasts on modded servers.", impact = "Higher values keep saplings growing fast longer.")
-    int tickBoostTicks = 200;
+    @ConfigDoc(value = "Most blocks read while searching for saplings after one fell.", impact = "Lower values bound the cost of a fell.")
+    int maxSearched = 4096;
+    @ConfigDoc(value = "Most blocks one grown tree may place; larger trees are skipped.", impact = "Lower values skip big trees.")
+    int maxTreeBlocks = 512;
+    @ConfigDoc(value = "Ticks between two trees growing.", impact = "Higher values spread the growth over more ticks.")
+    int ticksPerTree = 1;
     @ConfigDoc(value = "Ticks after the first log before the stump is replanted, once the tree has fallen.", impact = "Raise it if saplings from the leaves arrive late.")
     int delayTicks = 3;
     @ConfigDoc(value = "Cooldown after a tree is tended, in milliseconds.", impact = "Higher values leave more trees untended.")

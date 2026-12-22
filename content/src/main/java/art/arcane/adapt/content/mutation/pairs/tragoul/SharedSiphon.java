@@ -7,14 +7,14 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.fx.SpeciesSounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.tragoul.TragoulSoulSiphon;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
+import art.arcane.adapt.content.adaptation.tragoul.TragoulSoulSiphon;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -32,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
  * to your most hurt pet nearby instead of being lost.
  */
 public final class SharedSiphon extends PairAbility<SharedSiphon.Config> {
+  private static final Id WOLF_PANT = Id.minecraft("entity.wolf.pant");
   private final OverflowHealWindow window = new OverflowHealWindow();
 
   public SharedSiphon(MutationSlot slot) {
@@ -107,10 +108,12 @@ public final class SharedSiphon extends PairAbility<SharedSiphon.Config> {
     pet.setHealth(pet.health() + Math.min(missing, overflow * byLevel(getConfig().shareByLevel, level)));
     Loc chest = player.location().add(0D, 1D, 0D);
     Loc petChest = pet.location().add(0D, pet.height() * 0.8D, 0D);
-    TragoulCues.play(this, chest, TragOulDeclarations.CUE_SIPHON_LINK, TragoulCues.toward(chest, petChest).build(),
-        FxPriority.TRANSITION, player, (FxEmitter ignored) -> fx(petChest, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
+    Id species = pet.type();
+    TragoulCues.play(this, chest, TragOulDeclarations.CUE_SIPHON_LINK,
+        TragoulCues.toward(chest, petChest).id("species", species).build(), FxPriority.TRANSITION, player,
+        (FxEmitter ignored) -> fx(petChest, FxPriority.TRANSITION, FxKind.AESTHETIC, player)
             .burst(Particles.HEART, 2, 0.3D)
-            .sound(Sounds.PARTICLE_SOUL_ESCAPE, 0.4F, 1.4F));
+            .sound(SpeciesSounds.of(species, SpeciesSounds.Voice.AMBIENT).orElse(WOLF_PANT), 0.4F, 1.4F));
     return true;
   }
 
@@ -140,7 +143,7 @@ public final class SharedSiphon extends PairAbility<SharedSiphon.Config> {
     @ConfigDoc(value = "Share of the spare healing the pet gets at levels 1, 2 and 3.", impact = "Higher values heal pets more.")
     double[] shareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Blocks around you a pet can be to share the healing, at levels 1, 2 and 3.", impact = "Higher values reach pets farther off.")
-    double[] reachByLevel = {8D, 10D, 12D};
+    double[] reachByLevel = {10D, 15D, 20D};
     @ConfigDoc(value = "Ticks after a pet is healed in which further healing plays no new cue.", impact = "Higher values keep a long fight quieter.")
     int quietTicks = 60;
   }

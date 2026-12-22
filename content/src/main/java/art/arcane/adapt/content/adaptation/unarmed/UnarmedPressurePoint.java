@@ -35,7 +35,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.declare.AdaptIds;
@@ -101,7 +100,7 @@ public class UnarmedPressurePoint extends SimpleAdaptation<UnarmedPressurePoint.
     }
 
     PlayerRef p = attack.attacker();
-    if (ItemKinds.isTool(p.inventory().mainHand()) || ItemKinds.isTool(p.inventory().offHand())) {
+    if (!UnarmedHands.bare(p)) {
       return;
     }
 
@@ -109,19 +108,62 @@ public class UnarmedPressurePoint extends SimpleAdaptation<UnarmedPressurePoint.
       return;
     }
 
-    int level = attack.level();
+    strike(p, victim, attack.level());
+  }
+
+  private void strike(PlayerRef p, LivingRef victim, int level) {
+    stack(p, victim, level);
+    if (UnarmedXp.pays(this, p, victim)) {
+      xp(p, getConfig().xpPerStrike);
+    }
+    addStat(p, "unarmed.pressure-point.pressure-strikes", 1);
+  }
+
+  /** One pressure strike's slow, weakness at higher levels and effects; returns the slow amplifier now on the victim. */
+  private int stack(PlayerRef p, LivingRef victim, int level) {
     int slowAmplifier = UnarmedPressure.stack(victim, UnarmedPressure.SLOWNESS, getMaxSlownessAmplifier(level), getConfig().slownessDurationTicks);
     boolean weakened = false;
     if (isWeaknessUnlocked(level)) {
       UnarmedPressure.stack(victim, UnarmedPressure.WEAKNESS, getConfig().maxWeaknessAmplifier, getConfig().weaknessDurationTicks);
       weakened = true;
     }
-
     strikeFx(this, p, victim, slowAmplifier, weakened);
-    if (UnarmedXp.pays(this, p, victim)) {
-      xp(p, getConfig().xpPerStrike);
+    return slowAmplifier;
+  }
+
+  /**
+   * Lands Pressure Point's on-hit effect on {@code target} for a hit that was not bare-handed, with its XP and count.
+   * False without this adaptation or when the target may not be hurt.
+   */
+  public boolean apply(PlayerRef player, LivingRef target) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || !canDamageTarget(player, target)) {
+      return false;
     }
-    addStat(p, "unarmed.pressure-point.pressure-strikes", 1);
+    strike(player, target, level);
+    return true;
+  }
+
+  /** Adds one Pressure Point stack to {@code target}, up to the player's cap; nothing without this adaptation. */
+  public void addStack(PlayerRef player, LivingRef target) {
+    int level = getActiveLevel(player);
+    if (level > 0 && canDamageTarget(player, target)) {
+      stack(player, target, level);
+    }
+  }
+
+  /**
+   * One stacking pressure strike with the caller's caps and duration: Slowness up to {@code maxSlowAmplifier} and, when
+   * {@code maxWeakAmplifier} is not negative, Weakness up to it, with the strike effects.
+   */
+  public static void press(Adaptation<?> owner, PlayerRef cause, LivingRef victim, int maxSlowAmplifier,
+                           int maxWeakAmplifier, int ticks) {
+    int slowAmplifier = UnarmedPressure.stack(victim, UnarmedPressure.SLOWNESS, maxSlowAmplifier, ticks);
+    boolean weakened = maxWeakAmplifier >= 0;
+    if (weakened) {
+      UnarmedPressure.stack(victim, UnarmedPressure.WEAKNESS, maxWeakAmplifier, ticks);
+    }
+    strikeFx(owner, cause, victim, slowAmplifier, weakened);
   }
 
   /** The masterwork hand-off: a pressured victim's slowness and weakness move to the nearest enemy around the body. */

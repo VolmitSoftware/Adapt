@@ -71,13 +71,13 @@ def arena(ctx: Context, x: int) -> None:
 
 def stand(ctx: Context, x: int, z: int = 0, yaw: float = -90.0, pitch: float = 0.0) -> None:
     ctx.rcon(f'tp {ctx.actor} {x + 0.5} {GROUND} {z + 0.5} {yaw} {pitch}')
-    ctx.op('look', yaw=yaw, pitch=pitch)
+    ctx.op('look', style='instant', yaw=yaw, pitch=pitch)
     time.sleep(1.0)
 
 
 def aim(ctx: Context, x: int, target: tuple[float, float, float]) -> None:
     yaw, pitch = look_angles((x + 0.5, GROUND + EYE, 0.5), target)
-    ctx.op('look', yaw=yaw, pitch=pitch)
+    ctx.op('look', style='instant', yaw=yaw, pitch=pitch)
     time.sleep(0.4)
 
 

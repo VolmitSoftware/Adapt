@@ -30,7 +30,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -96,30 +95,40 @@ public class SwordsBladeFlow extends SimpleAdaptation<SwordsBladeFlow.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
+    MeleeContext combat = SwordsHits.melee(this, e);
     if (combat == null) {
       return;
     }
 
-    build(combat.attacker(), combat.level());
+    build(combat.attacker(), combat.level(), true);
+  }
+
+  /** Adds one Blade Flow stack under its own cap and window, without skill XP. */
+  public void addStack(PlayerRef player) {
+    int level = getActiveLevel(player);
+    if (level > 0) {
+      build(player, level, false);
+    }
   }
 
   /** Bladedance: one more stack for the hit. */
   void surge(PlayerRef p) {
     int level = getActiveLevel(p);
     if (level > 0) {
-      build(p, level);
+      build(p, level, true);
     }
   }
 
-  private void build(PlayerRef p, int level) {
+  private void build(PlayerRef p, int level, boolean rewarded) {
     int cap = getStackCap(level);
     SwordFlow.Step step = flow.build(p, cap, (long) getConfig().windowMillis, System.currentTimeMillis());
     int current = step.previous();
     int next = step.stacks();
 
     addStat(p, "swords.blade-flow.stacks-built", 1);
-    xp(p, getConfig().xpPerStack);
+    if (rewarded) {
+      xp(p, getConfig().xpPerStack);
+    }
     showTrail(p, next, (long) getConfig().windowMillis);
     if (next > current) {
       float pitch = 0.9F + (0.12F * next);

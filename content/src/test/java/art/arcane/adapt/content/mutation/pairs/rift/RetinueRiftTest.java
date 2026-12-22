@@ -59,16 +59,18 @@ class RetinueRiftTest {
   }
 
   @Test
-  void aFollowingGolemArrivesBesideYouAfterAPearl() {
+  void twoFollowingGolemsArriveBesideYouAfterAPearl() {
     bench.ability("rift", "golemancy", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("rift", "golemancy", AbilitySlot.FIRST, RetinueRift.class)).isNotNull();
     MobRef near = golem(3.5D, GolemMode.FOLLOW);
     MobRef second = golem(5.5D, GolemMode.FOLLOW);
 
+    MobRef third = golem(7.5D, GolemMode.FOLLOW);
     RiftArrivalMoves.pearl(bench, RiftArrivalMoves.far(bench));
 
     assertThat(near.location().distance(bench.player.location())).isLessThan(3D);
-    assertThat(second.location().x()).isEqualTo(5.5D);
+    assertThat(second.location().distance(bench.player.location())).isLessThan(3D);
+    assertThat(third.location().x()).isEqualTo(7.5D);
   }
 
   @Test

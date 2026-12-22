@@ -1,34 +1,138 @@
 {
+  "site": "workshop",
+  "view": "square",
   "set": "arena",
   "level": 0,
-  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}", "adapt set skill swords 0 player={actor}", "adapt set skill swords 30 player={actor}", "adapt set skill pickaxe 0 player={actor}", "adapt set skill pickaxe 12 player={actor}"],
-  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
-  "expect": {"visual": "The native skills page shows every skill tile in its groups and a hovered tile, then the Axes page opens with its Earning XP guide popover."},
-  "maxTicks": 600,
-  "beats": [
-    {"verb": "wait", "ticks": 15},
-    {"verb": "keybind", "name": "key.adapt.open_skills"},
-    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "skill:adapt:agility", "ticks": 12},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "skill:adapt:pickaxe", "ticks": 12},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "skill:adapt:swords", "ticks": 12},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 60},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "info:adapt:axes", "ticks": 10},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "widget": "guide.popover.panel", "timeout": 60},
-    {"verb": "wait", "ticks": 70}
+  "start": [
+    0.5,
+    0,
+    0.5,
+    180,
+    8
   ],
+  "grants": [
+    "adapt unmutate all player={actor}",
+    "adapt clear knowledge player={actor}",
+    "adapt set skill axes 0 player={actor}",
+    "adapt set skill axes 30 player={actor}",
+    "adapt set skill swords 0 player={actor}",
+    "adapt set skill swords 30 player={actor}",
+    "adapt set skill pickaxe 0 player={actor}",
+    "adapt set skill pickaxe 12 player={actor}"
+  ],
+  "pre": [
+    "item replace entity {actor} hotbar.0 with minecraft:stone_axe",
+    "item replace entity {actor} hotbar.1 with minecraft:stone_pickaxe",
+    "item replace entity {actor} hotbar.2 with minecraft:crafting_table",
+    "item replace entity {actor} hotbar.3 with minecraft:apple 4"
+  ],
+  "prelude": [
+    {
+      "verb": "slot",
+      "index": 0
+    },
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 8,
+      "style": "instant"
+    }
+  ],
+  "beats": [
+    {
+      "verb": "look",
+      "yaw": 191,
+      "pitch": 10
+    },
+    {
+      "verb": "keybind",
+      "name": "key.adapt.open_skills"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-skills",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "skill:adapt:pickaxe",
+      "ticks": 12
+    },
+    {
+      "verb": "point",
+      "widget": "skill:adapt:axes",
+      "ticks": 10
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-skill",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "info:adapt:axes",
+      "ticks": 12
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "widget": "guide.popover.panel",
+      "timeout": 40
+    },
+    {
+      "verb": "mark",
+      "name": "result"
+    },
+    {
+      "verb": "idle",
+      "ticks": 3
+    },
+    {
+      "verb": "point",
+      "widget": "guide.line:0:0",
+      "ticks": 12
+    },
+    {
+      "verb": "idle",
+      "ticks": 6
+    },
+    {
+      "verb": "mark",
+      "name": "settled"
+    }
+  ],
+  "maxTicks": 400,
+  "settle": 115,
   "assert": [
-    {"probe": "ui", "widget": "guide.popover.panel", "text": "the Earning XP guide popover is open over the Axes page"},
-    {"probe": "ui", "path": ["screen"], "op": "after==", "value": "adapt-skill", "text": "the Axes page is still the open screen"}
-  ]
+    {
+      "probe": "ui",
+      "widget": "guide.popover.panel",
+      "text": "the Earning XP guide is open over the Axes page"
+    },
+    {
+      "probe": "ui",
+      "path": [
+        "state",
+        "skill"
+      ],
+      "op": "became",
+      "value": "adapt:axes",
+      "at": "result",
+      "text": "the Axes page is the one the guide opened on"
+    }
+  ],
+  "expect": {
+    "visual": "In the village square the actor opens the skills book, runs the pointer from Pickaxe to Axes, opens it and clicks the info mark: the Earning XP guide pops open listing how Axes earns experience."
+  }
 }

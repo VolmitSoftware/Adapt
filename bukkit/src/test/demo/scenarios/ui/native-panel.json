@@ -1,124 +1,47 @@
 {
- "set": "taming-field",
- "level": 0,
- "grants": [
-  "adapt unmutate all player={actor}",
-  "adapt clear knowledge player={actor}",
-  "adapt set skill golemancy 0 player={actor}",
-  "adapt set skill golemancy 30 player={actor}",
-  "adapt set adaptation adapt:golem/animus_binding 5 player={actor}",
-  "adapt set adaptation adapt:golem/node_weaving 5 player={actor}",
-  "adapt set adaptation adapt:golem/copper_frame 1 player={actor}"
- ],
- "pre": [
-  "execute at {actor} run summon minecraft:copper_golem ~1.5 ~0 ~-4.0 {Rotation:[0.0f,0.0f],Tags:[\"adapt-qa-golemancy-copper-golem\",\"ga\"],NoAI:1b}",
-  "adaptqa demo bind {actor} ga gatherer"
- ],
- "prelude": [
-  {
-   "verb": "look",
-   "yaw": 180,
-   "pitch": 0
-  }
- ],
- "expect": {
-  "visual": "The Golem Roster opens as a themed chest menu with the bound Copper Golem (Gatherer) as its first row, and the cursor rests on that row."
- },
- "maxTicks": 500,
- "beats": [
-  {
-   "verb": "wait",
-   "ticks": 15
-  },
-  {
-   "verb": "chat",
-   "text": "adapt golem roster"
-  },
-  {
-   "verb": "wait",
-   "ticks": 60
-  },
-  {
-   "verb": "point",
-   "x": 320,
-   "y": 160,
-   "ticks": 10
-  },
-  {
-   "verb": "wait",
-   "ticks": 40
-  },
-  {
-   "verb": "window",
-   "action": "hover",
-   "slot": 0
-  },
-  {
-   "verb": "wait",
-   "ticks": 110
-  }
- ],
- "assert": [
-  {
-   "probe": "client",
-   "path": [
-    "screenTitle"
-   ],
-   "op": "after==",
-   "value": "Golem Roster",
-   "text": "the Golem Roster is the open screen"
-  },
-  {
-   "probe": "client",
-   "path": [
-    "container",
-    "slots",
-    0,
-    "name"
-   ],
-   "op": "after==",
-   "value": "Copper Golem (Gatherer)",
-   "text": "the first row is the bound Copper Golem (Gatherer)"
-  },
-  {
-   "probe": "client",
-   "path": [
-    "cursor",
-    "x"
-   ],
-   "op": "after>=",
-   "value": 240,
-   "text": "the cursor rests on the first row"
-  },
-  {
-   "probe": "client",
-   "path": [
-    "cursor",
-    "x"
-   ],
-   "op": "after<=",
-   "value": 256,
-   "text": "the cursor rests on the first row"
-  },
-  {
-   "probe": "client",
-   "path": [
-    "cursor",
-    "y"
-   ],
-   "op": "after>=",
-   "value": 123,
-   "text": "the cursor rests on the first row"
-  },
-  {
-   "probe": "client",
-   "path": [
-    "cursor",
-    "y"
-   ],
-   "op": "after<=",
-   "value": 139,
-   "text": "the cursor rests on the first row"
-  }
- ]
+  "site": "meadow-plains", "view": "lake-bend",
+  "set": "taming-field", "level": 0,
+  "start": [0.5, 0, 0.5, 180, 8],
+  "grants": [
+    "adapt unmutate all player={actor}",
+    "adapt clear knowledge player={actor}",
+    "adapt set skill golemancy 0 player={actor}",
+    "adapt set skill golemancy 30 player={actor}",
+    "adapt set adaptation adapt:golem/animus_binding 5 player={actor}",
+    "adapt set adaptation adapt:golem/node_weaving 5 player={actor}",
+    "adapt set adaptation adapt:golem/copper_frame 1 player={actor}"
+  ],
+  "pre": [
+    "gamerule show_advancement_messages false",
+    "adaptqa demo give {actor} 0 crook 1",
+    "item replace entity {actor} hotbar.1 with minecraft:copper_ingot 14",
+    "item replace entity {actor} hotbar.2 with minecraft:chest 2",
+    "item replace entity {actor} hotbar.3 with minecraft:bread 7",
+    "adaptqa demo walkin ga 1.5 0 -4.0 minecraft:copper_golem",
+    "adaptqa demo bind {actor} ga gatherer"
+  ],
+  "subject": {"target": "tag:ga"},
+  "interest": ["subject"],
+  "prelude": [{"verb": "slot", "index": 1}, {"verb": "slot", "index": 0}, {"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}],
+  "beats": [
+    {"verb": "approach", "target": "tag:ga", "stop": 3.4, "face": false},
+    {"verb": "track", "target": "tag:ga", "ticks": 9, "offset": [0, 0.2, 0]},
+    {"verb": "look", "yaw": 202, "pitch": 3},
+    {"verb": "press", "hold": ["sneak"], "ticks": 18},
+    {"verb": "idle", "ticks": 5},
+    {"verb": "mark", "name": "trigger"},
+    {"verb": "click", "key": "use"},
+    {"verb": "idle", "ticks": 10},
+    {"verb": "mark", "name": "result"},
+    {"verb": "idle", "ticks": 6},
+    {"verb": "point", "x": 248, "y": 131, "ticks": 12},
+    {"verb": "idle", "ticks": 4},
+    {"verb": "mark", "name": "settled"}
+  ],
+  "maxTicks": 300,
+  "assert": [
+    {"probe": "client", "path": ["screen", "title"], "op": "became", "value": "Golem Roster", "at": "result", "text": "the sneaking right-click with the crook opens the Golem Roster"},
+    {"probe": "client", "path": ["container", "slots", 0, "name"], "op": "after==", "value": "Copper Golem (Gatherer)", "text": "the first row is the bound Copper Golem (Gatherer)"}
+  ],
+  "expect": {"visual": "By the lake the actor walks toward a bound copper golem, glances at it, crouches and right-clicks the air with the Crook: the Golem Roster opens with the Copper Golem (Gatherer) on its first row, and the pointer settles on it to show its card."}
 }

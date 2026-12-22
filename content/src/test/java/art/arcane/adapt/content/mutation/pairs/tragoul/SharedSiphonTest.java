@@ -78,4 +78,16 @@ class SharedSiphonTest {
 
     assertThat(wolf.health()).isEqualTo(10D);
   }
+
+  @Test
+  void theSiphonThreadNamesThePetsSpecies() {
+    bench.ability("tragoul", "taming", AbilitySlot.FIRST, 1);
+    OverflowHealBench.learn(bench, "tragoul", CrimsonTide.class, 3);
+    try (TragoulCueSpy spy = new TragoulCueSpy()) {
+      OverflowHealBench.struck(bench, OverflowHealBench.zombie(bench, 1.5D, 0.5D), 0.5D);
+
+      assertThat(spy.named("siphon_link")).isNotEmpty();
+      assertThat(spy.named("siphon_link").get(0).args().id("species", null)).isEqualTo(wolf.type());
+    }
+  }
 }

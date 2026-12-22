@@ -2,20 +2,28 @@
 
 [mutated.signature.ranged.blocking.first]
 name = "Pavise Archer"
-description = "Bastion Stance keeps covering you while you draw. Arrows from the stance gain part of Stormshot's damage bonus without its speed loss."
-usage = "Sneak still with a shield in your off hand"
-lore1 = "Share of Stormshot's damage bonus"
+description = "With a shield in your off hand, drawing a bow keeps the shield up. Mob shots from the front are blocked, melee is softened, and one player shot per rest is blocked."
+usage = "Draw a bow with a shield in your off hand"
+lore1 = "Melee softened"
+lore2 = "Rest after a blocked player shot"
+lore3 = "Covered arc in degrees"
 
 [mutated.signature.ranged.blocking.second]
 name = "Bash Shot"
-description = "An arrow loosed soon after a Bulwark Bash flies as a full draw shot, and Floaters lifts the mob you bashed when it hits."
-lore1 = "Window after a bash"
-lore2 = "Lift strength"
+description = "A melee hit on your shield while you draw bashes the attacker back and slows it, and your next arrow at it flies at full draw speed as a critical hit."
+usage = "Take a melee hit on your shield while drawing"
+lore1 = "Blocks the attacker is bashed back"
+lore2 = "Window for the critical shot"
+lore3 = "Delay before the same attacker is bashed again"
 
 [mutated.signature.ranged.blocking.third]
 name = "Grudge Seeker"
-description = "An arrow loosed after something strikes your raised shield seeks that attacker, as Heartseeker does, with no need to look at it, while it stays in range."
-lore1 = "Attacker remembered for"
+description = "Shots your shield blocks build a grudge. Your next arrow from at least a half draw seeks the latest shooter and hits harder for every shot it blocked. It does not seek players."
+usage = "Block shots, then shoot back"
+lore1 = "Extra damage per blocked shot"
+lore2 = "Most blocked shots counted"
+lore3 = "Time to answer after the last block"
+lore4 = "Seeking range in blocks"
 
 [mutated.signature.ranged.crafting.first]
 name = "Quiver Craft"
@@ -64,27 +72,32 @@ description = "Arrows shot while your own horse gallops take some of its speed, 
 lore1 = "Extra damage at full speed"
 
 [mutated.signature.ranged.taming.third]
-name = "Spotter Parrot"
-description = "With your parrot off your shoulder and close by, hostiles you cannot see are outlined while you draw your bow."
+name = "Spotter Pet"
+description = "With one of your pets close by, hostiles you cannot see are outlined while you draw your bow."
 lore1 = "Outline reach"
 
 [mutated.signature.ranged.architect.first]
-name = "Bank Shot Walls"
-description = "Your arrows bounce off blocks you placed without losing speed, and gain damage on each bounce. A wall you built becomes a backboard for shots around corners."
-lore1 = "Most bounces"
-lore2 = "Damage per bounce"
+name = "Span Shot"
+description = "Sneak and shoot with a block in your off hand: a path of that block builds from your feet to where the arrow lands, as a staircase where it climbs."
+usage = "Sneak and shoot with a block in your off hand"
+lore1 = "Longest span in blocks"
+lore2 = "Laid as stairs when steeper than"
 
 [mutated.signature.ranged.architect.second]
-name = "Nailed Down"
-description = "An arrow hit on a creature your Snare Arrow pinned, standing against a block you placed, nails it to the wall. It cannot move at all for a moment."
-lore1 = "Nailed for"
-lore2 = "Same target again after"
+name = "Long Trowel"
+description = "Shoot a block face with a block in your off hand and Builder's Wand covers it from where you stand, up to 48 blocks away."
+usage = "Shoot a block face with a block in your off hand"
+lore1 = "Most blocks per shot"
+lore2 = "Range in blocks"
+lore3 = "Cooldown"
 
 [mutated.signature.ranged.architect.third]
-name = "Ladder Arrow"
-description = "An arrow shot into a wall lays a line of ladders or scaffolding from where it struck down to the ground."
-usage = "Shoot a wall with ladders or scaffolding in your off hand"
-lore1 = "Most ladders or scaffolds per arrow"
+name = "Watchtower"
+description = "Press swap-hands with your bow on the ground and a block pillar lifts you up, ringed with a parapet. It folds back down after a while."
+usage = "Press swap-hands with a bow in hand"
+lore1 = "Blocks of lift"
+lore2 = "Stands for"
+lore3 = "Cooldown"
 
 [mutated.signature.ranged.brewing.first]
 name = "Vial Arrow"
@@ -94,25 +107,43 @@ lore1 = "Shots per potion"
 lore2 = "Share of the potion's duration"
 
 [mutated.signature.ranged.brewing.second]
-name = "Shattering Shot"
-description = "Shoot a splash potion out of the air, yours or a witch's, and it bursts at that spot with a wider cloud."
-lore1 = "Splash radius multiplier"
+name = "Contagion"
+description = "An arrow kill on a creature carrying your harmful potions bursts them onto everything nearby, and those creatures burst too when they fall."
+usage = "Kill a dosed creature with an arrow"
+lore1 = "Burst radius in blocks"
+lore2 = "Bursts per chain"
 
 [mutated.signature.ranged.brewing.third]
-name = "Lofted Dose"
-description = "A Snare Arrow lift on a creature under a harmful potion stretches that potion's remaining time."
-lore1 = "Remaining time multiplier"
+name = "Battle Tonic"
+description = "Arrow hits on enemies add time back to the potions you drank, up to their full length, so your buffs last as long as you keep hitting."
+usage = "Drink potions, then keep hitting"
+lore1 = "Seconds added per hit"
+lore2 = "Extra Regeneration seconds per hit"
+
+[mutated.signature.ranged.chronos.first]
+name = "Replayed Shot"
+description = "Every full draw is followed by an echo that leaves your bow a moment later and flies at the creature your arrow hit, or along the shot's path if it missed. Echoes spend no arrow, cannot be picked up and cannot echo."
+usage = "Shoot with a full draw"
+lore1 = "Echo damage share"
+lore2 = "Echo delay"
+lore3 = "Cooldown"
 
 [mutated.signature.ranged.chronos.second]
-name = "Unspent Quiver"
-description = "Second Chance refunds a share of the plain arrows you spent and lost just before rewinding. Arrows already recovered or still in the world do not count."
-lore1 = "Share of recent arrows returned"
+name = "Stopped Volley"
+description = "Press swap-hands while drawing to stop time for your arrows: every shot hangs a block in front of the bow, aimed where you aimed. Press it again, or wait out the hold, and they all fly together with bonus damage."
+usage = "Press swap-hands while drawing, shoot, press again"
+lore1 = "Arrows held"
+lore2 = "Bonus damage on release"
+lore3 = "Hold time"
+lore4 = "Cooldown"
 
 [mutated.signature.ranged.chronos.third]
-name = "Slowing Pin"
-description = "Arrow hits on a creature your Snare Arrow pinned add Aberrant Touch stacks, so a creature you keep pinning is rooted in place."
-lore1 = "Stacks per pinning hit"
-lore2 = "Rooted for"
+name = "Clockstop Arrows"
+description = "Each arrow hit slows the creature's clock, and the third hit within a few seconds stops it in place for a moment. Bosses are stopped for half as long, a creature can be stopped once per lock, and players are only slowed."
+usage = "Hit the same creature three times"
+lore1 = "Hits to stop"
+lore2 = "Stopped for"
+lore3 = "Stop lock per creature"
 
 [mutated.signature.ranged.enchanting.first]
 name = "Disenchanting Shot"
@@ -122,29 +153,30 @@ lore2 = "Book chance multiplier at long range"
 
 [mutated.signature.ranged.enchanting.second]
 name = "Ward Breaker"
-description = "Piercing arrows pass through Protection as if the armor were bare. Each Protection level the target wears adds damage instead of taking it away."
-lore1 = "Damage per Protection level"
+description = "A full draw or crossbow bolt steals one beneficial effect from a mob. Protective enchantments on its armor lose strength and add damage to your shot."
+lore1 = "Damage per ward level"
+lore2 = "Protection ignored"
 
 [mutated.signature.ranged.enchanting.third]
 name = "Reroll Shot"
-description = "A fully drawn arrow that hits an enchanting table reshuffles its offers for you, as Offer Reroll does, for the same lapis and levels."
+description = "Shoot an enchanting table and its offers reshuffle for you, for one lapis and one level. Cheaper than Offer Reroll."
 lore1 = "Farthest table from you"
 
 [mutated.signature.ranged.kinetics.first]
 name = "Plunging Shot"
-description = "An arrow fired from well above its target lands like a mace smash: damage rises with the drop, and at higher levels it throws nearby mobs as Windburst does."
+description = "Shoot downhill to scatter the crowd around your target. Each block past the first three adds damage, up to a limit."
 lore1 = "Extra damage per block dropped"
 lore2 = "Throw strength on nearby targets"
 
 [mutated.signature.ranged.kinetics.second]
 name = "Recoil Hop"
-description = "A full-draw shot aimed down kicks you upward as Moon Jump would."
-usage = "Fully draw and fire straight down while airborne"
+description = "Advance while you release a full draw to put your speed into the arrow. Fire down in midair to kick yourself upward instead."
+usage = "Move toward the target while shooting or aim down in midair"
 lore1 = "Blocks of lift"
 
 [mutated.signature.ranged.kinetics.third]
 name = "Dropped Weight"
-description = "A creature your Snare Arrow lifts lands hard: its fall damage grows and its armor cracks as Breachwright cracks it."
+description = "A full draw drives creatures back. Pin one against a wall to daze it and crack its armor. Creatures lifted by Floaters also hit the ground harder and lose armor."
 lore1 = "Fall damage multiplier"
 lore2 = "Armor points removed"
 
@@ -161,7 +193,7 @@ lore1 = "Extra seeking range"
 
 [mutated.signature.ranged.tragoul.third]
 name = "Frail Shot"
-description = "When you are under half health, your arrows lay Curse of Frailty's weakness on what they hit."
+description = "A full draw weakens its target. Shoot it again to spread a stronger curse to nearby monsters. Below half health even a quick shot spreads the curse immediately."
 lore1 = "Weakness duration"
 
 [mutated.signature.ranged.rift.first]
@@ -182,7 +214,7 @@ lore1 = "Anchored for"
 
 [mutated.signature.ranged.unarmed.first]
 name = "Softening Shot"
-description = "Your arrow hits apply Pressure Point's slowness and weakness as a punch would. A punch soon after your arrow hit opens with Combo Chain stacks already on it."
+description = "Your arrow slows and weakens its target. Follow with a punch to spend the stored pressure points, launch the monster and leave it dazed."
 lore1 = "Bonus stacks on the follow-up punch"
 lore2 = "Time to land the punch"
 
@@ -193,36 +225,48 @@ lore1 = "Disarm chance"
 
 [mutated.signature.ranged.unarmed.third]
 name = "Bare Draw"
-description = "With no armor on, as Glass Cannon fights, Stormshot's damage bonus grows."
+description = "Keep your off hand free to punch monsters back with a close full draw. Heavy Draw also hits harder without armor."
 lore1 = "Extra share of Stormshot's bonus"
 
 [mutated.signature.ranged.agility.second]
-name = "Kick Shot"
-description = "Loose an arrow while clinging to a wall and Lunge Shot's recoil kicks you off it, away from where you aimed."
-lore1 = "Kick strength"
-lore2 = "Kicks before you land"
+name = "Slipped Guard"
+description = "While you draw a bow, the first melee blow that would hit you is sidestepped. You slip clear, keep your draw, and your next shot flies at full strength."
+usage = "Get hit in melee while drawing a bow"
+lore1 = "Blocks you slip clear"
+lore2 = "Time between slips"
+lore3 = "Full strength shot window"
 
 [mutated.signature.ranged.agility.third]
 name = "Running Release"
-description = "An arrow loosed at Wind Up's top speed takes some of your running speed with it and flies faster. Shooting does not break your sprint."
-lore1 = "Extra arrow speed at top running speed"
+description = "Drawing a bow no longer slows you down. Run at full pace with the string drawn; shots loosed on the run fly faster. Full speed needs the Adapt client."
+usage = "Draw a bow while moving"
+lore1 = "Speed kept while drawing"
+lore2 = "Sprint kept when a draw starts"
+lore3 = "Extra arrow speed on the run"
 
 [mutated.signature.ranged.excavation.first]
 name = "Digging Shot"
-description = "An arrow that hits dirt, sand, gravel or clay breaks that block into your inventory, and from level 2 some of Tunneler's neighbors too, so you can dig out a bank from a distance."
+description = "An arrow into soft ground digs a 3 by 3 patch around it and the blocks fly to you, with your finds rolled as if you had dug them."
+usage = "Shoot soft ground"
 lore1 = "Farthest block from you"
-lore2 = "Extra blocks dug"
+lore2 = "Cooldown"
 
 [mutated.signature.ranged.excavation.second]
-name = "Soft Landing Recovery"
-description = "Arrows that stick in dirt, sand, gravel or mud always come back to you, dug out and dropped in your inventory."
-lore1 = "Farthest arrow returned"
+name = "Sleeper Shot"
+description = "Arrows that land in soft ground burrow in and erupt under the next hostile to cross them."
+usage = "Shoot into dirt, sand or gravel"
+lore1 = "Time armed"
+lore2 = "Arrows armed at once"
+lore3 = "Damage bonus"
+lore4 = "Hold time"
 
 [mutated.signature.ranged.excavation.third]
-name = "Spray Ricochet"
-description = "An arrow that strikes soft ground throws up a Clod Hurler clod at the nearest hostile mob."
-lore1 = "Clods per strike"
-lore2 = "Clod damage share"
+name = "Clod Burst"
+description = "Arrows that hit a creature on soft ground fling clods of earth into the hostiles around it."
+usage = "Shoot creatures standing on soft ground"
+lore1 = "Clods per arrow"
+lore2 = "Damage per clod"
+lore3 = "Slowness time"
 
 [mutated.signature.ranged.hunter.first]
 name = "Blood Fletching"
@@ -238,7 +282,7 @@ lore1 = "Held for"
 
 [mutated.signature.ranged.hunter.third]
 name = "Steady Aim"
-description = "Arrow hits on the same mob build Predator Focus as melee hits do, at a slower rate, and your melee picks up the stacks when you close in."
+description = "Consecutive arrows snare and reveal your quarry as you build Predator Focus. Close in and spend the stacks on a melee hit before the trail goes cold."
 lore1 = "Arrow hits per stack"
 lore2 = "Most stacks from arrows"
 
@@ -261,20 +305,25 @@ lore1 = "Skips per arrow"
 
 [mutated.signature.ranged.axes.first]
 name = "Splitting Arrows"
-description = "Your arrows strip armor like Sunder, and an arrow into a raised shield disables it as Shield Splitter does."
-lore1 = "Most armor layers"
-lore2 = "Shield disabled for"
+description = "Every arrow hit shreds armor as Sundering Cleave does, and your arrows hit harder for each stack. An arrow on a raised shield knocks it down briefly."
+usage = "Hit creatures with arrows"
+lore1 = "Most shred stacks"
+lore2 = "Arrow damage per stack"
+lore3 = "Shield disabled for"
 
 [mutated.signature.ranged.axes.second]
 name = "Cleaving Shot"
-description = "A fully drawn arrow that hits a mob splits on impact: the mobs just behind it take a share of the hit, as Cleave does for a swing."
-lore1 = "Targets behind hit"
+description = "An arrow hit from at least half a draw cleaves into the creatures around the target and shreds their armor. A full draw that kills cleaves once more."
+usage = "Hit a creature in a crowd"
+lore1 = "Creatures cleaved"
 lore2 = "Share of the hit"
 
 [mutated.signature.ranged.axes.third]
 name = "Felling Arrow"
-description = "A fully drawn arrow into a natural log knocks the top logs off that tree as Axe Chop does, and Fetch Shot brings them to you."
-lore1 = "Logs per arrow"
+description = "A full draw arrow into a natural tree fells all of it as Timberfall would, and the wood flies back to you. Your best hotbar axe pays the wear."
+usage = "Shoot a tree trunk with a full draw"
+lore1 = "Range"
+lore2 = "Cooldown"
 
 [mutated.signature.ranged.discovery.first]
 name = "Scout Arrow"
@@ -291,47 +340,63 @@ lore2 = "Weak spot known for"
 
 [mutated.signature.ranged.discovery.third]
 name = "Brush Shot"
-description = "An arrow into suspicious sand or gravel brushes it out at once with Archaeologist's rolls, and Fetch Shot brings the find to you."
+description = "An arrow that lands in sand, gravel or soft earth brushes out the nearest suspicious block close by with Archaeologist's rolls, and Fetch Shot brings the find to you."
 lore1 = "Rare find chance"
+lore2 = "Search radius"
 
 [mutated.signature.ranged.golemancy.first]
 name = "Spotter Shot"
-description = "Your arrows seek the mob your nearest golem is fighting, as Heartseeker does, with no lock needed. Your arrows never hit your golems."
+description = "Your arrows pass through your golems and curve onto the creature your nearest golem is fighting."
+usage = "Shoot near your golems"
 lore1 = "Golem range from you"
 lore2 = "Arrow turn strength"
 
 [mutated.signature.ranged.golemancy.second]
-name = "Golem Ricochet"
-description = "Your arrow can bounce off one of your iron golems toward the mob it is fighting, as Ricochet Bolt bounces, with a bounce bonus."
-lore1 = "Golem bounces per arrow"
-lore2 = "Extra damage per bounce"
+name = "Iron Mantlet"
+description = "Your golems near a line of fire jump in and take arrows meant for you, and your shots past them hit harder."
+usage = "Fight with your golems between you and the enemy"
+lore1 = "Arrow damage the golem is spared"
+lore2 = "Rest before the same golem takes another"
+lore3 = "Extra damage past a golem"
 
 [mutated.signature.ranged.golemancy.third]
 name = "Avenging Shot"
-description = "When a mob hits one of your golems, your next arrow into that mob strikes harder."
-lore1 = "Time to answer"
-lore2 = "Extra damage"
+description = "Arrows on a creature that recently hit your golem deal much more damage and mend the golem it struck."
+usage = "Shoot what attacks your golems"
+lore1 = "Extra damage"
+lore2 = "Damage mended into the golem"
+lore3 = "Time to answer"
 
 [mutated.signature.ranged.herbalism.first]
 name = "Bramble Arrow"
-description = "An arrow that sticks in grass, dirt or farmland plants a sweet berry bush there, using one sweet berry from your inventory. Mobs caught in it are slowed and hurt as by any bush."
-lore1 = "Bush growth stage"
+description = "Every arrow that hits a creature standing on natural ground wraps its legs in a berry bush that holds it and scratches it. Players are only slowed."
+usage = "Hit mobs with arrows"
+lore1 = "Held for"
+lore2 = "Thorn damage"
+lore3 = "Same mob again after"
 
 [mutated.signature.ranged.herbalism.second]
-name = "Pollen Arrow"
-description = "The arrow bursts in pollen where it lands, growing the crops around it."
-usage = "Shoot with a flower in your off hand"
-lore1 = "Growth radius"
+name = "Poultice Shot"
+description = "Arrows heal your pets, golems and allies instead of hurting them. Each heal costs one crop. Iron Stomach adds extra healing."
+usage = "Carry crops and shoot an ally"
+lore1 = "Health from each crop"
+lore2 = "Regeneration for"
+lore3 = "Most health per minute"
+lore4 = "Same target again after"
 
 [mutated.signature.ranged.herbalism.third]
-name = "Scarecrow Stance"
-description = "Arrows you shoot while standing on farmland fly faster, so you can guard your own field."
-lore1 = "Extra arrow speed"
+name = "Thorn Seed"
+description = "Press swap-hands, then shoot: a thicket of thorns grows where the arrow lands, slowing and hurting what walks in."
+usage = "Press swap-hands with a bow, then shoot"
+lore1 = "Thicket size"
+lore2 = "Stands for"
+lore3 = "Slow"
+lore4 = "Cooldown"
 
 [mutated.signature.ranged.nether.first]
 name = "Skull Arrow"
-description = "The arrow carries the skull and bursts as a Wither Skull Throw skull where it hits, using up the skull."
-usage = "Fully draw a bow with a wither skeleton skull in your off hand"
+description = "A full draw sends a spectral skull that withers monsters around the impact. Carry a wither skeleton skull in your off hand to spend it for a longer, explosive burst."
+usage = "Release a full draw at a group of monsters"
 lore1 = "Burst strength"
 
 [mutated.signature.ranged.nether.second]
@@ -341,8 +406,7 @@ lore1 = "Target burns for"
 
 [mutated.signature.ranged.nether.third]
 name = "Golden Shot"
-description = "The piglin barters with you as if handed the ingot. Fetch Shot brings the result to you."
-usage = "Shoot a piglin while holding a gold ingot in your off hand"
+description = "A soft, half-drawn arrow at a calm piglin hands it a gold ingot from your pack instead of hurting it, and what it barters flies back to you. Full-draw shots hurt as usual."
 lore1 = "Ingots per shot"
 
 [mutated.signature.ranged.stealth.first]
@@ -358,21 +422,21 @@ lore2 = "Silent break from level"
 
 [mutated.signature.ranged.stealth.third]
 name = "Spotted Pin"
-description = "When a mob spots you, your next arrow at it carries Pinning Shot at full strength."
+description = "Shoot the monster that spotted you to pin it, vanish from view and shake off nearby pursuers."
 lore1 = "Time to shoot after being spotted"
 
 [mutated.signature.ranged.swords.first]
 name = "Barbed Arrows"
-description = "Your arrows bleed what they hit as Bloody Blade does, and arrows on a target under Executioner's Edge's health threshold get part of its bonus damage."
+description = "Arrows leave bleeding wounds. A hit on a badly wounded monster deals extra damage and scatters barbs that make nearby monsters bleed too."
 lore1 = "Bleed duration"
 lore2 = "Share of the low-health bonus"
 
 [mutated.signature.ranged.swords.second]
 name = "Hamstring Shot"
-description = "Heavy Draw arrows hamstring a running target, slowing it as Hamstring does."
+description = "A heavy arrow steals a runner’s momentum. Monsters stop in their tracks, players lose their sprint, and you gain Speed II for the chase."
 lore1 = "Slowed for"
 
 [mutated.signature.ranged.swords.third]
 name = "Juggling Shot"
-description = "A target your Snare Arrow lifts is open to your falling swing: critical sword hits on it, the strike behind Crimson Cyclone, deal extra damage."
+description = "Carry a sword on your hotbar to launch grounded creatures with arrows. Follow a launched or airborne hit with a sprinting sword cut or critical hit for extra damage."
 lore1 = "Extra damage"

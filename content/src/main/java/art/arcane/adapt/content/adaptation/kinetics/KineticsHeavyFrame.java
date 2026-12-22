@@ -4,8 +4,6 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
-import art.arcane.adapt.api.viewer.LayerPort;
-import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -16,6 +14,7 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -41,7 +40,10 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.List;
 import java.util.Map;
@@ -55,10 +57,14 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
 
   /** The shove lands on the attacker's next tick: a hit with knockback slows its attacker right after the damage event. */
   private static final long SHOVE_DELAY_TICKS = 1L;
+  private static final Id HEAVY_PLACE = Id.minecraft("block.heavy_core.place");
+  private static final Id PISTON_EXTEND = Id.minecraft("block.piston.extend");
   private static final long RECONCILE_INTERVAL_MS = 1000L;
   private static final String SLOT_KB = "plant-kb";
   private static final String SLOT_BLAST = "plant-blast";
   private static final String SLOT_SLOW = "plant-slow";
+  /** Ballast Packs' knockback slot, in this adaptation's attribute group so releasing the plant removes it too. */
+  public static final String SLOT_BALLAST = "plant-ballast";
 
   private final Map<UUID, Boolean> latched = playerState();
   private final Map<UUID, Boolean> planted = playerState();
@@ -166,6 +172,7 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     AdaptApi.scheduler().runEntity(attacker, () -> {
       if (isRuntimeRegistered() && attacker.isValid()) {
         attacker.setVelocity(attacker.velocity().multiply(KineticsDeadZone.SHOVE_DAMPING).add(shove));
+        shoveFx(defender, attacker, shove);
       }
     }, SHOVE_DELAY_TICKS);
   }
@@ -176,6 +183,11 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
 
   static boolean shouldPlant(boolean sneaking, boolean holdingMace, boolean holdingSpear, int level) {
     return sneaking && level > 0 && plantEligible(holdingMace, holdingSpear);
+  }
+
+  /** True while the player holds the planted stance. */
+  public boolean planted(UUID player) {
+    return planted.containsKey(player);
   }
 
   static boolean requiresMaintenance(boolean learnerDemand, boolean plantedStance) {
@@ -225,11 +237,15 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     attributes.apply(p, getId().toString(), SLOT_SLOW, Attributes.MOVEMENT_SPEED, -getSpeedPenalty(level), AttributeOperation.ADD_MULTIPLIED_TOTAL);
     if (entering) {
       HudStatus.toggle(p.uuid(), this, true);
-      LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_CRACKS));
-      cue(p, FxCue.of(KineticsMotionIds.CUE_PLANTED), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-        MotionRigs.crack(this, p.location(), 0.8D, 16, FxKind.AESTHETIC, p);
-        fx.sound(Sounds.BLOCK_CHAIN_PLACE, 0.35F, 0.7F);
-      });
+      BlockRef ground = ground(p);
+      Id breakSound = ground.state().breakSound();
+      cue(p, new FxCue(KineticsMotionIds.CUE_PLANTED, FxArgs.builder().id("sound", breakSound).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+            MotionRigs.crack(this, p.location(), 0.8D, 12, FxKind.AESTHETIC, p);
+            fx.particle(Particles.blockCrack(ground.state()), 4, 0.3D, 0.05D, 0.3D, 0D, 0D);
+            fx.sound(HEAVY_PLACE, 0.6F, 0.8F);
+            fx.sound(breakSound, 0.35F, 0.6F);
+          });
     }
   }
 
@@ -237,13 +253,32 @@ public class KineticsHeavyFrame extends SimpleAdaptation<KineticsHeavyFrame.Conf
     AdaptAttributeService.get().removeAll(p, getId().toString());
     if (planted.remove(p.uuid()) != null) {
       HudStatus.clear(p.uuid(), this, HudGlyph.TOGGLE);
-      LayerPort.current().hide(p, KineticsMotionIds.LAYER_CRACKS);
       cue(p, new FxCue(KineticsMotionIds.CUE_PLANTED, FxArgs.builder().flag("release", true).build()), FxPriority.TRANSITION,
           FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-            MotionRigs.gust(this, p.location(), 0.3D, 1.0D, 7, Rgb.of(0xE0D4BC), FxKind.AESTHETIC, p);
+            MotionRigs.gust(this, p.location(), 0.3D, 1.0D, 7, Rgb.of(0xE8EEF2), FxKind.AESTHETIC, p);
             fx.sound(Sounds.BLOCK_CHAIN_BREAK, 0.3F, 1.25F);
           });
     }
+  }
+
+  /** The pressure ring and contact flash of a Masterwork shove, sent on the tick the attacker starts to move. */
+  private void shoveFx(PlayerRef defender, LivingRef attacker, Vec3 shove) {
+    Loc feet = attacker.location();
+    cue(feet, new FxCue(KineticsMotionIds.CUE_FRAME_SHOVE, FxArgs.builder().vector("direction", shove)
+            .number("height", attacker.height()).number("width", attacker.width()).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, defender, (FxEmitter fx) -> {
+          Vec3 along = shove.withY(0D);
+          Vec3 drift = along.lengthSquared() > 1.0E-6D ? along.normalize() : Vec3.ZERO;
+          fx.particle(Particles.CLOUD, 4, drift.x() * 0.3D, 0.05D, drift.z() * 0.3D, 0D, 0.05D);
+          fx.sound(PISTON_EXTEND, 0.5F, 0.9F);
+          fx.sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.4F, 0.8F);
+        });
+  }
+
+  /** The block the player stands on: the block at the feet when it is solid, else the one below. */
+  static BlockRef ground(PlayerRef p) {
+    BlockRef feet = p.world().blockAt(p.location());
+    return feet.isSolid() ? feet : feet.relative(BlockFace.DOWN);
   }
 
   public double getKbResist(int level) {

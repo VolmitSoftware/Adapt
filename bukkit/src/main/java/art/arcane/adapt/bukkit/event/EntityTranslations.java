@@ -1,5 +1,6 @@
 package art.arcane.adapt.bukkit.event;
 
+import art.arcane.adapt.api.world.LootPort;
 import art.arcane.adapt.bukkit.platform.BukkitRefs;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -206,7 +207,12 @@ final class EntityTranslations {
             }
             return;
           }
-          EntityDeathEvent core = new EntityDeathEvent(living(dead), killer, direct, causing, cause, dropRefs, droppedExp);
+          LivingRef victim = living(dead);
+          EntityDeathEvent core = new EntityDeathEvent(victim, killer, direct, causing, cause, dropRefs, droppedExp);
+          if (killer != null) {
+            core.setLootRoller((int looting) -> LootPort.current().available()
+                ? LootPort.current().rollMob(victim, killer, looting) : null);
+          }
           core.setPlatformCancelled(PaperApi.deathCancelled(event));
           poster.post(core);
           writeDeath(event, core, droppedExp);
@@ -282,6 +288,9 @@ final class EntityTranslations {
           BukkitRefs.id(event.getModifiedType().getKey()), BukkitEventMaps.effect(event.getOldEffect()),
           BukkitEventMaps.effect(event.getNewEffect()), BukkitEventMaps.potionAction(event.getAction()),
           BukkitEventMaps.potionCause(event.getCause()));
+      if (core.cause() == EntityPotionEffectEvent.Cause.POTION_DRINK) {
+        core.setSource(core.entity());
+      }
       core.setCancelled(cancelled);
       poster.post(core);
       cancel(event, cancelled, core);
@@ -313,12 +322,18 @@ final class EntityTranslations {
     public void bridge(org.bukkit.event.entity.EntityShootBowEvent event, Poster poster) {
       boolean cancelled = event.isCancelled();
       boolean consume = event.shouldConsumeItem();
+      EntityRef projectile = entity(event.getProjectile());
       EntityShootBowEvent core = new EntityShootBowEvent(living(event.getEntity()), item(event.getBow()),
-          item(event.getConsumable()), entity(event.getProjectile()), BukkitEventMaps.hand(event.getHand()),
+          item(event.getConsumable()), projectile, BukkitEventMaps.hand(event.getHand()),
           event.getForce(), consume);
       core.setCancelled(cancelled);
       poster.post(core);
       cancel(event, cancelled, core);
+      if (core.projectile() != projectile) {
+        org.bukkit.entity.Entity replacement = BukkitRefs.entity(core.projectile());
+        replacement.setVelocity(event.getProjectile().getVelocity());
+        event.setProjectile(replacement);
+      }
       if (!cancelled && core.isCancelled() && consume) {
         refundArrow(event);
       }

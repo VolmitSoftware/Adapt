@@ -78,6 +78,15 @@ class BlinkWakeTest {
     assertThat(arrow.velocity()).isEqualTo(new Vec3(-1.5D, 0D, 0D));
   }
 
+  @Test
+  void theBubbleLastsLongerAndTheCooldownShrinksWithTheLevel() {
+    BlinkWake wake = learn(1);
+
+    assertThat(wake.getConfig().bubbleMillisByLevel).containsExactly(3_000L, 4_000L, 6_000L);
+    assertThat(List.of(wake.cooldownMillis(1), wake.cooldownMillis(2), wake.cooldownMillis(3)))
+        .containsExactly(12_000L, 10_000L, 8_000L);
+  }
+
   private BlinkWake learn(int level) {
     bench.ability("rift", "chronos", AbilitySlot.FIRST, level);
     return bench.handler("rift", "chronos", AbilitySlot.FIRST, BlinkWake.class);

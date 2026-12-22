@@ -106,7 +106,7 @@ public final class SlingshotBlink extends PairAbility<SlingshotBlink.Config> {
   @ConfigDescription("A Rift Blink reaches further the faster you run, and you keep that speed when you land.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most blocks your running speed can add to a blink at levels 1, 2 and 3.", impact = "Higher values let fast runs blink further.")
-    double[] maxExtraBlocksByLevel = {2D, 3D, 4D};
+    double[] maxExtraBlocksByLevel = {3D, 5D, 7D};
     @ConfigDoc(value = "Blocks added for each block per tick of level speed you had before the blink.", impact = "Higher values reach the most extra length at lower speeds.")
     double blocksPerSpeed = 12D;
     @ConfigDoc(value = "Least level speed, in blocks per tick, that counts as running.", impact = "Higher values ask for a faster run before the blink stretches.")

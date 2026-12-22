@@ -3,14 +3,15 @@ package art.arcane.adapt.content.mutation.pairs.unarmed;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
-import art.arcane.adapt.content.adaptation.unarmed.UnarmedGrab;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedMeditation;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSuckerPunch;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.SeismicThrow;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
@@ -131,12 +132,7 @@ final class UnarmedKit {
   /** The creature the player holds in Seismic Throw's grab while the grab is fresh, else null. */
   static @Nullable LivingRef held(PlayerRef player) {
     SeismicThrow grapple = grapple(player);
-    UnarmedGrab.Grab grab = grapple == null ? null : grapple.grab.grabs.get(player.uuid());
-    if (grab == null || System.currentTimeMillis() - grab.grabbedAtMillis > grapple.grab.grabTimeoutMillis.getAsLong()
-        || !grab.target.isValid() || grab.target.isDead()) {
-      return null;
-    }
-    return grab.target;
+    return grapple == null ? null : grapple.held(player.uuid());
   }
 
   /** The player's facing on the ground plane, normalized; zero when looking straight up or down. */
@@ -165,6 +161,33 @@ final class UnarmedKit {
     }
     found.sort(Comparator.comparingDouble((LivingRef living) -> living.location().distanceSquared(center)));
     return found.size() > cap ? new ArrayList<>(found.subList(0, cap)) : found;
+  }
+
+  /** A monster or enemy creature nobody tamed; players, animals, villagers and pets never are. */
+  static boolean hostile(LivingRef living) {
+    return !(living instanceof PlayerRef) && living.tameOwner() == null
+        && (living.has(EntityTrait.MONSTER) || living.has(EntityTrait.ENEMY));
+  }
+
+  /**
+   * {@link #foes} limited to hostile creatures, creatures already targeting the player, and players the PvP rules let
+   * the player hurt. Neutral animals, villagers and pets never count.
+   */
+  static List<LivingRef> hostileFoes(Adaptation<?> owner, PlayerRef player, Loc center, double radius, int cap) {
+    List<LivingRef> found = new ArrayList<>();
+    for (LivingRef living : foes(owner, player, center, radius, Integer.MAX_VALUE)) {
+      if (living instanceof PlayerRef || hostile(living) || targeting(living, player)) {
+        found.add(living);
+        if (found.size() >= cap) {
+          break;
+        }
+      }
+    }
+    return found;
+  }
+
+  private static boolean targeting(LivingRef living, PlayerRef player) {
+    return living instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(player.uuid());
   }
 
   /** {@link #foes} in front of the player: inside the cone whose look dot is at least {@code coneDot}. */

@@ -19,17 +19,19 @@ import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.MutationKit;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -80,6 +82,7 @@ class BuiltinSignaturesTest {
 
   @Test
   void everyBuiltInSignatureHasItsOwnTextAndStatLabels() {
+    List<String> mismatched = new ArrayList<>();
     Map<String, Integer> labelsByPrefix = new HashMap<>();
     for (String id : AdaptLanguage.builtInCatalog().ids()) {
       int lore = id.lastIndexOf(".lore");
@@ -100,9 +103,12 @@ class BuiltinSignaturesTest {
         StatLines stats = new StatLines();
         assertThatCode(() -> signature.addSignatureStats(current, stats)).as("%s stat labels", prefix)
             .doesNotThrowAnyException();
-        assertThat(stats.lines().size()).as("%s uses every label", prefix).isEqualTo(labels);
+        if (stats.lines().size() != labels) {
+          mismatched.add(prefix + " level " + level + " has " + stats.lines().size() + " stats and " + labels + " labels");
+        }
       }
     }
+    assertThat(mismatched).as("every level uses every label").isEmpty();
   }
 
   @Test

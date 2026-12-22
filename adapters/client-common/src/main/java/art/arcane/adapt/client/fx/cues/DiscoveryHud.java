@@ -115,7 +115,7 @@ public final class DiscoveryHud {
         long now = System.currentTimeMillis();
         boolean doubled = args.flag("doubled");
         if (doubled && notes != null && notes.species().equals(species) && now - notes.start() < NOTES_MILLIS) {
-            notes = new Notes(species, notes.bonus(), true, notes.start());
+            notes = new Notes(species, args.number("bonus", notes.bonus()), true, notes.start());
             return;
         }
         notes = new Notes(species, args.number("bonus", 0.0D), doubled, now);

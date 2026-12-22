@@ -36,13 +36,13 @@ class HellfireStudyTest {
   private static final Id SHARPNESS = Id.minecraft("sharpness");
 
   @Test
-  void fivePickupsInTheNetherRaiseTheBookAtTheFirstLevel() {
+  void threePickupsInTheNetherRaiseTheBookAtTheFirstLevel() {
     bench.ability("enchanting", "nether", AbilitySlot.THIRD, 1);
     assertThat(bench.handler("enchanting", "nether", AbilitySlot.THIRD, HellfireStudy.class)).isNotNull();
     bench.world.environment(Environment.NETHER, 1L);
     bench.player.holding(Moves.book("sharpness", 1));
 
-    collect(4);
+    collect(2);
     assertThat(level()).isEqualTo(1);
     collect(1);
 
@@ -50,12 +50,12 @@ class HellfireStudyTest {
   }
 
   @Test
-  void theTopLevelNeedsThree() {
+  void theTopLevelNeedsTwo() {
     bench.ability("enchanting", "nether", AbilitySlot.THIRD, 3);
     bench.world.environment(Environment.NETHER, 1L);
     bench.player.holding(Moves.book("sharpness", 1));
 
-    collect(3);
+    collect(2);
 
     assertThat(level()).isEqualTo(2);
   }

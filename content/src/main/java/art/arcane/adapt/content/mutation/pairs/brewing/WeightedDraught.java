@@ -25,7 +25,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
 /**
- * Brewing leading Kinetics, third ability: drinking your own brew with a mace or spear in hand braces you with Heavy
+ * Brewing leading Kinetics, third ability: drinking your own brew with a mace or spear on the hotbar braces you with Heavy
  * Frame's knockback resistance for a while, without its slowdown.
  */
 public final class WeightedDraught extends PairAbility<WeightedDraught.Config> {
@@ -42,9 +42,8 @@ public final class WeightedDraught extends PairAbility<WeightedDraught.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemConsumeEvent e) {
     PlayerRef player = e.player();
-    ItemRef hand = player.inventory().mainHand();
-    if (!e.isCancelled() && getActiveLevel(player) > 0 && (ItemKinds.isMace(hand) || ItemKinds.isSpear(hand))
-        && Brews.brewedBy(e.item(), player)) {
+    if (!e.isCancelled() && getActiveLevel(player) > 0 && Brews.brewedBy(e.item(), player)
+        && Brews.onHotbar(player, (ItemRef item) -> ItemKinds.isMace(item) || ItemKinds.isSpear(item))) {
       fire(player, null, player.location(), false);
     }
   }
@@ -70,10 +69,10 @@ public final class WeightedDraught extends PairAbility<WeightedDraught.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Your brew drunk with a mace or spear in hand braces you against knockback.")
+  @ConfigDescription("Your brew drunk with a mace or spear on the hotbar braces you against knockback.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the brace lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep you planted longer.")
-    long[] braceMillisByLevel = {10_000L, 15_000L, 20_000L};
+    long[] braceMillisByLevel = {20_000L, 40_000L, 60_000L};
     @ConfigDoc(value = "Knockback resistance when Heavy Frame is disabled.", impact = "Higher values resist more knockback.")
     double fallbackResistance = 0.6D;
   }

@@ -236,7 +236,7 @@ public final class PearlStasis extends PairAbility<PearlStasis.Config> {
   @ConfigDescription("Press the Pearl Stasis key to stop your ender pearls in flight; they fly on when the hold ends.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long pearls hang, in ticks, at levels 1, 2 and 3.", impact = "Higher values let you arrive later.")
-    int[] holdTicksByLevel = {120, 200, 320};
+    int[] holdTicksByLevel = {200, 400, 600};
     @ConfigDoc(value = "Most pearls one press stops.", impact = "Higher values hold more pearls at once.")
     int maxPearls = 8;
 

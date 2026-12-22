@@ -122,7 +122,7 @@ public final class GolemBarterer extends PairAbility<GolemBarterer.Config> {
   @ConfigDescription("Golems with gold at home toss ingots to piglins near them to barter for you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Time each golem waits between two tosses at levels 1, 2 and 3, in milliseconds.", impact = "Lower values barter more often.")
-    long[] tossMillisByLevel = {10_000L, 8_000L, 5_000L};
+    long[] tossMillisByLevel = {8000L, 5000L, 3000L};
     @ConfigDoc(value = "Most piglins one golem tosses to at a time at levels 1, 2 and 3.", impact = "Higher values barter with more piglins.")
     int[] piglinsByLevel = {1, 2, 3};
     @ConfigDoc(value = "Blocks around the golem it looks for piglins.", impact = "Higher values reach farther piglins.")

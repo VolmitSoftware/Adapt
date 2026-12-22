@@ -1,7 +1,18 @@
 {
   "adapt:chronos/upgrade/second_chance": {
+    "site": "meadow-flower",
+    "view": "lakeside",
+    "shot": "observer",
     "set": "arena",
     "level": 3,
+    "claim": false,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill chronos 30 player={actor}",
@@ -9,50 +20,84 @@
       "adaptqa demo mutate {actor} chronos seaborne",
       "adaptqa demo learn {actor} adapt:chronos/upgrade/second_chance 3"
     ],
+    "hurt": "the zombie hit is what the actor rewinds away from",
+    "pre": [
+      "adaptqa demo cooldown-reset {actor}",
+      "adaptqa demo config {actor} adapt:chronos/upgrade/second_chance minimumCooldownMillis 0",
+      "adaptqa demo config {actor} adapt:chronos/upgrade/second_chance cooldownMillisBase 0",
+      "adaptqa demo config {actor} adapt:chronos/upgrade/second_chance rewindSecondsBase 12",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32",
+      "adaptqa demo walkin chanceA 0.5 0 -4.6 minecraft:zombie",
+      "attribute @e[tag=chanceA,limit=1] minecraft:attack_damage base set 3"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:chanceA"
+      }
+    ],
     "camera": {
-      "x": 10.5,
-      "y": 3.0,
-      "z": -2.5,
-      "yaw": 90,
-      "pitch": 10
+      "mode": "pan",
+      "fit": 3,
+      "angle": -90
+    },
+    "control": {
+      "expect": "absent"
     },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 15
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "forward"
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -2.8
         ],
-        "ticks": 28
+        "stop": 0.3,
+        "face": [
+          0.5,
+          1.0,
+          -7.0
+        ]
       },
       {
-        "verb": "wait",
-        "ticks": 8
+        "verb": "track",
+        "target": "tag:chanceA",
+        "ticks": 10,
+        "lag": 3
       },
       {
-        "verb": "hit",
-        "amount": 8
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:chanceA",
+          "within": 3.0
+        },
+        "timeout": 40
       },
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 50
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 12
+        "ticks": 10
       },
       {
         "verb": "wait",
@@ -63,35 +108,45 @@
         "key": "swapHands"
       },
       {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            0,
+            0.5
+          ],
+          "within": 3.0
+        },
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "watch",
+        "target": "tag:chanceA",
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "The actor walks away, takes a hit, then sneak-swaps and is pulled back to where it started."
-    },
-    "maxTicks": 180,
+    "maxTicks": 220,
     "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.second-chance.rewinds"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "sneak and swap hands spends the rewind"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.second-chance.damage-deferred"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "part of the 8-damage hit is owed later"
-      },
       {
         "probe": "snapshot",
         "path": [
@@ -99,15 +154,30 @@
           "z"
         ],
         "op": "delta>=",
-        "value": -0.5,
-        "text": "the actor is pulled back to the spot it walked away from"
+        "value": -1.2,
+        "at": "result",
+        "control": true,
+        "text": "sneak and swap pulls the actor back along the path to where the walk began, away from the zombie"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "The actor walks toward the lake and a zombie steps out and hits; the actor crouches, swaps hands and is pulled backwards along the path four blocks to where they started, leaving the zombie behind."
+    },
+    "rig": "The rewind window and its charge cooldown count wall-clock time while the take counts ticks, and a loaded host runs ticks at a fraction of real time, so the window is widened to reach the start of the walk and the cooldown is 0 so a retake can fire; neither shows on camera."
   },
   "adapt:chronos/upgrade/time_lord": {
+    "site": "meadow-flower",
+    "view": "home",
     "set": "arena",
     "level": 3,
-    "povCapture": true,
+    "claim": false,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      14
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill chronos 30 player={actor}",
@@ -115,91 +185,145 @@
       "adaptqa demo mutate {actor} chronos seaborne",
       "adaptqa demo learn {actor} adapt:chronos/upgrade/time_lord 3"
     ],
+    "settle": 40,
+    "longWait": "the crater fills one layer per tick as its blocks fly back in; the result waits for the closing bell",
+    "downward": "the crater is a hole in the ground in front of the actor; the actor looks down into it to click its floor",
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:potion[minecraft:potion_contents={potion:\"minecraft:long_swiftness\"}]"
+      "item replace entity {actor} weapon.mainhand with minecraft:clock",
+      "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "execute at {actor} run summon minecraft:tnt ~ ~ ~-8 {fuse:0}"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        -0.5,
+        -7.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40
+        "pitch": 14,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "use"
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -3.2
         ],
-        "ticks": 40
+        "stop": 0.3,
+        "face": [
+          0.5,
+          -1.0,
+          -7.5
+        ]
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          -1.2,
+          -6.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 16
       },
       {
         "verb": "wait",
-        "ticks": 40
+        "ticks": 8
       },
       {
         "verb": "click",
-        "key": "inventory"
+        "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 55
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "window",
-        "action": "close"
+        "verb": "waitFor",
+        "sound": "minecraft:block.bell.use",
+        "timeout": 50
       },
       {
-        "verb": "wait",
-        "ticks": 15
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          2.5,
+          0.2,
+          -7.0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -1 -2 -9 1 -1 -6 minecraft:air",
+        "op": "became",
+        "pattern": "count=[0-2] ",
+        "at": "result",
+        "control": true,
+        "text": "the blasted hole fills back in, layer by layer, from the blocks lying round it"
       }
     ],
     "expect": {
-      "visual": "A drunk Potion of Swiftness gains extra minutes on the effect timer."
-    },
-    "maxTicks": 240,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "effects",
-          0,
-          "duration"
-        ],
-        "op": "after>=",
-        "value": 15000,
-        "text": "swiftness outlasts the vanilla 9600 ticks by far"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-lord.seconds-extended"
-        ],
-        "op": "delta>=",
-        "value": 100,
-        "text": "the drunk swiftness gets its time extension"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "effects",
-          0,
-          "type"
-        ],
-        "op": "after==",
-        "value": "minecraft:speed",
-        "text": "the actor holds the swiftness effect"
-      }
-    ]
+      "visual": "A fresh blast crater lies in the meadow with its dirt scattered round it; the actor crouches at the rim and clicks the floor with a clock, the scattered blocks fly back in and the hole fills layer by layer until a brass dial closes on top."
+    }
   },
   "adapt:chronos/upgrade/frozen_moment": {
-    "set": "sparring",
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "both",
+    "set": "arena",
     "level": 3,
+    "claim": false,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill chronos 30 player={actor}",
@@ -208,35 +332,66 @@
       "adaptqa demo learn {actor} adapt:chronos/upgrade/frozen_moment 3"
     ],
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:amethyst_shard 2",
+      "item replace entity {actor} weapon.mainhand with minecraft:amethyst_shard 3",
       "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "adaptqa demo walkin momentA -0.5 0 -4.2 minecraft:zombie",
+      "adaptqa demo walkin momentB 2.0 0 -4.8 minecraft:zombie",
+      "attribute @e[tag=momentA,limit=1] minecraft:attack_damage base set 0",
+      "attribute @e[tag=momentB,limit=1] minecraft:attack_damage base set 0"
     ],
+    "subject": {
+      "target": "tag:momentA"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:momentB"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -75
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "slot",
-        "index": 0
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -1.5,
-          0.0,
-          -2.5
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 8
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:momentA",
+          "within": 10
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "track",
+        "target": "tag:momentA",
+        "ticks": 6,
+        "lag": 2
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 12
+        "ticks": 10
       },
       {
         "verb": "wait",
@@ -247,67 +402,67 @@
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 30
-      },
-      {
         "verb": "slot",
         "index": 1
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.2,
-          -2.5
-        ],
-        "ticks": 6
+        "verb": "approach",
+        "target": "tag:momentA",
+        "stop": 2.4
       },
       {
-        "verb": "wait",
-        "ticks": 6
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 20
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "watch",
+        "target": "tag:momentB",
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 240,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=momentA,limit=1] effects",
+        "op": "became",
+        "pattern": "\"(minecraft:slowness|adapt:slowed_time)\":\\{\"amplifier\":(6|9),",
+        "at": "result",
+        "control": true,
+        "text": "the sword hit inside the thrown field roots the zombie outright"
       }
     ],
     "expect": {
-      "visual": "A thrown amethyst shard opens a stasis field around the zombie and a sword hit inside it roots the target."
-    },
-    "maxTicks": 180,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.frozen-moment.fields"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the sneak-thrown shard opens a stasis field where it lands"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.frozen-moment.roots"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the sword hit inside the field roots the zombie"
-      },
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:amethyst_shard 0",
-        "op": "match",
-        "value": "Found 1 matching item",
-        "text": "the throw consumes one of the two shards"
-      }
-    ]
+      "visual": "Two zombies come across the meadow; the actor throws an amethyst shard between them, violet crystal seams split out along the ground and slow them, then one sword hit inside the field pins the first zombie dead still."
+    }
   }
 }

@@ -58,6 +58,7 @@ import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.api.ability.Minions;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
@@ -95,7 +96,7 @@ public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
   public SkillHunter() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFF5555));
+    setColor(SkillMaterial.HUNTER.primary());
     setInterval(4150);
     setIcon(Id.minecraft("bone"));
     registerAdaptation(HunterAdrenaline.ID, HunterAdrenaline::new);
@@ -120,8 +121,8 @@ public class SkillHunter extends SimpleSkill<SkillHunter.Config> {
         .toolUpgrade(ApexPredator.ID, ApexPredator::new, List.of(HunterPredatorFocus.ID, HunterBigGameHunter.ID), Set.of())
         .upgrade(StalkersTrail.ID, StalkersTrail::new,
             List.of(HunterBloodTrail.ID, HunterSnareLine.ID, HunterTrophySkinner.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("entity.fox.bite"), Id.minecraft("entity.rabbit.hurt"),
-            Id.minecraft("entity.goat.ram_impact"), Id.minecraft("block.note_block.basedrum")))
+        .sounds(SoundPalette.of(Id.minecraft("entity.goat.ram_impact"), Id.minecraft("entity.fox.bite"),
+            Id.minecraft("block.bone_block.break"), Id.minecraft("block.bone_block.step")))
         .tint(Rgb.of(0xe8604c))
         .build());
     registerAdvancement(AdaptAdvancement.builder()

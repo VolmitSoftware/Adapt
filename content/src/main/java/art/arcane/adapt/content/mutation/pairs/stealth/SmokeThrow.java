@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.RayHit;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,12 +29,11 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
 import java.util.function.Predicate;
-
-import org.jetbrains.annotations.Nullable;
 
 /**
  * The Smoke Pellet throw the smoke abilities share. Smoke Pellet is a source of Phantom Decoy, so it does not run for
@@ -123,8 +123,10 @@ final class SmokeThrow {
     double radius = Math.max(0.5D, RADIUS * size);
     long dispatch = press;
     Consumer<Loc> burst = (Loc at) -> {
-      Field volume = smoke.release(player, at, radius, PULSES, StealthFx.smokeLook(spent));
-      fresh.land(new Cloud(player, at, radius, PULSES, spent, dispatch, volume));
+      FxArgs look = StealthFx.smokeLook(spent);
+      Field volume = smoke.release(player, at, radius, PULSES, look);
+      smoke.land(player, at, radius, spent);
+      fresh.land(new Cloud(player, at, radius, PULSES, spent, dispatch, volume, new AtomicReference<>(look)));
     };
     if (held == null || !StealthSmoke.lob(player, held, player.eyeLocation().direction(), burst)) {
       burst.accept(impact(player));
@@ -135,7 +137,7 @@ final class SmokeThrow {
   Cloud release(PlayerRef thrower, Loc center, double radius) {
     double size = Math.max(0.5D, radius);
     Field volume = smoke.release(thrower, center, size, PULSES);
-    return new Cloud(thrower, center, size, PULSES, GUNPOWDER, -1L, volume);
+    return new Cloud(thrower, center, size, PULSES, GUNPOWDER, -1L, volume, new AtomicReference<>(FxArgs.EMPTY));
   }
 
   /** Keeps mobs from targeting a player this ability's clouds conceal. */
@@ -248,11 +250,12 @@ final class SmokeThrow {
    * One thrown cloud: {@code ammo} is what was spent, {@code dispatchId} the press that threw it (an event dispatch id, or a negative binding press id).
    */
   record Cloud(PlayerRef thrower, Loc center, double radius, int pulses, Id ammo, long dispatchId,
-               @Nullable Field volume) {
-    /** Retints the cloud's smoke volume where it is one. */
+               @Nullable Field volume, AtomicReference<FxArgs> shown) {
+    /** Adds {@code args} to the look of the cloud's smoke volume where it is one, keeping what other abilities added. */
     void look(FxArgs args) {
+      FxArgs merged = shown.updateAndGet((FxArgs current) -> StealthFx.mergeLook(current, args));
       if (volume != null) {
-        volume.update(args);
+        volume.update(StealthFx.smokeArgs(merged, pulses * StealthSmoke.PULSE_INTERVAL_TICKS));
       }
     }
 

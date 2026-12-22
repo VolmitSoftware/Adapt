@@ -55,7 +55,7 @@ class QuarryRestTest {
   }
 
   @Test
-  void meditatingUnderStoneRepairsOneAtTheFirstLevel() {
+  void meditatingUnderStoneRepairsThreeAtTheFirstLevel() {
     QuarryRest rest = learn(1);
     bench.world.set(new BlockPos(0, SignatureBench.Y + 4, 0), FakeBlockState.of("stone"));
     pickaxe();
@@ -63,11 +63,11 @@ class QuarryRestTest {
 
     rest.onTick();
 
-    assertThat(bench.player.inventory().item(3).damage()).isEqualTo(99);
+    assertThat(bench.player.inventory().item(3).damage()).isEqualTo(97);
   }
 
   @Test
-  void theTopLevelRepairsThree() {
+  void theTopLevelRepairsTen() {
     QuarryRest rest = learn(3);
     bench.world.set(new BlockPos(0, SignatureBench.Y + 4, 0), FakeBlockState.of("stone"));
     pickaxe();
@@ -75,7 +75,7 @@ class QuarryRestTest {
 
     rest.onTick();
 
-    assertThat(bench.player.inventory().item(3).damage()).isEqualTo(97);
+    assertThat(bench.player.inventory().item(3).damage()).isEqualTo(90);
   }
 
   @Test

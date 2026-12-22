@@ -39,6 +39,15 @@ class HardHideTest {
   }
 
   @Test
+  void naturalOreArmsTheGuardBeforeTheFirstHit() {
+    hunter.learn(AbilitySlot.THIRD, 3);
+    hunter.bench.upgrade("pickaxe", EternalPick.class, 1);
+    hunter.bench.world.set(new BlockPos(1, SignatureBench.Y, 1), FakeBlockState.of("diamond_ore"));
+    hunter.bench.breakBlock(hunter.bench.world.blockAt(1, SignatureBench.Y, 1));
+    assertThat(hunter.bench.player.hasEffect(HunterKit.RESISTANCE)).isTrue();
+  }
+
+  @Test
   void aHitRightAfterMiningHardensYou() {
     hunter.learn(AbilitySlot.THIRD, 1);
     hunter.bench.upgrade("pickaxe", EternalPick.class, 1);

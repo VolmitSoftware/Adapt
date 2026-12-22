@@ -141,7 +141,7 @@ public final class DepthCharge extends PairAbility<DepthCharge.Config> {
   @ConfigDescription("Meteor Cadence dives through water at full speed, and a smash underwater throws everything in a wider burst.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How many times as wide the underwater burst is at levels 1, 2 and 3.", impact = "Higher values throw mobs farther out.")
-    double[] radiusScaleByLevel = {1.15D, 1.3D, 1.5D};
+    double[] radiusScaleByLevel = {1.25D, 1.5D, 1.75D};
     @ConfigDoc(value = "Burst reach before scaling, in blocks; Windburst's reach.", impact = "Higher values throw mobs farther out.")
     double burstRadius = 4D;
     @ConfigDoc(value = "Push of the underwater burst.", impact = "Higher values throw mobs farther.")

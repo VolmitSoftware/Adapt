@@ -22,6 +22,7 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
+import art.arcane.adapt.platform.event.player.PlayerJumpEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.value.Id;
@@ -78,6 +79,15 @@ public final class GhastLaunch extends PairAbility<GhastLaunch.Config> {
     softFalls.remove(e.player().uuid());
   }
 
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void leap(PlayerJumpEvent e) {
+    PlayerRef player = e.player();
+    if (player.isSneaking() && !player.isFlying() && player.vehicle() == null
+        && Id.minecraft("mace").equals(player.inventory().mainHand().type()) && getActiveLevel(player) > 0) {
+      fire(player, null, player.location(), false);
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
@@ -95,7 +105,7 @@ public final class GhastLaunch extends PairAbility<GhastLaunch.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Blasts launch you along your look, and the landing does not hurt.")
+  @ConfigDescription("Crouch and jump with your mace to launch along your aim. Blasts can launch you too. Your next landing is cushioned.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Rough launch distance in blocks, at levels 1, 2 and 3.", impact = "Higher values throw you further.")
     double[] launchBlocksByLevel = {4D, 6D, 8D};
@@ -105,5 +115,9 @@ public final class GhastLaunch extends PairAbility<GhastLaunch.Config> {
     double lift = 0.35D;
     @ConfigDoc(value = "Longest fall after a launch that does no damage, in blocks, at levels 1, 2 and 3.", impact = "Higher values cover bigger drops.")
     double[] safeFallByLevel = {10D, 15D, 20D};
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{12_000L, 9_000L, 6_000L};
+    }
   }
 }

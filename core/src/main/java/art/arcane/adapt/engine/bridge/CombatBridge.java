@@ -1,5 +1,6 @@
 package art.arcane.adapt.engine.bridge;
 
+import art.arcane.adapt.AdaptCore;
 import art.arcane.adapt.api.internal.CombatRuntime;
 import art.arcane.adapt.api.internal.MinionKinds;
 import art.arcane.adapt.engine.adaptation.AbilityDamage;
@@ -9,6 +10,8 @@ import art.arcane.adapt.api.ability.MinionKind;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
+import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -39,8 +42,18 @@ final class CombatBridge implements CombatRuntime {
   }
 
   @Override
+  public void dealAbilityDamageAs(LivingRef target, double amount, Id damageType, EntityRef source) {
+    AbilityDamage.dealAs(target, amount, damageType, source);
+  }
+
+  @Override
   public void repeatAbilityDamage(LivingRef target, double amount, EntityRef source) {
     AbilityDamage.repeat(target, amount, source);
+  }
+
+  @Override
+  public void postSmash(EntityAttemptSmashAttackEvent event) {
+    AdaptCore.get().getBus().post(event);
   }
 
   @Override

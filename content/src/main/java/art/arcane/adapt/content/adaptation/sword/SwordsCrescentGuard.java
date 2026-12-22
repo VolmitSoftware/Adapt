@@ -91,25 +91,25 @@ public class SwordsCrescentGuard extends SimpleAdaptation<SwordsCrescentGuard.Co
     if (!p.isOnline()) {
       return;
     }
-    if (!ItemKinds.isSword(p.inventory().mainHand())) {
-      return;
+    if (ItemKinds.isSword(p.inventory().mainHand()) && grant(p)) {
+      addStat(p, "swords.crescent-guard.guarded-kills", 1);
+      xp(p, getConfig().xpPerGuard);
     }
+  }
 
+  /** Crescent Guard's absorption at the player's level, as a sword kill grants it, without skill XP. */
+  public boolean grant(PlayerRef p) {
     int level = getActiveLevel(p);
-    if (level <= 0) {
-      return;
+    if (!p.isOnline() || level <= 0) {
+      return false;
     }
-
-    int amplifier = getAbsorptionAmplifier(level);
-    int duration = getDurationTicks(level);
-    applyGuard(p, amplifier, duration);
-    addStat(p, "swords.crescent-guard.guarded-kills", 1);
-    xp(p, getConfig().xpPerGuard);
+    applyGuard(p, getAbsorptionAmplifier(level), getDurationTicks(level));
     cue(p.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_CRESCENT, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
         (FxEmitter fx) -> fx
             .dustBurst(CRESCENT, 6, 0.35D, 1.0F)
             .particle(Particles.HEART, 2, 0.3D, 0.3D, 0.3D, 0.1D, 0)
             .chord(Sounds.ITEM_TOTEM_USE, 0.35F, 1.6F, Sounds.BLOCK_NOTE_BLOCK_PLING, 0.4F, 1.5F));
+    return true;
   }
 
   private void applyGuard(PlayerRef p, int amplifier, int duration) {

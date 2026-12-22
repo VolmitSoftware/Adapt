@@ -11,6 +11,7 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.ProjectileSnapshot;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 import org.junit.jupiter.api.Test;
@@ -57,6 +58,7 @@ class RicochetRuntimeTest extends EngineTestBase {
         3,
         0.5D,
         hit,
+        new RangedRicochetBolt.Bounce(hit, mock(BlockStateRef.class), new Vec3(1D, 0D, 0D)),
         transition,
         carried
     );

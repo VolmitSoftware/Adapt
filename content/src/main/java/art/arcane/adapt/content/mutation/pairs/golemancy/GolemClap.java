@@ -4,27 +4,35 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.FxTimeline;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.world.ShockPort;
-import art.arcane.adapt.api.world.ShockSpec;
+import art.arcane.adapt.content.adaptation.golemancy.GolemWorkMotion;
+import art.arcane.adapt.content.golem.GolemActing;
 import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -35,6 +43,12 @@ import java.util.List;
  */
 public final class GolemClap extends PairAbility<GolemClap.Config> {
   private static final Id CLAP_GLASS = Id.minecraft("white_stained_glass");
+  private static final Id GOLEM_ATTACK = Id.minecraft("entity.iron_golem.attack");
+  private static final Id KNOCKBACK = Id.minecraft("entity.player.attack.knockback");
+  private static final int FACE_TICKS = 12;
+  private static final int SLAM_TICK = 7;
+  private static final int PUSH_TICK = 10;
+  private static final int MAX_MOBS_SHOWN = 6;
 
   public GolemClap(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("sticky_piston"));
@@ -76,20 +90,61 @@ public final class GolemClap extends PairAbility<GolemClap.Config> {
     if (swarm.size() < getConfig().swarmSize || guardian == null) {
       return Outcome.MISSED;
     }
-    Loc from = guardian.entity().location();
+    MobRef body = guardian.entity();
+    Loc feet = owner.location();
+    GolemActing.face(body, feet, FACE_TICKS);
+    GolemWorkMotion.swing(body, feet);
     for (LivingRef mob : swarm) {
-      Vec3 away = mob.location().position().subtract(owner.location().position());
+      Vec3 away = mob.location().position().subtract(feet.position());
       Vec3 flat = new Vec3(away.x(), 0D, away.z());
       Vec3 push = (flat.length() < 1.0E-3D ? new Vec3(0D, 0D, 0D) : flat.normalize().multiply(getConfig().force))
           .add(0D, getConfig().upwardForce, 0D);
-      AdaptApi.scheduler().runEntity(mob, () -> mob.setVelocity(push));
+      AdaptApi.scheduler().runEntity(mob, () -> mob.setVelocity(push), PUSH_TICK);
     }
-    if (!ShockPort.current().shock(from, new ShockSpec(getConfig().swarmRadius, getConfig().force, 8, owner))) {
-      fx(from.add(0, 1.2D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, owner).burst(Particles.SWEEP_ATTACK, 3, 0.6D);
-      GolemRigs.wave(this, from, 0.2D, CLAP_GLASS, 20, 0.6D, getConfig().swarmRadius, 8, FxKind.AESTHETIC, owner,
-          GolemRigs::everyone);
-    }
+    clapFx(owner, body, swarm);
     return Outcome.INSTANT;
+  }
+
+  /**
+   * The slam, the front it sends along the ground to the owner and the ring that throws the swarm back, all at the
+   * owner's feet, timed to the guardian's own blow.
+   */
+  private void clapFx(PlayerRef owner, MobRef body, List<LivingRef> swarm) {
+    Loc feet = owner.location();
+    Vec3 anchor = feet.position();
+    Loc golem = body.location();
+    BlockRef below = golem.world().blockAt(golem.blockX(), (int) Math.floor(golem.y() - 0.1D), golem.blockZ());
+    boolean solid = below != null && below.type() != null && !below.type().path().endsWith("air");
+    Vec3 from = golem.position().subtract(anchor);
+    double radius = getConfig().swarmRadius;
+    FxArgs.Builder args = FxArgs.builder().vector("from", from).number("radius", radius);
+    if (solid) {
+      args.id("ground", below.type());
+    }
+    List<Vec3> mobs = new ArrayList<>();
+    for (LivingRef mob : swarm.subList(0, Math.min(MAX_MOBS_SHOWN, swarm.size()))) {
+      Vec3 offset = mob.location().position().subtract(anchor);
+      mobs.add(offset);
+      args.vector("m" + (mobs.size() - 1), offset);
+    }
+    cue(feet, new FxCue(GolemancyDeclarations.CUE_GOLEM_CLAP, args.build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter fx) -> FxTimeline.at(this, feet, FxKind.AESTHETIC, owner).duration(PUSH_TICK + 1)
+            .frame((FxEmitter frame, int tick, double progress) -> {
+              if (tick == SLAM_TICK) {
+                if (solid) {
+                  frame.particle(Particles.blockCrack(below.state()), 4, from.x(), from.y() + 0.1D, from.z(), 0.3D, 0.05D);
+                }
+                frame.sound(GOLEM_ATTACK, 0.9F, 0.8F);
+              }
+              if (tick == PUSH_TICK) {
+                for (Vec3 mob : mobs) {
+                  frame.particle(Particles.POOF, 2, mob.x(), mob.y() + 0.1D, mob.z(), 0.2D, 0.02D);
+                }
+                frame.sound(KNOCKBACK, 0.7F, 1F);
+              }
+            }).start());
+    AdaptApi.scheduler().runEntity(owner, () -> GolemRigs.wave(this, owner.location(), 0.2D, CLAP_GLASS, 20, 0.6D, radius, 8,
+        FxKind.AESTHETIC, owner, DisplayRig::fallbackViewer), PUSH_TICK);
   }
 
   /** The hostiles within the swarm radius of the player, at most a bounded few. */
@@ -124,7 +179,7 @@ public final class GolemClap extends PairAbility<GolemClap.Config> {
     int maxPushed = 12;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};
+      cooldownMillisByLevel = new long[]{9000L, 7000L, 5000L};
     }
   }
 }

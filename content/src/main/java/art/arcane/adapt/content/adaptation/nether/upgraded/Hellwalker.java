@@ -8,7 +8,13 @@ import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.motion.MotionTuning;
-import art.arcane.adapt.api.mutation.MutationCue;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -45,22 +51,21 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lava Walker, Fire Resistance, Ashwalker and Soul Strider fused: strides carry you over Nether lava, fire, magma and
- * campfire burns are ignored outright, and soul sand and soul soil no longer slow you. In any lava you see clearly and
+ * campfire burns are ignored outright, and soul sand and soul soil no longer slow you. In any lava you burn no longer and
  * swim at a share of water speed for hunger over time, and from level 2 items you drop near lava float for a while.
  */
 public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
   public static final Id ID = Id.adapt("nether/upgrade/hellwalker");
   public static final Id SURFACE = ID;
 
-  private static final long CUE_GAP_MILLIS = 3000L;
   private static final long SWIM_PUSH_GAP_MILLIS = 100L;
+  private static final Id SOUL_STEP = Id.minecraft("block.soul_sand.step");
   private static final int FLOAT_LAVA_RADIUS = 2;
   private final NetherFireFizzle fizzle = new NetherFireFizzle(this, cooldowns());
   private final Cooldowns strideCooldowns = cooldowns();
-  private final Cooldowns cueCooldowns = cooldowns();
   private final Cooldowns swimPushes = cooldowns();
   private final Map<UUID, Long> lavaMillis = playerState();
-  private final Map<UUID, Boolean> sighted = playerState();
+  private final Map<UUID, Boolean> warded = playerState();
   private final Map<UUID, Long> lavaBlocks = playerState();
   private final Set<UUID> floating = ConcurrentHashMap.newKeySet();
   private Boolean soulSupported;
@@ -172,10 +177,8 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     withActiveLevel(p, e, (int level) -> {
       if (NetherAshwalker.isMagmaDamage(e)) {
         NetherAshGuard.negate(this, p, e, true, 0F);
-        heatCue(p);
       } else if (NetherAshwalker.isCampfireDamage(e.cause())) {
         NetherAshGuard.negate(this, p, e, false, 0F);
-        heatCue(p);
       } else if (e.cause() == DamageCause.LAVA) {
         if (p.foodLevel() > 0) {
           e.setCancelled(true);
@@ -186,9 +189,13 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
       } else if (NetherFireFizzle.isBurn(e.cause())) {
         e.setCancelled(true);
         fizzle.play(p);
-        heatCue(p);
       }
     });
+  }
+
+  /** Whether the player holds Hellwalker and it may act for them now. */
+  public boolean active(PlayerRef p) {
+    return isEnabled() && getActiveLevel(p) > 0;
   }
 
   /** Lava swum with real fluid movement and walked as a surface, on a platform that predicts both. */
@@ -198,7 +205,10 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
         "buoyancy", getConfig().lavaBuoyancy)));
     boolean walk = NetherLavaStride.canStride(p) && !(preferenceEnabled(p, NetherLavaWalker.SNEAK_DROP) && NetherLavaWalker.dropping(p))
         && !NetherLavaSwim.eyesInLava(p);
-    if (!NetherLavaWalk.hold(p, SURFACE, walk) || !NetherLavaWalk.walking(p, SURFACE) || to == null) {
+    boolean held = NetherLavaWalk.hold(p, SURFACE, walk);
+    boolean walking = held && NetherLavaWalk.walking(p, SURFACE);
+    NetherLavaWalk.footing(this, p, SURFACE, walking);
+    if (!walking || to == null) {
       return;
     }
     int blocks = NetherLavaWalk.walk(p, SURFACE, from, to);
@@ -212,7 +222,6 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     }
     p.setFireTicks(0);
     NetherLavaWalk.step(this, p);
-    heatCue(p);
   }
 
   private void soulStride(PlayerRef p, Loc from, Loc to, int level) {
@@ -230,7 +239,11 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
         || !NetherSoulStride.refresh(this, p, true, getSoulSpeedBonus(level), System.currentTimeMillis())) {
       return;
     }
-    cue(p, MutationCue.BOON);
+    Fx.cue(this, p.location(), new FxCue(NetherDeclarations.Cues.HELLWALKER_SOUL_STEP, FxArgs.builder()
+            .number("yaw", p.location().yaw()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
+        .particle(Particles.SOUL_FIRE_FLAME, 2, 0D, 0.05D, 0D, 0.12D, 0.0D)
+        .particle(Particles.SOUL, 1, 0D, 0.1D, 0D, 0.05D, 0.02D)
+        .sound(SOUL_STEP, 0.35F, 1.0F));
   }
 
   private void lavaStride(PlayerRef p, int level) {
@@ -240,7 +253,6 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     }
     strideCooldowns.mark(p.uuid());
     NetherLavaStride.stride(this, p, getStride(level), getConfig().hungerPerStride, getConfig().fireResistTicks);
-    heatCue(p);
   }
 
   /** Shields a player in lava, charging hunger for every {@code lavaMillisPerHunger} spent there; {@code millis} is the time to add. */
@@ -252,7 +264,6 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     if (p.foodLevel() <= 0) {
       return;
     }
-    boolean entering = !lavaMillis.containsKey(p.uuid());
     long spent = lavaMillis.getOrDefault(p.uuid(), 0L) + millis;
     if (spent >= getConfig().lavaMillisPerHunger) {
       spent -= getConfig().lavaMillisPerHunger;
@@ -260,25 +271,14 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
     }
     lavaMillis.put(p.uuid(), spent);
     p.setFireTicks(0);
-    if (NetherLavaSwim.registeredSight()) {
-      if (NetherLavaSwim.shieldRegistered(p)) {
-        sighted.put(p.uuid(), Boolean.TRUE);
-      }
-    } else if (NetherLavaSwim.shield(p)) {
-      sighted.put(p.uuid(), Boolean.TRUE);
-    }
-    if (entering) {
-      heatCue(p);
+    if (NetherLavaSwim.shield(p)) {
+      warded.put(p.uuid(), Boolean.TRUE);
     }
   }
 
   private void leaveLava(PlayerRef p) {
-    if (lavaMillis.remove(p.uuid()) != null && sighted.remove(p.uuid()) != null) {
-      if (NetherLavaSwim.registeredSight()) {
-        NetherLavaSwim.clearRegisteredSight(p);
-      } else {
-        NetherLavaSwim.clearSight(p);
-      }
+    if (lavaMillis.remove(p.uuid()) != null && warded.remove(p.uuid()) != null) {
+      NetherLavaSwim.clearLavaWard(p, NetherLavaSwim.WARD_TICKS);
     }
   }
 
@@ -298,13 +298,6 @@ public class Hellwalker extends SkillUpgrade<Hellwalker.Config> {
       swimPushes.mark(p.uuid());
       p.setVelocity(push);
       p.setFallDistance(0);
-    }
-  }
-
-  private void heatCue(PlayerRef p) {
-    if (cueCooldowns.isReady(p.uuid(), CUE_GAP_MILLIS)) {
-      cueCooldowns.mark(p.uuid());
-      cue(p, MutationCue.BOON);
     }
   }
 

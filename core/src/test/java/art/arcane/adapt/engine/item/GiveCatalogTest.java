@@ -64,7 +64,10 @@ class GiveCatalogTest {
       "mutated/crafting/adapt/taming/pet_collar",
       "mutated/crafting/adapt/pickaxe/chisel",
       "mutated/crafting/adapt/tragoul/kept_globe",
-      "mutated/hunter/adapt/brewing/blooded_vial",
+      "mutated/blocking/adapt/crafting/tower_shield",
+      "mutated/blocking/adapt/crafting/buckler",
+      "mutated/blocking/adapt/crafting/field_pavise",
+      "mutated/herbalism/adapt/crafting/green_poultice",
       "mutated/rift/adapt/tragoul/banked_bone_globe",
       "mutated/rift/adapt/tragoul/banked_blood_globe");
   /** Recipes whose registered result is rebuilt from the inputs when crafted, and why. */

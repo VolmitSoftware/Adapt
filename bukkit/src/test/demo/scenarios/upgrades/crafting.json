@@ -1,286 +1,405 @@
 {
- "adapt:crafting/upgrade/grand_artisan": {
-  "set": "crafting-bench",
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill crafting 30 player={actor}",
-   "adapt set skill ranged 30 player={actor}",
-   "adaptqa demo mutate {actor} crafting ranged",
-   "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 5"
-  ],
-  "pre": [
-   "execute at {actor} run setblock ~ ~ ~-1 minecraft:smithing_table",
-   "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe 1",
-   "item replace entity {actor} hotbar.1 with minecraft:diamond 3",
-   "xp add {actor} 30 levels"
-  ],
-  "prelude": [
-   {
-    "verb": "slot",
-    "index": 0
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     0.35,
-     -0.05
-    ]
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "wait",
-    "ticks": 5
-   },
-   {
-    "verb": "window",
-    "action": "list"
-   },
-   {
-    "verb": "window",
-    "action": "click",
-    "slot": 31
-   },
-   {
-    "verb": "window",
-    "action": "click",
-    "slot": 1
-   },
-   {
-    "verb": "window",
-    "action": "click",
-    "slot": 32
-   },
-   {
-    "verb": "window",
-    "action": "click",
-    "slot": 2
-   },
-   {
-    "verb": "wait",
-    "ticks": 8
-   },
-   {
-    "verb": "window",
-    "action": "hover",
-    "slot": 3
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "window",
-    "action": "click",
-    "slot": 3
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "window",
-    "action": "hover",
-    "slot": 31
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "window",
-    "action": "close"
-   },
-   {
-    "verb": "wait",
-    "ticks": 20
-   }
-  ],
-  "expect": {
-   "visual": "The smithing table previews a masterwork reforge of the diamond pickaxe from diamonds; taking it hands back the reforged pickaxe with new bonus lines."
+  "adapt:crafting/upgrade/grand_artisan": {
+    "site": "workshop",
+    "view": "home",
+    "set": "crafting-open",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      165,
+      9
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill crafting 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} crafting ranged",
+      "adaptqa demo learn {actor} adapt:crafting/upgrade/grand_artisan 5"
+    ],
+    "pre": [
+      "execute as {actor} at @s run setblock ~ ~ ~-3 minecraft:smithing_table",
+      "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe[minecraft:damage=600]",
+      "item replace entity {actor} hotbar.1 with minecraft:diamond 3",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5",
+      "xp set {actor} 30 levels"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 165,
+        "pitch": 9,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 14
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.9,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 31
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 32
+      },
+      {
+        "verb": "window",
+        "action": "hover",
+        "slot": 3
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 3
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 369,
+        "y": 252,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 300,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:diamond_pickaxe[!minecraft:max_damage=1561] 0",
+        "op": "became",
+        "pattern": "Found 1 matching",
+        "at": "result",
+        "control": true,
+        "text": "the smithing table reforges the pickaxe with diamonds and no template, adding Masterwork durability; vanilla offers nothing"
+      }
+    ],
+    "expect": {
+      "visual": "At a smithing table on the deck the actor sets a worn diamond pickaxe and diamonds with no template: a reforged pickaxe appears with Masterwork lines in its tooltip, and the actor takes it."
+    },
+    "length": "the grid clicks are budgeted at full cursor travel; the bench work runs about this long"
   },
-  "maxTicks": 300,
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "crafting.grand-artisan.reforges"
+  "adapt:crafting/upgrade/unmaker": {
+    "site": "workshop",
+    "view": "home",
+    "set": "crafting-open",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      10
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "taking the smithing preview reforges the pickaxe"
-   }
-  ]
- },
- "adapt:crafting/upgrade/unmaker": {
-  "set": "crafting-open",
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill crafting 30 player={actor}",
-   "adapt set skill ranged 30 player={actor}",
-   "adaptqa demo mutate {actor} crafting ranged",
-   "adaptqa demo learn {actor} adapt:crafting/upgrade/unmaker 5"
-  ],
-  "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:iron_ingot 64",
-   "item replace entity {actor} hotbar.1 with minecraft:gold_ingot 64",
-   "item replace entity {actor} hotbar.2 with minecraft:redstone 64"
-  ],
-  "prelude": [
-   {
-    "verb": "slot",
-    "index": 0
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 30
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "sneak"
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill crafting 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} crafting ranged",
+      "adaptqa demo learn {actor} adapt:crafting/upgrade/unmaker 3"
     ],
-    "ticks": 60
-   },
-   {
-    "verb": "wait",
-    "ticks": 8
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "click",
-    "key": "swapHands"
-   },
-   {
-    "verb": "wait",
-    "ticks": 70
-   }
-  ],
-  "expect": {
-   "visual": "Sneaking and swapping hands in the open, with no crafting table nearby, packs the full stacks of ingots and dust into blocks."
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:raw_iron 64",
+      "item replace entity {actor} hotbar.1 with minecraft:coal 64",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 20"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -1.0
+        ],
+        "stop": 1.22
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 14
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "click",
+        "key": "swapHands"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 17
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 18,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.9,
+        -1.5
+      ]
+    },
+    "interest": [
+      "hand",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:raw_iron_block 0",
+        "op": "became",
+        "pattern": "Found 7 matching",
+        "at": "result",
+        "control": true,
+        "text": "with no table in sight the crouched hand swap packs the raw iron into seven blocks"
+      }
+    ],
+    "expect": {
+      "visual": "Walking home along the lake with a full stack of raw iron, the actor crouches and swaps hands: the raw iron in the hand turns into seven raw iron blocks and the coal into coal blocks, with no crafting table anywhere."
+    }
   },
-  "maxTicks": 220,
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "crafting.unmaker.blocks-compacted"
+  "adapt:crafting/upgrade/field_workshop": {
+    "site": "workshop",
+    "view": "home",
+    "set": "crafting-open",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      8
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "sneak and swap away from any table compacts full stacks into blocks"
-   },
-   {
-    "probe": "command",
-    "command": "clear {actor} minecraft:iron_block 0",
-    "op": "match",
-    "value": "Found [1-9][0-9]* matching",
-    "text": "the inventory holds the iron blocks it made"
-   }
-  ]
- },
- "adapt:crafting/upgrade/field_workshop": {
-  "set": "crafting-bench",
-  "level": 5,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill crafting 30 player={actor}",
-   "adapt set skill ranged 30 player={actor}",
-   "adaptqa demo mutate {actor} crafting ranged",
-   "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 5"
-  ],
-  "pre": [
-   "item replace entity {actor} hotbar.0 with minecraft:written_book[minecraft:custom_data={PublicBukkitValues:{\"adapt:crafting/tool/artisans_ledger\":'{\"pages\":[{\"result\":\"minecraft:stick\"}]}'}},minecraft:written_book_content={title:{raw:\"\"},author:\"\"},minecraft:custom_name={text:\"Artisan's Ledger\",color:\"dark_aqua\",italic:false}]",
-   "item replace entity {actor} hotbar.4 with minecraft:oak_planks 4"
-  ],
-  "prelude": [
-   {
-    "verb": "slot",
-    "index": 0
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": -45
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "click",
-    "key": "use"
-   },
-   {
-    "verb": "wait",
-    "ticks": 20
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "window",
-    "action": "click",
-    "slot": 0
-   },
-   {
-    "verb": "wait",
-    "ticks": 40
-   },
-   {
-    "verb": "screenKey",
-    "key": "escape"
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   }
-  ],
-  "expect": {
-   "visual": "The Ledger opens from the hand and its stick page crafts sticks from the carried planks."
-  },
-  "maxTicks": 160,
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "crafting.field-workshop.ledger-crafts"
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill crafting 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} crafting ranged",
+      "adaptqa demo learn {actor} adapt:crafting/upgrade/field_workshop 5"
     ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "a Ledger page crafts its recipe straight from the inventory"
-   }
-  ]
- }
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:written_book[minecraft:custom_data={PublicBukkitValues:{\"adapt:crafting/tool/artisans_ledger\":'{\"pages\":[{\"result\":\"minecraft:torch\"}]}'}},minecraft:written_book_content={title:{raw:\"\"},author:\"\"},minecraft:custom_name={text:\"Artisan's Ledger\",color:\"dark_aqua\",italic:false}]",
+      "item replace entity {actor} hotbar.1 with minecraft:coal 4",
+      "item replace entity {actor} hotbar.2 with minecraft:stick 4",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 5"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 3
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 10
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 14
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 369,
+        "y": 252,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.2,
+        -1.5
+      ]
+    },
+    "interest": [
+      "hud",
+      "hand"
+    ],
+    "control": {
+      "skip": "without Field Workshop the Ledger opens as a plain written book, which has no page slots for the click to act on"
+    },
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:torch 0",
+        "op": "became",
+        "pattern": "Found [4-9] matching",
+        "at": "result",
+        "text": "clicking the torch page crafts torches straight from the coal and sticks carried"
+      }
+    ],
+    "expect": {
+      "visual": "In the south field the actor opens the Artisan's Ledger from the hand and clicks its torch page: four torches are made from the coal and sticks in the hotbar, with no table."
+    }
+  }
 }

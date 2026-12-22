@@ -15,17 +15,17 @@ public final class SeabornePairs {
   }
 
   public static void register(ContentRegistrar registrar) {
-    pair(registrar, "agility", SurfaceBreach::new, CurrentWind::new, ThunderDash::new);
-    pair(registrar, "architect", WetMasonry::new, ReefBreaker::new, BuiltPond::new);
-    pair(registrar, "axes", BreachingTrident::new, StormSlam::new, MangroveDiver::new);
-    pair(registrar, "blocking", RamJet::new, WardShell::new, ProwGuard::new);
-    pair(registrar, "brewing", RainDilution::new, TippedTrident::new, JetWake::new);
-    pair(registrar, "chronos", EchoTrident::new, FrozenBolt::new, BreathBank::new);
+    pair(registrar, "agility", StormDash::new, JavelinRun::new, SkyCurrent::new);
+    pair(registrar, "architect", Floodgate::new, MasonsTrident::new, PierDriver::new);
+    pair(registrar, "axes", BreachingTrident::new, TimberTide::new, StormHatchet::new);
+    pair(registrar, "blocking", TridentGuard::new, SprayShield::new, LightningRod::new);
+    pair(registrar, "brewing", RainDilution::new, TippedTrident::new, Cloudburst::new);
+    pair(registrar, "chronos", EchoTrident::new, FrozenBolt::new, UndertowHour::new);
     pair(registrar, "crafting", GuttingTable::new, TideMending::new, SalvagersKit::new);
-    pair(registrar, "discovery", ChartedCatch::new, SunkenRelics::new, StudiedWaters::new);
+    pair(registrar, "discovery", SonarTrident::new, TideOfKnowledge::new, TaughtTines::new);
     pair(registrar, "enchanting", DeepTome::new, DrownedSiphon::new, BrineMend::new);
     pair(registrar, "excavation", SeabedBore::new, MuddyWaters::new, TridentSpade::new);
-    pair(registrar, "golemancy", StormCharge::new, DivingBell::new, WardWall::new);
+    pair(registrar, "golemancy", StormCharge::new, RiptideMuster::new, BosunsHeave::new);
     pair(registrar, "herbalism", KelpGarden::new, ChummedWater::new, AirPockets::new);
     pair(registrar, "hunter", TridentHarpoon::new, InkEscape::new, BittenLuck::new);
     pair(registrar, "kinetics", JetLance::new, BreachLeap::new, GustTrident::new);

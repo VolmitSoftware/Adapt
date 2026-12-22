@@ -11,18 +11,21 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.hunter.HunterPairCues;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.BloodFrenzy;
 import art.arcane.adapt.content.adaptation.nether.upgraded.Hellwalker;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
-import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.value.Id;
 
 import java.util.Map;
@@ -34,7 +37,6 @@ import java.util.UUID;
  */
 public final class FireBlooded extends PairAbility<FireBlooded.Config> {
   private static final Id HEARTBEAT = Id.minecraft("entity.warden.heartbeat");
-  private static final Id IN_FIRE = Id.minecraft("in_fire");
 
   private final Map<UUID, Long> counted = playerState();
 
@@ -61,11 +63,24 @@ public final class FireBlooded extends PairAbility<FireBlooded.Config> {
         || getActiveLevel(player) <= 0 || !HunterKit.reacts(player, BloodFrenzy.ID)) {
       return;
     }
+    kindle(player, e, false);
+  }
+
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void hunt(EntityDamageByEntityEvent e) {
+    if (e.damager() instanceof PlayerRef hunter && e.entity() instanceof LivingRef monster
+        && monster.fireTicks() > 0 && e.finalDamage() > 0D && monster.has(EntityTrait.MONSTER)
+        && getActiveLevel(hunter) > 0 && HunterKit.reacts(hunter, BloodFrenzy.ID) && canDamageTarget(hunter, monster)) {
+      kindle(hunter, e, Mutations.farmed(hunter, monster));
+    }
+  }
+
+  private void kindle(PlayerRef player, EntityDamageEvent e, boolean farmed) {
     long now = System.currentTimeMillis();
     Long last = counted.get(player.uuid());
-    if (last == null || now - last >= byLevel(getConfig().intervalMillisByLevel, getActiveLevel(player))) {
+    if ((last == null || now - last >= byLevel(getConfig().intervalMillisByLevel, getActiveLevel(player)))
+        && fire(player, null, null, farmed, e)) {
       counted.put(player.uuid(), now);
-      fire(player, null, null, false, e);
     }
   }
 
@@ -76,7 +91,13 @@ public final class FireBlooded extends PairAbility<FireBlooded.Config> {
     if (e == null || frenzy == null) {
       return Outcome.MISSED;
     }
-    frenzy.on(new EntityDamageEvent(use.player(), DamageCause.FIRE, IN_FIRE, e.damage(), FinalDamage.IDENTITY));
+    if (e instanceof EntityDamageByEntityEvent hit && hit.entity() instanceof LivingRef monster) {
+      if (!frenzy.trigger(use.player(), monster, 1D, false)) {
+        return Outcome.MISSED;
+      }
+    } else if (!frenzy.frenzy(use.player(), use.player().health() / use.player().maxHealth(), BloodFrenzy.Cause.STRUCK, true)) {
+      return Outcome.MISSED;
+    }
     cue(use.player(), FxCue.of(HunterPairCues.FIRE_BLOODED), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
         (FxEmitter emitter) -> emitter
             .particle(Particles.FLAME, 4, 0D, 0.1D, 0D, 0.3D, 0.01D)
@@ -84,7 +105,7 @@ public final class FireBlooded extends PairAbility<FireBlooded.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Lava and magma damage count as a hit for Blood Frenzy, at most once per interval.")
+  @ConfigDescription("Strike a burning wild monster to start Blood Frenzy. Lava and magma also set it off.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Shortest time between two burns that count as a hit at levels 1, 2 and 3, in milliseconds.", impact = "Lower values keep Blood Frenzy firing more often in flame.")
     long[] intervalMillisByLevel = {3_000L, 2_000L, 1_000L};

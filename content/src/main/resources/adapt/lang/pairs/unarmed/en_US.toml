@@ -1,10 +1,11 @@
 # Abilities of the mutations unarmed leads: [mutated.signature.unarmed.<partner>.<first|second|third>]
 
 [mutated.signature.unarmed.blocking.second]
-name = "Shield Cracker Clap"
-description = "A Shockwave Clap shoves creatures through their raised shields and knocks the shields out of use, as an axe would."
+name = "Turning Palm"
+description = "Your clap turns every arrow, trident and fireball in front of you back at whoever fired it. Archers in front of you lose their bows for a few seconds."
 usage = "Sneak and punch the air"
-lore1 = "Shields down for"
+lore1 = "Share of damage sent back"
+lore2 = "Bows taken for"
 
 [mutated.signature.unarmed.chronos.second]
 name = "Hung Throw"
@@ -13,17 +14,17 @@ lore1 = "Held in the air for"
 
 [mutated.signature.unarmed.hunter.second]
 name = "Wounded Calm"
-description = "Meditation builds absorption faster while you are below half health."
+description = "Meditate in sight of a hostile mob to build absorption faster before a fight. Below half health the same bonus works anywhere."
 lore1 = "Times as fast when hurt"
 
 [mutated.signature.unarmed.rift.second]
 name = "Pocket Disarm"
-description = "Items Unbroken Combo's finisher knocks out of a mob's hand drop into your ender chest instead of onto the ground. Weapons first, then shields, then anything held."
+description = "Disarm sends eligible drops to your ender chest. If it is full, they go in your pack. Anything that will not fit stays on the ground."
 lore1 = "Item kinds sent (weapons, shields, any)"
 
 [mutated.signature.unarmed.herbalism.first]
 name = "Thresher's Fist"
-description = "Harvest and replant ripe crops and the crops beside them. Each crop keeps your Unbroken Combo alive."
+description = "Punch a ripe crop bare-handed to reap a patch around it, replant from the drops and keep your combo. At full rank one blow covers a nine by nine field."
 usage = "Punch a ripe crop with an empty hand"
 lore1 = "Crops per punch"
 
@@ -50,13 +51,13 @@ lore1 = "Share of a stone tool's speed"
 
 [mutated.signature.unarmed.nether.third]
 name = "Smothering Blow"
-description = "A bare-hand kill while you are burning puts the fire out and gives you Fire Resistance."
+description = "Finish a wild creature bare-handed to guard against fire before you enter lava. A bare-hand kill while burning also puts you out."
 lore1 = "Fire Resistance for"
 
 [mutated.signature.unarmed.stealth.first]
 name = "Pickpocket Jab"
-description = "A finisher disarm from a hit the mob did not see coming can put the knocked loose item straight into your inventory."
-lore1 = "Chance to pocket it"
+description = "A sneaking jab on a mob that has not noticed you lifts the item from its hand. It lands in your inventory as often as the mob would have dropped it."
+lore1 = "Cooldown"
 
 [mutated.signature.unarmed.stealth.second]
 name = "Nerve Strike"
@@ -83,34 +84,37 @@ lore1 = "Hearts stored per second"
 
 [mutated.signature.unarmed.tragoul.third]
 name = "Plague Clap"
-description = "A Shockwave Clap spreads the Poison and Wither on the creatures in its cone to everything else in it."
+description = "A Shockwave Clap breathes plague over its cone. It spreads the Poison or Wither already there, or infects clean creatures, Wither for the undead."
 usage = "Sneak and punch the air"
 lore1 = "Share of the time spread"
+lore2 = "Plague from a clean clap"
 
 [mutated.signature.unarmed.blocking.third]
-name = "Guarded Stillness"
-description = "Meditation keeps working with a shield in your off hand, and while you hold the shield raised and stand still it builds absorption faster."
-lore1 = "Extra absorption cap"
-lore2 = "Faster while raised"
+name = "Loaded Palms"
+description = "An Iron Guard parry adds combo stacks and readies your finisher. A finisher soon after hits with the damage you caught."
+lore1 = "Caught damage returned"
 
 [mutated.signature.unarmed.crafting.first]
-name = "Knuckle Breakdown"
-description = "Take dropped items apart as Deconstruction does, no shears needed. Titan Fists makes it return more."
-usage = "Punch a dropped item with a bare hand"
-lore1 = "Material returned"
-lore2 = "Added with Titan Fists"
+name = "Scrap Temper"
+description = "Break down weapons, tools and armor into Temper. Your punches burn it for extra damage that bites through armor."
+usage = "Sneak and press swap-hands twice with the item in hand"
+lore1 = "Temper held at most"
+lore2 = "Bonus damage per punch"
+lore3 = "Armor ignored"
+confirm = "Press again to break it down for {temper} Temper"
+held = "Temper {temper}/{cap}"
+full = "Temper is full at {cap}"
 
 [mutated.signature.unarmed.crafting.second]
-name = "Mindful Craft"
-description = "Meditating near a crafting table you placed charges your next tool or armor made there with extra durability."
-lore1 = "Meditation to charge"
-lore2 = "Extra durability"
+name = "Stripped for Parts"
+description = "A mob you throw or finish loses its armor and weapon. The pieces hit everything near it and feed your Temper."
+lore1 = "Shrapnel radius"
+lore2 = "Temper kept per piece"
 
 [mutated.signature.unarmed.crafting.third]
-name = "Padded Cannon"
-description = "Glass Cannon still works while you wear leather armor, at part of its bonus."
-lore1 = "Bonus kept in leather"
-lore2 = "Most leather pieces"
+name = "Tailored Fit"
+description = "Armor you crafted or smithed yourself counts as no armor for Titan Fists. Higher levels cover heavier armor."
+lore1 = "Armor that fits"
 
 [mutated.signature.unarmed.pickaxe.first]
 name = "Knuckle Chisel"
@@ -131,7 +135,7 @@ lore1 = "Durability per second"
 
 [mutated.signature.unarmed.seaborne.first]
 name = "Drowning Grip"
-description = "Grab a creature with Seismic Throw while you are in water to drag it under. It cannot swim up and loses air while you hold it."
+description = "Grapple a submerged creature to pull it under and take its remaining air for yourself. The drain stops when either of you leaves the water."
 lore1 = "Pulled under for"
 lore2 = "Bubbles lost per second"
 
@@ -147,25 +151,30 @@ description = "A bare-hand kill in water refills your air and gives you Dolphin'
 lore1 = "Dolphin's Grace for"
 
 [mutated.signature.unarmed.architect.first]
-name = "Boxed In"
-description = "A mob you hurl with Seismic Throw into a wall gets boxed in by blocks from your hotbar. The box holds it for a short time, then the blocks come back to you."
-lore1 = "Box lasts"
+name = "Brick Ring"
+description = "Raise a ring of tinted glass around you and the creature you look at. Nothing inside gets out, nothing outside gets in."
+usage = "Right-click the air with empty hands at a creature; sneak to ring yourself"
+lore1 = "Ring radius"
+lore2 = "Ring lasts"
 
 [mutated.signature.unarmed.architect.second]
-name = "Breach Charge"
-description = "A sprint punch into a wall of placed blocks smashes through it and sends the blocks to your inventory. You can burst out of your own fort."
-lore1 = "Blocks broken"
+name = "Backstop"
+description = "Your clap raises a glass wall behind the creature in front of you. It stops arrows, and your punches slam creatures into it."
+usage = "Sneak and punch the air"
+lore1 = "Wall width"
+lore2 = "Wall lasts"
 
 [mutated.signature.unarmed.architect.third]
-name = "Quiet Room"
-description = "Meditation builds absorption faster when blocks you placed close in around you on most sides. A small hut of your own becomes a place to rest between fights."
-lore1 = "Times as fast inside"
-lore2 = "Closed sides needed, roof included"
+name = "Hard Walls"
+description = "A creature you knock into a built block or one of your glass walls takes a crushing impact and reels."
+lore1 = "Impact damage"
+lore2 = "Dazed for"
 
 [mutated.signature.unarmed.brewing.first]
 name = "Stolen Tonic"
-description = "A sprint punch rips one beneficial effect off the target and puts it on you with its time left. Lingering Brew stretches whatever you take."
+description = "A sprint punch rips one effect off the target. A buff is stolen as it is; Slowness, Poison, Mining Fatigue or Blindness is brewed into its opposite at level I, so the combo's Slowness becomes Speed. Lingering Brew stretches both."
 lore1 = "Most time taken"
+lore2 = "Brewed dose lasts"
 
 [mutated.signature.unarmed.brewing.second]
 name = "Still Water"
@@ -174,13 +183,13 @@ lore1 = "Times as fast"
 
 [mutated.signature.unarmed.brewing.third]
 name = "Gust Dose"
-description = "A Shockwave Clap blows a lingering potion cloud forward along its cone. Mobs it throws carry the cloud's effect with them."
+description = "A Shockwave Clap blows your last harmful splash potion, or a lingering cloud, forward along its cone. Mobs it throws carry the potion's lasting effect for a few seconds."
 usage = "Sneak and punch the air"
 lore1 = "Effect carried for"
 
 [mutated.signature.unarmed.chronos.first]
 name = "Echo Knuckles"
-description = "Every 4th punch in an Unbroken Combo lands again a second later as a Temporal Echo for part of its damage. The echo adds Aberrant Touch slowness and keeps the chain alive."
+description = "Every combo punch echoes a second later, striking again for part of the damage. The echo slows your target and keeps the combo alive."
 lore1 = "Echo damage"
 
 [mutated.signature.unarmed.chronos.third]
@@ -190,19 +199,20 @@ lore1 = "Times as fast"
 
 [mutated.signature.unarmed.enchanting.first]
 name = "Stripping Blow"
-description = "When Unbroken Combo's finisher knocks an enchanted item from a mob's hand, its highest enchantment can come off as a book beside it."
-lore1 = "Chance"
+description = "Unbroken Combo's finisher strips experience out of a mob. It drops a few points at the mob's feet, once per mob."
+lore1 = "Experience per mob"
 
 [mutated.signature.unarmed.enchanting.second]
 name = "Knockout Lore"
-description = "A sprint punch that kills a mob wearing enchanted gear drops Arcane Siphon's experience for that gear again at your feet."
-lore1 = "Experience multiplier"
+description = "A bare-hand knockout feeds the enchantments on your armor. Each enchanted piece you wear mends a little."
+lore1 = "Durability mended per piece"
 
 [mutated.signature.unarmed.enchanting.third]
 name = "Unwritten Grip"
-description = "Reach high Unbroken Combo stacks and your next punch lifts the highest enchantment off the target's held weapon for a while. It fights you with a plain blade."
+description = "At a high Unbroken Combo, your bare hands hit harder for every experience level you carry unspent."
 lore1 = "Combo stacks needed"
-lore2 = "Lifted for"
+lore2 = "Damage per experience level"
+lore3 = "Most extra damage"
 
 [mutated.signature.unarmed.kinetics.first]
 name = "Falling Clap"
@@ -229,9 +239,8 @@ lore2 = "Wall bounces"
 
 [mutated.signature.unarmed.ranged.second]
 name = "Arrow Catch"
-description = "Catch incoming arrows with your bare hands. The arrow goes into your inventory."
-usage = "Punch an incoming arrow with empty hands"
-lore1 = "Catch reach"
+description = "Arrows that fly at you from the front while your main hand is empty are caught bare-handed. The arrow goes into your inventory."
+lore1 = "Cooldown"
 
 [mutated.signature.unarmed.ranged.third]
 name = "Banked Combo"
@@ -250,8 +259,9 @@ lore1 = "Extra reach in blocks"
 
 [mutated.signature.unarmed.swords.first]
 name = "Catch Blade"
-description = "When Unbroken Combo's finisher knocks a sword from a mob, it can land in your empty main hand. Your first hit with it is an Executioner's Edge hit, whatever the target's health."
-lore1 = "Catch chance"
+description = "Catch the sword your finisher takes from a mob. Your first strike with that blade within ten seconds hits 50% harder."
+lore1 = "Execution bonus"
+lore2 = "Cooldown"
 
 [mutated.signature.unarmed.swords.second]
 name = "Hand to Hilt"
@@ -264,37 +274,43 @@ description = "A sprint punch slows its target as Hamstring would, and a sprinti
 lore1 = "Slowed for"
 
 [mutated.signature.unarmed.agility.first]
-name = "Rebound Charge"
-description = "A sprint punch springs you back off the target, up and away, with no fall damage."
-lore1 = "Blocks of rebound"
+name = "Updraft Knuckles"
+description = "Punches you land in the air hold you up and give back Skyrunner charges, so a fight can stay off the ground."
+lore1 = "Hang time per airborne hit"
+lore2 = "Airborne hits per charge"
+lore3 = "Most extra air time per jump"
 
 [mutated.signature.unarmed.agility.second]
-name = "Grapple Vault"
-description = "Hurl a mob with Seismic Throw while you are in the air and you push off it as if it were a wall, getting a Wall Jump launch in the other direction."
-lore1 = "Launch strength"
+name = "Hook Slide"
+description = "A Slipstream slide into a creature sweeps it off its feet with a sprint punch. From level 2 it ends in your grip, ready to throw."
+usage = "Slide into a creature"
+lore1 = "Knocked down for"
+lore2 = "Grabs the target"
+lore3 = "Creatures tripped per slide"
 
 [mutated.signature.unarmed.agility.third]
-name = "Calm Before Sprint"
-description = "When you end Meditation by moving, your first sprint starts with Wind Up already built, once the Meditation built enough absorption."
-lore1 = "Sprint burst strength"
-lore2 = "Absorption to build first"
+name = "Running Count"
+description = "Wall jumps, air dashes, slides and dodged arrows add Unbroken Combo stacks and keep the combo alive."
+lore1 = "Most stacks from moving"
+lore2 = "Time between move stacks"
 
 [mutated.signature.unarmed.excavation.first]
 name = "Earth Clap"
-description = "A Shockwave Clap on soft ground tears blocks out of the cone in front of you and throws them as Clod Hurler clods, which deal the damage the clap does not."
+description = "Digging soft ground stores Earth. Your clap hurls 6 Earth as clods that hit everything in front of you."
 usage = "Sneak and punch the air"
-lore1 = "Blocks torn out"
-lore2 = "Clod damage share"
+earth = "Earth"
+lore1 = "Earth stored at most"
+lore2 = "Damage per creature"
 
 [mutated.signature.unarmed.excavation.second]
-name = "Planted Throw"
-description = "Throw a grappled mob onto soft ground and it sinks in up to the waist, stuck for a moment."
-lore1 = "Rooted for"
+name = "Six Feet Under"
+description = "A wounded creature you throw is buried where it lands and dies. A healthier one is stuck in the ground for a moment."
+lore1 = "Buries below this health"
 
 [mutated.signature.unarmed.excavation.third]
-name = "Grave Brawler"
-description = "A bare-hand kill on a mob from Grave Digger can roll its grave loot again."
-lore1 = "Double loot chance"
+name = "Sod Skin"
+description = "Hits on you spend stored Earth to land softer."
+lore1 = "Damage absorbed"
 
 [mutated.signature.unarmed.hunter.first]
 name = "Ground and Pound"
@@ -322,22 +338,25 @@ description = "The Second Wind from a bare-hand kill also heals your pets nearby
 lore1 = "Health healed per pet"
 
 [mutated.signature.unarmed.axes.first]
-name = "Knuckle Felling"
-description = "Fell natural trees bare-handed, a few logs per punch. The logs land in your inventory."
-usage = "Punch the base of a tree with an empty hand"
-lore1 = "Logs per punch"
-lore2 = "Largest tree"
+name = "Knife-Hand"
+description = "Your punches count as axe hits for Sundering Cleave: they shred armor and cleave the creatures beside your target."
+usage = "Punch a creature with empty hands"
+lore1 = "Share of the punch to cleaved creatures"
+lore2 = "Most creatures cleaved"
 
 [mutated.signature.unarmed.axes.second]
-name = "Stolen Hatchet"
-description = "An Unbroken Combo finisher that knocks an axe loose flings it straight back at the wielder as a Throwing Axe hit."
-lore1 = "Damage"
+name = "Bark Plunder"
+description = "Armor you strip from creatures with your fists is yours for the fight. It fades soon after you stop hitting."
+usage = "Punch an armored creature with empty hands"
+lore1 = "Armor taken per hit"
+lore2 = "Most armor held"
 
 [mutated.signature.unarmed.axes.third]
-name = "Clap Shake"
-description = "A Shockwave Clap aimed into leaves strips them in its cone as Leaf Miner does, dropping what they hold."
-usage = "Sneak and punch the air"
-lore1 = "Leaves per clap"
+name = "Chopping Block"
+description = "A creature you throw splits the ground where it lands. Everything on the crack is cut, thrown up and fully shredded."
+usage = "Throw a creature with Seismic Throw"
+lore1 = "Crack length"
+lore2 = "Damage"
 
 [mutated.signature.unarmed.discovery.first]
 name = "Knocking Fist"
@@ -356,17 +375,20 @@ description = "Break gravel, sand or dirt with an empty hand for a chance to rep
 lore1 = "Chance per block"
 
 [mutated.signature.unarmed.golemancy.first]
-name = "Tag Team"
-description = "A creature you grab with Seismic Throw and hurl toward one of your iron golems is caught and slammed by it. The golem's hit counts toward your own Unbroken Combo."
-lore1 = "Share of the golem's attack"
+name = "Golem Catch"
+description = "A creature you throw with Seismic Throw curves to your nearest combat golem, which catches it, holds it for a moment and slams it down. The slam sets off Seismic Throw's landing shockwave at the golem and adds 2 combo stacks."
+lore1 = "Golem range"
+lore2 = "Slam strength"
 
 [mutated.signature.unarmed.golemancy.second]
-name = "Shared Calm"
-description = "Meditating next to your golems heals them while you build absorption."
-lore1 = "Health per second"
+name = "Squad Finisher"
+description = "Your Unbroken Combo finisher makes every combat golem of yours nearby slam the creature it is fighting, or your target, at the same moment, weakening and slowing it. Each golem hit on a creature adds a combo stack to you."
+lore1 = "Golem slam strength"
+lore2 = "Golems that slam"
 
 [mutated.signature.unarmed.golemancy.third]
 name = "Golem Toss"
-description = "Hurl your own copper or frost golem. It lands on the first creature in its path, hurting and slowing it."
-usage = "Sneak + right-click your golem with empty hands to grab it; stop sneaking to throw"
-lore1 = "Damage"
+description = "Lift your own golem and throw it. It lands with a quake that hurts and flings every creature around it, takes no fall damage and gets straight back to work."
+usage = "Sneak and right-click your golem with empty hands, then stop sneaking"
+lore1 = "Quake radius"
+lore2 = "Quake strength"

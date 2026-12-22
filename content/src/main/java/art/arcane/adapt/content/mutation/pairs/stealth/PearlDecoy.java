@@ -142,7 +142,7 @@ public final class PearlDecoy extends PairAbility<PearlDecoy.Config> {
   @ConfigDescription("A pearl thrown while your decoy stands sends the decoy where it lands instead of you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest the decoy can be sent at levels 1, 2 and 3, in blocks.", impact = "Higher values send it farther.")
-    double[] rangeByLevel = {16D, 24D, 32D};
+    double[] rangeByLevel = {24D, 36D, 48D};
     @ConfigDoc(value = "How long after the landing your own pearl teleport is held back, in milliseconds.", impact = "Raise it if lag lets the pearl move you.")
     long keepMillis = 1_000L;
     @ConfigDoc(value = "Decoys remembered as already sent before the record is cleared.", impact = "Bounds memory.")

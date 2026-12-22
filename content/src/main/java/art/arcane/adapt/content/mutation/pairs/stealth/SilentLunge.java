@@ -89,7 +89,7 @@ public final class SilentLunge extends PairAbility<SilentLunge.Config> {
   @ConfigDescription("A Lunge Strike out of a sneak reaches farther and keeps you veiled through the lunge.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks of reach added to the lunge at levels 1, 2 and 3.", impact = "Higher values lunge farther.")
-    double[] extraReachByLevel = {1D, 1.5D, 2D};
+    double[] extraReachByLevel = {1.5D, 2.5D, 3.5D};
     @ConfigDoc(value = "Forward push per block of extra reach.", impact = "Higher values carry you farther into the strike.")
     double surgePerBlock = 0.25D;
     @ConfigDoc(value = "How soon after leaving a sneak the lunge must start, in milliseconds.", impact = "Higher values forgive a slower sprint start.")

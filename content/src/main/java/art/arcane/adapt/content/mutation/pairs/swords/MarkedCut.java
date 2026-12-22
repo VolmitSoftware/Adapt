@@ -119,10 +119,10 @@ public final class MarkedCut extends PairAbility<MarkedCut.Config> {
   @ConfigDescription("A sword hit locks the creature as Heartseeker's target for your next arrows.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the sword lock lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values give more time to switch to the bow.")
-    long[] lockMillisByLevel = {4_000L, 6_000L, 8_000L};
+    long[] lockMillisByLevel = {6000L, 9000L, 12_000L};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{9000L, 7000L, 5000L};
     }
   }
 }

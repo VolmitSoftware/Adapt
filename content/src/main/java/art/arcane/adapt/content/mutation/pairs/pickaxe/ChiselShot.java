@@ -155,14 +155,14 @@ public final class ChiselShot extends PairAbility<ChiselShot.Config> {
   @ConfigDescription("Ore Chisel's air click reaches a far ore and chisels it where it sits.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks of reach past arm's length at levels 1, 2 and 3.", impact = "Higher values chisel farther ores.")
-    int[] extraReachByLevel = {5, 10, 15};
+    int[] extraReachByLevel = {8, 14, 20};
     @ConfigDoc(value = "Chance a far chisel knocks a chip loose.", impact = "Higher values drop more ore.")
     double chipChance = 0.3D;
     @ConfigDoc(value = "Pickaxe durability spent per far chisel.", impact = "Higher values wear the pickaxe faster.")
     int durability = 2;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{4_000L, 3_000L, 2_000L};
+      cooldownMillisByLevel = new long[]{3000L, 2000L, 1200L};
     }
   }
 }

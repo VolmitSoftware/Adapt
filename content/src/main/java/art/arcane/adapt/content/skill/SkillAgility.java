@@ -33,6 +33,7 @@ import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
@@ -97,7 +98,7 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
   public SkillAgility() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0x55FF55));
+    setColor(SkillMaterial.AGILITY.primary());
     setInterval(975);
     setIcon(Id.minecraft("feather"));
     registerAdaptation(AgilityWindUp.ID, AgilityWindUp::new);
@@ -128,8 +129,8 @@ public class SkillAgility extends SimpleSkill<SkillAgility.Config> {
             List.of(AgilityWallJump.ID, AgilitySuperJump.ID, AgilityAirDash.ID), Set.of())
         .upgrade(Untouchable.ID, Untouchable::new,
             List.of(AgilityCatReflexes.ID, AgilityRollLanding.ID, AgilityKipUp.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("entity.horse.jump"), Id.minecraft("entity.horse.gallop"),
-            Id.minecraft("item.armor.equip_elytra"), Id.minecraft("entity.horse.step")))
+        .sounds(SoundPalette.of(Id.minecraft("entity.player.big_fall"), Id.minecraft("item.armor.equip_leather"),
+            Id.minecraft("item.armor.equip_elytra"), Id.minecraft("block.wool.step")))
         .tint(Rgb.of(0x9cd86a))
         // Air Dash and Skyrunner's dash.
         .build());

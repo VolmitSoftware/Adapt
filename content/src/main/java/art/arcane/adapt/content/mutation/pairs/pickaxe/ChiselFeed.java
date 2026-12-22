@@ -126,7 +126,7 @@ public final class ChiselFeed extends PairAbility<ChiselFeed.Config> {
     @ConfigDoc(value = "Blocks to the hurt golem at levels 1, 2 and 3.", impact = "Higher values feed golems farther away.")
     int[] golemRadiusByLevel = {6, 8, 12};
     @ConfigDoc(value = "Health each chip mends at levels 1, 2 and 3.", impact = "Higher values mend faster.")
-    int[] healByLevel = {2, 3, 4};
+    int[] healByLevel = {4, 6, 10};
     @ConfigDoc(value = "Pickaxe durability spent per chip.", impact = "Higher values wear the pickaxe faster.")
     int durability = 2;
 

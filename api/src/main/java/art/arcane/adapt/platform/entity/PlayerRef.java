@@ -1,5 +1,6 @@
 package art.arcane.adapt.platform.entity;
 
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
@@ -53,6 +54,9 @@ public interface PlayerRef extends LivingRef {
 
   /** True while the player holds sneak. */
   boolean isSneaking();
+
+  /** True when the player's main arm is the left one. */
+  boolean leftHanded();
 
   /** True while the player sprints. */
   boolean isSprinting();
@@ -295,4 +299,46 @@ public interface PlayerRef extends LivingRef {
    * listeners already see what it sets. Returns the projectile, or null when the type cannot be launched.
    */
   ProjectileRef launchProjectile(Id type, Consumer<ProjectileRef> beforeSpawn);
+
+  /**
+   * Attack charge, 0 just swung to 1 full. Read it in {@code PrePlayerAttackEntityEvent} to see the charge of the swing,
+   * before vanilla resets it.
+   */
+  default float attackStrength() {
+    return 1.0F;
+  }
+
+  /**
+   * Sets the server attack charge (clamped 0 to 1); the Adapt client follows where it runs. False where the platform
+   * cannot set it (Spigot), and nothing changes.
+   */
+  default boolean setAttackStrength(float charge) {
+    return false;
+  }
+
+  /**
+   * One full vanilla melee attack on {@code target} as this player, with sweep, critical rules, enchantments, knockback
+   * and durability, at the current attack charge. False when the platform cannot attack or the target is gone.
+   */
+  default boolean attack(EntityRef target) {
+    return false;
+  }
+
+  /**
+   * Starts the Riptide spin for {@code ticks}, hitting what it touches for {@code damage} with {@code trident} as the
+   * weapon (null: the held item). Works out of water. False where the platform has no spin (Spigot).
+   */
+  default boolean startRiptide(int ticks, float damage, @Nullable ItemRef trident) {
+    return false;
+  }
+
+  /** Round trip latency to the client in milliseconds as the server measures it; 0 when unknown. */
+  default int pingMillis() {
+    return 0;
+  }
+
+  /** The player's "mined" statistic for the block type; 0 for unknown blocks. */
+  default int minedCount(Id block) {
+    return 0;
+  }
 }

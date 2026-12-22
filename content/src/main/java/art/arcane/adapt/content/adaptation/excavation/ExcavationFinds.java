@@ -2,7 +2,6 @@ package art.arcane.adapt.content.adaptation.excavation;
 
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
-import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
@@ -36,6 +35,7 @@ public final class ExcavationFinds {
       "mycelium", "dirt_path");
   private static final Id BONE_BLOCK = Id.minecraft("bone_block");
   private static final Id SKELETON_SKULL = Id.minecraft("skeleton_skull");
+  private static final Id TREASURE_SOUND = Id.minecraft("item.brush.brushing.sand.complete");
 
   private ExcavationFinds() {
   }
@@ -78,7 +78,7 @@ public final class ExcavationFinds {
     ItemOps items = AdaptApi.platform().host().items();
     boolean rare = roll.weight() <= 6.0D;
     ItemRef find = items.create(roll.material(), roll.amount());
-    Id arriveSound = rare ? AdaptIds.Sounds.EXCAVATION_TREASURE : null;
+    Id arriveSound = rare ? TREASURE_SOUND : null;
     if (pocketed) {
       pocket(cause, drop, find, arriveSound);
     } else {

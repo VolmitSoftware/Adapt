@@ -1,0 +1,262 @@
+{
+  "bladedance": {
+    "site": "meadow-birch",
+    "view": "riverbank",
+    "shot": "both",
+    "set": "arena",
+    "start": [0.5, 0, 4.55, 180, 7],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill swords 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:sword/blade_flow 5",
+      "adaptqa demo learn {actor} adapt:sword/lunge_strike 5",
+      "adaptqa proof mastery {actor} swords/bladedance reset rs",
+      "adaptqa proof masterwork {actor} swords on mw",
+      "adaptqa proof mastery {actor} swords/bladedance grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 23",
+      "adaptqa demo walkin danceZ 0.4 0 -3.6 minecraft:zombie",
+      "attribute @e[tag=danceZ,limit=1] minecraft:attack_damage base set 0"
+    ],
+    "subject": {"target": "tag:danceZ"},
+    "interest": ["subject", "hand", "hud"],
+    "camera": {"mode": "tripod", "fit": 4, "x": -5.02, "y": 2.28, "z": 1.45, "yaw": -81, "pitch": 11},
+    "control": {"expect": "absent"},
+    "prelude": [
+      {"verb": "look", "yaw": 180, "pitch": 7, "style": "instant"}
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 175,
+        "pitch": 10,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:danceZ",
+          "within": 6.86
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "track",
+        "target": "tag:danceZ",
+        "ticks": 30,
+        "lag": 2,
+        "offset": [
+          0,
+          -0.2,
+          0
+        ],
+        "wait": false
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 19
+      },
+      {
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 18
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "ticks": 29,
+        "hold": [
+          "back"
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 173,
+        "pitch": 9,
+        "ticks": 7,
+        "scan": true,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {"probe": "snapshot", "path": ["attributes", "minecraft:attack_speed"], "op": "delta>", "value": 0.24, "at": "result", "control": true, "text": "the lunge cut builds two flow stacks at once; without the Mastery a lunge builds one"}
+    ],
+    "expect": {"visual": "On the riverbank the actor sprints at a zombie and lunges into the cut; the gold trail on the blade jumps two steps at once and the flow count on the HUD reads 2 after a single hit."}
+  },
+  "single_combat": {
+    "site": "meadow-birch",
+    "view": "dell",
+    "set": "arena",
+    "start": [0.5, 0, 1.5, 180, 8],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill swords 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:sword/riposte_window 5",
+      "adaptqa demo learn {actor} adapt:sword/executioners_edge 6",
+      "adaptqa proof mastery {actor} swords/single_combat reset rs",
+      "adaptqa proof masterwork {actor} swords on mw",
+      "adaptqa proof mastery {actor} swords/single_combat grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:netherite_sword",
+      "item replace entity {actor} weapon.offhand with minecraft:shield",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.4 with minecraft:cobblestone 31",
+      "adaptqa demo walkin singleZ 0.4 0 -2.6 minecraft:zombie"
+    ],
+    "subject": {"target": "tag:singleZ"},
+    "interest": ["subject", "hand"],
+    "control": {"expect": "absent"},
+    "prelude": [
+      {"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}
+    ],
+    "beats": [
+      {"verb": "look", "yaw": 176, "pitch": 9},
+      {"verb": "waitFor", "near": {"target": "tag:singleZ", "within": 6}, "timeout": 60},
+      {"verb": "press", "hold": ["use"], "ticks": 80},
+      {"verb": "track", "target": "tag:singleZ", "ticks": 70, "lag": 3, "offset": [0, -0.3, 0], "wait": false},
+      {"verb": "waitFor", "sound": "minecraft:item.shield.block", "timeout": 70},
+      {"verb": "press", "hold": ["use"], "ticks": 1},
+      {"verb": "waitFor", "crosshair": "entity", "timeout": 6},
+      {"verb": "click", "key": "attack"},
+      {"verb": "mark", "name": "trigger"},
+      {"verb": "idle", "ticks": 8},
+      {"verb": "mark", "name": "result"},
+      {"verb": "idle", "ticks": 8},
+      {"verb": "lookAt", "offset": [0.4, 0.2, -2.2]},
+      {"verb": "idle", "ticks": 4},
+      {"verb": "mark", "name": "settled"}
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {"probe": "command", "command": "execute if entity @e[tag=singleZ]", "op": "became", "pattern": "Test failed", "at": "settled", "control": true, "text": "the riposte on an unhurt zombie in a one-on-one carries the execution bonus and kills it outright; without the Mastery it leaves the zombie on about 4 health"}
+    ],
+    "expect": {"visual": "In the dell a lone zombie swings at the raised shield; the actor drops the shield and ripostes once with a netherite sword, and the unhurt zombie falls to that single cut."}
+  },
+  "venomed_edge": {
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "opponent": true,
+    "start": [0.5, 0, 1.5, 180, 8],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill swords 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:sword/poison_blade 7",
+      "adaptqa demo learn {actor} adapt:sword/bloody_blade 7",
+      "adaptqa demo learn {actor} adapt:sword/hamstring 5",
+      "adaptqa proof mastery {actor} swords/venomed_edge reset rs",
+      "adaptqa proof masterwork {actor} swords on mw",
+      "adaptqa proof mastery {actor} swords/venomed_edge grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 23",
+      "execute as {actor} at @s run tp {opponent} ~ ~ ~-3 0 0",
+      "item replace entity {opponent} weapon.mainhand with minecraft:wooden_sword"
+    ],
+    "subject": {"target": "opponent"},
+    "interest": ["subject"],
+    "camera": {"mode": "pan", "fit": 3, "angle": -75},
+    "control": {"expect": "absent"},
+    "prelude": [
+      {"verb": "look", "yaw": 180, "pitch": 8, "style": "instant"}
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 11,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "spar",
+        "target": "opponent",
+        "swings": 2,
+        "range": [
+          2.2,
+          3.0
+        ],
+        "gap": [
+          14,
+          15
+        ],
+        "trigger": 2,
+        "timeout": 90
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 15,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {"probe": "command", "command": "attribute {opponent} minecraft:movement_speed get", "op": "became", "pattern": "is 0\\.0\\d", "at": "result", "control": true, "text": "the second cut hobbles the poisoned, bleeding partner although they stand their ground; without the Mastery Hamstring only slows a runner"}
+    ],
+    "expect": {"visual": "Sparring in the glade, the actor cuts their partner once and green poison and blood mark them; the second cut leaves pale blue dust at their legs and they can only shuffle."}
+  }
+}

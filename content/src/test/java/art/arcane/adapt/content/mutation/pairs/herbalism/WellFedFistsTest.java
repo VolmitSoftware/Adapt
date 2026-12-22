@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.IronStomach;
@@ -53,7 +55,7 @@ class WellFedFistsTest {
   }
 
   @Test
-  void theTopLevelCountsUpToFourPoints() {
+  void theTopLevelCountsAllFivePointsFromBread() {
     learn(3);
     bench.player.holding(FakeItem.empty());
     FakeLiving zombie = MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 0.5D);
@@ -61,7 +63,7 @@ class WellFedFistsTest {
     bench.player.setFoodLevel(20);
     eat();
 
-    assertThat(bench.kit.hit(bench.player, zombie, 2D, false).damage()).isCloseTo(base + 2D, within(1.0E-9D));
+    assertThat(bench.kit.hit(bench.player, zombie, 2D, false).damage()).isCloseTo(base + 2.5D, within(1.0E-9D));
   }
 
   @Test
@@ -80,6 +82,79 @@ class WellFedFistsTest {
     eat();
 
     assertThat(bench.kit.hit(bench.player, zombie, 2D, false).damage()).isEqualTo(armed);
+  }
+
+  @Test
+  void aBoostedBareHandHitSendsWarmKnuckleAtTheContactPoint() {
+    learn(1);
+    bench.player.holding(FakeItem.empty());
+    FakeLiving zombie = MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 0.5D);
+    bench.player.setFoodLevel(18);
+    eat();
+
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      bench.kit.hit(bench.player, zombie, 2D, false);
+
+      assertThat(spy.named("warm_knuckle")).singleElement().satisfies((HerbalismCueSpy.Sent sent) -> {
+        assertThat(sent.at().y()).isCloseTo(zombie.location().y() + zombie.height() * 0.6D, within(1E-9D));
+        assertThat(sent.at().x()).isLessThan(zombie.location().x());
+      });
+    }
+  }
+
+  @Test
+  void anArmedHitSendsNothing() {
+    learn(1);
+    FakeLiving zombie = MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 0.5D);
+    bench.player.setFoodLevel(18);
+    eat();
+    bench.player.holding(FakeItem.tool("iron_sword", 250));
+
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      bench.kit.hit(bench.player, zombie, 2D, false);
+
+      assertThat(spy.sent("warm_knuckle")).isFalse();
+    }
+  }
+
+  @Test
+  void warmFlushIsAttachedForTheBuffAndReleasedWhenTheChargeExpires() {
+    learn(1);
+    bench.player.setFoodLevel(18);
+    Glow glow = new Glow();
+
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      spy.attachWith(glow);
+      eat();
+
+      assertThat(spy.named("warm_flush")).singleElement().satisfies((HerbalismCueSpy.Sent sent) -> {
+        assertThat(sent.attached()).isTrue();
+        assertThat(sent.entity()).isSameAs(bench.player);
+        assertThat(sent.args().integer("ticks", 0)).isEqualTo(400);
+      });
+      bench.advance(399);
+      assertThat(glow.ended).isFalse();
+      bench.advance(2);
+      assertThat(glow.ended).isTrue();
+    }
+  }
+
+  private static final class Glow implements FxAttach {
+    private boolean ended;
+
+    @Override
+    public void update(FxArgs args) {
+    }
+
+    @Override
+    public void end() {
+      ended = true;
+    }
+
+    @Override
+    public boolean active() {
+      return !ended;
+    }
   }
 
   private void learn(int level) {

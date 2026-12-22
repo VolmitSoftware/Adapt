@@ -125,7 +125,7 @@ public final class SkullOpener extends PairAbility<SkullOpener.Config> {
   @ConfigDescription("Skull hits stop a mob healing, and your next sword hit on it cuts deeper.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long a struck mob stays open, in milliseconds, at levels 1, 2 and 3.", impact = "Higher values give more time for the follow-up.")
-    long[] windowMillisByLevel = {3000L, 4000L, 5000L};
+    long[] windowMillisByLevel = {5000L, 7500L, 10_000L};
     @ConfigDoc(value = "Damage multiplier of the follow-up sword hit.", impact = "Higher values make the follow-up hit harder.")
     double openedHitMultiplier = 1.5D;
   }

@@ -94,7 +94,7 @@ public final class PackLaunch extends PairAbility<PackLaunch.Config> {
   @ConfigDescription("A mace smash throws your pets nearby toward the nearest enemy; from level 2 they land with a burst.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Pets thrown at levels 1, 2 and 3.", impact = "Higher values send more of the pack.")
-    int[] petsByLevel = {1, 2, 3};
+    int[] petsByLevel = {2, 3, 5};
     @ConfigDoc(value = "Reach to your pets, in blocks.", impact = "Higher values throw pets from farther away.")
     double petRange = 6D;
     @ConfigDoc(value = "Reach to the enemy pets are thrown at, in blocks.", impact = "Higher values aim at enemies farther away.")
@@ -111,7 +111,7 @@ public final class PackLaunch extends PairAbility<PackLaunch.Config> {
     double burstForce = 0.6D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{15_000L, 12_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{12_000L, 9000L, 6000L};
     }
   }
 }

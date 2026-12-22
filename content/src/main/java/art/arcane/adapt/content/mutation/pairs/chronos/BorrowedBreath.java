@@ -25,6 +25,7 @@ import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
@@ -42,6 +43,7 @@ public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
   private static final Rgb WATER = new Rgb(70, 130, 220);
 
   private final Map<UUID, Double> breath = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> nextBreath = playerState();
 
   public BorrowedBreath(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("nautilus_shell"));
@@ -71,8 +73,33 @@ public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.MONITOR, ignoreCancelled = true)
+  public void breathe(PlayerToggleSneakEvent e) {
+    PlayerRef player = e.player();
+    if (e.isSneaking() && player.isInWater() && player.remainingAir() <= player.maximumAir() / 2
+        && getActiveLevel(player) > 0 && nextBreath.getOrDefault(player.uuid(), 0L) <= System.currentTimeMillis()) {
+      ChronosBorrowedTime borrowed = GuardKit.borrowedTime();
+      if (borrowed != null && borrowed.deferShare(player) > 0D) {
+        fire(player, null, player.location(), false, e);
+      }
+    }
+  }
+
   @Override
   public Outcome run(BlockUse use) {
+    if (context(PlayerToggleSneakEvent.class) != null) {
+      PlayerRef diver = use.player();
+      int before = diver.remainingAir();
+      int after = Math.min(diver.maximumAir(), before + byLevel(getConfig().airTicksByLevel, use.level()));
+      if (after <= before) {
+        return Outcome.MISSED;
+      }
+      diver.setRemainingAir(after);
+      nextBreath.put(diver.uuid(), System.currentTimeMillis() + getConfig().breathCooldownMillis);
+      cue(diver.location().add(0D, 1D, 0D), FxCue.of(CUE), FxPriority.TRAIL, FxKind.AESTHETIC, diver,
+          (FxEmitter emitter) -> emitter.particle(Particles.BUBBLE, 4, 0.2D, 0.3D, 0.2D, 0.02D, 0D));
+      return Outcome.INSTANT;
+    }
     EntityDamageEvent e = context(EntityDamageEvent.class);
     if (e == null || e.damage() <= 0D) {
       return Outcome.MISSED;
@@ -106,7 +133,7 @@ public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
   }
 
   private void surface(PlayerRef player) {
-    if (player.remainingAir() < player.maximumAir()) {
+    if (player.isInWater() || player.remainingAir() < player.maximumAir()) {
       return;
     }
     Double held = breath.remove(player.uuid());
@@ -131,8 +158,12 @@ public final class BorrowedBreath extends PairAbility<BorrowedBreath.Config> {
     }
   }
 
-  @ConfigDescription("Borrowed Time also defers drowning damage, and what is left of it is forgiven when you surface.")
+  @ConfigDescription("Crouch underwater at half air or less to borrow another breath. Borrowed Time also delays drowning damage and forgives the remaining water debt when you surface.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Air ticks recovered by crouching at half air or below.", impact = "Higher values allow a longer dive.")
+    int[] airTicksByLevel = {120, 210, 300};
+    @ConfigDoc(value = "Milliseconds between voluntary breaths.", impact = "Higher values leave a longer gap between refills without delaying the drowning safeguard.")
+    long breathCooldownMillis = 30_000L;
     @ConfigDoc(value = "Share of each drowning hit deferred at levels 1, 2 and 3.", impact = "Higher values make long dives cheaper.")
     double[] deferShareByLevel = {0.25D, 0.4D, 0.6D};
     @ConfigDoc(value = "Borrowed Time pulses the deferred drowning damage is spread over.", impact = "Higher values leave more of it to forgive when you surface.")

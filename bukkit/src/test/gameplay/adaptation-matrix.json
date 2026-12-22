@@ -44,13 +44,11 @@
       "expectation": "Gain more armor the longer you sprint.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/agility/AgilityArmorUp.java",
       "sounds": [
-        "BLOCK_ANVIL_LAND",
-        "ITEM_ARMOR_EQUIP_IRON",
-        "ITEM_ARMOR_EQUIP_LEATHER",
-        "ITEM_ARMOR_EQUIP_NETHERITE"
+        "ITEM_ARMOR_EQUIP_ELYTRA",
+        "ITEM_ARMOR_EQUIP_LEATHER"
       ],
       "particles": [
-        "END_ROD"
+        "BLOCK_CRACK"
       ],
       "feedbackPresets": []
     },
@@ -164,12 +162,16 @@
         "kind": "always"
       },
       "triggers": [
-        "EntityExhaustionEvent"
+        "EntityExhaustionEvent",
+        "PlayerDeathEvent",
+        "PlayerToggleSprintEvent"
       ],
       "expectation": "Sprinting drains less saturation, letting you run further before hunger bites.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/agility/AgilityMarathoner.java",
       "sounds": [],
-      "particles": [],
+      "particles": [
+        "DUST_COLOR_TRANSITION"
+      ],
       "feedbackPresets": []
     },
     {
@@ -188,9 +190,8 @@
       "expectation": "Timed sneak before landing converts part of fall damage into hunger cost.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/agility/AgilityRollLanding.java",
       "sounds": [
-        "BLOCK_NOTE_BLOCK_HAT",
-        "BLOCK_NOTE_BLOCK_PLING",
         "BLOCK_WOOL_BREAK",
+        "BLOCK_WOOL_STEP",
         "ENTITY_PLAYER_SMALL_FALL",
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],
@@ -273,7 +274,6 @@
       "expectation": "Jump toward a fence to clear it.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/agility/AgilityVault.java",
       "sounds": [
-        "ENTITY_PHANTOM_FLAP",
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],
       "particles": [
@@ -297,13 +297,10 @@
       "expectation": "Hold shift while mid-air against a wall to latch, then release shift to jump.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/agility/AgilityWallJump.java",
       "sounds": [
-        "BLOCK_LADDER_STEP",
-        "ITEM_ARMOR_EQUIP_CHAIN",
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],
       "particles": [
-        "BLOCK_CRACK",
-        "SMOKE"
+        "END_ROD"
       ],
       "feedbackPresets": []
     },
@@ -329,14 +326,13 @@
       "expectation": "Get faster the longer you sprint.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/agility/AgilityWindUp.java",
       "sounds": [
-        "BLOCK_FIRE_AMBIENT",
-        "ENTITY_BLAZE_SHOOT",
+        "ENTITY_PLAYER_ATTACK_SWEEP",
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],
       "particles": [
-        "FLAME",
-        "SMOKE",
-        "SOUL_FIRE_FLAME"
+        "BLOCK_CRACK",
+        "CLOUD",
+        "SMOKE"
       ],
       "feedbackPresets": []
     },
@@ -478,21 +474,21 @@
       "class": "ArchitectGravityShift",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/architect/ArchitectGravityShift.java",
       "availability": {
-        "kind": "feature",
-        "feature": "GRAVITY_FRAMES"
+        "kind": "always"
       },
       "triggers": [
         "EntityDamageEvent",
         "PlayerChangedWorldEvent",
         "PlayerDeathEvent",
+        "PlayerInteractEvent",
         "PlayerQuitEvent",
         "tick"
       ],
       "expectation": "Turn your own gravity onto a wall or the ceiling with the arrow keys.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/architect/ArchitectGravityShift.java",
       "sounds": [
-        "BLOCK_BEACON_DEACTIVATE",
-        "BLOCK_BEACON_POWER_SELECT",
+        "BLOCK_CONDUIT_ACTIVATE",
+        "BLOCK_CONDUIT_DEACTIVATE",
         "BLOCK_NOTE_BLOCK_BASS",
         "BLOCK_NOTE_BLOCK_BELL"
       ],
@@ -524,15 +520,14 @@
         "BLOCK_BEACON_DEACTIVATE",
         "BLOCK_DEEPSLATE_BREAK",
         "BLOCK_DEEPSLATE_PLACE",
+        "BLOCK_NOTE_BLOCK_HAT",
         "BLOCK_RESPAWN_ANCHOR_CHARGE",
         "BLOCK_SCULK_CATALYST_BREAK"
       ],
       "particles": [
         "ASH"
       ],
-      "feedbackPresets": [
-        "chargeRing"
-      ]
+      "feedbackPresets": []
     },
     {
       "skill": "architect",
@@ -567,6 +562,7 @@
       },
       "triggers": [
         "BlockPlaceEvent",
+        "PlayerInteractEvent",
         "PlayerQuitEvent",
         "PlayerToggleSneakEvent",
         "tick"
@@ -575,7 +571,8 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/architect/ArchitectPlacement.java",
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_PLACE",
-        "BLOCK_DISPENSER_FAIL"
+        "BLOCK_DISPENSER_FAIL",
+        "BLOCK_STONE_PLACE"
       ],
       "particles": [],
       "feedbackPresets": []
@@ -928,8 +925,8 @@
       "expectation": "Axe hits on blocking foes disable their shield longer and deal bonus damage.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/axe/AxeShieldSplitter.java",
       "sounds": [
-        "ITEM_AXE_STRIP",
-        "ITEM_SHIELD_BREAK"
+        "BLOCK_WOOD_BREAK",
+        "ITEM_AXE_STRIP"
       ],
       "particles": [
         "CRIT"
@@ -949,12 +946,8 @@
       ],
       "expectation": "Axe hits shred a target's armor in stacking layers that fade over time.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/axe/AxeSunder.java",
-      "sounds": [
-        "ITEM_SHIELD_BREAK"
-      ],
-      "particles": [
-        "CRIT"
-      ],
+      "sounds": [],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -1007,13 +1000,10 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/axe/AxeWoodVeinminer.java",
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_CHIME",
-        "BLOCK_WOOD_BREAK",
-        "ENTITY_RAVAGER_STUNNED",
         "ITEM_AXE_STRIP",
         "UI_TOAST_CHALLENGE_COMPLETE"
       ],
       "particles": [
-        "BLOCK_CRACK",
         "TOTEM"
       ],
       "feedbackPresets": []
@@ -1043,7 +1033,6 @@
         "ITEM_SHIELD_BLOCK"
       ],
       "particles": [
-        "CLOUD",
         "END_ROD"
       ],
       "feedbackPresets": []
@@ -1064,7 +1053,6 @@
       "expectation": "Sprint, jump, and land a shielded crit to unleash a bash shockwave.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/blocking/BlockingBulwarkBash.java",
       "sounds": [
-        "BLOCK_ANVIL_PLACE",
         "ENTITY_GENERIC_EXPLODE",
         "ENTITY_PLAYER_ATTACK_SWEEP",
         "ITEM_SHIELD_BLOCK",
@@ -1073,7 +1061,6 @@
       "particles": [
         "CLOUD",
         "CRIT",
-        "FLASH",
         "SWEEP_ATTACK"
       ],
       "feedbackPresets": []
@@ -1144,7 +1131,9 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/blocking/BlockingHorseArmorer.java",
       "sounds": [
         "BLOCK_ANVIL_USE",
-        "ENTITY_HORSE_SADDLE"
+        "BLOCK_WOOL_PLACE",
+        "ITEM_ARMOR_EQUIP_IRON",
+        "ITEM_ARMOR_EQUIP_LEATHER"
       ],
       "particles": [
         "CRIT",
@@ -1252,14 +1241,12 @@
       "expectation": "Raise your shield in the instant before a hit lands to negate it and stagger the attacker.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/blocking/BlockingPerfectGuard.java",
       "sounds": [
-        "BLOCK_AMETHYST_BLOCK_RESONATE",
         "BLOCK_ANVIL_LAND",
-        "ITEM_SHIELD_BLOCK",
-        "ITEM_TRIDENT_RETURN"
+        "BLOCK_BELL_USE",
+        "ITEM_SHIELD_BLOCK"
       ],
       "particles": [
-        "CRIT",
-        "END_ROD"
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -1280,9 +1267,10 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/blocking/BlockingPhalanxCrafter.java",
       "sounds": [
         "BLOCK_ANVIL_USE",
-        "BLOCK_BEACON_ACTIVATE",
         "BLOCK_NOTE_BLOCK_BASS",
-        "ITEM_ARMOR_EQUIP_LEATHER",
+        "BLOCK_WOOD_PLACE",
+        "BLOCK_WOOL_PLACE",
+        "ITEM_ARMOR_EQUIP_NETHERITE",
         "ITEM_SHIELD_BLOCK"
       ],
       "particles": [
@@ -1712,12 +1700,11 @@
       ],
       "expectation": "Melee attacks apply stacking slowness at the cost of hunger, with PvP caps.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/chronos/ChronosAberrantTouch.java",
-      "sounds": [
-        "BLOCK_AMETHYST_BLOCK_RESONATE",
-        "BLOCK_RESPAWN_ANCHOR_DEPLETE"
-      ],
+      "sounds": [],
       "particles": [
-        "SCULK_SOUL"
+        "DUST",
+        "SCULK_SOUL",
+        "WAX_OFF"
       ],
       "feedbackPresets": []
     },
@@ -1733,17 +1720,16 @@
         "PlayerQuitEvent",
         "tick"
       ],
-      "expectation": "Passively accelerate time around you, occasionally growing nearby crops and speeding furnaces and brewing stands.",
+      "expectation": "Passively accelerate time around you, steadily growing nearby crops and speeding furnaces and brewing stands.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/chronos/ChronosAccelerate.java",
       "sounds": [
-        "BLOCK_AMETHYST_BLOCK_CHIME"
+        "BLOCK_AMETHYST_BLOCK_CHIME",
+        "BLOCK_LEVER_CLICK"
       ],
       "particles": [
-        "COMPOSTER",
         "ENCHANT",
         "SMOKE",
-        "SPLASH",
-        "VILLAGER_HAPPY"
+        "SPLASH"
       ],
       "feedbackPresets": []
     },
@@ -1851,18 +1837,11 @@
         "PlayerToggleSneakEvent",
         "tick"
       ],
-      "expectation": "Click with a clock to rewind to a recent snapshot with health and hunger restored.",
+      "expectation": "Pay stored bottle time to retrace up to fifteen seconds, including health and hunger.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/chronos/ChronosInstantRecallConfig.java",
       "sounds": [],
-      "particles": [
-        "END_ROD",
-        "FLASH",
-        "ITEM_CRACK",
-        "TOTEM"
-      ],
-      "feedbackPresets": [
-        "chargeRing"
-      ]
+      "particles": [],
+      "feedbackPresets": []
     },
     {
       "skill": "chronos",
@@ -1928,16 +1907,16 @@
         "EntityTargetEvent",
         "PlayerChangedWorldEvent",
         "PlayerDeathEvent",
+        "PlayerMoveEvent",
         "PlayerQuitEvent",
         "PlayerRespawnEvent",
         "PlayerSwapHandItemsEvent",
         "PlayerTeleportEvent",
         "tick"
       ],
-      "expectation": "Sneak and swap hands to mark a moment in time, then do it again within the window to snap back with health and hunger restored. With the Adapt client mod, one press runs you back along your last seconds and restores the health you had then.",
+      "expectation": "Rewind a nonlethal hit that crosses your chosen health threshold. Sneak and swap hands to mark and return manually, or use one press on motion-enabled servers.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/chronos/ChronosRewind.java",
       "sounds": [
-        "BLOCK_AMETHYST_CLUSTER_PLACE",
         "ENTITY_ENDERMAN_TELEPORT"
       ],
       "particles": [
@@ -1969,13 +1948,13 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/chronos/ChronosStasisField.java",
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_BREAK",
+        "BLOCK_AMETHYST_BLOCK_CHIME",
         "BLOCK_AMETHYST_BLOCK_RESONATE",
-        "BLOCK_AMETHYST_CLUSTER_BREAK",
-        "BLOCK_GLASS_PLACE"
+        "BLOCK_AMETHYST_CLUSTER_BREAK"
       ],
       "particles": [
-        "END_ROD",
-        "WAX_ON"
+        "DUST",
+        "END_ROD"
       ],
       "feedbackPresets": []
     },
@@ -1988,10 +1967,11 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageByEntityEvent",
         "ProjectileHitEvent",
         "ProjectileLaunchEvent"
       ],
-      "expectation": "Replays your last projectile action shortly after firing at reduced power.",
+      "expectation": "A shade repeats a melee hit or projectile. Sneak-hit with an offhand clock to pull the target back after two seconds.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/chronos/ChronosTemporalEcho.java",
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_CHIME",
@@ -2029,6 +2009,7 @@
         "BLOCK_BEACON_DEACTIVATE"
       ],
       "particles": [
+        "DUST",
         "ENCHANT",
         "END_ROD",
         "FLASH",
@@ -2221,7 +2202,8 @@
       "triggers": [
         "CraftItemEvent",
         "ItemCraftedEvent",
-        "PrepareItemCraftEvent"
+        "PrepareItemCraftEvent",
+        "PrepareResultEvent"
       ],
       "expectation": "Each crafted tool and armor piece independently rolls variable bonus durability, a minor beneficial enchantment, and a full-level attribute bonus.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/crafting/CraftingMasterwork.java",
@@ -2301,19 +2283,9 @@
       "expectation": "Craft Mob Skulls using materials surrounding a Bone Block.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/crafting/CraftingSkulls.java",
       "sounds": [
-        "BLOCK_BONE_BLOCK_PLACE",
-        "ENTITY_CREEPER_PRIMED",
-        "ENTITY_ENDER_DRAGON_GROWL",
-        "ENTITY_SKELETON_AMBIENT",
-        "ENTITY_WITHER_SPAWN",
-        "ENTITY_ZOMBIE_AMBIENT",
-        "PARTICLE_SOUL_ESCAPE"
+        "BLOCK_BONE_BLOCK_PLACE"
       ],
-      "particles": [
-        "REVERSE_PORTAL",
-        "SMOKE",
-        "SOUL"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -2353,8 +2325,7 @@
         "kind": "always"
       },
       "triggers": [
-        "CraftItemEvent",
-        "ItemCraftedEvent"
+        "CraftItemEvent"
       ],
       "expectation": "Crafts using at least three different materials have a chance to refund one ingredient unit.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/crafting/CraftingThriftyHands.java",
@@ -2385,8 +2356,7 @@
         "BLOCK_ENCHANTMENT_TABLE_USE"
       ],
       "particles": [
-        "CRIT",
-        "ENCHANT"
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -2461,12 +2431,10 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/discovery/DiscoveryBetterMending.java",
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_CHIME",
-        "BLOCK_ANVIL_USE",
         "ENTITY_EXPERIENCE_ORB_PICKUP"
       ],
       "particles": [
-        "ENCHANT",
-        "TOTEM"
+        "GLOW"
       ],
       "feedbackPresets": [
         "failFizzle"
@@ -2512,11 +2480,9 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/discovery/DiscoveryFieldNotes.java",
       "sounds": [
         "ENTITY_EXPERIENCE_ORB_PICKUP",
-        "UI_TOAST_CHALLENGE_COMPLETE"
+        "ITEM_BOOK_PAGE_TURN"
       ],
-      "particles": [
-        "TOTEM"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -2636,7 +2602,7 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/discovery/DiscoveryTrailblazer.java",
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_CHIME",
-        "ENTITY_PLAYER_LEVELUP"
+        "ITEM_BOOK_PAGE_TURN"
       ],
       "particles": [],
       "feedbackPresets": []
@@ -2655,12 +2621,11 @@
       "expectation": "Gaining vanilla experience adds XP to random skills.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/discovery/DiscoveryUnity.java",
       "sounds": [
-        "BLOCK_AMETHYST_BLOCK_CHIME",
         "UI_TOAST_CHALLENGE_COMPLETE"
       ],
       "particles": [
-        "REVERSE_PORTAL",
-        "WAX_ON"
+        "END_ROD",
+        "REVERSE_PORTAL"
       ],
       "feedbackPresets": []
     },
@@ -2708,10 +2673,7 @@
       ],
       "expectation": "Gain passive armor based on nearby block hardness.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/discovery/DiscoveryArmor.java",
-      "sounds": [
-        "BLOCK_AMETHYST_BLOCK_STEP",
-        "BLOCK_STONE_PLACE"
-      ],
+      "sounds": [],
       "particles": [
         "CRIT"
       ],
@@ -2760,7 +2722,9 @@
       "expectation": "Reduce anvil XP cost when combining, repairing, and renaming.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/enchanting/EnchantingAnvilSavant.java",
       "sounds": [],
-      "particles": [],
+      "particles": [
+        "DUST_COLOR_TRANSITION"
+      ],
       "feedbackPresets": []
     },
     {
@@ -2831,8 +2795,8 @@
         "ENTITY_PLAYER_LEVELUP"
       ],
       "particles": [
-        "SMOKE",
-        "VILLAGER_HAPPY"
+        "GLOW",
+        "SMOKE"
       ],
       "feedbackPresets": []
     },
@@ -3013,11 +2977,11 @@
         "kind": "always"
       },
       "triggers": [
-        "PlayerDeathEvent",
         "PlayerInteractEvent",
         "PlayerJoinEvent",
         "PlayerQuitEvent",
-        "PlayerRespawnEvent"
+        "PlayerRespawnEvent",
+        "SoulDropsEvent"
       ],
       "expectation": "Sneak-right-click an anvil to soul-link an enchanted item so it survives death for an XP cost.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/enchanting/EnchantingSoulLink.java",
@@ -3296,8 +3260,7 @@
         "CRIT",
         "ELECTRIC_SPARK",
         "ENCHANT",
-        "SMOKE",
-        "WAX_ON"
+        "SMOKE"
       ],
       "feedbackPresets": []
     },
@@ -3316,11 +3279,11 @@
       "expectation": "Mining can emit seismic pings that temporarily reveal a nearby ore block.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/excavation/ExcavationSeismicPing.java",
       "sounds": [
-        "BLOCK_AMETHYST_BLOCK_CHIME",
-        "BLOCK_NOTE_BLOCK_BIT",
-        "BLOCK_NOTE_BLOCK_HAT"
+        "BLOCK_DEEPSLATE_PLACE"
       ],
-      "particles": [],
+      "particles": [
+        "BLOCK_CRACK"
+      ],
       "feedbackPresets": []
     },
     {
@@ -3522,7 +3485,9 @@
       "expectation": "Lets you bind copper golems and strengthens them with extra health, carry capacity and speed, plus armor from their patina.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/golemancy/GolemCopperFrame.java",
       "sounds": [],
-      "particles": [],
+      "particles": [
+        "ELECTRIC_SPARK"
+      ],
       "feedbackPresets": []
     },
     {
@@ -3585,8 +3550,15 @@
       ],
       "expectation": "Golems bound with a Guardian Core defend their home, you or a Guard Node's area, and shield you as the core grows stronger.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/golemancy/GolemGuardianCore.java",
-      "sounds": [],
-      "particles": [],
+      "sounds": [
+        "ENTITY_IRON_GOLEM_REPAIR",
+        "ENTITY_IRON_GOLEM_STEP"
+      ],
+      "particles": [
+        "BLOCK_CRACK",
+        "GLOW",
+        "WAX_ON"
+      ],
       "feedbackPresets": []
     },
     {
@@ -3623,8 +3595,14 @@
       ],
       "expectation": "Lets you bind iron golems and strengthens them with extra health, armor and attack, stronger ingot repairs, sweeping punches and a full-size Colossus Form.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/golemancy/GolemIronFrame.java",
-      "sounds": [],
-      "particles": [],
+      "sounds": [
+        "ENTITY_GENERIC_EXPLODE",
+        "ENTITY_IRON_GOLEM_ATTACK",
+        "ENTITY_IRON_GOLEM_REPAIR"
+      ],
+      "particles": [
+        "BLOCK_CRACK"
+      ],
       "feedbackPresets": []
     },
     {
@@ -3659,7 +3637,10 @@
       "expectation": "Infuse a Masterwork Heart at the Animus Plinth and slot it into a golem for an extra rune slot, more health, a second core and stronger runes.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/golemancy/GolemMasterwork.java",
       "sounds": [],
-      "particles": [],
+      "particles": [
+        "GLOW",
+        "WAX_ON"
+      ],
       "feedbackPresets": []
     },
     {
@@ -3820,21 +3801,8 @@
       ],
       "expectation": "Pack your bound golems into Dormant Golem blocks with the Crook and place the block to wake them anywhere, with their cores, runes, cargo and health intact.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/golemancy/GolemStasis.java",
-      "sounds": [
-        "BLOCK_AMETHYST_BLOCK_RESONATE",
-        "BLOCK_BEACON_ACTIVATE",
-        "BLOCK_FIRE_EXTINGUISH",
-        "BLOCK_RESPAWN_ANCHOR_CHARGE",
-        "BLOCK_RESPAWN_ANCHOR_DEPLETE"
-      ],
-      "particles": [
-        "ASH",
-        "END_ROD",
-        "REVERSE_PORTAL",
-        "SMOKE",
-        "SNOWFLAKE",
-        "WAX_ON"
-      ],
+      "sounds": [],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -3879,12 +3847,10 @@
       "expectation": "Craft Cobwebs from String in a Crafting Table.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/herbalism/HerbalismCraftableCobweb.java",
       "sounds": [
-        "BLOCK_WOOL_BREAK",
-        "ENTITY_PLAYER_LEVELUP"
+        "BLOCK_WOOL_BREAK"
       ],
       "particles": [
-        "END_ROD",
-        "VILLAGER_HAPPY"
+        "WHITE_ASH"
       ],
       "feedbackPresets": []
     },
@@ -3979,12 +3945,9 @@
       "expectation": "Consuming food gives you more saturation.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/herbalism/HerbalismHungryHippo.java",
       "sounds": [
-        "BLOCK_AMETHYST_BLOCK_CHIME",
-        "BLOCK_NOTE_BLOCK_CHIME",
-        "BLOCK_POINTED_DRIPSTONE_LAND"
+        "BLOCK_AMETHYST_BLOCK_CHIME"
       ],
       "particles": [
-        "COMPOSTER",
         "WAX_ON"
       ],
       "feedbackPresets": []
@@ -4004,11 +3967,10 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/herbalism/HerbalismHungryShield.java",
       "sounds": [
         "BLOCK_GRASS_BREAK",
-        "BLOCK_NOTE_BLOCK_BASS",
-        "ITEM_SHIELD_BLOCK"
+        "ENTITY_GENERIC_EAT"
       ],
       "particles": [
-        "CRIT",
+        "ITEM_CRACK",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -4051,11 +4013,9 @@
       "expectation": "Craft Mushroom Blocks from Mushrooms in a Crafting Table.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/herbalism/HerbalismCraftableMushroomBlocks.java",
       "sounds": [
-        "BLOCK_FUNGUS_PLACE",
-        "ENTITY_PLAYER_LEVELUP"
+        "BLOCK_FUNGUS_PLACE"
       ],
       "particles": [
-        "END_ROD",
         "SPORE_BLOSSOM_AIR"
       ],
       "feedbackPresets": []
@@ -4075,13 +4035,10 @@
       "expectation": "Craft Mycelium from Dirt and Mushrooms.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/herbalism/HerbalismMyconid.java",
       "sounds": [
-        "BLOCK_FUNGUS_PLACE",
-        "ENTITY_PLAYER_LEVELUP"
+        "BLOCK_ROOTED_DIRT_PLACE"
       ],
       "particles": [
-        "CRIMSON_SPORE",
-        "END_ROD",
-        "SPORE_BLOSSOM_AIR"
+        "CRIMSON_SPORE"
       ],
       "feedbackPresets": []
     },
@@ -4182,9 +4139,7 @@
         "SMOKE",
         "SPORE_BLOSSOM_AIR"
       ],
-      "feedbackPresets": [
-        "chargeRing"
-      ]
+      "feedbackPresets": []
     },
     {
       "skill": "herbalism",
@@ -4201,12 +4156,10 @@
       "expectation": "Craft Grass Blocks from Seeds and Dirt.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/herbalism/HerbalismTerralid.java",
       "sounds": [
-        "BLOCK_GRASS_BREAK",
-        "ENTITY_PLAYER_LEVELUP"
+        "BLOCK_GRASS_PLACE"
       ],
       "particles": [
-        "END_ROD",
-        "VILLAGER_HAPPY"
+        "COMPOSTER"
       ],
       "feedbackPresets": []
     },
@@ -4249,13 +4202,13 @@
       "expectation": "Deal bonus damage to and reap extra drops from large and boss-class mobs.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/hunter/HunterBigGameHunter.java",
       "sounds": [
-        "BLOCK_NOTE_BLOCK_CHIME",
+        "BLOCK_BONE_BLOCK_BREAK",
         "ENTITY_PLAYER_ATTACK_STRONG",
-        "ENTITY_PLAYER_LEVELUP"
+        "ENTITY_RAVAGER_STEP"
       ],
       "particles": [
-        "CRIT",
-        "GLOW"
+        "BLOCK_CRACK",
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -4362,7 +4315,8 @@
       },
       "triggers": [
         "EntityDamageEvent",
-        "PlayerDeathEvent"
+        "PlayerDeathEvent",
+        "PlayerFishEvent"
       ],
       "expectation": "Gain luck when struck, at the cost of hunger.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/hunter/HunterLuck.java",
@@ -4371,7 +4325,7 @@
         "ENTITY_EXPERIENCE_ORB_PICKUP"
       ],
       "particles": [
-        "VILLAGER_HAPPY"
+        "GLOW"
       ],
       "feedbackPresets": [
         "failFizzle"
@@ -4414,12 +4368,9 @@
       "expectation": "Gain regeneration when struck, at the cost of hunger.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/hunter/HunterRegen.java",
       "sounds": [
-        "BLOCK_AMETHYST_BLOCK_CHIME",
-        "ENTITY_PLAYER_LEVELUP"
+        "BLOCK_HONEY_BLOCK_SLIDE"
       ],
-      "particles": [
-        "HEART"
-      ],
+      "particles": [],
       "feedbackPresets": [
         "failFizzle"
       ]
@@ -4495,14 +4446,10 @@
       "expectation": "Gain speed when struck, at the cost of hunger.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/hunter/HunterSpeed.java",
       "sounds": [
-        "BLOCK_NOTE_BLOCK_HAT",
-        "BLOCK_NOTE_BLOCK_PLING",
-        "BLOCK_SAND_STEP",
-        "ENTITY_ENDER_DRAGON_FLAP"
+        "BLOCK_SAND_STEP"
       ],
       "particles": [
-        "CLOUD",
-        "SMOKE"
+        "BLOCK_CRACK"
       ],
       "feedbackPresets": []
     },
@@ -4555,7 +4502,6 @@
       ],
       "particles": [
         "GLOW",
-        "TOTEM",
         "VILLAGER_HAPPY"
       ],
       "feedbackPresets": []
@@ -4575,8 +4521,12 @@
       ],
       "expectation": "Your mace smashes shred the target's armor for a short time.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/kinetics/KineticsBreachwright.java",
-      "sounds": [],
-      "particles": [],
+      "sounds": [
+        "BLOCK_ANVIL_LAND"
+      ],
+      "particles": [
+        "BLOCK_CRACK"
+      ],
       "feedbackPresets": []
     },
     {
@@ -4639,9 +4589,12 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/kinetics/KineticsHeavyFrame.java",
       "sounds": [
         "BLOCK_CHAIN_BREAK",
-        "BLOCK_CHAIN_PLACE"
+        "ENTITY_PLAYER_ATTACK_KNOCKBACK"
       ],
-      "particles": [],
+      "particles": [
+        "BLOCK_CRACK",
+        "CLOUD"
+      ],
       "feedbackPresets": []
     },
     {
@@ -4659,9 +4612,14 @@
       "expectation": "Spear hits at sweet range pin the target with heavy slowness.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/kinetics/KineticsImpalePin.java",
       "sounds": [
-        "BLOCK_CHAIN_PLACE"
+        "BLOCK_CHAIN_PLACE",
+        "ENTITY_PLAYER_ATTACK_KNOCKBACK"
       ],
-      "particles": [],
+      "particles": [
+        "BLOCK_CRACK",
+        "CLOUD",
+        "CRIT"
+      ],
       "feedbackPresets": []
     },
     {
@@ -4843,9 +4801,7 @@
       ],
       "expectation": "Passive bounciness preserves landing momentum. Slime, honey, and bed landings grant a short springload bonus.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/kinetics/KineticsRubberSoul.java",
-      "sounds": [
-        "BLOCK_SLIME_BLOCK_FALL"
-      ],
+      "sounds": [],
       "particles": [
         "ITEM_SLIME"
       ],
@@ -4890,7 +4846,9 @@
       "expectation": "Sprint to cancel a level-scaled percentage of friction on every ground surface until you stop; press sneak to brake horizontally.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/kinetics/KineticsSurfaceSkate.java",
       "sounds": [],
-      "particles": [],
+      "particles": [
+        "CLOUD"
+      ],
       "feedbackPresets": []
     },
     {
@@ -4980,7 +4938,7 @@
         "ENTITY_BLAZE_DEATH"
       ],
       "particles": [
-        "HAPPY_VILLAGER"
+        "SMALL_FLAME"
       ],
       "feedbackPresets": []
     },
@@ -5006,8 +4964,8 @@
       ],
       "particles": [
         "CRIMSON_SPORE",
-        "FLAME",
-        "HAPPY_VILLAGER"
+        "ITEM_CRACK",
+        "SMALL_FLAME"
       ],
       "feedbackPresets": []
     },
@@ -5043,14 +5001,17 @@
         "kind": "always"
       },
       "triggers": [
+        "BlockIgniteEvent",
         "EntityDamageByEntityEvent",
         "EntityDamageEvent",
-        "EntityKnockbackEvent"
+        "EntityKnockbackEvent",
+        "tick"
       ],
       "expectation": "Cuts damage from ghast fireballs, explosions and the arrows of bow-carrying wither skeletons.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherGhastWard.java",
       "sounds": [
         "BLOCK_BEACON_DEACTIVATE",
+        "BLOCK_FIRE_EXTINGUISH",
         "ENTITY_GENERIC_EXPLODE",
         "ENTITY_WITHER_HURT",
         "ITEM_SHIELD_BLOCK"
@@ -5149,22 +5110,15 @@
         "BlockBreakEvent",
         "EntityDamageByEntityEvent",
         "EntityTargetEvent",
+        "ItemSpawnEvent",
         "PiglinBarterEvent",
         "PlayerInteractEvent"
       ],
       "expectation": "Nearby piglin bartering can yield extra or improved rolls.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/nether/NetherPiglinBroker.java",
-      "sounds": [
-        "BLOCK_AMETHYST_BLOCK_CHIME",
-        "ENTITY_EXPERIENCE_ORB_PICKUP",
-        "ENTITY_PIGLIN_ADMIRING_ITEM",
-        "UI_TOAST_CHALLENGE_COMPLETE"
-      ],
+      "sounds": [],
       "particles": [
-        "CRIT",
-        "END_ROD",
-        "FLASH",
-        "HAPPY_VILLAGER",
+        "GLOW",
         "WAX_ON"
       ],
       "feedbackPresets": []
@@ -5336,7 +5290,7 @@
         "BlockBreakEvent",
         "PlayerInteractEvent"
       ],
-      "expectation": "Right-click ores to chisel extra ore at a severe durability cost.",
+      "expectation": "Right-click natural ore to chisel one bonus drop per block at a heavy durability cost.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/pickaxe/PickaxeChisel.java",
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_CHIME",
@@ -5397,6 +5351,7 @@
         "BLOCK_NOTE_BLOCK_BASS"
       ],
       "particles": [
+        "DUST",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -5438,8 +5393,7 @@
       "expectation": "Gain a strong mining speed burst while mining obsidian with a diamond or netherite pickaxe.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/pickaxe/PickaxeObsidianRush.java",
       "sounds": [
-        "BLOCK_RESPAWN_ANCHOR_CHARGE",
-        "BLOCK_RESPAWN_ANCHOR_DEPLETE"
+        "BLOCK_GLASS_BREAK"
       ],
       "particles": [
         "BLOCK_CRACK"
@@ -5606,9 +5560,8 @@
       "expectation": "Your pickaxe refuses to break, surviving at 1 durability.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/pickaxe/PickaxeUnbreakablePact.java",
       "sounds": [
-        "BLOCK_AMETHYST_BLOCK_RESONATE",
-        "BLOCK_ANVIL_PLACE",
-        "ITEM_TRIDENT_RETURN"
+        "BLOCK_ANVIL_LAND",
+        "BLOCK_CHAIN_PLACE"
       ],
       "particles": [
         "CRIT",
@@ -5657,10 +5610,7 @@
       ],
       "expectation": "Shoot dropped items with projectiles to pull them straight into your inventory.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/ranged/RangedFetchShot.java",
-      "sounds": [
-        "ENTITY_ARROW_HIT_PLAYER",
-        "ENTITY_ITEM_PICKUP"
-      ],
+      "sounds": [],
       "particles": [],
       "feedbackPresets": []
     },
@@ -5679,8 +5629,7 @@
       "expectation": "Projectiles have a chance to apply levitation to targets.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/ranged/RangedFloaters.java",
       "sounds": [
-        "BLOCK_NOTE_BLOCK_CHIME",
-        "ENTITY_SHULKER_SHOOT"
+        "ENTITY_PHANTOM_FLAP"
       ],
       "particles": [
         "END_ROD"
@@ -5814,8 +5763,7 @@
         "ENTITY_ARROW_HIT"
       ],
       "particles": [
-        "CRIT",
-        "ENCHANT"
+        "DUST"
       ],
       "feedbackPresets": [
         "learnCelebration"
@@ -5857,10 +5805,7 @@
       ],
       "expectation": "Chance to recover arrows after hitting or killing an enemy.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/ranged/RangedArrowRecovery.java",
-      "sounds": [
-        "ENTITY_EXPERIENCE_ORB_PICKUP",
-        "ENTITY_ITEM_PICKUP"
-      ],
+      "sounds": [],
       "particles": [],
       "feedbackPresets": []
     },
@@ -5882,15 +5827,13 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/ranged/RangedRicochetBolt.java",
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_CHIME",
-        "BLOCK_AMETHYST_BLOCK_HIT",
-        "BLOCK_ANVIL_HIT",
         "BLOCK_FIRE_EXTINGUISH",
         "BLOCK_NOTE_BLOCK_BELL",
         "ENTITY_ARROW_HIT"
       ],
       "particles": [
+        "BLOCK_CRACK",
         "CRIT",
-        "ELECTRIC_SPARK",
         "FIREWORK",
         "SMOKE"
       ],
@@ -5911,6 +5854,7 @@
         "PlayerDeathEvent",
         "PlayerDropItemEvent",
         "PlayerInteractEvent",
+        "PlayerInventorySlotChangeEvent",
         "PlayerItemHeldEvent",
         "PlayerQuitEvent",
         "PlayerStopUsingItemEvent",
@@ -5968,9 +5912,7 @@
         "SMOKE",
         "WHITE_ASH"
       ],
-      "feedbackPresets": [
-        "chargeRing"
-      ]
+      "feedbackPresets": []
     },
     {
       "skill": "rift",
@@ -6164,8 +6106,10 @@
         "kind": "always"
       },
       "triggers": [
+        "EntityDamageEvent",
         "PlayerInteractEvent",
         "PlayerJoinEvent",
+        "PlayerMoveEvent",
         "PlayerQuitEvent",
         "recipe"
       ],
@@ -6357,9 +6301,7 @@
       ],
       "expectation": "While wet you slowly regenerate and take reduced damage, and the buff lingers briefly after you dry off.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/seaborrne/SeaborneBrineSkin.java",
-      "sounds": [
-        "ITEM_SHIELD_BLOCK"
-      ],
+      "sounds": [],
       "particles": [
         "GLOW",
         "SPLASH"
@@ -6478,11 +6420,11 @@
       "expectation": "Tap sneak while swimming to burst forward on a jet of water. Costs hunger and consumes a charge.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/seaborrne/SeaborneHydroJet.java",
       "sounds": [
-        "ENTITY_DOLPHIN_SPLASH",
         "ENTITY_PLAYER_SPLASH"
       ],
       "particles": [
-        "SPLASH"
+        "BUBBLE",
+        "DUST"
       ],
       "feedbackPresets": [
         "failFizzle"
@@ -6503,10 +6445,7 @@
       ],
       "expectation": "Taking damage underwater bursts an ink cloud that blinds hostiles and briefly hides you from drowned and guardians.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/seaborrne/SeaborneInkVeil.java",
-      "sounds": [
-        "BLOCK_CONDUIT_DEACTIVATE",
-        "ENTITY_DOLPHIN_SPLASH"
-      ],
+      "sounds": [],
       "particles": [
         "SQUID_INK"
       ],
@@ -6652,11 +6591,9 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/seaborrne/SeaborneTidecaller.java",
       "sounds": [
         "ENTITY_DOLPHIN_SPLASH",
-        "ENTITY_PLAYER_SPLASH",
         "ITEM_TRIDENT_RIPTIDE_2"
       ],
       "particles": [
-        "BUBBLE",
         "SPLASH"
       ],
       "feedbackPresets": [
@@ -6729,18 +6666,8 @@
       ],
       "expectation": "While Stealth reports you undetected, a strike on a mob below a max-health cap deals your weapon's damage times a multiplier, up to a cap.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthAssassinate.java",
-      "sounds": [
-        "BLOCK_SCULK_SHRIEKER_SHRIEK",
-        "ENTITY_PLAYER_ATTACK_CRIT",
-        "ITEM_TRIDENT_HIT",
-        "ITEM_TRIDENT_RETURN"
-      ],
-      "particles": [
-        "CRIT",
-        "DAMAGE_INDICATOR",
-        "SMOKE",
-        "SOUL"
-      ],
+      "sounds": [],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -6757,12 +6684,9 @@
       "expectation": "While Stealth reports you undetected, hits on pillagers, vindicators, and piglins can steal loot without a kill.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthCutpurse.java",
       "sounds": [
-        "ENTITY_ITEM_PICKUP",
-        "ENTITY_VILLAGER_NO"
+        "ENTITY_ITEM_PICKUP"
       ],
-      "particles": [
-        "ENCHANT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -6780,14 +6704,8 @@
       ],
       "expectation": "Requires Shadow Decoy. While your decoy is alive, double-tap sneak to swap places with it.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthDecoySwap.java",
-      "sounds": [
-        "ENTITY_ENDERMAN_TELEPORT",
-        "ENTITY_ILLUSIONER_MIRROR_MOVE"
-      ],
-      "particles": [
-        "REVERSE_PORTAL",
-        "SMOKE"
-      ],
+      "sounds": [],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -6800,19 +6718,14 @@
       },
       "triggers": [
         "EndermanAttackPlayerEvent",
-        "EntityTargetEvent",
-        "PlayerQuitEvent"
+        "EntityTargetEvent"
       ],
       "expectation": "Prevent Enderman aggression without wearing a pumpkin.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthEnderVeil.java",
       "sounds": [
-        "BLOCK_GLASS_BREAK",
-        "ENTITY_ENDERMAN_AMBIENT",
-        "ENTITY_ENDERMAN_STARE"
+        "ENTITY_ENDERMAN_AMBIENT"
       ],
       "particles": [
-        "PORTAL",
-        "REVERSE_PORTAL",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -6839,14 +6752,10 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthGhostArmor.java",
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_CHIME",
-        "BLOCK_ANVIL_LAND",
-        "BLOCK_GLASS_BREAK",
-        "ITEM_SHIELD_BREAK"
+        "BLOCK_GLASS_BREAK"
       ],
       "particles": [
-        "CRIT",
-        "END_ROD",
-        "WAX_ON"
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -6868,20 +6777,14 @@
       "expectation": "Stopping sneak spawns a short-lived shadow decoy that pulls your current aggro.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthShadowDecoy.java",
       "sounds": [
-        "BLOCK_SCULK_SENSOR_CLICKING",
-        "ENTITY_ENDERMAN_TELEPORT",
-        "ENTITY_ILLUSIONER_MIRROR_MOVE",
+        "BLOCK_WOOL_BREAK",
         "ENTITY_PLAYER_ATTACK_SWEEP",
         "ENTITY_PLAYER_HURT",
-        "ITEM_ARMOR_EQUIP_LEATHER"
+        "ITEM_ARMOR_EQUIP_LEATHER",
+        "ITEM_SHIELD_BLOCK"
       ],
       "particles": [
-        "CAMPFIRE_COSY_SMOKE",
-        "CRIT",
-        "END_ROD",
-        "REVERSE_PORTAL",
-        "SMOKE",
-        "SOUL"
+        "SMOKE"
       ],
       "feedbackPresets": []
     },
@@ -6904,14 +6807,9 @@
       ],
       "expectation": "Remain sneaking and undetected to become invisible; acting, taking damage, or standing ends the meld.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthShadowmeld.java",
-      "sounds": [
-        "BLOCK_SCULK_SENSOR_CLICKING",
-        "BLOCK_SCULK_SENSOR_CLICKING_STOP",
-        "PARTICLE_SOUL_ESCAPE"
-      ],
+      "sounds": [],
       "particles": [
-        "SMOKE",
-        "SQUID_INK"
+        "SMOKE"
       ],
       "feedbackPresets": []
     },
@@ -6933,21 +6831,11 @@
       "expectation": "Core stealth detection. Sneaking uses observer awareness, while invisibility or an active Shadow Decoy always counts as undetected.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthCore.java",
       "sounds": [
-        "BLOCK_BEACON_POWER_SELECT",
         "BLOCK_NOTE_BLOCK_PLING",
-        "BLOCK_SCULK_SENSOR_CLICKING",
-        "BLOCK_SCULK_SHRIEKER_SHRIEK",
-        "ENTITY_ILLUSIONER_CAST_SPELL",
-        "ENTITY_PLAYER_ATTACK_CRIT",
-        "ITEM_TRIDENT_HIT"
+        "ENTITY_PLAYER_ATTACK_CRIT"
       ],
       "particles": [
-        "CRIT",
-        "DAMAGE_INDICATOR",
-        "FLASH",
-        "SMOKE",
-        "SOUL",
-        "SWEEP_ATTACK"
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -6967,13 +6855,9 @@
       "expectation": "Sneak while holding gunpowder in either hand to cast a smoke cloud that conceals players, blinds living entities, and clears mob aggression.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthSmokePellet.java",
       "sounds": [
-        "BLOCK_FIRE_EXTINGUISH",
         "ENTITY_WITCH_THROW"
       ],
-      "particles": [
-        "CAMPFIRE_COSY_SMOKE",
-        "SMOKE"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -6993,13 +6877,9 @@
       "expectation": "Snatch dropped items instantly while sneaking.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthSnatch.java",
       "sounds": [
-        "BLOCK_AMETHYST_BLOCK_RESONATE",
-        "BLOCK_LAVA_POP",
         "ENTITY_ITEM_PICKUP"
       ],
-      "particles": [
-        "ENCHANT"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -7020,15 +6900,9 @@
       "expectation": "Gain speed while sneaking, up to the vanilla sneak-speed cap of full walk speed.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthSpeed.java",
       "sounds": [
-        "BLOCK_WOOL_STEP",
-        "ITEM_TRIDENT_RIPTIDE_1",
-        "PARTICLE_SOUL_ESCAPE"
+        "BLOCK_WOOL_STEP"
       ],
-      "particles": [
-        "ASH",
-        "CLOUD",
-        "SOUL"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -7066,13 +6940,8 @@
       ],
       "expectation": "Kills made while sneaking refund hunger and extend any active invisibility window.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthUmbralRecovery.java",
-      "sounds": [
-        "ENTITY_GENERIC_EAT"
-      ],
-      "particles": [
-        "SMOKE",
-        "VILLAGER_HAPPY"
-      ],
+      "sounds": [],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -7091,14 +6960,8 @@
       ],
       "expectation": "While sneaking, gain night vision, ignore blindness, and see invisible players outlined through Stealth Vision.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/stealth/StealthSight.java",
-      "sounds": [
-        "BLOCK_SCULK_SENSOR_CLICKING",
-        "ENTITY_ENDER_EYE_LAUNCH"
-      ],
-      "particles": [
-        "END_ROD",
-        "SMOKE"
-      ],
+      "sounds": [],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -7142,10 +7005,10 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/sword/SwordsBloodyBlade.java",
       "sounds": [
         "BLOCK_HONEY_BLOCK_SLIDE",
-        "ENTITY_PLAYER_ATTACK_CRIT",
-        "ENTITY_PLAYER_ATTACK_STRONG"
+        "ENTITY_PLAYER_ATTACK_CRIT"
       ],
       "particles": [
+        "DUST",
         "SMOKE"
       ],
       "feedbackPresets": []
@@ -7562,9 +7425,7 @@
         "ENTITY_ITEM_PICKUP",
         "ENTITY_WOLF_PANT"
       ],
-      "particles": [
-        "VILLAGER_HAPPY"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -7582,11 +7443,12 @@
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/taming/TamingGuardianInstinct.java",
       "sounds": [
         "ENTITY_WOLF_GROWL",
-        "ENTITY_WOLF_HURT",
-        "ITEM_SHIELD_BLOCK"
+        "ENTITY_WOLF_HURT"
       ],
       "particles": [
-        "CRIT"
+        "CLOUD",
+        "CRIT",
+        "ITEM_CRACK"
       ],
       "feedbackPresets": []
     },
@@ -7761,8 +7623,8 @@
       "expectation": "Animals you tame or breed keep a permanent bias toward better speed, jump, health, and safe fall distance.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/taming/TamingStableHand.java",
       "sounds": [
-        "BLOCK_NOTE_BLOCK_CHIME",
-        "ENTITY_HORSE_BREATHE"
+        "ENTITY_HORSE_BREATHE",
+        "ITEM_LEAD_TIED"
       ],
       "particles": [
         "HEART"
@@ -7862,11 +7724,13 @@
       "expectation": "Mobs you kill detonate in a blood nova that damages nearby hostile mobs.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/tragoul/TragoulCorpseExplosion.java",
       "sounds": [
-        "BLOCK_RESPAWN_ANCHOR_DEPLETE",
-        "ENTITY_GENERIC_EXPLODE"
+        "BLOCK_BONE_BLOCK_BREAK",
+        "BLOCK_RESPAWN_ANCHOR_DEPLETE"
       ],
       "particles": [
-        "DAMAGE_INDICATOR"
+        "BLOCK_CRACK",
+        "DAMAGE_INDICATOR",
+        "DUST"
       ],
       "feedbackPresets": []
     },
@@ -7880,6 +7744,7 @@
       },
       "triggers": [
         "EntityDamageByEntityEvent",
+        "EntityDamageEvent",
         "tick"
       ],
       "expectation": "Enemies that strike you are cursed with weakness, and slowness at higher levels.",
@@ -7940,10 +7805,7 @@
         "BLOCK_SCULK_CATALYST_BLOOM",
         "ENTITY_WITHER_SHOOT"
       ],
-      "particles": [
-        "SCULK_SOUL",
-        "SOUL"
-      ],
+      "particles": [],
       "feedbackPresets": []
     },
     {
@@ -7992,7 +7854,6 @@
       "particles": [
         "CRIT",
         "DUST",
-        "END_ROD",
         "SCULK_SOUL"
       ],
       "feedbackPresets": []
@@ -8086,6 +7947,7 @@
       "triggers": [
         "ChunkEntitiesEvent",
         "EntityDamageByEntityEvent",
+        "EntityDamageEvent",
         "EntityDeathEvent",
         "EntityTargetEvent",
         "PlayerChangedWorldEvent",
@@ -8203,7 +8065,8 @@
       "triggers": [
         "EntityDamageByEntityEvent",
         "EntityDamageEvent",
-        "PlayerInteractEvent"
+        "PlayerInteractEvent",
+        "PrePlayerAttackEntityEvent"
       ],
       "expectation": "Consecutive unarmed hits build combo stacks for increased punch damage.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/unarmed/UnarmedComboChain.java",
@@ -8289,14 +8152,11 @@
       "sounds": [
         "BLOCK_NOTE_BLOCK_BASEDRUM",
         "ENTITY_PLAYER_ATTACK_KNOCKBACK",
-        "ENTITY_PLAYER_ATTACK_SWEEP",
-        "ENTITY_PLAYER_HURT",
+        "ENTITY_PLAYER_SMALL_FALL",
         "ITEM_ARMOR_EQUIP_LEATHER"
       ],
       "particles": [
-        "CLOUD",
-        "CRIT",
-        "SMOKE"
+        "CLOUD"
       ],
       "feedbackPresets": []
     },
@@ -8344,12 +8204,12 @@
       "sounds": [
         "BLOCK_AMETHYST_BLOCK_BREAK",
         "BLOCK_AMETHYST_BLOCK_CHIME",
-        "BLOCK_AMETHYST_BLOCK_RESONATE"
+        "BLOCK_WOOL_PLACE"
       ],
       "particles": [
-        "ENCHANT",
-        "END_ROD",
-        "SMOKE"
+        "SMOKE",
+        "WAX_ON",
+        "WHITE_ASH"
       ],
       "feedbackPresets": []
     },
@@ -8377,12 +8237,11 @@
       "expectation": "Improved base unarmed damage.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/unarmed/UnarmedPower.java",
       "sounds": [
-        "ENTITY_PLAYER_ATTACK_STRONG",
-        "ENTITY_PLAYER_ATTACK_SWEEP"
+        "ENTITY_PLAYER_ATTACK_STRONG"
       ],
       "particles": [
-        "CRIT",
-        "SOUL"
+        "CLOUD",
+        "CRIT"
       ],
       "feedbackPresets": []
     },
@@ -8426,12 +8285,11 @@
       "expectation": "Bare-hand kills restore hunger and grant a short regeneration burst.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/unarmed/UnarmedSecondWind.java",
       "sounds": [
-        "ENTITY_GENERIC_EAT",
-        "ENTITY_PLAYER_LEVELUP"
+        "ENTITY_GENERIC_EAT"
       ],
       "particles": [
-        "HEART",
-        "WAX_ON"
+        "CLOUD",
+        "HEART"
       ],
       "feedbackPresets": []
     },
@@ -8456,7 +8314,6 @@
       ],
       "particles": [
         "CLOUD",
-        "EXPLOSION",
         "SMOKE",
         "SWEEP_ATTACK"
       ],
@@ -8477,17 +8334,13 @@
       "expectation": "Sprint punches with an empty main hand deal extra damage.",
       "expectationSource": "../content/src/main/java/art/arcane/adapt/content/adaptation/unarmed/UnarmedSuckerPunch.java",
       "sounds": [
-        "BLOCK_ANVIL_LAND",
         "BLOCK_BASALT_BREAK",
-        "ENTITY_GENERIC_EXPLODE",
         "ENTITY_PLAYER_ATTACK_CRIT",
         "ENTITY_PLAYER_ATTACK_STRONG",
-        "ITEM_SHIELD_BREAK",
-        "ITEM_TOTEM_USE"
+        "ITEM_SHIELD_BREAK"
       ],
       "particles": [
-        "CRIT",
-        "FLASH"
+        "CRIT"
       ],
       "feedbackPresets": []
     }

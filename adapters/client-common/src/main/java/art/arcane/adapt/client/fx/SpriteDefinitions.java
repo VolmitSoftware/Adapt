@@ -17,18 +17,24 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class SpriteDefinitions {
     /**
-     * Largest half-width in blocks a sprite reaches, near the vanilla smoke and poof sizes; a flat decal such as a ring
-     * or a slash a little more. Larger sizes in a definition, or a definition times its spawn scale, are clamped.
+     * Largest half-width in blocks a sprite reaches, near vanilla particle size; a flat decal such as a ring or a slash a
+     * little more. Larger sizes in a definition, or a definition times its spawn scale, are clamped: anything bigger is
+     * geometry, not a sprite.
      */
-    static final float MAX_SIZE = 0.5F;
-    static final float MAX_DECAL_SIZE = 0.6F;
+    static final float MAX_SIZE = 0.2F;
+    static final float MAX_DECAL_SIZE = 0.3F;
+    /**
+     * Sprites the protected Chronos shades draw with, and the cap each was drawn at before sprites were held to vanilla
+     * size; those looks never shrink.
+     */
+    private static final Map<Id, Float> PROTECTED = Map.of(Id.adapt("afterimage"), 0.5F);
     private static final Map<Id, Optional<Definition>> LOADED = new ConcurrentHashMap<>();
     private static volatile JsonObject index;
     private static volatile boolean enabled;
 
     /** One definition with its frame range in the sprite list. */
-    public record Definition(int first, int count, String motion, int lifetime, float sizeStart, float sizeEnd, String tint,
-                             boolean emissive) {
+    public record Definition(int first, int count, String motion, int lifetime, float sizeStart, float sizeEnd, float cap,
+                             String tint, boolean emissive) {
     }
 
     private SpriteDefinitions() {
@@ -68,21 +74,27 @@ public final class SpriteDefinitions {
         index = null;
     }
 
-    static Definition parse(JsonObject particle, JsonObject sets) {
+    static Definition parse(Id id, JsonObject particle, JsonObject sets) {
         JsonElement set = sets.get(particle.get("sprite").getAsString());
         if (set == null || !set.isJsonObject()) {
             return null;
         }
         JsonArray size = particle.has("size") ? particle.getAsJsonArray("size") : null;
         String motion = particle.has("motion") ? particle.get("motion").getAsString() : "drift";
-        float cap = cap(motion);
+        float cap = cap(id, motion);
         float start = Math.min(cap, size != null && size.size() > 0 ? size.get(0).getAsFloat() : 0.2F);
         float end = Math.min(cap, size != null && size.size() > 1 ? size.get(1).getAsFloat() : start);
         return new Definition(set.getAsJsonObject().get("first").getAsInt(), set.getAsJsonObject().get("count").getAsInt(),
                 motion,
-                particle.has("lifetime") ? Math.max(1, particle.get("lifetime").getAsInt()) : 20, start, end,
+                particle.has("lifetime") ? Math.max(1, particle.get("lifetime").getAsInt()) : 20, start, end, cap,
                 particle.has("tint") && !particle.get("tint").isJsonNull() ? particle.get("tint").getAsString() : "none",
                 particle.has("emissive") && particle.get("emissive").getAsBoolean());
+    }
+
+    /** The largest half-width the sprite {@code particle} of {@code motion} reaches. */
+    static float cap(Id particle, String motion) {
+        Float shade = PROTECTED.get(particle);
+        return shade != null ? shade : cap(motion);
     }
 
     /** The largest half-width a sprite of {@code motion} reaches. */
@@ -107,7 +119,7 @@ public final class SpriteDefinitions {
     private static Definition load(Id particle) {
         try {
             String text = ClientFx.asset(Id.of(particle.namespace(), "adapt_fx/particles/" + particle.path() + ".json"));
-            return text == null ? null : parse(JsonParser.parseString(text).getAsJsonObject(), sets());
+            return text == null ? null : parse(particle, JsonParser.parseString(text).getAsJsonObject(), sets());
         } catch (RuntimeException malformed) {
             return null;
         }

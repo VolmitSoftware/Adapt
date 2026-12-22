@@ -34,7 +34,9 @@ public interface ComponentPort {
       return;
     }
     item.setDamage(next);
-    player.setEquipment(slot, item);
+    if (player.equipment(slot).damage() != next) {
+      player.setEquipment(slot, item);
+    }
   }
 
   /** True when another plugin marks the item entity as not collectable (shop displays, holograms, NPC loot). */

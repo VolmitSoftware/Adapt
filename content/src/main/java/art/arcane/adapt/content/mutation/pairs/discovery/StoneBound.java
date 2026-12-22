@@ -56,7 +56,7 @@ public final class StoneBound extends WorldArmorBonus<StoneBound.Config> {
   @ConfigDescription("Stone Skin stacks raise World Armor's bonus from the rock around you.")
   public static class Config extends WorldArmorBonus.Config {
     @ConfigDoc(value = "World Armor raised per Stone Skin stack at levels 1, 2 and 3, as a share.", impact = "Higher values give more armor per stack.")
-    double[] perStackByLevel = {0.1D, 0.15D, 0.2D};
+    double[] perStackByLevel = {0.15D, 0.25D, 0.35D};
     @ConfigDoc(value = "Most Stone Skin stacks counted.", impact = "Higher values let long mining runs raise the armor further.")
     int maxStacks = 5;
 

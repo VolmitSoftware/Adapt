@@ -87,6 +87,7 @@ import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.event.block.BlockDropItemEvent;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -108,7 +109,7 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
   public SkillPickaxes() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFFAA00));
+    setColor(SkillMaterial.PICKAXE.primary());
     setInterval(2750);
     setIcon(Id.minecraft("netherite_pickaxe"));
     registerAdaptation(PickaxeChisel.ID, PickaxeChisel::new);
@@ -133,8 +134,8 @@ public class SkillPickaxes extends SimpleSkill<SkillPickaxes.Config> {
             List.of(PickaxeTunnelBore.ID, PickaxeDeepCore.ID, PickaxeObsidianRush.ID), Set.of())
         .upgrade(EternalPick.ID, EternalPick::new,
             List.of(PickaxeUnbreakablePact.ID, PickaxeRepairRhythm.ID, PickaxeStoneSkin.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("block.stone.break"), Id.minecraft("block.ancient_debris.break"),
-            Id.minecraft("block.lodestone.hit"), Id.minecraft("block.stone.hit")))
+        .sounds(SoundPalette.of(Id.minecraft("block.ancient_debris.break"), Id.minecraft("block.stone.break"),
+            Id.minecraft("block.tuff.break"), Id.minecraft("block.stone.hit")))
         .tint(Rgb.of(0xb8c2cc))
         .build());
     registerAdvancement(AdaptAdvancement.builder()

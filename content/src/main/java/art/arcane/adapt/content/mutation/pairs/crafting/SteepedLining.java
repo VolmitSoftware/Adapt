@@ -4,13 +4,26 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.item.Armor;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
+import art.arcane.adapt.content.adaptation.sword.SwordBladeLore;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.brewing.BrewFx;
+import art.arcane.adapt.content.mutation.signature.PairMessages;
+import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -18,44 +31,48 @@ import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
-import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Crafting leading Brewing, third ability: an armor piece crafted with a beneficial potion is steeped in it, and when
- * its wearer is hit the piece can give a few seconds of that effect.
+ * Crafting leading Brewing, third ability: an armor piece crafted with a beneficial potion is steeped in it. While worn
+ * it gives that effect continuously from a store that only drains while the piece is worn.
  */
 public final class SteepedLining extends PairAbility<SteepedLining.Config> {
   static final Id RECIPE = Id.adapt("crafting-steeped-lining");
-  private static final DataKey<String> STEEPED = DataKey.adapt("steeped_lining", DataCodecs.STRING);
+  private static final DataKey<String> STEEPED = DataKey.adapt("steeped_store", DataCodecs.STRING);
+  private static final DataKey<String> LORE = DataKey.adapt("steeped_store_lore", DataCodecs.STRING);
   private static final Id POTION = Id.minecraft("potion");
-  private static final Set<String> BENEFICIAL = Set.of("speed", "haste", "strength", "instant_health", "jump_boost",
-      "regeneration", "resistance", "fire_resistance", "water_breathing", "invisibility", "night_vision",
-      "health_boost", "absorption", "saturation", "luck", "slow_falling", "conduit_power", "dolphins_grace");
   private static final List<EquipmentSlot> WORN = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS,
       EquipmentSlot.FEET);
-  /** When each worn piece may give its effect again, kept through a quit so a relog does not reset it. */
-  private final Map<UUID, long[]> ready = new ConcurrentHashMap<>();
+  private static final double[] HEIGHTS = {1.7D, 1.3D, 0.8D, 0.2D};
+  private static final String[] ROMAN = {"I", "II", "III", "IV", "V"};
+  private static final long TICK_MILLIS = 2000L;
+  private static final long TICK_LENGTH = 50L;
+
+  /** Per player: when the pieces were last drained, and how many passes since the last drift. */
+  private final Map<UUID, long[]> passes = playerState();
 
   public SteepedLining(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_chestplate"));
+    setInterval(TICK_MILLIS);
     Set<Id> armor = new LinkedHashSet<>();
     for (String material : List.of("leather", "chainmail", "iron", "golden", "diamond", "netherite")) {
       for (String piece : List.of("helmet", "chestplate", "leggings", "boots")) {
@@ -68,113 +85,220 @@ public final class SteepedLining extends PairAbility<SteepedLining.Config> {
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.pc(byLevel(getConfig().chanceByLevel, level), 0), 1);
+    statLore(v, Format.f(byLevel(getConfig().storeMultiplierByLevel, level)), 1);
+    statLore(v, Format.f(getConfig().maxPotionsStored), 2);
+  }
+
+  @Override
+  protected boolean usesLearnerBoundTicking() {
+    return true;
   }
 
   @Override
   public void unregister() {
-    ready.clear();
+    passes.clear();
     super.unregister();
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerQuitEvent e) {
-    long now = System.currentTimeMillis();
-    ready.values().removeIf((long[] until) -> Arrays.stream(until).allMatch((long at) -> at <= now));
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(PrepareItemCraftEvent e) {
     if (RECIPE.equals(e.recipeKey())) {
-      ItemRef steeped = getActiveLevel(e.player()) > 0 ? steeped(e.matrix()) : null;
+      int level = getActiveLevel(e.player());
+      ItemRef steeped = level > 0 ? steeped(e.matrix(), level) : null;
       e.setResult(steeped == null ? AdaptApi.platform().host().items().empty() : steeped);
     }
   }
 
   @Handle(priority = EventPriority.HIGH)
   public void on(CraftItemEvent e) {
-    if (RECIPE.equals(e.recipeKey()) && steeped(e.matrix()) != null && !Refunds.takes(e)) {
+    if (RECIPE.equals(e.recipeKey()) && steeped(e.matrix(), 1) != null
+        && (!Refunds.takes(e) || !fire(e.player(), null, e.player().location(), false, e))) {
       e.setCancelled(true);
     }
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(EntityDamageByEntityEvent e) {
-    if (e.entity() instanceof PlayerRef player && steepedWorn(player) && getActiveLevel(player) > 0) {
-      fire(player, null, player.location(), false);
+  @Override
+  public Outcome run(BlockUse use) {
+    CraftItemEvent craft = context(CraftItemEvent.class);
+    ItemRef steeped = craft == null ? null : steeped(craft.matrix(), use.level());
+    if (steeped == null) {
+      return Outcome.MISSED;
+    }
+    craft.setCurrentItem(steeped);
+    Store store = Store.read(steeped.data().get(STEEPED));
+    play(use.player(), "steep", Refunds.bench(use.player()), BrewFx.color(store == null ? Id.minecraft("speed") : store.type()), 0);
+    return Outcome.QUIET;
+  }
+
+  @Override
+  public void onTick() {
+    for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
+      PlayerRef player = data.player();
+      if (player != null && player.isOnline()) {
+        AdaptApi.scheduler().runEntity(player, () -> wear(player));
+      }
     }
   }
 
-  private static boolean steepedWorn(PlayerRef player) {
-    for (EquipmentSlot slot : WORN) {
-      ItemRef piece = player.inventory().armor(slot);
-      if (piece != null && !piece.isEmpty() && piece.data().get(STEEPED) != null) {
-        return true;
+  /** Drains and renews every steeped piece {@code player} wears, once per effect type. */
+  private void wear(PlayerRef player) {
+    if (getActiveLevel(player) <= 0) {
+      passes.remove(player.uuid());
+      return;
+    }
+    long now = System.currentTimeMillis();
+    long[] state = passes.computeIfAbsent(player.uuid(), (UUID id) -> new long[]{now - TICK_MILLIS, 0L});
+    int elapsed = (int) Math.min(2L * TICK_MILLIS, Math.max(0L, now - state[0])) / (int) TICK_LENGTH;
+    state[0] = now;
+    state[1]++;
+    boolean drift = state[1] % getConfig().driftEveryPasses == 0;
+    Set<Id> given = new HashSet<>();
+    for (int index = 0; index < WORN.size(); index++) {
+      ItemRef piece = player.inventory().armor(WORN.get(index));
+      Store store = piece == null || piece.isEmpty() ? null : Store.read(piece.data().get(STEEPED));
+      if (store == null || !given.add(store.type())) {
+        continue;
+      }
+      renew(player, store);
+      ItemRef drained = piece.copy();
+      write(drained, store.drained(elapsed));
+      player.inventory().setArmor(WORN.get(index), drained);
+      if (drift) {
+        play(player, "drift", player.location().add(0D, HEIGHTS[index], 0D), BrewFx.color(store.type()), index);
+      }
+    }
+  }
+
+  /** Re-adds the effect with a long length once it runs under the renewal mark. */
+  private void renew(PlayerRef player, Store store) {
+    EffectInstance current = player.effect(store.type());
+    if (current != null && (current.isInfinite() || current.amplifier() > store.amplifier()
+        || (current.amplifier() == store.amplifier() && current.durationTicks() >= getConfig().renewBelowTicks))) {
+      return;
+    }
+    player.addEffect(EffectInstance.of(store.type(), Math.min(store.ticks(), getConfig().applyTicks), store.amplifier())
+        .withParticles(true));
+  }
+
+  /** The armor in {@code matrix} steeped in the potion beside it at {@code level}, or null when the table refuses it. */
+  @Nullable ItemRef steeped(List<ItemRef> matrix, int level) {
+    ItemRef armor = null;
+    ItemRef potion = null;
+    for (ItemRef cell : matrix) {
+      if (cell == null || cell.isEmpty()) {
+        continue;
+      }
+      if (POTION.equals(cell.type())) {
+        potion = cell;
+      } else if (Armor.is(cell)) {
+        armor = cell;
+      }
+    }
+    EffectInstance effect = potion == null ? null : single(potion);
+    if (armor == null || effect == null || !allowed(effect)) {
+      return null;
+    }
+    int per = (int) Math.min(Integer.MAX_VALUE, Math.round(effect.durationTicks() * byLevel(getConfig().storeMultiplierByLevel, level)));
+    long cap = (long) per * getConfig().maxPotionsStored;
+    Store held = Store.read(armor.data().get(STEEPED));
+    if (held != null && (!held.type().equals(effect.type()) || held.amplifier() != effect.amplifier() || held.ticks() >= cap)) {
+      return null;
+    }
+    ItemRef steeped = armor.copyWithAmount(1);
+    long total = Math.min(cap, (held == null ? 0L : held.ticks()) + per);
+    write(steeped, new Store(effect.type(), effect.amplifier(), (int) total));
+    return steeped;
+  }
+
+  /** The potion's one effect, or null when it has none or several. */
+  private static @Nullable EffectInstance single(ItemRef potion) {
+    List<EffectInstance> effects = FoodMarks.effects(potion);
+    return effects.size() == 1 && !effects.getFirst().isInfinite() ? effects.getFirst() : null;
+  }
+
+  /** Whether the allow list steeps {@code effect} at its level. */
+  private boolean allowed(EffectInstance effect) {
+    for (String entry : getConfig().allowed) {
+      int split = entry.indexOf(':');
+      if (split > 0 && effect.type().path().equals(entry.substring(0, split)) && Id.MINECRAFT.equals(effect.type().namespace())) {
+        try {
+          return effect.amplifier() + 1 <= Integer.parseInt(entry.substring(split + 1).trim());
+        } catch (NumberFormatException malformed) {
+          return false;
+        }
       }
     }
     return false;
   }
 
-  @Override
-  public Outcome run(BlockUse use) {
-    PlayerRef player = use.player();
-    long now = System.currentTimeMillis();
-    long[] cooldowns = ready.computeIfAbsent(player.uuid(), (UUID id) -> new long[WORN.size()]);
-    for (int index = 0; index < WORN.size(); index++) {
-      ItemRef piece = player.inventory().armor(WORN.get(index));
-      EffectInstance effect = piece == null || piece.isEmpty() ? null : FoodMarks.read(piece.data().get(STEEPED));
-      if (effect == null || cooldowns[index] > now
-          || ThreadLocalRandom.current().nextDouble() >= byLevel(getConfig().chanceByLevel, use.level())) {
-        continue;
-      }
-      cooldowns[index] = now + getConfig().pieceCooldownMillis;
-      player.addEffect(EffectInstance.of(effect.type(), getConfig().effectTicks, effect.amplifier()));
-      return Outcome.INSTANT;
+  /** Writes {@code store} and its lore line onto {@code piece}; a spent store makes the piece plain again. */
+  private void write(ItemRef piece, @Nullable Store store) {
+    if (store == null || store.ticks() <= 0) {
+      piece.data().remove(STEEPED);
+      SwordBladeLore.replace(piece, LORE, null, null);
+      return;
     }
-    return Outcome.MISSED;
+    piece.data().set(STEEPED, store.write());
+    String name = store.type().path().replace('_', ' ');
+    String shown = Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    String level = ROMAN[Math.min(ROMAN.length - 1, store.amplifier())];
+    String mark = Text.key(PairMessages.signatureKey(getSlot()) + ".mark").with("effect", shown + " " + level)
+        .with("minutes", Math.max(1, (store.ticks() + 1199) / 1200)).resolve();
+    SwordBladeLore.replace(piece, LORE, null, TextFormat.AQUA + mark);
   }
 
-  /** The armor in {@code matrix} steeped in the potion beside it, or null. */
-  @Nullable ItemRef steeped(List<ItemRef> matrix) {
-    ItemRef armor = null;
-    EffectInstance effect = null;
-    for (ItemRef cell : matrix) {
-      if (cell == null || cell.isEmpty()) {
-        continue;
-      }
-      if (Armor.is(cell)) {
-        armor = cell;
-      } else {
-        effect = beneficial(cell);
-      }
+  private void play(PlayerRef player, String kind, Loc at, Rgb color, int slot) {
+    boolean steep = "steep".equals(kind);
+    FxArgs args = FxArgs.builder().text("kind", kind).color("potion", color).integer("slot", slot).build();
+    cue(at, new FxCue(CraftingPairCues.STEEPED_LINING, args), FxPriority.AMBIENT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> {
+          fx.dustBurst(color, steep ? 8 : 3, steep ? 0.3D : 0.2D, 0.7F);
+          if (steep) {
+            fx.sound(Id.minecraft("block.brewing_stand.brew"), 0.6F, 1.2F);
+          }
+        });
+    if (steep) {
+      GuardFx.packCard(this, at, player, PackLook.EDGE_RING, color, getConfig().packRingSize,
+          Quat.axisAngle(1F, 0F, 0F, (float) (Math.PI / 2D)), getConfig().packRingTicks, (PlayerRef viewer) -> true);
+    } else {
+      GuardFx.packDrop(this, at, player, PackLook.FRAGMENT, color, 2, 0.08D, Vec3.UP, -0.4D, 10);
     }
-    if (armor == null || effect == null) {
-      return null;
-    }
-    ItemRef steeped = armor.copyWithAmount(1);
-    steeped.data().set(STEEPED, FoodMarks.write(effect));
-    List<String> lore = new ArrayList<>(steeped.lore());
-    lore.add(TextFormat.AQUA + effect.type().path().replace('_', ' '));
-    steeped.setLore(lore);
-    return steeped;
   }
 
-  private static @Nullable EffectInstance beneficial(ItemRef potion) {
-    for (EffectInstance effect : FoodMarks.effects(potion)) {
-      if (BENEFICIAL.contains(effect.type().path())) {
-        return effect;
-      }
+  /** The effect a piece is steeped in, its level index and the ticks left in its store. */
+  private record Store(Id type, int amplifier, int ticks) {
+    Store drained(int elapsed) {
+      return new Store(type, amplifier, ticks - elapsed);
     }
-    return null;
+
+    String write() {
+      return type + ";" + amplifier + ";" + ticks;
+    }
+
+    static @Nullable Store read(@Nullable String text) {
+      EffectInstance effect = FoodMarks.read(text);
+      return effect == null ? null : new Store(effect.type(), effect.amplifier(), effect.durationTicks());
+    }
   }
 
-  @ConfigDescription("Armor crafted with a beneficial potion holds a little of it and can give its wearer that effect when hit.")
+  @ConfigDescription("Armor crafted with a beneficial potion is steeped in it and gives its effect while worn, from a store that drains only while worn.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Chance per hit a steeped piece gives its effect at levels 1, 2 and 3.", impact = "Higher values give the effect more often.")
-    double[] chanceByLevel = {0.1D, 0.15D, 0.2D};
-    @ConfigDoc(value = "Ticks of the effect a steeped piece gives.", impact = "Higher values last longer.")
-    int effectTicks = 100;
-    @ConfigDoc(value = "Milliseconds before the same piece can give its effect again.", impact = "Lower values let pieces trigger more often.")
-    long pieceCooldownMillis = 30_000L;
+    @ConfigDoc(value = "Times the potion's full length one potion adds to a piece's store at levels 1, 2 and 3.", impact = "Higher values make each potion last longer.")
+    double[] storeMultiplierByLevel = {2D, 3D, 4D};
+    @ConfigDoc(value = "Most potions' worth of store one piece holds.", impact = "Higher values let a piece be topped up further.")
+    int maxPotionsStored = 3;
+    @ConfigDoc(value = "Effects that can be steeped, each as a name and the highest level, such as speed:2.", impact = "Effects not listed are refused at the table.")
+    List<String> allowed = new ArrayList<>(List.of("speed:2", "haste:2", "strength:2", "jump_boost:2", "night_vision:1",
+        "water_breathing:1", "fire_resistance:1", "slow_falling:1", "luck:2", "resistance:1", "regeneration:1"));
+    @ConfigDoc(value = "Most ticks one renewal gives the effect.", impact = "Higher values renew less often.")
+    int applyTicks = 600;
+    @ConfigDoc(value = "Ticks left on the effect under which it is renewed.", impact = "Higher values renew earlier.")
+    int renewBelowTicks = 200;
+    @ConfigDoc(value = "Passes between two drifts of colour from a steeped piece; a pass is two seconds.", impact = "Higher values draw the drift less often.")
+    int driftEveryPasses = 2;
+    @ConfigDoc(value = "Size of the pack ring drawn when a piece is steeped, in blocks.", impact = "Higher values draw a wider ring.")
+    double packRingSize = 0.9D;
+    @ConfigDoc(value = "Ticks the pack ring stays.", impact = "Higher values keep the ring longer.")
+    int packRingTicks = 8;
   }
 }

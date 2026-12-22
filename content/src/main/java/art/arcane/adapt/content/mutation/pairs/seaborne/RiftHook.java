@@ -103,7 +103,7 @@ public final class RiftHook extends PairAbility<RiftHook.Config> {
     int doorwayTicks = 20;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4000L};
     }
   }
 }

@@ -1,0 +1,333 @@
+{
+  "field_kit": {
+    "site": "workshop",
+    "view": "lane",
+    "set": "crafting-bench",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill crafting 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:crafting/stations 1",
+      "adaptqa demo learn {actor} adapt:crafting/backpacks 1",
+      "adaptqa demo learn {actor} adapt:crafting/compactor 1",
+      "adaptqa proof mastery {actor} crafting/field_kit reset rs",
+      "adaptqa proof masterwork {actor} crafting on mw",
+      "adaptqa proof mastery {actor} crafting/field_kit grant ms"
+    ],
+    "pre": [
+      "adapt give crafting/backpack amount=1 player={actor}",
+      "item replace entity {actor} hotbar.1 with minecraft:oak_log 64",
+      "item replace entity {actor} hotbar.2 with minecraft:cobblestone 64",
+      "item replace entity {actor} hotbar.3 with minecraft:dirt 64",
+      "item replace entity {actor} hotbar.4 with minecraft:gravel 64",
+      "item replace entity {actor} hotbar.5 with minecraft:andesite 64",
+      "item replace entity {actor} hotbar.6 with minecraft:diorite 64",
+      "item replace entity {actor} hotbar.7 with minecraft:granite 64",
+      "item replace entity {actor} hotbar.8 with minecraft:cobbled_deepslate 64",
+      "item replace entity {actor} inventory.0 with minecraft:tuff 64",
+      "item replace entity {actor} inventory.1 with minecraft:sand 64",
+      "item replace entity {actor} inventory.2 with minecraft:coal 64",
+      "item replace entity {actor} inventory.3 with minecraft:raw_iron 64",
+      "item replace entity {actor} inventory.4 with minecraft:flint 64",
+      "item replace entity {actor} inventory.5 with minecraft:oak_sapling 64",
+      "item replace entity {actor} inventory.6 with minecraft:wheat_seeds 64",
+      "item replace entity {actor} inventory.7 with minecraft:sandstone 64",
+      "item replace entity {actor} inventory.8 with minecraft:clay_ball 64",
+      "item replace entity {actor} inventory.9 with minecraft:bone 64",
+      "item replace entity {actor} inventory.10 with minecraft:string 64",
+      "item replace entity {actor} inventory.11 with minecraft:rotten_flesh 64",
+      "item replace entity {actor} inventory.12 with minecraft:arrow 64",
+      "item replace entity {actor} inventory.13 with minecraft:spruce_log 64",
+      "item replace entity {actor} inventory.14 with minecraft:birch_log 64",
+      "item replace entity {actor} inventory.15 with minecraft:stone 64",
+      "item replace entity {actor} inventory.16 with minecraft:deepslate 64",
+      "item replace entity {actor} inventory.17 with minecraft:calcite 64",
+      "item replace entity {actor} inventory.18 with minecraft:moss_block 64",
+      "item replace entity {actor} inventory.19 with minecraft:mud 64",
+      "item replace entity {actor} inventory.20 with minecraft:red_sand 64",
+      "item replace entity {actor} inventory.21 with minecraft:kelp 64",
+      "item replace entity {actor} inventory.22 with minecraft:sugar_cane 64",
+      "item replace entity {actor} inventory.23 with minecraft:cactus 64",
+      "item replace entity {actor} inventory.24 with minecraft:bamboo 64",
+      "item replace entity {actor} inventory.25 with minecraft:torch 64",
+      "item replace entity {actor} inventory.26 with minecraft:stick 64"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.9,
+        "face": [
+          0.5,
+          0.6,
+          -0.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 38,
+        "button": 1
+      },
+      {
+        "verb": "window",
+        "action": "click",
+        "slot": 5
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 19,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 320,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:oak_log 0",
+        "op": "became",
+        "pattern": "Found 32 matching",
+        "at": "result",
+        "control": true,
+        "text": "the 32 logs in the grid are crafted although the inventory is full; vanilla refuses the shift-click and hands them back"
+      }
+    ],
+    "expect": {
+      "visual": "Back from a dig with every slot full, the actor drops half a stack of logs into the bench and shift-clicks the planks; the grid empties with no room in the inventory, and the Backpack opens on two stacks of planks."
+    },
+    "length": "the grid clicks are budgeted at full cursor travel; the bench work runs about this long"
+  },
+  "production_line": {
+    "site": "workshop",
+    "view": "home",
+    "set": "crafting-open",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill crafting 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:crafting/bulk_artisan 5",
+      "adaptqa demo learn {actor} adapt:crafting/provisioner 5",
+      "adaptqa demo learn {actor} adapt:crafting/xp 7",
+      "adaptqa proof mastery {actor} crafting/production_line reset rs",
+      "adaptqa proof masterwork {actor} crafting on mw",
+      "adaptqa proof mastery {actor} crafting/production_line grant ms"
+    ],
+    "pre": [
+      "execute as {actor} at @s run setblock ~-1 ~ ~-5 minecraft:smoker[facing=south]{Items:[{Slot:1b,id:\"minecraft:charcoal\",count:8}]}",
+      "execute as {actor} at @s run setblock ~ ~ ~-5 minecraft:smoker[facing=south]{Items:[{Slot:1b,id:\"minecraft:charcoal\",count:8}]}",
+      "execute as {actor} at @s run setblock ~1 ~ ~-5 minecraft:smoker[facing=south]{Items:[{Slot:1b,id:\"minecraft:charcoal\",count:8}]}",
+      "item replace entity {actor} hotbar.0 with minecraft:beef 48",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 4",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -3.5
+        ],
+        "stop": 2.1,
+        "face": [
+          0.5,
+          0.6,
+          -3.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "window",
+        "action": "shift",
+        "slot": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.4,
+          0.5,
+          -3.4
+        ],
+        "style": "pursuit",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 164,
+        "pitch": 26,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -3.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -2 0 -5 2 0 -3 minecraft:smoker[lit=true]",
+        "op": "became",
+        "pattern": "count=3 ",
+        "at": "result",
+        "control": true,
+        "text": "the stack loaded into the middle smoker splits across its two neighbours, so all three light; vanilla lights only the one"
+      }
+    ],
+    "expect": {
+      "visual": "At a row of three smokers outside the house the actor opens the middle one and shift-clicks in a stack of raw beef; on closing it the smokers either side light up too, each cooking a share."
+    }
+  }
+}

@@ -54,11 +54,14 @@ import art.arcane.adapt.content.item.ChalkWandItem.Plane;
 import art.arcane.adapt.content.item.ChalkWandItem.Point;
 import art.arcane.adapt.content.item.ChalkWandItem.WandData;
 import art.arcane.adapt.content.item.ChalkWandItem;
+import art.arcane.adapt.content.mutation.pairs.crafting.SurveyorsReach;
 import art.arcane.adapt.platform.EngineFeature;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.event.AdaptEvent;
+import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
@@ -74,11 +77,13 @@ import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerRespawnEvent;
 import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
@@ -95,13 +100,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 
 public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Config> {
   private static final long MIN_INTERVAL_MILLIS = 50L;
   public static final CustomItem.Definition<CustomItem.Plain> ITEM = CustomItem.builder(Id.adapt("chalk"), ChalkWandItem.MATERIAL)
       .recognisedBy(ChalkWandItem::isChalkItem)
       .allow(VanillaUse.USE)
-      .claimsGestures((ItemRef item) -> true)
+      .claimsGestures((ItemRef item) -> claimsGesture(AdaptEventBus.dispatching()))
       .build();
   public static final Id ID = Id.adapt("architect/chalk_line");
   public static final PlayerPreference<GuideColor> COLOR = PlayerPreference.of("color", GuideColor.class, GuideColor.SHAPE, List.of(
@@ -126,6 +133,8 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   private static final Id AIR = Id.minecraft("air");
   private static final Id CAVE_AIR = Id.minecraft("cave_air");
   private static final Id VOID_AIR = Id.minecraft("void_air");
+  private static final List<FillInterceptor> FILL_INTERCEPTORS = new CopyOnWriteArrayList<>();
+  private static final Map<Id, Predicate<PlayerRef>> SWAP_YIELDS = new ConcurrentHashMap<>();
   private final Map<UUID, VisiblePreview> visiblePreviews = new ConcurrentHashMap<>();
   private final Map<UUID, Integer> markerCursors = playerState();
   private final Set<UUID> heldPlannedWands = ConcurrentHashMap.newKeySet();
@@ -302,36 +311,47 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
       return;
     }
 
+    setPoint(player, hand, wand, clicked, face, action == InteractAction.LEFT_CLICK_BLOCK, true);
+  }
+
+  /**
+   * Sets the point a click on {@code face} of {@code clicked} picks: a new start, or the next point of the wand's guide.
+   * The plan is written onto {@code hand}, and back into the main hand when {@code held}; false when refused.
+   */
+  private boolean setPoint(PlayerRef player, ItemRef hand, WandData wand, BlockRef clicked, BlockFace face, boolean start,
+                           boolean held) {
     BlockRef target = clicked.relative(face);
     Loc targetLocation = target.location();
     int activeLevel = getActiveInteractLevel(player, targetLocation);
     if (activeLevel < wand.mode().requiredLevel()) {
       refuseLevel(player, wand.mode().requiredLevel());
-      return;
+      return false;
     }
 
     WorldRef world = target.world();
     if (target.y() < world.minHeight() || target.y() >= world.maxHeight()) {
-      return;
+      return false;
     }
 
     Point point = new Point(target.x(), target.y(), target.z());
     PreviewSettings previewSettings = settings(player);
-    SelectionResult result = action == InteractAction.LEFT_CLICK_BLOCK
+    SelectionResult result = start
         ? selectStart(world.uid(), point, Plane.fromFace(face))
         : selectNext(wand.mode(), wand.plan(), world, point, previewSettings);
     if (!result.accepted()) {
       HudStatus.show(player, TextFormat.RED + result.messageKey().resolve());
       fx(targetLocation.add(0.5D, 0.5D, 0.5D), FxPriority.TRANSITION, FxKind.FUNCTIONAL, player)
           .sound(Sounds.BLOCK_NOTE_BLOCK_BASS, 0.4F, 0.8F);
-      return;
+      return false;
     }
 
     if (!ChalkWandItem.writePlan(hand, result.plan())) {
       HudStatus.show(player, TextFormat.RED + Text.key("adapt.architect.chalk_line.invalid_plan").resolve());
-      return;
+      return false;
     }
-    player.inventory().setMainHand(hand);
+    if (held) {
+      player.inventory().setMainHand(hand);
+    }
 
     replacePreview(player, new Guide(wand.mode(), result.plan(), false), previewSettings);
     Text size = result.completed() ? ArchitectChalkMeasure.guide(wand.mode(), result.plan(), arcRadiusLimit()) : null;
@@ -339,11 +359,28 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
         + (size == null ? "" : TextFormat.GRAY + "  " + size.resolve()));
     fx(target.location().add(0.5D, 0.5D, 0.5D), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.45F, result.completed() ? 1.7F : 1.2F);
+    SurveyorsReach.pointSet(player, clicked, face);
     if (result.completed()) {
       addStat(player, "architect.chalk-line.guides-drafted", 1);
       Mutations.landed(this, player);
       xp(player, getConfig().xpPerGuide);
     }
+    return true;
+  }
+
+  /**
+   * Adds the next guide point to {@code wand} as a right click on {@code face} of {@code block} does, or starts the guide
+   * when it has none in this world, under the same level, distance and size rules. The plan is written onto
+   * {@code wand}, and into the main hand when that is where the wand is; false when refused.
+   */
+  public boolean addPoint(PlayerRef player, ItemRef wand, BlockRef block, BlockFace face) {
+    WandData data = ChalkWandItem.read(wand);
+    if (data == null || data.legacy()) {
+      return false;
+    }
+    boolean start = data.plan().isEmpty() || !block.world().uid().equals(data.plan().worldId());
+    boolean held = wand.equals(player.inventory().mainHand());
+    return setPoint(player, wand, data, block, face, start, held);
   }
 
   /** Hold the plan in the off hand. Any visible point, including an already filled one, advances the same outline. */
@@ -413,7 +450,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     }
     Loc eye = player.eyeLocation();
     Vec3 look = eye.direction().normalize();
-    double range = masterworked(player) ? getConfig().masterworkClickReach : 5;
+    double range = ArchitectReach.reach(player, masterworked(player) ? getConfig().masterworkClickReach : 5);
     BlockHit wall = player.world().rayTraceBlockHit(eye.position(), look, range, false);
     if (wall != null) {
       range = Math.min(range, wall.position().distance(eye.position()));
@@ -450,7 +487,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   @Handle(priority = EventPriority.HIGHEST)
   public void onModeSwap(PlayerSwapHandItemsEvent event) {
     PlayerRef player = event.player();
-    if (ChalkWandItem.read(player.inventory().mainHand()) == null || getActiveLevel(player) <= 0) {
+    if (ChalkWandItem.read(player.inventory().mainHand()) == null || getActiveLevel(player) <= 0 || yields(player)) {
       return;
     }
     if (!BindingRoute.vanilla(player, ArchitectDeclarations.BIND_CHALK_MODE)) {
@@ -584,12 +621,12 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
 
   /** Masterwork: the block face the player aims at within the far click reach, so a click on the air picks it. */
   private @Nullable BlockHit farHit(PlayerRef player) {
-    if (!masterworked(player)) {
+    double reach = ArchitectReach.reach(player, masterworked(player) ? getConfig().masterworkClickReach : 0D);
+    if (reach <= 0D) {
       return null;
     }
     Loc eye = player.eyeLocation();
-    BlockHit hit = player.world().rayTraceBlockHit(eye.position(), eye.direction().normalize(),
-        getConfig().masterworkClickReach, false);
+    BlockHit hit = player.world().rayTraceBlockHit(eye.position(), eye.direction().normalize(), reach, false);
     return hit == null || hit.face() == null ? null : hit;
   }
 
@@ -770,12 +807,211 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
   }
 
   /** The first chalk wand holding a guide in the off hand, then the hotbar; null when none does. */
-  public static WandData plannedWand(PlayerRef player) {
+  public static @Nullable WandData plannedWand(PlayerRef player) {
     WandData wand = ChalkWandItem.read(player.inventory().offHand());
     for (int slot = 0; slot < HOTBAR_SLOTS && (wand == null || wand.plan().isEmpty()); slot++) {
       wand = ChalkWandItem.read(player.inventory().item(slot));
     }
     return wand == null || wand.plan().isEmpty() ? null : wand;
+  }
+
+  /** Whether {@code block} is a cell of the guide the player's planned wand draws, in the player's world. */
+  public boolean cellAt(PlayerRef player, BlockRef block) {
+    return block.world().uid().equals(player.world().uid())
+        && guide(player, plannedWand(player)).contains(new Point(block.x(), block.y(), block.z()));
+  }
+
+  /**
+   * Replaces the guide on the player's chalk wand (main hand, then off hand, then hotbar) with {@code points} in
+   * {@code mode} in the player's world, on the flat plane, under the same point, distance, size and height limits as a
+   * drawn guide; false when they carry no wand or the guide does not fit.
+   */
+  public boolean setGuide(PlayerRef player, Mode mode, List<BlockPos> points) {
+    if (points.isEmpty()) {
+      return false;
+    }
+    List<Point> converted = new ArrayList<>(points.size());
+    for (BlockPos pos : points) {
+      converted.add(new Point(pos.x(), pos.y(), pos.z()));
+    }
+    Plan plan = new Plan(player.world().uid(), converted, Plane.XZ);
+    PreviewSettings previewSettings = settings(player);
+    List<Point> geometry = buildGeometry(mode, plan, previewSettings);
+    WorldRef world = player.world();
+    if (geometry.isEmpty() || geometry.size() > previewSettings.maxGuideBlocks()
+        || !isWithinBuildHeight(geometry, world.minHeight(), world.maxHeight())) {
+      return false;
+    }
+    int slot = wandSlot(player);
+    if (slot == NO_SLOT) {
+      return false;
+    }
+    ItemRef wand = slot == MAIN_HAND_SLOT ? player.inventory().mainHand()
+        : slot == OFF_HAND_SLOT ? player.inventory().offHand() : player.inventory().item(slot);
+    ChalkWandItem.setMode(wand, mode);
+    if (!ChalkWandItem.writePlan(wand, plan)) {
+      return false;
+    }
+    if (slot == MAIN_HAND_SLOT) {
+      player.inventory().setMainHand(wand);
+    } else if (slot == OFF_HAND_SLOT) {
+      player.inventory().setOffHand(wand);
+    } else {
+      player.inventory().setItem(slot, wand);
+    }
+    refreshSoon(player);
+    return true;
+  }
+
+  private static final int NO_SLOT = -3;
+  private static final int MAIN_HAND_SLOT = -2;
+  private static final int OFF_HAND_SLOT = -1;
+
+  private static int wandSlot(PlayerRef player) {
+    if (ChalkWandItem.read(player.inventory().mainHand()) != null) {
+      return MAIN_HAND_SLOT;
+    }
+    if (ChalkWandItem.read(player.inventory().offHand()) != null) {
+      return OFF_HAND_SLOT;
+    }
+    for (int slot = 0; slot < HOTBAR_SLOTS; slot++) {
+      if (ChalkWandItem.read(player.inventory().item(slot)) != null) {
+        return slot;
+      }
+    }
+    return NO_SLOT;
+  }
+
+  /** The wand in the main hand when it holds a guide, else {@link #plannedWand}. */
+  private static @Nullable WandData heldWand(PlayerRef player) {
+    WandData held = ChalkWandItem.read(player.inventory().mainHand());
+    return held != null && !held.plan().isEmpty() ? held : plannedWand(player);
+  }
+
+  /** A finished box guide's corners in its world. */
+  public record Rect(WorldRef world, BlockPos min, BlockPos max) {
+  }
+
+  /** The finished box guide of the held or planned wand in the player's world, as its two corners; null when none. */
+  public @Nullable Rect rectangle(PlayerRef player) {
+    WandData wand = heldWand(player);
+    if (wand == null || wand.mode() != Mode.CUBE || wand.plan().points().size() != 2
+        || !player.world().uid().equals(wand.plan().worldId())) {
+      return null;
+    }
+    Point a = wand.plan().points().getFirst();
+    Point b = wand.plan().points().get(1);
+    return new Rect(player.world(), new BlockPos(Math.min(a.x(), b.x()), Math.min(a.y(), b.y()), Math.min(a.z(), b.z())),
+        new BlockPos(Math.max(a.x(), b.x()), Math.max(a.y(), b.y()), Math.max(a.z(), b.z())));
+  }
+
+  /**
+   * A finished circle, sphere or box guide as a shape test with its bounding box: a circle's disc in its plane, a
+   * sphere's footprint (its widest circle, through its full height) and a box's volume.
+   */
+  public record Bounds(Mode mode, UUID worldId, Point center, double radius, Plane plane, BlockPos min, BlockPos max) {
+    /** Whether the block at x, y, z lies inside the shape. */
+    public boolean contains(int x, int y, int z) {
+      if (x < min.x() || y < min.y() || z < min.z() || x > max.x() || y > max.y() || z > max.z()) {
+        return false;
+      }
+      double limit = (radius + 0.5D) * (radius + 0.5D);
+      return switch (mode) {
+        case CIRCLE -> switch (plane) {
+          case XY -> square(x - center.x()) + square(y - center.y()) <= limit;
+          case XZ -> square(x - center.x()) + square(z - center.z()) <= limit;
+          case YZ -> square(y - center.y()) + square(z - center.z()) <= limit;
+        };
+        case SPHERE -> square(x - center.x()) + square(z - center.z()) <= limit;
+        default -> true;
+      };
+    }
+
+    private static double square(double value) {
+      return value * value;
+    }
+  }
+
+  /** The held or planned wand's finished circle, sphere or box as {@link Bounds}; null for any other guide or none. */
+  public static @Nullable Bounds guideBounds(PlayerRef player) {
+    WandData wand = heldWand(player);
+    if (wand == null || wand.plan().points().size() != 2) {
+      return null;
+    }
+    Point first = wand.plan().points().getFirst();
+    Point second = wand.plan().points().get(1);
+    UUID worldId = wand.plan().worldId();
+    Plane plane = wand.plan().plane();
+    return switch (wand.mode()) {
+      case CIRCLE -> {
+        double radius = Math.sqrt(circleRadiusSquared(first, second, plane));
+        int r = (int) Math.ceil(radius);
+        yield new Bounds(Mode.CIRCLE, worldId, first, radius, plane,
+            new BlockPos(first.x() - (plane == Plane.YZ ? 0 : r), first.y() - (plane == Plane.XZ ? 0 : r),
+                first.z() - (plane == Plane.XY ? 0 : r)),
+            new BlockPos(first.x() + (plane == Plane.YZ ? 0 : r), first.y() + (plane == Plane.XZ ? 0 : r),
+                first.z() + (plane == Plane.XY ? 0 : r)));
+      }
+      case SPHERE -> {
+        int r = ArchitectChalkGeometry.sphereRadius(first, second);
+        yield new Bounds(Mode.SPHERE, worldId, first, r, Plane.XZ, new BlockPos(first.x() - r, first.y() - r, first.z() - r),
+            new BlockPos(first.x() + r, first.y() + r, first.z() + r));
+      }
+      case CUBE -> new Bounds(Mode.CUBE, worldId, first, 0D, plane,
+          new BlockPos(Math.min(first.x(), second.x()), Math.min(first.y(), second.y()), Math.min(first.z(), second.z())),
+          new BlockPos(Math.max(first.x(), second.x()), Math.max(first.y(), second.y()), Math.max(first.z(), second.z())));
+      default -> null;
+    };
+  }
+
+  /** Asked before a chalk fill starts; returning true takes the fill over and the fill does not run. */
+  @FunctionalInterface
+  public interface FillInterceptor {
+    boolean intercept(PlayerRef player, WandData guide, @Nullable ItemRef offHand);
+  }
+
+  /** Adds a pre-fill interceptor; the first that returns true consumes the fill. */
+  public static Subscription onFill(FillInterceptor interceptor) {
+    FILL_INTERCEPTORS.add(interceptor);
+    return () -> FILL_INTERCEPTORS.remove(interceptor);
+  }
+
+  /** Runs the fill interceptors for a fill about to start; true when one consumed it. */
+  public static boolean fillIntercepted(PlayerRef player, WandData guide, @Nullable ItemRef offHand) {
+    for (FillInterceptor interceptor : FILL_INTERCEPTORS) {
+      if (interceptor.intercept(player, guide, offHand)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Lets {@code owner} have sneak and swap-hands while a chalk wand is held and {@code when} holds: the wand then leaves
+   * the swap alone instead of stepping its mode. {@code owner} replaces its earlier rule.
+   */
+  public static void yieldSwap(Id owner, Predicate<PlayerRef> when) {
+    SWAP_YIELDS.put(owner, when);
+  }
+
+  /** The wand claims every gesture except a swap or sneak toggle by a player a yield rule currently holds for. */
+  static boolean claimsGesture(@Nullable AdaptEvent event) {
+    if (event instanceof PlayerSwapHandItemsEvent swap) {
+      return !yields(swap.player());
+    }
+    if (event instanceof PlayerToggleSneakEvent sneak) {
+      return !yields(sneak.player());
+    }
+    return true;
+  }
+
+  static boolean yields(PlayerRef player) {
+    for (Predicate<PlayerRef> when : SWAP_YIELDS.values()) {
+      if (when.test(player)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** The largest radius a three-point arc may have. */
@@ -1168,7 +1404,7 @@ public class ArchitectChalkLine extends SimpleAdaptation<ArchitectChalkLine.Conf
     return List.copyOf(guidePoints);
   }
 
-  private double circleRadiusSquared(Point center, Point radiusPoint, Plane plane) {
+  private static double circleRadiusSquared(Point center, Point radiusPoint, Plane plane) {
     long first;
     long second;
     switch (plane) {

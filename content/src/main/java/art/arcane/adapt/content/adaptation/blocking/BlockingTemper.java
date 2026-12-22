@@ -74,6 +74,17 @@ public final class BlockingTemper {
     return 0;
   }
 
+  /**
+   * Restores up to {@code amount} durability on {@code shield} itself, wherever it is held; returns what was restored, 0
+   * for an item that is not a shield. The caller puts the item back where it came from.
+   */
+  public static int repairShieldItem(Adaptation<?> owner, ItemRef shield, int amount) {
+    if (!ItemKinds.isItem(shield) || !BlockingShields.isShield(shield) || amount <= 0) {
+      return 0;
+    }
+    return restoreDurability(shield, amount);
+  }
+
   /** Restores up to {@code amount} durability on the first damaged armor piece, boots first; returns what was restored. */
   public static int repairArmor(Adaptation<?> owner, PlayerInventoryRef inventory, int amount) {
     for (EquipmentSlot slot : ARMOR_SLOTS) {

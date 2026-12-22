@@ -33,11 +33,11 @@ public final class RiftFidelity {
   public static final Rgb TEAR = new Rgb(220, 170, 255);
   public static final String MARKS = "adapt:rift";
   public static final FlyInSpec TEAR_FLIGHT = new FlyInSpec(1, 10, 0.5D, null);
-  public static final Id SHELL_LAYER = LayerLook.declare(Id.adapt("rift/void_shell"), LayerLook.aura(0x9A5FE0));
-  public static final Id FADE_LAYER = LayerLook.declare(Id.adapt("rift/void_fade"), LayerLook.aura(0xFFFFFF));
+  public static final Id SHELL_LAYER = LayerLook.declare(Id.adapt("rift/void_shell"), LayerLook.NONE);
+  public static final Id FADE_LAYER = LayerLook.declare(Id.adapt("rift/void_fade"), LayerLook.NONE);
   public static final Id STONE_LAYER = LayerLook.declare(Id.adapt("rift/stone_skin"), LayerLook.tint(Id.minecraft("stone"), 0xCCB0B0B0));
-  public static final Id SUNDER_LAYER = LayerLook.declare(Id.adapt("rift/sunder"), LayerLook.crack(LayerLook.Anchor.CHEST));
-  public static final Id BLEED_LAYER = LayerLook.declare(Id.adapt("rift/bleed"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id SUNDER_LAYER = LayerLook.declare(Id.adapt("rift/sunder"), LayerLook.ARMOR_CRACK);
+  public static final Id BLEED_LAYER = LayerLook.declare(Id.adapt("rift/bleed"), LayerLook.NONE);
   public static final Id SKIN_LAYER = Id.adapt("rift/ghost_skin");
   public static final Id SINK_LAYER = Id.adapt("rift/sink");
 

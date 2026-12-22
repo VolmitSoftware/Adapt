@@ -35,7 +35,6 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     if (targetProperties.obfuscated) {
         options.compilerArgs.addAll(['-Xmaxerrs', '100000', '-XDshould-stop.ifError=FLOW'])
-        options.fork = true
     }
 }
 repositories {
@@ -158,6 +157,7 @@ for (String overlay : overlayChain) {
 applyOverlays(sourceSets.test.java, testOverlays)
 tasks.named('test', Test).configure {
     useJUnitPlatform()
+    timeout = java.time.Duration.ofMinutes(10)
     testLogging {
         events('failed')
         exceptionFormat = 'full'

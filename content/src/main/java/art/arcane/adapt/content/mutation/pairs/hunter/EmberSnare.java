@@ -75,6 +75,6 @@ public final class EmberSnare extends PairAbility<EmberSnare.Config> {
   @ConfigDescription("Snares set fire to whatever trips them.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the caught mob burns at levels 1, 2 and 3, in ticks.", impact = "Higher values burn snared mobs longer.")
-    int[] fireTicksByLevel = {40, 60, 80};
+    int[] fireTicksByLevel = {80, 120, 180};
   }
 }

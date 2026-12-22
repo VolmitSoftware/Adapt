@@ -20,7 +20,8 @@ import java.util.Map;
  * arc, second air row, food pour, counter and icon. Each is keyed by widget id and its {@code key} arg and drawn with
  * plain fills and text around the vanilla hotbar and crosshair: the hourglass and icons left of the offhand slot, pips
  * and meters stacked up from the bottom right of the hotbar past the offhand slot and attack indicator either hand
- * draws there, the charge bar under the crosshair clear of the closing arc.
+ * draws there, the charge bar under the crosshair and the closing arc as brackets either side of it. Nothing is drawn
+ * within {@link #CROSSHAIR_CLEAR} of the crosshair, so the target the player aims at stays in view.
  */
 public final class HudWidgetClient {
     private static final long MILLIS_PER_TICK = 50L;
@@ -37,6 +38,10 @@ public final class HudWidgetClient {
     private static final int UNPICKED = 0x8A101010;
     private static final double RING_PULSE_MILLIS = 900.0D;
     private static final long FLASH_MILLIS = 300L;
+    /** Half the side of the square round the crosshair that no widget draws in, in GUI units. */
+    static final int CROSSHAIR_CLEAR = 16;
+    private static final int BRACKET_HALF = 10;
+    private static final int BRACKET_SERIF = 3;
     private static final Map<String, Shown> SHOWN = new LinkedHashMap<>();
 
     private record Shown(Id widget, FxArgs args, long startedAt, long endsAt) {
@@ -263,24 +268,30 @@ public final class HudWidgetClient {
         float fill = from + (value(args) - from) * progress;
         int width = 32;
         int x = draw.width() / 2 - width / 2;
-        int y = draw.height() / 2 + 14;
+        int y = draw.height() / 2 + CROSSHAIR_CLEAR + 2;
         draw.fill(x - 1, y - 1, x + width + 1, y + 3, BACK);
         draw.fill(x, y, x + Math.round(width * fill), y + 2, color);
     }
 
+    /** Two brackets either side of the crosshair, outside {@link #CROSSHAIR_CLEAR}, shortening as the window closes. */
     static void closingArc(UiDraw draw, int color, float progress) {
         float left = 1.0F - progress;
         int cx = draw.width() / 2;
         int cy = draw.height() / 2;
-        int half = 10;
-        int reach = Math.round(half * left);
+        int reach = Math.round(BRACKET_HALF * left);
         if (reach <= 0) {
             return;
         }
-        draw.fill(cx - reach, cy - half, cx + reach, cy - half + 1, color);
-        draw.fill(cx - reach, cy + half, cx + reach, cy + half + 1, color);
-        draw.fill(cx - half, cy - reach, cx - half + 1, cy + reach, color);
-        draw.fill(cx + half, cy - reach, cx + half + 1, cy + reach, color);
+        int outer = CROSSHAIR_CLEAR + 1 + BRACKET_SERIF;
+        for (int side = -1; side <= 1; side += 2) {
+            int spine = cx + side * outer;
+            int inner = spine - side * BRACKET_SERIF;
+            int from = Math.min(spine, inner);
+            int to = Math.max(spine, inner) + 1;
+            draw.fill(spine, cy - reach, spine + 1, cy + reach + 1, color);
+            draw.fill(from, cy - reach, to, cy - reach + 1, color);
+            draw.fill(from, cy + reach, to, cy + reach + 1, color);
+        }
     }
 
     static void airRow(UiDraw draw, FxArgs args) {
@@ -389,7 +400,7 @@ public final class HudWidgetClient {
     static void counter(UiDraw draw, FxArgs args, int color) {
         String text = Integer.toString(args.integer(HudWidgets.COUNT, 0));
         int shade = args.flag(HudWidgets.FROZEN) ? 0xFF8A8A8A : color;
-        draw.text(text, draw.width() / 2 + 14, draw.height() / 2 - 4, shade, true);
+        draw.text(text, draw.width() / 2 + CROSSHAIR_CLEAR + 2, draw.height() / 2 - 4, shade, true);
     }
 
     /**

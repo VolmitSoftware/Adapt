@@ -6,6 +6,7 @@ import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.content.adaptation.brewing.EffectOwners;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.EffectCategory;
@@ -19,6 +20,7 @@ import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /** Potion effects as a splash spreads them, for the Ranged pair abilities that carry or burst potions. */
 final class PotionDoses {
@@ -45,18 +47,25 @@ final class PotionDoses {
 
   /**
    * Spreads {@code effects} over living creatures within {@code radius} of {@code center}, fading with distance like a
-   * splash and scaled by {@code strength}. Harmful effects skip the thrower and anything the thrower may not hurt.
+   * splash and scaled by {@code strength}. Harmful effects skip the thrower and anything the thrower may not hurt, and
+   * each lasting one is recorded in {@link EffectOwners} as the thrower's direct dose.
    *
    * @return how many creatures it reached
    */
   static int splash(SimpleAdaptation<?> owner, PlayerRef thrower, Loc center, List<EffectInstance> effects, double radius,
                     double strength) {
+    return splash(owner, thrower, center, effects, radius, strength, (LivingRef living) -> false);
+  }
+
+  /** {@link #splash(SimpleAdaptation, PlayerRef, Loc, List, double, double)} passing over every creature {@code skip} accepts. */
+  static int splash(SimpleAdaptation<?> owner, PlayerRef thrower, Loc center, List<EffectInstance> effects, double radius,
+                    double strength, Predicate<LivingRef> skip) {
     if (effects.isEmpty() || radius <= 0D) {
       return 0;
     }
     int reached = 0;
     for (EntityRef entity : center.world().nearbyEntities(center.position(), radius, radius, radius)) {
-      if (reached >= SPLASH_LIMIT || !(entity instanceof LivingRef living) || living.isDead()) {
+      if (reached >= SPLASH_LIMIT || !(entity instanceof LivingRef living) || living.isDead() || skip.test(living)) {
         continue;
       }
       double distance = living.location().position().distance(center.position());
@@ -72,7 +81,7 @@ final class PotionDoses {
         boolean instant = registries().isInstantEffect(effect.type());
         int ticks = instant ? 1 : (int) Math.round(effect.durationTicks() * intensity);
         if (ticks > 0) {
-          living.addEffect(EffectInstance.of(effect.type(), ticks, effect.amplifier()));
+          give(thrower, living, effect, ticks, instant);
           any = true;
         }
       }
@@ -111,10 +120,18 @@ final class PotionDoses {
       if (harmful(effect) && (living.uuid().equals(thrower.uuid()) || !owner.canDamageTarget(thrower, living))) {
         continue;
       }
-      int ticks = registries().isInstantEffect(effect.type()) ? 1 : (int) Math.round(effect.durationTicks() * strength);
+      boolean instant = registries().isInstantEffect(effect.type());
+      int ticks = instant ? 1 : (int) Math.round(effect.durationTicks() * strength);
       if (ticks > 0) {
-        living.addEffect(EffectInstance.of(effect.type(), ticks, effect.amplifier()));
+        give(thrower, living, effect, ticks, instant);
       }
+    }
+  }
+
+  private static void give(PlayerRef thrower, LivingRef living, EffectInstance effect, int ticks, boolean instant) {
+    living.addEffect(EffectInstance.of(effect.type(), ticks, effect.amplifier()));
+    if (!instant && harmful(effect)) {
+      EffectOwners.record(living, effect.type(), thrower.uuid(), 0);
     }
   }
 

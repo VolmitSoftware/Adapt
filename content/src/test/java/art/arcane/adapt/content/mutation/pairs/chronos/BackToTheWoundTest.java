@@ -43,6 +43,17 @@ class BackToTheWoundTest {
   }
 
   @Test
+  void aWallBuiltOverTheOriginalWoundStopsTheRecall() {
+    bench.ability("chronos", "hunter", AbilitySlot.FIRST, 3);
+    bench.upgrade("hunter", StalkersTrail.class, 1);
+    bench.kit.hit(bench.player, prey, 15D, false);
+    prey.moveTo(new Loc(bench.world, 12.5D, SignatureBench.Y, 0.5D));
+    bench.world.set(3, SignatureBench.Y, 0, "stone");
+    clock();
+    assertThat(prey.location().x()).isEqualTo(12.5D);
+  }
+
+  @Test
   void aClockClickPullsTheWoundedMobBackOnce() {
     bench.ability("chronos", "hunter", AbilitySlot.FIRST, 1);
     bench.upgrade("hunter", StalkersTrail.class, 1);

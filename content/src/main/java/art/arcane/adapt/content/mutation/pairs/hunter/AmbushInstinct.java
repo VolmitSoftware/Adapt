@@ -105,7 +105,7 @@ public final class AmbushInstinct extends PairAbility<AmbushInstinct.Config> {
   @ConfigDescription("Vanishing Step's invisibility after a hit makes mobs drop you and keeps new ones off you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long mobs cannot pick you up at levels 1, 2 and 3, in milliseconds.", impact = "Higher values hide you longer.")
-    long[] hiddenMillisByLevel = {2_000L, 3_000L, 4_000L};
+    long[] hiddenMillisByLevel = {4000L, 6000L, 9000L};
     @ConfigDoc(value = "How far around you hunting mobs drop you, in blocks.", impact = "Higher values shake off mobs farther away.")
     double dropRadius = 24D;
   }

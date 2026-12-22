@@ -8,6 +8,7 @@ import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
@@ -43,7 +44,19 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
+import java.util.function.UnaryOperator;
 
 /**
  * Axe Ground Smash and Throwing Axe fused: a thrown axe smashes the ground where it lands, damaging and throwing back
@@ -51,6 +64,14 @@ import java.util.List;
  */
 public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
   public static final Id ID = Id.adapt("axes/upgrade/worldsplitter");
+  private static final Predicate<LivingRef> ALL = (LivingRef target) -> true;
+  private static final List<ThrowListener> THROW_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<ThrowHit> HIT_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final Map<Id, AxeThrownListener> THROWN_LISTENERS = new ConcurrentHashMap<>();
+  private static final Map<Id, SmashShaper> SMASH_SHAPERS = new ConcurrentHashMap<>();
+  private static final Map<Id, ToIntFunction<PlayerRef>> PIERCES = new ConcurrentHashMap<>();
+  private static final List<BiFunction<PlayerRef, List<LivingRef>, List<LivingRef>>> RETURN_EXTRAS =
+      new CopyOnWriteArrayList<>();
   private static final FxArgs HEAVY = FxArgs.builder().flag("heavy", true).build();
 
   private final AxeSmash smasher = new AxeSmash(this,
@@ -62,7 +83,7 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     @Override
     public AxeThrow.Toss toss(int level, Id axe) {
       return new AxeThrow.Toss(getCooldownMillis(level), AxeThrow.meleeBaseDamage(axe) * getDamageMultiplier(level),
-          getConfig().throwSpeed, true, getConfig().durabilityCost, getConfig().maxFlightTicks);
+          getConfig().throwSpeed, true, getDurabilityCost(), getConfig().maxFlightTicks);
     }
 
     @Override
@@ -82,8 +103,67 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     }
 
     @Override
-    public void landed(PlayerRef owner, Loc impact, boolean quiet) {
-      smash(owner, impact, quiet);
+    public void landed(PlayerRef owner, UUID axe, Loc impact, boolean quiet) {
+      smash(owner, axe, impact, quiet);
+    }
+
+    @Override
+    public boolean reportsLanding() {
+      return true;
+    }
+
+    @Override
+    public int pierces(PlayerRef owner) {
+      int most = 0;
+      for (ToIntFunction<PlayerRef> pierce : PIERCES.values()) {
+        try {
+          most = Math.max(most, pierce.applyAsInt(owner));
+        } catch (Throwable error) {
+          AdaptApi.log().error("Worldsplitter pierce contribution failed", error);
+        }
+      }
+      return most;
+    }
+
+    @Override
+    public void launched(PlayerRef player, UUID axe, Vec3 direction, int sourceSlot) {
+      for (AxeThrownListener listener : THROWN_LISTENERS.values()) {
+        try {
+          listener.thrown(player, axe, direction, sourceSlot);
+        } catch (Throwable error) {
+          AdaptApi.log().error("Worldsplitter throw listener failed", error);
+        }
+      }
+    }
+
+    @Override
+    public void landedHit(PlayerRef owner, LivingRef target, boolean returning, boolean killed) {
+      publishHit(owner, target, returning ? Phase.RETURN : Phase.OUTBOUND, killed);
+    }
+
+    @Override
+    public List<LivingRef> returnTargets(PlayerRef owner, List<LivingRef> path) {
+      if (RETURN_EXTRAS.isEmpty()) {
+        return path;
+      }
+      List<LivingRef> targets = new ArrayList<>(path);
+      Set<UUID> seen = new HashSet<>();
+      seen.add(owner.uuid());
+      for (LivingRef target : path) {
+        seen.add(target.uuid());
+      }
+      for (BiFunction<PlayerRef, List<LivingRef>, List<LivingRef>> extra : RETURN_EXTRAS) {
+        List<LivingRef> added = extra.apply(owner, List.copyOf(path));
+        if (added == null) {
+          continue;
+        }
+        for (LivingRef target : added) {
+          if (target != null && !target.isDead() && seen.add(target.uuid())) {
+            targets.add(target);
+          }
+        }
+      }
+      return targets;
     }
 
     @Override
@@ -131,6 +211,13 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
 
     @Override
     public void returned(PlayerRef owner, List<LivingRef> hits) {
+      for (ThrowListener listener : THROW_LISTENERS) {
+        try {
+          listener.returned(owner, hits);
+        } catch (Throwable error) {
+          AdaptApi.log().error("Worldsplitter return listener failed", error);
+        }
+      }
       addStat(owner, "axes.worldsplitter.return-hits", hits.size());
       for (Adaptation<?> upgrade : getSkill().getUpgrades()) {
         if (upgrade instanceof SunderingCleave cleave) {
@@ -175,6 +262,11 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     statLore(v, getReturnTargets(level), 5);
   }
 
+  /** Durability one throw costs the axe. */
+  public int getDurabilityCost() {
+    return getConfig().durabilityCost;
+  }
+
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
     throwing.interact(e);
@@ -186,6 +278,11 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     if (ItemKinds.isAxe(p.inventory().mainHand()) && getActiveLevel(p) > 0) {
       throwing.blockBroken(p);
     }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void pierce(ProjectileHitEvent e) {
+    throwing.pierce(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -218,21 +315,31 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     throwing.quit(e.player());
   }
 
-  private void smash(PlayerRef owner, Loc impact, boolean quiet) {
+  private void smash(PlayerRef owner, UUID axe, Loc impact, boolean quiet) {
     int level = getActiveLevel(owner);
     if (level <= 0) {
+      AxeThrow.landingResolved(axe, List.of());
       return;
     }
 
-    double damage = getSmashDamage(level);
-    double radius = getSmashRadius(level);
+    Smash shaped = new Smash(getSmashDamage(level), getConfig().smashForce, getSmashRadius(level));
+    for (SmashShaper shaper : SMASH_SHAPERS.values()) {
+      shaped = shaper.shape(owner, axe, shaped);
+    }
+    double damage = shaped.damage() * AxeThrow.smashScale(axe);
+    double radius = shaped.radius();
     double edge = damage * getConfig().smashEdgeDamageRatio;
     boolean ignorePassive = getConfig().ignorePassiveMobs || preferenceEnabled(owner, AxePreferences.IGNORE_PASSIVE);
+    Consumer<List<LivingRef>> done = (List<LivingRef> smashed) -> {
+      landed(owner, impact, smashed);
+      AxeThrow.landingResolved(axe, smashed);
+    };
     if (quiet) {
-      smasher.applyImpact(owner, impact, radius, damage, edge, getConfig().smashForce, ignorePassive);
+      smasher.applyImpact(owner, impact, radius, damage, edge, shaped.force(), ignorePassive, ALL, done);
       return;
     }
-    boolean rippled = smasher.smash(owner, impact, radius, damage, edge, getConfig().smashForce, ignorePassive);
+    boolean rippled = smasher.smash(owner, impact, radius, damage, edge, shaped.force(), ignorePassive,
+        UnaryOperator.identity(), ALL, done);
     if (!rippled) {
       GearRigs.shock(this, impact, 0.5D, radius, GearRigs.ground(impact, GearRigs.DUST), 12, FxKind.FUNCTIONAL, owner, GearRigs.EVERYONE);
       fx(impact, FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, owner)
@@ -241,15 +348,134 @@ public class Worldsplitter extends SkillUpgrade<Worldsplitter.Config> {
     cue(owner, MutationCue.FIGHT);
   }
 
-  double getDamageMultiplier(int level) {
+  private static void landed(PlayerRef owner, Loc impact, List<LivingRef> smashed) {
+    for (LivingRef target : smashed) {
+      publishHit(owner, target, Phase.SMASH, target.isDead());
+    }
+    for (ThrowListener listener : THROW_LISTENERS) {
+      try {
+        listener.landed(owner, impact, smashed);
+      } catch (Throwable error) {
+        AdaptApi.log().error("Worldsplitter landing listener failed", error);
+      }
+    }
+  }
+
+  private static void publishHit(PlayerRef owner, LivingRef target, Phase phase, boolean killed) {
+    for (ThrowHit listener : HIT_LISTENERS) {
+      try {
+        listener.hit(owner, target, phase, killed);
+      } catch (Throwable error) {
+        AdaptApi.log().error("Worldsplitter hit listener failed", error);
+      }
+    }
+  }
+
+  /** Ends the player's throw cooldown and the thrown axe's item cooldown. */
+  public void clearCooldown(PlayerRef player) {
+    throwing.clearCooldown(player);
+  }
+
+  /**
+   * Hears every Worldsplitter landing, with the creatures its smash hit once the smash resolved, and every return,
+   * with the creatures the return struck.
+   */
+  public static Subscription onImpact(ThrowListener listener) {
+    THROW_LISTENERS.add(listener);
+    return () -> THROW_LISTENERS.remove(listener);
+  }
+
+  /**
+   * Hears every creature a Worldsplitter throw damages, with the phase that hit it and whether that damage killed it,
+   * on the target's thread for the flight and the return and on the thrower's thread for the smash.
+   */
+  public static Subscription onHit(ThrowHit listener) {
+    HIT_LISTENERS.add(listener);
+    return () -> HIT_LISTENERS.remove(listener);
+  }
+
+  /**
+   * Hears every Worldsplitter throw as it leaves the hand, with the axe's id, heading and the slot it left; registering
+   * again under {@code source} replaces the earlier listener.
+   */
+  public static Subscription onThrown(Id source, AxeThrownListener listener) {
+    THROWN_LISTENERS.put(source, listener);
+    return () -> THROWN_LISTENERS.remove(source, listener);
+  }
+
+  /**
+   * Scales each throw's smash damage, knockback and radius before it lands; registering again under {@code owner}
+   * replaces the earlier shaper. Block changes, PvP and protection are untouched.
+   */
+  public static void shapeSmash(Id owner, SmashShaper shaper) {
+    SMASH_SHAPERS.put(owner, shaper);
+  }
+
+  /**
+   * Adds creatures to a returning axe's strikes, after those on its path; each still passes the damage and protection
+   * checks and costs return durability, and the return's target cap still applies.
+   */
+  public static Subscription extraReturnTargets(BiFunction<PlayerRef, List<LivingRef>, List<LivingRef>> extra) {
+    RETURN_EXTRAS.add(extra);
+    return () -> RETURN_EXTRAS.remove(extra);
+  }
+
+  /**
+   * Lets a throw's outbound flight pass through up to the largest count any contribution gives the thrower before it
+   * stops; blocks still stop it, and each creature passed takes the throw's hit. Same thrown stack throughout.
+   */
+  public static Subscription contributePierce(Id source, ToIntFunction<PlayerRef> pierces) {
+    PIERCES.put(source, pierces);
+    return () -> PIERCES.remove(source, pierces);
+  }
+
+  /** Which part of a throw struck a creature. */
+  public enum Phase {
+    OUTBOUND,
+    SMASH,
+    RETURN
+  }
+
+  /** A creature a Worldsplitter throw damaged. */
+  @FunctionalInterface
+  public interface ThrowHit {
+    void hit(PlayerRef owner, LivingRef target, Phase phase, boolean killed);
+  }
+
+  /** A Worldsplitter landing and return. */
+  public interface ThrowListener {
+    default void landed(PlayerRef owner, Loc impact, List<LivingRef> smashed) {
+    }
+
+    default void returned(PlayerRef owner, List<LivingRef> passed) {
+    }
+  }
+
+  /** A Worldsplitter throw leaving the hand. */
+  @FunctionalInterface
+  public interface AxeThrownListener {
+    void thrown(PlayerRef player, UUID axe, Vec3 direction, int sourceSlot);
+  }
+
+  /** Reshapes one throw's smash. */
+  @FunctionalInterface
+  public interface SmashShaper {
+    Smash shape(PlayerRef thrower, UUID axe, Smash smash);
+  }
+
+  /** A smash's centre damage, knockback and radius. */
+  public record Smash(double damage, double force, double radius) {
+  }
+
+  public double getDamageMultiplier(int level) {
     return getConfig().damageMultiplierBase + (level * getConfig().damageMultiplierPerLevel);
   }
 
-  double getSmashDamage(int level) {
+  public double getSmashDamage(int level) {
     return getConfig().smashDamageBase + (level * getConfig().smashDamagePerLevel);
   }
 
-  double getSmashRadius(int level) {
+  public double getSmashRadius(int level) {
     return getConfig().smashRadiusBase + (level * getConfig().smashRadiusPerLevel);
   }
 

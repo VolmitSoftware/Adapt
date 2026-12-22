@@ -79,7 +79,7 @@ public final class LeechingTrident extends PairAbility<LeechingTrident.Config> {
   @ConfigDescription("Thrown trident hits heal you for part of their damage, twice as much in rain, and turn the trident home.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of a thrown hit's damage healed at levels 1, 2 and 3.", impact = "Higher values heal more per hit.")
-    double[] shareByLevel = {0.1D, 0.15D, 0.25D};
+    double[] shareByLevel = {0.15D, 0.2D, 0.3D};
     @ConfigDoc(value = "Healing multiplier while rain falls on you.", impact = "Higher values heal more in rain.")
     double rainMultiplier = 2D;
     @ConfigDoc(value = "Most health one hit can heal.", impact = "Higher values let big hits heal more.")

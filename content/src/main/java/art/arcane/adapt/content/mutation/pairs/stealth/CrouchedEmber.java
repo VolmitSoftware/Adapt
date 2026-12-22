@@ -52,6 +52,6 @@ public final class CrouchedEmber extends PairAbility<CrouchedEmber.Config> {
   @ConfigDescription("A kill made while crouched gives you Fire Resistance.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Fire Resistance given per crouched kill at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep you fireproof longer after each kill.")
-    long[] fireResistanceMillisByLevel = {5_000L, 10_000L, 15_000L};
+    long[] fireResistanceMillisByLevel = {12_000L, 24_000L, 40_000L};
   }
 }

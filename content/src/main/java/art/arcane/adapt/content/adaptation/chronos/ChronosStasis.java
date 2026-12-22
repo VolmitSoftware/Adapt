@@ -16,6 +16,7 @@ import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.world.TimePort;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.api.fx.StoppedTime;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -65,6 +66,8 @@ public final class ChronosStasis {
   private static final int HARD_MAX_INITIAL_HANDOFFS_PER_BUBBLE = 32;
   private static final long WORK_WINDOW_NANOS = 50_000_000L;
   private static final long MAX_BUBBLE_SCHEDULING_DELAY_MILLIS = 200L;
+  private static final int HARD_MAX_PATH_BUBBLES = 16;
+  private static final Id SLOWNESS = Id.minecraft("slowness");
 
   private final Map<UUID, StasisBubble> bubbles = new ConcurrentHashMap<>();
   private final Map<UUID, FrozenProjectileState> frozenProjectiles = new ConcurrentHashMap<>();
@@ -93,11 +96,14 @@ public final class ChronosStasis {
   private final StoppedTime style;
   private final Supplier<Tuning> tuning;
 
-  /** The field's behaviour, read on every pulse. Values are clamped to safe ranges. */
+  /**
+   * The field's behaviour, read on every pulse. Values are clamped to safe ranges. Players are never frozen; enemy
+   * players inside get Slowness at {@code playerSlowAmplifier}, or nothing when it is negative.
+   */
   public record Tuning(boolean removeProjectilesOnExpire, int slownessAmplifier, int jumpLockAmplifier,
                        int effectRefreshTicks, long pulseIntervalMillis, int outlineParticleCount,
                        long outlineRefreshMillis, double damageTakenBonus, double projectileDamageBonus,
-                       int lingerTicks) {
+                       int lingerTicks, int playerSlowAmplifier) {
   }
 
   public ChronosStasis(Adaptation<?> owner, Supplier<Tuning> tuning) {
@@ -142,6 +148,79 @@ public final class ChronosStasis {
     }
     openReal(bubble, now);
     return bubble;
+  }
+
+  /**
+   * Opens a chain of bubbles along {@code path}, about one radius apart, that counts as one of the owner's bubbles
+   * against the per-owner cap. Empty at the caps, for an empty path or once casting has stopped.
+   */
+  public List<StasisBubble> openPath(PlayerRef player, List<Loc> path, double radius, long now, long expiresAt) {
+    List<Loc> centers = pathCenters(path, radius);
+    if (centers.isEmpty()) {
+      return List.of();
+    }
+    UUID ownerId = player.uuid();
+    List<UUID> ids = new ArrayList<>(centers.size());
+    for (int index = 0; index < centers.size(); index++) {
+      ids.add(UUID.randomUUID());
+    }
+    long[] generations = coordinator.reserveGroup(ownerId, ids);
+    if (generations == null) {
+      return List.of();
+    }
+    Tuning tuned = tuning.get();
+    List<StasisBubble> opened = new ArrayList<>(centers.size());
+    boolean failed = false;
+    for (int index = 0; index < centers.size(); index++) {
+      Loc center = centers.get(index);
+      ChronosFieldDamage.Zone zone = ChronosFieldDamage.open(ownerId, center, radius, expiresAt,
+          ChronosFieldDamage.Bonus.of(tuned.damageTakenBonus(), tuned.projectileDamageBonus(), tuned.lingerTicks()),
+          this::isShieldedTarget);
+      StasisBubble bubble = new StasisBubble(ids.get(index), generations[index], ownerId, player, center, radius,
+          expiresAt, now, 0L, lifecycle.get(), zone);
+      bubbles.put(bubble.id, bubble);
+      if (!coordinator.activate(bubble.id, bubble.generation)) {
+        zone.end(now);
+        bubbles.remove(bubble.id, bubble);
+        coordinator.remove(bubble.id, bubble.generation);
+        failed = true;
+        continue;
+      }
+      opened.add(bubble);
+    }
+    if (failed || !acceptingCasts.get()) {
+      for (StasisBubble bubble : opened) {
+        retireBubble(bubble, false);
+      }
+      return List.of();
+    }
+    for (StasisBubble bubble : opened) {
+      openReal(bubble, now);
+    }
+    return opened;
+  }
+
+  /** Points along {@code path} at most one radius apart, ends included, within the path bubble cap. */
+  static List<Loc> pathCenters(List<Loc> path, double radius) {
+    List<Loc> centers = new ArrayList<>();
+    if (path == null || path.isEmpty() || !(radius > 0D)) {
+      return centers;
+    }
+    centers.add(path.get(0));
+    for (int index = 1; index < path.size() && centers.size() < HARD_MAX_PATH_BUBBLES; index++) {
+      Loc from = path.get(index - 1);
+      Loc to = path.get(index);
+      if (!to.sameWorld(from)) {
+        break;
+      }
+      double distance = Math.sqrt(from.distanceSquared(to));
+      int steps = Math.max(1, (int) Math.ceil(distance / radius));
+      Vec3 delta = to.position().subtract(from.position());
+      for (int step = 1; step <= steps && centers.size() < HARD_MAX_PATH_BUBBLES; step++) {
+        centers.add(from.withPosition(from.position().add(delta.multiply(step / (double) steps))));
+      }
+    }
+    return centers;
   }
 
   /**
@@ -208,6 +287,7 @@ public final class ChronosStasis {
       if (!player.uuid().equals(bubble.ownerId) && !isShieldedTarget(bubble.ownerId, player)
           && owner.canPVP(bubble.owner, player.location())) {
         ChronosFieldDamage.enter(bubble.zone, player, System.currentTimeMillis());
+        slowPlayer(player, (int) Math.max(1L, (bubble.expiresAt - System.currentTimeMillis()) / 50L));
       }
       return;
     }
@@ -230,7 +310,8 @@ public final class ChronosStasis {
 
   private void leaveReal(StasisBubble bubble, EntityRef entity) {
     ChronosFieldDamage.leave(bubble.zone, entity, System.currentTimeMillis());
-    if (entity instanceof PlayerRef) {
+    if (entity instanceof PlayerRef player) {
+      unslowPlayer(player);
       return;
     }
     TimePort.current().clear(entity);
@@ -498,7 +579,8 @@ public final class ChronosStasis {
     }
 
     ChronosFieldDamage.seen(bubble.zone, living, System.currentTimeMillis());
-    if (living instanceof PlayerRef) {
+    if (living instanceof PlayerRef player) {
+      slowPlayer(player, getEffectRefreshTicks());
       return;
     }
     int refreshTicks = getEffectRefreshTicks();
@@ -741,6 +823,25 @@ public final class ChronosStasis {
     }
     Loc center = bubble.center;
     AdaptApi.scheduler().runAt(center, () -> ChronosStasisField.expiryFx(owner, center, bubble.radius, style));
+  }
+
+  private void slowPlayer(PlayerRef player, int ticks) {
+    int amplifier = getPlayerSlowAmplifier();
+    if (amplifier >= 0) {
+      player.addEffect(EffectInstance.of(SLOWNESS, Math.max(1, ticks), amplifier).withAmbient(true));
+    }
+  }
+
+  private void unslowPlayer(PlayerRef player) {
+    int amplifier = getPlayerSlowAmplifier();
+    EffectInstance current = player.effect(SLOWNESS);
+    if (amplifier >= 0 && current != null && current.amplifier() == amplifier && current.ambient()) {
+      player.removeEffect(SLOWNESS);
+    }
+  }
+
+  private int getPlayerSlowAmplifier() {
+    return clamp(tuning.get().playerSlowAmplifier(), -1, 4);
   }
 
   private int getSlownessAmplifier() {

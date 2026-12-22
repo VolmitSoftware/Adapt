@@ -40,13 +40,15 @@ import static org.mockito.Mockito.when;
 class MutationEffectsTest {
   private static final Rgb FIRST = Rgb.of(0x00AAFF);
   private static final Rgb SECOND = Rgb.of(0xAA00FF);
+  // Half the vertical angle of the centre third of a 70 degree view.
+  private static final double CENTRE_THIRD = 70D / 6D;
 
   private static final java.util.List<String> SKILLS = java.util.List.of("agility", "architect", "axes", "blocking", "brewing", "chronos", "crafting",
         "discovery", "enchanting", "excavation", "golemancy", "herbalism", "hunter", "kinetics", "nether",
         "pickaxe", "ranged", "rift", "seaborne", "stealth", "swords", "taming", "tragoul", "unarmed");
 
   @Test
-  void threeBriefMarksPerSlotWithDistinctTimingOrMotionBeforeColour() {
+  void threeBriefMarksPerSlotWithinFourTicksWithDistinctTimingOrMotionBeforeColour() {
     var paths = new java.util.HashSet<java.util.List<Vec3>>();
     for (String lead : SKILLS) {
       for (String partner : SKILLS) {
@@ -58,7 +60,8 @@ class MutationEffectsTest {
           MutationSlot slot = new MutationSlot(pair, ability);
           MutationGesture gesture = MutationGesture.of(slot);
           assertThat(gesture).as(slot.toString()).isNotNull();
-          var path = java.util.stream.IntStream.rangeClosed(0, 6).mapToObj(gesture::mark).toList();
+          assertThat(gesture.endTick()).as(slot.toString()).isLessThanOrEqualTo(3);
+          var path = java.util.stream.IntStream.rangeClosed(0, 3).mapToObj(gesture::mark).toList();
           assertThat(path.stream().filter(java.util.Objects::nonNull).toList())
               .hasSize(3).allMatch(v -> v.isFinite() && v.length() < 16);
           assertThat(paths.add(path)).as(slot.toString()).isTrue();
@@ -69,50 +72,70 @@ class MutationEffectsTest {
   }
 
   @Test
-  void eachTimedMarkIsPrivateEvenWhenTheActorTurns() {
+  void eachTimedMarkIsPrivateAndBesideTheMainHandEvenWhenTheActorTurns() {
     PlayerRef player = mock(PlayerRef.class);
     MutationAdaptation source = mock(MutationAdaptation.class);
     MutationSlot slot = new MutationSlot(new SkillPair(Id.adapt("agility"), Id.adapt("rift")), AbilitySlot.SECOND);
     when(source.getSlot()).thenReturn(slot);
     WorldRef world = mock(WorldRef.class);
-    when(player.location()).thenReturn(new Loc(world, 4, 64, 3, 0F, 0F));
     FxTimeline timeline = mock(FxTimeline.class, RETURNS_SELF);
     try (var fx = mockStatic(FxTimeline.class)) {
       fx.when(() -> FxTimeline.follow(source, player, FxKind.AESTHETIC, player)).thenReturn(timeline);
       MutationEffects.activate(source, player, FIRST, SECOND, MutationCue.FIGHT);
     }
     var frame = ArgumentCaptor.forClass(FxTimeline.Frame.class);
-    int ticks = MutationGesture.of(slot).endTick() + 1;
+    MutationGesture gesture = MutationGesture.of(slot);
+    int ticks = gesture.endTick() + 1;
+    assertThat(ticks).isLessThanOrEqualTo(4);
     verify(timeline).duration(ticks);
     verify(timeline).frame(frame.capture());
     verify(timeline).start();
     FxEmitter emitter = mock(FxEmitter.class);
     FxEmitter personal = mock(FxEmitter.class);
     when(emitter.only(player)).thenReturn(personal);
+    java.util.List<Float> yaws = new java.util.ArrayList<>();
     for (int tick = 0; tick < ticks; tick++) {
-      when(player.eyeLocation()).thenReturn(new Loc(world, 4, 65.27D, 3, 0F, tick == 0 ? 90F : -90F));
+      float yaw = tick == 0 ? 90F : -90F;
+      when(player.location()).thenReturn(new Loc(world, 4, 64, 3, yaw, 35F));
+      when(player.eyeLocation()).thenReturn(new Loc(world, 4, 65.62D, 3, yaw, 35F));
+      if (gesture.mark(tick) != null) {
+        yaws.add(yaw);
+      }
       frame.getValue().render(emitter, tick, tick / (ticks - 1D));
     }
     verify(emitter, times(3)).only(player);
+    var x = ArgumentCaptor.forClass(Double.class);
     var y = ArgumentCaptor.forClass(Double.class);
+    var z = ArgumentCaptor.forClass(Double.class);
     verify(personal, times(3)).particle(eq(Particles.dustTransition(FIRST, SECOND, 0.48F)), eq(1),
-        anyDouble(), y.capture(), anyDouble(), eq(0D), eq(0D));
-    assertThat(y.getAllValues().getFirst()).isCloseTo(0.47D, within(1E-6));
-    assertThat(y.getAllValues().getLast()).isCloseTo(2.07D, within(1E-6));
+        x.capture(), y.capture(), z.capture(), eq(0D), eq(0D));
+    java.util.List<Vec3> marks = java.util.stream.IntStream.rangeClosed(0, 3).mapToObj(gesture::mark)
+        .filter(java.util.Objects::nonNull).toList();
+    for (int i = 0; i < 3; i++) {
+      Vec3 point = new Vec3(x.getAllValues().get(i), y.getAllValues().get(i), z.getAllValues().get(i));
+      Vec3 forward = Vec3.fromRotation(yaws.get(i), 0F);
+      Vec3 right = forward.cross(Vec3.UP);
+      assertThat(point.y()).isCloseTo(1.0D + marks.get(i).y() * 0.01D, within(1E-9D));
+      assertThat(point.dot(forward)).isCloseTo(0.5D, within(1E-9D));
+      assertThat(point.dot(right)).isCloseTo(0.35D + marks.get(i).x() * 0.01D, within(1E-9D));
+    }
   }
 
   @ParameterizedTest
-  @ValueSource(ints = {-90, 0, 90})
-  void activationStaysBesideTheActorsAimEvenAtVerticalPitch(int pitch) {
+  @ValueSource(ints = {-90, 0, 45, 90})
+  void anUnauthoredActivationSitsBesideTheMainHandOutOfTheCentreOfTheView(int pitch) {
     PlayerRef player = mock(PlayerRef.class);
     Adaptation<?> source = mock(Adaptation.class);
-    Loc eye = new Loc(mock(WorldRef.class), 4, 65.27D, 3, 0F, pitch);
+    WorldRef world = mock(WorldRef.class);
+    Loc feet = new Loc(world, 4, 64, 3, 0F, pitch);
+    Loc eye = new Loc(world, 4, 65.62D, 3, 0F, pitch);
+    when(player.location()).thenReturn(feet);
     when(player.eyeLocation()).thenReturn(eye);
     FxEmitter ambient = mock(FxEmitter.class);
     FxEmitter personal = mock(FxEmitter.class, RETURNS_SELF);
     when(ambient.only(player)).thenReturn(personal);
     try (var fx = mockStatic(Fx.class)) {
-      fx.when(() -> Fx.now(source, eye, FxPriority.AMBIENT, FxKind.AESTHETIC, player)).thenReturn(ambient);
+      fx.when(() -> Fx.now(source, feet, FxPriority.AMBIENT, FxKind.AESTHETIC, player)).thenReturn(ambient);
       MutationEffects.activate(source, player, FIRST, SECOND, MutationCue.FIGHT);
       var x = ArgumentCaptor.forClass(Double.class);
       var y = ArgumentCaptor.forClass(Double.class);
@@ -120,9 +143,12 @@ class MutationEffectsTest {
       verify(personal, times(3)).particle(eq(Particles.dustTransition(FIRST, SECOND, 0.48F)), eq(1),
           x.capture(), y.capture(), z.capture(), eq(0D), eq(0D));
       for (int i = 0; i < 3; i++) {
-        assertThat(x.getAllValues().get(i)).isCloseTo(-0.20D - i * 0.09D, within(1E-9D));
-        assertThat(y.getAllValues().get(i) * eye.direction().y() + z.getAllValues().get(i) * eye.direction().z())
-            .isCloseTo(0.8D, within(1E-9D));
+        Vec3 point = new Vec3(x.getAllValues().get(i), y.getAllValues().get(i), z.getAllValues().get(i));
+        assertThat(point.x()).isCloseTo(-0.35D - (i - 1) * 0.09D, within(1E-9D));
+        assertThat(point.z()).isCloseTo(0.5D, within(1E-9D));
+        assertThat(point.y()).isCloseTo(1.0D + (1 - i) * 0.09D, within(1E-9D));
+        Vec3 toMark = feet.position().add(point).subtract(eye.position());
+        assertThat(Math.toDegrees(Math.acos(toMark.normalize().dot(eye.direction())))).isGreaterThan(CENTRE_THIRD);
       }
     }
   }

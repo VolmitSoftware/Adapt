@@ -40,7 +40,12 @@ import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.architect.upgraded.MasterBuilder;
 import art.arcane.adapt.content.adaptation.architect.upgraded.WreckingHand;
+import art.arcane.adapt.content.mutation.pairs.architect.WandFace;
+import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.content.skill.ArchitectDeclarations;
@@ -51,12 +56,15 @@ import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.display.BlockDisplayRef;
 import art.arcane.adapt.platform.entity.display.Brightness;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
@@ -66,13 +74,16 @@ import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockHit;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -81,8 +92,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import org.jetbrains.annotations.Nullable;
 
 public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Config> {
   private static final String MARK_CHANNEL = "adapt:architect/placement";
@@ -107,7 +120,11 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
   private static final long VIEWPORT_DEBOUNCE_MILLIS = 150L;
   private static final int MAX_FACE_REACH = 3;
   private static final int FACE_BATCH_PACE = 64;
+  private static final List<PlanExtender> PLAN_EXTENDERS = new CopyOnWriteArrayList<>();
   private final Map<UUID, Map<BlockRef, BlockFace>> totalMap = new ConcurrentHashMap<>();
+  private final Map<UUID, List<BlockRef>> extraPlans = new ConcurrentHashMap<>();
+  private final Map<UUID, Id> waterPlans = new ConcurrentHashMap<>();
+  private static final Id WATER = Id.minecraft("water");
   private final Map<UUID, Map<PreviewKey, BlockDisplayRef>> previewDisplays = new ConcurrentHashMap<>();
   private final Map<UUID, ViewportSignature> viewportSignatures = new ConcurrentHashMap<>();
   private final Map<UUID, Long> lastViewportCheck = new ConcurrentHashMap<>();
@@ -228,7 +245,68 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
   }
 
   private int aimReach(PlayerRef player) {
-    return masterworked(player) ? getConfig().masterworkAimReach : 5;
+    return (int) Math.round(ArchitectReach.reach(player, masterworked(player) ? getConfig().masterworkAimReach : 5));
+  }
+
+  /** Adds cells beside a wand face's own: asked for each source block and the face side, its cells placed too. */
+  @FunctionalInterface
+  public interface PlanExtender {
+    List<BlockRef> extra(PlayerRef player, BlockRef cell, BlockFace face);
+  }
+
+  /** Adds a plan extender; its cells join the wand's preview and placement under the same protection and payment. */
+  public static Subscription extendPlan(Id key, PlanExtender ext) {
+    PLAN_EXTENDERS.add(ext);
+    return () -> PLAN_EXTENDERS.remove(ext);
+  }
+
+  /** Whether {@code item} is a full block the Builder's Wand would place. */
+  public static boolean placeable(ItemRef item) {
+    return ArchitectBuilds.placedState(item) != null && items().isOccluding(item.type());
+  }
+
+  /**
+   * The spots the Builder's Wand would fill in front of {@code face} of {@code against} with {@code material}: the face
+   * blocks of that material within the player's wand reach, each empty spot in front of one, at most {@code maxBlocks}
+   * and the wand's own cap, only where the player's thread owns the blocks.
+   */
+  public List<BlockRef> faceCells(PlayerRef player, BlockRef against, BlockFace face, Id material, int maxBlocks) {
+    int reach = faceReach(player);
+    int cap = Math.min(Math.max(0, maxBlocks), clampPreviewBlocks(getConfig().maxBlocks, reach));
+    List<BlockRef> cells = new ArrayList<>();
+    if (cap <= 0 || !acceptsMaterial(player, material)) {
+      return cells;
+    }
+    for (BlockRef source : faceSources(against, face, material, reach, Integer.MAX_VALUE).keySet()) {
+      BlockRef spot = source.relative(face);
+      if (cells.size() >= cap) {
+        break;
+      }
+      if (spot.type().isAir() && ownsBlock(player, source) && ownsBlock(player, spot)) {
+        cells.add(spot);
+      }
+    }
+    return cells;
+  }
+
+  /**
+   * Places one block of {@code from} at {@code at} as the player: only into an empty or replaceable spot they may build
+   * in, paid from hands, inventory and Supply Line sources (free in creative), recorded as player-placed. False when
+   * nothing was placed.
+   */
+  public boolean place(PlayerRef player, BlockRef at, ItemRef from) {
+    BlockStateRef state = ArchitectBuilds.placedState(from);
+    if (state == null || !ArchitectChalkLine.isGuideSpaceDrawable(at) || !canBlockPlace(player, at.location())
+        || !ProtectionProbes.attemptBlockPlaceProbe(player, at)) {
+      return false;
+    }
+    if (player.gameMode() != GameMode.CREATIVE && new ArchitectSupplyPayment(player,
+        ArchitectBuilds.find(ArchitectSupplyLine.ID, ArchitectSupplyLine.class)).take(from.copyWithAmount(1)) == null) {
+      return false;
+    }
+    at.setState(state, true);
+    XpProvenance.recordPlacement(at, player);
+    return true;
   }
 
 
@@ -252,7 +330,7 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
       }
 
       Map<BlockRef, BlockFace> blocks = totalMap.get(id);
-      if (blocks == null || blocks.isEmpty()) {
+      if (blocks == null || blocks.isEmpty() || waterPlans.containsKey(id)) {
         return;
       }
       if (!ownsPlacementFootprint(p, e.block(), blocks)) {
@@ -301,6 +379,13 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
       }
       batch.place(relative, ArchitectPattern.single(source.state()), hand.copyWithAmount(1));
       planned++;
+    }
+    BlockStateRef extraState = ArchitectBuilds.placedState(hand);
+    for (BlockRef extra : extraPlans.getOrDefault(p.uuid(), List.of())) {
+      if (extraState != null && !extra.equals(placed) && extra.type().isAir() && ownsBlock(p, extra)) {
+        batch.place(extra, extraState, hand.copyWithAmount(1));
+        planned++;
+      }
     }
     if (planned == 0) {
       return;
@@ -392,8 +477,166 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
       clearPlayerPreview(player.uuid());
       return;
     }
-    BlockRef block = targetBlock(player);
-    runPlayerViewport(getBlockFace(player), block, handMaterial, player);
+    aimViewport(player, handMaterial);
+  }
+
+  /** A face plan when the aim meets a solid face, otherwise a water plan when it meets water or a block under it. */
+  private void aimViewport(PlayerRef player, Id handMaterial) {
+    BlockFace face = getBlockFace(player);
+    if (face == null) {
+      BlockRef spot = waterSpot(player);
+      if (spot != null) {
+        runWaterViewport(player, spot, handMaterial);
+        return;
+      }
+    }
+    runPlayerViewport(face, targetBlock(player), handMaterial, player);
+  }
+
+  /** The water cell in front of a submerged block the player aims at, else the water cell the look ray meets. */
+  private @Nullable BlockRef waterSpot(PlayerRef player) {
+    Loc eye = player.eyeLocation();
+    Vec3 look = eye.direction().normalize();
+    double reach = aimReach(player);
+    BlockHit solid = player.world().rayTraceBlockHit(eye.position(), look, reach, false);
+    if (solid != null && solid.face() != null && water(solid.block().relative(solid.face()))) {
+      return solid.block().relative(solid.face());
+    }
+    BlockHit wet = player.world().rayTraceBlockHit(eye.position(), look, reach, true);
+    return wet != null && water(wet.block()) ? wet.block() : null;
+  }
+
+  static boolean water(BlockRef block) {
+    return block.type().equals(WATER);
+  }
+
+  /**
+   * The wand's spots on water: the water cells in the level plane through {@code spot} within the face reach, nearest
+   * first, under the wand's caps. Each is keyed by the cell under it with face UP, the shape plan extenders are asked.
+   */
+  Map<BlockRef, BlockFace> waterSources(PlayerRef player, BlockRef spot, Id material) {
+    Map<BlockRef, BlockFace> sources = new LinkedHashMap<>();
+    if (!placeable(material) || !acceptsMaterial(player, material)) {
+      return sources;
+    }
+    int reach = faceReach(player);
+    int maxBlocks = clampPreviewBlocks(getConfig().maxBlocks, reach);
+    int limit = Math.max(1, (int) (maxBlocks * preference(player, LIMIT).multiplier()));
+    List<BlockRef> cells = new ArrayList<>();
+    for (int dz = -reach; dz <= reach; dz++) {
+      for (int dx = -reach; dx <= reach; dx++) {
+        BlockRef cell = spot.world().blockAt(spot.x() + dx, spot.y(), spot.z() + dz);
+        if (water(cell) && ownsBlock(player, cell)) {
+          cells.add(cell);
+        }
+      }
+    }
+    cells.sort(Comparator.comparingInt((BlockRef cell) -> (cell.x() - spot.x()) * (cell.x() - spot.x())
+        + (cell.z() - spot.z()) * (cell.z() - spot.z())));
+    for (BlockRef cell : cells) {
+      if (sources.size() >= limit) {
+        break;
+      }
+      sources.put(cell.relative(BlockFace.DOWN), BlockFace.UP);
+    }
+    return sources;
+  }
+
+  private static boolean placeable(Id material) {
+    return items().isBlock(material) && items().isOccluding(material);
+  }
+
+  void runWaterViewport(PlayerRef p, BlockRef spot, Id handMaterial) {
+    UUID id = p.uuid();
+    ViewportSignature signature = ViewportSignature.of(spot, BlockFace.UP, handMaterial);
+    if (signature.equals(viewportSignatures.get(id)) && waterPlans.containsKey(id)) {
+      return;
+    }
+    Map<BlockRef, BlockFace> sources = waterSources(p, spot, handMaterial);
+    if (sources.isEmpty()) {
+      clearPlayerPreview(id);
+      return;
+    }
+    clearPreviewDisplays(id);
+    MarkPort.current().clearViewer(MARK_CHANNEL, id);
+    totalMap.put(id, sources);
+    extraPlans.put(id, extraCells(p, sources));
+    waterPlans.put(id, handMaterial);
+    viewportSignatures.put(id, signature);
+    renderPreview(p);
+  }
+
+  /**
+   * Lays the player's live water plan with {@code hand}: its spots and extender cells, into water or air only, paid
+   * through Supply Line, undoable with Wrecking Hand. False when no water plan of that block is live.
+   */
+  boolean placeWaterPlan(PlayerRef p, ItemRef hand) {
+    UUID id = p.uuid();
+    Map<BlockRef, BlockFace> sources = totalMap.get(id);
+    BlockStateRef state = ArchitectBuilds.placedState(hand);
+    if (state == null || sources == null || !hand.type().equals(waterPlans.get(id))) {
+      return false;
+    }
+    BuildBatch.Builder batch = BuildBatch.of(this, p)
+        .pace(FACE_BATCH_PACE)
+        .undoable(WreckingHand.kept(p))
+        .payFrom(new ArchitectSupplyPayment(p, ArchitectBuilds.find(ArchitectSupplyLine.ID, ArchitectSupplyLine.class)));
+    int planned = 0;
+    BlockRef first = null;
+    for (Map.Entry<BlockRef, BlockFace> entry : sources.entrySet()) {
+      BlockRef spot = entry.getKey().relative(entry.getValue());
+      if (water(spot) && ownsBlock(p, spot)) {
+        batch.place(spot, state, hand.copyWithAmount(1));
+        first = first == null ? spot : first;
+        planned++;
+      }
+    }
+    for (BlockRef extra : extraPlans.getOrDefault(id, List.of())) {
+      if ((extra.type().isAir() || water(extra)) && ownsBlock(p, extra)) {
+        batch.place(extra, state, hand.copyWithAmount(1));
+        planned++;
+      }
+    }
+    clearPlayerPreview(id);
+    if (planned == 0 || first == null) {
+      return false;
+    }
+    double value = getValue(first);
+    BlockRef landed = first;
+    batch.onDone((BuildResult result) -> {
+      if (result.placed() <= 0) {
+        return;
+      }
+      addStat(p, "blocks.placed", result.placed());
+      addStat(p, "blocks.placed.value", value * result.placed());
+      addStat(p, "architect.placement.blocks-placed", result.placed());
+      Mutations.landed(this, p);
+      WreckingHand.site(p, result.blocks());
+      fx(landed.location().add(0.5, 0.5, 0.5), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
+          .sound(Sounds.BLOCK_STONE_PLACE, 0.6f, 0.8f);
+    });
+    BuildBatches.start(batch.build());
+    return true;
+  }
+
+  @Handle
+  public void on(PlayerInteractEvent e) {
+    PlayerRef p = e.player();
+    if (e.hand() != Hand.MAIN_HAND || !waterPlans.containsKey(p.uuid())
+        || (e.action() != InteractAction.RIGHT_CLICK_AIR && e.action() != InteractAction.RIGHT_CLICK_BLOCK)
+        || getActiveLevel(p, this::buildingArmed) <= 0) {
+      return;
+    }
+    ItemRef hand = p.inventory().mainHand();
+    if (!hand.type().equals(waterPlans.get(p.uuid()))) {
+      return;
+    }
+    if (e.action() == InteractAction.RIGHT_CLICK_BLOCK && (e.clickedBlock() == null || e.clickedFace() == null
+        || !water(e.clickedBlock().relative(e.clickedFace())))) {
+      return;
+    }
+    e.setCancelled(true);
+    withPlayerThread(p, () -> placeWaterPlan(p, hand));
   }
 
 
@@ -445,13 +688,11 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
     }
 
     if (buildingArmed(p) && items().isBlock(p.inventory().mainHand().type())) {
-      BlockRef block = targetBlock(p);
       Id currentHandMaterial = p.inventory().mainHand().type();
       if (currentHandMaterial.isAir()) {
         return;
       }
-      BlockFace viewPortBlock = getBlockFace(p);
-      runPlayerViewport(viewPortBlock, block, currentHandMaterial, p);
+      aimViewport(p, currentHandMaterial);
     }
   }
 
@@ -467,30 +708,9 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
       return;
     }
 
-    Map<BlockRef, BlockFace> map = new HashMap<>();
-    WorldRef world = block.world();
     int reach = faceReach(p);
     int maxBlocks = clampPreviewBlocks(getConfig().maxBlocks, reach);
-
-    if (viewPortBlock == BlockFace.NORTH || viewPortBlock == BlockFace.SOUTH) {
-      for (int x = block.x() - reach; x <= block.x() + reach; x++) {
-        for (int y = block.y() - reach; y <= block.y() + reach; y++) {
-          addViewportEntry(map, maxBlocks, world.blockAt(x, y, block.z()), viewPortBlock, handMaterial);
-        }
-      }
-    } else if (viewPortBlock == BlockFace.EAST || viewPortBlock == BlockFace.WEST) {
-      for (int z = block.z() - reach; z <= block.z() + reach; z++) {
-        for (int y = block.y() - reach; y <= block.y() + reach; y++) {
-          addViewportEntry(map, maxBlocks, world.blockAt(block.x(), y, z), viewPortBlock, handMaterial);
-        }
-      }
-    } else if (viewPortBlock == BlockFace.UP || viewPortBlock == BlockFace.DOWN) {
-      for (int z = block.z() - reach; z <= block.z() + reach; z++) {
-        for (int x = block.x() - reach; x <= block.x() + reach; x++) {
-          addViewportEntry(map, maxBlocks, world.blockAt(x, block.y(), z), viewPortBlock, handMaterial);
-        }
-      }
-    }
+    Map<BlockRef, BlockFace> map = faceSources(block, viewPortBlock, handMaterial, reach, maxBlocks);
 
     int personalLimit = Math.max(1, (int) (maxBlocks * preference(p, LIMIT).multiplier()));
     while (map.size() > personalLimit) {
@@ -502,18 +722,60 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
     }
 
     totalMap.put(id, map);
+    extraPlans.put(id, extraCells(p, map));
+    waterPlans.remove(id);
     viewportSignatures.put(id, signature);
     renderPreview(p);
   }
 
   private int faceReach(PlayerRef p) {
-    if (masterworked(p)) {
-      return MAX_FACE_REACH;
-    }
-    return Math.min(MAX_FACE_REACH, Math.max(1, (int) Mutations.strength(this, p)));
+    int own = masterworked(p) ? MAX_FACE_REACH : Math.min(MAX_FACE_REACH, Math.max(1, (int) Mutations.strength(this, p)));
+    return WandFace.scaled(p, MasterBuilder.scaledFaceReach(p, own));
   }
 
-  private void addViewportEntry(Map<BlockRef, BlockFace> map, int maxBlocks, BlockRef target, BlockFace viewPortBlock,
+  /** The face blocks of {@code material} in {@code face}'s plane through {@code block}, within {@code reach}. */
+  private static Map<BlockRef, BlockFace> faceSources(BlockRef block, BlockFace face, Id material, int reach, int maxBlocks) {
+    Map<BlockRef, BlockFace> map = new LinkedHashMap<>();
+    WorldRef world = block.world();
+    if (face == BlockFace.NORTH || face == BlockFace.SOUTH) {
+      for (int x = block.x() - reach; x <= block.x() + reach; x++) {
+        for (int y = block.y() - reach; y <= block.y() + reach; y++) {
+          addViewportEntry(map, maxBlocks, world.blockAt(x, y, block.z()), face, material);
+        }
+      }
+    } else if (face == BlockFace.EAST || face == BlockFace.WEST) {
+      for (int z = block.z() - reach; z <= block.z() + reach; z++) {
+        for (int y = block.y() - reach; y <= block.y() + reach; y++) {
+          addViewportEntry(map, maxBlocks, world.blockAt(block.x(), y, z), face, material);
+        }
+      }
+    } else if (face == BlockFace.UP || face == BlockFace.DOWN) {
+      for (int z = block.z() - reach; z <= block.z() + reach; z++) {
+        for (int x = block.x() - reach; x <= block.x() + reach; x++) {
+          addViewportEntry(map, maxBlocks, world.blockAt(x, block.y(), z), face, material);
+        }
+      }
+    }
+    return map;
+  }
+
+  static List<BlockRef> extraCells(PlayerRef player, Map<BlockRef, BlockFace> sources) {
+    if (PLAN_EXTENDERS.isEmpty()) {
+      return List.of();
+    }
+    Set<BlockRef> extras = new LinkedHashSet<>();
+    for (Map.Entry<BlockRef, BlockFace> entry : sources.entrySet()) {
+      for (PlanExtender extender : PLAN_EXTENDERS) {
+        extras.addAll(extender.extra(player, entry.getKey(), entry.getValue()));
+      }
+    }
+    for (Map.Entry<BlockRef, BlockFace> entry : sources.entrySet()) {
+      extras.remove(entry.getKey().relative(entry.getValue()));
+    }
+    return List.copyOf(extras);
+  }
+
+  private static void addViewportEntry(Map<BlockRef, BlockFace> map, int maxBlocks, BlockRef target, BlockFace viewPortBlock,
                                 Id handMaterial) {
     if (target == null || viewPortBlock == null || handMaterial == null) {
       return;
@@ -591,6 +853,17 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
       return;
     }
 
+    if (waterPlans.containsKey(id)) {
+      for (Map.Entry<BlockRef, BlockFace> entry : blockRender.entrySet()) {
+        BlockRef spot = entry.getKey().relative(entry.getValue());
+        fx(spot.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.FUNCTIONAL, p).dustBurst(1, 0D, 0.6F);
+      }
+      for (BlockRef extra : extraPlans.getOrDefault(id, List.of())) {
+        fx(extra.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.FUNCTIONAL, p).dustBurst(1, 0D, 0.6F);
+      }
+      return;
+    }
+
     if (ArchitectMarks.ghosts(p, MARK_CHANNEL, blockRender)) {
       clearPreviewDisplays(id);
       return;
@@ -621,6 +894,12 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
       } else {
         fx(transposedBlock.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.FUNCTIONAL, p)
             .dustBurst(1, 0D, 0.6F);
+      }
+    }
+
+    for (BlockRef extra : extraPlans.getOrDefault(id, List.of())) {
+      if (extra.type().isAir()) {
+        fx(extra.location().add(0.5, 0.5, 0.5), FxPriority.TRAIL, FxKind.FUNCTIONAL, p).dustBurst(1, 0D, 0.6F);
       }
     }
 
@@ -796,6 +1075,8 @@ public class ArchitectPlacement extends SimpleAdaptation<ArchitectPlacement.Conf
   private void clearPlayerPreview(UUID playerId) {
     MarkPort.current().clearViewer(MARK_CHANNEL, playerId);
     totalMap.remove(playerId);
+    extraPlans.remove(playerId);
+    waterPlans.remove(playerId);
     viewportSignatures.remove(playerId);
     lastViewportCheck.remove(playerId);
     clearPreviewDisplays(playerId);

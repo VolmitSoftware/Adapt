@@ -18,6 +18,7 @@ import art.arcane.adapt.content.adaptation.ranged.RangedFidelity;
 import art.arcane.adapt.content.adaptation.ranged.RangedKernels;
 import art.arcane.adapt.content.adaptation.ranged.RangedPairCues;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.motion.MotionKernels;
 import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
@@ -31,16 +32,17 @@ public final class RangedDeclarations {
       RangedFidelity.CUE_PIERCING, RangedFidelity.CUE_LUNGE_SHOT, RangedFidelity.CUE_WEB_SPLAT,
       RangedFidelity.CUE_TRAJECTORY_SIGHT, RangedFidelity.CUE_FLOATERS, RangedFidelity.CUE_PIN_TETHER,
       RangedFidelity.CUE_RICOCHET, RangedFidelity.CUE_FETCH, RangedFidelity.CUE_STORMSHOT,
-      RangedFidelity.CUE_STORMSHOT_HIT, RangedFidelity.CUE_RECOIL_HOP, RangedFidelity.CUE_KICK_SHOT,
-      RangedFidelity.CUE_CLEAVING_SHOT, RangedFidelity.CUE_DISENCHANTING_SHOT, RangedFidelity.CUE_LADDER_ARROW,
-      RangedFidelity.CUE_PAVISE_ARCHER, RangedFidelity.CUE_POLLEN_ARROW, RangedFidelity.CUE_SHATTERING_SHOT,
+      RangedFidelity.CUE_STORMSHOT_HIT, RangedFidelity.CUE_RECOIL_HOP,
+      RangedFidelity.CUE_CLEAVING_SHOT, RangedFidelity.CUE_DISENCHANTING_SHOT,
+      RangedFidelity.CUE_PAVISE_ARCHER,
       RangedFidelity.CUE_AIR_DRAW, RangedFidelity.CUE_REPLAYED_SHOT, RangedFidelity.CUE_ARROW_PEARL,
       RangedFidelity.CUE_ANCHOR_SHOT, RangedFidelity.CUE_HEAVY_RELEASE, RangedFidelity.CUE_HEAVY_THUNK,
       RangedFidelity.CUE_HEARTSEEKER_RELEASE, RangedFidelity.CUE_HEARTSEEKER_HIT, RangedFidelity.CUE_SEEKER_LOCK,
       RangedFidelity.CUE_SEEKER_PASS, RangedFidelity.CUE_SEEKER_SNUFF, RangedFidelity.CUE_PIERCE_STREAK,
       RangedFidelity.CUE_PIN_DRAG, RangedFidelity.CUE_SIGHT_DRAW, RangedFidelity.CUE_SIGHT_LOOSE,
       RangedFidelity.CUE_SIGHT_KILL, RangedFidelity.CUE_SIGHT_LOCK, RangedFidelity.CUE_WEB_ROT,
-      RangedFidelity.CUE_WEB_BIND, RangedFidelity.CUE_WEB_CUT);
+      RangedFidelity.CUE_WEB_BIND, RangedFidelity.CUE_WEB_CUT, RangedFidelity.CUE_RICOCHET_BOLT_BOUNCE,
+      RangedFidelity.CUE_AIR_DRAW_REFILL, RangedFidelity.CUE_AIR_DRAW_HOVER, RangedFidelity.CUE_SPOTTER_SIGHT);
   public static final Binding BIND_TRAJECTORY_SIGHT = Binding.builder(Id.adapt("ranged/trajectory_sight"), VanillaAction.SNEAK)
       .category(RangedFidelity.SKILL).gesture(Gesture.HOLD).owner(Id.adapt("ranged/trajectory_sight")).build();
 
@@ -62,7 +64,6 @@ public final class RangedDeclarations {
     style(declarations, RangedFidelity.STYLE_FLAME_BOLT, EntityKind.BOLT, "arrow");
 
     declarations.sound(new SoundDefinition(RangedFidelity.SOUND_HEAVY_THUNK, Id.minecraft("entity.arrow.hit")));
-    declarations.sound(new SoundDefinition(RangedFidelity.SOUND_RECOVER, Id.minecraft("item.armor.equip_leather")));
 
     declarations.effect(CustomEffect.builder(AdaptIds.Effects.SINKING, Id.minecraft("slowness"))
         .category(EffectCategory.HARMFUL)
@@ -78,9 +79,9 @@ public final class RangedDeclarations {
 
     declarations.binding(BIND_TRAJECTORY_SIGHT);
     declarations.motion(RangedFidelity.KERNEL_LUNGE_SHOT, RangedKernels.recoil(0.6D, 0.1D, false, 10, RangedFidelity.CUE_LUNGE_SHOT));
-    declarations.motion(RangedFidelity.KERNEL_KICK_SHOT, RangedKernels.recoil(0.7D, 0.35D, true, 10, RangedFidelity.CUE_KICK_SHOT));
     declarations.motion(RangedFidelity.KERNEL_RECOIL_HOP, RangedKernels.hop(0.9D, 0.8D, 20, RangedFidelity.CUE_RECOIL_HOP));
     declarations.motion(RangedFidelity.KERNEL_AIR_DRAW, RangedKernels.airDraw(0.35D, 0.25D, 40));
+    declarations.motion(RangedFidelity.KERNEL_RUNNING_RELEASE, MotionKernels.USE_STRIDE);
 
     declarations.palette(new SkillPalette(RangedFidelity.SKILL, List.of(
         swap("crit", "fletch", null),

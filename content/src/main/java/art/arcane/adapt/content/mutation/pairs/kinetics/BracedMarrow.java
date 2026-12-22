@@ -109,6 +109,6 @@ public final class BracedMarrow extends PairAbility<BracedMarrow.Config> {
   @ConfigDescription("A hit during a Quake Guard brace is taken by Marrow Armor without spending a bone.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Free Marrow Armor absorbs per brace at levels 1, 2 and 3.", impact = "Higher values save more bones per smash.")
-    int[] freeAbsorbsByLevel = {1, 1, 2};
+    int[] freeAbsorbsByLevel = {1, 2, 3};
   }
 }

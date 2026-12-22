@@ -61,7 +61,7 @@ public final class WorldLayers {
         try {
             List<ClientMark> marks = MarkClient.visible();
             List<double[]> lines = new ArrayList<>(WorldLines.of(marks, WaveClient.rings()));
-            EntityLines.add(lines, frame.partialTick());
+            EntityLines.add(lines, frame.partialTick(), new art.arcane.adapt.platform.value.Vec3(frame.cameraX(), frame.cameraY(), frame.cameraZ()));
             AimArc.add(lines, frame.partialTick());
             List<WorldMeshes.Batch> batches = new ArrayList<>(WorldMeshes.frame(frame.cameraX(), frame.cameraY(), frame.cameraZ(),
                     frame.partialTick()));

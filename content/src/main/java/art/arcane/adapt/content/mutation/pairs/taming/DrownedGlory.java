@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
@@ -12,6 +13,7 @@ import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.PetFx;
+import art.arcane.adapt.content.adaptation.taming.TamePets;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -52,9 +54,24 @@ public final class DrownedGlory extends PairAbility<DrownedGlory.Config> {
     int ticks = byLevel(getConfig().ticksByLevel, use.level());
     player.addEffect(EffectInstance.of(DOLPHINS_GRACE, ticks, 0));
     player.addEffect(EffectInstance.of(CONDUIT_POWER, ticks, 0));
-    Loc from = use.target() == null ? player.location().add(0, 1, 0) : use.target().location().add(0, 0.5D, 0);
-    GuardFx.cue(this, from, TamingDeclarations.CUE_BUBBLE_TRAIL, PetFx.span(from, player.location().add(0, 1, 0)),
-        FxPriority.COMBAT, player, (FxEmitter fx) -> fx.burst(Particles.BUBBLE, 12, 0.5D));
+    LivingRef pet = use.target();
+    for (LivingRef companion : TamePets.near(player, getConfig().packRadius)) {
+      if (companion.isValid() && !companion.isDead()) {
+        companion.addEffect(EffectInstance.of(Id.minecraft("water_breathing"), ticks, 0));
+        companion.addEffect(EffectInstance.of(Id.minecraft("speed"), ticks, 1));
+      }
+    }
+    Loc feet = player.location().add(0, 0.3D, 0);
+    Loc from = pet == null ? player.location().add(0, 1, 0) : pet.location().add(0, 0.5D, 0);
+    boolean petWet = pet != null && pet.isInWater();
+    boolean ownerWet = player.isInWater();
+    FxArgs args = FxArgs.builder(PetFx.span(from, feet)).flag("pet_wet", petWet).flag("owner_wet", ownerWet).build();
+    GuardFx.cue(this, from, TamingDeclarations.CUE_BUBBLE_TRAIL, args, FxPriority.COMBAT, player, (FxEmitter fallback) -> {
+      fallback.particle(petWet ? Particles.BUBBLE : Particles.SPLASH, 6, 0D, 0D, 0D, 0.3D, 0D);
+      if (ownerWet && feet.sameWorld(from)) {
+        fallback.particle(Particles.BUBBLE, 6, feet.x() - from.x(), feet.y() - from.y(), feet.z() - from.z(), 0.3D, 0D);
+      }
+    });
     return Outcome.INSTANT;
   }
 
@@ -62,5 +79,7 @@ public final class DrownedGlory extends PairAbility<DrownedGlory.Config> {
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Duration of both effects at levels 1, 2 and 3, in ticks.", impact = "Higher values keep the effects longer.")
     int[] ticksByLevel = {100, 160, 240};
+    @ConfigDoc(value = "Range in blocks for the pack's breathing and speed effects.", impact = "Higher values protect pets farther from the owner.")
+    double packRadius = 16D;
   }
 }

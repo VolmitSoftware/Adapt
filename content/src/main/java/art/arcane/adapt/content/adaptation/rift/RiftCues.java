@@ -41,6 +41,7 @@ public final class RiftCues {
   public static final Id GATE_CHANNEL = cue("gate_channel");
   public static final Id GATE_CHARGE = cue("gate_charge");
   public static final Id GATE_CHARGE_END = cue("gate_charge_end");
+  public static final Id GATE_FLOOR = cue("gate_floor");
   public static final Id BLINK = cue("blink");
   public static final Id BLINK_FIZZLE = cue("blink_fizzle");
   public static final Id ARRIVAL = cue("arrival");
@@ -63,11 +64,12 @@ public final class RiftCues {
   public static final Id DESCENT_WAKE = cue("descent_wake");
   public static final Id GLASS_SHATTER = cue("glass_shatter");
   public static final Id CRYSTAL_BREAK = cue("crystal_break");
+  public static final Id BLINKSTRIDER = cue("blinkstrider");
   public static final List<Id> ALL = List.of(VOID_SHELL, ACCESS_TEAR, POCKET, GATE, GATE_CHANNEL, GATE_CHARGE, GATE_CHARGE_END,
-      BLINK, BLINK_FIZZLE,
+      GATE_FLOOR, BLINK, BLINK_FIZZLE,
       ARRIVAL, TETHER, MAGNET, VOID_ESCAPE, CONDUIT, TEAR, DESCENT, VISAGE, PEARL_BANK, ANCHOR, CHORUS_ORCHARD,
       WAYSTONE, TAGLOCK_MARK, TAGLOCK_BIND, TAGLOCK_SHOCK, ACCESS_BIND, ACCESS_OPEN, DESCENT_WAKE, GLASS_SHATTER,
-      CRYSTAL_BREAK);
+      CRYSTAL_BREAK, BLINKSTRIDER);
 
   public static final ParticleSpec RIFT_SHARD = ParticleSpec.of(Id.adapt("rift_shard"));
   public static final ParticleSpec VOID_MOTE = ParticleSpec.of(Id.adapt("void_mote"));
@@ -76,15 +78,15 @@ public final class RiftCues {
   public static final Id ANCHOR_CHANNEL = Id.adapt("rift/anchors");
 
   /** The cues of the pair abilities Rift leads, one per ability, named after it. */
-  public static final List<Id> PAIRS = names("anchor_rift", "anchor_rift_dive", "arrival_splash", "axe_anchor",
-      "bleeding_pull", "blink_bulwark", "blink_bulwark_trail", "blink_burrow", "blink_draw", "blink_jab",
-      "blink_jab_punch", "burrowing_pearl", "chorus_escape", "conduit_crafter", "conduit_supply", "cornered_void",
-      "crater_clod", "crater_landing", "deep_blink", "earthbound_pearl", "frozen_arrival", "gate_sprint",
-      "landing_pad", "lapis_rift", "molten_rebound", "orb_rift", "ore_taglock", "pack_step", "panic_room",
-      "parting_cut", "pet_anchor", "petrified_escape", "phase_dodge", "predator_blink", "quick_gate",
-      "rebound_splash", "remote_cargo", "retinue_rift", "salvage_portkey", "servant_gate", "shortcut_through_hell",
-      "slingshot_blink", "splitting_arrival", "surface_shift", "surface_shift_breach", "taglock_swap", "through_cut",
-      "trail_pearl", "tree_taglock", "void_fade", "void_kip", "void_rations");
+  public static final List<Id> PAIRS = names("anchor_rift", "anchor_rift_dive",
+      "beat_the_bounds", "bleeding_pull", "blink_bulwark", "blink_bulwark_trail", "blink_burrow", "blink_draw", "blink_jab",
+      "blink_jab_punch", "burrowing_pearl", "chorus_escape", "conduit_crafter", "cornered_void",
+      "crater_clod", "crater_landing", "deep_blink", "earthbound_pearl", "far_glance", "hatchet_door", "horizon_leap",
+      "lapis_rift", "left_behind", "molten_rebound", "mortar_mark", "next_in_line", "orb_rift", "ore_taglock", "ore_taglock_strike", "pack_step",
+      "parting_cut", "pet_anchor", "petrified_escape", "phase_dodge", "predator_blink",
+      "remote_cargo", "retinue_rift", "rift_wall", "running_blink", "salvage_portkey", "second_hand", "servant_gate", "shortcut_through_hell",
+      "sky_footing", "skywalk", "slingshot_blink", "slip_through", "slow_drip", "splitting_arrival", "stepping_between", "surface_shift", "surface_shift_breach", "taglock_swap", "taken_back", "through_cut",
+      "trail_pearl", "true_pour", "void_fade", "void_fade_reveal", "void_rations", "waystone_arrival");
 
   private static final Id SHARD_BLOCK = Id.minecraft("crying_obsidian");
   private static final Id VOID_GLASS = Id.minecraft("purple_stained_glass");

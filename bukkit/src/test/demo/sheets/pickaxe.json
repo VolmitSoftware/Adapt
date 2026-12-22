@@ -1,458 +1,2585 @@
 {
   "adapt:pickaxe/autosmelt": {
-    "set": "pickaxe-orewall", "level": 4,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"],
-    "prelude": [{"verb": "lookAt", "offset": [-0.5, 1.5, -1.0]}],
-    "beats": [
-      {"verb": "keys", "hold": ["attack"], "ticks": 22},
-      {"verb": "lookAt", "offset": [0.5, 1.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 22},
-      {"verb": "lookAt", "offset": [1.5, 1.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 22},
-      {"verb": "look", "yaw": 180, "pitch": 30, "ticks": 6},
-      {"verb": "keys", "hold": ["forward"], "ticks": 12},
-      {"verb": "wait", "ticks": 30}
+    "site": "quarry",
+    "view": "home",
+    "set": "pickaxe-orewall",
+    "level": 4,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:block.lava.pop", "particle": "flame"}, "maxTicks": 318,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.autosmelt.ores-smelted"], "op": "delta>=", "value": 1, "text": "the mined ores are smelted on the spot"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "execute as {actor} at @s run setblock ~ ~1 ~-4 minecraft:iron_ore"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.2
+        ],
+        "stop": 1.8,
+        "face": [
+          0.5,
+          1.5,
+          -1.5
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 13,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..5,nbt={Item:{id:\"minecraft:iron_ingot\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the ore drops an iron ingot, where a plain pickaxe drops raw iron"
+      }
+    ],
+    "expect": {
+      "visual": "In the quarry the actor walks up to an iron ore vein, mines it, and an iron ingot pops out instead of raw iron."
+    }
   },
   "adapt:pickaxe/chisel": {
-    "set": "pickaxe-orewall", "level": 7,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"],
-    "prelude": [{"verb": "lookAt", "offset": [-0.5, 1.5, -1.0]}],
-    "beats": [
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "lookAt", "offset": [0.5, 1.5, -1.0]},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "lookAt", "offset": [1.5, 1.5, -1.0]},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 30}
+    "site": "quarry",
+    "view": "bench",
+    "set": "pickaxe-orewall",
+    "level": 7,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:block.metal.hit", "particle": "electric_spark"}, "maxTicks": 250,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.chisel.extra-ores"], "op": "delta>=", "value": 1, "text": "a chisel strike on an ore pays an extra ore"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "adaptqa demo config {actor} adapt:pickaxe/chisel dropChanceBase 1",
+      "adaptqa demo config {actor} adapt:pickaxe/chisel breakChance 0"
+    ],
+    "rig": "the chip is a 29% roll at level 7 and the ore can crack on any tap; one tap has to show the chip, so the drop chance is set to 1 and the crack chance to 0",
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.2
+        ],
+        "stop": 1.8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -1.5
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 10,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..5,nbt={Item:{id:\"minecraft:raw_gold\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "a right-click on the gold ore chips out a raw gold; a plain right-click does nothing"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} 0 1 -2 0 1 -2 minecraft:gold_ore",
+        "op": "match",
+        "pattern": "count=1 ",
+        "at": "result",
+        "text": "the ore stays in the face after the chip"
+      }
+    ],
+    "expect": {
+      "visual": "On the upper bench the actor walks up to a gold ore in the face and right-clicks it with the pickaxe; sparks fly from the tapped spot, a raw gold pops out onto the floor and the ore stays in the rock."
+    }
   },
   "adapt:pickaxe/deep_core": {
-    "set": "pickaxe-deepslate", "level": 3,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"],
-    "prelude": [{"verb": "lookAt", "offset": [-0.5, 3.5, -1.0]}],
-    "beats": [
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [0.5, 3.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [1.5, 3.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [1.5, 2.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [0.5, 2.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [-0.5, 2.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [-0.5, 1.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [0.5, 1.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [1.5, 1.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [1.5, 0.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [0.5, 0.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [-0.5, 0.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "wait", "ticks": 20}
+    "site": "quarry",
+    "view": "home",
+    "set": "pickaxe-deepslate",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      1.86,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "electric_spark"}, "maxTicks": 466,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.deep-core.deepslate-mined"], "op": "delta>=", "value": 1, "text": "the deepslate breaks are counted as deep-core mining"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.38,
+          1.5,
+          -1.5
+        ],
+        "aimError": 0.45,
+        "style": "pursuit",
+        "ticks": 5
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.deepslate.break",
+        "timeout": 18
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.42,
+          1.5,
+          -1.5
+        ],
+        "aimError": 0.45,
+        "style": "pursuit",
+        "ticks": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 18
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.deepslate.break",
+        "timeout": 18
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 19
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 7,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "attribute {actor} minecraft:block_break_speed get",
+        "op": "became",
+        "pattern": " is ([2-9]|1\\.\\d*[1-9])",
+        "at": "result",
+        "control": true,
+        "text": "hitting deepslate doubles the mining speed; a plain pickaxe stays at 1"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -1 1 -2 0 1 -2 minecraft:deepslate",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "text": "both deepslate blocks are mined out of the seam"
+      }
+    ],
+    "expect": {
+      "visual": "At a dark deepslate seam in the quarry face the actor mines two deepslate blocks back to back, each going as quickly as stone, with a small spark at the pick on the first strike."
+    }
   },
   "adapt:pickaxe/drop_to_inventory": {
-    "set": "pickaxe-orewall", "level": 1,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"],
-    "prelude": [{"verb": "lookAt", "offset": [-0.5, 1.5, -1.0]}],
-    "beats": [
-      {"verb": "keys", "hold": ["attack"], "ticks": 22},
-      {"verb": "lookAt", "offset": [0.5, 1.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 22},
-      {"verb": "lookAt", "offset": [1.5, 1.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 22},
-      {"verb": "lookAt", "offset": [0.5, 0.5, -1.0], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 16},
-      {"verb": "wait", "ticks": 30}
+    "site": "quarry",
+    "view": "bench",
+    "set": "pickaxe-orewall",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "wax_on"}, "maxTicks": 318,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.drop-to-inv.items-caught"], "op": "delta>=", "value": 1, "text": "the broken ore drops go straight into the inventory"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "clear {actor} minecraft:raw_copper"
+    ],
+    "subject": {
+      "point": [
+        1.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 5
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.5,
+          1.5,
+          -1.5
+        ],
+        "aimError": 2,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 18
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 8,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:raw_copper 0",
+        "op": "became",
+        "pattern": "Found [1-9]\\d* matching",
+        "at": "result",
+        "control": true,
+        "text": "the raw copper lands in the inventory at once; a plain break leaves it on the floor out of reach"
+      }
+    ],
+    "expect": {
+      "visual": "On the upper bench the actor mines a copper ore out of the face; the raw copper flies straight to the hand and the hotbar count ticks up, and the floor under the hole stays empty."
+    }
   },
   "adapt:pickaxe/gem_polish": {
-    "set": "pickaxe-trophy", "level": 5,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe", "xp set {actor} 0 levels", "xp set {actor} 0 points", "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 1.25, -1.25]}],
-    "beats": [
-      {"verb": "keys", "hold": ["attack"], "ticks": 40},
-      {"verb": "wait", "ticks": 60}
+    "site": "quarry",
+    "view": "home",
+    "set": "pickaxe-trophy",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      1.9,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "end_rod"}, "maxTicks": 250,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.gem-polish.trophies-polished"], "op": "delta>=", "value": 1, "text": "breaking the trophy block polishes it for bonus experience"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "xp set {actor} 0 levels",
+      "xp set {actor} 0 points"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.25,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.25,
+          -1.5
+        ],
+        "aimError": 1,
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 36
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 44
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 169,
+        "pitch": 20,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:experience_orb,distance=..6]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the trophy breaks into experience orbs; a plain break of a head drops none"
+      },
+      {
+        "probe": "command",
+        "command": "xp query {actor} levels",
+        "op": "became",
+        "pattern": "has [1-9]\\d* experience levels",
+        "at": "settled",
+        "control": true,
+        "text": "the orbs carry the actor from level 0 to a level or more"
+      }
+    ],
+    "expect": {
+      "visual": "A dragon head sits on a carved stone block in the quarry face; the actor mines it off, a purple polish streak sweeps across the dropped head with a glint, and experience orbs spill out and fly to the actor as the level bar fills."
+    }
   },
   "adapt:pickaxe/glow_miner": {
-    "set": "pickaxe-orewall", "level": 1,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe", "item replace entity {actor} armor.head with minecraft:air", "time set 18000"],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 1.5, -1.0]}, {"verb": "wait", "ticks": 20}],
-    "beats": [
-      {"verb": "wait", "ticks": 30},
-      {"verb": "mark", "name": "equipped"},
-      {"verb": "command", "text": "item replace entity {actor} armor.head with minecraft:golden_helmet"},
-      {"verb": "wait", "ticks": 60},
-      {"verb": "mark", "name": "removed"},
-      {"verb": "command", "text": "item replace entity {actor} armor.head with minecraft:air"},
-      {"verb": "wait", "ticks": 40},
-      {"verb": "command", "text": "time set 6000"}
+    "site": "cave",
+    "view": "dungeon",
+    "set": "arena",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      90,
+      8
     ],
-    "expect": {"visual": "At night the iron, gold and copper ore faces stay dark until the actor puts on the golden helmet, then light up (gold brightest, copper dimmest) and go dark again when the helmet comes off."}, "maxTicks": 220,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:golden_helmet",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 7",
+      "item replace entity {actor} armor.head with minecraft:air",
+      "execute as {actor} at @s run setblock ~-5 ~1 ~-1 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~-5 ~2 ~0 minecraft:gold_ore",
+      "execute as {actor} at @s run setblock ~-5 ~1 ~1 minecraft:coal_ore",
+      "execute as {actor} at @s run setblock ~-5 ~0 ~0 minecraft:diamond_ore"
+    ],
+    "subject": {
+      "point": [
+        -4.5,
+        1.5,
+        0.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 90,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "approach",
+        "to": [
+          -2.0,
+          0,
+          0.5
+        ],
+        "stop": 0.6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -4.5,
+          1.4,
+          0.5
+        ],
+        "aimError": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 106,
+        "pitch": 1,
+        "style": "pursuit",
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
     "assert": [
-      {"probe": "client", "path": ["seen", "block", "minecraft:light"], "until": "equipped", "op": "after==", "value": 0, "text": "the bare head receives no ore lights"},
-      {"probe": "client", "path": ["seen", "block", "minecraft:light"], "since": "equipped", "until": "removed", "op": "after>=", "value": 3, "text": "the golden helmet lights at least three ore faces"},
-      {"probe": "client", "path": ["seen", "block", "minecraft:air"], "since": "removed", "op": "after>=", "value": 3, "text": "taking off the helmet restores the air at the ore wall"}
-    ]
+      {
+        "probe": "client",
+        "path": [
+          "seen",
+          "block",
+          "minecraft:light"
+        ],
+        "op": "delta>=",
+        "value": 3,
+        "at": "result",
+        "control": true,
+        "text": "putting the golden helmet on lights the ore faces for the actor; a plain helmet lights nothing"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} armor",
+        "op": "became",
+        "pattern": "golden_helmet",
+        "at": "result",
+        "text": "the helmet is on the actor"
+      }
+    ],
+    "expect": {
+      "visual": "In the unlit old dungeon off the mine drive the actor walks toward the dark west wall with a golden helmet in hand and puts it on; the ore blocks in the wall light up from inside, coal dimmest, then iron, gold brighter and the diamond brightest."
+    }
   },
   "adapt:pickaxe/obsidian_rush": {
-    "set": "pickaxe-obsidian", "level": 3,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 1.5, -1.0]}],
-    "beats": [
-      {"verb": "keys", "hold": ["attack"], "ticks": 185},
-      {"verb": "wait", "ticks": 30}
+    "site": "quarry",
+    "view": "home",
+    "set": "pickaxe-obsidian",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      1.86,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "dust"}, "maxTicks": 350,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.obsidian-rush.obsidian-mined"], "op": "delta>=", "value": 1, "text": "the obsidian is mined under the rush"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":5}]",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 169,
+        "pitch": 13,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -1.5
+        ],
+        "aimError": 0.8,
+        "style": "pursuit",
+        "ticks": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 30
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.5,
+          1.5,
+          -1.5
+        ],
+        "aimError": 0.8,
+        "style": "pursuit",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 7,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "attribute {actor} minecraft:block_break_speed get",
+        "op": "became",
+        "pattern": " is ([2-9]|1\\.\\d*[1-9])",
+        "at": "result",
+        "control": true,
+        "text": "striking obsidian with a diamond pickaxe sets off the speed burst; a plain pickaxe stays at 1"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} 0 1 -2 1 1 -2 minecraft:obsidian",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "text": "both obsidian blocks come out inside the take"
+      }
+    ],
+    "expect": {
+      "visual": "At an obsidian bulge in the quarry face the actor strikes the obsidian: the face cracks with glassy chips and two blocks come out in about a second each, where a plain efficiency pick needs over two."
+    }
   },
   "adapt:pickaxe/quarry_sense": {
-    "set": "pickaxe-quarry", "level": 5,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 1.5, -1.0]}],
-    "beats": [
-      {"verb": "press", "hold": ["sneak"], "ticks": 30},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 30},
-      {"verb": "wait", "ticks": 120}
+    "site": "quarry",
+    "view": "home",
+    "set": "pickaxe-quarry",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      3.5,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:block.respawn_anchor.charge", "particle": "enchant"}, "maxTicks": 300,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.quarry-sense.scans"], "op": "delta>=", "value": 1, "text": "sneak-use scans the quarry for ore"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.436,
+        -0.96
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 199,
+        "pitch": 14,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 6,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.4,
+          -1.5
+        ],
+        "aimError": 2,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 20
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 20
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 169,
+        "pitch": -5,
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} weapon.mainhand minecraft:diamond_pickaxe[minecraft:damage=0]",
+        "op": "became",
+        "pattern": "Test failed",
+        "at": "result",
+        "control": true,
+        "text": "a scan that finds ore takes its durability cost from the pickaxe; a plain sneak right-click costs nothing"
+      }
+    ],
+    "expect": {
+      "visual": "At a blank stretch of the quarry face the actor crouches and right-clicks the rock; coloured outlines ripple out through the stone, marking the iron, gold, diamond, emerald, redstone, lapis, copper and coal buried behind the face."
+    }
   },
   "adapt:pickaxe/repair_rhythm": {
-    "set": "pickaxe-floor", "level": 5,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:damage=200]"],
-    "prelude": [{"verb": "lookAt", "offset": [-0.5, 0.0, -0.5]}],
-    "beats": [
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [0.5, 0.0, -0.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [1.5, 0.0, -0.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [1.5, 0.0, -1.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [0.5, 0.0, -1.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [-0.5, 0.0, -1.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [-0.5, 0.0, -2.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [0.5, 0.0, -2.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [1.5, 0.0, -2.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "wait", "ticks": 30}
+    "site": "quarry",
+    "view": "home",
+    "set": "pickaxe-stonewall",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      1.28,
+      163,
+      9
     ],
-    "expect": {"sound": "minecraft:block.amethyst_block.chime", "particle": "wax_on"}, "maxTicks": 398,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.repair-rhythm.durability-restored"], "op": "delta>=", "value": 1, "text": "mining restores durability to the damaged pickaxe"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_pickaxe[minecraft:damage=200,minecraft:enchantments={\"minecraft:efficiency\":3}]",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "adaptqa demo luck {actor} adapt:pickaxe/repair_rhythm"
+    ],
+    "rig": "a repair is a 35% roll per block at level 5; two blocks must both show it, so the repair chance is set to 1",
+    "subject": {
+      "point": [
+        0.5,
+        1.44,
+        -1.975
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 163,
+        "pitch": 9,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.52,
+          1.5,
+          -2.05
+        ],
+        "aimError": 0.45,
+        "ticks": 5,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 28
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          0.55,
+          -2.32
+        ],
+        "aimError": 0.35,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 28
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 17
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 189,
+        "pitch": 11,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} weapon.mainhand minecraft:iron_pickaxe[minecraft:damage~{damage:{max:199}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the worn pickaxe ends the two blocks with less wear than it started; a plain pickaxe wears two points more"
+      }
+    ],
+    "expect": {
+      "visual": "With a badly worn iron pickaxe the actor mines two stone blocks from the quarry face; each break sends a small gold spark into the pick and the red durability bar on the hotbar creeps back up instead of down."
+    }
   },
   "adapt:pickaxe/silk_spawner": {
-    "set": "pickaxe-spawner", "level": 2,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 0.5, -1.0]}],
-    "beats": [
-      {"verb": "press", "hold": ["sneak"], "ticks": 40},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "press", "hold": ["sneak", "attack"], "ticks": 26},
-      {"verb": "wait", "ticks": 26},
-      {"verb": "wait", "ticks": 25},
-      {"verb": "keys", "hold": ["forward"], "ticks": 12},
-      {"verb": "wait", "ticks": 25}
+    "site": "cave",
+    "view": "dungeon",
+    "shot": "both",
+    "set": "pickaxe-spawner",
+    "level": 2,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      14
     ],
-    "expect": {"sound": "minecraft:entity.item.pickup", "particle": "portal"}, "maxTicks": 300,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.silk-spawner.spawners-collected"], "op": "delta>=", "value": 1, "text": "the sneak-mined spawner is collected"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41"
+    ],
+    "downward": "the spawner stands on the dungeon floor two blocks ahead, so the view looks down at it",
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "tripod",
+      "x": 3.559,
+      "y": 1.6,
+      "z": -0.835,
+      "yaw": 95.24,
+      "pitch": 18.895,
+      "fit": 1.95
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -1.5
+        ],
+        "stop": 2.28
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.6,
+          -1.5
+        ],
+        "aimError": 2,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak",
+          "attack"
+        ],
+        "ticks": 23
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 18
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 25,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..6,nbt={Item:{id:\"minecraft:spawner\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the crouched break drops the spawner as an item; a plain break leaves nothing but experience"
+      }
+    ],
+    "expect": {
+      "visual": "In the cobwebbed dungeon the actor crouches over the zombie spawner and mines it with a plain diamond pickaxe; teal light gathers in the cage, flashes, and the spawner drops as an item on the floor."
+    }
   },
   "adapt:pickaxe/stone_skin": {
-    "povCapture": true,
+    "site": "quarry",
+    "view": "home",
+    "shot": "both",
     "set": "pickaxe-stonewall",
-    "level": 3,
-    "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"
+    "level": 4,
+    "start": [
+      0.5,
+      0,
+      0.6,
+      180,
+      8
     ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:enchantments={\"minecraft:efficiency\":3}]",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "execute at {actor} run fill ~-2 ~0 ~-2 ~2 ~4 ~-1 minecraft:air",
+      "execute at {actor} run fill ~-1 ~1 ~-3 ~1 ~2 ~-3 minecraft:stone"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 0
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "lookAt",
         "offset": [
           -0.5,
-          3.5,
-          -2.0
-        ]
+          1.5,
+          -2.08
+        ],
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 20
-      },
-      {
-        "verb": "keys",
+        "verb": "press",
         "hold": [
           "attack"
         ],
-        "ticks": 12
+        "ticks": 8
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 15
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          3.5,
-          -2.0
+          1.5,
+          -2.08
         ],
-        "ticks": 6
+        "aimError": 2
       },
       {
-        "verb": "keys",
+        "verb": "press",
         "hold": [
           "attack"
         ],
-        "ticks": 12
+        "ticks": 8
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 15
       },
       {
         "verb": "lookAt",
         "offset": [
           1.5,
-          3.5,
-          -2.0
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
           1.5,
-          2.5,
-          -2.0
+          -2.08
         ],
-        "ticks": 6
+        "aimError": 2
       },
       {
-        "verb": "keys",
+        "verb": "press",
         "hold": [
           "attack"
         ],
-        "ticks": 12
+        "ticks": 8
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 15
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
           2.5,
-          -2.0
+          -2.08
         ],
-        "ticks": 6
+        "aimError": 2
       },
       {
-        "verb": "keys",
+        "verb": "press",
         "hold": [
           "attack"
         ],
-        "ticks": 12
+        "ticks": 8
       },
       {
-        "verb": "lookAt",
-        "offset": [
-          -0.5,
-          2.5,
-          -2.0
-        ],
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 15
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 5
+      },
+      {
+        "verb": "idle",
         "ticks": 6
       },
       {
-        "verb": "keys",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 12
-      },
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
       {
-        "verb": "lookAt",
-        "offset": [
-          -0.5,
-          1.5,
-          -2.0
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.5,
-          -2.0
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.5,
-          1.5,
-          -2.0
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.5,
-          0.5,
-          -2.0
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.5,
-          -2.0
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -0.5,
-          0.5,
-          -2.0
-        ],
-        "ticks": 6
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 100
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "minecraft:resistance",
+        "at": "result",
+        "control": true,
+        "text": "the fourth stone block hardens the actor with Resistance; plain mining gives none"
       }
     ],
     "expect": {
-      "sound": "minecraft:block.stone.place",
-      "particle": "cloud"
+      "visual": "The actor chips four stone blocks out of the quarry face in quick strokes; on the fourth a grey stone shell closes round the actor with a stone thud and the Stone Skin icon appears."
     },
-    "maxTicks": 546,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.stone-skin.stacks-gained"], "op": "delta>=", "value": 1, "text": "breaking stone builds resistance stacks"}]
+    "povSubject": {
+      "point": [
+        0.5,
+        1.92,
+        -1.98
+      ]
+    }
   },
   "adapt:pickaxe/tunnel_bore": {
-    "set": "pickaxe-tunnel", "level": 3,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
-    "beats": [
-      {"verb": "press", "hold": ["sneak"], "ticks": 70},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "press", "hold": ["sneak", "attack"], "ticks": 55},
-      {"verb": "wait", "ticks": 55},
-      {"verb": "wait", "ticks": 30}
+    "set": "arena",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      3.4,
+      178,
+      6
     ],
-    "expect": {"sound": "minecraft:entity.ravager.step", "particle": "cloud"}, "maxTicks": 250,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.tunnel-bore.blocks-bored"], "op": "delta>=", "value": 1, "text": "one sneak break bores the tunnel blocks"}]
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 17",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 4",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 42",
+      "execute as {actor} at @s run fill ~-9 ~0 ~-6 ~9 ~9 ~0 minecraft:air replace minecraft:short_grass",
+      "execute as {actor} at @s run fill ~-8 ~0 ~-7 ~-8 ~0 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-8 ~0 ~-8 ~-8 ~0 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~-8 ~1 ~-8 ~-8 ~1 ~-8 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-8 ~2 ~-8 ~-8 ~2 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-8 ~0 ~-9 ~-8 ~0 ~-9 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-8 ~1 ~-9 ~-8 ~1 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-8 ~2 ~-9 ~-8 ~2 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-8 ~0 ~-10 ~-8 ~0 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~-8 ~1 ~-10 ~-8 ~1 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-8 ~2 ~-10 ~-8 ~2 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-8 ~0 ~-11 ~-8 ~1 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~-8 ~2 ~-11 ~-8 ~2 ~-11 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-8 ~3 ~-11 ~-8 ~3 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-8 ~4 ~-11 ~-8 ~4 ~-11 minecraft:moss_block",
+      "execute as {actor} at @s run fill ~-8 ~0 ~-12 ~-8 ~3 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~-8 ~4 ~-12 ~-8 ~4 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-8 ~5 ~-12 ~-8 ~5 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-8 ~0 ~-13 ~-8 ~1 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-8 ~2 ~-13 ~-8 ~2 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-8 ~3 ~-13 ~-8 ~3 ~-13 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-8 ~4 ~-13 ~-8 ~4 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-8 ~0 ~-14 ~-8 ~0 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-8 ~1 ~-14 ~-8 ~2 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-8 ~3 ~-14 ~-8 ~3 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-8 ~4 ~-14 ~-8 ~4 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-8 ~5 ~-14 ~-8 ~5 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-8 ~6 ~-14 ~-8 ~6 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-8 ~0 ~-15 ~-8 ~0 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-8 ~1 ~-15 ~-8 ~3 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-8 ~4 ~-15 ~-8 ~4 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-8 ~5 ~-15 ~-8 ~5 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-8 ~6 ~-15 ~-8 ~6 ~-15 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-8 ~7 ~-15 ~-8 ~7 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-7 ~0 ~-6 ~-7 ~0 ~-6 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~1 ~-6 ~-7 ~1 ~-6 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-7 ~0 ~-7 ~-7 ~0 ~-7 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~1 ~-7 ~-7 ~1 ~-7 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-7 ~2 ~-7 ~-7 ~2 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-7 ~0 ~-8 ~-7 ~0 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~1 ~-8 ~-7 ~1 ~-8 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-7 ~2 ~-8 ~-7 ~2 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-7 ~0 ~-9 ~-7 ~1 ~-9 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~2 ~-9 ~-7 ~2 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-7 ~3 ~-9 ~-7 ~3 ~-9 minecraft:moss_block",
+      "execute as {actor} at @s run fill ~-7 ~0 ~-10 ~-7 ~1 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~2 ~-10 ~-7 ~2 ~-10 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~3 ~-10 ~-7 ~3 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-7 ~4 ~-10 ~-7 ~4 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-7 ~0 ~-11 ~-7 ~0 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~1 ~-11 ~-7 ~1 ~-11 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-7 ~2 ~-11 ~-7 ~2 ~-11 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~3 ~-11 ~-7 ~3 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-7 ~4 ~-11 ~-7 ~4 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-7 ~0 ~-12 ~-7 ~0 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~1 ~-12 ~-7 ~1 ~-12 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-7 ~2 ~-12 ~-7 ~2 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~3 ~-12 ~-7 ~3 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~4 ~-12 ~-7 ~4 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~5 ~-12 ~-7 ~5 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-7 ~6 ~-12 ~-7 ~6 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-7 ~0 ~-13 ~-7 ~1 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~2 ~-13 ~-7 ~2 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~3 ~-13 ~-7 ~5 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~6 ~-13 ~-7 ~6 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-7 ~7 ~-13 ~-7 ~7 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-7 ~0 ~-14 ~-7 ~0 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~1 ~-14 ~-7 ~4 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~5 ~-14 ~-7 ~5 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~6 ~-14 ~-7 ~6 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-7 ~7 ~-14 ~-7 ~7 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-7 ~0 ~-15 ~-7 ~0 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-7 ~1 ~-15 ~-7 ~1 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~2 ~-15 ~-7 ~3 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~4 ~-15 ~-7 ~4 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-7 ~5 ~-15 ~-7 ~5 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-7 ~6 ~-15 ~-7 ~6 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-7 ~7 ~-15 ~-7 ~7 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-7 ~8 ~-15 ~-7 ~8 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-6 ~0 ~-7 ~-6 ~0 ~-7 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-6 ~1 ~-7 ~-6 ~1 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-6 ~0 ~-8 ~-6 ~0 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~-6 ~1 ~-8 ~-6 ~1 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-6 ~0 ~-9 ~-6 ~0 ~-9 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-6 ~1 ~-9 ~-6 ~1 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~-6 ~2 ~-9 ~-6 ~2 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-6 ~3 ~-9 ~-6 ~3 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-6 ~0 ~-10 ~-6 ~0 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~-6 ~1 ~-10 ~-6 ~1 ~-10 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-6 ~2 ~-10 ~-6 ~2 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~-6 ~3 ~-10 ~-6 ~3 ~-10 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-6 ~4 ~-10 ~-6 ~4 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-6 ~0 ~-11 ~-6 ~0 ~-11 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-6 ~1 ~-11 ~-6 ~1 ~-11 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-6 ~2 ~-11 ~-6 ~2 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~-6 ~3 ~-11 ~-6 ~3 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-6 ~4 ~-11 ~-6 ~4 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-6 ~0 ~-12 ~-6 ~0 ~-12 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-6 ~1 ~-12 ~-6 ~3 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-6 ~4 ~-12 ~-6 ~4 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-6 ~5 ~-12 ~-6 ~5 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-6 ~0 ~-13 ~-6 ~0 ~-13 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-6 ~1 ~-13 ~-6 ~2 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-6 ~3 ~-13 ~-6 ~3 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-6 ~4 ~-13 ~-6 ~4 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-6 ~5 ~-13 ~-6 ~5 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-6 ~6 ~-13 ~-6 ~6 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-6 ~0 ~-14 ~-6 ~4 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-6 ~5 ~-14 ~-6 ~5 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-6 ~6 ~-14 ~-6 ~6 ~-14 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-6 ~7 ~-14 ~-6 ~7 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-6 ~0 ~-15 ~-6 ~1 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-6 ~2 ~-15 ~-6 ~4 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-6 ~5 ~-15 ~-6 ~5 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-6 ~6 ~-15 ~-6 ~6 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-6 ~7 ~-15 ~-6 ~7 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-5 ~0 ~-7 ~-5 ~0 ~-7 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~1 ~-7 ~-5 ~1 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-5 ~0 ~-8 ~-5 ~0 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~1 ~-8 ~-5 ~1 ~-8 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-5 ~2 ~-8 ~-5 ~2 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-5 ~0 ~-9 ~-5 ~1 ~-9 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-5 ~2 ~-9 ~-5 ~2 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-5 ~3 ~-9 ~-5 ~3 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-5 ~0 ~-10 ~-5 ~0 ~-10 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-5 ~1 ~-10 ~-5 ~1 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~2 ~-10 ~-5 ~2 ~-10 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-5 ~3 ~-10 ~-5 ~3 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-5 ~4 ~-10 ~-5 ~4 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-5 ~0 ~-11 ~-5 ~0 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~1 ~-11 ~-5 ~2 ~-11 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-5 ~3 ~-11 ~-5 ~3 ~-11 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-5 ~4 ~-11 ~-5 ~4 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-5 ~0 ~-12 ~-5 ~3 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~4 ~-12 ~-5 ~4 ~-12 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-5 ~5 ~-12 ~-5 ~5 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-5 ~0 ~-13 ~-5 ~0 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~1 ~-13 ~-5 ~1 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-5 ~2 ~-13 ~-5 ~2 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~3 ~-13 ~-5 ~3 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-5 ~4 ~-13 ~-5 ~4 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~5 ~-13 ~-5 ~5 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-5 ~6 ~-13 ~-5 ~6 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-5 ~0 ~-14 ~-5 ~0 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~1 ~-14 ~-5 ~1 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-5 ~2 ~-14 ~-5 ~3 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~4 ~-14 ~-5 ~4 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-5 ~5 ~-14 ~-5 ~5 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~6 ~-14 ~-5 ~6 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-5 ~7 ~-14 ~-5 ~7 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-5 ~0 ~-15 ~-5 ~2 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~3 ~-15 ~-5 ~3 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-5 ~4 ~-15 ~-5 ~5 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-5 ~6 ~-15 ~-5 ~6 ~-15 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-5 ~7 ~-15 ~-5 ~7 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-4 ~0 ~-9 ~-4 ~0 ~-9 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-4 ~1 ~-9 ~-4 ~1 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-4 ~0 ~-10 ~-4 ~1 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~-4 ~2 ~-10 ~-4 ~2 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-4 ~3 ~-10 ~-4 ~3 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-4 ~0 ~-11 ~-4 ~0 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~-4 ~1 ~-11 ~-4 ~1 ~-11 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-4 ~2 ~-11 ~-4 ~2 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-4 ~3 ~-11 ~-4 ~3 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-4 ~0 ~-12 ~-4 ~2 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~-4 ~3 ~-12 ~-4 ~3 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-4 ~4 ~-12 ~-4 ~4 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-4 ~0 ~-13 ~-4 ~0 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-4 ~1 ~-13 ~-4 ~2 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-4 ~3 ~-13 ~-4 ~3 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-4 ~4 ~-13 ~-4 ~4 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-4 ~0 ~-14 ~-4 ~0 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-4 ~1 ~-14 ~-4 ~2 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-4 ~3 ~-14 ~-4 ~3 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-4 ~4 ~-14 ~-4 ~4 ~-14 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-4 ~5 ~-14 ~-4 ~5 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-4 ~0 ~-15 ~-4 ~0 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-4 ~1 ~-15 ~-4 ~1 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-4 ~2 ~-15 ~-4 ~2 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-4 ~3 ~-15 ~-4 ~3 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-4 ~4 ~-15 ~-4 ~4 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-4 ~5 ~-15 ~-4 ~5 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-4 ~6 ~-15 ~-4 ~6 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-4 ~7 ~-15 ~-4 ~7 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-3 ~0 ~-9 ~-3 ~0 ~-9 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-3 ~1 ~-9 ~-3 ~1 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-3 ~2 ~-9 ~-3 ~2 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-3 ~0 ~-10 ~-3 ~0 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~-3 ~1 ~-10 ~-3 ~1 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-3 ~2 ~-10 ~-3 ~2 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-3 ~0 ~-11 ~-3 ~0 ~-11 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-3 ~1 ~-11 ~-3 ~2 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~-3 ~3 ~-11 ~-3 ~3 ~-11 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-3 ~4 ~-11 ~-3 ~4 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-3 ~0 ~-12 ~-3 ~2 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~-3 ~3 ~-12 ~-3 ~3 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-3 ~4 ~-12 ~-3 ~4 ~-12 minecraft:moss_block",
+      "execute as {actor} at @s run fill ~-3 ~0 ~-13 ~-3 ~2 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-3 ~3 ~-13 ~-3 ~3 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-3 ~4 ~-13 ~-3 ~4 ~-13 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~-3 ~5 ~-13 ~-3 ~5 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-3 ~0 ~-14 ~-3 ~1 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-3 ~2 ~-14 ~-3 ~4 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-3 ~5 ~-14 ~-3 ~5 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-3 ~6 ~-14 ~-3 ~6 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-3 ~0 ~-15 ~-3 ~1 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-3 ~2 ~-15 ~-3 ~2 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-3 ~3 ~-15 ~-3 ~3 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-3 ~4 ~-15 ~-3 ~4 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-3 ~5 ~-15 ~-3 ~5 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-3 ~6 ~-15 ~-3 ~6 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-2 ~0 ~-8 ~-2 ~1 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-8 ~-2 ~2 ~-8 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-2 ~3 ~-8 ~-2 ~3 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-2 ~0 ~-9 ~-2 ~0 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~1 ~-9 ~-2 ~1 ~-9 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-9 ~-2 ~2 ~-9 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-2 ~3 ~-9 ~-2 ~3 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-2 ~4 ~-9 ~-2 ~4 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-2 ~0 ~-10 ~-2 ~1 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-10 ~-2 ~2 ~-10 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-2 ~3 ~-10 ~-2 ~3 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-2 ~4 ~-10 ~-2 ~4 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-2 ~0 ~-11 ~-2 ~1 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-11 ~-2 ~2 ~-11 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-2 ~3 ~-11 ~-2 ~3 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~4 ~-11 ~-2 ~4 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-2 ~5 ~-11 ~-2 ~5 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-2 ~0 ~-12 ~-2 ~0 ~-12 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-2 ~1 ~-12 ~-2 ~1 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-12 ~-2 ~3 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-2 ~4 ~-12 ~-2 ~4 ~-12 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-2 ~5 ~-12 ~-2 ~5 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-2 ~6 ~-12 ~-2 ~6 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-2 ~0 ~-13 ~-2 ~0 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~1 ~-13 ~-2 ~2 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-2 ~3 ~-13 ~-2 ~4 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~5 ~-13 ~-2 ~5 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-2 ~6 ~-13 ~-2 ~6 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-2 ~7 ~-13 ~-2 ~7 ~-13 minecraft:moss_block",
+      "execute as {actor} at @s run fill ~-2 ~0 ~-14 ~-2 ~1 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-14 ~-2 ~2 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-2 ~3 ~-14 ~-2 ~3 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-2 ~4 ~-14 ~-2 ~4 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-2 ~5 ~-14 ~-2 ~5 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~6 ~-14 ~-2 ~6 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-2 ~7 ~-14 ~-2 ~7 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-2 ~8 ~-14 ~-2 ~8 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-2 ~0 ~-15 ~-2 ~1 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~2 ~-15 ~-2 ~2 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-2 ~3 ~-15 ~-2 ~4 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-2 ~5 ~-15 ~-2 ~5 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-2 ~6 ~-15 ~-2 ~6 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-2 ~7 ~-15 ~-2 ~7 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-2 ~8 ~-15 ~-2 ~8 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-1 ~0 ~-8 ~-1 ~0 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-1 ~1 ~-8 ~-1 ~1 ~-8 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-1 ~2 ~-8 ~-1 ~2 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-1 ~3 ~-8 ~-1 ~3 ~-8 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-1 ~4 ~-8 ~-1 ~4 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-1 ~0 ~-9 ~-1 ~2 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~-1 ~3 ~-9 ~-1 ~3 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-1 ~4 ~-9 ~-1 ~4 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-1 ~0 ~-10 ~-1 ~2 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~-1 ~3 ~-10 ~-1 ~3 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-1 ~4 ~-10 ~-1 ~4 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-1 ~0 ~-11 ~-1 ~3 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~-1 ~4 ~-11 ~-1 ~4 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-1 ~5 ~-11 ~-1 ~5 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-1 ~0 ~-12 ~-1 ~0 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~-1 ~1 ~-12 ~-1 ~1 ~-12 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-1 ~2 ~-12 ~-1 ~3 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~-1 ~4 ~-12 ~-1 ~4 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-1 ~5 ~-12 ~-1 ~5 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-1 ~0 ~-13 ~-1 ~1 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-1 ~2 ~-13 ~-1 ~2 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-1 ~3 ~-13 ~-1 ~5 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~-1 ~6 ~-13 ~-1 ~6 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-1 ~7 ~-13 ~-1 ~7 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-1 ~0 ~-14 ~-1 ~1 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-1 ~2 ~-14 ~-1 ~2 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-1 ~3 ~-14 ~-1 ~4 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~-1 ~5 ~-14 ~-1 ~5 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-1 ~6 ~-14 ~-1 ~6 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~-1 ~0 ~-15 ~-1 ~0 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-1 ~1 ~-15 ~-1 ~1 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~-1 ~2 ~-15 ~-1 ~2 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~-1 ~3 ~-15 ~-1 ~5 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~-1 ~6 ~-15 ~-1 ~6 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~-1 ~7 ~-15 ~-1 ~7 ~-15 minecraft:moss_block",
+      "execute as {actor} at @s run fill ~0 ~0 ~-8 ~0 ~1 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~2 ~-8 ~0 ~2 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run fill ~0 ~3 ~-8 ~0 ~3 ~-8 minecraft:dirt",
+      "execute as {actor} at @s run fill ~0 ~4 ~-8 ~0 ~4 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~0 ~0 ~-9 ~0 ~1 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~2 ~-9 ~0 ~2 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~0 ~3 ~-9 ~0 ~3 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~0 ~0 ~-10 ~0 ~1 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~2 ~-10 ~0 ~2 ~-10 minecraft:andesite",
+      "execute as {actor} at @s run fill ~0 ~3 ~-10 ~0 ~3 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~0 ~4 ~-10 ~0 ~4 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~0 ~0 ~-11 ~0 ~2 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~3 ~-11 ~0 ~3 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~0 ~4 ~-11 ~0 ~4 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~0 ~0 ~-12 ~0 ~0 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~1 ~-12 ~0 ~1 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~0 ~2 ~-12 ~0 ~3 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~4 ~-12 ~0 ~4 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~0 ~5 ~-12 ~0 ~5 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~0 ~0 ~-13 ~0 ~2 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~3 ~-13 ~0 ~3 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~0 ~4 ~-13 ~0 ~4 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~5 ~-13 ~0 ~5 ~-13 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~0 ~6 ~-13 ~0 ~6 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~0 ~0 ~-14 ~0 ~5 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~6 ~-14 ~0 ~6 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~0 ~7 ~-14 ~0 ~7 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~0 ~0 ~-15 ~0 ~2 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~3 ~-15 ~0 ~3 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~0 ~4 ~-15 ~0 ~4 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~0 ~5 ~-15 ~0 ~6 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~0 ~7 ~-15 ~0 ~7 ~-15 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~0 ~8 ~-15 ~0 ~8 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~1 ~0 ~-8 ~1 ~1 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~2 ~-8 ~1 ~2 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run fill ~1 ~3 ~-8 ~1 ~3 ~-8 minecraft:dirt",
+      "execute as {actor} at @s run fill ~1 ~4 ~-8 ~1 ~4 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~1 ~0 ~-9 ~1 ~0 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~1 ~-9 ~1 ~1 ~-9 minecraft:tuff",
+      "execute as {actor} at @s run fill ~1 ~2 ~-9 ~1 ~2 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~1 ~3 ~-9 ~1 ~3 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~1 ~0 ~-10 ~1 ~1 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~2 ~-10 ~1 ~2 ~-10 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~1 ~3 ~-10 ~1 ~3 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~1 ~0 ~-11 ~1 ~0 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~1 ~-11 ~1 ~1 ~-11 minecraft:tuff",
+      "execute as {actor} at @s run fill ~1 ~2 ~-11 ~1 ~2 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~3 ~-11 ~1 ~3 ~-11 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~1 ~4 ~-11 ~1 ~4 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~1 ~0 ~-12 ~1 ~0 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~1 ~1 ~-12 ~1 ~1 ~-12 minecraft:tuff",
+      "execute as {actor} at @s run fill ~1 ~2 ~-12 ~1 ~2 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~3 ~-12 ~1 ~4 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~1 ~5 ~-12 ~1 ~5 ~-12 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~1 ~6 ~-12 ~1 ~6 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~1 ~0 ~-13 ~1 ~2 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~3 ~-13 ~1 ~3 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~1 ~4 ~-13 ~1 ~5 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~6 ~-13 ~1 ~6 ~-13 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~1 ~7 ~-13 ~1 ~7 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~1 ~0 ~-14 ~1 ~2 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~3 ~-14 ~1 ~3 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~1 ~4 ~-14 ~1 ~5 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~6 ~-14 ~1 ~6 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~1 ~7 ~-14 ~1 ~7 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~1 ~0 ~-15 ~1 ~0 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~1 ~-15 ~1 ~1 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~1 ~2 ~-15 ~1 ~2 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~3 ~-15 ~1 ~4 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~1 ~5 ~-15 ~1 ~6 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~1 ~7 ~-15 ~1 ~7 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~1 ~8 ~-15 ~1 ~8 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~2 ~0 ~-8 ~2 ~0 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run fill ~2 ~1 ~-8 ~2 ~1 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~2 ~-8 ~2 ~2 ~-8 minecraft:dirt",
+      "execute as {actor} at @s run fill ~2 ~3 ~-8 ~2 ~3 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~2 ~0 ~-9 ~2 ~1 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~2 ~-9 ~2 ~2 ~-9 minecraft:andesite",
+      "execute as {actor} at @s run fill ~2 ~3 ~-9 ~2 ~3 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~2 ~4 ~-9 ~2 ~4 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~2 ~0 ~-10 ~2 ~2 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~3 ~-10 ~2 ~3 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~2 ~4 ~-10 ~2 ~4 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~2 ~0 ~-11 ~2 ~0 ~-11 minecraft:andesite",
+      "execute as {actor} at @s run fill ~2 ~1 ~-11 ~2 ~1 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~2 ~-11 ~2 ~2 ~-11 minecraft:tuff",
+      "execute as {actor} at @s run fill ~2 ~3 ~-11 ~2 ~3 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~2 ~4 ~-11 ~2 ~4 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~2 ~0 ~-12 ~2 ~0 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~1 ~-12 ~2 ~3 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~2 ~4 ~-12 ~2 ~4 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~2 ~5 ~-12 ~2 ~5 ~-12 minecraft:moss_block",
+      "execute as {actor} at @s run fill ~2 ~0 ~-13 ~2 ~2 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~3 ~-13 ~2 ~3 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~2 ~4 ~-13 ~2 ~4 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~5 ~-13 ~2 ~5 ~-13 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~2 ~6 ~-13 ~2 ~6 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~2 ~0 ~-14 ~2 ~0 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~2 ~1 ~-14 ~2 ~2 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~3 ~-14 ~2 ~3 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~2 ~4 ~-14 ~2 ~5 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~6 ~-14 ~2 ~6 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~2 ~7 ~-14 ~2 ~7 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~2 ~0 ~-15 ~2 ~0 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~2 ~1 ~-15 ~2 ~1 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~2 ~2 ~-15 ~2 ~4 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~5 ~-15 ~2 ~5 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~2 ~6 ~-15 ~2 ~6 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~2 ~7 ~-15 ~2 ~7 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~2 ~8 ~-15 ~2 ~8 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~3 ~0 ~-9 ~3 ~0 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~3 ~1 ~-9 ~3 ~1 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~3 ~2 ~-9 ~3 ~2 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~3 ~0 ~-10 ~3 ~1 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~3 ~2 ~-10 ~3 ~2 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~3 ~3 ~-10 ~3 ~3 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~3 ~0 ~-11 ~3 ~1 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~3 ~2 ~-11 ~3 ~2 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~3 ~3 ~-11 ~3 ~3 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~3 ~0 ~-12 ~3 ~0 ~-12 minecraft:tuff",
+      "execute as {actor} at @s run fill ~3 ~1 ~-12 ~3 ~3 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~3 ~4 ~-12 ~3 ~4 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~3 ~5 ~-12 ~3 ~5 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~3 ~0 ~-13 ~3 ~1 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~3 ~2 ~-13 ~3 ~2 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~3 ~3 ~-13 ~3 ~3 ~-13 minecraft:tuff",
+      "execute as {actor} at @s run fill ~3 ~4 ~-13 ~3 ~4 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~3 ~5 ~-13 ~3 ~5 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~3 ~0 ~-14 ~3 ~2 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~3 ~3 ~-14 ~3 ~3 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~3 ~4 ~-14 ~3 ~4 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~3 ~5 ~-14 ~3 ~5 ~-14 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~3 ~6 ~-14 ~3 ~6 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~3 ~0 ~-15 ~3 ~0 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~3 ~1 ~-15 ~3 ~4 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~3 ~5 ~-15 ~3 ~5 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~3 ~6 ~-15 ~3 ~6 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~3 ~7 ~-15 ~3 ~7 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~4 ~0 ~-7 ~4 ~0 ~-7 minecraft:tuff",
+      "execute as {actor} at @s run fill ~4 ~1 ~-7 ~4 ~1 ~-7 minecraft:dirt",
+      "execute as {actor} at @s run fill ~4 ~2 ~-7 ~4 ~2 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~4 ~0 ~-8 ~4 ~0 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~4 ~1 ~-8 ~4 ~1 ~-8 minecraft:tuff",
+      "execute as {actor} at @s run fill ~4 ~2 ~-8 ~4 ~2 ~-8 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~4 ~3 ~-8 ~4 ~3 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~4 ~0 ~-9 ~4 ~0 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~4 ~1 ~-9 ~4 ~1 ~-9 minecraft:tuff",
+      "execute as {actor} at @s run fill ~4 ~2 ~-9 ~4 ~2 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~4 ~3 ~-9 ~4 ~3 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~4 ~0 ~-10 ~4 ~0 ~-10 minecraft:andesite",
+      "execute as {actor} at @s run fill ~4 ~1 ~-10 ~4 ~2 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~4 ~3 ~-10 ~4 ~3 ~-10 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~4 ~4 ~-10 ~4 ~4 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~4 ~0 ~-11 ~4 ~2 ~-11 minecraft:tuff",
+      "execute as {actor} at @s run fill ~4 ~3 ~-11 ~4 ~3 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~4 ~4 ~-11 ~4 ~4 ~-11 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~4 ~5 ~-11 ~4 ~5 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~4 ~0 ~-12 ~4 ~0 ~-12 minecraft:tuff",
+      "execute as {actor} at @s run fill ~4 ~1 ~-12 ~4 ~2 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~4 ~3 ~-12 ~4 ~3 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~4 ~4 ~-12 ~4 ~4 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~4 ~5 ~-12 ~4 ~5 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~4 ~0 ~-13 ~4 ~4 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~4 ~5 ~-13 ~4 ~5 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~4 ~6 ~-13 ~4 ~6 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~4 ~0 ~-14 ~4 ~0 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~4 ~1 ~-14 ~4 ~3 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~4 ~4 ~-14 ~4 ~4 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~4 ~5 ~-14 ~4 ~5 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~4 ~6 ~-14 ~4 ~6 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~4 ~7 ~-14 ~4 ~7 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~4 ~0 ~-15 ~4 ~1 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~4 ~2 ~-15 ~4 ~3 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~4 ~4 ~-15 ~4 ~4 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~4 ~5 ~-15 ~4 ~5 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~4 ~6 ~-15 ~4 ~6 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~4 ~7 ~-15 ~4 ~7 ~-15 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~4 ~8 ~-15 ~4 ~8 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~5 ~0 ~-8 ~5 ~0 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run fill ~5 ~1 ~-8 ~5 ~1 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~5 ~0 ~-9 ~5 ~1 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~5 ~2 ~-9 ~5 ~2 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~5 ~3 ~-9 ~5 ~3 ~-9 minecraft:moss_block",
+      "execute as {actor} at @s run fill ~5 ~0 ~-10 ~5 ~0 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~5 ~1 ~-10 ~5 ~1 ~-10 minecraft:andesite",
+      "execute as {actor} at @s run fill ~5 ~2 ~-10 ~5 ~2 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~5 ~3 ~-10 ~5 ~3 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~5 ~4 ~-10 ~5 ~4 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~5 ~0 ~-11 ~5 ~0 ~-11 minecraft:andesite",
+      "execute as {actor} at @s run fill ~5 ~1 ~-11 ~5 ~1 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~5 ~2 ~-11 ~5 ~2 ~-11 minecraft:andesite",
+      "execute as {actor} at @s run fill ~5 ~3 ~-11 ~5 ~3 ~-11 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~5 ~4 ~-11 ~5 ~4 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~5 ~0 ~-12 ~5 ~0 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~5 ~1 ~-12 ~5 ~1 ~-12 minecraft:tuff",
+      "execute as {actor} at @s run fill ~5 ~2 ~-12 ~5 ~3 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~5 ~4 ~-12 ~5 ~4 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~5 ~5 ~-12 ~5 ~5 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~5 ~0 ~-13 ~5 ~2 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~5 ~3 ~-13 ~5 ~3 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~5 ~4 ~-13 ~5 ~4 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~5 ~5 ~-13 ~5 ~5 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~5 ~0 ~-14 ~5 ~0 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~5 ~1 ~-14 ~5 ~1 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~5 ~2 ~-14 ~5 ~3 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~5 ~4 ~-14 ~5 ~4 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~5 ~5 ~-14 ~5 ~5 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~5 ~6 ~-14 ~5 ~6 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~5 ~7 ~-14 ~5 ~7 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~5 ~0 ~-15 ~5 ~3 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~5 ~4 ~-15 ~5 ~4 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~5 ~5 ~-15 ~5 ~5 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~5 ~6 ~-15 ~5 ~6 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~6 ~0 ~-7 ~6 ~0 ~-7 minecraft:tuff",
+      "execute as {actor} at @s run fill ~6 ~1 ~-7 ~6 ~1 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~6 ~0 ~-8 ~6 ~0 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~6 ~1 ~-8 ~6 ~1 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~6 ~0 ~-9 ~6 ~0 ~-9 minecraft:tuff",
+      "execute as {actor} at @s run fill ~6 ~1 ~-9 ~6 ~1 ~-9 minecraft:andesite",
+      "execute as {actor} at @s run fill ~6 ~2 ~-9 ~6 ~2 ~-9 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~6 ~3 ~-9 ~6 ~3 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~6 ~0 ~-10 ~6 ~0 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~6 ~1 ~-10 ~6 ~1 ~-10 minecraft:andesite",
+      "execute as {actor} at @s run fill ~6 ~2 ~-10 ~6 ~2 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~6 ~3 ~-10 ~6 ~3 ~-10 minecraft:moss_block",
+      "execute as {actor} at @s run fill ~6 ~0 ~-11 ~6 ~0 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~6 ~1 ~-11 ~6 ~1 ~-11 minecraft:andesite",
+      "execute as {actor} at @s run fill ~6 ~2 ~-11 ~6 ~3 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~6 ~4 ~-11 ~6 ~4 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~6 ~5 ~-11 ~6 ~5 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~6 ~0 ~-12 ~6 ~0 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~6 ~1 ~-12 ~6 ~1 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~6 ~2 ~-12 ~6 ~2 ~-12 minecraft:tuff",
+      "execute as {actor} at @s run fill ~6 ~3 ~-12 ~6 ~3 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~6 ~4 ~-12 ~6 ~4 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~6 ~5 ~-12 ~6 ~5 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~6 ~0 ~-13 ~6 ~1 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~6 ~2 ~-13 ~6 ~2 ~-13 minecraft:tuff",
+      "execute as {actor} at @s run fill ~6 ~3 ~-13 ~6 ~3 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~6 ~4 ~-13 ~6 ~4 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~6 ~5 ~-13 ~6 ~5 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~6 ~0 ~-14 ~6 ~4 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~6 ~5 ~-14 ~6 ~5 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~6 ~6 ~-14 ~6 ~6 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~6 ~0 ~-15 ~6 ~1 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~6 ~2 ~-15 ~6 ~2 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~6 ~3 ~-15 ~6 ~3 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~6 ~4 ~-15 ~6 ~4 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~6 ~5 ~-15 ~6 ~6 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~6 ~7 ~-15 ~6 ~7 ~-15 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~6 ~8 ~-15 ~6 ~8 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~7 ~0 ~-7 ~7 ~0 ~-7 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~1 ~-7 ~7 ~1 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~7 ~0 ~-8 ~7 ~0 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~1 ~-8 ~7 ~1 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~7 ~0 ~-9 ~7 ~0 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~1 ~-9 ~7 ~1 ~-9 minecraft:dirt",
+      "execute as {actor} at @s run fill ~7 ~2 ~-9 ~7 ~2 ~-9 minecraft:moss_block",
+      "execute as {actor} at @s run fill ~7 ~0 ~-10 ~7 ~1 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~2 ~-10 ~7 ~2 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~7 ~3 ~-10 ~7 ~3 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~7 ~0 ~-11 ~7 ~0 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~1 ~-11 ~7 ~1 ~-11 minecraft:andesite",
+      "execute as {actor} at @s run fill ~7 ~2 ~-11 ~7 ~2 ~-11 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~3 ~-11 ~7 ~3 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~7 ~4 ~-11 ~7 ~4 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~7 ~0 ~-12 ~7 ~0 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~1 ~-12 ~7 ~1 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~7 ~2 ~-12 ~7 ~2 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~3 ~-12 ~7 ~3 ~-12 minecraft:dirt",
+      "execute as {actor} at @s run fill ~7 ~4 ~-12 ~7 ~4 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~7 ~0 ~-13 ~7 ~0 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~1 ~-13 ~7 ~1 ~-13 minecraft:andesite",
+      "execute as {actor} at @s run fill ~7 ~2 ~-13 ~7 ~3 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~4 ~-13 ~7 ~4 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~7 ~5 ~-13 ~7 ~5 ~-13 minecraft:moss_block",
+      "execute as {actor} at @s run fill ~7 ~0 ~-14 ~7 ~0 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~7 ~1 ~-14 ~7 ~1 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~7 ~2 ~-14 ~7 ~2 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~3 ~-14 ~7 ~3 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~7 ~4 ~-14 ~7 ~4 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~5 ~-14 ~7 ~5 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~7 ~6 ~-14 ~7 ~6 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~7 ~0 ~-15 ~7 ~0 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~7 ~1 ~-15 ~7 ~4 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~7 ~5 ~-15 ~7 ~5 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~7 ~6 ~-15 ~7 ~6 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~7 ~7 ~-15 ~7 ~7 ~-15 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~8 ~0 ~-7 ~8 ~0 ~-7 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~1 ~-7 ~8 ~1 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~8 ~0 ~-8 ~8 ~0 ~-8 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~1 ~-8 ~8 ~1 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~8 ~0 ~-9 ~8 ~0 ~-9 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~1 ~-9 ~8 ~1 ~-9 minecraft:tuff",
+      "execute as {actor} at @s run fill ~8 ~2 ~-9 ~8 ~2 ~-9 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~8 ~3 ~-9 ~8 ~3 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~8 ~0 ~-10 ~8 ~0 ~-10 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~1 ~-10 ~8 ~1 ~-10 minecraft:tuff",
+      "execute as {actor} at @s run fill ~8 ~2 ~-10 ~8 ~2 ~-10 minecraft:dirt",
+      "execute as {actor} at @s run fill ~8 ~3 ~-10 ~8 ~3 ~-10 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~8 ~0 ~-11 ~8 ~1 ~-11 minecraft:andesite",
+      "execute as {actor} at @s run fill ~8 ~2 ~-11 ~8 ~2 ~-11 minecraft:tuff",
+      "execute as {actor} at @s run fill ~8 ~3 ~-11 ~8 ~3 ~-11 minecraft:dirt",
+      "execute as {actor} at @s run fill ~8 ~4 ~-11 ~8 ~4 ~-11 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~8 ~0 ~-12 ~8 ~0 ~-12 minecraft:andesite",
+      "execute as {actor} at @s run fill ~8 ~1 ~-12 ~8 ~2 ~-12 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~3 ~-12 ~8 ~3 ~-12 minecraft:coarse_dirt",
+      "execute as {actor} at @s run fill ~8 ~4 ~-12 ~8 ~4 ~-12 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~8 ~0 ~-13 ~8 ~2 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~3 ~-13 ~8 ~3 ~-13 minecraft:tuff",
+      "execute as {actor} at @s run fill ~8 ~4 ~-13 ~8 ~4 ~-13 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~5 ~-13 ~8 ~5 ~-13 minecraft:dirt",
+      "execute as {actor} at @s run fill ~8 ~6 ~-13 ~8 ~6 ~-13 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~8 ~0 ~-14 ~8 ~0 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~1 ~-14 ~8 ~1 ~-14 minecraft:andesite",
+      "execute as {actor} at @s run fill ~8 ~2 ~-14 ~8 ~2 ~-14 minecraft:tuff",
+      "execute as {actor} at @s run fill ~8 ~3 ~-14 ~8 ~3 ~-14 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~4 ~-14 ~8 ~4 ~-14 minecraft:dirt",
+      "execute as {actor} at @s run fill ~8 ~5 ~-14 ~8 ~5 ~-14 minecraft:grass_block",
+      "execute as {actor} at @s run fill ~8 ~0 ~-15 ~8 ~0 ~-15 minecraft:andesite",
+      "execute as {actor} at @s run fill ~8 ~1 ~-15 ~8 ~1 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~8 ~2 ~-15 ~8 ~2 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~3 ~-15 ~8 ~4 ~-15 minecraft:tuff",
+      "execute as {actor} at @s run fill ~8 ~5 ~-15 ~8 ~5 ~-15 minecraft:stone",
+      "execute as {actor} at @s run fill ~8 ~6 ~-15 ~8 ~6 ~-15 minecraft:dirt",
+      "execute as {actor} at @s run fill ~8 ~7 ~-15 ~8 ~7 ~-15 minecraft:grass_block"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -4.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 17
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.48,
+          -4.5
+        ],
+        "style": "pursuit",
+        "ticks": 7,
+        "aimError": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "wait",
+        "ticks": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak",
+          "attack"
+        ],
+        "ticks": 18
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 16
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 189,
+        "pitch": 5,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -1 0 -5 1 2 -5 minecraft:air",
+        "op": "became",
+        "pattern": "count=9 ",
+        "control": true,
+        "text": "one sneaking break bores out the whole 3 by 3 face of the hillside"
+      }
+    ]
   },
   "adapt:pickaxe/unbreakable_pact": {
-    "set": "pickaxe-floor", "level": 5,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:damage=1560]", "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"],
-    "prelude": [{"verb": "lookAt", "offset": [-0.5, 0.0, -0.5]}],
-    "beats": [
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [0.5, 0.0, -0.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [1.5, 0.0, -0.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [1.5, 0.0, -1.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [0.5, 0.0, -1.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "lookAt", "offset": [-0.5, 0.0, -1.5], "ticks": 6},
-      {"verb": "keys", "hold": ["attack"], "ticks": 14},
-      {"verb": "wait", "ticks": 30}
+    "site": "quarry",
+    "view": "bench",
+    "set": "pickaxe-stonewall",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:block.anvil.place", "particle": "crit"}, "maxTicks": 330,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.unbreakable-pact.saves"], "op": "delta>=", "value": 1, "text": "the pickaxe at one durability is saved instead of breaking"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe[minecraft:damage=1560]",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 41",
+      "adaptqa demo config {actor} adapt:pickaxe/unbreakable_pact ignoreChancePerLevel 0"
+    ],
+    "rig": "at level 5 one wear point in five is ignored by chance, which would skip the hold on the last point; the ignore chance is set to 0 so the last point is spent and held",
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -1.0
+        ],
+        "stop": 1.6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -2.5
+        ],
+        "aimError": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 16
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 22
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} 0 1 -3 0 1 -3 #minecraft:base_stone_overworld",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "text": "the last swing of the pickaxe mines the block"
+      },
+      {
+        "probe": "command",
+        "command": "execute if items entity {actor} weapon.mainhand minecraft:diamond_pickaxe",
+        "op": "steady",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the pickaxe is still in hand after spending its last point; a plain pickaxe shatters"
+      }
+    ],
+    "expect": {
+      "visual": "On the upper bench the actor mines a stone block with a diamond pickaxe down to its last sliver of durability; instead of shattering, an iron band clamps round the pick head with a chain rattle and the pick stays in hand at one point."
+    }
   },
   "adapt:pickaxe/veinminer": {
-    "set": "pickaxe-vein", "level": 5,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_pickaxe"],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 1.5, -2.0]}],
-    "beats": [
-      {"verb": "press", "hold": ["sneak"], "ticks": 40},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "press", "hold": ["sneak", "attack"], "ticks": 18},
-      {"verb": "wait", "ticks": 18},
-      {"verb": "wait", "ticks": 40}
+    "set": "arena",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      1.1,
+      181,
+      4
     ],
-    "expect": {"sound": "minecraft:block.amethyst_cluster.break", "particle": "electric_spark"}, "maxTicks": 250,
-    "assert": [{"probe": "snapshot", "path": ["stats", "pickaxe.veinminer.ores-veinmined"], "op": "delta>=", "value": 1, "text": "one sneak break mines the whole vein"}]
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:diamond_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 23",
+      "item replace entity {actor} hotbar.2 with minecraft:cooked_beef 5",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 18",
+      "execute as {actor} at @s run setblock ~-3 ~0 ~-5 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-2 ~0 ~-5 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~-2 ~1 ~-5 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-1 ~0 ~-5 minecraft:tuff",
+      "execute as {actor} at @s run setblock ~-1 ~1 ~-5 minecraft:moss_block",
+      "execute as {actor} at @s run setblock ~-1 ~2 ~-5 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~0 ~0 ~-5 minecraft:stone",
+      "execute as {actor} at @s run setblock ~0 ~1 ~-5 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~0 ~2 ~-5 minecraft:stone",
+      "execute as {actor} at @s run setblock ~1 ~0 ~-5 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~1 ~1 ~-5 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~2 ~0 ~-5 minecraft:stone",
+      "execute as {actor} at @s run setblock ~2 ~1 ~-5 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~3 ~0 ~-5 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-4 ~0 ~-6 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-3 ~0 ~-6 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~-3 ~1 ~-6 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-2 ~0 ~-6 minecraft:stone",
+      "execute as {actor} at @s run setblock ~-2 ~1 ~-6 minecraft:tuff",
+      "execute as {actor} at @s run setblock ~-2 ~2 ~-6 minecraft:coarse_dirt",
+      "execute as {actor} at @s run setblock ~-1 ~0 ~-6 minecraft:stone",
+      "execute as {actor} at @s run setblock ~-1 ~1 ~-6 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~-1 ~2 ~-6 minecraft:stone",
+      "execute as {actor} at @s run setblock ~-1 ~3 ~-6 minecraft:moss_block",
+      "execute as {actor} at @s run setblock ~0 ~0 ~-6 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~0 ~1 ~-6 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~0 ~2 ~-6 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~0 ~3 ~-6 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~1 ~0 ~-6 minecraft:cobblestone",
+      "execute as {actor} at @s run setblock ~1 ~1 ~-6 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~1 ~2 ~-6 minecraft:iron_ore",
+      "execute as {actor} at @s run setblock ~1 ~3 ~-6 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~2 ~0 ~-6 minecraft:stone",
+      "execute as {actor} at @s run setblock ~2 ~1 ~-6 minecraft:tuff",
+      "execute as {actor} at @s run setblock ~2 ~2 ~-6 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~3 ~0 ~-6 minecraft:stone",
+      "execute as {actor} at @s run setblock ~3 ~1 ~-6 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~4 ~0 ~-6 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-4 ~0 ~-7 minecraft:coarse_dirt",
+      "execute as {actor} at @s run setblock ~-3 ~0 ~-7 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~-3 ~1 ~-7 minecraft:moss_block",
+      "execute as {actor} at @s run setblock ~-2 ~0 ~-7 minecraft:tuff",
+      "execute as {actor} at @s run setblock ~-2 ~1 ~-7 minecraft:stone",
+      "execute as {actor} at @s run setblock ~-2 ~2 ~-7 minecraft:tuff",
+      "execute as {actor} at @s run setblock ~-2 ~3 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-1 ~0 ~-7 minecraft:mossy_cobblestone",
+      "execute as {actor} at @s run setblock ~-1 ~1 ~-7 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~-1 ~2 ~-7 minecraft:stone",
+      "execute as {actor} at @s run setblock ~-1 ~3 ~-7 minecraft:stone",
+      "execute as {actor} at @s run setblock ~-1 ~4 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~0 ~0 ~-7 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~0 ~1 ~-7 minecraft:stone",
+      "execute as {actor} at @s run setblock ~0 ~2 ~-7 minecraft:stone",
+      "execute as {actor} at @s run setblock ~0 ~3 ~-7 minecraft:stone",
+      "execute as {actor} at @s run setblock ~0 ~4 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~1 ~0 ~-7 minecraft:stone",
+      "execute as {actor} at @s run setblock ~1 ~1 ~-7 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~1 ~2 ~-7 minecraft:stone",
+      "execute as {actor} at @s run setblock ~1 ~3 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~2 ~0 ~-7 minecraft:stone",
+      "execute as {actor} at @s run setblock ~2 ~1 ~-7 minecraft:stone",
+      "execute as {actor} at @s run setblock ~2 ~2 ~-7 minecraft:cobblestone",
+      "execute as {actor} at @s run setblock ~2 ~3 ~-7 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~3 ~0 ~-7 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~3 ~1 ~-7 minecraft:coarse_dirt",
+      "execute as {actor} at @s run setblock ~4 ~0 ~-7 minecraft:moss_block",
+      "execute as {actor} at @s run setblock ~-3 ~0 ~-8 minecraft:stone",
+      "execute as {actor} at @s run setblock ~-3 ~1 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-2 ~0 ~-8 minecraft:stone",
+      "execute as {actor} at @s run setblock ~-2 ~1 ~-8 minecraft:tuff",
+      "execute as {actor} at @s run setblock ~-2 ~2 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-1 ~0 ~-8 minecraft:cobblestone",
+      "execute as {actor} at @s run setblock ~-1 ~1 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~-1 ~2 ~-8 minecraft:cobblestone",
+      "execute as {actor} at @s run setblock ~-1 ~3 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~0 ~0 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~0 ~1 ~-8 minecraft:tuff",
+      "execute as {actor} at @s run setblock ~0 ~2 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~0 ~3 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~1 ~0 ~-8 minecraft:tuff",
+      "execute as {actor} at @s run setblock ~1 ~1 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~1 ~2 ~-8 minecraft:stone",
+      "execute as {actor} at @s run setblock ~1 ~3 ~-8 minecraft:coarse_dirt",
+      "execute as {actor} at @s run setblock ~2 ~0 ~-8 minecraft:mossy_cobblestone",
+      "execute as {actor} at @s run setblock ~2 ~1 ~-8 minecraft:tuff",
+      "execute as {actor} at @s run setblock ~2 ~2 ~-8 minecraft:moss_block",
+      "execute as {actor} at @s run setblock ~3 ~0 ~-8 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~3 ~1 ~-8 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-3 ~0 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-2 ~0 ~-9 minecraft:tuff",
+      "execute as {actor} at @s run setblock ~-2 ~1 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-1 ~0 ~-9 minecraft:stone",
+      "execute as {actor} at @s run setblock ~-1 ~1 ~-9 minecraft:coarse_dirt",
+      "execute as {actor} at @s run setblock ~0 ~0 ~-9 minecraft:stone",
+      "execute as {actor} at @s run setblock ~0 ~1 ~-9 minecraft:stone",
+      "execute as {actor} at @s run setblock ~0 ~2 ~-9 minecraft:moss_block",
+      "execute as {actor} at @s run setblock ~1 ~0 ~-9 minecraft:stone",
+      "execute as {actor} at @s run setblock ~1 ~1 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~2 ~0 ~-9 minecraft:cobblestone",
+      "execute as {actor} at @s run setblock ~2 ~1 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~3 ~0 ~-9 minecraft:grass_block",
+      "execute as {actor} at @s run setblock ~-4 ~0 ~-6 minecraft:mossy_cobblestone",
+      "execute as {actor} at @s run setblock ~4 ~0 ~-7 minecraft:andesite",
+      "execute as {actor} at @s run setblock ~5 ~0 ~-5 minecraft:cobblestone"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -3.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 181,
+        "pitch": 4,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.3
+        ],
+        "stop": 0.3,
+        "face": [
+          0.5,
+          1.85,
+          -3.4
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4,
+        "drift": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak",
+          "attack"
+        ],
+        "ticks": 18
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.stone.break",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.6,
+          1.3,
+          -3.6
+        ],
+        "ticks": 18
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -3 0 -7 3 3 -4 minecraft:iron_ore",
+        "op": "became",
+        "pattern": "count=0 ",
+        "control": true,
+        "text": "one sneaking break takes the whole iron seam out of the outcrop, the hidden ore behind the face included"
+      }
+    ]
   }
 }

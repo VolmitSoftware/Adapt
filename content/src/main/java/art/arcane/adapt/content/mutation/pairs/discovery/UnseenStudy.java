@@ -150,9 +150,9 @@ public final class UnseenStudy extends PairAbility<UnseenStudy.Config> {
   @ConfigDescription("An Insight look tells you whether a creature sees you; studying it while sneaking makes it lose you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long you study a creature while sneaking at levels 1, 2 and 3, in milliseconds.", impact = "Lower values make creatures lose you faster.")
-    long[] studyMillisByLevel = {1500L, 1250L, 1000L};
+    long[] studyMillisByLevel = {1200L, 900L, 600L};
     @ConfigDoc(value = "How long before the same creature can be studied again at levels 1, 2 and 3, in milliseconds.", impact = "Lower values let you shake one creature more often.")
-    long[] targetCooldownMillisByLevel = {20_000L, 15_000L, 10_000L};
+    long[] targetCooldownMillisByLevel = {15_000L, 10_000L, 6000L};
     @ConfigDoc(value = "How long a studied creature cannot take you as its target again, in milliseconds.", impact = "Higher values keep it off you longer.")
     long lostMillis = 5000L;
     @ConfigDoc(value = "Farthest a creature can be studied from, in blocks.", impact = "Higher values study from farther away.")

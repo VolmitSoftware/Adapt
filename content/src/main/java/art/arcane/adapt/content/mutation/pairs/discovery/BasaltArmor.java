@@ -59,6 +59,6 @@ public final class BasaltArmor extends WorldArmorBonus<BasaltArmor.Config> {
   @ConfigDescription("World Armor counts basalt, blackstone and nether bricks as extra hard rock.")
   public static class Config extends WorldArmorBonus.Config {
     @ConfigDoc(value = "Extra weight of each nether rock block at levels 1, 2 and 3, as a share of deepslate's World Armor weight.", impact = "Higher values give more armor in nether rock.")
-    double[] deepslateShareByLevel = {0.25D, 0.5D, 0.75D};
+    double[] deepslateShareByLevel = {0.5D, 0.75D, 1D};
   }
 }

@@ -7,10 +7,12 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.Mutations;
+import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismBeeShepherd;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthAura;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowthPulses;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
@@ -27,6 +29,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
@@ -38,10 +41,18 @@ import java.util.Set;
  * Bee Shepherd and Seed Sower, and Iron Stomach for Herbalist's Hippo and Hungry Shield. {@link #level} reads the level
  * the held upgrade lends.
  */
-final class HerbalismParts {
+public final class HerbalismParts {
   /** The natural ground Rooted Footing stands on. */
   static final Set<Id> SOIL = Set.of(Id.minecraft("farmland"), Id.minecraft("grass_block"), Id.minecraft("moss_block"),
       Id.minecraft("mycelium"), Id.minecraft("dirt"), Id.minecraft("rooted_dirt"));
+  /** Plants besides flowers, crops and leaves. */
+  private static final Set<Id> PLANTS = Set.of(Id.minecraft("short_grass"), Id.minecraft("tall_grass"),
+      Id.minecraft("fern"), Id.minecraft("large_fern"), Id.minecraft("sweet_berry_bush"), Id.minecraft("azalea"),
+      Id.minecraft("flowering_azalea"), Id.minecraft("moss_carpet"), Id.minecraft("vine"));
+  /** Open ground bees can rise from while nothing covers it. */
+  private static final Set<Id> TURF = Set.of(Id.minecraft("grass_block"), Id.minecraft("moss_block"));
+  private static final int PLANT_BELOW = 2;
+  private static final int PLANT_ABOVE = 1;
 
   private HerbalismParts() {
   }
@@ -100,6 +111,51 @@ final class HerbalismParts {
   /** Whether the item is a flower Bee Shepherd answers to. */
   static boolean flower(@Nullable ItemRef item) {
     return item != null && !item.isEmpty() && HerbalismBeeShepherd.isFlower(item.type());
+  }
+
+  /**
+   * The plant nearest {@code feet} that bees can rise from and the player may use: an {@link #isPlant} block, or grass
+   * or moss with air above, within {@code reach} blocks across and two blocks below
+   * to one above. Null when there is none.
+   */
+  public static @Nullable BlockRef plantNear(Loc feet, double reach, PlayerRef player) {
+    WorldRef world = feet.world();
+    if (world == null || reach < 0D) {
+      return null;
+    }
+    int span = (int) Math.floor(reach);
+    BlockRef best = null;
+    double bestDistance = Double.MAX_VALUE;
+    for (int dx = -span; dx <= span; dx++) {
+      for (int dz = -span; dz <= span; dz++) {
+        if (dx * dx + dz * dz > reach * reach) {
+          continue;
+        }
+        for (int dy = -PLANT_BELOW; dy <= PLANT_ABOVE; dy++) {
+          BlockRef block = world.blockAt(feet.blockX() + dx, feet.blockY() + dy, feet.blockZ() + dz);
+          double distance = dx * dx + dy * dy + dz * dz;
+          if (distance < bestDistance && plant(block) && ProtectionProbes.attemptBlockUse(player, block)) {
+            best = block;
+            bestDistance = distance;
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  private static boolean plant(BlockRef block) {
+    Id type = block.type();
+    return isPlant(type) || (TURF.contains(type) && block.relative(0, 1, 0).isAir());
+  }
+
+  /**
+   * Whether the block is a plant: a flower, crop, grass, fern, berry bush, azalea, moss carpet, vine or leaves.
+   * Nylium is left to the caller.
+   */
+  static boolean isPlant(Id type) {
+    return HerbalismBeeShepherd.isFlower(type) || HerbalismGrowables.isCrop(type) || PLANTS.contains(type)
+        || (type.isMinecraft() && type.path().endsWith("_leaves"));
   }
 
   /** Whether either hand holds a flower. */

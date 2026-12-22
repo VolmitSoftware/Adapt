@@ -1,339 +1,594 @@
 {
   "adapt:chronos/instant_recall": {
+    "site": "meadow-flower",
+    "view": "lakeside",
     "set": "chronos-recall",
     "level": 5,
-    "pre": [
-      "time set noon",
-      "item replace entity {actor} weapon.mainhand with minecraft:clock",
-      "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]"
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
     ],
+    "grants": [
+      "adapt set skill chronos 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:chronos/instant_recall 5"
+    ],
+    "claim": false,
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:clock",
+      "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          0.5,
+          0,
+          0.5
+        ]
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": -90
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 40
+        "pitch": 8,
+        "style": "instant"
       },
       {
-        "verb": "wait",
-        "ticks": 320
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -6.5
+        ],
+        "stop": 0.3,
+        "face": [
+          1.5,
+          0.5,
+          -10.0
+        ]
+      },
+      {
+        "verb": "approach",
+        "to": [
+          5.5,
+          0,
+          -8.5
+        ],
+        "stop": 0.3,
+        "face": [
+          8.5,
+          0.5,
+          -9.0
+        ]
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "forward"
+        "verb": "glance",
+        "at": [
+          7.5,
+          0.3,
+          -4.5
         ],
-        "ticks": 44
+        "hold": 8
       },
       {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
+        "verb": "approach",
+        "to": [
+          6.5,
+          0,
+          -2.5
+        ],
+        "stop": 0.3,
+        "face": [
+          6.5,
+          0.5,
+          1.0
+        ]
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 80
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "point": [
+            0.5,
+            0,
+            0.5
+          ],
+          "within": 1.2
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "longWait": "the 15 second rewind carries the actor back along the whole loop before the result",
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} pos",
+        "op": "became",
+        "pattern": "\"pos\":\\[-?[01]\\.\\d+,[^,]+,-?[01]\\.\\d+\\]",
+        "at": "result",
+        "control": true,
+        "text": "the clock click carries the actor back along the whole loop to where it began"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.time-bottle.seconds-spent"
+        ],
+        "op": "delta>=",
+        "value": 180,
+        "at": "result",
+        "text": "the full 15 second rewind spends 180 stored seconds"
       }
     ],
     "expect": {
-      "visual": "Shadows trace the route back to where the player stood fifteen seconds earlier. The clock stays in hand."
+      "visual": "The actor finishes a loop round the lake shore, clicks a clock, and shadows run the whole loop backwards as the actor is carried back to where the walk began fifteen seconds earlier."
     },
-    "maxTicks": 360,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.instant-recall.recalls"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "right-clicking the clock performs a recall"
-      },
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:clock 0",
-        "op": "match",
-        "value": "Found 1 matching item",
-        "text": "the clock stays in the inventory"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "location",
-          "z"
-        ],
-        "op": "delta>=",
-        "value": -0.6,
-        "text": "the actor ends back at the spot it walked away from"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-bottle.seconds-spent"
-        ],
-        "op": "delta>=",
-        "value": 180,
-        "text": "the full level-five rewind spends 180 stored seconds"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-bottle.seconds-spent"
-        ],
-        "op": "delta<=",
-        "value": 180,
-        "text": "recall takes at most three minutes of stored time"
-      }
-    ],
-    "camera": {
-      "x": 9.5,
-      "y": 2.4,
-      "z": -4.2,
-      "yaw": 90,
-      "pitch": 10
+    "rig": "the first part of the loop is walked before the camera rolls, so the take opens on the last leg; the fifteen seconds of history still cover the whole loop",
+    "povSubject": {
+      "point": [
+        6.5,
+        0.08,
+        2.5
+      ]
     }
   },
   "adapt:chronos/stasis_field": {
-    "set": "chronos-horde",
-    "level": 5,
-    "pre": [
-      "time set noon",
-      "item replace entity {actor} weapon.mainhand with minecraft:amethyst_shard 2",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..24] run attribute @s minecraft:movement_speed base set 0",
-      "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
-      "adaptqa demo learn {actor} adapt:chronos/time_bottle 5",
-      "adaptqa demo preference {actor} adapt:chronos/time_bottle extension FOUR"
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "observer",
+    "set": "arena",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
     ],
+    "grants": [
+      "adapt set skill chronos 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:chronos/stasis_field 1"
+    ],
+    "claim": false,
+    "rig": "Time in a Bottle is set to spend up to four extra seconds on the field, which is the variant this take exists to show; the preference is set before the camera rolls; the zombies hit for a fixed 1 so a zombie that gets through shows on the hearts without killing the actor",
+    "pre": [
+      "gamerule natural_health_regeneration false",
+      "adaptqa demo learn {actor} adapt:chronos/time_bottle 5",
+      "adaptqa demo preference {actor} adapt:chronos/time_bottle extension FOUR",
+      "item replace entity {actor} weapon.mainhand with minecraft:amethyst_shard 3",
+      "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 9",
+      "adaptqa demo walkin xstasisA -1.5 0 -2.5 minecraft:zombie",
+      "adaptqa demo walkin xstasisB 2.5 0 -3.0 minecraft:zombie",
+      "attribute @e[tag=xstasisA,limit=1] minecraft:attack_damage base set 1",
+      "attribute @e[tag=xstasisB,limit=1] minecraft:attack_damage base set 1"
+    ],
+    "subject": {
+      "target": "tag:xstasisA"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:xstasisB"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -75
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 15
-      },
-      {
-        "verb": "wait",
-        "ticks": 60
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "command",
-        "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..24] run attribute @s minecraft:movement_speed base set 0.23"
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
       },
       {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:xstasisA",
+          "within": 7
+        },
+        "timeout": 50
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 12
+        "ticks": 16
       },
       {
         "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "mark",
-        "name": "trigger"
+        "ticks": 8
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "track",
+        "target": "tag:xstasisA",
+        "ticks": 40,
+        "lag": 3
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} run summon minecraft:arrow ~-2 ~2.5 ~-5 {Motion:[0.0,0.05,0.35]}"
+        "verb": "approach",
+        "to": [
+          -0.5,
+          0,
+          -0.5
+        ],
+        "stop": 0.3,
+        "face": [
+          -1.5,
+          1.0,
+          -3.0
+        ]
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} run summon minecraft:arrow ~2 ~2.5 ~-5 {Motion:[0.0,0.05,0.35]}"
+        "verb": "track",
+        "target": "tag:xstasisB",
+        "ticks": 45,
+        "lag": 3
       },
       {
-        "verb": "wait",
-        "ticks": 375
+        "verb": "approach",
+        "to": [
+          1.5,
+          0,
+          -0.5
+        ],
+        "stop": 0.3,
+        "face": [
+          2.5,
+          1.0,
+          -3.0
+        ]
+      },
+      {
+        "verb": "track",
+        "target": "tag:xstasisA",
+        "ticks": 40,
+        "lag": 3
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "watch",
+        "at": [
+          0.5,
+          1.0,
+          -3.0
+        ],
+        "ticks": 30,
+        "drift": 2
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:xstasisA",
+          "within": 2.2
+        },
+        "timeout": 90
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "watch",
+        "target": "tag:xstasisB",
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 400,
+    "length": "the field holds for 7.5 seconds plus four bought seconds, and the take waits for it to let go",
+    "longWait": "the zombies stay frozen until the bought seconds run out",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "attribute @e[tag=xstasisA,limit=1] minecraft:movement_speed get",
+        "op": "became",
+        "pattern": "is 0\\.0[0-5]",
+        "at": "trigger",
+        "control": true,
+        "text": "the zombie inside the field drops to a tenth of its walking speed, which nothing vanilla does"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": 0,
+        "at": "trigger",
+        "text": "neither zombie reaches the actor while the field holds them"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.time-bottle.seconds-spent"
+        ],
+        "op": "delta>=",
+        "value": 180,
+        "at": "trigger",
+        "text": "the field buys its four extra seconds from the bottle"
       }
     ],
     "expect": {
-      "visual": "The extra time holds the petals and the incoming arrows in place before they resume moving."
-    },
-    "maxTicks": 580,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.stasis-field.casts"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "sneak right-clicking the shard opens Stasis Field"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.stasis-field.projectiles-frozen"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "both incoming arrows freeze inside the field"
-      },
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:amethyst_shard 0",
-        "op": "match",
-        "value": "Found 1 matching item",
-        "text": "the cast consumes one of the two shards"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-bottle.seconds-spent"
-        ],
-        "op": "delta>=",
-        "value": 180,
-        "text": "the field buys a four-second extension"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-bottle.seconds-spent"
-        ],
-        "op": "delta<=",
-        "value": 180,
-        "text": "the bottle spends exactly 180 stored seconds"
-      }
-    ],
-    "camera": {
-      "x": 11.6,
-      "y": 6.4,
-      "z": -3.8,
-      "yaw": 80,
-      "pitch": 17
+      "visual": "From the side, two zombies stop dead in a sand-glass shell round the actor, who walks between them; well past the usual seven and a half seconds they stay held, then the sand drops and they lurch on."
     }
   },
   "adapt:chronos/time_bomb": {
-    "set": "chronos-horde",
-    "level": 5,
-    "pre": [
-      "time set noon",
-      "item replace entity {actor} weapon.mainhand with minecraft:lingering_potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:703518614\":'{\"created\":1}'}},minecraft:potion_contents={potion:\"minecraft:weakness\"},minecraft:enchantment_glint_override=true]",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..24] run attribute @s minecraft:movement_speed base set 0",
-      "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
-      "adaptqa demo learn {actor} adapt:chronos/time_bottle 5",
-      "adaptqa demo preference {actor} adapt:chronos/time_bottle extension FOUR"
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "observer",
+    "set": "arena",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
     ],
+    "grants": [
+      "adapt set skill chronos 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:chronos/time_bomb 1"
+    ],
+    "claim": false,
+    "pre": [
+      "adaptqa demo learn {actor} adapt:chronos/time_bottle 5",
+      "adaptqa demo preference {actor} adapt:chronos/time_bottle extension FOUR",
+      "item replace entity {actor} weapon.mainhand with minecraft:lingering_potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:703518614\":'{\"created\":1}'}},minecraft:potion_contents={potion:\"minecraft:weakness\"},minecraft:enchantment_glint_override=true]",
+      "item replace entity {actor} hotbar.1 with minecraft:potion[minecraft:custom_data={PublicBukkitValues:{\"adapt:1823321605\":'{\"storedSeconds\":900.0}'}},minecraft:potion_contents={potion:\"minecraft:water\",custom_color:15463935},minecraft:enchantment_glint_override=true]",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 9",
+      "adaptqa demo walkin xbombA -1.0 0 -4.0 minecraft:zombie",
+      "adaptqa demo walkin xbombB 1.5 0 -4.5 minecraft:zombie",
+      "adaptqa demo walkin xbombC 3.0 0 -3.5 minecraft:zombie",
+      "attribute @e[tag=xbombA,limit=1] minecraft:attack_damage base set 1",
+      "attribute @e[tag=xbombB,limit=1] minecraft:attack_damage base set 1",
+      "attribute @e[tag=xbombC,limit=1] minecraft:attack_damage base set 1"
+    ],
+    "subject": {
+      "target": "tag:xbombB"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:xbombA"
+      },
+      {
+        "target": "tag:xbombC"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -75
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": -10
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "command",
-        "text": "execute at {actor} as @e[type=minecraft:zombie,distance=..24] run attribute @s minecraft:movement_speed base set 0.23"
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 9
       },
       {
-        "verb": "wait",
-        "ticks": 30
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:xbombB",
+          "within": 9
+        },
+        "timeout": 50
       },
       {
-        "verb": "mark",
-        "name": "trigger"
+        "verb": "track",
+        "target": "tag:xbombB",
+        "ticks": 8,
+        "lag": 2
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 20
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} run summon minecraft:arrow ~-2 ~2.5 ~-4 {Motion:[0.0,0.05,0.35]}"
+        "verb": "track",
+        "target": "tag:xbombB",
+        "ticks": 16,
+        "lag": 2
       },
       {
-        "verb": "command",
-        "text": "execute at {actor} run summon minecraft:arrow ~2 ~2.5 ~-4 {Motion:[0.0,0.05,0.35]}"
+        "verb": "mark",
+        "name": "held"
       },
       {
-        "verb": "wait",
-        "ticks": 275
+        "verb": "watch",
+        "at": [
+          0.5,
+          1.0,
+          -3.0
+        ],
+        "ticks": 30,
+        "drift": 2
+      },
+      {
+        "verb": "track",
+        "target": "tag:xbombA",
+        "ticks": 40,
+        "lag": 3
+      },
+      {
+        "verb": "track",
+        "target": "tag:xbombC",
+        "ticks": 40,
+        "lag": 3
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:xbombB",
+          "within": 3.6
+        },
+        "timeout": 120
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 11
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 360,
+    "length": "the field holds for about four seconds plus four bought seconds, and the take waits for it to let go",
+    "longWait": "the zombies stay frozen until the bought seconds run out",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=xbombB,limit=1] ai",
+        "op": "match",
+        "pattern": "\"ai\":false",
+        "at": "held",
+        "control": true,
+        "text": "the zombie inside the field stands with its mind stopped, which nothing vanilla does"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": 0,
+        "at": "result",
+        "text": "no zombie reaches the actor while the field holds them",
+        "control": true
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "chronos.time-bottle.seconds-spent"
+        ],
+        "op": "delta>=",
+        "value": 180,
+        "at": "result",
+        "text": "the field buys its four extra seconds from the bottle"
       }
     ],
     "expect": {
-      "visual": "The potion breaks near the advancing zombies. The extended field holds them before they can reach the player."
+      "visual": "From the side, the actor lobs a glinting bottle into three advancing zombies; they stall in its ticking sphere for twice the usual four seconds, then lurch on as it fades."
     },
-    "maxTicks": 580,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-bomb.entities-slowed"
-        ],
-        "op": "delta>=",
-        "value": 3,
-        "text": "the bomb field freezes the three advancing zombies"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-bottle.seconds-spent"
-        ],
-        "op": "delta>=",
-        "value": 180,
-        "text": "the field buys a four-second extension"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "chronos.time-bottle.seconds-spent"
-        ],
-        "op": "delta<=",
-        "value": 180,
-        "text": "the bottle spends exactly 180 stored seconds"
-      }
-    ],
-    "camera": {
-      "x": 11.6,
-      "y": 6.4,
-      "z": -3.8,
-      "yaw": 80,
-      "pitch": 17
-    }
+    "rig": "Time in a Bottle is set to spend up to four extra seconds on the field, which is the variant this take exists to show; the preference is set before the camera rolls; the zombies hit for a fixed 1 so a zombie that gets through shows on the hearts"
   }
 }

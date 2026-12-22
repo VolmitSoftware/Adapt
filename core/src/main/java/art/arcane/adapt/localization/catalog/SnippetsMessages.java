@@ -61,6 +61,8 @@ public final class SnippetsMessages {
   public static final TextKey THEME_DARK = AdaptKeys.text("snippets.theme.dark", "The Adapt book is on dark paper.");
   public static final TextKey THEME_LIGHT = AdaptKeys.text("snippets.theme.light", "The Adapt book is on light paper.");
   public static final TextKey THEME_LOCKED = AdaptKeys.text("snippets.theme.locked", "The server sets the paper for everyone.");
+  public static final TextKey HUD_SHOWN = AdaptKeys.text("snippets.hud.shown", "{line}: on.");
+  public static final TextKey HUD_HIDDEN = AdaptKeys.text("snippets.hud.hidden", "{line}: off.");
   public static final TextKey EFFECTS_INVALID_STATE = AdaptKeys.text("snippets.effects.invalid_state", "Invalid state. Use enabled=true, enabled=false, or omit to toggle.");
   public static final TextKey XP_INSPIRED = AdaptKeys.text("snippets.xp.inspired", "Inspired! Fresh activity bonus");
 
@@ -124,6 +126,8 @@ public final class SnippetsMessages {
     builder.add(THEME_DARK);
     builder.add(THEME_LIGHT);
     builder.add(THEME_LOCKED);
+    builder.add(HUD_SHOWN);
+    builder.add(HUD_HIDDEN);
     builder.add(EFFECTS_INVALID_STATE);
     builder.add(XP_INSPIRED);
   }

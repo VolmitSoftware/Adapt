@@ -56,6 +56,21 @@ class DrowningGripTest {
   }
 
   @Test
+  void aGrabStealsOnlyAvailableAirAndStopsWhenTheVictimSurfaces() {
+    learn(3);
+    grabInWater();
+    bench.player.setRemainingAir(100);
+    zombie.setRemainingAir(40);
+    bench.advance(21);
+    assertThat(bench.player.remainingAir()).isEqualTo(140);
+    zombie.setInWater(false);
+    zombie.setRemainingAir(300);
+    bench.advance(21);
+    assertThat(zombie.remainingAir()).isEqualTo(300);
+    assertThat(bench.player.remainingAir()).isEqualTo(140);
+  }
+
+  @Test
   void aGrabInWaterDrainsABubbleASecondAtTheFirstLevel() {
     learn(1);
     grabInWater();

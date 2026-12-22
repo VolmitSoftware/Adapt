@@ -22,6 +22,8 @@ import art.arcane.adapt.api.world.BlockClicks;
 import art.arcane.adapt.api.fx.StoppedTime;
 import art.arcane.adapt.content.adaptation.chronos.ChronosStasisField;
 import art.arcane.adapt.content.adaptation.chronos.ChronosArmedThrows;
+import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
+import art.arcane.adapt.content.adaptation.chronos.ChronosTime;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFieldDamage;
 import art.arcane.adapt.content.adaptation.chronos.ChronosRoot;
 import art.arcane.adapt.content.adaptation.chronos.ChronosSoundFX;
@@ -29,7 +31,10 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosStasis;
 import art.arcane.adapt.content.adaptation.chronos.TemporalFreezeRegistry;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.input.BindingRoute;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -45,7 +50,10 @@ import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -61,14 +69,19 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   private static final Id SNOWBALL = Id.minecraft("snowball");
 
   private static final Map<Id, FieldListener> LISTENERS = new ConcurrentHashMap<>();
+  private static final long LISTENER_PULSE_MILLIS = 1000L;
+  private static final double HOLD_LINE_REACH = 1.0D;
+  private static final int MAX_HELD_PROJECTILES = 32;
+  private static final int FREEZE_SLOWNESS = 6;
 
   private final Cooldowns throwCooldowns = cooldowns();
   private final Map<UUID, Long> rootReadyAt = new ConcurrentHashMap<>();
   private final Map<UUID, Long> nextFieldAt = new ConcurrentHashMap<>();
+  private final Map<UUID, OpenField> openFields = new ConcurrentHashMap<>();
   private final ChronosArmedThrows armedThrows = new ChronosArmedThrows();
   public final ChronosStasis stasis = new ChronosStasis(this, StoppedTime.FROZEN, () -> new ChronosStasis.Tuning(false,
       getConfig().fieldSlownessAmplifier, getConfig().fieldJumpLockAmplifier, 20, 250L, 12, 400L,
-      getConfig().damageTakenBonus, getConfig().projectileDamageBonus, getConfig().lingerTicks));
+      getConfig().damageTakenBonus, getConfig().projectileDamageBonus, getConfig().lingerTicks, -1));
 
   public FrozenMoment() {
     super(ID);
@@ -97,6 +110,7 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     armedThrows.clear();
     rootReadyAt.clear();
     nextFieldAt.clear();
+    openFields.clear();
     super.unregister();
   }
 
@@ -107,6 +121,48 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     armedThrows.expire(now);
     rootReadyAt.values().removeIf((Long readyAt) -> readyAt <= now);
     nextFieldAt.values().removeIf((Long at) -> at <= now);
+    pulseOpenFields(now);
+  }
+
+  /** Once a second tells the listeners who stands in each open field, and once when a field closes. */
+  private void pulseOpenFields(long now) {
+    for (OpenField field : openFields.values()) {
+      if (stasis.holdingUntil(field.owner().uuid(), field.center()) <= now) {
+        close(field);
+        continue;
+      }
+      if (now < field.nextPulseAt()) {
+        continue;
+      }
+      openFields.replace(field.id(), field, field.pulsedAt(now + LISTENER_PULSE_MILLIS));
+      AdaptApi.scheduler().runAt(field.center(), () -> {
+        List<LivingRef> inside = creaturesInside(field);
+        for (FieldListener listener : LISTENERS.values()) {
+          listener.tick(field.owner(), field.center(), field.radius(), inside);
+        }
+      });
+    }
+  }
+
+  private void close(OpenField field) {
+    if (openFields.remove(field.id(), field)) {
+      for (FieldListener listener : LISTENERS.values()) {
+        listener.closed(field.owner());
+      }
+    }
+  }
+
+  private List<LivingRef> creaturesInside(OpenField field) {
+    Loc center = field.center();
+    double radius = field.radius();
+    List<LivingRef> inside = new ArrayList<>();
+    for (EntityRef entity : center.world().nearbyEntities(center.position(), radius, radius, radius)) {
+      if (entity instanceof LivingRef living && !living.uuid().equals(field.owner().uuid()) && living.isValid()
+          && !living.isDead() && living.location().distanceSquared(center) <= radius * radius) {
+        inside.add(living);
+      }
+    }
+    return inside;
   }
 
   /**
@@ -132,6 +188,11 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
 
   @Handle
   public void on(PlayerQuitEvent e) {
+    for (OpenField field : openFields.values()) {
+      if (field.owner().uuid().equals(e.player().uuid())) {
+        close(field);
+      }
+    }
     stasis.quit(e.player());
     armedThrows.forgetOwner(e.player().uuid());
   }
@@ -248,6 +309,8 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
     AdaptApi.scheduler().runEntity(owner, lingering::stop, (int) Math.max(1L, durationMillis / 50L));
     int ticks = (int) Math.max(1L, durationMillis / 50L);
     double radius = getRadius(level);
+    UUID fieldId = UUID.randomUUID();
+    openFields.put(fieldId, new OpenField(fieldId, owner, center, radius, now));
     for (FieldListener listener : LISTENERS.values()) {
       listener.opened(owner, level, center, radius, ticks);
     }
@@ -256,6 +319,104 @@ public class FrozenMoment extends SkillUpgrade<FrozenMoment.Config> {
   /** Hears every Frozen Moment field the moment it opens, whichever way its shard flew. */
   public interface FieldListener {
     void opened(PlayerRef owner, int level, Loc center, double radius, int ticks);
+
+    /** Once a second while the field is open, with the creatures inside it other than the owner. */
+    default void tick(PlayerRef owner, Loc center, double radius, List<LivingRef> inside) {
+    }
+
+    /** Once when the field ends. */
+    default void closed(PlayerRef owner) {
+    }
+  }
+
+  private record OpenField(UUID id, PlayerRef owner, Loc center, double radius, long nextPulseAt) {
+    OpenField pulsedAt(long next) {
+      return new OpenField(id, owner, center, radius, next);
+    }
+  }
+
+  /** Whether {@code entity} stands inside one of {@code owner}'s open fields now. */
+  public boolean insideOwnField(PlayerRef owner, EntityRef entity) {
+    return stasis.insideOwnBubble(owner.uuid(), entity.location());
+  }
+
+  /** Takes {@code millis} off the player's shard throw cooldown, never below zero. */
+  public void shortenThrow(UUID player, long millis) {
+    if (millis > 0L) {
+      throwCooldowns.shorten(player, getConfig().throwCooldownMillis, millis);
+    }
+  }
+
+  /**
+   * Freezes one creature outside any field for {@code millis}: its ticks stop where entities tick for real, elsewhere
+   * Slowness VII, a jump lock and a stop. It still takes damage. Never players, bosses, the owner's friends or targets
+   * the owner may not harm.
+   */
+  public boolean freeze(PlayerRef owner, LivingRef target, long millis) {
+    if (millis <= 0L || target instanceof PlayerRef || target.uuid().equals(owner.uuid()) || !target.isValid()
+        || target.isDead() || target.has(EntityTrait.BOSS) || isProtectedFriendly(owner, target)
+        || !canPVE(owner, target.location())) {
+      return false;
+    }
+    int ticks = (int) Math.max(1L, millis / 50L);
+    if (ChronosTime.freeze(target, ticks)) {
+      return true;
+    }
+    ChronosStasisField.applyStasis(this, target, FREEZE_SLOWNESS, getConfig().fieldJumpLockAmplifier, ticks);
+    target.setVelocity(Vec3.ZERO);
+    return true;
+  }
+
+  /**
+   * Holds the enemy projectiles within a block of the line from {@code origin} along {@code direction} for
+   * {@code length} blocks, for {@code millis}; they resume with their own motion. True when any was held.
+   */
+  public boolean holdProjectiles(PlayerRef owner, Loc origin, Vec3 direction, double length, long millis) {
+    if (millis <= 0L || !(length > 0D) || direction.lengthSquared() <= 1.0E-6D) {
+      return false;
+    }
+    int ticks = (int) Math.max(1L, millis / 50L);
+    Vec3 step = direction.normalize();
+    Vec3 start = origin.position();
+    Vec3 middle = start.add(step.multiply(length / 2D));
+    double reach = length / 2D + HOLD_LINE_REACH;
+    int held = 0;
+    for (EntityRef entity : origin.world().nearbyEntities(middle, reach, reach, reach)) {
+      if (held >= MAX_HELD_PROJECTILES) {
+        break;
+      }
+      if (!(entity instanceof ProjectileRef shot) || !shot.isValid() || shot.isInBlock()
+          || TemporalFreezeRegistry.isFrozen(shot) || shot.shooter() == null
+          || shot.shooter().uuid().equals(owner.uuid())) {
+        continue;
+      }
+      Vec3 offset = shot.location().position().subtract(start);
+      double along = Math.max(0D, Math.min(length, offset.dot(step)));
+      if (offset.subtract(step.multiply(along)).lengthSquared() > HOLD_LINE_REACH * HOLD_LINE_REACH) {
+        continue;
+      }
+      if (hold(shot, ticks)) {
+        held++;
+      }
+    }
+    return held > 0;
+  }
+
+  private boolean hold(ProjectileRef shot, int ticks) {
+    if (ChronosFidelity.hang(shot, ticks)) {
+      return true;
+    }
+    TemporalFreezeRegistry.Lease lease = TemporalFreezeRegistry.acquire(shot);
+    shot.setGravity(false);
+    TemporalFreezeRegistry.stamp(shot, lease);
+    shot.setVelocity(Vec3.ZERO);
+    TemporalFreezeRegistry.settle(shot);
+    if (!AdaptApi.scheduler().runEntity(shot, () -> TemporalFreezeRegistry.release(shot, lease, null), ticks,
+        () -> TemporalFreezeRegistry.forget(shot.uuid()))) {
+      TemporalFreezeRegistry.release(shot, lease, null);
+      return false;
+    }
+    return true;
   }
 
   /** Listens under {@code key}; a later call with the same key replaces the earlier listener. */

@@ -29,6 +29,8 @@ import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -637,7 +639,8 @@ public interface Adaptation<T extends AdaptationConfig> extends ContentComponent
 
   /**
    * As {@link #resolveMeleeContext(EntityDamageByEntityEvent)}, when the main-hand item also passes {@code mainHand};
-   * with a predicate, an empty hand gives null.
+   * with a predicate, an empty hand gives null. A weapon set through {@link MeleeContext#overrideWeapon} is tested
+   * instead of the main hand.
    */
   @Nullable MeleeContext resolveMeleeContext(EntityDamageByEntityEvent event, @Nullable Predicate<ItemRef> mainHand);
 
@@ -806,10 +809,49 @@ public interface Adaptation<T extends AdaptationConfig> extends ContentComponent
   /**
    * A melee hit on a living target this adaptation may act on.
    *
-   * @param mainHand the attacker's main-hand item; null when the hand is empty and no main-hand predicate was given
-   * @param level    the attacker's active level
+   * @param mainHand       the attacker's main-hand item; null when the hand is empty and no main-hand predicate was given
+   * @param level          the attacker's active level
+   * @param weaponOverride the item an ability made this hit count as, read by weapon checks instead of the main hand;
+   *                       null for a plain hit. Durability still goes to the real hand item.
    */
-  record MeleeContext(PlayerRef attacker, LivingRef target, ItemRef mainHand, int level) {
+  record MeleeContext(PlayerRef attacker, LivingRef target, ItemRef mainHand, int level,
+                      @Nullable ItemRef weaponOverride) {
+    private static final int KEPT = 16;
+    private static final ThreadLocal<Deque<Swap>> OVERRIDES = ThreadLocal.withInitial(ArrayDeque::new);
+
+    /** The weapon the hit counts as: the override when one is set, else the main hand. */
+    public @Nullable ItemRef weapon() {
+      return weaponOverride != null ? weaponOverride : mainHand;
+    }
+
+    /**
+     * Makes the melee hit {@code e} count as a hit with {@code weapon} for every adaptation that resolves it later, such
+     * as a pickaxe swing counting as a sword for sword adaptations. Call from a {@code LOWEST} handler. It lasts for
+     * this hit only: every priority of one hit shares its dispatch id on one thread, and ids never repeat.
+     */
+    public static void overrideWeapon(EntityDamageByEntityEvent e, ItemRef weapon) {
+      Deque<Swap> kept = OVERRIDES.get();
+      long id = e.dispatchId();
+      kept.removeIf((Swap entry) -> entry.dispatchId() == id);
+      kept.addFirst(new Swap(id, weapon));
+      if (kept.size() > KEPT) {
+        kept.removeLast();
+      }
+    }
+
+    /** The weapon {@link #overrideWeapon} set for {@code e}, or null. */
+    public static @Nullable ItemRef overriddenWeapon(EntityDamageByEntityEvent e) {
+      long id = e.dispatchId();
+      for (Swap entry : OVERRIDES.get()) {
+        if (entry.dispatchId() == id) {
+          return entry.weapon();
+        }
+      }
+      return null;
+    }
+
+    private record Swap(long dispatchId, ItemRef weapon) {
+    }
   }
 
   /**

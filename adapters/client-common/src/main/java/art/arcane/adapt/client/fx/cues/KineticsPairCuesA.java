@@ -1,15 +1,18 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
-import java.util.Random;
-
 /** Kinetics pair cues, Air Catch through Pack Brace. */
 final class KineticsPairCuesA {
-    private static final Rgb BLOOD = new Rgb(150, 18, 24);
+    static final int DRAIN_LIFE = 12;
+    /** Blocks a first-person drainer's thread stops short of the camera. */
+    static final double DRAIN_CLEAR = 1.5D;
+    private static final double DRAIN_WIDTH = 0.04D;
 
     private KineticsPairCuesA() {
     }
@@ -18,44 +21,18 @@ final class KineticsPairCuesA {
         cues.cue("air_catch", 8, KineticsPairCuesA::airCatch);
         cues.cue("anvil_sparks", 1, KineticsPairCuesA::anvilSparks);
         cues.cue("bone_blast", 8, KineticsPairCuesA::boneBlast);
-        cues.cue("braced_recoil", 1, KineticsPairCuesA::bracedRecoil);
-        cues.cue("bramble_grow", 11, KineticsPairCuesA::brambleGrow);
-        cues.cue("bramble_wither", 1, KineticsPairCuesA::brambleWither);
+        cues.cue("bulwark_call", 24, KineticsPairCuesA::bulwarkCall);
         cues.cue("brewed_burst", 12, KineticsPairCuesA::brewedBurst);
-        cues.cue("burning_lance", 1, KineticsPairCuesA::burningLance);
-        cues.cue("carried_fall", 10, KineticsPairCuesA::carriedFall);
-        cues.cue("charge_echo", 20, KineticsPairCuesA::chargeEcho);
-        cues.cue("charge_rewind", 7, KineticsPairCuesA::chargeRewind);
-        cues.cue("coil_unwind", 9, KineticsPairCuesA::coilUnwind);
-        cues.cue("crater_smash", 30, KineticsPairCuesA::craterSmash);
-        cues.cue("debt_tick", 1, KineticsPairCuesA::debtTick);
         cues.cue("depth_charge", 22, KineticsPairCuesA::depthCharge);
         cues.cue("depth_dive", 1, KineticsPairCuesA::depthDive);
-        cues.cue("desperate_zone", 8, KineticsPairCuesA::desperateZone);
-        cues.cue("driven_in", 8, KineticsPairCuesA::drivenIn);
-        cues.cue("driven_shafts", 8, KineticsPairCuesA::drivenShafts);
-        cues.cue("fire_transfer", 11, KineticsPairCuesA::fireTransfer);
-        cues.cue("golem_anchor", 14, KineticsPairCuesA::golemAnchor);
         cues.cue("golem_charge", 1, KineticsPairCuesA::golemCharge);
         cues.cue("golem_land", 8, KineticsPairCuesA::golemLand);
         cues.cue("golem_launch", 8, KineticsPairCuesA::golemLaunch);
-        cues.cue("guard_stack", 1, KineticsPairCuesA::guardStack);
-        cues.cue("hot_ripple", 20, KineticsPairCuesA::hotRipple);
-        cues.cue("hunting_mark", 12, KineticsPairCuesA::huntingMark);
-        cues.cue("kicked_dust", 40, KineticsPairCuesA::kickedDust);
-        cues.cue("lance_drain", 10, KineticsPairCuesA::lanceDrain);
+        cues.cue("lance_drain", DRAIN_LIFE, KineticsPairCuesA::lanceDrain);
         cues.cue("lance_rally", 12, KineticsPairCuesA::lanceRally);
-        cues.cue("long_arm", 7, KineticsPairCuesA::longArm);
-        cues.cue("lunge_bore", 4, KineticsPairCuesA::lungeBore);
         cues.cue("lunge_shade", 40, KineticsPairCuesA::lungeShade);
-        cues.cue("makers_mark", 1, KineticsPairCuesA::makersMark);
-        cues.cue("mapped_skate", 1, KineticsPairCuesA::mappedSkate);
         cues.cue("mount_surge", 7, KineticsPairCuesA::mountSurge);
         cues.cue("pack_brace", 8, KineticsPairCuesA::packBrace);
-    }
-
-    private static Vec3 offset(CueKit k, double fallbackY) {
-        return new Vec3(k.number("dx", 0.0D), k.number("dy", fallbackY), k.number("dz", 0.0D));
     }
 
     private static void airCatch(CueKit k) {
@@ -105,99 +82,32 @@ final class KineticsPairCuesA {
         }
     }
 
-    private static void bracedRecoil(CueKit k) {
-        Vec3 look = k.look();
-        if (k.at(0)) {
-            k.cone(k.brush("mass_mote"), k.anchor(), look.multiply(-1.0D), 25.0D, 8, 0.1D, 0.2D);
-            k.sound("minecraft:item.crossbow.shoot", 0.6D, 0.6D);
-        }
-    }
-
-    private static void brambleGrow(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.sweet_berry_bush.place", 0.7D, 0.8D);
-        }
-        if (k.at(10)) {
-            k.sound("minecraft:block.azalea_leaves.place", 0.5D, 0.9D);
-        }
-    }
-
-    private static void brambleWither(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.sweet_berry_bush.break", 0.6D, 0.7D);
-        }
-    }
-
     /**
      * Brewed Impact: the potion winds out of the blow as a two-strand corkscrew along {@code direction}, up from the
-     * feet for a smash or through the target for a lance hit, and flicks open at its end.
+     * feet for a smash or through the target for a lance hit, and flicks open at its end. The strands and the flick are
+     * the colors of the player's strongest beneficial effects, and a swirl of dust in each color bursts from the flick.
      */
     private static void brewedBurst(CueKit k) {
         Rgb tint = k.color("tint", new Rgb(150, 100, 220));
+        Rgb second = k.color("tint2", tint);
+        Rgb third = k.color("tint3", second);
         Vec3 given = k.vector("direction", Vec3.UP);
         Vec3 axis = given.lengthSquared() > 1.0E-6D ? given.normalize() : Vec3.UP;
         MotionArt.thrust(k, 0, k.anchor(), k.anchor().add(axis.multiply(1.4D)), 0.18D, 0, 8, tint.packed());
-        MotionArt.impact(k, 1, k.anchor().add(axis.multiply(1.4D)), 0.9D, 6, 6, tint.packed());
+        MotionArt.thrust(k, 2, k.anchor().add(0.12D, 0.0D, -0.12D), k.anchor().add(axis.multiply(1.4D)).add(-0.12D, 0.0D, 0.12D),
+                0.1D, 0, 8, second.packed());
+        MotionArt.impact(k, 1, k.anchor().add(axis.multiply(1.4D)), 0.9D, 6, 6, third.packed());
+        if (k.at(6)) {
+            Vec3 flick = k.anchor().add(axis.multiply(1.4D));
+            k.cone(k.dust(tint, 1.0F), flick, axis, 60.0D, 8, 0.05D, 0.2D);
+            k.cone(k.dust(second, 1.0F), flick, axis, 60.0D, 8, 0.05D, 0.2D);
+            k.cone(k.dust(third, 1.0F), flick, axis, 60.0D, 8, 0.05D, 0.2D);
+        }
         if (k.at(0)) {
             k.sound("minecraft:block.brewing_stand.brew", 0.5D, 1.5D);
         }
         if (k.at(6)) {
             k.sound("minecraft:entity.splash_potion.break", 0.5D, 1.3D);
-        }
-    }
-
-    private static void burningLance(CueKit k) {
-    }
-
-    private static void carriedFall(CueKit k) {
-        KineticStrokes.FALL.draw(k, k.anchor(), 1, 0xB070E0);
-        if (k.at(0)) {
-            k.sound("adapt:agility.phase_through", 0.6D, 0.8D);
-        }
-    }
-
-    private static void chargeEcho(CueKit k) {
-        int window = k.age() / 8;
-        MotionArt.afterimage(k, window % 2, k.at(0.0D, -1.0D, 0.0D), k.motion().multiply(-1.0D), window * 8, 10, 0xC4B0FF);
-        if (k.every(10)) {
-            k.sound("minecraft:block.note_block.hat", 0.25D, 0.7D);
-        }
-    }
-
-    private static void chargeRewind(CueKit k) {
-        Vec3 offset = offset(k, 0.0D);
-        double t = Math.min(1.0D, k.age() / 6.0D);
-        MotionArt.afterimage(k, 0, k.anchor().add(offset.multiply(1.0D - t)), Vec3.ZERO, 0, 7, 0xC4B0FF);
-        if (k.at(0)) {
-            k.sound("minecraft:block.amethyst_block.chime", 0.5D, 0.5D);
-            k.sound("minecraft:item.trident.return", 0.5D, 1.4D);
-        }
-    }
-
-    private static void coilUnwind(CueKit k) {
-        int coils = Math.max(1, Math.min(6, k.integer("coils", 1)));
-        double unwind = Math.min(1.0D, k.age() / 8.0D);
-        Looks.swirl(k, 0, k.at(0.0D, -0.4D, 0.0D), 0.3D + 0.5D * unwind, 0.8D + 0.2D * coils, k.age() * 0.12D * coils,
-                MotionArt.strength(k, 0, 9, 0.5D), 0xB8E890);
-        if (k.at(0)) {
-            k.sound("adapt:kinetics.anvil_thud", 0.6D, 1.0D + 0.1D * coils);
-        }
-        if (k.at(8)) {
-            k.sound("minecraft:block.chain.break", 0.5D, 1.2D);
-        }
-    }
-
-    private static void craterSmash(CueKit k) {
-        MotionArt.crack(k, 0, k.anchor(), 2.0D, 0, 30, 0x6A5A50);
-        if (k.at(0)) {
-            k.sound("adapt:kinetics.anvil_thud", 0.9D, 0.6D);
-            k.sound("minecraft:block.stone.break", 0.7D, 0.6D);
-        }
-    }
-
-    private static void debtTick(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.note_block.hat", 0.4D, 0.6D);
         }
     }
 
@@ -229,79 +139,16 @@ final class KineticsPairCuesA {
     private static void depthDive(CueKit k) {
     }
 
-    private static void desperateZone(CueKit k) {
-        double yaw = k.number("yaw", 0.0D);
-        double span = k.number("span", 60.0D);
-        double radius = Math.max(1.0D, k.number("radius", 3.0D));
-        Rgb tint = k.color("tint", new Rgb(220, 60, 50));
-        Vec3 facing = Vec3.fromRotation((float) yaw, 0.0F);
-        MotionArt.sweep(k, 0, k.anchor(), facing, radius, span, 0, 8, tint.packed());
+    /** Bulwark Call on a golem: iron plates ring out across the ground under it, and a rune light holds over its raised arms. */
+    private static void bulwarkCall(CueKit k) {
+        double radius = Math.max(1.0D, k.number("radius", 6.0D));
+        Vec3 floor = k.anchor();
+        MotionArt.crack(k, 0, floor.add(0.0D, -0.07D, 0.0D), Math.min(radius, 3.0D), 0, 24, SkillMaterial.GOLEMANCY_IRON.packed());
+        KineticStrokes.IRON_HEEL.draw(k, floor, 1.3D, SkillMaterial.GOLEMANCY_IRON.packed());
+        Looks.shell(k, 1, floor.add(0.0D, 1.5D, 0.0D), 0.9D, false, MotionArt.strength(k, 0, 14, 0.35D), SkillMaterial.GOLEMANCY_RUNE.packed());
         if (k.at(0)) {
-            k.sound("minecraft:entity.player.attack.knockback", 0.6D, 0.8D);
-        }
-    }
-
-    private static void drivenIn(CueKit k) {
-        Rgb tint = k.color("tint", new Rgb(160, 120, 220));
-        KineticStrokes.PUNCTURE.draw(k, k.anchor(), 1, tint.packed());
-        if (k.at(5)) {
-            k.sound("minecraft:entity.player.attack.strong", 0.6D, 0.7D);
-        }
-    }
-
-    private static void drivenShafts(CueKit k) {
-        int arrows = Math.max(1, Math.min(8, k.integer("arrows", 1)));
-        Vec3 heading = k.heading();
-        Random spread = new Random(Double.doubleToLongBits(MotionArt.seed(k.anchor())));
-        for (int i = 0; i < arrows; i++) {
-            Vec3 spot = k.anchor().add(spread.nextGaussian() * 0.25D, spread.nextGaussian() * 0.3D, spread.nextGaussian() * 0.25D);
-            MotionArt.thrust(k, i, spot.subtract(heading.multiply(0.5D)), spot, 0.05D, 0, 8, 0xE8DCC0);
-        }
-        if (k.at(0)) {
-            k.sound("minecraft:entity.arrow.hit", 0.7D, 0.7D);
-        }
-        if (k.at(2)) {
-            k.sound("minecraft:item.trident.hit", 0.5D, 0.8D);
-        }
-    }
-
-    /**
-     * Burning Lance's fire transfer: embers and sparks run a low arc from the spear hand to the target over four ticks
-     * with a lick of flame at their head, then climb the target in a coil as it catches.
-     */
-    private static void fireTransfer(CueKit k) {
-        Vec3 target = k.anchor();
-        Vec3 hand = target.add(offset(k, 0.0D));
-        Vec3 span = target.subtract(hand);
-        Vec3 through = span.lengthSquared() > 1.0E-6D ? span.normalize() : k.heading();
-        double bow = 0.35D * Math.min(1.0D, span.length() / 2.0D);
-        if (k.at(0)) {
-            k.sound("minecraft:item.firecharge.use", 0.6D, 1.1D);
-        }
-        if (k.age() <= 3) {
-            int steps = k.count(6);
-            for (int step = 0; step < steps; step++) {
-                double t = (k.age() + (double) step / steps) / 4.0D;
-                Vec3 spot = hand.add(span.multiply(t)).add(0.0D, Math.sin(Math.PI * t) * bow, 0.0D);
-                k.point(k.brush("ember"), spot, new Vec3(k.gauss(0.01D), 0.02D, k.gauss(0.01D)));
-                k.point(k.brush("forge_spark"), spot, through.multiply(0.06D).add(k.gauss(0.02D), 0.04D, k.gauss(0.02D)));
-                if (step == steps - 1) {
-                    k.point(k.brush("minecraft:flame"), spot, Vec3.ZERO);
-                }
-            }
-        }
-        if (k.at(4)) {
-            k.cone(k.brush("forge_spark"), target, through.add(0.0D, 0.3D, 0.0D), 35.0D, 10, 0.15D, 0.35D);
-            k.sound("minecraft:entity.blaze.shoot", 0.3D, 1.5D);
-        }
-        Looks.swirl(k, 0, target.add(0.0D, -0.6D, 0.0D), 0.42D, 1.4D, k.age() * 0.1D, MotionArt.strength(k, 4, 7, 0.5D), 0xFF9A4A);
-    }
-
-    private static void golemAnchor(CueKit k) {
-        KineticStrokes.IRON_HEEL.draw(k, k.anchor(), 1, 0x9FACA5);
-        if (k.at(0)) {
-            k.sound("adapt:kinetics.chain_tension", 0.6D, 0.8D);
-            k.sound("minecraft:entity.iron_golem.step", 0.5D, 1.3D);
+            k.sound("minecraft:entity.iron_golem.repair", 0.8D, 0.7D);
+            k.scatter(k.brush("steel_spark"), floor.add(0.0D, 1.0D, 0.0D), 10, 0.7D, 0.05D);
         }
     }
 
@@ -317,7 +164,7 @@ final class KineticsPairCuesA {
         KineticStrokes.BUCKLE.draw(k, k.anchor(), 1.28, 0xC5A582);
         if (k.at(0)) {
             k.sound("minecraft:entity.iron_golem.damage", 0.5D, 1.5D);
-            k.sound("adapt:kinetics.anvil_thud", 0.5D, 1.3D);
+            k.sound("minecraft:block.anvil.land", 0.35D, 0.78D);
         }
     }
 
@@ -328,55 +175,70 @@ final class KineticsPairCuesA {
         }
     }
 
-    private static void guardStack(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.amethyst_block.hit", 0.5D, 1.5D);
-        }
-    }
-
-    /** Two tongues of flame skim the ground at different speeds. */
-    private static void hotRipple(CueKit k) {
-        double radius = Math.max(1.0D, k.number("radius", 3.0D));
-        Vec3 floor = k.anchor();
-        MotionArt.crack(k, 0, floor.add(0.0D, -0.07D, 0.0D), Math.min(radius, 1.6D), 0, 20, 0x7A4A30);
-        KineticStrokes.SCALD.draw(k, floor, radius, 0xFF9A4A);
-        if (k.at(0)) {
-            k.sound("minecraft:item.firecharge.use", 0.8D, 0.7D);
-        }
-        if (k.at(8)) {
-            k.scatter(k.brush("brimstone"), floor, (int) Math.min(12.0D, 3.0D + radius * 1.5D), radius * 0.6D, 0.03D);
-            k.sound("minecraft:block.fire.ambient", 0.6D, 1.0D);
-        }
-    }
-
-    private static void huntingMark(CueKit k) {
-        KineticStrokes.TRACK.draw(k, k.anchor(), 1, 0xC83228);
-        if (k.at(0)) {
-            k.sound("minecraft:entity.experience_orb.pickup", 0.3D, 0.5D);
-        }
-    }
-
-    private static void kickedDust(CueKit k) {
-        double radius = k.number("radius", 2.0D);
-        double strength = k.envelope(4, 14);
-        if (k.at(0)) {
-            k.sound("minecraft:block.sand.break", 0.8D, 0.7D);
-        }
-        if (k.every(3)) {
-            for (int i = 0; i < k.count(5, strength); i++) {
-                Vec3 spot = k.at(k.gauss(radius * 0.5D), 0.3D + k.random().nextDouble() * 1.6D, k.gauss(radius * 0.5D));
-                k.point(k.dust(new Rgb(150, 128, 96), 2.2F), spot, new Vec3(k.gauss(0.01D), 0.01D, k.gauss(0.01D)));
-            }
-        }
-    }
-
+    /**
+     * A blood thread pulls out of the target's wound to the drainer's chest and draws into them; the drainer in first
+     * person sees it end short of the camera. Two drops fall from the wound and pool under the target.
+     */
     private static void lanceDrain(CueKit k) {
-        Vec3 toPlayer = new Vec3(k.number("dx", 0.0D), 0.4D, k.number("dz", 0.0D));
-        double t = Math.min(1.0D, (k.age() + 1) / 6.0D);
-        Looks.tether(k, 0, k.anchor(), k.anchor().add(toPlayer.multiply(t)), 0.05D, MotionArt.strength(k, 0, 10, 0.4D),
-                BLOOD.packed());
         if (k.at(0)) {
-            k.sound("minecraft:entity.wither.hurt", 0.3D, 1.8D);
+            k.sound("minecraft:block.sculk.spread", 0.6D, 0.9D);
+        }
+        Vec3 target = k.entity("target");
+        if (target == null) {
+            return;
+        }
+        Vec3 wound = target.add(0.0D, k.number("height", 1.8D) * 0.5D, 0.0D);
+        int blood = SkillMaterial.TRAGOUL_BLOOD.packed();
+        drainDrops(k, wound, blood);
+        CueKit.Camera camera = k.camera();
+        boolean own = k.firstPersonActor();
+        Vec3 end = drainEnd(wound, k.anchor().add(0.0D, 1.0D, 0.0D), own && camera != null ? camera.position() : null);
+        if (end == null) {
+            return;
+        }
+        Vec3 span = end.subtract(wound);
+        Vec3 tip = wound.add(span.multiply(MotionArt.through(k, 0, 5)));
+        Vec3 root = wound.add(span.multiply(Math.max(0.0D, Math.min(1.0D, (k.age() - 4) / 7.0D))));
+        double strength = MotionArt.strength(k, 0, DRAIN_LIFE, 0.4D);
+        Vec3 last = root.add(tip.subtract(root).multiply(0.8D));
+        Looks.tether(k, 0, root, last, DRAIN_WIDTH, strength, blood);
+        Looks.tether(k, 1, last, tip, DRAIN_WIDTH, strength * (own ? k.nearCamera(tip) : 1.0D), blood);
+    }
+
+    /**
+     * Where the drain thread ends: the chest, or for a first-person drainer with its camera at {@code camera} the point
+     * on the thread {@link #DRAIN_CLEAR} short of the camera; null when the wound itself is within 1.6 of the camera.
+     */
+    static Vec3 drainEnd(Vec3 wound, Vec3 chest, Vec3 camera) {
+        if (camera == null) {
+            return chest;
+        }
+        Vec3 out = wound.subtract(camera);
+        if (out.length() < 1.6D) {
+            return null;
+        }
+        if (chest.subtract(camera).length() >= DRAIN_CLEAR) {
+            return chest;
+        }
+        Vec3 span = chest.subtract(wound);
+        double a = span.dot(span);
+        double b = 2.0D * out.dot(span);
+        double c = out.dot(out) - DRAIN_CLEAR * DRAIN_CLEAR;
+        double root = Math.sqrt(Math.max(0.0D, b * b - 4.0D * a * c));
+        double share = Math.max(0.0D, Math.min(1.0D, (-b - root) / (2.0D * a)));
+        return wound.add(span.multiply(share));
+    }
+
+    /** Two drops that fall from the wound at the hit and lie pooled on the ground under it until the cue ends. */
+    private static void drainDrops(CueKit k, Vec3 wound, int blood) {
+        Vec3 floor = k.groundAt(wound);
+        double bottom = floor == null ? wound.y() - 1.0D : floor.y() + 0.05D;
+        double fade = KineticsGround.fading(k, 8, DRAIN_LIFE);
+        for (int drop = 0; drop < 2; drop++) {
+            double t = k.age() + drop * 0.6D;
+            double y = Math.max(bottom, wound.y() - 0.04D * t * t);
+            Vec3 at = new Vec3(wound.x() + (drop == 0 ? 0.08D : -0.06D), y, wound.z() + (drop == 0 ? -0.05D : 0.07D));
+            k.mesh(2 + drop, WorldMeshes.sphere(MeshArt.BAND, at, 0.05D).tint(blood).alpha(fade));
         }
     }
 
@@ -387,40 +249,12 @@ final class KineticsPairCuesA {
         }
     }
 
-    private static void longArm(CueKit k) {
-        Vec3 reach = offset(k, 0.0D);
-        MotionArt.thrust(k, 0, k.anchor().add(reach.multiply(0.2D)), k.anchor().add(reach), 0.08D, 0, 7, Looks.tint(k));
-        if (k.at(4)) {
-            k.sound("minecraft:block.enchantment_table.use", 0.5D, 1.5D);
-        }
-    }
-
-    private static void lungeBore(CueKit k) {
-        Vec3 heading = k.heading();
-        if (k.at(0)) {
-            k.cone(k.brush("rock_chip"), k.anchor(), heading.multiply(-1.0D), 40.0D, 14, 0.15D, 0.35D);
-            k.sound("minecraft:block.stone.break", 0.7D, 0.8D);
-        }
-        if (k.at(3)) {
-            k.sound("minecraft:block.deepslate.break", 0.5D, 0.9D);
-        }
-    }
-
     private static void lungeShade(CueKit k) {
         int ticks = Math.max(10, k.integer("ticks", 40));
         MotionArt.afterimage(k, 0, k.at(0.0D, -1.0D, 0.0D), Vec3.ZERO, 0, ticks, 0x3A3448);
         if (k.at(0)) {
             k.sound("minecraft:entity.phantom.flap", 0.3D, 0.6D);
         }
-    }
-
-    private static void makersMark(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.anvil.use", 0.2D, 1.9D);
-        }
-    }
-
-    private static void mappedSkate(CueKit k) {
     }
 
     private static void mountSurge(CueKit k) {

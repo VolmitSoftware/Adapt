@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.golem;
 
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -32,5 +34,13 @@ final class FakeMastery implements GolemMastery.Source {
   @Override
   public boolean coreUnlocked(UUID owner, GolemCoreType core) {
     return unlockedCores.contains(core);
+  }
+
+  @Override
+  public void masterworkSet(MobRef golem, PlayerRef owner) {
+  }
+
+  @Override
+  public void coresSet(MobRef golem, PlayerRef owner) {
   }
 }

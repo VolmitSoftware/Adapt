@@ -1,0 +1,301 @@
+{
+  "level_up": {
+    "set": "arena",
+    "grants": [],
+    "pre": [
+      "gamerule locator_bar false",
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "kill @e[type=minecraft:marker,tag=ceremonyLeaf]",
+      "kill @e[tag=ceremonyShred]",
+      "kill @e[tag=ceremonyFoe]",
+      "execute at {actor} run kill @e[type=minecraft:item,distance=..32]",
+      "execute at {actor} run setblock ~-3 ~0 ~-5 minecraft:oak_log",
+      "execute at {actor} run fill ~-1 ~0 ~-5 ~2 ~0 ~-5 minecraft:oak_log[axis=x]",
+      "execute at {actor} run setblock ~0 ~1 ~-5 minecraft:brown_mushroom",
+      "execute at {actor} run setblock ~-3 ~1 ~-5 minecraft:oak_log",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.5 with minecraft:torch 12",
+      "item replace entity {actor} hotbar.6 with minecraft:oak_planks 18",
+      "adaptqa demo forget-placed {actor} 12",
+      "execute as {actor} at @s run tp @s ~-0.1 ~0 ~-2.3"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 133.3,
+        "pitch": 4,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          -2.5,
+          0.0,
+          -4.5
+        ],
+        "stop": 2.65,
+        "face": [
+          -2.5,
+          1.45,
+          -4.5
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "attack"
+        ],
+        "ticks": 16
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:block.wood.break",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 133,
+        "pitch": -6
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 159,
+    "subject": {
+      "point": [
+        -2.5,
+        1.45,
+        -4.5
+      ]
+    },
+    "camera": {
+      "mode": "pan",
+      "x": -1.54,
+      "y": 1.62,
+      "z": -8.45,
+      "yaw": -6.7,
+      "pitch": 7.5,
+      "angle": 60.0
+    },
+    "levelUp": {
+      "skill": "adapt:axes",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -3 1 -5 -3 1 -5 minecraft:oak_log",
+        "op": "became",
+        "pattern": "count=0 ",
+        "text": "the axe chops the top log off an oak stump"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "axes"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "text": "the XP for that log carries Axes from under the rank 15 line to over it"
+      }
+    ],
+    "expect": {
+      "visual": "The actor walks in and chops the top log off an oak stump; that action crosses into axes rank 15 and the level-up plays on it, the actor holds on it while the burst plays round them."
+    }
+  },
+  "masterwork": {
+    "set": "arena",
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill axes 20 player={actor}",
+      "adaptqa proof masterwork {actor} axes off mw"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "kill @e[type=minecraft:marker,tag=ceremonyLeaf]",
+      "kill @e[tag=ceremonyShred]",
+      "kill @e[tag=ceremonyFoe]",
+      "execute at {actor} run kill @e[type=minecraft:item,distance=..32]",
+      "execute at {actor} run setblock ~-3 ~0 ~-5 minecraft:oak_log",
+      "execute at {actor} run fill ~-1 ~0 ~-5 ~2 ~0 ~-5 minecraft:oak_log[axis=x]",
+      "execute at {actor} run setblock ~0 ~1 ~-5 minecraft:brown_mushroom",
+      "execute at {actor} run setblock ~-3 ~1 ~-5 minecraft:oak_log",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.4 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.5 with minecraft:torch 12",
+      "item replace entity {actor} hotbar.6 with minecraft:oak_planks 18",
+      "adaptqa demo forget-placed {actor} 12",
+      "execute as {actor} at @s run tp @s ~0.5 ~0 ~-1.7"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 133.3,
+        "pitch": 4.0,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 128.3,
+        "pitch": 12.0
+      },
+      {
+        "verb": "track",
+        "point": [
+          -3.1,
+          0.22,
+          -4.5
+        ],
+        "ticks": 12,
+        "wait": false
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:axes",
+        "ticks": 7
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "point",
+        "x": 134,
+        "y": 116,
+        "ticks": 6
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "point",
+        "x": 133,
+        "y": 269,
+        "ticks": 8
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "point",
+        "x": 140,
+        "y": 271,
+        "ticks": 5
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 171,
+    "subject": {
+      "point": [
+        -2.5,
+        1.62,
+        -4.5
+      ]
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "🪓 [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks axes"
+      }
+    ],
+    "settle": 198,
+    "length": "the Masterwork sits three pages deep in the menu (skills, Axes, Masterwork) and is armed then confirmed",
+    "expect": {
+      "visual": "The actor opens the skills menu, picks Axes, arms Masterwork and confirms it; the page turns to Masterworked under the Masterworked Axes toast and the pointer goes up to the perk it grants."
+    }
+  }
+}

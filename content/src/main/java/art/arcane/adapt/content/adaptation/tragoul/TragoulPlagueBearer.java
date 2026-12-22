@@ -52,13 +52,14 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class TragoulPlagueBearer extends SimpleAdaptation<TragoulPlagueBearer.Config> {
   public static final Id ID = Id.adapt("tragoul/plague_bearer");
-  private static final Rgb PLAGUE_POISON = new Rgb(90, 130, 30);
-  private static final Rgb PLAGUE_WITHER = new Rgb(30, 30, 30);
+  static final Rgb PLAGUE_POISON = new Rgb(90, 130, 30);
+  static final Rgb PLAGUE_WITHER = new Rgb(30, 30, 30);
   private final TragoulPlague plague = new TragoulPlague(this, new TragoulPlague.Settings() {
     @Override
     public boolean ignorePassiveMobs() {
@@ -168,10 +169,17 @@ public class TragoulPlagueBearer extends SimpleAdaptation<TragoulPlagueBearer.Co
         FxPriority.AMBIENT, cause, (FxEmitter fx) -> fx.burst(Particles.SMOKE, 2, 0.2));
   }
 
+  /** With {@code novaRadius} the plague leaves a Plague Nova's splash as clots; without, the base motes leap. */
   static void spreadFx(Adaptation<?> owner, Loc corpse, List<Loc> hosts, double radius, boolean withered, int generation,
-                       PlayerRef cause) {
+                       @Nullable Double novaRadius, PlayerRef cause) {
     Loc from = corpse.add(0, 0.8, 0);
-    TragoulCues.play(owner, from, TragOulDeclarations.CUE_PLAGUE_JUMP, jumpArgs(hosts, radius, withered, generation),
+    FxArgs args = jumpArgs(hosts, radius, withered, generation);
+    Id cue = TragOulDeclarations.CUE_PLAGUE_JUMP;
+    if (novaRadius != null) {
+      args = FxArgs.builder(args).number("novaRadius", novaRadius).build();
+      cue = TragOulDeclarations.CUE_NOVA_PLAGUE_JUMP;
+    }
+    TragoulCues.play(owner, from, cue, args,
         FxPriority.GAMEPLAY, cause, (FxEmitter emitter) -> {
           emitter.dustBurst(withered ? PLAGUE_WITHER : PLAGUE_POISON, 8, radius * 0.35, 1.2F);
           emitter.particle(Particles.SPORE_BLOSSOM_AIR, 6, 0, 0.6, 0, radius * 0.3, 0.02);
@@ -185,7 +193,7 @@ public class TragoulPlagueBearer extends SimpleAdaptation<TragoulPlagueBearer.Co
 
   /** The motes leap from the corpse to each new host on an arc; the generation shows as a ring count. */
   static FxArgs jumpArgs(List<Loc> hosts, double radius, boolean withered, int generation) {
-    int count = Math.min(hosts.size(), FxArgs.MAX_ENTRIES - 4);
+    int count = Math.min(hosts.size(), FxArgs.MAX_ENTRIES - 5);
     FxArgs.Builder args = FxArgs.builder()
         .number("radius", radius)
         .flag("withered", withered)

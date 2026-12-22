@@ -80,7 +80,7 @@ public final class CleanCull extends PairAbility<CleanCull.Config> {
       paid = true;
     }
     if (drops.head()) {
-      ItemRef head = HunterTrophies.headDrop(victim.type());
+      ItemRef head = HunterTrophies.headDrop(victim.type(), !Mutations.farmed(use.player(), victim));
       e.drops().add(head != null ? head : AdaptApi.platform().host().items().create(Id.minecraft("bone"), 1 + random.nextInt(2)));
       paid = true;
     }
@@ -94,6 +94,6 @@ public final class CleanCull extends PairAbility<CleanCull.Config> {
   @ConfigDescription("Animals your Rancher golems cull roll your Trophy Skinner drops.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of your Trophy Skinner chances a cull rolls at levels 1, 2 and 3.", impact = "Higher values pay out more trophies.")
-    double[] shareByLevel = {0.5D, 0.75D, 1D};
+    double[] shareByLevel = {0.75D, 0.9D, 1D};
   }
 }

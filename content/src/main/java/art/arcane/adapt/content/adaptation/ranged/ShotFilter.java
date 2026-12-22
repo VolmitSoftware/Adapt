@@ -1,9 +1,11 @@
 package art.arcane.adapt.content.adaptation.ranged;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.RegistryLookup;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
@@ -66,6 +68,14 @@ public final class ShotFilter {
     }
     ItemRef carried = projectile.item();
     return carried != null && !carried.isEmpty() && entries.matches(RegistryKind.ITEM, carried.type());
+  }
+
+  /**
+   * Whether {@code e} is shard damage: an ability's own strike, such as splinters or a burst, dealt through
+   * {@link AbilityDamage}. Ranged on-hit hooks skip it so one shot cannot chain through its own fragments.
+   */
+  public static boolean isShard(EntityDamageEvent e) {
+    return AbilityDamage.dealing();
   }
 
   /** A trident enchanted with Riptide, which launches its holder instead of a projectile. */

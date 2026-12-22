@@ -44,7 +44,7 @@ class FistLancesTest {
   }
 
   @Test
-  void aBareHandKillMidComboAddsHalfADamagePerStack() {
+  void aBareHandKillMidComboAddsThreeQuartersOfADamagePerStack() {
     bench.ability("tragoul", "unarmed", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("tragoul", "unarmed", AbilitySlot.SECOND, FistLances.class)).isNotNull();
     combo(3);
@@ -52,18 +52,18 @@ class FistLancesTest {
 
     LanceTestKit.kill(bench, MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D), 1D);
 
-    assertThat(target.damageTaken()).isCloseTo(3D + 1.5D, within(1.0E-9D));
+    assertThat(target.damageTaken()).isCloseTo(3D + 2.25D, within(1.0E-9D));
   }
 
   @Test
-  void theTopLevelAddsAWholeDamagePerStack() {
+  void theTopLevelAddsOneAndAQuarterDamagePerStack() {
     bench.ability("tragoul", "unarmed", AbilitySlot.SECOND, 3);
     combo(3);
     FakeLiving target = MutationKit.zombie(bench.world, 6.5D, SignatureBench.Y, 0.5D);
 
     LanceTestKit.kill(bench, MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D), 1D);
 
-    assertThat(target.damageTaken()).isCloseTo(3D + 3D, within(1.0E-9D));
+    assertThat(target.damageTaken()).isCloseTo(3D + 3.75D, within(1.0E-9D));
   }
 
   @Test

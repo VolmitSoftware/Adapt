@@ -21,12 +21,11 @@ import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
-/** Rift leading Nether, first ability: a Rift Gate channel takes less time and, at the top level, no Blindness. */
+/** Rift leading Nether, first ability: a Rift Gate channel takes less time. */
 public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.Config> {
   private static final Id CUE = Id.adapt("rift/shortcut_through_hell");
 
   private static final Rgb FLAME_RIM = new Rgb(255, 120, 30);
-  private static final long BLINDNESS_AFTER_ARRIVAL_TICKS = 15L;
   private final RiftGateTimings.Watch watch = new RiftGateTimings.Watch();
 
   public ShortcutThroughHell(MutationSlot slot) {
@@ -36,7 +35,6 @@ public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.C
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().channelShareByLevel, level), 0), 1);
-    statLore(v, Format.duration(clearsBlindness(level) ? 0L : (BLINDNESS_AFTER_ARRIVAL_TICKS * 50L), 1), 2);
   }
 
   @ReceiveCancelledEvents
@@ -60,8 +58,7 @@ public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.C
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    int level = use.level();
-    if (!RiftGateTimings.cut(player, byLevel(getConfig().channelShareByLevel, level), clearsBlindness(level), FLAME_RIM)) {
+    if (!RiftGateTimings.cut(player, byLevel(getConfig().channelShareByLevel, use.level()), FLAME_RIM)) {
       return Outcome.MISSED;
     }
     cue(player.location(), FxCue.of(CUE), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> cueFx
@@ -69,15 +66,9 @@ public final class ShortcutThroughHell extends PairAbility<ShortcutThroughHell.C
     return Outcome.INSTANT;
   }
 
-  private boolean clearsBlindness(int level) {
-    return level >= getConfig().noBlindnessLevel;
-  }
-
   @ConfigDescription("Rift Gate channels run shorter.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of a Rift Gate channel kept at levels 1, 2 and 3.", impact = "Lower values make the channel shorter.")
-    double[] channelShareByLevel = {0.75D, 0.6D, 0.5D};
-    @ConfigDoc(value = "Level from which a channel leaves no Blindness after arrival.", impact = "Lower values remove the Blindness sooner; 4 never removes it.")
-    int noBlindnessLevel = 3;
+    double[] channelShareByLevel = {0.6D, 0.4D, 0.25D};
   }
 }

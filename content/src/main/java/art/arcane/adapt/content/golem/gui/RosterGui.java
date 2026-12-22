@@ -31,6 +31,7 @@ import art.arcane.adapt.content.golem.item.GolemItems;
 import art.arcane.adapt.content.golem.overseer.Overseer;
 import art.arcane.adapt.content.golem.reveal.RevealService;
 import art.arcane.adapt.api.text.TextFormat;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -38,8 +39,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 
 public final class RosterGui {
@@ -55,6 +58,8 @@ public final class RosterGui {
   private static final int CHANNEL_ROWS = 3;
   private static final int BONE_LATTICE_CELL = 1;
   private static final int GUIDE_CELL = -1;
+
+  private static final CopyOnWriteArrayList<RosterAction> ACTIONS = new CopyOnWriteArrayList<>();
 
   private RosterGui() {
   }
@@ -337,12 +342,37 @@ public final class RosterGui {
       element.onRightClick(clicked -> recall(player, window, handle))
           .setActionLabel(ClickKind.RIGHT, Text.key("adapt.golemancy.roster.recall").resolve());
     }
+    Offer offer = offer(player, entry);
+    if (offer != null) {
+      element.addLore(TextFormat.YELLOW + offer.icon().displayName());
+      element.onShiftLeftClick(clicked -> offer.action().click(player, entry))
+          .setActionLabel(ClickKind.SHIFT_LEFT, offer.icon().displayName());
+    }
     if (GolemGuiActions.releasableFromRoster(entry.status())) {
       element.addLore(TextFormat.RED + Text.key("adapt.golemancy.roster.release").resolve());
       element.onShiftRightClick(clicked -> confirmRelease(player, entry, page))
           .setActionLabel(ClickKind.SHIFT_RIGHT, Text.key("adapt.golemancy.roster.release").resolve());
     }
     return element;
+  }
+
+  /** Adds a per-golem action to roster entries, taken with shift and left click; the first action that offers an icon is shown. */
+  public static void registerAction(RosterAction action) {
+    ACTIONS.addIfAbsent(Objects.requireNonNull(action));
+  }
+
+  public static void unregisterAction(RosterAction action) {
+    ACTIONS.remove(action);
+  }
+
+  static @Nullable Offer offer(PlayerRef viewer, GolemRoster.GolemEntry entry) {
+    for (RosterAction action : ACTIONS) {
+      ItemRef icon = action.icon(viewer, entry);
+      if (icon != null) {
+        return new Offer(action, icon);
+      }
+    }
+    return null;
   }
 
   private static void recall(PlayerRef player, GolemWindow window, GolemHandle handle) {
@@ -430,5 +460,14 @@ public final class RosterGui {
 
   record Row(UUID id, GolemBody body, GolemCoreType core, GolemRoster.Status status, UUID world, long chunkKey, boolean loaded,
              boolean sameWorld, int health, long maxHealth, String where, int x, int y, int z) {
+  }
+
+  record Offer(RosterAction action, ItemRef icon) {
+  }
+
+  public interface RosterAction {
+    @Nullable ItemRef icon(PlayerRef viewer, GolemRoster.GolemEntry golem);
+
+    void click(PlayerRef viewer, GolemRoster.GolemEntry golem);
   }
 }

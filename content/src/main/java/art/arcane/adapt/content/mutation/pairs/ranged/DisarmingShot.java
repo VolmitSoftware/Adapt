@@ -115,7 +115,7 @@ public final class DisarmingShot extends PairAbility<DisarmingShot.Config> {
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
     List<String> projectiles = new ArrayList<>(ShotFilter.ARROWS_AND_TRIDENTS);
     @ConfigDoc(value = "Chance a pinning hit disarms at levels 1, 2 and 3.", impact = "Higher values disarm more often.")
-    double[] chanceByLevel = {0.1D, 0.15D, 0.2D};
+    double[] chanceByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Ticks before a knocked weapon can be picked up.", impact = "Higher values keep mobs from grabbing it back at once.")
     int pickupDelayTicks = 40;
   }

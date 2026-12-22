@@ -52,10 +52,10 @@ final class SwordsHitCues {
         }
     }
 
-    /** Two or three drops well out of the wound in turn and run down the body, thinning as they go. */
-    /** One bleed beat: a drop runs off the wound and leaves a small stain at the feet that soaks away. */
-    private static void bleedPulse(CueKit k) {
-        Vec3 ground = k.at(0.0D, -0.78D, 0.0D);
+    /** One bleed beat: a drop runs off the wound and leaves a small stain on the ground under the mob that soaks away. */
+    static void bleedPulse(CueKit k) {
+        Vec3 feet = k.groundAt(k.anchor());
+        Vec3 ground = feet == null ? k.at(0.0D, -0.78D, 0.0D) : feet;
         double turn = GearMeshes.lay(ground.add(k.number("seed", 0.0D), 0.0D, 0.0D));
         Vec3 spot = ground.add(Math.cos(turn) * 0.3D, 0.0D, Math.sin(turn) * 0.3D);
         GearMeshes.splat(k, 0, 0xA01818, spot, 0.22D, turn, 2, 28);

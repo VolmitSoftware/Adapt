@@ -1,7 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
 import art.arcane.adapt.api.AdaptApi;
-import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -14,12 +13,14 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.TemporaryBlocks;
 import art.arcane.adapt.content.adaptation.architect.TemporaryBlockJournal;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationSoftFall;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulShift;
 import art.arcane.adapt.content.motion.MotionLedger;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.SafeTeleport;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
@@ -51,6 +52,7 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.duration(byLevel(getConfig().buriedTicksByLevel, level) * 50D, 1), 1);
+    statLore(v, Format.pc(byLevel(getConfig().healthByLevel, level), 0), 2);
   }
 
   @Override
@@ -91,6 +93,11 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
     int x = at.blockX();
     int y = at.blockY();
     int z = at.blockZ();
+    Loc pocket = new Loc(world, x + 0.5D, y - 2D, z + 0.5D, at.yaw(), at.pitch());
+    if (y - 2 < world.minHeight() || !AdaptApi.scheduler().ownsArea(at, 1D, 1D)
+        || !SafeTeleport.allowsFixed(this, player, pocket) || !canBlockPlace(player, at)) {
+      return Outcome.MISSED;
+    }
     BlockRef upper = world.blockAt(x, y - 1, z);
     BlockRef lower = world.blockAt(x, y - 2, z);
     if (!soft(upper) || !soft(lower) || !canBlockBreak(player, upper.location())
@@ -111,7 +118,10 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
         fill(player, world.blockAt(x + side[0], y - dy, z + side[1]), earth, moved);
       }
     }
-    Loc pocket = new Loc(world, x + 0.5D, y - 2D, z + 0.5D, at.yaw(), at.pitch());
+    if (!SafeTeleport.ready(this, player, pocket)) {
+      restore(moved);
+      return Outcome.MISSED;
+    }
     if (!TragoulShift.move(player, pocket)) {
       player.teleport(pocket, TeleportCause.PLUGIN);
     }
@@ -122,14 +132,18 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
         FxPriority.GAMEPLAY, player, (FxEmitter fx) -> fx
             .burst(Particles.ASH, 14, 0.6D)
             .sound(Sounds.BLOCK_ROOTED_DIRT_PLACE, 1F, 0.6F));
-    AdaptApi.scheduler().runEntity(player, () -> rise(player, at, pocket, moved), ticks,
+    double heal = byLevel(getConfig().healthByLevel, use.level());
+    AdaptApi.scheduler().runEntity(player, () -> rise(player, at, pocket, moved, heal), ticks,
         () -> AdaptApi.scheduler().runAt(at, () -> restore(moved)));
     return Outcome.lasting(player, ticks);
   }
 
-  private void rise(PlayerRef player, Loc surface, Loc pocket, List<Moved> moved) {
-    boolean inPocket = player.isOnline() && player.location().sameWorld(pocket)
+  private void rise(PlayerRef player, Loc surface, Loc pocket, List<Moved> moved, double heal) {
+    boolean inPocket = player.isOnline() && !player.isDead() && player.location().sameWorld(pocket)
         && player.location().distanceSquared(pocket) < 4D;
+    if (inPocket && heal > 0D && player.health() < player.maxHealth()) {
+      player.setHealth(Math.min(player.maxHealth(), player.health() + player.maxHealth() * heal));
+    }
     if (inPocket && MotionLedger.port().available()) {
       AdaptApi.scheduler().runAt(surface, () -> {
         restore(moved);
@@ -208,9 +222,11 @@ public final class BuriedAlive extends RitesSaveAbility<BuriedAlive.Config> {
   private record Moved(BlockRef block, BlockStateRef before, Id placed) {
   }
 
-  @ConfigDescription("A Last Rites save on soft ground buries you for a moment before you climb back up.")
+  @ConfigDescription("Last Rites pulls you under soft ground. Stay in the refuge to recover up to half your maximum health as you emerge.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks you stay buried at levels 1, 2 and 3.", impact = "Higher values keep you out of reach longer.")
     int[] buriedTicksByLevel = {40, 60, 80};
+    @ConfigDoc(value = "Share of maximum health restored on emerging at each rank.", impact = "Higher values restore more health.")
+    double[] healthByLevel = {0.2D, 0.35D, 0.5D};
   }
 }

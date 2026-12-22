@@ -2,10 +2,12 @@ package art.arcane.adapt.content.mutation.pairs.blocking;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemState;
 import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillGolemancy;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.testkit.FakeLiving;
@@ -28,8 +30,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
-/** Blocking leading Golemancy, first ability: Iron Counter has your golem punch what a counter strikes. */
+/** Blocking leading Golemancy, first ability: Iron Counter sends your golems leaping at whatever you parry. */
 class IronCounterTest {
+  private static final double PUNCH = 15D;
+
   @TempDir
   Path data;
 
@@ -54,47 +58,169 @@ class IronCounterTest {
   }
 
   @Test
-  void aCounterBringsTheGolemsPunchWithAStackBonus() {
+  void aParryBringsAGolemLeapingInForItsOwnPunchPlusTheStackBonus() {
     shield.ability(AbilitySlot.FIRST, 1, IronCounter.class);
-    golem(4.5D, 0.5D);
+    ShieldMob golem = golem(10.5D, 0.5D, GolemBody.IRON, false);
     FakeLiving attacker = shield.zombie(0.5D, 2.5D);
     shield.stacks(2);
 
     shield.parry(attacker);
+    double counter = attacker.damageTaken();
+    shield.bench.advance(10);
 
-    assertThat(attacker.damageTaken()).isCloseTo(3D + 15D + 2D, within(0.001D));
+    assertThat(counter).isCloseTo(3D, within(0.001D));
+    assertThat(golem.velocity().y()).isGreaterThan(0D);
+    assertThat(attacker.damageTaken()).isCloseTo(3D + PUNCH + 2D, within(0.001D));
   }
 
   @Test
-  void theTopLevelCallsAGolemTwelveBlocksAway() {
+  void aParryWithNoStacksStillSendsTheGolem() {
+    shield.ability(AbilitySlot.FIRST, 1, IronCounter.class);
+    golem(6.5D, 0.5D, GolemBody.IRON, false);
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+
+    shield.parry(attacker);
+    shield.bench.advance(10);
+
+    assertThat(attacker.damageTaken()).isCloseTo(PUNCH, within(0.001D));
+  }
+
+  @Test
+  void theTopLevelAddsMorePerStack() {
     shield.ability(AbilitySlot.FIRST, 3, IronCounter.class);
-    golem(11.5D, 0.5D);
+    golem(6.5D, 0.5D, GolemBody.IRON, false);
     FakeLiving attacker = shield.zombie(0.5D, 2.5D);
     shield.stacks(2);
 
     shield.parry(attacker);
+    shield.bench.advance(10);
 
-    assertThat(attacker.damageTaken()).isCloseTo(3D + 15D + 4D, within(0.001D));
+    assertThat(attacker.damageTaken()).isCloseTo(3D + PUNCH + 4D, within(0.001D));
   }
 
   @Test
-  void aFarGolemOrNoCounterPunchesNothing() {
+  void aBoundGolemThirtyBlocksAwayDoesNotAnswer() {
     shield.ability(AbilitySlot.FIRST, 1, IronCounter.class);
-    golem(11.5D, 0.5D);
+    golem(30.5D, 0.5D, GolemBody.IRON, false);
     FakeLiving attacker = shield.zombie(0.5D, 2.5D);
-    shield.stacks(2);
+
     shield.parry(attacker);
-    assertThat(attacker.damageTaken()).isCloseTo(3D, within(0.001D));
+    shield.bench.advance(20);
+
+    assertThat(attacker.damageTaken()).isZero();
   }
 
-  private ShieldMob golem(double x, double z) {
-    ShieldMob body = ShieldMob.golem(shield.bench.platform, x, z);
-    body.setAttributeBase(Attributes.ATTACK_DAMAGE, 15D);
+  @Test
+  void aBulwarkGolemTwentyFiveBlocksAwayStepsInAndStrikes() {
+    shield.ability(AbilitySlot.FIRST, 1, IronCounter.class);
+    ShieldMob golem = golem(25.5D, 0.5D, GolemBody.IRON, true);
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+
+    shield.parry(attacker);
+    shield.bench.advance(10);
+
+    assertThat(golem.location().distance(attacker.location())).isLessThan(3D);
+    assertThat(attacker.damageTaken()).isCloseTo(PUNCH, within(0.001D));
+  }
+
+  @Test
+  void aBulwarkGolemPastItsRangeDoesNotAnswer() {
+    shield.ability(AbilitySlot.FIRST, 1, IronCounter.class);
+    golem(34.5D, 0.5D, GolemBody.IRON, true);
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+
+    shield.parry(attacker);
+    shield.bench.advance(20);
+
+    assertThat(attacker.damageTaken()).isZero();
+  }
+
+  @Test
+  void aBlockedArcSendsTheGolemWalkingInstead() {
+    shield.ability(AbilitySlot.FIRST, 1, IronCounter.class);
+    ShieldMob golem = golem(8.5D, 0.5D, GolemBody.IRON, false);
+    for (int y = SignatureBench.Y; y < SignatureBench.Y + 5; y++) {
+      for (int z = -2; z <= 3; z++) {
+        shield.bench.world.set(4, y, z, "stone");
+      }
+    }
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+
+    shield.parry(attacker);
+    shield.bench.advance(2);
+
+    assertThat(golem.pathedTo()).isNotNull();
+    assertThat(golem.velocity().y()).isZero();
+  }
+
+  @Test
+  void aCopperGolemNeverAnswers() {
+    shield.ability(AbilitySlot.FIRST, 1, IronCounter.class);
+    golem(4.5D, 0.5D, GolemBody.COPPER, false);
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+
+    shield.parry(attacker);
+    shield.bench.advance(20);
+
+    assertThat(attacker.damageTaken()).isZero();
+  }
+
+  @Test
+  void atMostThreeGolemsAnswerAtLevelOne() {
+    shield.ability(AbilitySlot.FIRST, 1, IronCounter.class);
+    assertThat(golemsLeapingAmongSix()).isEqualTo(3);
+  }
+
+  @Test
+  void atMostFourGolemsAnswerAtLevelTwo() {
+    shield.ability(AbilitySlot.FIRST, 2, IronCounter.class);
+    assertThat(golemsLeapingAmongSix()).isEqualTo(4);
+  }
+
+  @Test
+  void atMostFiveGolemsAnswerAtLevelThree() {
+    shield.ability(AbilitySlot.FIRST, 3, IronCounter.class);
+    assertThat(golemsLeapingAmongSix()).isEqualTo(5);
+  }
+
+  private long golemsLeapingAmongSix() {
+    List<ShieldMob> bodies = new ArrayList<>();
+    for (int i = 0; i < 6; i++) {
+      bodies.add(golem(3.5D + i, 0.5D, GolemBody.IRON, false));
+    }
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+    shield.parry(attacker);
+    shield.bench.advance(1);
+    return bodies.stream().filter((ShieldMob body) -> body.velocity().y() > 0D).count();
+  }
+
+  @Test
+  void eachGolemWaitsFourSecondsBeforeAnsweringAgain() {
+    shield.ability(AbilitySlot.FIRST, 1, IronCounter.class);
+    golem(6.5D, 0.5D, GolemBody.IRON, false);
+    FakeLiving attacker = shield.zombie(0.5D, 2.5D);
+    attacker.setAttributeBase(Attributes.MAX_HEALTH, 1000D);
+    attacker.setHealth(1000D);
+
+    shield.parry(attacker);
+    shield.bench.advance(10);
+    shield.parry(attacker);
+    shield.bench.advance(10);
+
+    assertThat(attacker.damageTaken()).isCloseTo(PUNCH, within(0.001D));
+  }
+
+  private ShieldMob golem(double x, double z, GolemBody body, boolean summoned) {
+    ShieldMob mob = ShieldMob.golem(shield.bench.platform, x, z);
+    mob.setAttributeBase(Attributes.ATTACK_DAMAGE, PUNCH);
     GolemHandle handle = mock(GolemHandle.class);
     when(handle.owner()).thenReturn(shield.bench.player.uuid());
-    when(handle.entity()).thenReturn(body);
+    when(handle.entity()).thenReturn(mob);
     when(handle.state()).thenReturn(mock(GolemState.class));
+    when(handle.body()).thenReturn(body);
+    when(handle.summoned()).thenReturn(summoned);
     golems.add(handle);
-    return body;
+    runtime.when(() -> GolemancyRuntime.handle(mob)).thenReturn(Optional.of(handle));
+    return mob;
   }
 }

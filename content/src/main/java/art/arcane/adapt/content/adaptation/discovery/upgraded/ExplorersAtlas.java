@@ -4,9 +4,11 @@ import art.arcane.adapt.api.item.CustomItem;
 import art.arcane.adapt.api.mutation.MutationTool;
 import art.arcane.adapt.api.mutation.ToolUse;
 import art.arcane.adapt.content.item.ToolItems;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 
@@ -25,6 +27,16 @@ public class ExplorersAtlas extends MutationTool<CustomItem.Plain> {
   public List<RecipeSpec> recipes() {
     return List.of(RecipeSpec.shapeless(ID, List.of(Ingredient.of(Id.minecraft("book")),
         Ingredient.of(Id.minecraft("map")), Ingredient.of(Id.minecraft("compass"))), create(CustomItem.Plain.INSTANCE)).withRequiredLevel(1));
+  }
+
+  /** The holder's pins, waypoints and active search find, as points in loaded worlds. */
+  public List<Loc> destinations(PlayerRef player) {
+    return omniscience.destinations(player);
+  }
+
+  /** The holder's pinned entries within their pin allowance, as points in loaded worlds. */
+  public List<Loc> pins(PlayerRef player) {
+    return omniscience.pinned(player);
   }
 
   @Override

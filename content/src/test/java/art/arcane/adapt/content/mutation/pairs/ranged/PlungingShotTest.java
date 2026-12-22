@@ -43,12 +43,21 @@ class PlungingShotTest {
   }
 
   @Test
-  void anArrowFromTwentyBlocksUpAddsDamageForTheDropPastTen() {
+  void aRooftopShotScattersNearbyMobsAtTheFirstLevel() {
+    bench.ability("ranged", "kinetics", AbilitySlot.FIRST, 1);
+    bench.player.moveTo(new Loc(bench.world, 0.5D, SignatureBench.Y + 6, 0.5D));
+    FakeLiving near = MutationKit.zombie(bench.world, 2.5D, SignatureBench.Y, 8.5D);
+    assertThat(archery.hit(archery.loose(), zombie, 4D).damage()).isCloseTo(4.9D, within(1.0E-9D));
+    assertThat(near.velocity().x()).isPositive();
+  }
+
+  @Test
+  void anArrowFromThirtyBlocksUpStopsGainingDamageAfterTwentyFourCountedBlocks() {
     bench.ability("ranged", "kinetics", AbilitySlot.FIRST, 1);
 
     double damage = archery.hit(archery.loose(1F, new Vec3(0D, -1D, 0.3D)), zombie, 4D).damage();
 
-    assertThat(damage).isCloseTo(4D + (20D * 0.3D), within(1.0E-9D));
+    assertThat(damage).isCloseTo(4D + (24D * 0.3D), within(1.0E-9D));
   }
 
   @Test

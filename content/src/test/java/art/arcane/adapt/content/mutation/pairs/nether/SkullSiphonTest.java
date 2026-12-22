@@ -43,17 +43,17 @@ class SkullSiphonTest {
 
     strike(10D);
 
-    assertThat(nether.bench.player.health()).isCloseTo(12D, within(1.0E-9D));
+    assertThat(nether.bench.player.health()).isCloseTo(13D, within(1.0E-9D));
   }
 
   @Test
-  void theTopLevelDrinksHalf() {
+  void theTopLevelDrinksSixtyPercent() {
     nether.learn(AbilitySlot.FIRST, 3, SkullSiphon.class);
     nether.bench.player.setHealth(10D);
 
     strike(10D);
 
-    assertThat(nether.bench.player.health()).isCloseTo(15D, within(1.0E-9D));
+    assertThat(nether.bench.player.health()).isCloseTo(16D, within(1.0E-9D));
   }
 
   @Test

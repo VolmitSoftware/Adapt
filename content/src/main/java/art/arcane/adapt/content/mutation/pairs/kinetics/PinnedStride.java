@@ -107,7 +107,7 @@ public final class PinnedStride extends PairAbility<PinnedStride.Config> {
   @ConfigDescription("A target hit by Impale Pin is hamstrung: a player cannot sprint for a while and a mob loses its running pace.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Hamstring length at levels 1, 2 and 3, in ticks.", impact = "Higher values keep the target hobbled longer.")
-    int[] ticksByLevel = {40, 60, 80};
+    int[] ticksByLevel = {60, 90, 120};
     @ConfigDoc(value = "Speed a hamstrung mob loses, as a share, since mobs do not sprint.", impact = "Higher values slow pinned mobs more.")
     double mobSlow = 0.3D;
   }

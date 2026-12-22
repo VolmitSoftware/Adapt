@@ -504,11 +504,11 @@ public class TamingMountedTactics extends SimpleAdaptation<TamingMountedTactics.
     return Math.max(getActiveLevel(p), TameBonds.tacticsLevel(this, p, vehicle));
   }
 
-  private double getMountedDamageBonus(int level) {
+  public double getMountedDamageBonus(int level) {
     return Math.min(getConfig().maxMountedDamageBonus, getConfig().mountedDamageBonusBase + (getLevelPercent(level) * getConfig().mountedDamageBonusFactor));
   }
 
-  private double getMountedDamageReduction(int level) {
+  public double getMountedDamageReduction(int level) {
     return Math.min(getConfig().maxMountedDamageReduction, getConfig().mountedDamageReductionBase + (getLevelPercent(level) * getConfig().mountedDamageReductionFactor));
   }
 

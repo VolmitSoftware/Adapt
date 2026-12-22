@@ -52,7 +52,8 @@ class FeltBeforeTest {
     double whole = hurt("magic", 10D);
     assertThat(hurt("arrow", 10D)).isCloseTo(whole * 0.7D, within(1.0E-9D));
     assertThat(hurt("arrow", 10D)).isCloseTo(whole * 0.7D, within(1.0E-9D));
-    assertThat(hurt("arrow", 10D)).as("two hits at level 1").isCloseTo(whole, within(1.0E-9D));
+    assertThat(hurt("arrow", 10D)).isCloseTo(whole * 0.7D, within(1.0E-9D));
+    assertThat(hurt("arrow", 10D)).as("three hits at level 1").isCloseTo(whole, within(1.0E-9D));
   }
 
   @Test

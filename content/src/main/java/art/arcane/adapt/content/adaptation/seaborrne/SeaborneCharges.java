@@ -44,6 +44,26 @@ public final class SeaborneCharges {
     return (int) Math.floor(state.value);
   }
 
+  /** Gives back up to {@code count} whole charges, never past {@code max}; the number given. */
+  public int refund(PlayerRef player, int count, int max) {
+    if (count <= 0) {
+      return 0;
+    }
+    long now = System.currentTimeMillis();
+    Charge state = charges.computeIfAbsent(player.uuid(), (UUID key) -> new Charge(max, now));
+    state.refill(max, regenMillis.getAsLong(), now);
+    int given = refundable(state.value, count, max);
+    state.value = Math.min(max, state.value + given);
+    publish(player, state, max, now);
+    return given;
+  }
+
+  /** A partially recharged slot is still empty. Keep partial progress unless the refund fills the pool. */
+  static int refundable(double current, int count, int max) {
+    int ready = (int) Math.floor(current);
+    return Math.max(0, Math.min(count, max - ready));
+  }
+
   public void forget(UUID playerId) {
     charges.remove(playerId);
   }

@@ -42,6 +42,13 @@ class PhaseDodgeTest {
   }
 
   @Test
+  void atTopRankAnOpenEscapeWorksWithTheDefaultSettings() {
+    bench.ability("rift", "unarmed", AbilitySlot.SECOND, 3);
+    assertThat(struck().isCancelled()).isTrue();
+    assertThat(struck().isCancelled()).isFalse();
+  }
+
+  @Test
   void aDodgedHitMissesAndStepsYouAsideFromTheAttacker() {
     certain(1);
 

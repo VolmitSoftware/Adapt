@@ -138,7 +138,7 @@ public final class BrawlingPack extends PairAbility<BrawlingPack.Config> {
   @ConfigDescription("Your pets' bites disarm, press pressure points and build combo chains.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a bite knocks a mob's held item away at levels 1, 2 and 3.", impact = "Higher values disarm more often.")
-    double[] disarmChanceByLevel = {0.05D, 0.075D, 0.1D};
+    double[] disarmChanceByLevel = {0.1D, 0.15D, 0.2D};
     @ConfigDoc(value = "Ticks before a disarmed mob can pick its item up again.", impact = "Higher values keep it empty-handed longer.")
     int disarmPickupDelayTicks = 60;
     @ConfigDoc(value = "Ability level from which bites press a Pressure Point.", impact = "Lower values slow bitten targets sooner.")

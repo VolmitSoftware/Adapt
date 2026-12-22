@@ -101,12 +101,14 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   private static final Id CLOCK_ITEM = Id.minecraft("clock");
   private Subscription triggerKey = Subscription.NONE;
   private final Map<UUID, RewindSnapshot> snapshots = playerState();
-  private final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+  /** The one rescue cooldown Rewind and the abilities that share it read and start; ends at epoch milliseconds. */
+  private static final Map<UUID, Long> SHARED_COOLDOWNS = new ConcurrentHashMap<>();
   private final Map<UUID, Boolean> cooldownReadyNotify = playerState();
   private final Map<UUID, RewindSnapshot> pendingRewinds = playerState();
   private final Map<UUID, ChronosRewindTrail> trails = playerState();
   private final Map<UUID, Long> tracing = playerState();
   private final Map<UUID, Backstep.Way> backsteps = playerState();
+  private final Map<UUID, RewindShadows.Mark> markShades = playerState();
   private final KernelGrants trace = new KernelGrants(ChronosTraceKernel.ID, null);
 
   public ChronosRewind() {
@@ -159,6 +161,18 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     }
   }
 
+  /** Whether the shared rescue cooldown is running for the player. */
+  public static boolean onSharedCooldown(PlayerRef player) {
+    return SHARED_COOLDOWNS.getOrDefault(player.uuid(), 0L) > System.currentTimeMillis();
+  }
+
+  /** Starts the shared rescue cooldown for {@code millis}, never shortening one already running. */
+  public static void startSharedCooldown(PlayerRef player, long millis) {
+    if (millis > 0L) {
+      SHARED_COOLDOWNS.merge(player.uuid(), System.currentTimeMillis() + millis, Math::max);
+    }
+  }
+
   private long getCooldownMillis(int level) {
     return Math.max(getConfig().minimumCooldownMillis,
         getConfig().baseCooldownMillis - (Math.max(1, level) * getConfig().cooldownReductionPerLevelMillis));
@@ -173,6 +187,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   public void on(PlayerQuitEvent e) {
     UUID id = e.player().uuid();
     snapshots.remove(id);
+    endMark(id);
     cooldownReadyNotify.remove(id);
     pendingRewinds.remove(id);
     trails.remove(id);
@@ -244,7 +259,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
       long now = System.currentTimeMillis();
       int level = getActiveInteractLevel(p, p.location());
       if (!p.isOnline() || p.isDead() || level <= 0 || trails.get(id) != route || p.health() <= 0
-          || p.health() > p.maxHealth() * mode.fraction || cooldowns.getOrDefault(id, 0L) > now
+          || p.health() > p.maxHealth() * mode.fraction || SHARED_COOLDOWNS.getOrDefault(id, 0L) > now
           || pendingRewinds.containsKey(id) || tracing.containsKey(id) || preference(p, RESCUE) != mode) {
         return;
       }
@@ -253,7 +268,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
         performRewind(p, mark);
         return;
       }
-      var start = route.oldest();
+      ChronosRewindTrail.Sample start = route.oldest();
       if (start == null || start.health() <= p.health() || !start.world().equals(worldKey(p))) {
         return;
       }
@@ -279,6 +294,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
   private void forgetWay(PlayerRef p) {
     trails.remove(p.uuid());
     snapshots.remove(p.uuid());
+    endMark(p.uuid());
     pendingRewinds.remove(p.uuid());
     backsteps.remove(p.uuid());
     if (tracing.remove(p.uuid()) != null) {
@@ -346,7 +362,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
       return;
     }
 
-    long cooldownUntil = cooldowns.getOrDefault(id, 0L);
+    long cooldownUntil = SHARED_COOLDOWNS.getOrDefault(id, 0L);
     if (cooldownUntil > now) {
       reject(p);
       return;
@@ -356,6 +372,8 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
         now + Math.max(1000L, getConfig().snapshotWindowMillis), new ChronosRewindTrail());
     mark.route().recordStep(mark.location(), now);
     snapshots.put(id, mark);
+    endMark(id);
+    markShades.put(id, RewindShadows.mark(this, p, mark.location(), (int) ((mark.expiresAt() - now) / 50L)));
 
     if ((getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
       ChronosSoundFX.playRewindStart(this, p);
@@ -375,6 +393,13 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     departFx(this, p, from, way.departure());
     p.setFallDistance(0);
     return true;
+  }
+
+  private void endMark(UUID id) {
+    RewindShadows.Mark shade = markShades.remove(id);
+    if (shade != null) {
+      shade.end();
+    }
   }
 
   private void reject(PlayerRef p) {
@@ -429,6 +454,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
 
     Loc departure = p.location();
     snapshot.route().recordStep(departure, System.currentTimeMillis());
+    endMark(id);
     CompletableFuture<Boolean> teleport;
     try {
       teleport = p.teleport(destination, TeleportCause.PLUGIN);
@@ -478,7 +504,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
 
       long cooldownStart = System.currentTimeMillis();
       long cooldownMillis = getCooldownMillis(level);
-      cooldowns.put(id, cooldownStart + cooldownMillis);
+      SHARED_COOLDOWNS.put(id, cooldownStart + cooldownMillis);
       HudStatus.cooldown(id, this, cooldownStart, cooldownMillis);
       cooldownReadyNotify.put(id, true);
       applySuccessfulRewind(p, snapshot, departure, destination, hungerCost, level);
@@ -539,7 +565,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     int hungerCost = Math.max(0, getConfig().hungerCost);
     ChronosRewindTrail trail = trails.get(id);
     ChronosRewindTrail.Sample oldest = trail == null ? null : trail.oldest();
-    if (cooldowns.getOrDefault(id, 0L) > now || tracing.containsKey(id) || oldest == null
+    if (SHARED_COOLDOWNS.getOrDefault(id, 0L) > now || tracing.containsKey(id) || oldest == null
         || !oldest.world().equals(worldKey(p)) || hungerCost > 0 && p.foodLevel() < hungerCost) {
       reject(p);
       return;
@@ -554,7 +580,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
     List<Vec3> path = trail.reversePath(p.location().position(), now, ChronosTraceKernel.MAX_POINTS);
     trails.remove(id);
     long cooldownMillis = getCooldownMillis(level);
-    cooldowns.put(id, now + cooldownMillis);
+    SHARED_COOLDOWNS.put(id, now + cooldownMillis);
     HudStatus.cooldown(id, this, now, cooldownMillis);
     cooldownReadyNotify.put(id, true);
     long until = now + (ticks + getConfig().traceProtectionTicks + 2L) * 50L;
@@ -748,7 +774,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
         continue;
       }
 
-      if (cooldowns.getOrDefault(id, 0L) <= now && cooldownReadyNotify.remove(id) != null) {
+      if (SHARED_COOLDOWNS.getOrDefault(id, 0L) <= now && cooldownReadyNotify.remove(id) != null) {
         AdaptApi.scheduler().runEntity(p, () -> {
           if (p.isOnline() && (getConfig().playClockSounds && preferenceEnabled(p, CLOCK_SOUNDS))) {
             ChronosSoundFX.playCooldownReady(this, p);
@@ -757,7 +783,7 @@ public class ChronosRewind extends SimpleAdaptation<ChronosRewind.Config> {
       }
     }
 
-    cooldowns.entrySet().removeIf(entry -> entry.getValue() <= now);
+    SHARED_COOLDOWNS.entrySet().removeIf(entry -> entry.getValue() <= now);
   }
 
   @ConfigDescription("Rewind a nonlethal hit that crosses your chosen health threshold. Sneak and swap hands to mark and return manually, or use one press on motion-enabled servers.")

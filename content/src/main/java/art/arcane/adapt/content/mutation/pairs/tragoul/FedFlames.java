@@ -77,7 +77,7 @@ public final class FedFlames extends PairAbility<FedFlames.Config> {
     @ConfigDoc(value = "Will of Pain drain on a burning attacker, as a multiple of Crimson Tide's drain, at levels 1, 2 and 3.", impact = "Higher values drain burning attackers harder.")
     double[] drainMultiplierByLevel = {1.5D, 1.75D, 2D};
     @ConfigDoc(value = "Burn time added to the attacker, in ticks, at levels 1, 2 and 3.", impact = "Higher values keep attackers burning longer.")
-    int[] burnTicksByLevel = {40, 60, 80};
+    int[] burnTicksByLevel = {60, 100, 140};
     @ConfigDoc(value = "Longest burn the added flames can build to, in ticks.", impact = "Higher values let a long fight keep the attacker burning longer.")
     int maxBurnTicks = 160;
 

@@ -1,0 +1,604 @@
+{
+  "long_draw": {
+    "site": "range",
+    "view": "home",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:ranged/heavy_draw 1",
+      "adaptqa proof mastery {actor} ranged/long_draw reset rs",
+      "adaptqa proof masterwork {actor} ranged on mw",
+      "adaptqa proof mastery {actor} ranged/long_draw grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin ldZ 0.5 0 -24.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:ldZ"
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 5,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 6
+      },
+      {
+        "verb": "track",
+        "target": "tag:ldZ",
+        "ticks": 45,
+        "lag": 4,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:ldZ",
+          "within": 17
+        },
+        "timeout": 120
+      },
+      {
+        "verb": "track",
+        "target": "tag:ldZ",
+        "ticks": 6,
+        "lag": 2
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 44
+      },
+      {
+        "verb": "track",
+        "target": "tag:ldZ",
+        "ticks": 42,
+        "lag": 2
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.arrow.shoot",
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "watch",
+        "ticks": 10,
+        "drift": 1,
+        "target": "tag:ldZ"
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "watch",
+        "ticks": 10,
+        "drift": 1,
+        "target": "tag:ldZ"
+      },
+      {
+        "verb": "track",
+        "target": "tag:ldZ",
+        "ticks": 6,
+        "lag": 3
+      },
+      {
+        "verb": "watch",
+        "ticks": 8,
+        "drift": 1,
+        "target": "tag:ldZ"
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=ldZ,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the steadied heavy arrow flies at full speed and reaches the zombie 13 blocks out; without Long Draw the heavy arrow leaves at half speed and drops into the grass short of it"
+      }
+    ],
+    "expect": {
+      "visual": "A zombie walks up the long range; the actor draws a heavy arrow and holds the full draw a moment longer, steadying, then lets go: the arrow flies flat and fast instead of sagging and hits the zombie."
+    }
+  },
+  "trickshot": {
+    "site": "range",
+    "view": "home",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:ranged/piercing 1",
+      "adaptqa proof mastery {actor} ranged/trickshot reset rs",
+      "adaptqa proof masterwork {actor} ranged on mw",
+      "adaptqa proof mastery {actor} ranged/trickshot grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin tsA 0.5 0 -10.1 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}",
+      "adaptqa demo walkin tsB 0.5 0 -12.15 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:tsB"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:tsA"
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 7,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 24
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "track",
+        "target": "tag:tsA",
+        "ticks": 26,
+        "lag": 2,
+        "wait": false,
+        "offset": [
+          0,
+          -0.16,
+          0
+        ]
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.arrow.shoot",
+        "timeout": 22
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:tsB",
+        "ticks": 16,
+        "lag": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "style": "pursuit",
+        "scan": true,
+        "yaw": 189,
+        "pitch": 10,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "attribute @e[tag=tsB,limit=1] minecraft:movement_speed get",
+        "op": "became",
+        "pattern": "is 0\\.(0\\d|1[0-9])",
+        "at": "result",
+        "control": true,
+        "text": "after the arrow pierces the front zombie, the one behind it is slowed to under 0.2 speed; without Trickshot it keeps its full 0.23"
+      }
+    ],
+    "expect": {
+      "visual": "Two zombies come up the range in single file; one arrow goes through the front zombie and into the one behind, which slows to a drag while the front one keeps coming."
+    }
+  },
+  "hobbling_shots": {
+    "site": "range",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:ranged/floaters 1",
+      "adaptqa proof mastery {actor} ranged/hobbling_shots reset rs",
+      "adaptqa proof masterwork {actor} ranged on mw",
+      "adaptqa proof mastery {actor} ranged/hobbling_shots grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo config {actor} adapt:ranged/floaters chanceBase 0",
+      "adaptqa demo config {actor} adapt:ranged/floaters maxChance 0",
+      "adaptqa demo walkin hbZ 0.5 0 -10.5 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+    ],
+    "rig": "Floaters' own lift chance is set to 0, so only the mid-air shot the Mastery makes certain can lift the zombie, in both takes",
+    "subject": {
+      "target": "tag:hbZ"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "tripod",
+      "x": 9.6,
+      "y": 3.9,
+      "z": -3.3,
+      "yaw": 91,
+      "pitch": 8,
+      "fit": 3
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 7,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 26
+      },
+      {
+        "verb": "track",
+        "target": "tag:hbZ",
+        "ticks": 14,
+        "lag": 1,
+        "wait": true,
+        "offset": [
+          0,
+          -0.16,
+          0
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "track",
+        "target": "tag:hbZ",
+        "ticks": 11,
+        "lag": 1,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.arrow.shoot",
+        "timeout": 22
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:hbZ",
+        "ticks": 16,
+        "lag": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "style": "pursuit",
+        "scan": true,
+        "yaw": 188,
+        "pitch": -17,
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=hbZ,limit=1] effects",
+        "op": "became",
+        "pattern": "minecraft:levitation",
+        "at": "result",
+        "control": true,
+        "text": "the arrow fired at the top of a jump always lifts the zombie; without the Mastery, with Floaters' chance at 0, it stays on the ground"
+      }
+    ],
+    "expect": {
+      "visual": "A zombie comes up the range; the actor hops and fires at it from the air, and the zombie is lifted off its feet in an air ring and floats up."
+    }
+  },
+  "skirmisher": {
+    "site": "range",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:ranged/lunge_shot 3",
+      "adaptqa proof mastery {actor} ranged/skirmisher reset rs",
+      "adaptqa proof masterwork {actor} ranged on mw",
+      "adaptqa proof mastery {actor} ranged/skirmisher grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:bow",
+      "item replace entity {actor} hotbar.1 with minecraft:stone_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "kill @e[type=minecraft:marker,tag=skMark]",
+      "execute as {actor} at @s run summon minecraft:marker ~ ~ ~ {Tags:[\"skMark\"]}",
+      "adaptqa demo walkin skZ 0.5 0 -10.0 minecraft:zombie {IsBaby:0b,CanPickUpLoot:0b,attributes:[{id:attack_damage,base:0d}]}"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:skZ"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4.1,
+      "panFrom": [
+        7.1,
+        3.1,
+        1.3
+      ]
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 193,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 9,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:skZ",
+          "within": 4
+        },
+        "timeout": 120
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 25
+      },
+      {
+        "verb": "track",
+        "target": "tag:skZ",
+        "ticks": 20,
+        "lag": 2,
+        "offset": [
+          0,
+          -0.55,
+          0
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.arrow.shoot",
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:skZ",
+        "ticks": 23,
+        "lag": 3,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 8,
+        "ticks": 11
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute as {actor} at @s unless entity @e[type=minecraft:marker,tag=skMark,distance=..4.5]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the steep jump shot launches the actor up and well back from where they jumped"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} health",
+        "op": "steady",
+        "pattern": "\"health\":20(\\.0+)?[,}]",
+        "at": "result",
+        "text": "the actor lands from the five-block recoil launch on full health; without Skirmisher the landing costs hearts"
+      }
+    ],
+    "expect": {
+      "visual": "A zombie gets right up to the actor; they hop and shoot steeply down into it, the recoil flings them five blocks up and back over the range, and they land in the grass without losing a heart."
+    },
+    "povSubject": {
+      "target": "tag:skZ"
+    }
+  }
+}

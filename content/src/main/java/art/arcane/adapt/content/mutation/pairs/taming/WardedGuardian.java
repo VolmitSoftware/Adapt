@@ -2,7 +2,6 @@ package art.arcane.adapt.content.mutation.pairs.taming;
 
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -12,15 +11,13 @@ import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
+import art.arcane.adapt.content.adaptation.taming.TameInterceptor.Interception;
 import art.arcane.adapt.content.adaptation.taming.upgraded.BloodBond;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 
@@ -28,7 +25,7 @@ import art.arcane.adapt.platform.value.Id;
  * Taming leading Enchanting, third ability: a pet that takes a shot for you with Guardian Instinct uses your armor's
  * Protection levels to cut the damage it takes.
  */
-public final class WardedGuardian extends PairAbility<WardedGuardian.Config> {
+public final class WardedGuardian extends InterceptAbility<WardedGuardian.Config> {
   public WardedGuardian(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("iron_chestplate"));
     requires(BloodBond.ID);
@@ -47,28 +44,15 @@ public final class WardedGuardian extends PairAbility<WardedGuardian.Config> {
     return true;
   }
 
-  @ReceiveCancelledEvents
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(EntityDamageByEntityEvent e) {
-    if (!PetEvents.intercepted(e) || getActiveLevel((PlayerRef) e.entity()) <= 0) {
-      return;
-    }
-    LivingRef pet = PetEvents.interceptor((PlayerRef) e.entity());
-    if (pet != null) {
-      fire((PlayerRef) e.entity(), null, pet.location(), false, e);
-    }
-  }
-
   @Override
-  public Outcome run(BlockUse use) {
-    EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
-    LivingRef pet = PetEvents.interceptor(use.player());
+  protected Outcome defend(BlockUse use, Interception hit) {
+    LivingRef pet = hit.pet();
     int protection = protection(use.player());
-    if (e == null || pet == null || protection <= 0) {
+    if (hit.damage() <= 0D || protection <= 0) {
       return Outcome.MISSED;
     }
     double cut = Math.min(getConfig().maxCut, protection * byLevel(getConfig().cutPerLevelByLevel, use.level()));
-    pet.heal(PetEvents.interceptDamage(e.finalDamage()) * cut);
+    hit.reduce(cut);
     GuardFx.cue(this, pet, TamingDeclarations.CUE_WARD_GLYPH, GuardFx.args("protection", protection), FxPriority.COMBAT,
         use.player(), (FxEmitter fx) -> fx.burst(Particles.ENCHANT, 8, 0.4D));
     return Outcome.INSTANT;

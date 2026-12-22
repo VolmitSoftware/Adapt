@@ -50,6 +50,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.concurrent.ThreadLocalRandom;
+import org.jetbrains.annotations.Nullable;
 
 public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> {
   private static final Rgb LEECH_FIRE = new Rgb(255, 140, 40);
@@ -102,7 +103,7 @@ public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> 
       }
 
       markCooldown(p, level);
-      applyLeech(p, level, true);
+      applyLeech(p, level, true, null);
     });
   }
 
@@ -130,7 +131,7 @@ public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> 
       }
 
       markCooldown(p, level);
-      applyLeech(p, level, false);
+      applyLeech(p, level, false, target);
     });
   }
 
@@ -168,9 +169,9 @@ public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> 
     HudStatus.cooldown(p.uuid(), this, now, cooldownMillis);
   }
 
-  private void applyLeech(PlayerRef p, int level, boolean defensive) {
+  private void applyLeech(PlayerRef p, int level, boolean defensive, @Nullable LivingRef source) {
     NetherBlazeFeed.feed(this, p, getFoodRestore(level), getConfig().saturationRestore, getRegenTicks(level),
-        Math.max(0, (int) Math.floor(getRegenAmplifier(level))), defensive);
+        Math.max(0, (int) Math.floor(getRegenAmplifier(level))), defensive, source);
     xp(p, defensive ? getConfig().xpOnDefensiveProc : getConfig().xpOnOffensiveProc);
     addStat(p, "nether.blaze-leech.health-from-fire", 1);
   }
@@ -196,19 +197,23 @@ public class NetherBlazeLeech extends SimpleAdaptation<NetherBlazeLeech.Config> 
   }
 
 
-  static void feedFx(Adaptation<?> owner, PlayerRef p, boolean defensive) {
+  static void feedFx(Adaptation<?> owner, PlayerRef p, boolean defensive, @Nullable LivingRef source) {
     float pitch = defensive ? 1.4F : 1.7F;
-    FxCue cue = new FxCue(NetherDeclarations.Cues.LEECH, FxArgs.builder()
-        .flag("defensive", defensive).integer("food", p.foodLevel()).build());
-    Fx.cue(owner, p.location(), cue, FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-      Looks.gatherRig(owner, p.location(), 0.7D, 1.9D, 10, LEECH_FIRE, FxKind.AESTHETIC, p);
-      FxEmitter emit = fx
-          .particle(Particles.HAPPY_VILLAGER, 3, 0D, 1.0D, 0D, 0.3D, 0.0D)
-          .chord(Sounds.ENTITY_BLAZE_AMBIENT, 0.45F, pitch, Sounds.BLOCK_FIRE_AMBIENT, 0.2F, 1.0F);
-      if (!defensive) {
-        emit.sound(Sounds.ENTITY_BLAZE_DEATH, 0.25F, 1.8F);
-      }
-    });
+    FxArgs.Builder args = FxArgs.builder().flag("defensive", defensive);
+    if (source != null) {
+      args.entity("source", source.uuid());
+    }
+    Fx.cue(owner, p.location(), new FxCue(NetherDeclarations.Cues.LEECH, args.build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          Looks.gatherRig(owner, p.location(), 0.7D, 1.9D, 10, LEECH_FIRE, FxKind.AESTHETIC, p);
+          FxEmitter emit = defensive
+              ? fx.particle(Particles.SMALL_FLAME, 4, 0D, 0.1D, 0D, 0.3D, 0.04D)
+              : fx.particle(Particles.SMALL_FLAME, 3, 0D, 1.1D, 0D, 0.25D, 0.0D);
+          emit.chord(Sounds.ENTITY_BLAZE_AMBIENT, 0.45F, pitch, Sounds.BLOCK_FIRE_AMBIENT, 0.2F, 1.0F);
+          if (!defensive) {
+            emit.sound(Sounds.ENTITY_BLAZE_DEATH, 0.25F, 1.8F);
+          }
+        });
   }
 
   @ConfigDescription("Fire interactions can grant hunger and regeneration in short bursts.")

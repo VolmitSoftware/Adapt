@@ -85,6 +85,6 @@ public final class TippingBatch extends PairAbility<TippingBatch.Config> {
   @ConfigDescription("One lingering potion tips more arrows than eight, taking the extra plain arrows from your inventory.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Arrows one potion tips at levels 1, 2 and 3.", impact = "Higher values tip more arrows per potion.")
-    int[] arrowsByLevel = {16, 24, 32};
+    int[] arrowsByLevel = {24, 40, 64};
   }
 }

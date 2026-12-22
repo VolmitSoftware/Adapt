@@ -21,14 +21,17 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.adaptation.brewing.BrewingBrews;
 import art.arcane.adapt.content.adaptation.brewing.BrewingMixer;
+import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.GameMode;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.adapt.AdaptBrewCompleteEvent;
@@ -45,11 +48,16 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BrewingStandRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 
 /**
  * Bottled Blindness, Darkness, Decay, Fatigue, Hunger and Nausea fused: one unlock brews all six, a hostile brew you
@@ -63,6 +71,12 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
   private static final Id SPLASH_POTION = Id.minecraft("splash_potion");
   private static final float THROW_LIFT_DEGREES = 20F;
   private static final double THROW_SPEED = 0.5D;
+  private static final Id POISON = Id.minecraft("poison");
+  private static final Id WITHER = Id.minecraft("wither");
+  private static final Id LINGERING_POTION = Id.minecraft("lingering_potion");
+  private static final Map<UUID, Double> SCALED = new ConcurrentHashMap<>();
+  private static final Map<UUID, Set<UUID>> SCALED_REACH = new ConcurrentHashMap<>();
+  private static final Map<Id, BiConsumer<PlayerRef, LivingRef>> APPLY_LISTENERS = new ConcurrentHashMap<>();
   private final BrewingMixer mixer = new BrewingMixer(this, this::mixRules, this::mixed);
 
   public WitchsShelf() {
@@ -73,6 +87,54 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
     registerItem(BrewingDeclarations.MIXED_SPLASH);
   }
 
+
+  /** A hostile mob nobody tamed: never a player or a pet. */
+  public static boolean hostile(@Nullable LivingRef target) {
+    return target != null && target.isValid() && !target.isDead() && !(target instanceof PlayerRef)
+        && target.has(EntityTrait.ENEMY) && target.tameOwner() == null;
+  }
+
+  /**
+   * Widens the splash of the thrown potion {@code projectile} to {@code scale} times the vanilla radius: creatures
+   * past vanilla's reach get its effects faded by distance, harmful ones only where the thrower may hurt them.
+   */
+  public static void splashRadius(UUID projectile, double scale) {
+    SCALED.put(projectile, scale);
+  }
+
+  /** The radius {@code thrower}'s hostile splash reaches after Witch's Shelf widens a {@code base} radius. */
+  public static double splashRadius(PlayerRef thrower, double base) {
+    if (!(AdaptApi.content().adaptation(ID).orElse(null) instanceof WitchsShelf shelf)) {
+      return base;
+    }
+    int level = shelf.getActiveLevel(thrower);
+    return level <= 0 ? base : base + shelf.getSplashRadius(level) - VANILLA_SPLASH_RADIUS;
+  }
+
+  /** Tells {@code listener} about each mob the widened splash gives Poison or Wither, under {@code key}. */
+  public static void onApply(Id key, BiConsumer<PlayerRef, LivingRef> listener) {
+    APPLY_LISTENERS.put(key, listener);
+  }
+
+  /**
+   * Breaks {@code potion}, a splash or lingering potion, at {@code at} as thrown by {@code shooter}, so vanilla splash,
+   * PvP and protection rules apply, reaching {@code radius} blocks; null when it is no thrown potion or cannot launch.
+   */
+  public static @Nullable ProjectileRef splashAt(PlayerRef shooter, Loc at, ItemRef potion, double radius) {
+    if (potion == null || potion.isEmpty()
+        || (!SPLASH_POTION.equals(potion.type()) && !LINGERING_POTION.equals(potion.type()))) {
+      return null;
+    }
+    ItemRef thrown = potion.copyWithAmount(1);
+    ProjectileRef launched = shooter.launchProjectile(potion.type(), (ProjectileRef projectile) -> projectile.setItem(thrown));
+    if (launched == null) {
+      return null;
+    }
+    launched.teleport(at, TeleportCause.PLUGIN);
+    launched.setVelocity(new Vec3(0D, -1D, 0D));
+    splashRadius(launched.uuid(), radius / VANILLA_SPLASH_RADIUS);
+    return launched;
+  }
 
   @Override
   public void addStats(int level, StatLines v) {
@@ -139,8 +201,46 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
     fx(thrower.location(), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, thrower).sound(Sounds.ENTITY_WITCH_THROW, 0.5F, 0.4F);
   }
 
+  @Handle(priority = EventPriority.HIGH)
+  public void scale(PotionSplashEvent e) {
+    Double scale = SCALED.remove(e.potion().uuid());
+    if (scale == null || e.isCancelled() || !(e.potion().shooter() instanceof PlayerRef thrower)) {
+      return;
+    }
+    double radius = VANILLA_SPLASH_RADIUS * scale;
+    Loc center = e.potion().location();
+    Set<UUID> reached = ConcurrentHashMap.newKeySet();
+    for (EntityRef entity : e.potion().nearbyEntities(radius, radius / 2D, radius)) {
+      if (!(entity instanceof LivingRef target) || e.affected().containsKey(target)
+          || target.uuid().equals(thrower.uuid())) {
+        continue;
+      }
+      double distance = target.location().distance(center);
+      if (distance >= radius) {
+        continue;
+      }
+      boolean harmable = canDamageTarget(thrower, target);
+      double intensity = 1D - (distance / radius);
+      for (EffectInstance effect : e.effects()) {
+        if (!harmable && Brews.harmful(effect.type())) {
+          continue;
+        }
+        int duration = (int) ((intensity * effect.durationTicks()) + 0.5D);
+        if (duration > 20 && target.addEffect(EffectInstance.of(effect.type(), duration, effect.amplifier())
+            .withAmbient(effect.ambient()).withParticles(effect.particles()).withIcon(effect.icon()))) {
+          reached.add(target.uuid());
+          applied(thrower, target, effect.type());
+        }
+      }
+    }
+    if (!reached.isEmpty()) {
+      SCALED_REACH.put(e.potion().uuid(), reached);
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PotionSplashEvent e) {
+    Set<UUID> scaledReach = SCALED_REACH.remove(e.potion().uuid());
     if (e.isCancelled() || !(e.potion().shooter() instanceof PlayerRef thrower)) {
       return;
     }
@@ -164,6 +264,7 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
     int reached = 0;
     for (EntityRef entity : e.potion().nearbyEntities(radius, radius / 2D, radius)) {
       if (!(entity instanceof LivingRef target) || e.affected().containsKey(target)
+          || (scaledReach != null && scaledReach.contains(target.uuid()))
           || target.uuid().equals(thrower.uuid()) || !canDamageTarget(thrower, target)) {
         continue;
       }
@@ -175,8 +276,9 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
       boolean applied = false;
       for (EffectInstance effect : effects) {
         int duration = (int) ((intensity * effect.durationTicks()) + 0.5D);
-        if (duration > 20) {
-          applied |= target.addEffect(EffectInstance.of(effect.type(), duration, effect.amplifier()).withAmbient(effect.ambient()).withParticles(effect.particles()).withIcon(effect.icon()));
+        if (duration > 20 && target.addEffect(EffectInstance.of(effect.type(), duration, effect.amplifier()).withAmbient(effect.ambient()).withParticles(effect.particles()).withIcon(effect.icon()))) {
+          applied = true;
+          applied(thrower, target, effect.type());
         }
       }
       if (applied) {
@@ -193,6 +295,14 @@ public class WitchsShelf extends SkillUpgrade<WitchsShelf.Config> implements Bre
       fallback.particle(Particles.WITCH, 4, 0, 0.3D, 0, radius / 3D, 0.02D);
     });
     cue(thrower, MutationCue.FIGHT);
+  }
+
+  private static void applied(PlayerRef thrower, LivingRef target, Id effect) {
+    if (POISON.equals(effect) || WITHER.equals(effect)) {
+      for (BiConsumer<PlayerRef, LivingRef> listener : APPLY_LISTENERS.values()) {
+        listener.accept(thrower, target);
+      }
+    }
   }
 
   @Override

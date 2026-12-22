@@ -29,12 +29,6 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
@@ -53,7 +47,6 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
 
 import java.util.List;
 import java.util.Map;
@@ -76,6 +69,7 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
 
 
   /** Key of the main-hand item's attack damage modifier on the player. */
+  private static final StealthFx.WoundSounds ASSASSINATE_SOUNDS = new StealthFx.WoundSounds(0.6F, 0.75F, 0.45F, 0.6F);
   private static final Id BASE_ATTACK_DAMAGE = Id.minecraft("base_attack_damage");
   /** The same modifier on 1.20.1, keyed by vanilla's fixed UUID. */
   private static final Id LEGACY_BASE_ATTACK_DAMAGE = Id.minecraft("cb3f55d3-645c-4f38-a497-9c13a33db5cf");
@@ -114,7 +108,7 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
     return base + (percent * factor);
   }
 
-  static double computeStrike(double weaponDamage, double multiplier, double maxDamage) {
+  public static double computeStrike(double weaponDamage, double multiplier, double maxDamage) {
     return Math.max(0D, Math.min(maxDamage, weaponDamage * multiplier));
   }
 
@@ -190,9 +184,7 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
     xp(attacker, getConfig().xpOnExecution);
     addStat(attacker, "stealth.assassinate.executions", 1);
 
-    Loc center = target.location().add(0, 1.0D, 0);
-    cue(center, FxCue.of(StealthDeclarations.cue("assassinate")), FxPriority.COMBAT, FxKind.AESTHETIC, attacker,
-        (FxEmitter fx) -> fx.burst(Particles.CRIT, 2, 0.08D).sound(Sounds.ENTITY_PLAYER_ATTACK_CRIT, 0.42F, 0.72F));
+    StealthFx.wound(this, StealthDeclarations.cue("assassinate"), attacker, target, ASSASSINATE_SOUNDS, 3, 3);
   }
 
   /** A victim that dies in the tick of its strike was killed by it: Knife Work and the masterwork cooldown reset pay out. */
@@ -220,6 +212,12 @@ public class StealthAssassinate extends SimpleAdaptation<StealthAssassinate.Conf
 
   private double getHealthCap(int level) {
     return computeHealthCap(getConfig().healthCapBase, getConfig().healthCapFactor, getLevelPercent(level));
+  }
+
+  /** Assassinate's max-health cap at the player's level; 0 when the player has no Assassinate. */
+  public double healthCap(PlayerRef player) {
+    int level = player == null ? 0 : getActiveLevel(player);
+    return level <= 0 ? 0D : getHealthCap(level);
   }
 
   public double getMultiplier(int level) {

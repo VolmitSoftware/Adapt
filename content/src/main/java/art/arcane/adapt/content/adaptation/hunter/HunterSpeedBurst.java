@@ -6,12 +6,16 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.VelocityBurst;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import java.util.Map;
 import java.util.UUID;
@@ -39,7 +43,7 @@ public final class HunterSpeedBurst {
         "brake", profile.brakePerTick(),
         "stop", profile.stopThreshold(),
         "duration", (double) durationTicks))) {
-      FxAttach lines = Fx.attach(owner, p, FxCue.of(HunterFidelity.CUE_SPEED_BURST), FxKind.AESTHETIC, p);
+      FxAttach lines = Fx.attach(owner, p, new FxCue(HunterFidelity.CUE_SPEED_BURST_RUN, runArgs(p, durationTicks)), FxKind.AESTHETIC, p);
       if (lines.active()) {
         AdaptApi.scheduler().runEntity(p, lines::end, Math.max(1, durationTicks));
       }
@@ -61,6 +65,25 @@ public final class HunterSpeedBurst {
       HudStatus.duration(id, owner, now, endsAt - now);
     }
     return result.accepted();
+  }
+
+  /** Where the push-off happened, latched at the grant: the ground and its block under the feet, and the heading. */
+  static FxArgs runArgs(PlayerRef p, int durationTicks) {
+    FxArgs.Builder args = FxArgs.builder().integer("ticks", Math.max(1, durationTicks));
+    Loc floor = GearRigs.floor(p.location());
+    if (floor != null) {
+      args.vector("ground", floor.position());
+    }
+    Id block = GearRigs.ground(p.location(), null);
+    if (block != null) {
+      args.id("block", block);
+    }
+    Vec3 heading = new Vec3(p.velocity().x(), 0D, p.velocity().z());
+    if (heading.lengthSquared() < 1.0E-6D) {
+      Vec3 look = p.location().direction();
+      heading = new Vec3(look.x(), 0D, look.z());
+    }
+    return args.vector("direction", heading).build();
   }
 
   /** The player's client is bursting or holds a charge for the next burst. */
@@ -102,7 +125,6 @@ public final class HunterSpeedBurst {
     public void onEnded(PlayerRef ref) {
       burstUntil.remove(ref.uuid());
       HudStatus.clear(ref.uuid(), owner, HudGlyph.DURATION);
-      HunterSpeed.endedFx(owner, ref);
     }
   }
 }

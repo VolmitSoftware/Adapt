@@ -6,6 +6,8 @@ import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.CloudPort;
+import art.arcane.adapt.content.adaptation.brewing.BrewHits;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
@@ -19,6 +21,7 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
@@ -29,7 +32,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
@@ -44,8 +46,11 @@ public final class Brews {
   public static final Id INSTANT_DAMAGE = Id.minecraft("instant_damage");
   public static final Id REGENERATION = Id.minecraft("regeneration");
   private static final Id GLASS_BOTTLE = Id.minecraft("glass_bottle");
+  private static final int HOTBAR = 9;
+  private static final int LINGERING_TICKS = 600;
+  private static final int SPLASH_MIN_TICKS = 20;
   static final DataKey<String> BREWER = DataKey.adapt("brewed_by", DataCodecs.STRING);
-  private static final Map<UUID, Set<Id>> DRUNK = new ConcurrentHashMap<>();
+  private static final Map<UUID, Map<Id, Drunk>> DRUNK = new ConcurrentHashMap<>();
 
   private Brews() {
   }
@@ -128,7 +133,7 @@ public final class Brews {
   }
 
   /** True when the effect helps whoever gets it. */
-  public static boolean helpful(Id effect) {
+  public static boolean beneficial(Id effect) {
     return AdaptApi.platform().host().registries().effectCategory(effect) == EffectCategory.BENEFICIAL;
   }
 
@@ -174,10 +179,6 @@ public final class Brews {
     item.potionContents().ifPresent((PotionContents current) -> item.setPotionContents(current.withCustomEffects(effects)));
   }
 
-  /**
-   * Adds every effect, or lengthens the one already running to {@code effect}'s duration when that is longer and of
-   * the same or higher level.
-   */
   /**
    * Shows a timed brew rule as its registered effect, with an icon and timer, where effects are registered; the
    * caller keeps enforcing the rule.
@@ -225,6 +226,10 @@ public final class Brews {
         new MarkStyle(color, 0.8F, 1.5F, false, false), Math.max(1, ticks));
   }
 
+  /**
+   * Adds every effect, or lengthens the one already running to {@code effect}'s duration when that is longer and of
+   * the same or higher level.
+   */
   public static void give(LivingRef entity, EffectInstance effect) {
     EffectInstance current = entity.effect(effect.type());
     if (current != null && (current.isInfinite() || (current.amplifier() >= effect.amplifier()
@@ -244,6 +249,17 @@ public final class Brews {
       }
     }
     return -1;
+  }
+
+  /** True when one of the hotbar slots or the off hand holds an item that passes {@code kind}. */
+  public static boolean onHotbar(PlayerRef player, Predicate<ItemRef> kind) {
+    PlayerInventoryRef inventory = player.inventory();
+    for (int slot = 0; slot < HOTBAR; slot++) {
+      if (kind.test(inventory.item(slot))) {
+        return true;
+      }
+    }
+    return kind.test(inventory.offHand());
   }
 
   /** Uses up the potion in {@code slot}: a drinkable bottle leaves a glass bottle, a thrown one is gone. */
@@ -287,30 +303,101 @@ public final class Brews {
     if (target.uuid().equals(thrower.uuid())) {
       return;
     }
+    List<EffectInstance> given;
     if (gate.canDamageTarget(thrower, target)) {
-      apply(target, effects, thrower);
-      return;
-    }
-    List<EffectInstance> harmless = new ArrayList<>(effects.size());
-    for (EffectInstance effect : effects) {
-      if (!harmful(effect.type())) {
-        harmless.add(effect);
+      given = effects;
+    } else {
+      given = new ArrayList<>(effects.size());
+      for (EffectInstance effect : effects) {
+        if (!harmful(effect.type())) {
+          given.add(effect);
+        }
       }
     }
-    apply(target, harmless, thrower);
+    apply(target, given, thrower);
+    BrewHits.record(thrower, target, given);
   }
 
-  /** Effects running on {@code player} that came from a potion they brewed and drank. */
+  /**
+   * Breaks a brew at {@code at} without a potion entity, so no splash event is posted. A splash reaches every creature
+   * within {@code radius} by {@link #dose} rules, scaled as vanilla scales a splash: a creature at distance d gets
+   * {@code 1 - d / radius} of each instant effect's strength and of each lasting effect's length, and a lasting effect
+   * left at 20 ticks or less is dropped. A lingering brew applies nothing itself: it leaves a cloud of {@code radius}
+   * stamped with the thrower that lives 600 ticks, and returns an empty list. Returns the creatures given anything.
+   */
+  public static List<LivingRef> burst(Adaptation<?> gate, PlayerRef thrower, Loc at, double radius,
+                                      List<EffectInstance> effects, boolean lingering) {
+    if (effects.isEmpty() || radius <= 0D) {
+      return List.of();
+    }
+    if (lingering) {
+      EntityRef cloud = CloudPort.current().spawnCloud(at, PotionContents.EMPTY.withCustomEffects(effects), radius,
+          LINGERING_TICKS, thrower);
+      if (cloud != null) {
+        stampCloud(cloud, thrower.uuid());
+      }
+      return List.of();
+    }
+    boolean harms = anyHarmful(effects);
+    List<LivingRef> reached = new ArrayList<>();
+    for (EntityRef entity : at.world().nearbyEntities(at.position(), radius, radius / 2D, radius)) {
+      if (!(entity instanceof LivingRef target) || target.uuid().equals(thrower.uuid()) || !target.isValid()) {
+        continue;
+      }
+      double distance = at.distance(target.location());
+      if (distance >= radius) {
+        continue;
+      }
+      double share = 1D - distance / radius;
+      boolean mayHarm = harms && gate.canDamageTarget(thrower, target);
+      List<EffectInstance> given = new ArrayList<>(effects.size());
+      for (EffectInstance effect : effects) {
+        if (harmful(effect.type()) && !mayHarm) {
+          continue;
+        }
+        if (INSTANT_HEALTH.equals(effect.type())) {
+          target.heal(4D * (1 << Math.min(4, effect.amplifier())) * share);
+          given.add(effect);
+        } else if (INSTANT_DAMAGE.equals(effect.type())) {
+          target.damage(6D * (1 << Math.min(4, effect.amplifier())) * share, Id.minecraft("magic"), thrower);
+          given.add(effect);
+        } else if (instant(effect.type())) {
+          continue;
+        } else if (effect.isInfinite()) {
+          give(target, effect);
+          given.add(effect);
+        } else {
+          int ticks = (int) (share * effect.durationTicks() + 0.5D);
+          if (ticks > SPLASH_MIN_TICKS) {
+            EffectInstance scaled = withDuration(effect, ticks);
+            give(target, scaled);
+            given.add(scaled);
+          }
+        }
+      }
+      if (!given.isEmpty()) {
+        BrewHits.record(thrower, target, given);
+        reached.add(target);
+      }
+    }
+    return reached;
+  }
+
+  /**
+   * Effects running on {@code player} that came from a potion they brewed and drank, each only until the tick the
+   * drunk effect would have ended, so a beacon or another potion of the same type never keeps it counted.
+   */
   public static List<EffectInstance> runningBrews(PlayerRef player) {
-    Set<Id> drunk = DRUNK.get(player.uuid());
+    Map<Id, Drunk> drunk = DRUNK.get(player.uuid());
     if (drunk == null || drunk.isEmpty()) {
       return List.of();
     }
+    long now = AdaptApi.clock().tick();
     List<EffectInstance> running = new ArrayList<>();
-    for (Id type : List.copyOf(drunk)) {
-      EffectInstance effect = player.effect(type);
-      if (effect == null) {
-        drunk.remove(type);
+    for (Map.Entry<Id, Drunk> entry : List.copyOf(drunk.entrySet())) {
+      EffectInstance effect = player.effect(entry.getKey());
+      if (effect == null || now >= entry.getValue().until()) {
+        drunk.remove(entry.getKey());
       } else {
         running.add(effect);
       }
@@ -318,11 +405,40 @@ public final class Brews {
     return running;
   }
 
+  /** The effect of type {@code type} as {@code player} drank it from their own brew, while it still counts as running. */
+  public static @Nullable EffectInstance ownBrew(PlayerRef player, Id type) {
+    Map<Id, Drunk> drunk = DRUNK.get(player.uuid());
+    Drunk entry = drunk == null ? null : drunk.get(type);
+    if (entry == null) {
+      return null;
+    }
+    if (player.effect(type) == null || AdaptApi.clock().tick() >= entry.until()) {
+      drunk.remove(type);
+      return null;
+    }
+    return entry.brewed();
+  }
+
+  /** Moves the end of {@code player}'s own running brew of {@code type} to {@code ticks} from now; false when there is none. */
+  public static boolean holdBrew(PlayerRef player, Id type, int ticks) {
+    if (ownBrew(player, type) == null) {
+      return false;
+    }
+    Map<Id, Drunk> drunk = DRUNK.get(player.uuid());
+    Drunk entry = drunk == null ? null : drunk.get(type);
+    if (entry == null) {
+      return false;
+    }
+    drunk.put(type, new Drunk(entry.brewed(), AdaptApi.clock().tick() + Math.max(0, ticks)));
+    return true;
+  }
+
   static void drank(PlayerRef player, Collection<EffectInstance> effects) {
-    Set<Id> drunk = DRUNK.computeIfAbsent(player.uuid(), (UUID ignored) -> ConcurrentHashMap.newKeySet());
+    Map<Id, Drunk> drunk = DRUNK.computeIfAbsent(player.uuid(), (UUID ignored) -> new ConcurrentHashMap<>());
+    long now = AdaptApi.clock().tick();
     for (EffectInstance effect : effects) {
       if (!effect.isInfinite() && !instant(effect.type())) {
-        drunk.add(effect.type());
+        drunk.put(effect.type(), new Drunk(effect, now + effect.durationTicks()));
       }
     }
   }
@@ -333,6 +449,9 @@ public final class Brews {
 
   static void clear() {
     DRUNK.clear();
+  }
+
+  private record Drunk(EffectInstance brewed, long until) {
   }
 
   private static @Nullable UUID parse(@Nullable String value) {

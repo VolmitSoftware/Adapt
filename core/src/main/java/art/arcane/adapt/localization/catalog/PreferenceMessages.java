@@ -11,6 +11,9 @@ public final class PreferenceMessages {
   public static final TextKey SKILL_ENABLED = AdaptKeys.text("preferences.skill_enabled", "Skill adaptations enabled");
   public static final TextKey AESTHETIC_EFFECTS = AdaptKeys.text("preferences.aesthetic_effects", "Aesthetic effects");
   public static final TextKey DARK_MODE = AdaptKeys.text("preferences.dark_mode", "Dark mode");
+  public static final TextKey XP_LINE = AdaptKeys.text("preferences.xp_line", "Skill XP gains");
+  public static final TextKey LEVEL_LINE = AdaptKeys.text("preferences.level_line", "Level-up notices");
+  public static final TextKey PACK_HUD = AdaptKeys.text("preferences.pack_hud", "HUD widgets");
   public static final TextKey LIGHT = AdaptKeys.text("preferences.light", "Light");
   public static final TextKey DARK = AdaptKeys.text("preferences.dark", "Dark");
   public static final TextKey DEATH_SAVE_PRIORITY = AdaptKeys.text("preferences.death_save_priority", "Death-save priority");
@@ -28,6 +31,6 @@ public final class PreferenceMessages {
   }
 
   public static void addTo(MessageCatalog.Builder builder) {
-    builder.addAll(List.of(ENABLED, SKILL_ENABLED, AESTHETIC_EFFECTS, DARK_MODE, LIGHT, DARK, DEATH_SAVE_PRIORITY, FIRST, NORMAL, LAST, ON, OFF, FULL, HALF, QUARTER, CONFIRM));
+    builder.addAll(List.of(ENABLED, SKILL_ENABLED, AESTHETIC_EFFECTS, DARK_MODE, XP_LINE, LEVEL_LINE, PACK_HUD, LIGHT, DARK, DEATH_SAVE_PRIORITY, FIRST, NORMAL, LAST, ON, OFF, FULL, HALF, QUARTER, CONFIRM));
   }
 }

@@ -139,7 +139,7 @@ public final class MixedFace extends Signature<MixedFace.Config> {
       if (layer > 0) {
         face.add(center);
       }
-      face.addAll(PickaxeBore.plane(this, player, center, 3, 3, (Id type) -> TunnelBuilder.stone(type)
+      face.addAll(PickaxeBore.plane(this, player, center, 3, 3, (Id type) -> Earthshaker.isStone(type)
           || ExcavationBlocks.isShovelable(type)));
     }
     face.remove(origin);
@@ -158,7 +158,7 @@ public final class MixedFace extends Signature<MixedFace.Config> {
       if (Mutations.farmed(block)) {
         continue;
       }
-      if (TunnelBuilder.stone(type)) {
+      if (Earthshaker.isStone(type)) {
         stone.add(block);
       } else if (ExcavationBlocks.isShovelable(type)) {
         soft.add(block);

@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
-import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -18,9 +17,11 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeCleaveArc;
-import art.arcane.adapt.content.adaptation.tragoul.CorpseLanceBolts;
 import art.arcane.adapt.content.adaptation.axe.upgraded.SunderingCleave;
+import art.arcane.adapt.content.adaptation.tragoul.CorpseLanceBolts;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -32,6 +33,7 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -61,14 +63,14 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().healPerTargetByLevel, level), 2), 1);
     statLore(v, Format.f(byLevel(getConfig().healCapByLevel, level), 0), 2);
-    statLore(v, Format.duration(byLevel(getConfig().lanceCooldownMillisByLevel, level), 0), 3);
+    statLore(v, Format.duration(byLevel(getConfig().lanceCooldownMillisByLevel, level), 1), 3);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);
     if (hit != null) {
-      fire(hit.attacker(), hit.target(), hit.target().location(), Mutations.farmed(hit.attacker(), hit.target()));
+      fire(hit.attacker(), hit.target(), hit.target().location(), Mutations.farmed(hit.attacker(), hit.target()), e);
     }
   }
 
@@ -79,14 +81,19 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    List<LivingRef> side = AxesKit.cleaveTargets(arc, player, primary);
+    EntityDamageByEntityEvent hit = context(EntityDamageByEntityEvent.class);
+    double force = hit == null ? 0D : hit.finalDamage() * AxesKit.cleaveShare(player);
+    List<LivingRef> side = AxesKit.cleaveTargets(arc, player, primary).stream()
+        .filter((LivingRef mob) -> !TargetRules.claimed(mob) && TargetRules.harmable(this, player, mob)
+            && !Mutations.farmed(player, mob)).toList();
     if (side.isEmpty()) {
       return Outcome.MISSED;
     }
     long until = System.currentTimeMillis() + getConfig().killWindowMillis;
+    cleaved.values().removeIf((Cleaved entry) -> entry.until() < System.currentTimeMillis());
     for (LivingRef target : side) {
       if (cleaved.size() < getConfig().maxTracked) {
-        cleaved.put(target.uuid(), new Cleaved(player.uuid(), use.level(), until));
+        cleaved.put(target.uuid(), new Cleaved(player.uuid(), use.level(), until, Math.min(force, target.maxHealth())));
       }
     }
     double heal = Math.min(byLevel(getConfig().healCapByLevel, use.level()),
@@ -114,13 +121,13 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
       return;
     }
     PlayerRef player = AdaptApi.platform().host().player(mark.player());
-    if (player == null || !player.isOnline()) {
+    if (player == null || !player.isOnline() || e.killer() == null || !e.killer().uuid().equals(mark.player())) {
       return;
     }
     Loc body = e.entity().location();
     LivingRef aim = AxesKit.around(player, body, getConfig().lanceRange).stream()
         .filter((LivingRef candidate) -> !candidate.uuid().equals(e.entity().uuid()) && candidate.has(EntityTrait.ENEMY)
-            && canDamageTarget(player, candidate))
+            && !TargetRules.claimed(candidate) && TargetRules.harmable(this, player, candidate))
         .min(Comparator.comparingDouble((LivingRef candidate) -> candidate.location().distanceSquared(body)))
         .orElse(null);
     if (aim == null) {
@@ -129,12 +136,14 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
     long lanceCooldown = byLevel(getConfig().lanceCooldownMillisByLevel, mark.level());
     lanceReady.put(mark.player(), now + lanceCooldown);
     HudStatus.cooldown(player, this, lanceCooldown);
-    if (CorpseLanceBolts.fire(player, body.add(0D, 0.5D, 0D), aim,
-        () -> AbilityDamage.deal(aim, getConfig().lanceDamage, player), () -> {
+    double damage = Math.min(getConfig().lanceCap, Math.max(getConfig().lanceDamage,
+        mark.force() * byLevel(getConfig().lanceMultiplier, mark.level())));
+    if (CorpseLanceBolts.fire(this, player, body.add(0D, 0.5D, 0D), aim,
+        () -> AbilityDamage.deal(aim, damage, player), () -> {
         })) {
       return;
     }
-    AdaptApi.scheduler().runEntity(aim, () -> AbilityDamage.deal(aim, getConfig().lanceDamage, player));
+    AdaptApi.scheduler().runEntity(aim, () -> AbilityDamage.deal(aim, damage, player));
     GearRigs.streak(this, body.add(0D, 0.5D, 0D), aim.location().add(0D, aim.height() * 0.5D, 0D).position(), Id.minecraft("red_stained_glass"),
         0.09D, 7, FxKind.AESTHETIC, player, GearRigs.EVERYONE);
   }
@@ -146,7 +155,7 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
     super.unregister();
   }
 
-  private record Cleaved(UUID player, int level, long until) {
+  private record Cleaved(UUID player, int level, long until, double force) {
   }
 
   @ConfigDescription("Each extra mob a cleave hits heals you, and a cleave kill fires a Corpse Lance from the body.")
@@ -156,7 +165,7 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
     @ConfigDoc(value = "Most health one swing heals at levels 1, 2 and 3.", impact = "Higher values heal more in big crowds.")
     double[] healCapByLevel = {3D, 4D, 5D};
     @ConfigDoc(value = "Time between corpse lances at levels 1, 2 and 3, in milliseconds.", impact = "Lower values fire lances more often.")
-    long[] lanceCooldownMillisByLevel = {10_000L, 8_000L, 6_000L};
+    long[] lanceCooldownMillisByLevel = {500L, 500L, 500L};
     @ConfigDoc(value = "Damage a corpse lance deals.", impact = "Higher values make lances hurt more.")
     double lanceDamage = 4D;
     @ConfigDoc(value = "Blocks from the body a lance seeks an enemy in.", impact = "Higher values reach farther enemies.")
@@ -165,5 +174,9 @@ public final class BloodCleave extends PairAbility<BloodCleave.Config> {
     long killWindowMillis = 1_000L;
     @ConfigDoc(value = "Most cleaved mobs remembered at once.", impact = "Lower values bound memory in big fights.")
     int maxTracked = 256;
+    @ConfigDoc(value = "Lance damage as a multiple of the cleave hit, limited by victim health.", impact = "Higher values reward stronger swings.")
+    double[] lanceMultiplier = {1.25D, 1.5D, 2D};
+    @ConfigDoc(value = "Maximum lance damage.", impact = "Higher values increase the strongest lances.")
+    double lanceCap = 24D;
   }
 }

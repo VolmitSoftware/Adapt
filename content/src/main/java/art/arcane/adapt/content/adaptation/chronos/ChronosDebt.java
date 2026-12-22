@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.content.adaptation.PeriodicDamage;
 import art.arcane.adapt.platform.data.DataHolder;
 import art.arcane.adapt.platform.data.DataKey;
@@ -9,11 +10,13 @@ import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 
 import java.util.Deque;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -23,6 +26,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class ChronosDebt {
   private static final int MAX_PENDING_HITS = 16;
   private static final ThreadLocal<Boolean> PAYING = new ThreadLocal<>();
+  private static final double EPSILON = 1.0E-6D;
+  private static final List<PulseRedirect> REDIRECTS = new CopyOnWriteArrayList<>();
 
   /** What the owner does when a hit is deferred and when a pulse is owed. */
   public interface Hooks {
@@ -34,6 +39,36 @@ public final class ChronosDebt {
 
     /** A pulse was paid; {@code cleared} when nothing more is owed. */
     void paid(PlayerRef player, double damage, boolean cleared);
+
+    /** The debt changed outside a pulse, as by {@link #erase}. */
+    default void changed(PlayerRef player) {
+    }
+  }
+
+  /** Takes over one payback pulse; true when it dealt with the pulse itself and the player is spared it. */
+  @FunctionalInterface
+  public interface PulseRedirect {
+    boolean take(PlayerRef player, double pulse);
+  }
+
+  /** Offers each Second Chance payback pulse to {@code redirect} before the player pays it. */
+  public static Subscription redirectPulse(PulseRedirect redirect) {
+    REDIRECTS.add(redirect);
+    return () -> REDIRECTS.remove(redirect);
+  }
+
+  /** Whether a registered redirect took this pulse, so the player must not pay it. */
+  public static boolean redirected(PlayerRef player, double pulse) {
+    for (PulseRedirect redirect : REDIRECTS) {
+      try {
+        if (redirect.take(player, pulse)) {
+          return true;
+        }
+      } catch (RuntimeException error) {
+        AdaptApi.log().error("ChronosDebt pulse redirect failed", error);
+      }
+    }
+    return false;
   }
 
   private final DataKey<String> stamp;
@@ -146,6 +181,42 @@ public final class ChronosDebt {
       }
     }
     return owed;
+  }
+
+  /**
+   * Removes up to {@code points} of what {@code id} owes, newest hits first, and returns what was removed. The stored
+   * copy follows when the player is online.
+   */
+  public double erase(UUID id, double points) {
+    Deque<DeferredDamage> queue = deferred.get(id);
+    if (queue == null || !(points > 0D)) {
+      return 0D;
+    }
+    double left = points;
+    Iterator<DeferredDamage> newestFirst = queue.descendingIterator();
+    Deque<DeferredDamage> kept = new ConcurrentLinkedDeque<>();
+    while (newestFirst.hasNext()) {
+      DeferredDamage chunk = newestFirst.next();
+      int pulses = chunk.pulsesRemaining();
+      double total = chunk.perPulse() * pulses;
+      double taken = Math.min(left, total);
+      left -= taken;
+      double rest = total - taken;
+      if (rest > EPSILON && pulses > 0) {
+        kept.addFirst(new DeferredDamage(rest / pulses, pulses));
+      }
+    }
+    queue.clear();
+    queue.addAll(kept);
+    PlayerRef player = AdaptApi.platform().host().player(id);
+    if (queue.isEmpty()) {
+      deferred.remove(id, queue);
+    }
+    if (player != null) {
+      persist(player, queue);
+      hooks.changed(player);
+    }
+    return points - left;
   }
 
   /** Schedules one pulse for every player who owes. */

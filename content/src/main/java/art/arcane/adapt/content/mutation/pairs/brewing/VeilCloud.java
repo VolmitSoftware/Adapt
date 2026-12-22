@@ -86,7 +86,7 @@ public final class VeilCloud extends PairAbility<VeilCloud.Config> {
   @ConfigDescription("Lingering clouds you throw hide you inside them and, later, make mobs inside lose their targets.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the cloud's life it hides you at levels 1, 2 and 3.", impact = "Higher values hide you longer.")
-    double[] hiddenShareByLevel = {0.4D, 0.7D, 1D};
+    double[] hiddenShareByLevel = {0.7D, 0.9D, 1D};
     @ConfigDoc(value = "Level from which mobs inside lose their targets.", impact = "Lower values drop targets sooner.")
     int targetDropLevel = 2;
   }

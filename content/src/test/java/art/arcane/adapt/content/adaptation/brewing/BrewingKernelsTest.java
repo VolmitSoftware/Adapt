@@ -21,6 +21,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class BrewingKernelsTest {
   @Test
+  void aTurnAfterTheServerCheckDoesNotRedirectTheBlink() {
+    MotionAbility blink = BrewingKernels.blink(6D, 3);
+    MotionTuning fixed = new MotionTuning(1, Map.of("aimX", 0D, "aimY", 0D, "aimZ", 1D, "distance", 9D));
+    MotionResult first = blink.step(body(Vec3.ZERO, true, false), input(), MotionState.IDLE.withCharges(1), fixed);
+    assertThat(first.velocity()).isEqualTo(new Vec3(0D, 0D, 3D));
+  }
+
+  @Test
   void aCloudBouncesOnlyALandingAfterAFastFall() {
     MotionAbility spring = BrewingKernels.springOnLanding(0.25D, 0.9D);
     MotionResult slow = spring.step(body(new Vec3(0.0D, -0.1D, 0.0D), false, false), input(), MotionState.IDLE,

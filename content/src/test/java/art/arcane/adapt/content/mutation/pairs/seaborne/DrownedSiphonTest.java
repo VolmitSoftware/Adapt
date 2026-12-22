@@ -77,6 +77,26 @@ class DrownedSiphonTest {
     assertThat(death.drops()).noneMatch((ItemRef drop) -> drop.type().equals(Id.minecraft("trident")));
   }
 
+  @Test
+  void theRunesLeaveTheDrownedsHandANextTick() {
+    DrownedSiphon ability = sea.ability(AbilitySlot.SECOND, 1, DrownedSiphon.class);
+    ability.getConfig().chanceByLevel = new double[]{1D, 1D, 1D};
+    FakeLiving drowned = drowned();
+
+    try (SeaborneCueSpy spy = new SeaborneCueSpy()) {
+      sea.bench.adapt.post(new EntityDeathEvent(drowned, sea.bench.player, sea.throwTrident(), sea.bench.player,
+          DamageCause.PROJECTILE, List.of(), 0));
+
+      assertThat(spy.named("drowned_siphon")).isEmpty();
+
+      sea.bench.advance(1);
+
+      SeaborneCueSpy.Sent siphon = spy.named("drowned_siphon").getFirst();
+      assertThat(siphon.args().vector("from", null)).isEqualTo(DrownedSiphon.hand(drowned.location()));
+      assertThat(spy.named("trident_wrench")).isEmpty();
+    }
+  }
+
   private FakeLiving drowned() {
     FakeLiving drowned = sea.bench.world.add(new FakeLiving(Id.minecraft("drowned"), new Loc(sea.bench.world, 3.5D, SignatureBench.Y, 0.5D)));
     drowned.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.tool("trident", 250).enchant("loyalty", 2));

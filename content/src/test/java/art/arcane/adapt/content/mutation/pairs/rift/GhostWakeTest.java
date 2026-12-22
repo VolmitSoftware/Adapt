@@ -40,6 +40,14 @@ class GhostWakeTest {
   }
 
   @Test
+  void pearlsLeaveTheirDecoyAtTheDeparturePoint() {
+    bench.ability("rift", "stealth", AbilitySlot.FIRST, 3);
+    Loc from = bench.player.location();
+    RiftArrivalMoves.pearl(bench, bench.player.location().add(5D, 0D, 0D));
+    assertThat(decoys().activeDecoyAnchor(bench.player.uuid()).location()).isEqualTo(from);
+  }
+
+  @Test
   void aPhaseStepBlinkLeavesADecoyWhereYouStood() {
     bench.ability("rift", "stealth", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("rift", "stealth", AbilitySlot.FIRST, GhostWake.class)).isNotNull();

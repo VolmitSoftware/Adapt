@@ -41,7 +41,7 @@ class SharedStillnessTest {
     pets.handler(SharedStillness.class).onTick();
     pets.bench.advance(2);
 
-    assertThat(wolf.effect(Id.minecraft("absorption")).amplifier()).isZero();
+    assertThat(wolf.effect(Id.minecraft("absorption")).amplifier()).isOne();
   }
 
   @Test

@@ -54,12 +54,12 @@ class PearlStasisTest {
   }
 
   @Test
-  void theFirstLevelLetsThePearlsFlyOnAfterSixSeconds() {
+  void theFirstLevelLetsThePearlsFlyOnAfterTenSeconds() {
     learn(1);
     FakeProjectile pearl = pearl(3.5D);
     swap(false);
 
-    bench.advance(119);
+    bench.advance(199);
     Vec3 stillHeld = pearl.velocity();
     bench.advance(2);
 

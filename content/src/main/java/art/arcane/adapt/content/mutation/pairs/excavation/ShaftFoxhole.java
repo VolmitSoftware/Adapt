@@ -131,7 +131,7 @@ public final class ShaftFoxhole extends PairAbility<ShaftFoxhole.Config> {
   @ConfigDescription("Sneaking at the bottom of your Burrow shaft hides you from hunting mobs.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks of sneaking at the bottom before you meld at levels 1, 2 and 3.", impact = "Lower values hide you sooner.")
-    int[] meldDelayTicksByLevel = {40, 20, 0};
+    int[] meldDelayTicksByLevel = {25, 10, 0};
     @ConfigDoc(value = "Most ticks one meld lasts while you keep still.", impact = "Higher values hide you longer.")
     int meldTicks = 600;
     @ConfigDoc(value = "Blocks around you in which hunting mobs lose you when you meld.", impact = "Higher values shake off mobs from farther away.")

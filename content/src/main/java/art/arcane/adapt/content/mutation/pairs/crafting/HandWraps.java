@@ -14,7 +14,12 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
+import art.arcane.adapt.platform.event.inventory.InventoryCloseEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
+import art.arcane.adapt.platform.event.player.PlayerItemHeldEvent;
+import art.arcane.adapt.platform.event.player.PlayerJoinEvent;
+import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
@@ -69,6 +74,42 @@ public final class HandWraps extends PairAbility<HandWraps.Config> {
         && getActiveLevel(player) > 0) {
       fire(player, null, e.entity().location(), false, e);
     }
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerJoinEvent e) {
+    refresh(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerSwapHandItemsEvent e) {
+    refresh(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerItemHeldEvent e) {
+    refresh(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(InventoryClickEvent e) {
+    refresh(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(InventoryCloseEvent e) {
+    refresh(e.player());
+  }
+
+  /** Redraws the arm wrap from whatever the off hand holds once the event has moved the items. */
+  private static void refresh(PlayerRef player) {
+    AdaptApi.scheduler().runEntity(player, () -> Wraps.show(player, player.inventory().offHand()), 1L);
+  }
+
+  /** The wrap on the arm is the feedback, so punches add no shared pair voice. */
+  @Override
+  public boolean quietVoice() {
+    return true;
   }
 
   @Override

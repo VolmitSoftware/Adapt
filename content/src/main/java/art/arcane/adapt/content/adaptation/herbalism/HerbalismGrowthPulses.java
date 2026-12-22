@@ -5,6 +5,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
 import art.arcane.adapt.api.xp.XpProvenance;
+import art.arcane.adapt.content.adaptation.herbalism.upgraded.Wildgrowth;
 import art.arcane.adapt.content.fx.AuraBeam;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
@@ -13,7 +14,9 @@ import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
@@ -42,6 +45,8 @@ public final class HerbalismGrowthPulses {
   private static final long PULSE_INTERVAL_MILLIS = 850L;
   private static final Rgb AURA_GREEN = Rgb.of(0x9BE07A);
   private static final long IDLE_CHECK_MILLIS = 250L;
+  private static final List<Id> AURA_OWNERS = List.of(HerbalismGrowthAura.ID, Wildgrowth.ID);
+  private static final Map<Id, HerbalismGrowthPulses> AURAS = new ConcurrentHashMap<>();
 
   private final AuraBeam beam;
   private final Adaptation<?> owner;
@@ -64,6 +69,15 @@ public final class HerbalismGrowthPulses {
     /** The pulse a player at {@code level} starts now; it may also do the owner's own pulse work. */
     Pulse plan(PlayerRef player, int level);
 
+    /** The pulse {@link #plan} would start, without doing any of the owner's pulse work. */
+    default Pulse preview(PlayerRef player, int level) {
+      return plan(player, level);
+    }
+
+    /** Runs on the player's thread each time a pulse starts for {@code player} at {@code level}. */
+    default void started(PlayerRef player, int level) {
+    }
+
     boolean grows(PlayerRef player, Id block);
 
     /** Where a pulse for the player is centred. */
@@ -82,6 +96,10 @@ public final class HerbalismGrowthPulses {
   public record Pulse(double radius, int samples, double strength, double foodCost, boolean surfaceOnly) {
   }
 
+  /** A running aura: where it is centred, how far it reaches and the growth stages each sample gives. */
+  public record Aura(Loc center, double radius, double growthScale) {
+  }
+
   /** {@code onGrown} receives the stages each sample grew. */
   public HerbalismGrowthPulses(Adaptation<?> owner, Map<UUID, Long> nextCheckAt, Planner planner,
                                ObjIntConsumer<PlayerRef> onGrown) {
@@ -90,6 +108,28 @@ public final class HerbalismGrowthPulses {
     this.planner = planner;
     this.onGrown = onGrown;
     this.beam = new AuraBeam(owner, AURA_GREEN, 3500L);
+    if (AURA_OWNERS.contains(owner.getId())) {
+      AURAS.put(owner.getId(), this);
+    }
+  }
+
+  /**
+   * The player's running Growth Aura or Wildgrowth: learned, enabled and above its food floor; null when neither runs.
+   */
+  public static @Nullable Aura aura(PlayerRef player) {
+    for (Id id : AURA_OWNERS) {
+      HerbalismGrowthPulses pulses = AURAS.get(id);
+      if (pulses == null || !pulses.owner.isEnabled()) {
+        continue;
+      }
+      int level = pulses.owner.getActiveLevel(player);
+      if (level <= 0 || player.foodLevel() <= pulses.planner.foodFloor(player)) {
+        continue;
+      }
+      Pulse pulse = pulses.planner.preview(player, level);
+      return new Aura(pulses.planner.center(player), pulse.radius(), pulse.strength());
+    }
+    return null;
   }
 
   public boolean hasDemand() {
@@ -197,6 +237,7 @@ public final class HerbalismGrowthPulses {
     pendingPulses.add(id);
     nextCheckAt.put(id, now + PULSE_INTERVAL_MILLIS);
     startGrowthPulse(p, planner.plan(p, level));
+    planner.started(p, level);
     queuePlayer(id);
   }
 

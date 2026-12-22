@@ -25,6 +25,12 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -32,8 +38,6 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
-import art.arcane.adapt.api.viewer.LayerPort;
-import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.content.golem.GolemBody;
 import art.arcane.adapt.content.golem.GolemCapacity;
 import art.arcane.adapt.content.golem.GolemGroupPerks;
@@ -57,10 +61,13 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -74,6 +81,12 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
   private static final Id SPEED = Id.minecraft("speed");
   private static final int SPEED_II_AMPLIFIER = 1;
   private static final int TICKS_PER_SECOND = 20;
+  private static final int ARC_GAP = 40;
+  private static final int ARC_JITTER = 20;
+  private static final int ARC_QUIET = 10;
+  private static final Id COPPER_PLACE = Id.minecraft("block.copper.place");
+  private static final Id COPPER_STEP = Id.minecraft("block.copper.step");
+  private static final Id LIGHTNING_IMPACT = Id.minecraft("entity.lightning_bolt.impact");
   private static final long SWEEP_INTERVAL_MILLIS = 5_000L;
   private static final long MILLIS_PER_SECOND = 1_000L;
   private static final List<PlayerPreference<?>> PREFERENCES = List.of(CommonPreferences.ENABLED, GolemancyPreferences.STATIC_OVERDRIVE);
@@ -85,6 +98,7 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
   private final GolemWorkSpeed.Source overdriveSpeed = new OverdriveSpeed();
   private final Map<UUID, CopperFrameRules.Overdrive> overdrives = new ConcurrentHashMap<>();
   private final Map<UUID, Long> hitOverdriveReady = new ConcurrentHashMap<>();
+  private final Map<UUID, Integer> arcRuns = new ConcurrentHashMap<>();
 
   public GolemCopperFrame() {
     super(ID);
@@ -103,6 +117,7 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
     GolemWorkSpeed.unregister(overdriveSpeed);
     overdrives.clear();
     hitOverdriveReady.clear();
+    arcRuns.clear();
     super.unregister();
   }
 
@@ -266,8 +281,41 @@ public class GolemCopperFrame extends SimpleAdaptation<GolemCopperFrame.Config> 
   }
 
   void boost(MobRef golem, int ticks) {
-    golem.addEffect(EffectInstance.of(SPEED, ticks, SPEED_II_AMPLIFIER).withParticles(!LayerPort.current().show(golem,
-        LayerSpec.of(GolemancyDeclarations.LAYER_OVERDRIVE).forTicks(ticks))));
+    golem.addEffect(EffectInstance.of(SPEED, ticks, SPEED_II_AMPLIFIER));
+    PlayerRef owner = GolemancyRuntime.handle(golem).map((GolemHandle handle) -> AdaptApi.platform().host().player(handle.owner()))
+        .orElse(null);
+    double height = golem.height();
+    cue(golem, new FxCue(GolemancyDeclarations.CUE_COPPER_OVERDRIVE, FxArgs.builder().number("height", height).build()),
+        FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+            .column(Particles.ELECTRIC_SPARK, 8, height)
+            .chord(COPPER_PLACE, 0.7F, 0.8F, LIGHTNING_IMPACT, 0.2F, 1.8F));
+    arcs(golem, owner, ticks);
+  }
+
+  /** Short sparks between the rod and a shoulder, 40 to 60 ticks apart, none in the boost's last 10 ticks. */
+  private void arcs(MobRef golem, @Nullable PlayerRef owner, int ticks) {
+    Integer generation = arcRuns.merge(golem.uuid(), 1, Integer::sum);
+    arc(golem, owner, new Random(golem.uuid().getLeastSignificantBits() ^ System.nanoTime()), generation, 0, ticks);
+  }
+
+  private void arc(MobRef golem, @Nullable PlayerRef owner, Random random, int generation, int at, int ticks) {
+    int next = at + ARC_GAP + random.nextInt(ARC_JITTER + 1);
+    if (next > ticks - ARC_QUIET) {
+      return;
+    }
+    AdaptApi.scheduler().runEntity(golem, () -> {
+      Integer current = arcRuns.get(golem.uuid());
+      if (!golem.isValid() || current == null || current != generation) {
+        return;
+      }
+      double height = golem.height();
+      int side = random.nextBoolean() ? 1 : -1;
+      cue(golem, new FxCue(GolemancyDeclarations.CUE_COPPER_ARC, FxArgs.builder().number("height", height).number("side", side).build()),
+          FxPriority.AMBIENT, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+              .particle(Particles.ELECTRIC_SPARK, 2, 0D, height, 0D, 0.1D, 0D)
+              .sound(COPPER_STEP, 0.15F, 1.6F));
+      arc(golem, owner, random, generation, next, ticks);
+    }, next - at);
   }
 
   static List<GolemStatDelta> frameStats(Config config, GolemBody body, int level) {

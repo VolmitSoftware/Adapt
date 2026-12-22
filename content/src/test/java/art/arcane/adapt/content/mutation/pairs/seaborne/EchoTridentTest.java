@@ -47,6 +47,18 @@ class EchoTridentTest {
   }
 
   @Test
+  void theEchoHitsForFiftyPercentAtTheThirdLevel() {
+    sea.ability(AbilitySlot.FIRST, 3, EchoTrident.class);
+    FakeLiving zombie = sea.zombie(3D);
+
+    sea.tridentHit(sea.throwTrident(), zombie, 10D);
+    double before = zombie.health();
+    sea.bench.advance(10);
+
+    assertThat(before - zombie.health()).isEqualTo(5D, within(1.0E-6D));
+  }
+
+  @Test
   void theEchoLandsThroughTheHurtCooldownTheThrowLeft() {
     sea.ability(AbilitySlot.FIRST, 3, EchoTrident.class);
     HurtCooldownZombie zombie = sea.bench.world.add(new HurtCooldownZombie(
@@ -95,4 +107,20 @@ class EchoTridentTest {
       super.damage(amount, source);
     }
   }
+  @Test
+  void theShadeFliesInBeforeTheEchoAndTheStrikeMarksALivingTarget() {
+    sea.ability(AbilitySlot.FIRST, 1, EchoTrident.class);
+    FakeLiving zombie = sea.zombie(3D);
+
+    try (SeaborneCueSpy spy = new SeaborneCueSpy()) {
+      sea.tridentHit(sea.throwTrident(), zombie, 10D);
+      sea.bench.advance(10);
+
+      SeaborneCueSpy.Sent shade = spy.named("echo_trident").getFirst();
+      assertThat(shade.entity()).isSameAs(zombie);
+      assertThat(shade.args().integer("pre", 0)).isEqualTo(EchoTrident.APPROACH);
+      assertThat(spy.named("echo_strike")).hasSize(1);
+    }
+  }
+
 }

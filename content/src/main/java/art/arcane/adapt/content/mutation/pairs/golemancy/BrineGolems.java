@@ -113,7 +113,7 @@ public final class BrineGolems extends PairAbility<BrineGolems.Config> {
     @ConfigDoc(value = "Regeneration amplifier given to wet golems at levels 1, 2 and 3; 0 is Regeneration I.", impact = "Higher values heal wet golems faster.")
     int[] regenerationByLevel = {0, 0, 1};
     @ConfigDoc(value = "Share of damage wet golems ignore at levels 1, 2 and 3.", impact = "Higher values make wet golems tougher.")
-    double[] reductionByLevel = {0.05D, 0.1D, 0.15D};
+    double[] reductionByLevel = {0.15D, 0.25D, 0.4D};
     @ConfigDoc(value = "Ticks each Regeneration lasts; it is renewed while the golem stays wet.", impact = "Higher values keep healing a while after the golem dries off.")
     int regenerationTicks = 60;
     @ConfigDoc(value = "Blocks from you within which your golems are checked.", impact = "Higher values reach golems farther away.")

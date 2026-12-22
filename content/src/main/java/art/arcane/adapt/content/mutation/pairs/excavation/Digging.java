@@ -1,16 +1,18 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
 import art.arcane.adapt.api.content.SimpleAdaptation;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.world.BonusBreaks;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationBlocks;
+import art.arcane.adapt.content.adaptation.excavation.ShovelInHand;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,14 +29,28 @@ final class Digging {
   /** A player's own shovel break of soft ground: no protection probe and no bonus break from a multi-block dig. */
   static boolean shovelDig(BlockBreakEvent e) {
     PlayerRef player = e.player();
-    return !e.protectionProbe() && !BonusBreaks.isActive(player) && ItemKinds.isShovel(player.inventory().mainHand())
+    return !e.protectionProbe() && !BonusBreaks.isActive(player) && ShovelInHand.resolve(player) != null
         && ExcavationBlocks.isShovelable(e.block().type());
+  }
+
+  /**
+   * A player's own shovel swing on natural soft ground: {@link #shovelDig} on a block not recorded as placed. True once
+   * per swing however many blocks Landshaper carves, since its bonus breaks are not swings.
+   */
+  static boolean naturalSwing(BlockBreakEvent e) {
+    return shovelDig(e) && !XpProvenance.isPlayerPlaced(e.block());
   }
 
   /** A hostile mob nobody tamed: never a player or a pet. */
   static boolean hostile(@Nullable LivingRef target) {
     return target != null && target.isValid() && !target.isDead() && !(target instanceof PlayerRef)
         && target.has(EntityTrait.ENEMY) && target.tameOwner() == null;
+  }
+
+  /** Standing in water, or out in rain that falls where the player stands. */
+  static boolean wet(PlayerRef player) {
+    Loc at = player.location();
+    return player.isInWater() || player.world().isRainingAt(at.blockX(), at.blockY(), at.blockZ());
   }
 
   static boolean sameBlock(BlockRef a, BlockRef b) {

@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.tragoul;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -69,10 +70,20 @@ public final class BriarBlood extends PairAbility<BriarBlood.Config> {
   }
 
   private static boolean inField(PlayerRef player) {
-    return FIELD.contains(player.world().blockAt(player.location().add(0D, 0.1D, 0D)).type());
+    Loc feet = player.location().add(0D, 0.1D, 0D);
+    for (int x = -2; x <= 2; x++) {
+      for (int z = -2; z <= 2; z++) {
+        Loc near = feet.add(x, 0D, z);
+        if (AdaptApi.scheduler().owns(near) && player.world().isChunkLoaded(near.blockX() >> 4, near.blockZ() >> 4)
+            && FIELD.contains(player.world().blockAt(near).type())) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
-  @ConfigDescription("Mobs that hit you while you stand in crops or a berry bush take more back from Thorns.")
+  @ConfigDescription("Crops and berry bushes within two blocks amplify your Thorns damage. Guard the edge of a field without trampling it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Thorns damage in your field, as a multiple of Crimson Tide's Thorns, at levels 1, 2 and 3.", impact = "Higher values make your field more dangerous to fight in.")
     double[] multiplierByLevel = {1.5D, 2D, 2.5D};

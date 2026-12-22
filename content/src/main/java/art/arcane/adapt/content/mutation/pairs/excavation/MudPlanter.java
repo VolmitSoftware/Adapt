@@ -61,7 +61,7 @@ public final class MudPlanter extends PairAbility<MudPlanter.Config> {
     @ConfigDoc(value = "Mudlark's bonus roll chance on a mud or clay dig.", impact = "Higher values find plants more often.")
     double mudlarkChance = 0.25D;
     @ConfigDoc(value = "Share of those rolls that turn up a plant at levels 1, 2 and 3.", impact = "Higher values find plants more often.")
-    double[] shareByLevel = {0.2D, 0.3D, 0.4D};
+    double[] shareByLevel = {0.4D, 0.6D, 0.9D};
     @ConfigDoc(value = "Plants a find can be.", impact = "Changes what turns up.")
     List<String> plants = new ArrayList<>(List.of("sugar_cane", "kelp", "lily_pad"));
   }

@@ -162,6 +162,7 @@ class ServantRolesRuntimeTest extends EngineTestBase {
     for (int slot = 0; slot < roles.size(); slot++) {
       loadout.put(TragoulPreferences.SLOTS.get(slot), roles.get(slot));
     }
+    adaptation.getConfig().servantCapPerLevel = 2D;
     assertThat(raise(7).subList(5, 7)).containsExactly(ServantRole.BERSERKER, ServantRole.BOWMAN);
   }
 

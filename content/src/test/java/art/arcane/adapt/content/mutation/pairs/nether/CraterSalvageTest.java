@@ -73,7 +73,7 @@ class CraterSalvageTest {
 
   private List<BlockRef> rack() {
     List<BlockRef> blocks = new ArrayList<>();
-    for (BlockPos pos : List.of(new BlockPos(3, 61, 0), new BlockPos(5, 61, 0))) {
+    for (BlockPos pos : List.of(new BlockPos(3, 61, 0), new BlockPos(6, 61, 0))) {
       nether.bench.world.set(pos, FakeBlockState.of("netherrack"));
       blocks.add(nether.bench.world.blockAt(pos));
     }

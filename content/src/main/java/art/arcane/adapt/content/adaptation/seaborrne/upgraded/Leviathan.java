@@ -88,6 +88,8 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
 
   private final Map<UUID, LingeringSound> wet = playerState();
   private final Map<UUID, Boolean> inShrine = playerState();
+  /** When each holder's Rain-Fed grace ends, from their last real water or rain contact, epoch millis. */
+  private final Map<UUID, Long> graceUntil = playerState();
   private final SeaborneShrines shrines = new SeaborneShrines();
   private final SeaborneShimmer outline = new SeaborneShimmer(this, (PlayerRef player) -> player.isOnline(),
       (PlayerRef player) -> SeaborneShimmer.color(SeaborneDeepSalvager.OutlineColor.AQUA), (PlayerRef player) -> {
@@ -255,6 +257,7 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
       SeaborneShrines.Shrine shrine = new SeaborneShrines.Shrine(player.uuid(), target.world().uid(), target.x(),
           target.y(), target.z());
       shrines.add(shrine);
+      TideShrine.choose(player, shrine);
       showShrine(player, shrine, level);
       cue(player, MutationCue.WORK);
       return;
@@ -285,7 +288,28 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
     return shrines.of(player.uuid());
   }
 
-  private SeaborneShrines.Shrine shrineAt(BlockRef block) {
+  /** Leviathan's regeneration amplifier while wet at the player's level; -1 without Leviathan. */
+  public int wetAmplifier(PlayerRef player) {
+    int level = getActiveLevel(player);
+    return level <= 0 ? -1 : getRegenAmplifier(level);
+  }
+
+  /**
+   * When the player's Rain-Fed grace ends, epoch millis: their last real water or rain contact seen by Leviathan plus
+   * Rain-Fed's grace at the level they hold or are lent. 0 without Leviathan or a grace.
+   */
+  public long wetUntil(UUID player) {
+    Long until = graceUntil.get(player);
+    return until == null ? 0L : until;
+  }
+
+  /** Leviathan's swim efficiency at the player's level; 0 without Leviathan. */
+  public double swimEfficiency(PlayerRef player) {
+    int level = getActiveLevel(player);
+    return level <= 0 ? 0D : getSwimEfficiency(level);
+  }
+
+  SeaborneShrines.Shrine shrineAt(BlockRef block) {
     return shrineBlock(block) ? shrines.at(block) : null;
   }
 
@@ -443,9 +467,10 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
         SeaborneSwim.removeBoost(this, player);
       }
     }
+    long now = System.currentTimeMillis();
+    refreshGrace(player, now);
     refreshWet(player, level);
     refreshShrine(player, level, submerged);
-    long now = System.currentTimeMillis();
     SeaborneTidalWard ward = lentOriginal(SeaborneTidalWard.class, player);
     if (ward != null) {
       ward.refresh(player, now, getInterval() / 1000D);
@@ -484,8 +509,33 @@ public class Leviathan extends SkillUpgrade<Leviathan.Config> {
     }
   }
 
+  private void refreshGrace(PlayerRef player, long now) {
+    if (!SeaborneWet.inWaterOrRain(player)) {
+      return;
+    }
+    long grace = rainFedGrace(player);
+    if (grace > 0L) {
+      graceUntil.put(player.uuid(), now + grace);
+    } else {
+      graceUntil.remove(player.uuid());
+    }
+  }
+
+  private long rainFedGrace(PlayerRef player) {
+    if (getSkill() == null) {
+      return 0L;
+    }
+    for (Adaptation<?> original : getSkill().getAdaptations()) {
+      if (original instanceof SeaborneRainFed fed) {
+        return SeaborneWet.rainFedGraceMillis(fed, player);
+      }
+    }
+    return 0L;
+  }
+
   private void release(PlayerRef player) {
     stopWet(player.uuid());
+    graceUntil.remove(player.uuid());
     leaveShrine(player);
     SeaborneSwim.removeBoost(this, player);
     SeaborneBreath.remove(this, player);

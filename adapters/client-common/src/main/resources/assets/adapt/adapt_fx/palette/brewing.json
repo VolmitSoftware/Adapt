@@ -1,6 +1,6 @@
 {
   "skill": "adapt:brewing",
-  "color": "#D581C7",
+  "color": "#DDEEFF",
   "swaps": [
     {
       "vanilla": "minecraft:entity_effect",

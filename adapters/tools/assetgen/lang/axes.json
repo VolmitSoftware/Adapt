@@ -5,9 +5,6 @@
     "entity.adapt.felled_tree": "Felled Tree",
     "key.adapt.axes.ground_smash": "Ground Smash",
     "key.category.adapt.axes": "Adapt: Axes",
-    "subtitles.adapt.axes.trunk_crack": "Trunk cracks",
-    "subtitles.adapt.axes.trunk_land": "Tree lands",
-    "subtitles.adapt.axes.whirl": "Axe whirls",
-    "item.adapt.sap_bottle.desc": "Fills with sap as you chop logs"
+    "subtitles.adapt.axes.whirl": "Axe whirls"
   }
 }

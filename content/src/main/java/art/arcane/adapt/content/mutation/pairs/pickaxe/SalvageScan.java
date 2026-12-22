@@ -61,7 +61,7 @@ public final class SalvageScan extends PairAbility<SalvageScan.Config> {
   @ConfigDescription("A Quarry Sense scan under water also outlines sunken chests and barrels.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most containers outlined at levels 1, 2 and 3.", impact = "Higher values show more of a wreck.")
-    int[] containersByLevel = {3, 4, 6};
+    int[] containersByLevel = {4, 7, 10};
     @ConfigDoc(value = "Radius of the container scan in blocks.", impact = "Higher values find wrecks farther away but scan more blocks.")
     int radius = 24;
     @ConfigDoc(value = "Ticks the container outlines last.", impact = "Higher values keep them shown longer.")

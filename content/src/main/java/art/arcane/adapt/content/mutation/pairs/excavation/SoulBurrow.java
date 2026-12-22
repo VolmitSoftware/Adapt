@@ -102,6 +102,6 @@ public final class SoulBurrow extends PairAbility<SoulBurrow.Config> {
   @ConfigDescription("A Burrow into soul sand or soul soil hides you from fire and ghasts while you stay in it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Milliseconds the soul shaft hides you at levels 1, 2 and 3.", impact = "Higher values keep you hidden longer.")
-    long[] lastsMillisByLevel = {5000L, 10000L, 15000L};
+    long[] lastsMillisByLevel = {12_000L, 24_000L, 45_000L};
   }
 }

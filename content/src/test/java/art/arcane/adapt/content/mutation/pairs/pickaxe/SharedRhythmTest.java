@@ -39,6 +39,13 @@ class SharedRhythmTest {
   }
 
   @Test
+  void aNaturalOreStrikePaysOutWithoutARepairRoll() {
+    bench.kit.learn("pickaxe", "excavation", AbilitySlot.THIRD, 3);
+    PickaxeKit.mine(bench, bench.world.set(2, 58, 2, "diamond_ore").blockAt(2, 58, 2));
+    assertThat(bench.player.inventory().item(1).damage()).isEqualTo(18);
+  }
+
+  @Test
   void aRepairOfThePickaxeHalfMendsTheShovel() {
     bench.kit.learn("pickaxe", "excavation", AbilitySlot.THIRD, 1);
 

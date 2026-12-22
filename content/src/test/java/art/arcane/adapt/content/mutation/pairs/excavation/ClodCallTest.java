@@ -49,7 +49,7 @@ class ClodCallTest {
   }
 
   @Test
-  void aClodSendsYourNearestPetAtTheMobAndMarksIt() {
+  void aClodSendsYourTwoNearestPetsAtTheMobAndMarksIt() {
     FakeLiving zombie = learn(1);
     DigMob near = DigMob.pet(bench.platform, bench.player, 2.5D, 0.5D);
     DigMob far = DigMob.pet(bench.platform, bench.player, 8.5D, 0.5D);
@@ -57,8 +57,8 @@ class ClodCallTest {
     Ground.clodAt(bench, zombie, "dirt");
 
     assertThat(near.target()).isSameAs(zombie);
-    assertThat(far.target()).isNull();
-    assertThat(zombie.effect(Id.minecraft("glowing")).durationTicks()).isEqualTo(60);
+    assertThat(far.target()).isSameAs(zombie);
+    assertThat(zombie.effect(Id.minecraft("glowing")).durationTicks()).isEqualTo(120);
     assertThat(zombie.isGlowing()).isFalse();
   }
 

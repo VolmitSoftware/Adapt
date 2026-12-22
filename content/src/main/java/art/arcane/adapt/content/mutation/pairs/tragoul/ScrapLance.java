@@ -133,7 +133,7 @@ public final class ScrapLance extends LanceAbility<ScrapLance.Config> {
   @ConfigDescription("A kill fires the dead mob's weapon or armor as a lance for more damage, salvaged where it lands from level 2.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra lance damage over Corpse Lances at levels 1, 2 and 3.", impact = "Higher values make scrap lances hit harder.")
-    double[] bonusByLevel = {0.15D, 0.3D, 0.5D};
+    double[] bonusByLevel = {0.25D, 0.5D, 0.75D};
     @ConfigDoc(value = "Lowest level at which the scrap breaks into Deconstruction's materials where it lands.", impact = "Lower values bring the salvage sooner.")
     int salvageLevel = 2;
 

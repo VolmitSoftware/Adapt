@@ -13,50 +13,67 @@ import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.viewer.MarkPort;
-import art.arcane.adapt.api.viewer.MarkStyle;
-import art.arcane.adapt.api.world.DestroySpeedPort;
+import art.arcane.adapt.api.world.BuildBatch;
+import art.arcane.adapt.api.world.BuildBatches;
+import art.arcane.adapt.api.world.BuildResult;
+import art.arcane.adapt.content.adaptation.architect.ArchitectChalkLine;
+import art.arcane.adapt.content.adaptation.architect.ArchitectPlacement;
+import art.arcane.adapt.content.adaptation.architect.upgraded.MasterBuilder;
+import art.arcane.adapt.content.adaptation.architect.upgraded.Skyhook;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingBooks;
 import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
+import art.arcane.adapt.content.mutation.pairs.MutationStore;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
-import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
-import art.arcane.adapt.platform.event.block.BlockDamageEvent;
+import art.arcane.adapt.platform.event.block.BlockBurnEvent;
 import art.arcane.adapt.platform.event.block.BlockExplodeEvent;
+import art.arcane.adapt.platform.event.block.BlockIgniteEvent;
 import art.arcane.adapt.platform.event.block.BlockPlaceEvent;
+import art.arcane.adapt.platform.event.entity.EntityChangeBlockEvent;
 import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
-import art.arcane.adapt.platform.event.inventory.InventoryClickEvent;
-import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
-import org.jetbrains.annotations.Nullable;
+import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Enchanting leading Architect, first ability: a Blast Protection or Unbreaking book clicked onto a stack of building
- * blocks wards the blocks you place from it, against explosions or against anyone else mining them quickly.
+ * Enchanting leading Architect, first ability: the blocks Builder's Wand faces, Chalk Line fills and Mason's Template
+ * stamps place are warded against mob explosions, fire and endermen, for a level cost per block count. Wards hold per
+ * player up to a cap, the oldest lapsing first.
  */
 public final class WardedMasonry extends PairAbility<WardedMasonry.Config> {
-  private static final Rgb BLAST_RUNE = new Rgb(255, 150, 80);
-  private static final Rgb STURDY_RUNE = new Rgb(140, 180, 255);
-  private static final Id BLAST_PROTECTION = Id.minecraft("blast_protection");
-  private static final Id UNBREAKING = Id.minecraft("unbreaking");
-  private static final Id MINING_FATIGUE = Id.minecraft("mining_fatigue");
-  private static final String BLAST = "blast";
-  private static final String STURDY = "sturdy";
   private static final DataKey<String> WARD = DataKey.adapt("enchanting-ward", DataCodecs.STRING);
-  private static final DataKey<String> OWNER = DataKey.adapt("enchanting-ward-owner", DataCodecs.STRING);
-  private static final AtomicReference<Subscription> SPEED_HOOK = new AtomicReference<>();
-  private static volatile float sturdySpeed = 0.3F;
+  private static final int LONGS_PER_SPOT = 3;
+  private static final int LEDGER_BYTES = 1 << 20;
+  private static final List<BlockFace> TOUCHING = List.of(BlockFace.UP, BlockFace.DOWN, BlockFace.NORTH, BlockFace.SOUTH,
+      BlockFace.EAST, BlockFace.WEST);
+  private static final Set<Id> BUILDERS = Set.of(ArchitectPlacement.ID, MasterBuilder.ID, ArchitectChalkLine.ID, Skyhook.ID);
+
+  private final MutationStore.PlayerSlot<long[]> ledgerSlot = MutationStore.player(this, "wards", DataCodecs.LONG_ARRAY, LEDGER_BYTES);
+  private final MutationStore.PlayerSlot<Integer> prepaidSlot = MutationStore.player(this, "prepaid", DataCodecs.INT, 8);
+  private final Map<UUID, Ledger> ledgers = new ConcurrentHashMap<>();
+  private Subscription placedHook = Subscription.NONE;
 
   public WardedMasonry(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("stone_bricks"));
@@ -64,145 +81,334 @@ public final class WardedMasonry extends PairAbility<WardedMasonry.Config> {
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, byLevel(getConfig().blocksPerBookByLevel, level), 1);
-  }
-
-  @Handle(priority = EventPriority.HIGH)
-  public void on(InventoryClickEvent e) {
-    PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !EnchantingPairKit.isBookClick(e)
-        || !AdaptApi.platform().host().items().isBlock(e.currentItem().type()) || ward(e.cursor()) == null) {
-      return;
-    }
-    fire(player, null, player.location(), false, e);
+    statLore(v, byLevel(getConfig().capByLevel, level), 1);
+    statLore(v, byLevel(getConfig().blocksPerLevelByLevel, level), 2);
+    statLore(v, onOff(level >= getConfig().handPlacedAtLevel), 3);
   }
 
   @Override
-  public Outcome run(BlockUse use) {
-    InventoryClickEvent e = context(InventoryClickEvent.class);
-    String ward = e == null ? null : ward(e.cursor());
-    if (ward == null || e.currentItem().amount() > byLevel(getConfig().blocksPerBookByLevel, use.level())) {
-      return Outcome.MISSED;
+  protected void onRuntimeActivated() {
+    placedHook = BuildBatches.onPlaced(this::placed);
+  }
+
+  @Override
+  public void unregister() {
+    placedHook.cancel();
+    placedHook = Subscription.NONE;
+    super.unregister();
+  }
+
+  /** A pending ward: the blocks to ward and whether a build tool or a hand placed them. */
+  private record Placed(List<BlockRef> blocks) {
+  }
+
+  private void placed(BuildBatch batch, BuildResult result) {
+    PlayerRef player = batch.player();
+    if (!isRuntimeRegistered() || !batch.paid() || !BUILDERS.contains(batch.owner().getId()) || result.blocks().isEmpty()
+        || getActiveLevel(player) <= 0) {
+      return;
     }
-    ItemRef warded = e.currentItem().copy();
-    warded.data().set(WARD, ward);
-    warded.setGlintOverride(true);
-    e.setCancelled(true);
-    e.setCurrentItem(warded);
-    e.setCursor(AdaptApi.platform().host().items().empty());
-    EnchantingCues.play(this, use.player().eyeLocation(), EnchantingDeclarations.CUE_WARD_INSCRIBE, EnchantingCues.facing(use.player()), FxPriority.TRANSITION, use.player(),
-        (FxEmitter fx) -> fx
-            .particle(Particles.ENCHANT, 10, 0, 0, 0, 0.5D, 0.05D)
-            .sound(Sounds.BLOCK_ENCHANTMENT_TABLE_USE, 0.8F, 0.9F));
-    return Outcome.INSTANT;
+    fire(player, null, centre(result.blocks()), false, new Placed(result.blocks()));
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockPlaceEvent e) {
-    ItemRef placed = e.itemInHand();
-    String ward = placed == null ? null : placed.data().get(WARD);
-    if (ward != null) {
-      e.block().data().set(WARD, ward);
-      e.block().data().set(OWNER, e.player().uuid().toString());
-      showWard(e.player(), e.block(), ward);
+    if (e.isCancelled() || getActiveLevel(e.player()) < getConfig().handPlacedAtLevel) {
+      return;
+    }
+    fire(e.player(), null, e.block().center(), false, new Placed(List.of(e.block())));
+  }
+
+  @Override
+  public Outcome run(BlockUse use) {
+    Placed placed = context(Placed.class);
+    if (placed == null) {
+      return Outcome.MISSED;
+    }
+    List<BlockRef> warded = ward(use.player(), placed.blocks(), use.level());
+    if (warded.isEmpty()) {
+      return Outcome.MISSED;
+    }
+    double radius = 0.5D;
+    Loc centre = centre(warded);
+    for (BlockRef block : warded) {
+      radius = Math.max(radius, block.center().position().distance(centre.position()) + 0.5D);
+    }
+    double reach = Math.min(radius, getConfig().shimmerRadiusCap);
+    EnchantingCues.play(this, centre, EnchantingDeclarations.CUE_WARD_INSCRIBE,
+        FxArgs.builder().number("radius", reach).integer("count", Math.min(warded.size(), getConfig().shimmerCountCap)).build(),
+        FxPriority.TRANSITION, use.player(),
+        (FxEmitter fx) -> fx.particle(Particles.ENCHANT, Math.min(warded.size(), getConfig().shimmerCountCap), reach * 0.5D, 0.3D,
+            reach * 0.5D, 0.4D, 0.05D));
+    return Outcome.QUIET;
+  }
+
+  private List<BlockRef> ward(PlayerRef player, List<BlockRef> blocks, int level) {
+    int perLevel = Math.max(1, byLevel(getConfig().blocksPerLevelByLevel, level));
+    int cap = Math.max(1, byLevel(getConfig().capByLevel, level));
+    Ledger ledger = ledger(player);
+    int credit = prepaidSlot.getOr(player, () -> 0);
+    List<BlockRef> warded = new ArrayList<>(blocks.size());
+    String owner = player.uuid().toString();
+    for (BlockRef block : blocks) {
+      if (block.isAir()) {
+        continue;
+      }
+      if (credit <= 0) {
+        if (!EnchantingBooks.spendLevels(player, 1)) {
+          break;
+        }
+        credit = perLevel;
+      }
+      credit--;
+      block.data().set(WARD, owner);
+      ledger.add(new Spot(block.world().uid(), block.pos().asLong()));
+      warded.add(block);
+    }
+    while (ledger.size() > cap) {
+      lapse(ledger.removeOldest(), owner);
+    }
+    prepaidSlot.set(player, credit);
+    save(player, ledger);
+    return warded;
+  }
+
+  private static void lapse(Spot spot, String owner) {
+    WorldRef world = AdaptApi.platform().host().world(spot.world());
+    BlockPos pos = BlockPos.fromLong(spot.pos());
+    if (world == null || !world.isChunkLoaded(pos.x() >> 4, pos.z() >> 4)) {
+      return;
+    }
+    BlockRef block = world.blockAt(pos);
+    if (block.hasData() && owner.equals(block.data().get(WARD))) {
+      block.data().remove(WARD);
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockBreakEvent e) {
-    if (e.block().data().has(WARD)) {
-      String owner = e.block().data().get(OWNER);
-      e.block().data().remove(WARD);
-      e.block().data().remove(OWNER);
-      if (owner != null) {
-        MarkPort.current().clearViewerKey(EnchantingDeclarations.MARK_CHANNEL_WARDS, key(e.block()), UUID.fromString(owner));
+    BlockRef block = e.block();
+    if (!block.hasData() || !block.data().has(WARD)) {
+      return;
+    }
+    String owner = block.data().get(WARD);
+    block.data().remove(WARD);
+    try {
+      Ledger ledger = ledgers.get(UUID.fromString(owner));
+      if (ledger != null) {
+        ledger.remove(new Spot(block.world().uid(), block.pos().asLong()));
+      }
+    } catch (IllegalArgumentException ignored) {
+      // A ward written by something else carries no owner we can find.
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityExplodeEvent e) {
+    if (e.blocks().isEmpty() || !(getConfig().wardsResistPlayerExplosives || mobCaused(e.entity()))) {
+      return;
+    }
+    flash(e.blocks());
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(BlockExplodeEvent e) {
+    if (e.blocks().isEmpty() || !getConfig().wardsResistPlayerExplosives) {
+      return;
+    }
+    flash(e.blocks());
+  }
+
+  /** Drops every warded block from {@code blocks}, flashing glyphs on the first few. */
+  private void flash(List<BlockRef> blocks) {
+    int shown = 0;
+    Iterator<BlockRef> each = blocks.iterator();
+    while (each.hasNext()) {
+      BlockRef block = each.next();
+      if (!warded(block)) {
+        continue;
+      }
+      each.remove();
+      if (shown++ < getConfig().flashCap) {
+        flashAt(block, shown == 1);
       }
     }
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void on(EntityExplodeEvent e) {
-    e.blocks().removeIf(WardedMasonry::blastWarded);
+  private void flashAt(BlockRef block, boolean voiced) {
+    EnchantingCues.play(this, block.center(), EnchantingDeclarations.CUE_WARD_FLASH,
+        FxArgs.builder().flag("voice", voiced).build(), FxPriority.COMBAT, null,
+        (FxEmitter fx) -> {
+          fx.particle(Particles.ENCHANT, 6, 0.4D, 0.4D, 0.4D, 0.5D, 0.05D);
+          if (voiced) {
+            fx.sound(Sounds.BLOCK_AMETHYST_BLOCK_CHIME, 0.7F, 1.2F);
+          }
+        });
   }
 
-  @Handle(priority = EventPriority.LOWEST)
-  public void on(BlockExplodeEvent e) {
-    e.blocks().removeIf(WardedMasonry::blastWarded);
+  @Handle(priority = EventPriority.HIGH)
+  public void on(BlockBurnEvent e) {
+    if (warded(e.block())) {
+      e.setCancelled(true);
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(BlockIgniteEvent e) {
+    if (e.player() != null || e.cause() == BlockIgniteEvent.Cause.FLINT) {
+      return;
+    }
+    if (warded(e.block())) {
+      e.setCancelled(true);
+      return;
+    }
+    for (BlockFace face : TOUCHING) {
+      if (warded(e.block().relative(face))) {
+        e.setCancelled(true);
+        return;
+      }
+    }
+  }
+
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityChangeBlockEvent e) {
+    if (changesWarded(e.entity()) && warded(e.block())) {
+      e.setCancelled(true);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
-  public void on(BlockDamageEvent e) {
-    BlockRef block = e.block();
-    if (!STURDY.equals(block.data().get(WARD)) || e.player().uuid().toString().equals(block.data().get(OWNER))) {
-      return;
+  public void on(PlayerQuitEvent e) {
+    Ledger ledger = ledgers.remove(e.player().uuid());
+    if (ledger != null && ledger.dirty) {
+      ledgerSlot.set(e.player(), ledger.encode());
     }
-    e.setInstaBreak(false);
-    if (speedHooked()) {
-      return;
-    }
-    e.player().addEffect(EffectInstance.of(MINING_FATIGUE, getConfig().fatigueTicks, getConfig().fatigueAmplifier));
   }
 
-  /**
-   * Whether a sturdy ward slows other miners through the destroy-speed hook, so the crack speed is the same on client
-   * and server and no Mining Fatigue is given.
-   */
-  private boolean speedHooked() {
-    DestroySpeedPort port = DestroySpeedPort.current();
-    if (!port.available()) {
+  private boolean mobCaused(EntityRef source) {
+    if (!contains(getConfig().mobExplosionTypes, source.type())) {
       return false;
     }
-    sturdySpeed = (float) Math.max(0D, getConfig().sturdySpeedFactor);
-    if (SPEED_HOOK.get() == null) {
-      Subscription subscription = port.onDestroySpeed(WardedMasonry::wardedSpeed);
-      if (!SPEED_HOOK.compareAndSet(null, subscription)) {
-        subscription.cancel();
+    return !(source instanceof ProjectileRef projectile) || !(projectile.shooter() instanceof PlayerRef);
+  }
+
+  private boolean changesWarded(EntityRef entity) {
+    return contains(getConfig().mobChangerTypes, entity.type());
+  }
+
+  private static boolean contains(String[] paths, Id type) {
+    for (String path : paths) {
+      if (path.equals(type.path())) {
+        return true;
       }
     }
-    return true;
+    return false;
   }
 
-  private static float wardedSpeed(PlayerRef breaker, BlockRef block, float speed) {
-    if (!block.hasData() || !STURDY.equals(block.data().get(WARD))
-        || breaker.uuid().toString().equals(block.data().get(OWNER))) {
-      return speed;
+  private static boolean warded(BlockRef block) {
+    return block.hasData() && block.data().has(WARD);
+  }
+
+  private static Loc centre(List<BlockRef> blocks) {
+    double x = 0D;
+    double y = 0D;
+    double z = 0D;
+    for (BlockRef block : blocks) {
+      x += block.x();
+      y += block.y();
+      z += block.z();
     }
-    return speed * sturdySpeed;
+    BlockRef first = blocks.get(0);
+    int count = blocks.size();
+    return first.center().add(x / count - first.x(), y / count - first.y(), z / count - first.z());
   }
 
-  /** A faint rune overlay on the warded block, drawn for its owner alone. */
-  private static void showWard(PlayerRef owner, BlockRef block, String ward) {
-    MarkPort marks = MarkPort.current();
-    if (marks.renders(owner)) {
-      marks.box(EnchantingDeclarations.MARK_CHANNEL_WARDS, key(block), owner, block.location(), new Vec3(1D, 1D, 1D),
-          MarkStyle.outline(BLAST.equals(ward) ? BLAST_RUNE : STURDY_RUNE).filled(0.08F), 0);
+  private Ledger ledger(PlayerRef player) {
+    return ledgers.computeIfAbsent(player.uuid(), (UUID ignored) -> Ledger.decode(ledgerSlot.get(player)));
+  }
+
+  private void save(PlayerRef player, Ledger ledger) {
+    if (ledgerSlot.set(player, ledger.encode())) {
+      ledger.dirty = false;
     }
   }
 
-  private static String key(BlockRef block) {
-    return block.world().name() + ":" + block.x() + "," + block.y() + "," + block.z();
+  private record Spot(UUID world, long pos) {
   }
 
-  private static boolean blastWarded(BlockRef block) {
-    return block.hasData() && BLAST.equals(block.data().get(WARD));
-  }
+  /** A player's warded blocks, oldest first. */
+  private static final class Ledger {
+    private final LinkedHashSet<Spot> spots = new LinkedHashSet<>();
+    private boolean dirty;
 
-  private static @Nullable String ward(ItemRef book) {
-    if (book.storedEnchantments().containsKey(BLAST_PROTECTION)) {
-      return BLAST;
+    synchronized void add(Spot spot) {
+      spots.remove(spot);
+      spots.add(spot);
+      dirty = true;
     }
-    return book.storedEnchantments().containsKey(UNBREAKING) ? STURDY : null;
+
+    synchronized void remove(Spot spot) {
+      dirty |= spots.remove(spot);
+    }
+
+    synchronized int size() {
+      return spots.size();
+    }
+
+    synchronized Spot removeOldest() {
+      Iterator<Spot> oldest = spots.iterator();
+      Spot spot = oldest.next();
+      oldest.remove();
+      dirty = true;
+      return spot;
+    }
+
+    synchronized long[] encode() {
+      long[] packed = new long[spots.size() * LONGS_PER_SPOT];
+      int i = 0;
+      for (Spot spot : spots) {
+        packed[i++] = spot.world().getMostSignificantBits();
+        packed[i++] = spot.world().getLeastSignificantBits();
+        packed[i++] = spot.pos();
+      }
+      return packed;
+    }
+
+    static Ledger decode(long[] packed) {
+      Ledger ledger = new Ledger();
+      if (packed == null) {
+        return ledger;
+      }
+      Set<Spot> seen = new HashSet<>();
+      for (int i = 0; i + LONGS_PER_SPOT <= packed.length; i += LONGS_PER_SPOT) {
+        Spot spot = new Spot(new UUID(packed[i], packed[i + 1]), packed[i + 2]);
+        if (seen.add(spot)) {
+          ledger.spots.add(spot);
+        }
+      }
+      return ledger;
+    }
   }
 
-  @ConfigDescription("Blast Protection or Unbreaking books clicked onto building blocks ward the blocks you place.")
+  @ConfigDescription("Blocks your Architect tools place are warded against mob explosions, fire and endermen.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Blocks one book wards at levels 1, 2 and 3.", impact = "Higher values ward bigger stacks.")
-    int[] blocksPerBookByLevel = {16, 32, 64};
-    @ConfigDoc(value = "Ticks of Mining Fatigue an Unbreaking ward gives anyone else who starts mining it.", impact = "Higher values slow them longer.")
-    int fatigueTicks = 60;
-    @ConfigDoc(value = "Mining Fatigue amplifier an Unbreaking ward gives; 0 is Mining Fatigue I, about three times slower.", impact = "Higher values slow them more.")
-    int fatigueAmplifier = 0;
-    @ConfigDoc(value = "Share of normal mining speed anyone else gets on an Unbreaking-warded block where the game can slow the break directly.", impact = "Lower values make warded blocks slower to mine.")
-    double sturdySpeedFactor = 0.3D;
+    @ConfigDoc(value = "Most warded blocks per player at levels 1, 2 and 3; past it the oldest ward lapses first.", impact = "Higher values keep more of a build warded.")
+    int[] capByLevel = {4096, 8192, 16384};
+    @ConfigDoc(value = "Blocks one experience level of cost wards at levels 1, 2 and 3.", impact = "Higher values make warding cheaper.")
+    int[] blocksPerLevelByLevel = {256, 192, 128};
+    @ConfigDoc(value = "Ability level from which blocks you place by hand are warded too.", impact = "Lower values ward hand placements sooner.")
+    int handPlacedAtLevel = 3;
+    @ConfigDoc(value = "Whether wards also hold against player-lit TNT, TNT minecarts, end crystals, beds and respawn anchors.", impact = "On makes bases proof against player explosives too.")
+    boolean wardsResistPlayerExplosives = false;
+    @ConfigDoc(value = "Entity types whose explosions never break a ward; a fireball only counts when no player shot it.", impact = "Adding a type makes its blasts harmless to wards.")
+    String[] mobExplosionTypes = {"creeper", "wither", "wither_skull", "fireball"};
+    @ConfigDoc(value = "Entity types that cannot lift or smash a warded block.", impact = "Adding a type keeps it away from wards.")
+    String[] mobChangerTypes = {"enderman", "wither"};
+    @ConfigDoc(value = "Most warded blocks that flash glyphs in one blast.", impact = "Higher values draw more flashes per blast.")
+    int flashCap = 6;
+    @ConfigDoc(value = "Widest the placement shimmer spreads, in blocks.", impact = "Higher values let the shimmer cover bigger builds.")
+    double shimmerRadiusCap = 8D;
+    @ConfigDoc(value = "Most glints one placement shimmer draws.", impact = "Higher values draw a denser shimmer.")
+    int shimmerCountCap = 12;
   }
 }

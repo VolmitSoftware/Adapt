@@ -3,37 +3,61 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
-import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.world.TimePort;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAccelerate;
 import art.arcane.adapt.content.adaptation.chronos.ChronosAura;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemMode;
+import art.arcane.adapt.content.golem.GolemancyRuntime;
+import art.arcane.adapt.content.golem.NodeType;
+import art.arcane.adapt.content.golem.node.NodeArea;
+import art.arcane.adapt.content.golem.node.NodeCuboid;
+import art.arcane.adapt.content.golem.node.NodeIndex;
+import art.arcane.adapt.content.golem.node.NodeKey;
+import art.arcane.adapt.content.golem.node.NodeRecord;
+import art.arcane.adapt.content.golem.node.NodeService;
+import art.arcane.adapt.content.mutation.pairs.ActivityClock;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.GolemancyDeclarations;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BrewingStandRef;
 import art.arcane.adapt.platform.world.FurnaceRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Golemancy leading Chronos, first ability: your golems at work carry a small Accelerate aura. Crops, furnaces,
- * smokers and brewing stands near a working golem advance as if you stood there.
+ * Golemancy leading Chronos, first ability: every golem in Work mode runs its node's whole work area in fast time while
+ * its owner is online, in range and active. Crops, saplings, furnaces, smokers, blast furnaces and brewing stands in the
+ * area tick faster; where the owner's own Accelerate aura already runs a block faster, the higher speed applies.
  */
 public final class TickKeeper extends PairAbility<TickKeeper.Config> {
   private static final int PULSE_TICKS = 20;
+  private static final String SAPLING_SUFFIX = "_sapling";
+
   public TickKeeper(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("repeater"));
     setInterval(1000);
@@ -41,12 +65,17 @@ public final class TickKeeper extends PairAbility<TickKeeper.Config> {
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
-    statLore(v, Format.pc(byLevel(getConfig().rateByLevel, level), 0), 2);
+    statLore(v, Format.f(byLevel(getConfig().speedByLevel, level), 0) + "x", 1);
+    statLore(v, Format.f(getConfig().ownerRange, 0), 2);
   }
 
   @Override
   public boolean paysOut() {
+    return true;
+  }
+
+  @Override
+  public boolean quietVoice() {
     return true;
   }
 
@@ -73,92 +102,164 @@ public final class TickKeeper extends PairAbility<TickKeeper.Config> {
 
   @Override
   public Outcome run(BlockUse use) {
-    ChronosAccelerate accelerate = owned(ChronosAccelerate.ID, ChronosAccelerate.class);
-    if (accelerate == null || !accelerate.isEnabled()) {
+    PlayerRef owner = use.player();
+    if (!ActivityClock.active(owner, getConfig().idleLimitMillis)) {
       return Outcome.MISSED;
     }
-    PlayerRef owner = use.player();
-    List<GolemHandle> workers = Golems.near(owner, getConfig().radius, (GolemHandle h) -> h.state().mode() == GolemMode.WORK);
-    int accelerateLevel = Mutations.level(accelerate, (Adaptation<?> held) -> held.getActiveLevel(owner));
-    double rate = byLevel(getConfig().rateByLevel, use.level());
-    double cookBoost = accelerate.getCookBoostFraction(accelerateLevel) * rate;
-    double growChance = accelerate.getGrowChance(accelerateLevel) * rate;
-    int radius = Math.max(1, (int) Math.round(byLevel(getConfig().radiusByLevel, use.level())));
-    int advanced = 0;
-    for (GolemHandle golem : workers.subList(0, Math.min(workers.size(), getConfig().maxGolems))) {
-      advanced += sweep(owner, golem.entity().location(), radius, rate, cookBoost, growChance);
+    NodeService service = GolemancyRuntime.nodes().orElse(null);
+    if (service == null) {
+      return Outcome.MISSED;
     }
-    return advanced > 0 ? Outcome.INSTANT : Outcome.MISSED;
-  }
-
-  /** Advances every station and rolls every crop in the box around {@code center}; returns how many moved. */
-  private int sweep(PlayerRef owner, Loc center, int radius, double rate, double cookBoost, double growChance) {
-    WorldRef world = center.world();
-    if (world == null) {
-      return 0;
-    }
+    double speed = byLevel(getConfig().speedByLevel, use.level());
+    ChronosAccelerate accelerate = owned(ChronosAccelerate.ID, ChronosAccelerate.class);
+    accelerate = accelerate != null && accelerate.isEnabled() ? accelerate : null;
+    Loc here = owner.location();
+    Set<NodeKey> done = new HashSet<>();
     int advanced = 0;
-    int visited = 0;
-    for (int dy = -1; dy <= 1; dy++) {
-      for (int dx = -radius; dx <= radius; dx++) {
-        for (int dz = -radius; dz <= radius; dz++) {
-          if (visited++ >= getConfig().maxBlocksPerGolem) {
-            return advanced;
-          }
-          int x = center.blockX() + dx;
-          int z = center.blockZ() + dz;
-          if (world.isChunkLoaded(x >> 4, z >> 4) && AdaptApi.scheduler().owns(world, x >> 4, z >> 4)
-              && advance(owner, world.blockAt(x, center.blockY() + dy, z), rate, cookBoost, growChance)) {
-            advanced++;
+    for (GolemHandle golem : Golems.near(owner.uuid(), here, getConfig().ownerRange,
+        (GolemHandle h) -> h.state().mode() == GolemMode.WORK)) {
+      Loc at = golem.entity().location();
+      for (NodeIndex.Entry node : nodesOf(service.index(), owner, at)) {
+        if (done.add(node.key())) {
+          int count = sweep(owner, accelerate, node, speed);
+          advanced += count;
+          if (count > 0) {
+            show(owner, golem.entity(), node, speed);
           }
         }
       }
     }
+    return advanced > 0 ? Outcome.QUIET : Outcome.MISSED;
+  }
+
+  /**
+   * The owner's work nodes whose area, grown by the margin, holds the golem; when it stands in none, the nearest work
+   * node within reach.
+   */
+  private List<NodeIndex.Entry> nodesOf(NodeIndex index, PlayerRef owner, Loc golem) {
+    List<NodeIndex.Entry> inside = new ArrayList<>();
+    NodeIndex.Entry nearest = null;
+    double best = Double.MAX_VALUE;
+    int margin = getConfig().areaMargin;
+    for (NodeIndex.Entry entry : index.near(golem.world().uid(), golem.x(), golem.y(), golem.z(), getConfig().nodeReach)) {
+      NodeRecord record = entry.record();
+      if (!owner.uuid().equals(record.owner()) || record.type() == NodeType.GUARD) {
+        continue;
+      }
+      NodeCuboid area = NodeArea.area(record);
+      NodeCuboid grown = new NodeCuboid(area.minX() - margin, area.minY() - margin, area.minZ() - margin,
+          area.maxX() + margin, area.maxY() + margin, area.maxZ() + margin);
+      if (NodeArea.covers(entry.key(), grown, golem.x(), golem.y(), golem.z())) {
+        inside.add(entry);
+      }
+      double distance = entry.key().distanceSquared(golem.x(), golem.y(), golem.z());
+      if (distance < best) {
+        best = distance;
+        nearest = entry;
+      }
+    }
+    if (inside.isEmpty() && nearest != null) {
+      inside.add(nearest);
+    }
+    return inside;
+  }
+
+  /** Speeds up to a fixed number of blocks of the node's area, every block when the area is that small; returns how many moved. */
+  private int sweep(PlayerRef owner, ChronosAccelerate accelerate, NodeIndex.Entry node, double speed) {
+    WorldRef world = AdaptApi.platform().host().world(node.key().world());
+    if (world == null) {
+      return 0;
+    }
+    NodeCuboid area = NodeArea.area(node.record());
+    int volume = area.volume();
+    int budget = Math.max(1, getConfig().ticksPerNodePerSecond);
+    boolean all = volume <= budget;
+    int visits = all ? volume : budget;
+    double weight = all ? 1D : volume / (double) budget;
+    int advanced = 0;
+    for (int visit = 0; visit < visits; visit++) {
+      int index = all ? visit : ThreadLocalRandom.current().nextInt(volume);
+      int[] pos = NodeArea.position(node.key(), area, index);
+      if (pos[1] < world.minHeight() || pos[1] >= world.maxHeight() || !world.isChunkLoaded(pos[0] >> 4, pos[2] >> 4)
+          || !AdaptApi.scheduler().owns(world, pos[0] >> 4, pos[2] >> 4)) {
+        continue;
+      }
+      if (speedUp(owner, accelerate, world.blockAt(pos[0], pos[1], pos[2]), speed, weight)) {
+        advanced++;
+      }
+    }
     return advanced;
   }
 
-  private boolean advance(PlayerRef owner, BlockRef block, double rate, double cookBoost, double growChance) {
+  private boolean speedUp(PlayerRef owner, ChronosAccelerate accelerate, BlockRef block, double speed, double weight) {
     Id type = block.type();
     boolean furnace = ChronosAccelerate.FURNACE_TYPES.contains(type);
-    boolean ticking = furnace || ChronosAccelerate.BREWING_STAND.equals(type) || ChronosAura.growable(block);
-    if (ticking && TimePort.current().accelerate(block, 1D + rate * getConfig().tickFactorPerRate, PULSE_TICKS)) {
+    boolean stand = ChronosAccelerate.BREWING_STAND.equals(type);
+    boolean crop = !furnace && !stand && ChronosAura.growable(block);
+    boolean sapling = !crop && type.path().endsWith(SAPLING_SUFFIX);
+    if (!furnace && !stand && !crop && !sapling) {
+      return false;
+    }
+    double own = accelerate == null ? 1D : accelerate.speedAt(owner, block);
+    if (own >= speed || !canSpeedUp(owner, block, furnace || stand)) {
+      return false;
+    }
+    if (TimePort.current().accelerate(block, speed, getConfig().holdTicks)) {
+      if (crop || sapling) {
+        XpProvenance.recordBonemeal(block);
+      }
       return true;
     }
-    boolean advanced;
+    double extra = (speed - 1D) * weight;
     if (furnace) {
       FurnaceRef station = block.furnace().orElse(null);
-      advanced = station != null
-          && ChronosAura.advanceFurnace(this, owner, block, station, (int) Math.round(station.cookTimeTotal() * cookBoost));
-    } else if (ChronosAccelerate.BREWING_STAND.equals(type)) {
-      BrewingStandRef stand = block.brewingStand().orElse(null);
-      advanced = stand != null && ChronosAura.advanceBrewingStand(this, owner, block, stand, (int) Math.round(400D * cookBoost));
-    } else {
-      if (!ChronosAura.growable(block) || ThreadLocalRandom.current().nextDouble() >= growChance
-          || !GolemWork.grow(this, owner, block)) {
-        return false;
-      }
-      ChronosAccelerate.cropFx(this, block.world(), block.x(), block.y(), block.z(), owner);
-      return true;
+      return station != null
+          && ChronosAura.advanceFurnace(this, owner, block, station, (int) Math.round(extra * PULSE_TICKS));
     }
-    if (advanced) {
-      ChronosAccelerate.stationFx(this, block.world(), block.x(), block.y(), block.z(), furnace, owner);
+    if (stand) {
+      BrewingStandRef station = block.brewingStand().orElse(null);
+      return station != null
+          && ChronosAura.advanceBrewingStand(this, owner, block, station, (int) Math.round(extra * PULSE_TICKS));
     }
-    return advanced;
+    return crop && ThreadLocalRandom.current().nextDouble() < Math.min(1D, getConfig().cropChancePerSecond * extra)
+        && GolemWork.grow(this, owner, block);
   }
 
-  @ConfigDescription("Your golems at work speed up crops, furnaces, smokers and brewing stands around them.")
+  private boolean canSpeedUp(PlayerRef owner, BlockRef block, boolean container) {
+    Loc at = block.location();
+    return canInteract(owner, at) && (!container || canAccessChest(owner, at));
+  }
+
+  private void show(PlayerRef owner, MobRef golem, NodeIndex.Entry node, double speed) {
+    NodeCuboid area = NodeArea.area(node.record());
+    int[] center = NodeArea.center(node.key());
+    Loc at = golem.location();
+    Vec3 offset = new Vec3(center[0] + 0.5D - at.x(), 0D, center[2] + 0.5D - at.z());
+    double reach = Math.max(Math.max(area.spanX(), area.spanZ()) / 2D, 1D);
+    cue(at, new FxCue(GolemancyDeclarations.CUE_TICK_KEEPER, FxArgs.builder().vector("center", offset)
+            .number("radius", reach).number("speed", speed).build()),
+        FxPriority.AMBIENT, FxKind.AESTHETIC, owner, (FxEmitter fx) -> fx
+            .particle(Particles.dust(SkillMaterial.CHRONOS_BRASS, 0.8F), 3, offset.x(), 0.6D, offset.z(), reach * 0.5D, 0D)
+            .sound(Id.minecraft("block.comparator.click"), 0.08F, 1.6F));
+  }
+
+  @ConfigDescription("Golems in Work mode run their node's whole work area in fast time while you are near and active.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Extra tick speed per point of rate where blocks can tick faster, so 2 at rate 1 runs a block three times as fast.", impact = "Higher values speed nearby blocks up more.")
-    double tickFactorPerRate = 2D;
-    @ConfigDoc(value = "Blocks around a working golem its aura reaches at levels 1, 2 and 3.", impact = "Higher values speed up a wider area.")
-    double[] radiusByLevel = {2D, 3D, 4D};
-    @ConfigDoc(value = "Share of your Accelerate's rate the aura applies each second at levels 1, 2 and 3.", impact = "Higher values speed things up more.")
-    double[] rateByLevel = {0.4D, 0.7D, 1D};
-    @ConfigDoc(value = "Most blocks visited around each working golem per second.", impact = "Lower values cap what a large farm costs; a level 3 aura spans 243 blocks.")
-    int maxBlocksPerGolem = 256;
-    @ConfigDoc(value = "Most working golems that carry the aura at once.", impact = "Higher values speed up more workplaces at once.")
-    int maxGolems = 8;
-    @ConfigDoc(value = "Blocks from you within which working golems carry the aura.", impact = "Higher values reach golems farther away.")
-    double radius = 64D;
+    @ConfigDoc(value = "Tick speed of crops, saplings, furnaces, smokers, blast furnaces and brewing stands in a working golem's node area at levels 1, 2 and 3.", impact = "Higher values grow and cook faster.")
+    double[] speedByLevel = {2D, 3D, 4D};
+    @ConfigDoc(value = "Blocks from you within which a golem's work area is sped up.", impact = "Higher values reach golems farther away.")
+    double ownerRange = 128D;
+    @ConfigDoc(value = "Milliseconds after your last block break or placement, attack, interaction, view turn, chat line or command the speed-up keeps running.", impact = "Higher values keep it running longer while you stand idle.")
+    long idleLimitMillis = 120_000L;
+    @ConfigDoc(value = "Most blocks of one node area sped up or checked per second; a larger area is sampled.", impact = "Higher values speed up more of a big area at more server cost.")
+    int ticksPerNodePerSecond = 48;
+    @ConfigDoc(value = "Ticks a sped-up block keeps its speed before the next sample.", impact = "Higher values keep sampled blocks fast between samples.")
+    int holdTicks = 100;
+    @ConfigDoc(value = "Blocks a golem may stand outside its node's area and still count as working it.", impact = "Higher values count golems that walk further from the node.")
+    int areaMargin = 3;
+    @ConfigDoc(value = "Blocks from a golem within which its nearest work node is found when it stands in none.", impact = "Higher values find nodes farther from the golem.")
+    double nodeReach = 24D;
+    @ConfigDoc(value = "Chance per second that a crop gains a growth stage for each extra multiple of speed, on servers where blocks cannot be sped up directly.", impact = "Higher values grow crops faster there.")
+    double cropChancePerSecond = 0.004D;
   }
 }

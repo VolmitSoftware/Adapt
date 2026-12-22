@@ -29,11 +29,11 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.field.Field;
 import art.arcane.adapt.api.field.FieldPort;
 import art.arcane.adapt.api.field.FieldSpec;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -43,9 +43,10 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
-import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.skill.SeaborneDeclarations;
 import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.EffectInstance;
@@ -54,6 +55,7 @@ import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
+import org.jetbrains.annotations.Nullable;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
@@ -64,6 +66,9 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.function.BiConsumer;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -78,12 +83,17 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
   private static final int MAX_EFFECT_TICKS = 20 * 60;
   private static final int MAX_CLOUD_VISUAL_TICKS = 40;
   private static final Id BLINDNESS = Id.minecraft("blindness");
+  private static final Id SQUIRT = Id.minecraft("entity.squid.squirt");
+  private static final Id SPLASH = Id.minecraft("entity.generic.splash");
   private static final Rgb INK = new Rgb(0, 0, 0);
   private static final Set<Id> INK_HUNTERS = Set.of(
       Id.minecraft("drowned"), Id.minecraft("guardian"), Id.minecraft("elder_guardian"));
 
   private final Cooldowns cloudCooldowns = cooldowns();
   private final Map<UUID, Long> concealedUntil = playerState();
+  private static final int PLAYER_BLIND_TICKS = 20;
+  /** Creatures pair ink clouds keep hostiles off, while each cloud lasts. */
+  private final List<Shield> shields = new CopyOnWriteArrayList<>();
 
   public SeaborneInkVeil() {
     super(ID);
@@ -165,9 +175,35 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+  public void shielded(EntityTargetEvent e) {
+    if (shields.isEmpty() || e.target() == null || !(e.entity() instanceof MobRef mob)) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    for (Shield shield : shields) {
+      if (now >= shield.until() || !shield.field().active()) {
+        retire(shield);
+        continue;
+      }
+      if (shield.target().equals(e.target().uuid()) && shield.covers(mob.location())
+          && mob.has(EntityTrait.MONSTER) && !TargetRules.claimed(mob)
+          && TargetRules.harmable(this, shield.owner(), mob)) {
+        e.setCancelled(true);
+        LoseTarget.dropOwned(mob);
+        return;
+      }
+    }
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     concealedUntil.remove(e.player().uuid());
+    for (Shield shield : shields) {
+      if (shield.owner().uuid().equals(e.player().uuid())) {
+        retire(shield);
+      }
+    }
   }
 
   private void burstInk(PlayerRef p, int level) {
@@ -175,7 +211,7 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
     Loc center = p.location().add(0D, 1.0D, 0D);
     int blindTicks = getBlindTicks(level);
     renewConcealment(p, getConcealmentTicks(level));
-    if (FieldPort.current().available() && inkField(p, center, radius, blindTicks, getConcealmentTicks(level))) {
+    if (FieldPort.current().available() && veilField(p, center, radius, blindTicks, getConcealmentTicks(level))) {
       addStat(p, "seaborne.ink-veil.clouds-burst", 1);
       xp(p, getConfig().burstXp);
       return;
@@ -219,7 +255,7 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
     FxEmitter burst = fx(center, FxPriority.COMBAT, FxKind.FUNCTIONAL, p);
     emitInkBurst(burst.except(p), radius, 1D);
     emitInkBurst(burst.only(p), radius, density);
-    burst.chord(Sounds.ENTITY_DOLPHIN_SPLASH, 0.6F, 0.6F, Sounds.BLOCK_CONDUIT_DEACTIVATE, 0.5F, 0.7F);
+    burst.chord(SQUIRT, 0.8F, 0.9F, SPLASH, 0.4F, 0.8F);
     Looks.shell(this, center, radius, false, getCloudVisualTicks(), INK_SMOKE, FxKind.FUNCTIONAL, p);
   }
 
@@ -227,7 +263,7 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
    * A lingering ink volume that drifts with the water: monsters inside are blinded and lose the owner, and sight
    * through it is blocked.
    */
-  private boolean inkField(PlayerRef p, Loc center, double radius, int blindTicks, int lifetimeTicks) {
+  private boolean veilField(PlayerRef p, Loc center, double radius, int blindTicks, int lifetimeTicks) {
     int ticks = Math.max(getCloudVisualTicks(), lifetimeTicks);
     FieldSpec.Builder spec = FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius)
         .shape(FieldSpec.Shape.SPHERE, radius)
@@ -243,7 +279,92 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
             }
           }
         });
-    return StealthFx.openSmoke(this, center, spec, radius, ticks, StealthFx.smokeTint(INK_SMOKE), p).isPresent();
+    return FieldPort.current().open(center, spec.args(inkCloud(radius, ticks)).build()).isPresent();
+  }
+
+  /** {@link #inkField(PlayerRef, Loc, double, int, int, LivingRef)} shielding the owner. */
+  public boolean inkField(PlayerRef owner, Loc center, double radius, int blindTicks, int lifetimeTicks) {
+    return inkField(owner, center, radius, blindTicks, lifetimeTicks, null);
+  }
+
+  /**
+   * An Ink Veil cloud for a pair ability: hostiles inside are blinded and drop {@code shielded} (the owner when null),
+   * and cannot target it again from inside while the cloud lasts; players inside are blinded for 1 s only where the
+   * owner may hurt them. Returns false where clouds are not drawn.
+   */
+  public boolean inkField(PlayerRef owner, Loc center, double radius, int blindTicks, int lifetimeTicks,
+                          @Nullable LivingRef shielded) {
+    if (!FieldPort.current().available() || radius <= 0D) {
+      return false;
+    }
+    double size = Math.min(MAX_CLOUD_RADIUS, radius);
+    int blind = Math.max(0, Math.min(MAX_EFFECT_TICKS, blindTicks));
+    int ticks = Math.max(1, Math.min(MAX_EFFECT_TICKS, lifetimeTicks));
+    UUID guarded = shielded == null ? owner.uuid() : shielded.uuid();
+    Set<UUID> blindedPlayers = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    Optional<Field> opened = openInkField(owner, center, size, ticks, (Field field, EntityRef entered) -> {
+      if (!(entered instanceof LivingRef living) || guarded.equals(living.uuid())
+          || !TargetRules.harmable(this, owner, living)) {
+        return;
+      }
+      if (living instanceof PlayerRef player) {
+        if (blindedPlayers.add(player.uuid())) {
+          player.addEffect(EffectInstance.of(BLINDNESS, Math.min(ticks, PLAYER_BLIND_TICKS), 0));
+        }
+      } else if (living instanceof MobRef monster && monster.has(EntityTrait.MONSTER) && !TargetRules.claimed(monster)) {
+        monster.addEffect(EffectInstance.of(BLINDNESS, blind, 0));
+        LivingRef target = monster.target();
+        if (target != null && target.uuid().equals(guarded)) {
+          LoseTarget.drop(monster);
+        }
+      }
+    });
+    if (opened.isEmpty()) {
+      return false;
+    }
+    Shield shield = new Shield(owner, guarded, center, size, System.currentTimeMillis() + ticks * 50L, opened.get());
+    shields.add(shield);
+    if (!AdaptApi.scheduler().runGlobal(() -> retire(shield), ticks)) {
+      retire(shield);
+      return false;
+    }
+    return true;
+  }
+
+  private void retire(Shield shield) {
+    if (shields.remove(shield) && shield.field().active()) {
+      shield.field().close();
+    }
+  }
+
+  /** The same visible ink volume for every pair. Each ability decides which entrants and shots it may affect. */
+  public static Optional<Field> openInkField(PlayerRef owner, Loc center, double radius, int ticks,
+                                             BiConsumer<Field, EntityRef> enter) {
+    if (!FieldPort.current().available() || !Double.isFinite(radius) || radius <= 0D || ticks <= 0) {
+      return Optional.empty();
+    }
+    double size = Math.min(MAX_CLOUD_RADIUS, radius);
+    int lifetime = Math.min(MAX_EFFECT_TICKS, ticks);
+    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, size)
+        .shape(FieldSpec.Shape.SPHERE, size)
+        .lifetimeTicks(lifetime)
+        .owner(owner)
+        .onEnter(enter)
+        .args(inkCloud(size, lifetime))
+        .build();
+    return FieldPort.current().open(center, spec);
+  }
+
+  private record Shield(PlayerRef owner, UUID target, Loc center, double radius, long until, Field field) {
+    private boolean covers(Loc at) {
+      return center.sameWorld(at) && center.distanceSquared(at) <= radius * radius;
+    }
+  }
+
+  /** The field look of the ink: the Seaborne ink cloud of {@code radius} held for {@code ticks}. */
+  static FxArgs inkCloud(double radius, int ticks) {
+    return FxArgs.builder().id("look", SeaborneDeclarations.Cues.INK_CLOUD).number("radius", radius).integer("ticks", ticks)
+        .build();
   }
 
   private void emitInkBurst(FxEmitter emitter, double radius, double density) {
@@ -339,6 +460,7 @@ public class SeaborneInkVeil extends SimpleAdaptation<SeaborneInkVeil.Config> {
   @Override
   public void unregister() {
     concealedUntil.clear();
+    shields.forEach(this::retire);
     super.unregister();
   }
 

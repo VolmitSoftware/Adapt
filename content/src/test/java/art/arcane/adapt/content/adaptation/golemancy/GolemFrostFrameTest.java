@@ -17,6 +17,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.engine.adaptation.AdaptationHost;
 import art.arcane.adapt.engine.component.ComponentHost;
 import art.arcane.adapt.content.golem.GolemBody;
+import art.arcane.adapt.content.golem.GolemCoreType;
 import art.arcane.adapt.content.golem.GolemHandle;
 import art.arcane.adapt.content.golem.GolemRegistry;
 import art.arcane.adapt.content.golem.GolemStat;
@@ -32,6 +33,8 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
+import art.arcane.adapt.platform.entity.ai.MobGoalsRef;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
@@ -51,6 +54,7 @@ import org.mockito.MockedStatic;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -441,6 +445,87 @@ class GolemFrostFrameTest extends AdaptTestBase {
     } finally {
       GolemStats.unregister(source);
     }
+  }
+
+  @Test
+  void aStrawVariantSwapsSnowballsForMeleeLimitsCoresAndSetsItsHealth() {
+    MobRef golem = boundGolem();
+    MobGoalsRef goals = mock(MobGoalsRef.class);
+    lenient().when(golem.goals()).thenReturn(goals);
+    Id key = Id.of("adapt", "test_straw");
+    GolemFrostFrame.variant(key, straw(golem));
+    try {
+      ProjectileLaunchEvent launched = launch(snowball(golem));
+
+      learned(3).on(launched);
+
+      verify(launched).setCancelled(true);
+      verify(goals).removeAll(Id.minecraft("ranged_attack"));
+      verify(goals).add(anyInt(), any(GolemFrostFrame.VariantMelee.class));
+      assertThat(GolemFrostFrame.allowsCore(golem, GolemCoreType.HARVESTER)).isTrue();
+      assertThat(GolemFrostFrame.allowsCore(golem, GolemCoreType.GUARDIAN)).isFalse();
+      assertThat(GolemFrostFrame.allowsCore(mock(MobRef.class), GolemCoreType.GUARDIAN)).isTrue();
+      assertThat(GolemFrostFrame.variantStats(straw(golem), 2))
+          .containsExactly(GolemStatDelta.add(GolemStat.MAX_HEALTH, 16D), GolemStatDelta.add(GolemStat.ATTACK_DAMAGE, 2D));
+    } finally {
+      GolemFrostFrame.removeVariant(key);
+    }
+    assertThat(GolemFrostFrame.variantOf(golem)).isEmpty();
+  }
+
+  @Test
+  void aHeatImmuneVariantTakesNoMeltingEvenUnlearned() {
+    MobRef golem = boundGolem();
+    Id key = Id.of("adapt", "test_straw");
+    GolemFrostFrame.variant(key, straw(golem));
+    try {
+      EntityDamageEvent melting = weather(golem, DamageCause.MELTING);
+
+      learned(0).on(melting);
+
+      verify(melting).setCancelled(true);
+    } finally {
+      GolemFrostFrame.removeVariant(key);
+    }
+  }
+
+  private static GolemFrostFrame.Variant straw(MobRef claimed) {
+    return new GolemFrostFrame.Variant() {
+      @Override
+      public boolean matches(MobRef golem) {
+        return golem == claimed;
+      }
+
+      @Override
+      public double health(int level) {
+        return 10D * level;
+      }
+
+      @Override
+      public double melee(int level) {
+        return level;
+      }
+
+      @Override
+      public boolean heatImmune() {
+        return true;
+      }
+
+      @Override
+      public boolean ranged() {
+        return false;
+      }
+
+      @Override
+      public Set<GolemCoreType> cores() {
+        return Set.of(GolemCoreType.HARVESTER);
+      }
+
+      @Override
+      public List<ItemRef> drops() {
+        return List.of();
+      }
+    };
   }
 
   private MobRef frozenCandidate(int freezeTicks) {

@@ -61,6 +61,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartographerPulse.Config> {
@@ -75,7 +76,12 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
   private static final int MAX_SEARCH_RADIUS_CHUNKS = 96;
   private static final Id COMPASS = Id.minecraft("compass");
   private static final Id LINE_BLOCK = Id.minecraft("cyan_stained_glass");
+  private static final double LINE_THICKNESS = 0.09D;
+  private static final double LINE_DROP = 0.7D;
+  private static final double LINE_LEAD = 1.0D;
+  private static final double LINE_LENGTH = 8.0D;
   private final Cooldowns cooldowns = cooldowns();
+  private final Map<UUID, Loc> lastFinds = playerState();
 
   public DiscoveryCartographerPulse() {
     super(ID);
@@ -173,6 +179,7 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     }
 
     p.setCompassTarget(target);
+    lastFinds.put(p.uuid(), target);
     report(p, TextFormat.AQUA, Text.key("adapt.discovery.cartographer_pulse.target").withMarkup("x", TextFormat.WHITE + Format.f(target.blockX())).withMarkup("z", Format.f(target.blockZ())));
     if (hungerCost > 0) {
       p.setFoodLevel(Math.max(0, p.foodLevel() - hungerCost));
@@ -187,31 +194,42 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
       fx(p.location(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, p)
           .chord(Sounds.ITEM_LODESTONE_COMPASS_LOCK, 0.8F, 1.3F, Sounds.BLOCK_BEACON_ACTIVATE, 0.4F, 1.4F);
     });
-    boolean beamed = MarkViews.beam(getId().toString(), "waypoint", p, target, preference(p, COLOR).color(new Rgb(45, 220, 235)), 1200);
+    Rgb color = preference(p, COLOR).color(new Rgb(45, 220, 235));
+    boolean beamed = MarkViews.beam(getId().toString(), "waypoint", p, target, color, 1200);
 
-    Loc lineStart = eye.add(direction.multiply(0.65D));
-    Loc lineEnd = lineStart.add(direction.multiply(8D));
-    double dx = target.x() - eye.x();
-    double dz = target.z() - eye.z();
-    double horizontal = Math.sqrt((dx * dx) + (dz * dz));
-    if (preferenceEnabled(p, LINE) && beamed && horizontal > 0.0D) {
-      DiscoverySixthSense.pointTowards(this, p, "compass-direction", dx / horizontal, dz / horizontal, horizontal, 80);
-    } else if (preferenceEnabled(p, LINE)) {
-    MarkViews.line(
-        getId().toString(),
-        "compass-direction",
-        p,
-        lineStart,
-        lineEnd,
-        AdaptApi.platform().host().items().blockState(LINE_BLOCK),
-        preference(p, COLOR).color(new Rgb(45, 220, 235)),
-        0.09D,
-        80
-    );
-
+    Line line = directionLine(eye, target);
+    if (preferenceEnabled(p, LINE) && line != null) {
+      MarkViews.line(getId().toString(), "compass-direction", p, line.start(), line.end(),
+          AdaptApi.platform().host().items().blockState(LINE_BLOCK), color, LINE_THICKNESS, 80);
+      if (beamed) {
+        DiscoverySixthSense.pointTowards(this, p, "compass-direction", line.bearing().x(), line.bearing().z(),
+            line.horizontal(), 80);
+      }
     }
     xp(p, getConfig().xpPerPulse);
     addStat(p, "discovery.cartographer-pulse.pulses", 1);
+  }
+
+  /**
+   * The direction line toward {@code target}: level along the bearing, starting {@link #LINE_LEAD} ahead and
+   * {@link #LINE_DROP} below the eyes. A line from the eyes straight at the find is seen end on, a dot under the
+   * crosshair; this one runs out across the lower half of the view. Null when the find is straight above or below.
+   */
+  static @Nullable Line directionLine(Loc eye, Loc target) {
+    double dx = target.x() - eye.x();
+    double dz = target.z() - eye.z();
+    double horizontal = Math.sqrt((dx * dx) + (dz * dz));
+    if (horizontal < 1.0E-6D) {
+      return null;
+    }
+    Vec3 bearing = new Vec3(dx / horizontal, 0.0D, dz / horizontal);
+    double lead = Math.min(LINE_LEAD, horizontal);
+    Loc start = eye.add(bearing.multiply(lead)).add(0.0D, -LINE_DROP, 0.0D);
+    Loc end = start.add(bearing.multiply(Math.min(LINE_LENGTH, horizontal - lead)));
+    return new Line(start, end, bearing, horizontal);
+  }
+
+  record Line(Loc start, Loc end, Vec3 bearing, double horizontal) {
   }
 
   /** The pulse result: above the hotbar where the client draws the HUD, in chat elsewhere. */
@@ -228,14 +246,21 @@ public class DiscoveryCartographerPulse extends SimpleAdaptation<DiscoveryCartog
     cooldowns.clear(playerId);
   }
 
+  /** The structure the player's last pulse found, or null. */
+  public @Nullable Loc lastFind(UUID player) {
+    return lastFinds.get(player);
+  }
+
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent event) {
     MarkViews.clearViewer(getId().toString(), event.player().uuid());
+    lastFinds.remove(event.player().uuid());
   }
 
   @Override
   public void unregister() {
     MarkViews.clearChannel(getId().toString());
+    lastFinds.clear();
     super.unregister();
   }
 

@@ -85,8 +85,8 @@ class DeepPingTest {
   }
 
   private boolean cued() {
-    for (Id sound : List.of(Id.minecraft("item.shovel.flatten"), Id.minecraft("block.gravel.break"),
-        Id.minecraft("block.sand.fall"), Id.minecraft("block.mud.step"))) {
+    for (Id sound : List.of(Id.minecraft("block.rooted_dirt.break"), Id.minecraft("item.shovel.flatten"),
+        Id.minecraft("block.gravel.break"), Id.minecraft("block.gravel.step"))) {
       if (bench.player.heardSounds().contains(sound)) {
         return true;
       }

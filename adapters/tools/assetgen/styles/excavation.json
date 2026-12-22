@@ -9,15 +9,5 @@
   "emissive": false,
   "sprites": [],
   "particles": {},
-  "sounds": {
-    "treasure": {
-      "variants": [
-        {
-          "event": "minecraft:block.amethyst_block.chime",
-          "pitch": 1.2,
-          "volume": 1.0
-        }
-      ]
-    }
-  }
+  "sounds": {}
 }

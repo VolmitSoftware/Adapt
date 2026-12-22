@@ -29,9 +29,10 @@ import java.util.concurrent.ThreadLocalRandom;
 import art.arcane.adapt.content.adaptation.sword.FidelityKit;
 
 /**
- * Crafting leading Trag'oul, first ability: sneaking over a Bone Harvest blood globe keeps it as an item, and a kept
- * globe in your off hand is spent by the next tool or armor craft. A blood globe makes the craft roll Masterwork from
- * the top of its range; a bone globe hands back one of each input.
+ * Crafting leading Trag'oul, first ability: sneaking over a Bone Harvest blood globe keeps it as an item. A kept globe
+ * anywhere in the inventory is spent by the next iron or diamond tool or armor craft, and one in the off hand by any
+ * tool or armor craft. A blood globe makes the craft roll Masterwork from the top of its range; a bone globe hands back
+ * one of each input.
  */
 public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
   private static final Id BLOOD_GLOBE = Id.minecraft("magma_cream");
@@ -43,6 +44,7 @@ public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().topShareByLevel, level), 0), 1);
+    statLore(v, String.join(", ", getConfig().inventoryTiers), 2);
   }
 
   @Override
@@ -72,21 +74,35 @@ public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
   public void on(CraftItemEvent e) {
     PlayerRef player = e.player();
     ItemRef result = e.currentItem();
-    if (!Refunds.takes(e) || Refunds.batch(e) || Globes.blood(player.inventory().offHand()) == null
-        || (!CraftingMasterwork.isTool(result.type()) && !Armor.is(result)) || getActiveLevel(player) <= 0) {
+    if (!Refunds.takes(e) || Refunds.batch(e) || (!CraftingMasterwork.isTool(result.type()) && !Armor.is(result))
+        || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, player.location(), false, e);
+    int slot = Globes.slot(player.inventory(), inventoryTier(result.type()));
+    if (slot != -1) {
+      fire(player, null, player.location(), false, new Spend(e, slot));
+    }
+  }
+
+  private boolean inventoryTier(Id result) {
+    for (String tier : getConfig().inventoryTiers) {
+      if (result.path().startsWith(tier + "_")) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    CraftItemEvent e = context(CraftItemEvent.class);
+    Spend spend = context(Spend.class);
     PlayerRef player = use.player();
-    Boolean blood = Globes.blood(player.inventory().offHand());
-    if (e == null || blood == null) {
+    Boolean blood = spend == null ? null : Globes.blood(Globes.at(player.inventory(), spend.slot()));
+    if (blood == null) {
       return Outcome.MISSED;
     }
+    CraftItemEvent e = spend.craft();
+    int slot = spend.slot();
     if (blood) {
       ItemRef gear = e.currentItem();
       boolean sure = use.level() >= 3 || Forging.isMasterwork(gear)
@@ -111,17 +127,16 @@ public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
         }
       });
     }
-    ItemRef globe = player.inventory().offHand();
+    ItemRef globe = Globes.at(player.inventory(), slot);
     ItemRef spent = globe.copyWithAmount(1);
     FidelityKit.fly(spent.copy(), player.location().add(0D, 1D, 0D), Refunds.bench(player));
-    player.inventory().setOffHand(globe.amount() > 1 ? globe.copyWithAmount(globe.amount() - 1)
-        : AdaptApi.platform().host().items().empty());
+    Globes.put(player.inventory(), slot, globe.amount() > 1 ? globe.copyWithAmount(globe.amount() - 1) : null);
     SkillCrafting.onCraftFailure(e, () -> {
-      ItemRef current = player.inventory().offHand();
+      ItemRef current = Globes.at(player.inventory(), slot);
       if (current.isEmpty()) {
-        player.inventory().setOffHand(spent);
+        Globes.put(player.inventory(), slot, spent);
       } else if (current.isSimilar(spent) && current.amount() < current.maxStackSize()) {
-        player.inventory().setOffHand(current.copyWithAmount(current.amount() + 1));
+        Globes.put(player.inventory(), slot, current.copyWithAmount(current.amount() + 1));
       } else {
         Refunds.give(player, spent);
       }
@@ -144,9 +159,15 @@ public final class BloodSetCraft extends PairAbility<BloodSetCraft.Config> {
     return Refunds.counts(plain);
   }
 
-  @ConfigDescription("Sneaking over a blood globe keeps it. A kept blood globe in the off hand makes a tool or armor craft roll Masterwork high; a bone globe hands back one of each input.")
+  /** The craft a globe is spent on and the slot it is taken from. */
+  private record Spend(CraftItemEvent craft, int slot) {
+  }
+
+  @ConfigDescription("Sneaking over a blood globe keeps it. A kept globe makes an iron or diamond tool or armor craft, or any gear craft while it is in the off hand, roll Masterwork high (blood) or hand back one of each input (bone).")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Top share of the Masterwork bonus range a blood globe rolls from at levels 1, 2 and 3.", impact = "Lower values roll closer to the best bonus.")
     double[] topShareByLevel = {0.5D, 1D / 3D, 0.25D};
+    @ConfigDoc(value = "Material prefixes of gear that spends a globe kept anywhere in the inventory; other gear spends only an off-hand globe.", impact = "More entries spend inventory globes on more kinds of gear.")
+    List<String> inventoryTiers = new ArrayList<>(List.of("iron", "diamond"));
   }
 }

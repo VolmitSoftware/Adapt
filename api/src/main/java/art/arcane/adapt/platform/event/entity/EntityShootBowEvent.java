@@ -11,14 +11,14 @@ import java.util.Objects;
 
 /**
  * A bow, crossbow or other projectile weapon is about to fire one projectile. Cancelling stops the shot. Mutable:
- * consumeItem, cancelled.
+ * projectile, consumeItem, cancelled.
  */
 @ApiStatus.AvailableSince("1.0.0")
 public class EntityShootBowEvent extends CancellableEvent {
   private final LivingRef shooter;
   private final ItemRef bow;
   private final ItemRef consumable;
-  private final EntityRef projectile;
+  private EntityRef projectile;
   private final Hand hand;
   private final float force;
   private boolean consumeItem;
@@ -52,6 +52,14 @@ public class EntityShootBowEvent extends CancellableEvent {
   /** The projectile about to be launched. */
   public EntityRef projectile() {
     return projectile;
+  }
+
+  /**
+   * Fires this entity instead. It must be a projectile already in the shooter's world; the platform removes the
+   * original projectile and launches this one with the original's velocity.
+   */
+  public void setProjectile(EntityRef projectile) {
+    this.projectile = Objects.requireNonNull(projectile, "projectile");
   }
 
   /** Hand holding the weapon; the main hand when the platform does not say. */

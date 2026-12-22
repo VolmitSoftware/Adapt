@@ -1,0 +1,282 @@
+{
+  "blinkstrider": {
+    "site": "meadow-flower",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      6.5,
+      180,
+      6
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill rift 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:rift/pearl_rebound 4",
+      "adaptqa proof mastery {actor} rift/blinkstrider reset rs",
+      "adaptqa proof masterwork {actor} rift on mw",
+      "adaptqa proof mastery {actor} rift/blinkstrider grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:ender_pearl 8",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 8,
+      "angle": 0
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          4.5
+        ],
+        "stop": 0.4
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          5.0,
+          -14.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "track",
+        "target": "projectile",
+        "ticks": 8
+      },
+      {
+        "verb": "tap",
+        "key": "sneak",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8,
+        "drift": 1
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "z"
+        ],
+        "op": "delta<=",
+        "value": -4,
+        "at": "result",
+        "control": true,
+        "text": "the sneak lands the actor at the pearl mid-flight; without Blinkstrider the actor is still standing at the throw while the pearl flies on"
+      }
+    ],
+    "expect": {
+      "visual": "The actor lobs an ender pearl high up the meadow, crouches while it is still climbing and is instantly up beside it in the air, a slit closing behind them, then drops to the grass."
+    },
+    "povSubject": {
+      "point": [
+        0.5,
+        5.0,
+        -14.5
+      ]
+    }
+  },
+  "last_door": {
+    "site": "meadow-flower",
+    "view": "south-rise",
+    "shot": "both",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill rift 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:rift/void_skin 4",
+      "adaptqa demo learn {actor} adapt:rift/visage 1",
+      "adaptqa proof mastery {actor} rift/last_door reset rs",
+      "adaptqa proof masterwork {actor} rift on mw",
+      "adaptqa proof mastery {actor} rift/last_door grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:ender_pearl 6",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14",
+      "damage {actor} 19 minecraft:generic",
+      "adaptqa demo walkin doorHusk -3.5 0 -6.0 minecraft:husk"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:doorHusk"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 7,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "hurt": "the husk hit at half a heart is the lethal damage the Void Skin save answers",
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 157,
+        "pitch": 6
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:doorHusk",
+          "within": 3.4
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "spar",
+        "target": "tag:doorHusk",
+        "swings": 1,
+        "range": [
+          2.2,
+          3.0
+        ],
+        "trigger": 0,
+        "timeout": 40
+      },
+      {
+        "verb": "track",
+        "target": "tag:doorHusk",
+        "ticks": 40,
+        "lag": 2,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.enderman.teleport",
+        "timeout": 50
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:doorHusk",
+        "ticks": 10,
+        "lag": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "minecraft:invisibility",
+        "at": "result",
+        "control": true,
+        "text": "the Void Skin save also turns the actor invisible; without Last Door it only blinks them away"
+      }
+    ],
+    "expect": {
+      "visual": "On half a heart the actor fights a husk on the rise; the killing blow blinks them away and they fade from sight, and the husk stands looking for someone who is no longer there."
+    },
+    "povSubject": {
+      "target": "tag:doorHusk"
+    }
+  }
+}

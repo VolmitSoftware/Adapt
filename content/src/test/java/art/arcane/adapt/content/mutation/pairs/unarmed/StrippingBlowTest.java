@@ -1,11 +1,13 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.content.Cooldowns;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillUnarmed;
-import art.arcane.adapt.platform.entity.EquipmentSlot;
-import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
@@ -14,12 +16,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Unarmed leading Enchanting, first ability: Stripping Blow splits an enchantment off a disarmed item. */
+/** Unarmed leading Enchanting, first ability: Stripping Blow strips experience out of a mob with the finisher. */
 class StrippingBlowTest {
   @TempDir
   Path data;
@@ -47,45 +50,71 @@ class StrippingBlowTest {
     return bench.handler("unarmed", "enchanting", AbilitySlot.FIRST, StrippingBlow.class);
   }
 
-  private void enchantedSword() {
-    FakeItem sword = FakeItem.of("iron_sword");
-    sword.setEnchantment(Id.minecraft("sharpness"), 3);
-    sword.setEnchantment(Id.minecraft("unbreaking"), 1);
-    zombie.setEquipment(EquipmentSlot.MAIN_HAND, sword);
-    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
+  private int experience() {
+    return bench.world.experience().stream().mapToInt(Integer::intValue).sum();
   }
 
   @Test
-  void theBestEnchantmentComesOffAsABook() {
-    learn(1).getConfig().chanceByLevel[0] = 1D;
-    enchantedSword();
+  void aFinisherOnAPlainMobDropsFiveExperienceAtTheFirstLevel() {
+    learn(1);
 
     moves.finish(zombie, 1);
 
-    assertThat(bench.count(Id.minecraft("enchanted_book"))).isEqualTo(1);
-    assertThat(bench.world.items()).anyMatch((item) -> item.item().type().equals(Id.minecraft("iron_sword"))
-        && item.item().enchantmentLevel(Id.minecraft("sharpness")) == 0);
+    assertThat(experience()).isEqualTo(5);
   }
 
   @Test
-  void theBookKeepsTheEnchantmentsLevelAtTheTopLevel() {
-    learn(3).getConfig().chanceByLevel[2] = 1D;
-    enchantedSword();
+  void theTopLevelDropsFifteen() {
+    learn(3);
 
     moves.finish(zombie, 1);
 
-    assertThat(bench.world.items()).anyMatch((item) -> item.item().type().equals(Id.minecraft("enchanted_book"))
-        && item.item().storedEnchantments().getOrDefault(Id.minecraft("sharpness"), 0) == 3);
+    assertThat(experience()).isEqualTo(15);
   }
 
   @Test
-  void aPlainItemGivesNoBook() {
-    learn(3).getConfig().chanceByLevel[2] = 1D;
-    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
-    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
+  void anOrdinaryComboHitDropsNothing() {
+    learn(3);
+
+    moves.combo(zombie, 1, 3);
+
+    assertThat(bench.world.experience()).isEmpty();
+  }
+
+  @Test
+  void aSecondFinisherOnTheSameMobDropsNothing() throws ReflectiveOperationException {
+    learn(1);
+    moves.finish(zombie, 1);
+    UnbrokenCombo combo = bench.upgrade("unarmed", UnbrokenCombo.class, 1);
+    Field finisherCooldown = UnbrokenCombo.class.getDeclaredField("finisherCooldown");
+    finisherCooldown.setAccessible(true);
+    ((Cooldowns) finisherCooldown.get(combo)).clear(bench.player.uuid());
 
     moves.finish(zombie, 1);
 
-    assertThat(bench.count(Id.minecraft("enchanted_book"))).isZero();
+    assertThat(experience()).isEqualTo(5);
+  }
+
+  @Test
+  void aFarmedMobDropsNothing() {
+    learn(3);
+    bench.adapt.post(new CreatureSpawnEvent(zombie, zombie.location(), CreatureSpawnEvent.Reason.SPAWNER));
+
+    moves.finish(zombie, 1);
+
+    assertThat(bench.world.experience()).isEmpty();
+  }
+
+  @Test
+  void theStrippedExperienceIsMarkedWhereTheBlowLanded() {
+    learn(1);
+    try (UnarmedCueSpy spy = new UnarmedCueSpy()) {
+      moves.finish(zombie, 1);
+
+      assertThat(spy.named("stripping")).singleElement().satisfies((UnarmedCueSpy.Sent strip) -> {
+        assertThat(strip.at()).isEqualTo(FxAnchors.contact(zombie, bench.player.location()));
+        assertThat(strip.args().has("direction")).isTrue();
+      });
+    }
   }
 }

@@ -1,15 +1,26 @@
 # Abilities of the mutations excavation leads: [mutated.signature.excavation.<partner>.<first|second|third>]
 
+[mutated.signature.excavation.architect.first]
+name = "Foundation Pour"
+description = "Hold a block in your off hand when you plant the second stake and the staked ground is dug out and poured full of it. Sneak-right-click with the stakes to pour along a chalk guide."
+usage = "Plant the second stake with a block in your off hand, or sneak-right-click with a chalk guide drawn"
+no_block = "Hold the block to pour in your off hand"
+lore1 = "Pour depth"
+lore2 = "Most blocks per pour"
+
 [mutated.signature.excavation.architect.second]
-name = "Laddered Burrow"
-description = "A Landshaper shaft is lined with ladders from your inventory up one wall, so you can climb back out. At the top level a trapdoor from your inventory caps the hole."
-lore1 = "Ladders per shaft"
-lore2 = "Trapdoor cap"
+name = "Lift Shaft"
+description = "Sink a Landshaper shaft with a block in your off hand and it digs on through stone, lines its walls and links its ends as an elevator. Sneak-right-click the floor of a shaft you dug with the stakes to finish it the same way."
+usage = "Sneak-dig with a block in your off hand, or sneak-right-click a shaft floor with the stakes"
+lore1 = "Shaft depth"
+lore2 = "Longest shaft finished"
+not_yours = "You did not dig this shaft"
+no_elevator = "Walls lined, no elevator linked"
 
 [mutated.signature.excavation.chronos.second]
-name = "Rooted Launch"
-description = "Mobs Earth Mover throws come down rooted in place."
-lore1 = "Root on landing"
+name = "Still Earth"
+description = "Creatures your slam hits freeze in place, and shots crossing the line hang in the air."
+lore1 = "Freeze"
 
 [mutated.signature.excavation.enchanting.second]
 name = "Enchanted Clods"
@@ -17,15 +28,15 @@ description = "Clods from Clod Hurler hit harder for each Efficiency level on yo
 lore1 = "Damage per Efficiency level"
 
 [mutated.signature.excavation.brewing.first]
-name = "Potion Clods"
-description = "Clods from Clod Hurler carry a splash potion to what they hit. One potion coats a few clods."
-usage = "Hold a splash potion in your off hand."
-lore1 = "Clods per potion"
-lore2 = "Share of the potion's duration"
+name = "Laced Slam"
+description = "Your slam carries the potion you hold to everything it hits and leaves a lingering strip. Each slam spends a quarter of the potion."
+usage = "Slam with Landshaper or Earth Mover while Brewing Fuel can draw a potion: off hand, bandolier, or hotbar with a shield or clock in the off hand."
+lore1 = "Effect duration"
+lore2 = "Lingering strip"
 
 [mutated.signature.excavation.nether.first]
 name = "Burning Clods"
-description = "Clods of soul sand and soul soil from Clod Hurler burn and set what they hit on fire."
+description = "Crouch to throw a burning clod that weakens the monster it hits. Soul sand and soul soil always burn."
 lore1 = "Burn time"
 
 [mutated.signature.excavation.swords.second]
@@ -35,10 +46,10 @@ lore1 = "Blindness"
 lore2 = "Bonus damage on the next sword hit"
 
 [mutated.signature.excavation.axes.third]
-name = "Barbed Clods"
-description = "Clods from Clod Hurler carry splinters. Clod hits strip armor as Sunder stacks, so a few clods soften a mob before you close in."
-lore1 = "Clod hits per stack"
-lore2 = "Most stacks from clods"
+name = "Felling Slam"
+description = "Sneak-right-click the ground with an axe to slam. Your slam runs farther, adds your axe damage, shreds armor and knocks shields down."
+usage = "Sneak and right-click the top of a block with an axe, or with a shovel while an axe is on your hotbar."
+lore1 = "Sunder stacks"
 
 [mutated.signature.excavation.ranged.first]
 name = "Loaded Clods"
@@ -64,16 +75,19 @@ lore1 = "Most stacks"
 lore2 = "Punch damage per stack"
 
 [mutated.signature.excavation.blocking.first]
-name = "Trench Counter"
-description = "Digging soft ground banks counter stacks. The next Clod Hurler clod spends them all for extra damage and a shove per stack."
-usage = "Hold a shield in your off hand while digging."
-lore1 = "Blocks dug per stack"
-lore2 = "Damage per stack"
+name = "Counter Heave"
+description = "Hits your shield blocks on natural ground load Braces. A perfect guard, or lowering a full shield, slams the ground at your attacker, harder for each Brace."
+usage = "Block with a shield on natural ground."
+lore1 = "Most Braces"
+lore2 = "Damage per Brace"
 
 [mutated.signature.excavation.crafting.third]
-name = "Brick Lobber"
-description = "Clod Hurler packs a brick or clay ball from your inventory into a clod's hit. Bricks hit hardest."
-lore1 = "Clod damage with a brick"
+name = "Buried Charge"
+description = "Sneak-right-click soft ground with a shovel to bury a charge pressed from 16 satchel spoil. The first hostile mob to step on it is thrown up by the ground."
+usage = "Sneak-right-click natural dirt, grass, sand, gravel, clay or mud with a shovel while the satchel holds 16 spoil."
+too_many = "Every charge is already armed"
+lore1 = "Charges armed at once"
+lore2 = "Burst damage"
 
 [mutated.signature.excavation.taming.first]
 name = "Clod Call"
@@ -83,7 +97,7 @@ lore2 = "Pets that answer"
 
 [mutated.signature.excavation.hunter.third]
 name = "Mud Clod"
-description = "Clods of mud or clay from Clod Hurler stick to what they hit, slowing it and giving you Predator Focus stacks your next melee hit on it spends."
+description = "Wet clods from Clod Hurler stick to what they hit, slowing it and giving you Predator Focus stacks your next melee hit on it spends. Mud and clay are wet, and so is ground dug beside water or thrown while you stand in water or rain."
 lore1 = "Slowness"
 lore2 = "Focus stacks per clod"
 
@@ -99,10 +113,12 @@ description = "Earth Mover used while undetected hits every mob it throws with A
 lore1 = "Launch damage"
 
 [mutated.signature.excavation.agility.third]
-name = "Ground Heave"
-description = "Throws you up and forward like a Super Jump. Soft Fall covers a soft landing."
-usage = "Sneak, look straight down and right-click the ground under you with a shovel"
-lore1 = "Launch height in blocks"
+name = "Slide Slam"
+description = "Right-click the ground with a shovel while sliding to slam along your slide and ride the wave through. Faster slides hit harder, and each creature hit shortens the cooldown."
+usage = "Sprint, sneak to slide, then right-click the ground with a shovel"
+lore1 = "Line length"
+lore2 = "No knockback while sliding"
+lore3 = "Refill air charges"
 
 [mutated.signature.excavation.ranged.second]
 name = "Hanging Launch"
@@ -117,10 +133,12 @@ usage = "Sneak at the bottom of a Landshaper shaft."
 lore1 = "Delay before you turn invisible"
 
 [mutated.signature.excavation.agility.first]
-name = "Shaft Spring"
-description = "After Landshaper sinks a shaft, shoot back up to the top, one block of lift per block dug, with a cushioned landing."
-usage = "Jump at the bottom within 5 s."
-lore1 = "Most blocks of lift"
+name = "Claw Up"
+description = "With a shovel in hand, hold jump against any natural wall to climb it. You take no fall damage while climbing."
+usage = "Hold jump against a wall of soil or stone with a shovel in hand"
+lore1 = "Climb speed"
+lore2 = "Cling while sneaking"
+lore3 = "Pull yourself over the top"
 
 [mutated.signature.excavation.pickaxe.third]
 name = "Deep Burrow"
@@ -128,10 +146,10 @@ description = "A Landshaper shaft keeps digging through stone using the pickaxe 
 lore1 = "Extra stone blocks per shaft"
 
 [mutated.signature.excavation.blocking.third]
-name = "Shield Foxhole"
-description = "Sinking a Landshaper shaft with a shield makes it a foxhole. Shots from above are blocked as if your shield were raised."
-usage = "Hold a shield in your off hand when you sink a Landshaper shaft."
-lore1 = "Cover duration"
+name = "Dug In"
+description = "After you dig with a shovel, your off-hand shield blocks shots from any side and one melee hit for a moment."
+usage = "Dig natural soft ground with a shovel and a shield in your off hand."
+lore1 = "Guard after each dig"
 
 [mutated.signature.excavation.nether.second]
 name = "Soul Burrow"
@@ -140,18 +158,20 @@ lore1 = "Protection duration"
 
 [mutated.signature.excavation.ranged.third]
 name = "Foxhole Draw"
-description = "Standing in a shaft you sank with Landshaper, your shots fly as if drawn further, and they do not give you away to mobs that cannot see you."
+description = "Crouch behind a low earthen bank or fire from a Landshaper shaft for a faster draw. The shaft also keeps monsters that cannot see you from targeting you."
 lore1 = "Missing draw made up"
 
 [mutated.signature.excavation.seaborne.third]
 name = "Riverbed Burrow"
-description = "A Landshaper shaft sunk under water marks the chests and barrels buried around the shaft for you, as Deep Salvager marks them."
+description = "Digging with a shovel under water marks the chests, barrels and suspicious sand buried around you, as Deep Salvager marks them."
 lore1 = "Search radius"
 
 [mutated.signature.excavation.axes.second]
-name = "Undercut Trunk"
-description = "A Landshaper shaft sunk beside a tree trunk digs out its footing and the tree comes down as if felled by Timberfall, logs into your inventory and the stump left in the pit."
-lore1 = "Most logs per tree"
+name = "Widowmaker"
+description = "Sneak-right-click the base of a tree with an axe to tear out its roots and drop it the way you face. Mobs under it are crushed and knocked flat, and the logs come to you."
+usage = "Sneak and right-click the lowest log of a natural tree with an axe, standing on natural ground."
+lore1 = "Damage per log"
+lore2 = "Most damage"
 
 [mutated.signature.excavation.discovery.third]
 name = "Survey Burrow"
@@ -170,37 +190,41 @@ usage = "Sneak at the bottom of a deep Landshaper shaft."
 lore1 = "Blink in shafts deeper than"
 
 [mutated.signature.excavation.brewing.third]
-name = "Lucky Sieve"
-description = "With any potion on you, Treasure Hunter rolls more often, and a rare roll can turn up glowstone, nether wart or blaze powder."
-lore1 = "Find chance multiplier"
+name = "Vitriol"
+description = "Press the spade key with a harmful potion ready to spend a quarter of it: for a while your shovel cuts natural stone like soil and leaves ores standing."
+usage = "Press the spade key (swap hands) with a shovel in your main hand, not sneaking, and a harmful potion in your bandolier, off hand or hotbar."
+empty = "No harmful brew to spend"
+lore1 = "Duration"
+lore2 = "Brew lingers on the face"
 
 [mutated.signature.excavation.brewing.second]
-name = "Brewed Spelunker"
-description = "Drinking a Night Vision potion fuels Super-Seeing Spelunker and keeps nearby ores outlined while it lasts."
-lore1 = "Outline duration"
+name = "Steeped Spoil"
+description = "Each swing that digs natural ground stretches your potion effects, and while you keep digging they are one level stronger."
+usage = "Dig natural soft ground with a shovel while a drunk or splashed beneficial potion is on you."
+lore1 = "Seconds per swing"
+lore2 = "Longest total duration"
 
 [mutated.signature.excavation.chronos.first]
-name = "Held Gravel"
-description = "Sand, gravel and concrete powder next to a block you dig with a shovel hang frozen for a while instead of falling, so you can tunnel under a dune before it caves in."
-lore1 = "Hold duration"
+name = "Echo Dig"
+description = "Each face you dig is dug again a moment later, one block deeper. Soft ground only, and sand and gravel above it hang until the last echo is done."
+lore1 = "Echoes"
 
 [mutated.signature.excavation.chronos.third]
-name = "Unbroken Dig"
-description = "Digging without a pause keeps building break speed. A short pause resets it."
-lore1 = "Break speed per block"
-lore2 = "Most break speed"
+name = "Deep Time"
+description = "Digging natural ground recharges Second Chance and Frozen Moment and fills your time bottles."
+lore1 = "Swings per step"
 
 [mutated.signature.excavation.enchanting.first]
 name = "Buried Library"
-description = "Digging sand, gravel, mud or clay can turn up an enchanted book. Standing in water or rain, as Mudlark counts it, doubles the chance."
+description = "Uncover enchanted books in loose soil, twice as often in water or rain. Higher ranks can roll stronger books, up to the natural limit of each enchantment."
 lore1 = "Highest enchantment level"
 
 [mutated.signature.excavation.enchanting.third]
 name = "Buried Curse"
-description = "A cursed item buried in a hole you dug works its way back up cleansed after a while."
-usage = "Drop a cursed item into a hole you dug with a shovel in the last 2 minutes and fill it in."
-lore1 = "Buried for"
-lore2 = "Items per hole"
+description = "Grave soil you dig draws your curses down into it. After enough digs, the curses on an item you wear or carry are buried for good."
+usage = "Dig dirt, grass, podzol or mycelium with a shovel while wearing or carrying a cursed item."
+lore1 = "Digs per cleanse"
+cleansed = "Curse buried: {item}"
 
 [mutated.signature.excavation.kinetics.second]
 name = "Titan Digger"
@@ -227,9 +251,20 @@ lore1 = "Coated hits"
 lore2 = "Poison"
 
 [mutated.signature.excavation.agility.second]
-name = "Digging Stride"
-description = "Breaking soft blocks in front of you with a shovel while sprinting keeps your sprint and a burst of speed, so you come out of a dune still running."
-lore1 = "Share of the Speed burst"
+name = "Plough Run"
+description = "Sprint at a bank of soft ground with a shovel and you run straight through it. Look up to cut a stair."
+usage = "Sprint at soft ground two or more blocks high with a shovel in hand"
+lore1 = "Corridor size"
+lore2 = "Rising stair"
+lore3 = "Blocks per second"
+pack_full = "Pack full"
+
+[mutated.signature.excavation.agility.second.preference.spoil]
+name = "Spoil"
+
+[mutated.signature.excavation.agility.second.preference.spoil.choice]
+keep = "Keep"
+discard = "Discard"
 
 [mutated.signature.excavation.pickaxe.second]
 name = "Deep Ping"
@@ -243,14 +278,15 @@ lore1 = "Pets sent"
 
 [mutated.signature.excavation.taming.third]
 name = "Soft Landing Pack"
-description = "Soft Fall covers your pets too, and a pet near you that falls onto dirt, grass, sand or mud takes less damage."
-lore1 = "Share of your Soft Fall cut"
+description = "Nearby pets take less fall damage on any surface, with extra protection from Soft Fall on soft ground. Rank III prevents the fall damage entirely."
+lore1 = "Pet fall damage prevented"
 
 [mutated.signature.excavation.axes.first]
-name = "Root Spade"
-description = "Your shovel digs logs and roots at near axe speed, and from level 2 the dig spreads through the wood around it. Mangrove roots you dig out drop as mangrove logs."
-lore1 = "Share of axe speed on wood"
-lore2 = "Extra wood blocks per dig"
+name = "Thrown Spade"
+description = "Press the spade key to throw your shovel. It digs out the ground where it lands, strikes what it hits with your axe's damage and returns to you."
+usage = "Press the spade key (swap hands) with a shovel in your main hand, not sneaking."
+lore1 = "Range"
+lore2 = "Face dug"
 
 [mutated.signature.excavation.discovery.first]
 name = "Dig Site"
@@ -264,20 +300,36 @@ description = "Digging soft ground can turn up skulls, bone blocks and pottery s
 lore1 = "Fossil chance"
 
 [mutated.signature.excavation.golemancy.first]
-name = "Spoil Cart"
-description = "Near one of your Gatherer golems, what you dig goes to its home chest instead of you."
-lore1 = "Blocks from your Gatherer golem"
+name = "Earthwork Crew"
+description = "Right-click your golem with Grading Stakes to hand it the staked area. Breaker and Gatherer golems level it for you and store the spoil in their chest."
+usage = "Right-click your Breaker or Gatherer golem with Grading Stakes that hold a staked area"
+lore1 = "Golems per plan"
+lore2 = "Blocks per second each"
+lore3 = "Largest area"
+no_stake = "Plant a stake with the stakes first"
+wrong_core = "Only a Breaker or Gatherer golem can work a plan"
+crew_full = "Your crew is already at work"
+busy = "That golem cannot take a plan now"
+chest_full = "Home chest full"
+no_chest = "The golem has no home chest to use"
+done = "Earthwork done"
 
 [mutated.signature.excavation.golemancy.second]
 name = "Pitch to the Guard"
-description = "Earth Mover throws the mobs it launches toward your nearest Guardian golem, which strikes them as they land."
-lore1 = "Blocks from your Guardian golem"
-lore2 = "Golem strike, times its attack"
+description = "Creatures your slam hits are thrown to your nearest guardian golem, which strikes each one."
+usage = "Slam with Landshaper or the Earth Mover wave while a Guardian golem of yours is in range"
+lore1 = "Golem range"
+lore2 = "Golem strike"
 
 [mutated.signature.excavation.golemancy.third]
-name = "Rune Dirt"
-description = "Digging sand and gravel can turn up blank runes for Runic Augments, so digging feeds your workshop."
-lore1 = "Rune chance"
+name = "Clay Sentinel"
+description = "Press the spade key to raise a clay golem from 32 soil. It guards you for a while, then crumbles."
+usage = "Press the spade key with a shovel in hand"
+lore1 = "Health and attack"
+lore2 = "Lasts"
+no_soil = "Needs 32 soil"
+standing = "Your sentinel still stands"
+wait = "The clay is still settling"
 
 [mutated.signature.excavation.tragoul.first]
 name = "Risen Graves"
@@ -309,7 +361,7 @@ lore1 = "Share of the base find chance"
 
 [mutated.signature.excavation.rift.third]
 name = "Dirt Ballast"
-description = "With no ender pearl on you, a killing hit spends dirt from your ender chest to blink you clear of it, as Void Skin does with a pearl."
+description = "When no other save catches a killing hit, dirt from your inventory or ender chest is spent to blink you clear of it, as Void Skin does with a pearl."
 lore1 = "Dirt per save"
 
 [mutated.signature.excavation.unarmed.first]
@@ -325,20 +377,28 @@ description = "If a mob hits you while you dig soft ground, your next punch thro
 lore1 = "Blindness"
 
 [mutated.signature.excavation.blocking.second]
-name = "Grave Guard"
-description = "Earthen digs can open a grave. The first swing its dead makes at you is always caught as a Perfect Guard while your shield is in your off hand."
-lore1 = "Slowness after the block"
+name = "Rampart"
+description = "On natural ground, Living Wall rises as an earth rampart that heaves aside whatever stood in it."
+usage = "Plant your shield with Living Wall on natural ground."
+lore1 = "Rampart width"
+lore2 = "Rampart height"
+lore3 = "Firing slit"
 
 [mutated.signature.excavation.crafting.first]
-name = "Packed Spoil"
-description = "Your shovel's drops arrive already worked: four sand as sandstone, four clay balls as clay, mud as packed mud with a wheat from level 2, and gravel sometimes as flint."
-lore1 = "Packs mud"
-lore2 = "Gravel to flint"
+name = "Field Kiln"
+description = "Press the spade key to light your shovel's kiln: sand, clay and concrete powder you dig drop smelted or set. Smelting burns fuel from your inventory."
+usage = "Press the spade key (swap hands) with a shovel in your main hand, not sneaking."
+lit = "Kiln lit"
+banked = "Kiln banked"
+lore1 = "What it fires"
+lore2 = "Items per coal"
 
 [mutated.signature.excavation.crafting.second]
-name = "Masterwork Merge"
-description = "OMNI T.O.O.L. makes room for more tools, and each merged tool keeps its own Masterwork bonus."
-lore1 = "Extra tool slots"
+name = "Spoil Satchel"
+description = "Soil you dig goes into a satchel instead of your inventory. Placing those blocks refills from it. Sneak and press the spade key to open it."
+usage = "Sneak and press the spade key (swap hands) with a shovel in your main hand."
+counter = "Satchel {count} / {capacity}"
+lore1 = "Capacity"
 
 [mutated.signature.excavation.hunter.first]
 name = "Pit Snare"
@@ -363,12 +423,18 @@ description = "Digging sand or mud under water stirs up silt that blinds nearby 
 lore1 = "Blindness"
 
 [mutated.signature.excavation.architect.third]
-name = "Chalked Path"
-description = "Press a Chalk Line guide into path blocks at once, each costing shovel durability."
-usage = "Right-click a Chalk Line guide with a shovel."
-lore1 = "Path blocks per press"
+name = "Room Cut"
+description = "Below ground, sneak-right-click a wall with the stakes to carve a room into it through soil and stone. Hold a block in your off hand to line and light it."
+usage = "Sneak-right-click a wall with the stakes below ground, again to cancel"
+lore1 = "Room width"
+lore2 = "Room height"
+refused = "The room would break out or cut a placed block"
+no_tool = "Needs a shovel and a pickaxe on your hotbar"
+cancelled = "Room cut cancelled"
+pack_full = "Pack full"
+done = "Room cut"
 
 [mutated.signature.excavation.nether.third]
 name = "Ashen Landing"
-description = "Landings on soul sand, soul soil and magma are cut further, on top of what Soft Fall already takes from soul ground."
-lore1 = "Extra fall cut"
+description = "Nether terrain cushions your falls and reduces damage from walking on magma. At rank III both hits are harmless."
+lore1 = "Fall and magma damage prevented"

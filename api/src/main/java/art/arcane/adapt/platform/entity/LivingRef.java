@@ -229,4 +229,11 @@ public interface LivingRef extends EntityRef {
 
   /** Interrupts the {@link #activeItem}, as an axe hit lowers a raised shield; nothing when none is in use. */
   void stopUsingItem();
+
+  /**
+   * Whether other entities push and are pushed by this one, without touching scoreboard teams. Ignored where the
+   * platform cannot change it.
+   */
+  default void setCollidable(boolean collidable) {
+  }
 }

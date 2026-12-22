@@ -157,7 +157,7 @@ public final class DeepBurrow extends PairAbility<DeepBurrow.Config> {
   @ConfigDescription("Burrow shafts keep going through stone with the pickaxe in your hotbar.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most stone blocks a shaft cuts past its soft ground at levels 1, 2 and 3.", impact = "Higher values dig deeper shafts.")
-    int[] stoneByLevel = {2, 3, 4};
+    int[] stoneByLevel = {4, 8, 12};
     @ConfigDoc(value = "Pickaxe durability spent per stone block.", impact = "Higher values wear the pickaxe faster.")
     int durabilityPerBlock = 1;
     @ConfigDoc(value = "Blocks above the world floor the shaft never cuts below.", impact = "Higher values keep shafts farther from the bottom.")

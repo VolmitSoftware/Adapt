@@ -10,14 +10,27 @@ import art.arcane.adapt.platform.entity.ai.MobGoalsRef;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.util.common.compat.PaperApi;
 import art.arcane.adapt.util.common.compat.PaperCompat;
+import art.arcane.adapt.bukkit.platform.BukkitPlatform;
+import art.arcane.adapt.platform.AdaptScheduler;
+import art.arcane.adapt.platform.TaskHandle;
 import org.bukkit.Location;
 import org.bukkit.entity.AbstractSkeleton;
+import org.bukkit.entity.Creeper;
+import org.bukkit.entity.Hoglin;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
+import org.bukkit.entity.PiglinAbstract;
 import org.bukkit.entity.Zombie;
+import org.bukkit.entity.memory.MemoryKey;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class BukkitMobRef extends BukkitLivingRef implements MobRef {
+  private static final Map<UUID, TaskHandle> HELD = new ConcurrentHashMap<>();
+
   public BukkitMobRef(Mob mob) {
     super(mob);
   }
@@ -123,6 +136,72 @@ public final class BukkitMobRef extends BukkitLivingRef implements MobRef {
     } else if (mob() instanceof Zombie zombie) {
       PaperApi.setShouldBurnInDay(zombie, burns);
     }
+  }
+
+  @Override
+  public boolean commandAttack(LivingRef target, int ticks) {
+    LivingEntity living = target == null ? null : BukkitRefs.living(target);
+    if (living == null || !living.isValid() || !mob().isValid()) {
+      return false;
+    }
+    Mob mob = mob();
+    BukkitBrainTargets.setTarget(mob, living);
+    if (mob instanceof PiglinAbstract || mob instanceof Hoglin) {
+      mob.setMemory(MemoryKey.ANGRY_AT, living.getUniqueId());
+    }
+    TaskHandle previous = HELD.remove(mob.getUniqueId());
+    if (previous != null) {
+      previous.cancel();
+    }
+    AdaptScheduler scheduler = BukkitPlatform.scheduler();
+    if (scheduler == null || ticks <= 1) {
+      return true;
+    }
+    UUID id = mob.getUniqueId();
+    int[] left = {ticks};
+    TaskHandle[] handle = new TaskHandle[1];
+    handle[0] = scheduler.repeatEntity(this, () -> {
+      if (--left[0] <= 0 || !living.isValid() || living.isDead()) {
+        handle[0].cancel();
+        HELD.remove(id, handle[0]);
+        return;
+      }
+      if (mob().getTarget() != living) {
+        BukkitBrainTargets.setTarget(mob(), living);
+      }
+    }, 1L, 1L, () -> HELD.remove(id));
+    HELD.put(id, handle[0]);
+    return true;
+  }
+
+  @Override
+  public boolean delayAttack(int ticks) {
+    if (ticks <= 0) {
+      return false;
+    }
+    if (mob() instanceof Creeper creeper) {
+      creeper.setFuseTicks(Math.max(0, creeper.getFuseTicks() - ticks));
+      return true;
+    }
+    return false;
+  }
+
+  @Override
+  public boolean resetFuse() {
+    if (mob() instanceof Creeper creeper) {
+      creeper.setFuseTicks(0);
+      return true;
+    }
+    return false;
+  }
+
+  @Override
+  public boolean setMaxFuse(int ticks) {
+    if (mob() instanceof Creeper creeper) {
+      creeper.setMaxFuseTicks(Math.max(1, ticks));
+      return true;
+    }
+    return false;
   }
 
   @Override

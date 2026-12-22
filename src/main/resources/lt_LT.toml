@@ -9522,10 +9522,6 @@ description = ["Įjungia pasirinktinių modelių paiešką iš modelių konfigū
 label = "Automatiniai gradientai"
 description = ["Valdo nustatymą „Automatiniai gradientai“ skyriuje core.automaticGradients."]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "Mokymosi ir užmiršimo mygtuko delsa tikais"
-description = ["Skyriaus core.learnUnlearnButtonDelayTicks trukmė arba laiko nustatymas."]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "Recepto sąrašo didžiausia atsargos riba"
 description = ["Didžiausia riba, taikoma skyriui core.maxRecipeListPrecaution."]
@@ -34944,7 +34940,6 @@ lore2 = "Išlaikyto greičio trukmė"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Choro sodas"
-description = "Kiekvienas nuimtas prinokęs pasėlis priverstinai paaugina netoliese esančias choro gėles vienu žingsniu. Choro vaisius nukelia jus į vietą, į kurią žiūrite, o ne į atsitiktinę."
 lore1 = "Chorus vaisiaus siekis blokais"
 lore2 = "Gėlių per derlių"
 
@@ -36530,7 +36525,6 @@ lore3 = "Daugiausia sprogimų"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "Atšaukimo gniaužtai"
-description = "Antro šanso atsukimas, kol laikote padarą Seisminio metimo griebtuve, nusineša padarą su jumis. Nutempkite creeperį ten, kur buvote prieš kelias sekundes, tada meskite."
 lore1 = "Didžiausias padaras, kartų jūsų dydis"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "Sėlinimas + kairysis spustelėjimas arba sėlinimas + dešinysis spust
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "Strėlių sustabdymas"
-description = "Užšaldykite netoliese esančias priešų strėles, trišakius ir ugnies kamuolius. Atsigavę jie skrenda atgal šauliams kaip jūsų šūviai, su jūsų Audros šūvio pramušimu ir Medžiotojo tinklo spąstais."
 lore1 = "Šaldymo spindulys blokais"
 lore2 = "Užšaldyta"
 usage = "Sėlinimas + dešinysis spustelėjimas į orą su laikrodžiu."
@@ -36614,7 +36607,6 @@ lore2 = "Vienu metu išsiurbiami padarai"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "Užplikyta bomba"
-description = "Pamirkykite Sustingusios akimirkos lauką eliksyre: žalingi poveikiai laikosi ant jo sukaustytų padarų, naudingi ant jūsų viduje."
 lore1 = "Eliksyro stiprumas"
 usage = "Meskite Sustingusią akimirką, laikydami išvirtą eliksyrą antroje rankoje."
 
@@ -36658,8 +36650,6 @@ usage = "Sėlinimas + spustelėkite dešiniuoju numestą daiktą kirviu"
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "Išmestas išardymas"
-description = "Metamas kirvis, nukritęs tarp išmestų daiktų, juos išardo, o medžiagos lieka ten, kur nukrito."
-lore1 = "Numestos krūvos per metimą"
 lore2 = "Grąžinama pagrindinė medžiaga"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "Užkeikto daikto išardymas Dekonstrukcija gali grąžinti vieną
 lore1 = "Knygos tikimybė"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "Išpjaustyta įranga"
-description = "Padaro išmestos įrangos išardymas Dekonstrukcija įskaitomas į tos rūšies Lauko užrašus kaip nužudymai."
-lore1 = "Nužudymai už daiktą"
 lore2 = "Dienos riba rūšiai"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "Priedas, sudegintas už išgelbėjimą"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "Kraujo rinkinio gamyba"
-description = "Antroje rankoje laikomas rutulys sunaudojamas kitai įrankio ar šarvų gamybai. Kraujo rutulys priverčia Šedevrą ridenti iš viršutinės ribos dalies, 3 lygiu užtikrintai; kaulų rutulys grąžina po vieną kiekvieno ingrediento."
 lore1 = "Kraujo gaublys: viršutinė intervalo dalis"
 usage = "Sėlinkite virš Kaulų derliaus kraujo rutulio, kad jį pasiliktumėte"
 
@@ -36908,9 +36894,7 @@ condition = "Kainuoja XP lygių; po vieną gaminimą"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Vaikštanti dirbtuvė"
-description = "Atidarykite stotį, laikomą vieno iš jūsų golemų namų skrynioje, kol golemas yra per 96 blokus nuo jos, be Nešiojamų stalų alkio. Iš pradžių darbastalį, nuo 2 lygio akmenpjoves, stakles ir kartografijos stalus, 3 lygiu priekalus ir tekėlus. Jis atidaro aukščiausios pakopos stotį skrynioje."
 lore1 = "Atveriamų stočių rūšys"
-usage = "Sėlinimas + spustelėkite dešiniuoju savo golemą tuščia ranka"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "Plyšio amatininkas"
@@ -36929,7 +36913,6 @@ lore1 = "Grąžintas greitis"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "Bėgantis stalas"
-description = "Kiekvienas gaminys, paimtas iš Nešiojamo stalo bėgant, sukaupia kelias sekundes Šarvų stiprinimo šarvų."
 lore1 = "Šarvai, išlaikomi už gamybą"
 lore2 = "Ilgiausias šarvų išlaikymas"
 
@@ -36952,8 +36935,6 @@ lore1 = "Peržiūrėtos Kuprinės"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "Balasto kuprinės"
-description = "Pilnos nešamos kuprinės naudingai jus apsunkina: sėlinant su kuoka ar ietimi kiekviena prideda prie Sunkaus rėmo atsparumo atmetimui."
-lore1 = "Atsparumas atmetimui už kuprinę"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "Rankų tvarsčiai"
@@ -37056,8 +37037,6 @@ lore1 = "Papildomos krūvos kitam smūgiui"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "Beviltiška zona"
-description = "Negyvosios zonos siekis auga mažėjant jūsų gyvybei, kaip Adrenalinas didina žalą."
-lore1 = "Papildomas siekis esant mažai sveikatai (blokai)"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "Susuktas rėmas"
@@ -37106,7 +37085,6 @@ lore2 = "Skydo išjungimo laikas"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "Medžių drebėjimas"
-description = "Kuokos smūgis žemyn šalia medžio jį išardo. Rąstai lūžta tarsi nukirsti ir krenta į inventorių, o palaidi lapai nukrenta kartu."
 lore1 = "Daugiausia nukirstų rąstų"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "Radiniai rodomi"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "Kišeninis šepetėjimas"
-description = "Masės kaitos Kišeninėje formoje įtartiną smėlį ir žvyrą valote greičiau, o Archeologas gali ridenti du kartus."
 lore1 = "Dvigubo brūkštelėjimo tikimybė"
 lore2 = "Antro metimo tikimybė"
 
@@ -37152,13 +37129,8 @@ lore2 = "Smūgio dalis"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "Sėjos smūgis"
-description = "Kuokos smūgis į žolę, žemę ar dirbamą žemę pražysta: netoliese esantys pasėliai auga, o jūsų nešamos sėklos apsėja tuščią dirbamą žemę tame žiede."
-lore1 = "Siekis (blokai)"
-lore2 = "Augimo pakopos"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "Sėja iš oro"
-description = "Kol kabote su Kritimo perjungikliu virš dirbamos žemės, sėklos iš inventoriaus krenta ir pasisėja po jumis."
 lore1 = "Pasodintos sėklos per sekundę"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "Daugiausia strėlių"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "Sutvirtintas tempimas"
-description = "Įsiremimas su Sunkiu rėmu stabilizuoja taikymą. Sunkaus įtempimo greičio bauda mažėja, kol stovite ramiai."
 lore1 = "Nuobaudos sumažinimas"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "Laikykite sėlinimą ir šokite su blokais pagrindinėje rankoje"
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "Sienos stūmis"
-description = "Negyvosios zonos stūmimas, įvarantis užpuoliką į jūsų pastatytą sieną, priverčia jį stipriai atsitrenkti: jis gauna žalos ir yra sulėtinamas."
 lore1 = "Smūgio žala"
 lore2 = "Lėtumas"
 
@@ -37335,7 +37305,6 @@ usage = "Persijunkite į laikrodį ir spustelėkite juo dešiniuoju, kol langas 
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "Kerėjimų laužytojas"
-description = "Pataikęs kuokos smūgis kurį laiką išjungia aukščiausią kerą kiekvienoje padaro šarvų dalyje. 3 lygiu nužudymas per tą laiką gali numesti vieną jų kaip knygą."
 lore1 = "Kerėjimai nuimti"
 lore2 = "Knygos tikimybė"
 
@@ -37378,7 +37347,6 @@ lore2 = "Papildoma žala su Siera"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "Drebėjimo prieglauda"
-description = "Drebėjimo apsaugos sutvirtinimas, kol veikia, taip pat sušvelnina sprogimus ir ugnies kamuolius."
 lore1 = "Mažiau sprogimo žalos"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "Atsparumo trukmė"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "Šuolis ant balno"
-description = "Nukritę ant savo žirgo, asilo, mulo, lamos, lavos klajūno ar kiaulės, atsiduriate tiesiai balne be kritimo žalos. Jojamas gyvūnas gauna trumpą Greičio pliūpsnį."
 lore1 = "Raitelio Greičio lygis"
 lore2 = "Raitelio Greičio trukmė"
 
@@ -37618,8 +37585,6 @@ lore2 = "Krūvis kaupiamas kartą per"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "Debesies šliaužiklis"
-description = "Slydimas pro jūsų mestą užsitęsiantį debesį sugeria jo poveikį. Jį išlaikote kelias sekundes išėję iš debesies."
-lore1 = "Papildomas poveikio laikas"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "Buteliuko išsisukimas"
@@ -37641,8 +37606,6 @@ lore1 = "Golemas per, blokais"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "Golemo pagavimas"
-description = "Nusileidus ant vieno iš savo Golemantijos golemų kritimas ten baigiasi. Negaunate kritimo žalos, o golemas gauna mažą jos dalį."
-lore1 = "Ilgiausias kritimas, blokais"
 lore2 = "Golemo patiriama kritimo žalos dalis"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "Padarai per slydimą"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "Kaulo kūlis"
-description = "Per ilgas kritimas Nepaliečiamojo kūliui vis tiek suvoliojamas ant kaulo iš inventoriaus, o kaulas sugeria dalį kritimo."
 lore1 = "Nuimama kritimo žala"
 usage = "Sėlinkite nusileisdami"
 
@@ -37809,8 +37771,6 @@ lore2 = "Tikimybė per šūvį"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "Vartų sargas"
-description = "Užimkite Bastiono poziciją, ir Raudonakmenio pultelis siunčia impulsą susietam blokui, todėl įsmeigę skydą galite užtrenkti vartus ar uždegti signalą."
-lore1 = "Pultelio siekis"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "Grįžtanti plyta"
@@ -37853,8 +37813,6 @@ lore1 = "Išdeginti blokai per minutę"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "Plytų nešikas"
-description = "Kai Tiekimo linijai nebėra kuo papildyti paskutinio bloko, artimiausias jūsų asilas, mulas ar lama prieina, kad galėtumėte pasipildyti iš jo krovinių. Pirmiausia atsiliepia turintys skrynias."
-lore1 = "Iškvietimo siekis"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "Veislyno kiemas"
@@ -37864,8 +37822,6 @@ lore2 = "Greitis atsistojus"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "Kreidos pavadėlis"
-description = "Jūsų stovintys augintiniai jūsų nubrėžtame Kreidos linijos apskritime lieka jo viduje ir puola priešus, kertančius liniją."
-lore1 = "Plačiausias apskritimas, blokais skersai"
 usage = "Laikykite Kreidos lazdelę su savo apskritimu greitojoje juostoje arba antroje rankoje"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "Papildymai per minutę"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "Uždara distiliavimo patalpa"
-description = "Virimo stovas jūsų pačių pastatytoje patalpoje, su sienomis, grindimis ir stogu, verda greičiau, o jo eliksyrai trunka ilgiau."
 lore1 = "Plačiausia patalpa"
 lore2 = "Greitesnis virimas"
 
@@ -37918,8 +37873,6 @@ lore1 = "Žala"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "Signalinė strėlė"
-description = "Strėlė, pataikiusi į jūsų padėtą taikinio bloką, suaktyvina jūsų Raudonakmenio pultelius, todėl šūviu galima atidaryti tolimus vartus ar paleisti mechanizmą."
-lore1 = "Siekis iki susieto bloko"
 lore2 = "Suveikę pulteliai per pataikymą"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "Regėjimo nuotolis"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "Išmokta plytų svaidyba"
-description = "Plytgaliu nužudžius naują jūsų Lauko užrašų rūšį, iškrenta papildomų jos grobio bandymų."
-lore1 = "Papildomi grobio traukimai"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "Atšokimo pagalvė"
@@ -38085,7 +38036,6 @@ lore2 = "Daugiausia papildomos žalos"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "Sutvirtintas blokas"
-description = "Kelias sekundes po pataikiusio kuokos smūgio jūsų padėti blokai būna sutvirtinti: sprogimai ir stūmokliai kurį laiką negali jų pajudinti."
 lore1 = "Sutvirtinti blokai"
 lore2 = "Sutvirtinti"
 
@@ -38150,7 +38100,6 @@ lore1 = "Dega"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "Gasto bastionas"
-description = "Kai Gasto užtvara susilpnina į jus nukreiptą ugnies kamuolį, per kitas 2 sekundes padėti blokai kurį laiką atlaiko sprogimus."
 lore1 = "Pastatyti blokai"
 lore2 = "Atsparūs sprogimams"
 
@@ -38307,13 +38256,9 @@ lore1 = "Perduodami kerai"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "Neparašyti šarvai"
-description = "Kiekviena Skaldymo krūva, uždėta taikiniui, kol ji veikia, taip pat susilpnina jo šarvų Apsaugą vienu lygiu. Užkeikta įranga nebėra siena jūsų kirviui."
-lore1 = "Daugiausia ignoruojamų Apsaugos lygių"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "Susietas metimas"
-description = "Susiekite užkerėtą kirvį Sielos ryšiu su Sielos kaltu, ir nepataikęs mestas kirvis po akimirkos grįžta į ranką, užuot gulėjęs ten, kur nukrito."
-lore1 = "Grįžimo laikas"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "Kamieno kirtėjas"
@@ -38324,8 +38269,6 @@ usage = "Sėlinkite ir kirskite raudonąjį ar iškreiptąjį kamieną kirviu"
 
 [adapt.mutated.signature.axes.nether.third]
 name = "Apanglėjusi žievė"
-description = "Kol turite Žievės šarvo absorbciją, degimas jos nebeėda, o Gasto užtvaros apsauga nuo ugnies kamuolių ir sprogimų stipresnė."
-lore1 = "Sprogimo sumažinimo daugiklis"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "Raudonas lankas"
@@ -38352,8 +38295,6 @@ lore2 = "Smūgio žala už krūvą"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "Žievės lenta"
-description = "Kol turite Žievės šarvo krūvų, užblokuoti smūgiai ėda žievę vietoj skydo patvarumo, o išnaudota žievė šiek tiek pataiso skydą."
-lore1 = "Užblokuoti smūgiai už krūvą"
 lore2 = "Atstatytas patvarumas už krūvą"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "Atatrankos šūvio stūmio dalis"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "Kertantis smūgis"
-description = "Kirvio smūgis levituojančiam padarui nutraukia jo Levitaciją ir trenkia jį žemyn, padarydamas žalos nusileidus."
 lore1 = "Trenkimo žala"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "Daugiausia atšokimų"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "Kaulo žievė"
-description = "Neturint kaulų inventoriuje, Kaulų čiulpų šarvai vietoj to gali išnaudoti Žievės šarvo krūvą ir ja sugerti dalį sunkaus smūgio."
 lore1 = "Perimamos smūgio dalis"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "Spustelėkite dešiniuoju į orą tolimo rąsto link su kirviu"
 
 [adapt.mutated.signature.axes.rift.third]
 name = "Skeliantis persikėlimas"
-description = "Skydų skaldytojo smūgis blokuojančiam priešui akimirksniu nukelia jį atgal per tuštumą, išmušdamas jam pagrindą iš po kojų."
 lore1 = "Blokai teleportuojami atgal"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "Kelias sekundes po kirvio metimo jūsų smūgiai plikomis rankomi
 lore1 = "Langas po metimo"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "Žievės kumščiai"
-description = "Kiekviena nešama Žievės šarvo krūva grūdina jūsų kumščius, pridėdama smūgių plikomis rankomis žalos."
 lore1 = "Žala už krūvą"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "Atmetimo atstumas blokais"
 lore2 = "Laukimas per golemą"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "Išmokyti skeletai"
-description = "Kaulų golemai, laikantys kardą, kovoja jūsų kardo įgūdžiais: Kruvini ašmenys sukelia kraujavimą, Užnuodyti ašmenys nuodija, o Pakirtimas lėtina."
 lore1 = "Jūsų kardo adaptacijų lygių dalis"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "Laikas tarp salvių"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "Golemo tramplinas"
-description = "Jūsų golemas jums laikomas gleivių bloku: nusileiskite ant jo, kad atšoktumėte aukštyn be kritimo žalos. Kuokos smūgis iš to atšokimo lanką skaičiuoja kaip kritimą."
 lore1 = "Atšokimo aukštis už nukritusį bloką"
 lore2 = "Atšokimo dalis, skaičiuojama kaip kritimas"
 
@@ -38796,7 +38729,6 @@ lore1 = "Greitesnis Pragaro uolienų valymas"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "Kasinėjimų golemas"
-description = "Griovėjo golemas su šepetėliu namų skrynioje apdoroja netoliese esantį įtartiną smėlį ir žvyrą, kiekvienam kartą ridendamas jūsų Archeologo priedą. Blokas paliekamas jums valyti."
 lore1 = "Jūsų Archeologo tikimybės dalis"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "Daugiausia laikomų patirties taškų"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "Snaudžiančios valandos"
-description = "Kiekvienas nešamas Snaudžiantis golemas sukaupia savo miego laiką į jūsų nešamą Laiką butelyje."
 lore1 = "Butelio laikas golemui per valandą"
 lore2 = "Daugiausia sukaupto laiko"
 
@@ -38907,7 +38838,6 @@ lore1 = "Golemai Enderio skrynioje"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "Golemo galąstuvas"
-description = "Vario golemai namuose su pasiekiamu tekėlu galanda kardus savo namų skrynioje, kaip Galąstuvo ritualas, todėl atsarginiai ašmenys būna paruošti, kai juos paimate."
 lore1 = "Lieka aštrus"
 lore2 = "Laikas kardui"
 lore3 = "Papildoma žala už smūgį"
@@ -38934,7 +38864,6 @@ lore1 = "Daugiausia Sulėtėjimo ir Silpnumo lygių"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "Užstojimo žymė"
-description = "Kai Užstojimas perima smūgį už sąjungininką, pažymite užpuoliką. Kelias sekundes jūsų kardo smūgiai jam daro daugiau žalos."
 lore1 = "Papildoma kardo žala žymei"
 lore2 = "Žymė trunka"
 
@@ -39007,8 +38936,6 @@ lore1 = "Aklumas"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "Runų smūgis"
-description = "Bastiono smūgis trumpam sumažina pataikyto padaro ginklo kerus vienu lygiu."
-lore1 = "Silpnas"
 lore2 = "Sumažinti užkeikimai"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "Pataisytas patvarumas Šedevro skyde"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "Sulčių taisymas"
-description = "Užblokuoti smūgiai gali taisyti skydą iš ūkio: kai taisymas suveikia, jis suvalgo kaulamilčių ar sėklų iš inventoriaus ir pataiso daugiau."
 lore1 = "Patvarumas už kaulamiltį"
-lore2 = "Patvarumas už sėklą"
 lore3 = "Tikimybė, kad užblokuotas smūgis suteiks taisymą"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "Sunaudota skydo patvarumo dalis"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Grandininių šarvų derintojas"
-description = "Kiekviena dėvima grandininių šarvų dalis sumažina skydo patvarumo praradimą nuo užblokuotų smūgių."
 lore1 = "Mažesnis skydo nusidėvėjimas už dalį"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "Bendras gurkšnis"
-description = "Užstodami sąjungininką kurį laiką dalijatės su juo savo naudingais eliksyrų poveikiais."
 lore1 = "Dalijamasi"
 lore2 = "Laukimas vienam žaidėjui tarp dalijimųsi"
 usage = "Sėlinkite ir blokuokite šalia sąjungininko, turinčio mažiau nei 40% gyvybės"
@@ -39092,11 +39015,9 @@ usage = "Sėlinkite ir blokuokite šalia sąjungininko, turinčio mažiau nei 40
 name = "Bendras sandėlis"
 description = "Žala, kurią Užstojimu perimate į skydą, iš dalies apmokama iš maisto, kaip Alkanas skydas apmoka jūsų smūgius, tausojant skydą."
 lore1 = "Perimta žala, apmokama maistu"
-usage = "Sėlinkite ir blokuokite šalia sąjungininko, turinčio mažiau nei 40% gyvybės"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "Tolimas užstojimas"
-description = "Užstojimas pasiekia sąjungininkus per plyšį. Galite perimti dalį smūgio už sužeistą sąjungininką, kurį matote gerokai už įprasto nuotolio."
 lore1 = "Papildomas dengimo nuotolis, blokais"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "Sėlinkite blokuodami"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "Kritimo pagavimas"
-description = "Užstojimas apima ir kritimus: netoliese esančiam sąjungininkui stipriai nusileidus, kol blokuojate, dalis kritimo tenka jūsų skydui."
 lore1 = "Kritimo žala, tenkanti skydui"
 lore2 = "Dengimo nuotolis, blokais"
 
@@ -39177,7 +39097,6 @@ lore1 = "Pasaulio šarvai padidinti"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "Avilio gynyba"
-description = "Užblokuoti artimos kovos smūgiai siunčia netoliese esančias bites į užpuoliką. Jos įgelia kartą ir skrenda namo nežūdamos."
 lore1 = "Išsiųstos bitės"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "Laukimas vienam augintiniui"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "Įsigeriantis taškymas"
-description = "Jūsų išvirtas taškomasis eliksyras, sudužęs ant jūsų padėto bloko, prasisunkia per sujungtus jūsų padėtus blokus. Kiekvienas suteikia poveikį tam, kas prie jo stovi, todėl vienas butelis padengia jūsų pastatytą sieną ar grindis."
 lore1 = "Sujungti blokai"
 lore2 = "Poveikio trukmė prie kiekvieno bloko"
 
@@ -39382,7 +39300,6 @@ lore1 = "Gydymo stiprumas"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "Patinos užpilas"
-description = "Irimo butelyje taškymas pasendina jūsų vario golemą viena patinos stadija daugiau šarvų, o Skubumo butelyje taškymas nugremžia ją viena stadija atgal daugiau greičio. Stadija kurį laiką išlieka."
 lore1 = "Etapas išlaikomas"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "Ilgesni eliksyrai"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "Kasėjo gėrimas"
-description = "Išgerkite savo išvirtą Skubumo eliksyrą su kastuvu rankoje, ir kol jis veikia, Tunelininkas kasa kiekvieną kartą be sėlinimo."
 lore1 = "Ilgiausias drožimo laikas"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "Trukmė, pridėta jūsų raudonojo akmens"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "Dengtas kraštas"
-description = "Išgerkite savo išvirtą žalingą eliksyrą laikydami skydą, ir jis jūsų nepaveikia. Vietoj to kiti užblokuoti smūgiai perduoda tą poveikį užpuolikui."
 lore1 = "Užblokuoti smūgiai vienai dangai"
 lore2 = "Poveikis užpuolikui"
 
@@ -39448,8 +39363,6 @@ lore1 = "Gėrimo trukmė"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "Aptepto atgavimas"
-description = "Strėlės, kurias Strėlių atgavimu atgaunate iš padaro, veikiamo vieno iš jūsų eliksyrų, gali grįžti padengtos tuo eliksyru."
-lore1 = "Tikimybė, kad atgauta strėlė aptepta"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "Kraujo distiliacija"
@@ -39459,7 +39372,6 @@ lore2 = "Papildomas gydymas iš gyvybės vagystės"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "Gyvybės tinktūra"
-description = "Jūsų išvirtos Gyvybės butelyje išgėrimas atsuka Paskutines apeigas, sutrumpindamas likusį jų atsistatymo laiką."
 lore1 = "Sutrumpintas laukimas"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "Gėrimo trukmė"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "Nuogas tonikas"
-description = "Be šarvų, kaip kovoja Stiklinė patranka, jūsų išvirti eliksyrai jus veikia ilgiau."
 lore1 = "Ilgesni virimai"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "Trofėjai už nužudymus su pėdsaku"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "Spąstų karna"
-description = "Jūsų išvirtas užsitęsiantis eliksyras, mestas ant Medžiotojo spąstų, kuriuos pastatėte per paskutines 10 minučių, į juos įsigeria. Kai monstras užkliūva už spąstų, debesis išsiveržia aplink jį."
 lore1 = "Išsiveržimo plotis blokais"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "Potvynio gėrimas"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "Rašalo butelis"
-description = "Jūsų išvirtas Aklumo ar Tamsos butelyje taškymas, nusileidęs vandenyje, išsiplečia kaip Rašalo šydo debesis, platesnis nei taškymas, apakindamas kiekvieną jame esantį monstrą."
 lore1 = "Papildomas plotis blokais"
 lore2 = "Aklumas trunka"
 
@@ -39650,12 +39559,10 @@ lore2 = "Nusviedimo jėga"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "Šokdinanti migla"
-description = "Jūs ir sąjungininkai, nusileidę jūsų mestame užsitęsiančiame debesyje, atšokate kaip su Gumine siela ir negaunate ten kritimo žalos."
 lore1 = "Atšokimo jėga"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "Sunkus gėrimas"
-description = "Jūsų išvirto eliksyro išgėrimas su kuoka ar ietimi pagrindinėje rankoje kurį laiką suteikia Sunkaus rėmo atsparumą atmetimui be sulėtėjimo."
 lore1 = "Atsparumas trunka"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "Sėlinkite gerdami eliksyrą"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "Pavėsinis užpilas"
-description = "Jūsų virimo stovai tamsoje gauna didesnį Užsitęsusio virimo priedą."
 lore1 = "Didesnis Distiliavimo meistro priedas"
-lore2 = "Ryškiausias skaičiuojamas šviesos lygis"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "Užkeikti flakonai"
@@ -39688,7 +39593,6 @@ lore1 = "Prarasta patirtis"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "Valantis taškymas"
-description = "Jūsų išvirtas Gydymo ar Regeneracijos taškymas, mestas į prakeiktą daiktą ant žemės, gali nuplauti nuo jo Išnykimo ar Surišimo prakeiksmą."
 lore1 = "Tikimybė už prakeiksmą"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "Šarvai trunka"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "Laimingas kasimas"
-description = "Kol po smūgio veikia Medžiotojo sėkmė, Archeologo reti apdovanojimai pasitaiko dažniau."
 lore1 = "Reto radinio tikimybė"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "Paieškos nuotolis"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "Pirmas žingsnis"
-description = "Nusileidimas biome, kuriame niekada nebuvote, kainuoja mažiau kritimo žalos ir suteikia greičio pliūpsnį."
 lore1 = "Atimta kritimo žala"
 lore2 = "Greičio proveržis trunka"
 
@@ -39816,7 +39718,6 @@ unseen = "Nežino apie jus"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "Smūgio iš nugaros užrašai"
-description = "Jūsų Lauko užrašų žalos priedas rūšiai reikšmingesnis smūgiams, kurių padaras visai nenumatė."
 lore1 = "Sukaupta nužudymų žala nematomiems smūgiams"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "Ingrediento tikimybė"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "Pirmojo žvilgsnio žymė"
-description = "Pirmas apsilankymas biome ar struktūroje pažymi vietą. Kurį laiką galite į ją sugrįžti."
 lore1 = "Žymė trunka"
 lore2 = "Grįžimo nuotolis blokais"
 usage = "Spustelėkite dešiniuoju laikrodžiu"
@@ -40011,7 +39911,6 @@ lore3 = "Fiksavimas trunka"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "Impulso signalinė raketa"
-description = "Kartografo impulsas su lanku antroje rankoje taip pat iššauna degančią signalinę strėlę link struktūros ir palieka į ją rodančią žymės liniją. Sunaudoja vieną strėlę."
 lore1 = "Raketa trunka"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "Papildomas Raudonojo potvynio gydymas"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "Piligrimo tarnas"
-description = "Kiekvienas pirmą kartą rastas struktūros tipas šalia jūsų prikelia nemokamą Skeleto tarną, kuris įeina kartu su jumis. Jam nereikia kaulų."
 lore1 = "Tarnas trunka"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "Sniffer kiaušinio tikimybė"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Gimtoji žemė"
-description = "Kartografo impulsas su sodinuku ar sėklomis antroje rankoje nukreipia kompasą į artimiausią žemę aplink jus, kur tas augalas auga laukinis."
 lore1 = "Paieškos nuotolis blokais"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "Nuotolis aplink nusileidimą"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "Atlaso prisiminimas"
-description = "Kai Tuštumos vaikas netoliese neranda saugios vietos, jis perkelia jus prie artimiausios struktūros jūsų Tyrinėtojo atlase, o ne į pasaulio atsiradimo tašką."
 lore1 = "Struktūrų nuotolis blokais"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "Atimta kritimo žala"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "Tekėlo spyruoklė"
-description = "Kerų nušlifavimas nuo batų sukaupia juos kaip oro proveržius, po vieną už pašalintą lygį. Šokite ore, kol jie neišblėso."
 lore1 = "Daugiausia sukauptų šuolių"
 lore2 = "Išnykimo laikas"
 usage = "Sėlinimas + mostelėjimas ore"
@@ -40200,7 +40095,6 @@ lore2 = "Daugiausia gyvybe mokamų lygių"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "Skausmo aidas"
-description = "Skausmo valios išsiurbta gyvybė įkrauna užkeiktą knygą pagrindinėje rankoje."
 lore1 = "Padarytos pusės širdžių už krūvio žingsnį"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "Laikykite knygą su 2+ kerais antroje rankoje ir spustelėkite dešiniu
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "Griuvėsių stalas"
-description = "Kerėjimo stalas prie struktūros gali pasiūlyti jos lobio kerą: Greitą sėlinimą prie senovinio miesto, Sielų greitį prie bastiono, Šerkšno vaikštūną prie iglu ar Taisymą prie tvirtovės."
 lore1 = "Lobio tikimybė pasiūlymui"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "Knygos už dalį"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "Ieškotojo tomas"
-description = "Lobio knyga, pavyzdžiui, Taisymas, Šerkšno vaikštūnas ar Sielų greitis, paverčia kompasą rodykle į artimiausią struktūrą, kurioje yra tas keras."
 lore1 = "Kompaso naudojimai vienai knygai"
 usage = "Spustelėkite knyga ant kompaso, tada naudokite kompasą"
 one_compass = "Tik vienas kompasas vienu metu"
-not_found = "Netoliese nėra: {structure}"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Žaliuojantis stalas"
@@ -40284,7 +40175,6 @@ lore1 = "Daugiausia skaičiuojamų Spyglių lygių"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "Kerų smūgis"
-description = "Prie tekėlo nuimtas prakeiksmas lieka ant jūsų kumščio. Kiti smūgiai jį perkelia taikiniui: Surišimas jį sukausto, Išnykimas paslepia ir priverčia pamiršti taikinį."
 lore1 = "Užkeikti smūgiai"
 lore2 = "Trukmė"
 usage = "Sėlinkite imdami tekėlo rezultatą"
@@ -40334,7 +40224,6 @@ lore3 = "Aštrumas nuo lygio"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "Laikomos žinios"
-description = "Skydu užblokuoti smūgiai, laikant užkeiktą knygą pagrindinėje rankoje, ją įkrauna, tarsi būtumėte surinkę patirties."
 lore1 = "Skaičiuojama patirtis už užblokuotą smūgį"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "Sėlinkite kerėdami antblauzdžius"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "Slaptos studijos"
-description = "Patirtis, surinkta kol Šešėlinis susiliejimas jus slepia, greičiau įkrauna užkeiktą knygą antroje rankoje."
 lore1 = "Paslėpto krūvio daugiklis"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "Spygliuotas šešėlis"
-description = "Padaras, kuris jus randa ir smogia kol esate pasislėpę, gauna jūsų Spyglius sustiprintus ir akimirkai apanka."
 lore1 = "Spyglių daugiklis"
 lore2 = "Aklumo trukmė"
 
@@ -40447,8 +40334,6 @@ lore2 = "Lygiai virš pagrindinio žaidimo maksimumo"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "Ugniai atsparus ryšys"
-description = "Sielos ryšiu susieti ar Sielos kaltu paveikti daiktai, iškritę šalia jūsų, niekada nesudega lavoje ar ugnyje."
-lore1 = "Daiktai, apimami per minutę"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Pragaro ugnies studija"
@@ -40553,7 +40438,6 @@ lore2 = "Atsiliepiantys augintiniai"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "Purvo grumstas"
-description = "Grumstų svaidytojo purvo ar molio grumstai prilimpa prie to, į ką pataiko, sulėtindami jį ir suteikdami jums Plėšrūno susikaupimo krūvų, kurias išnaudoja kitas artimos kovos smūgis jam."
 lore1 = "Lėtumas"
 lore2 = "Susikaupimo krūvos per grumstą"
 
@@ -40599,8 +40483,6 @@ lore1 = "Papildomi akmens blokai šachtoje"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "Skydo slėptuvė"
-description = "Kraštovaizdžio kūrėjo šachta, įkasta su skydu, tampa apkasu. Šūviai iš viršaus blokuojami, tarsi skydas būtų pakeltas."
-lore1 = "Priedangos trukmė"
 usage = "Laikykite skydą antroje rankoje, kai įkasate Kraštovaizdžio kūrėjo šachtą."
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -40615,7 +40497,6 @@ lore1 = "Kompensuotas trūkstamas įtempimas"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "Upės dugno įsirausimas"
-description = "Kraštovaizdžio kūrėjo šachta po vandeniu pažymi jums skrynias ir statines, užkastas aplink šachtą, kaip jas žymi Gelmių gelbėtojas."
 lore1 = "Paieškos spindulys"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -40667,10 +40548,7 @@ lore1 = "Aukščiausias kerų lygis"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "Palaidotas prakeiksmas"
-description = "Prakeiktas daiktas, užkastas jūsų iškastoje duobėje, po kurio laiko iškyla atgal išvalytas."
-lore1 = "Palaidota"
 lore2 = "Daiktų per duobę"
-usage = "Įmeskite prakeiktą daiktą į duobę, kurią kastuvu iškasėte per paskutines 2 minutes, ir ją užpilkite."
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "Titano kasėjas"
@@ -40779,7 +40657,6 @@ lore1 = "Bazinės radinio tikimybės dalis"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "Žemės balastas"
-description = "Neturint Enderio perlo, mirtinas smūgis išnaudoja žemę iš Enderio skrynios, kad akimirksniu nukeltų jus nuo jo, kaip Tuštumos oda su perlu."
 lore1 = "Žemės per išgelbėjimą"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -40893,7 +40770,6 @@ lore2 = "Knygos įkrovimo sparta"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Žolynų perėjimas"
-description = "Sporų žydėjimas taip pat sendina netoliese jūsų padėtus blokus: akmenukai ir akmens plytos apsamanoja, o vijokliai nukaba nuo jų apačios. Keičiasi tik jūsų padėti blokai."
 lore1 = "Dūlėjimo nuotolis"
 lore2 = "Vijoklio tikimybė"
 
@@ -40910,7 +40786,6 @@ lore1 = "Papildomos pakopos tikimybė per impulsą"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "Sporų debesis"
-description = "Sporų žydėjimas su užsitęsiančiu eliksyru antroje rankoje palieka to eliksyro debesį kabantį virš pražydusios žemės. Butelis sunaudojamas."
 lore1 = "Debesies laikas"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -40931,7 +40806,6 @@ usage = "Sėlinimas + naudokite raudonąjį ar iškreiptąjį grybą ant pragara
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "Spiečiaus ašmuo"
-description = "Su gėle antroje rankoje aplinkinės bitės seka jūsų kardo taikinį ir jį gelia, o įgėlimai neša jūsų Užnuodytų ašmenų nuodus."
 lore1 = "Bitės spiečiuje"
 lore2 = "Užnuodytų ašmenų nuodų laiko dalis"
 
@@ -40994,7 +40868,6 @@ lore1 = "Sargybos lankas"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "Lauko kepėjas"
-description = "Derliaus mėnulio nuėmimas su darbastaliu antroje rankoje vietoje iškepa derlių: kviečius į duoną, bulves į keptas bulves, burokėlius į sriubą (po vieną dubenį). Nuo 2 lygio Tiekėjas prideda porciją."
 lore1 = "Iškeptas derlius"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -41027,7 +40900,6 @@ lore2 = "Kelio spindulys"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "Spiečiaus priedanga"
-description = "Kol laikote gėlę, aplinkinės bitės apspinta jus nusitaikiusį padarą, apakindamos jį, kad jis jus pamestų."
 lore1 = "Išsiųstos bitės"
 lore2 = "Aklumas"
 
@@ -41095,7 +40967,6 @@ lore2 = "Skubėjimo laikas"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "Avilio žymė"
-description = "Kol laikote gėlę, aplinkinės bitės puola padarą, į kurį ką tik šovėte, ir po to grįžta pas jus."
 lore1 = "Išsiųstos bitės"
 lore2 = "Persekiojimo laikas"
 
@@ -41156,7 +41027,6 @@ lore1 = "Perlo tikimybė už augalą"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "Kapo kompostas"
-description = "Komposto kaskada paima aplink gulinčią supuvusią mėsą, kaulus ir Kaulų derliaus rutulius. Kiekvienas rutulys augina pasėlius savo spinduliu."
 lore1 = "Pakopos už rutulį"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -41225,12 +41095,10 @@ lore1 = "Regeneracija, pridedama už sluoksnį"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "Stambaus žvėries skėlimas"
-description = "Su Viršūnės plėšrūnu kiekvienas Skaldančio kirčio sluoksnis ant niokotojo, sargo, geležinio golemo ar kito stambaus žvėries didina jūsų žalą jam."
 lore1 = "Žala už šarvų ardymo krūvą"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "Stambių žvėrių kompasas"
-description = "Visažinystė praneša artimiausią laukinį niokotoją, sargą ar vyresnįjį sargą su atstumu ir kryptimi."
 lore1 = "Nuotolis blokais"
 readout = "{name}: {distance} blokų {bearing}"
 
@@ -41265,7 +41133,6 @@ lore2 = "Prarastos golemo sveikatos svoris"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "Spiečiaus šauksmas"
-description = "Su Laukiniu augimu, gavus smūgį laikant gėlę, netoliese esančios bitės siunčiamos į užpuoliką."
 lore1 = "Daugiausia išsiųstų bičių"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -41308,7 +41175,6 @@ lore1 = "Debesies spindulys blokais"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "Šešėlių gydymas"
-description = "Kraujo siautulio regeneracija po smūgio vienu lygiu stipresnė ir trunka ilgiau, kol esate nematomi ar Dūmų skrydžio debesyje."
 lore1 = "Regeneracijos laiko daugiklis"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -41349,7 +41215,6 @@ lore1 = "Tikimybė sustabdyti smūgį iš priekio"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "Iltų sargyba"
-description = "Su Viršūnės plėšrūnu niokotojo, sargo, geležinio golemo ar kito stambaus žvėries blokavimas nesukelia atmetimo ir mažiau dėvi skydą."
 lore1 = "Mažesnis skydo nusidėvėjimas"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -41364,7 +41229,6 @@ lore1 = "Paverčiamas grobis už nužudymą"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "Sėkminga gamyba"
-description = "Medžiotojo sėkmė po smūgio kurį laiką taip pat didina Šedevro tikimybę: be jo pagaminta įranga gauna antrą Šedevro galimybę."
 lore1 = "Antro šedevro tikimybė"
 lore2 = "Sėkmės laikas po smūgio"
 
@@ -41459,7 +41323,6 @@ lore1 = "Knygos tikimybė"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "Trofėjų tomas"
-description = "Švarus stambaus žvėries nužudymas gali palikti tam grobiui skirtą užkerėtą knygą: Bausmę viteriui ir nemirėlių bosams, Persmeigimą vyresniesiems sargams, Aštrumą kitiems."
 lore1 = "Knygos tikimybė"
 lore2 = "Knygos lygis"
 
@@ -41509,7 +41372,6 @@ lore1 = "Laikas tarp šuolio atstatymų"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "Perlo spąstai"
-description = "Į jūsų spąstus įkliuvęs padaras pažymimas, todėl kitas Enderio perlas perkelia jį ten, kur perlas nukrenta."
 lore1 = "Žymė trunka"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -41583,8 +41445,6 @@ lore1 = "Apdirbtas grobis"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "Žarijų malkos"
-description = "Pasyvus: kol degate, rąstai ir mediena, kuriuos ardote kirviu pagrindinėje rankoje, gali iškristi kaip medžio anglis."
-lore1 = "Paanglėję rąstai"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "Piglinų vaistininkas"
@@ -41629,7 +41489,6 @@ lore1 = "Papildomo daikto tikimybė"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "Kalvio rankos"
-description = "Pasyvus: kol degate, geležies, aukso ir vario rūda, kurią iškasate, gali iškristi kaip luitai vietoj žalios rūdos. Aukščiausiame lygyje senovinės nuolaužos iškrinta kaip netherito laužas."
 lore1 = "Išlydyta rūda"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -41693,7 +41552,6 @@ lore2 = "Įkandimo padegimo tikimybė"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "Pelenų raidės"
-description = "Pasyvus: kai nužudote degantį padarą, kol degate arba laikote ginklą su Ugnies aspektu, iš jo gali iškristi užburta knyga su stipriausiais jo dėvėtos įrangos kerais. Skaičiuojami tik padarai su užburta įranga."
 lore1 = "Knygos tikimybė"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -41770,7 +41628,6 @@ lore1 = "Kaukolės žalos išgerta"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "Kaukolės kolba"
-description = "Užsitęsiantis eliksyras antroje rankoje keliauja ant Nuvytimo kaukolių, kurias metate su Wither karaliumi: kur kaukolė pataiko, debesis kelias sekundes suteikia jo poveikius visiems viduje. Žalingi poveikiai pasiekia tik kitus, naudingi tik jus."
 lore1 = "Debesies spindulys"
 lore2 = "Eliksyro trukmės"
 
@@ -41810,7 +41667,6 @@ lore2 = "Jūsų Gasto užtvaros"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "Gasto prieglobstis"
-description = "Pasyvus: kol laikote pakeltą skydą, už jūsų stovintys žaidėjai patiria mažiau žalos nuo gastų ugnies kamuolių ir kitų sprogimų."
 lore1 = "Jūsų Gasto užtvaros"
 lore2 = "Priedangos nuotolis"
 
@@ -41833,7 +41689,6 @@ lore2 = "Sprogimo stiprumas"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "Numojtas nuvytimas"
-description = "Pasyvus: kiekvieną kartą, kai nuvytimo žala jums atšaukiama, pavyzdžiui, Wither karaliaus atsparumu nuvytimui, kelios jūsų kitos strėlės būna įkrautos. Įkrauta strėlė suteikia padarui ar žaidėjui, į kurį pataiko, nuvytimą kelioms sekundėms."
 lore1 = "Įkrautos strėlės"
 lore2 = "Nuvytimas pataikius"
 
@@ -41904,7 +41759,6 @@ lore2 = "Augintinių nuotolis"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Lavos arklas"
-description = "Pakelkite skydą, kol žingsniuojate lava su Pragaro klajūnu (judėjimas lava stumia jus per ją), kad pastumtumėte bangą priešais save, kuri uždega padarus prieš jus ir atmeta juos atgal. Kiekviena pataikiusi banga kainuoja vieną alkio tašką (pusė šlaunelės)."
 lore1 = "Bangos ilgis"
 lore2 = "Degimo laikas"
 
@@ -41936,12 +41790,10 @@ lore1 = "Kelio plotis"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "Lavos klajūno šuolis"
-description = "Pasyvus: kol jojate lavos klajūnu, jūsų ieties smūgiai padaro tuo daugiau žalos, kuo greičiau lavos klajūnas juda, ir papildomą ugnies žalą, bei uždega taikinį."
 lore1 = "Ugnies žala už smūgį"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "Lavos klajūno vartai"
-description = "Pasyvus: kai teleportacija, pavyzdžiui, Plyšio vartų šuolis (vartų daiktas, grąžinantis jus į susietą vietą), perkelia jus joti lavos klajūnu, lavos klajūnas pasiimamas kartu ir nusileidžiate atgal į jo balną."
 lore1 = "Ilgiausias nešamas šuolis"
 
 [adapt.mutated.signature.pickaxe.architect.second]
@@ -41963,12 +41815,10 @@ lore1 = "Laikas už rūdą"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "Grūdintas gėrimas"
-description = "Išgerkite bet kokį eliksyrą, įskaitant vandens buteliukus, kol kita ranka laiko pažeistą kirtiklį, ir kirtiklis atgauna šiek tiek patvarumo. Veikia tik turint Taisymo ritmą ar Amžinąjį kirtiklį (jūsų kirtiklis niekada nesuyra, o kasimas jį taiso)."
 lore1 = "Atkurtas patvarumas"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "Liepsnojantis lydymas"
-description = "Pasyvus: geležies, aukso ir vario rūda, kurią Pagrindinė gysla išlydo (tos rūdos duoda luitus kasamos kirtikliu), gali duoti dar vieną luitą, kol nešiojate liepsnos dulkes. Viena liepsnos dulkė sudega už kelias šiuo būdu iškastas rūdas. Šilko prisilietimas tai išjungia."
 lore1 = "Papildomo luito tikimybė"
 lore2 = "Rūdos per dulkę"
 
@@ -41990,13 +41840,10 @@ lore2 = "Nuskaityta vieta įsimenama"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "Knygos kirtiklis"
-description = "Pasyvus: nešiokitės užkeiktą Fortūnos ar Šilko prisilietimo knygą, ir rūda, kurią kasate kirtikliu be nė vieno iš šių kerų, jį pasiskolina. Knyga niekada nesunaudojama."
-lore1 = "Aukščiausias paskolintas Pasisekimo lygis"
 usage = "Sėlinkite kasdami Šilko prisilietimui arba kaskite įprastai Sėkmei"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "Taisymo paktas"
-description = "Pasyvus: kai Amžinasis kirtiklis apsaugo kirtiklį su Taisymu nuo suirimo (jis sustoja ties paskutiniu patvarumo tašku), aplink jus esantys patirties rutuliai pritraukiami prie jūsų, kad Taisymas galėtų pradėti jį taisyti."
 lore1 = "Pritraukimo spindulys"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -42012,8 +41859,6 @@ usage = "Kaskite bloką po kojomis nesėlindami"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Karjero drebėjimas"
-description = "Pasyvus: kas kelis iškastus blokus Amžinojo kirtiklio kasimo Atsparumas pakyla lygiu. Kiekvienas buzdygano smūgis (buzdygano smūgis krintant), kuris pataiko, kol jis veikia, suteikia papildomą šarvų tvirtumą kelioms sekundėms, daugiau už kiekvieną to Atsparumo lygį. Jis kaupiasi su Drebėjimo apsaugos atrama."
-lore1 = "Tvirtumas už Atsparumo lygį"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "Gyslos sprogimas"
@@ -42050,7 +41895,6 @@ lore1 = "Tarnas trunka"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "Kapų plėšikas"
-description = "Pasyvus: natūrali galva ar kaukolė, kurią iškasate kirtikliu, gali išmesti ir kaulų rutulį iš Kaulų derliaus. Pasiimkite jį, kol neišnyko, kad gautumėte trumpus atsitiktinius stiprinimus."
 lore1 = "Rutulio tikimybė"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -42073,15 +41917,8 @@ name = "Karjero kumščiai"
 description = "Pasyvus: kiekvienas akmens ar giliojo skalūno blokas, kurį iškasate kirtikliu, sukaupia šiek tiek papildomos smūgio kumščiu žalos, iki ribos, išlaikomos kelias sekundes po paskutinio bloko. Persijunkite į tuščią ranką, ir kitas jūsų smūgis prideda viską."
 lore1 = "Daugiausia sukaupta smūgio kumščiu žala"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "Paskutinio mostelėjimo rankos"
-description = "Pasyvus: su Titano kumščiais, kai Amžinasis kirtiklis apsaugo jūsų kirtiklį nuo suirimo (jis sustoja ties paskutiniu patvarumo tašku), jūsų plikos rankos kurį laiką kasa akmenį ir gilųjį skalūną su to kirtiklio greičio dalimi."
-lore1 = "Greitos rankos trunka"
-lore2 = "Kirtiklio greičio dalis"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "Nuošliaužos puolimas"
-description = "Pasyvus: su Titano kumščiais, smūgis kumščiu bėgant tuščia ranka, kol turite Amžinojo kirtiklio kasimo Atsparumą (kas kelis iškastus blokus jis pakyla lygiu), sunaudoja tą Atsparumą, kad nusviestų taikinį nuo jūsų, toliau už kiekvieną sunaudotą lygį."
 lore1 = "Svaidymo atstumas už Atsparumo lygį"
 lore2 = "Daugiausia sunaudotų Atsparumo lygių"
 
@@ -42133,7 +41970,6 @@ lore1 = "Trofėjų traukimai per kūrimo bloką"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "Duobės spąstai"
-description = "Sunaikinkite kirtikliu bloką, ant kurio stovi priešiškas padaras, kad jis įkristų į duobę, sulėtėjęs kelioms sekundėms. Su Persekiotojo pėdsaku jis taip pat pradeda savo kraujo pėdsaką ant padaro (švytintis pėdsakas, matomas tik jums) bet kokios sveikatos atveju."
 lore1 = "Sulėtintas"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -42148,7 +41984,6 @@ lore1 = "Daugiausia apibrėžtų talpyklų"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "Gesinamasis smūgis"
-description = "Pasyvus: kol stovite vandenyje ar lietuje, iškasus kirtikliu bloką prie lavos, lava, liečianti tą bloką, virsta obsidianu, o ten, kur lava teka, grindiniu, kol ji nepasiekia jūsų."
 lore1 = "Užgesinti lavos blokai per bloką"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -42177,7 +42012,6 @@ lore1 = "Apžvalgos spindulio dalis"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "Nupoliruota relikvija"
-description = "Pasyvus: su Tyrinėtojo sėkme kiekviena natūrali galva ar kaukolė, kurią iškasate kirtikliu, tokia, kokią apdovanoja Trofėjų poliravimas, taip pat išmeta papildomų patirties rutulių pliūpsnį."
 lore1 = "Patirties daugiklis"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -42190,8 +42024,6 @@ usage = "Spustelėkite dešiniuoju rūdą kirtikliu"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "Žarijų lydykla"
-description = "Pasyvus: kol netoliese yra vienas jūsų golemų su Žarijų runa (Runų patobulinimai), geležies, aukso ir vario rūda, kurią iškasate kirtikliu, išlydoma į luitus su didesne papildomo luito tikimybe, o luitai keliauja tiesiai į jūsų inventorių. Šilko prisilietimas tai išjungia."
-lore1 = "Žarijų golemo siekis"
 lore2 = "Papildomo luito tikimybės daugiklis"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -42203,7 +42035,6 @@ usage = "Spustelėkite dešiniuoju geležies ar vario rūdą kirtikliu"
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "Atsarginis kirtiklis"
-description = "Pasyvus: kai Amžinasis kirtiklis apsaugo jūsų kirtiklį nuo suirimo (jis sustoja ties paskutiniu patvarumo tašku), artimiausias jūsų vario golemas ar golemas su Rinkėjo šerdimi atneša jums geriausią atsarginį kirtiklį iš savo namų skrynios."
 lore1 = "Golemo siekis"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -42269,8 +42100,6 @@ lore1 = "Kardo išsaugojimo tikimybė"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "Trofėjaus įpjova"
-description = "Pasyvus: kiekviena natūrali galva ar kaukolė, kurią iškasate kirtikliu, tokia, kokią apdovanoja Trofėjų poliravimas, skaičiuojama kaip nužudymai jūsų greitojoje juostoje esančiam Paveldėtų ašmenų kardui (kardui, pavadintam priekalu, kuris stiprėja kas kelis nužudymus)."
-lore1 = "Nužudymai, pridedami už galvą"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "Kasėjo bastionas"
@@ -42285,8 +42114,6 @@ lore1 = "Pagauti krentantys blokai per minutę"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "Akmeninis tvirtumas"
-description = "Pasyvus: kol Amžinojo kirtiklio kasimo Atsparumas sukauptas aukščiau pirmojo lygio (kas kelis iškastus blokus jis pakyla lygiu), kirvio smūgis, išjungiantis jūsų pakeltą skydą, išjungia jį trumpiau."
-lore1 = "Skydas grįžta anksčiau per"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "Iš gyslos į bloką"
@@ -42309,11 +42136,6 @@ name = "Rūdos šuo"
 description = "Pasyvus: kai iškasate rūdą kirtikliu, artimiausias jūsų prijaukintas vilkas nubėga prie artimiausio kito tos rūdos bloko netoliese ir atsisėda, o ta rūda jums šviečia kelias sekundes, net pro uolieną."
 lore1 = "Rūdos paieškos spindulys"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "Krovinių lama"
-description = "Pasyvus: kai jūsų inventoriuje nėra vietos, iškastų kirtikliu blokų grobis perkeliamas prie jūsų netoliese prijaukintos lamos, kur laukia jūsų neišnykdamas ir tik jūs galite jį pakelti."
-lore1 = "Lamos siekis"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "Ritmo taisymas"
 description = "Pasyvus: kiekvieną kartą, kai Amžinasis kirtiklis taiso jūsų kirtiklį kasant, artimiausias sužeistas jūsų augintinis šiek tiek pagydomas."
@@ -42327,7 +42149,6 @@ usage = "Sėlinkite nejudėdami su skydu antroje rankoje"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "Smūgio šūvis"
-description = "Strėlė, paleista netrukus po Bastiono smūgio, skrenda kaip visiškai įtempta, o pataikiusi Plūdurai pakelia jūsų trenktą padarą."
 lore1 = "Langas po smūgio"
 lore2 = "Pakėlimo stiprumas"
 
@@ -42383,8 +42204,6 @@ description = "Strėlės, iššautos kol jūsų žirgas šuoliuoja, pasiima dal�
 lore1 = "Papildoma žala visu greičiu"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "Žvalgas papūga"
-description = "Kai jūsų papūga nulipusi nuo peties ir šalia, tempiant lanką apibrėžiami priešai, kurių nematote."
 lore1 = "Kontūro siekis"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -42395,7 +42214,6 @@ lore2 = "Žala per atšokimą"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "Prikalta"
-description = "Strėlės pataikymas padarui, kurį prismeigė jūsų Spąstų strėlė ir kuris stovi prie jūsų padėto bloko, prikala jį prie sienos. Jis akimirkai visai negali judėti."
 lore1 = "Prikalta"
 lore2 = "Tas pats taikinys vėl po"
 
@@ -42414,7 +42232,6 @@ usage = "Pilnai įtempkite lanką, laikydami eliksyrą antroje rankoje"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "Daužantis šūvis"
-description = "Nušaukite taškomąjį eliksyrą ore, savo ar raganos, ir jis sprogsta toje vietoje platesniu debesiu."
 lore1 = "Išsklaidymo spindulio daugiklis"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -42441,12 +42258,9 @@ lore2 = "Knygos tikimybės daugiklis iš toli"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "Apsaugos laužytojas"
-description = "Pramušančios strėlės praeina pro Apsaugą tarsi šarvai būtų paprasti. Kiekvienas taikinio dėvimas Apsaugos lygis prideda žalos, užuot ją atėmęs."
-lore1 = "Žala už Apsaugos lygį"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "Perkėlimo šūvis"
-description = "Visiškai įtempta strėlė, pataikiusi į kerėjimo stalą, jums permaišo jo pasiūlymus, kaip Pasiūlymų perrinkimas, už tą patį lazuritą ir lygius."
 lore1 = "Tolimiausias stalas nuo jūsų"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -42610,7 +42424,6 @@ usage = "Apžiūrėkite padarą su įtemptu lanku"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "Šepetėlio šūvis"
-description = "Strėlė į įtartiną smėlį ar žvyrą iškart jį išvalo su Archeologo bandymais, o Atnešantis šūvis atneša radinį jums."
 lore1 = "Retojo radinio tikimybė"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -42633,18 +42446,14 @@ lore2 = "Papildoma žala"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "Erškėčių strėlė"
-description = "Strėlė, įstrigusi žolėje, žemėje ar dirbamoje žemėje, ten pasodina saldžiųjų uogų krūmą, sunaudodama vieną saldžiąją uogą iš inventoriaus. Į jį įkliuvę padarai lėtinami ir žeidžiami kaip bet kokio krūmo."
-lore1 = "Krūmo augimo etapas"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "Žiedadulkių strėlė"
-description = "Strėlė nusileidusi sprogsta žiedadulkėmis, augindama aplinkinius pasėlius."
 lore1 = "Augimo spindulys"
 usage = "Šaukite, laikydami gėlę antroje rankoje"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "Kaliausės laikysena"
-description = "Stovint ant dirbamos žemės iššautos strėlės skrenda greičiau, todėl galite saugoti savo lauką."
 lore1 = "Papildomas strėlės greitis"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -42660,7 +42469,6 @@ lore1 = "Taikinys dega"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "Auksinis šūvis"
-description = "Piglinas mainosi su jumis tarsi gavęs luitą. Atnešantis šūvis atneša rezultatą jums."
 lore1 = "Luitai per šūvį"
 usage = "Šaukite į piglinas, laikydami aukso luitą antroje rankoje"
 
@@ -42693,7 +42501,6 @@ lore1 = "Sulėtintas"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "Žongliravimo šūvis"
-description = "Taikinys, kurį pakelia jūsų Spąstų strėlė, atviras jūsų krentančiam mostui: kritiniai kardo smūgiai jam, Raudonojo ciklono pagrindas, daro papildomos žalos."
 lore1 = "Papildoma žala"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -42708,7 +42515,6 @@ lore1 = "Skydai, perkelti iš Enderio skrynios per sulūžimą"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "Strėlių lobynas"
-description = "Skydo sustabdytos strėlės ir trišakiai pritraukiami į Enderio skrynią, užuot iškritę."
 lore1 = "Pritraukimo siekis blokais"
 lore2 = "Lygis, nuo kurio traukiami ir trišakiai"
 
@@ -42884,8 +42690,6 @@ lore2 = "Golemų siekis blokais"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "Rūdos žymė"
-description = "Pažymėkite rūdą paprastu Enderio perlu, tada meskite jį, kad iškastumėte rūdą iš toli ir pritrauktumėte jos grobį, išlydytą, jei jums veikia Automatinis lydymas."
-lore1 = "Tolimiausia pažymėta rūda (blokai)"
 usage = "Sėlindami smogkite rūdai Enderio perlu, tada meskite."
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -42895,7 +42699,6 @@ lore1 = "Sulaikymas atvykus"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "Inkaro plyšys"
-description = "Kai Tuštumos vaikas nutraukia jūsų levitaciją su kuoka rankoje, kritimas tampa Meteoro kadencijos nėrimu, o nusileidimas trenkia į žemę aplink jus tuo stipriau, kuo toliau nukritote."
 lore1 = "Daugiausia skaičiuojamų kritimo blokų"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -42945,9 +42748,6 @@ lore2 = "Dirbantys gamintuvai"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "Nuolaužų portalo raktas"
-description = "Susiekite nuskendusią skrynią ar statinę su Relikvijoriaus portalo raktu ir atidarykite ją nuo paviršiaus."
-lore1 = "Susiejimo siekis blokais"
-usage = "Sėlinimas + spustelėkite kairiuoju vandenį su portalo raktu, žiūrėdami į skrynią."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Nuotolinis krovinys"
@@ -43047,7 +42847,6 @@ lore1 = "Nematomumo trukmė"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "Chorus pabėgimas"
-description = "Tuštumos vaikas, neturint Enderio perlo, gali vietoj jo sunaudoti choro vaisių."
 lore1 = "Chorus vaisiai per išgelbėjimą"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -43169,7 +42968,6 @@ usage = "Laikykite skydą antroje rankoje ir naudokite Hidroreaktyvą"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "Srovės pėdsakas"
-description = "Hidroreaktyvas neša jūsų eliksyrus kartu. Žaidėjai, pro kuriuos pralekiate, trumpam gauna jūsų išvirtų ir išgertų eliksyrų naudingų poveikių kopiją."
 lore1 = "Kopijos trunka"
 lore2 = "Pasidalyti efektai"
 
@@ -43230,7 +43028,6 @@ lore1 = "Papildomos žuvies tikimybė"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "Gilus valas"
-description = "Žvejojant žemiau Y 0, laimikiai gali iškelti žaliavinės geležies, aukso ar vario, lazurito ar retai deimantą, o su Pagrindine gysla žaliavinės rūdos iškyla luitais."
 lore1 = "Rūdos dalis papildomuose traukimuose"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -43312,7 +43109,6 @@ lore1 = "Sulaikytas"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "Griaustinio šuolis"
-description = "Lyjant Oro proveržis, besibaigiantis per 2 blokus nuo padaro, iškviečia į jį Audros smūgio žaibą."
 lore1 = "Audros smūgio žala"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -43367,7 +43163,6 @@ lore1 = "Relikvijos tikimybė"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "Nardymo varpas"
-description = "Stovint po vandeniu per 3 blokus nuo su jumis susieto geležinio golemo, oras pasipildo, tarsi Organinis deguonies balionas jį semtų iš golemo."
 lore1 = "Oro burbuliukai, papildyti per sekundę"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -43600,7 +43395,6 @@ lore2 = "Žiedas stovi"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "Užnuodyti dūmai"
-description = "Dūmų granulė įmaišo užsitęsiantį eliksyrą į debesį. Viduje apakinti padarai gauna ir jo poveikį. Vienas eliksyras metimui."
 lore1 = "Gėrimo laiko dalis"
 usage = "Laikykite užsitęsiantį eliksyrą kitoje rankoje."
 
@@ -43612,12 +43406,9 @@ usage = "Laikykite paraką antroje rankoje."
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "Maro dūmai"
-description = "Nuodai ar Nuvytimas plinta Dūmų granulės debesyje: vienas jį turintis padaras viduje perduoda jį visiems kitiems debesies padarams, kartą per granulę."
-lore1 = "Išplatinto efekto trukmė"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "Šuolio smūgis"
-description = "Smūgis, suduotas kol esate nepastebėti, per 1 s po oro proveržio ar paleidus sieną, iškart nužudo kaip Mirties žymė padarus, kurių gyvybė viršija jos ribą."
 lore1 = "Mirties žymės gyvybės riba pakelta iki"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "Gaunamų medžiagų dalis"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "Pavogtas raštas"
-description = "Nepastebėtas smūgis plėšikui, gynėjui ar piglinui gali nukopijuoti jo ginklo raštą. Kita to ginklo gamyba grąžina dalį ingredientų."
 lore1 = "Šansas per nepastebėtą smūgį"
 lore2 = "Grąžinamų medžiagų dalis"
 
@@ -43697,13 +43487,10 @@ lore2 = "Daugiausia grobio per patraukimą"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Perpildymo pačiupimas"
-description = "Kai inventorius pilnas, Daiktų pačiupimas siunčia tai, ką pagriebia, artimiausiam Rinkėjo golemui, kuris parneša tai namo. Tik kai sėlinate: daiktai nukrenta prie golemo kojų, o dirbantis Rinkėjas parneša juos namo."
 lore1 = "Rinkėjo golemo nuotolis (blokai)"
-usage = "Sėlinkite su pilnu inventoriumi"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Lavos pačiupimas"
-description = "Kol sėlinate, Daiktų pačiupimas ištraukia grobį iš lavos ir ugnies, kol jis nesudegė."
 lore1 = "Nuotolis virš lavos ir ugnies (blokai)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "Rūdos nuotolis (blokai)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "Tylus medkirtys"
-description = "Kol Šešėlinis susiliejimas jus slepia, kirviu kertami rąstai nepažeidžia jūsų šydo, o krintanti mediena nieko neįspėja."
-lore1 = "Rąstai per pritūpimą"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "Šešėlio apžvalga"
@@ -43809,12 +43594,10 @@ lore1 = "Blokai, kuriuos reikia nusėlinti"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "Aklasis kampas"
-description = "Budelio ašmenys pribaigia jūsų nemačiusį padarą esant didesnei jo gyvybės daliai."
 lore1 = "Pridedama prie mažos gyvybės ribos"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "Sulūžę ašmenys"
-description = "Kai kardas kovoje sulūžta ar iškrenta iš rankos, kumščiai pasiruošę: Kombinacijų grandinė prasideda jau su krūvomis."
 lore1 = "Pradinės serijos krūvos"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "Atkurta gyvybė (pusės širdies)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "Plytos atrėmimas"
-description = "Padėjus bloką tarp savęs ir užpuoliko tą akimirką, kai jis mojasi, smūgis priimamas kaip blokavimas ir paruošiamas jūsų Atsakomojo smūgio langas."
-lore1 = "Padėjimo langas"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "Strėlės atsakomasis smūgis"
@@ -43941,7 +43722,6 @@ lore2 = "Aliejus trunka ant kardo"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "Pagaląsti kumščiai"
-description = "Galąstuvo ritualas taip pat pagaląsta jūsų krumplius: Geležiniai kumščiai smogia stipriau tol, kol kardas lieka aštrus."
 lore1 = "Smūgių žala"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "Žemė dega"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "Lavos išpuolis"
-description = "Išpuolio smūgis virš lavos perneša jus plačiu žingsniu su Atsparumu ugniai, o batai nusileidžia kitoje pusėje."
 lore1 = "Plačiausia pereita lava"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "Smūgio žalos dalis"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "Tekantis raštas"
-description = "Kai Ašmenų tėkmės serija baigiasi jums negavus smūgio, jos krūvos įsilieja į užkeiktą knygą antroje rankoje kaip Žinių aido krūvis."
 lore1 = "Užtaisymas per krūvą"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "Trofėjaus šansas"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "Lamų artilerija"
-description = "Jūsų lamos spjaudo į tai, į ką šaunate ar kas jus žeidžia. Spjūvis neša jūsų Prismeigiantį šūvį, o 3 lygiu ir Plūdurus."
 lore1 = "Laikas tarp spjūvių vienai lamai"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "Tolimiausias atnešamas nužudymas blokais"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "Relikvijų skalikas"
-description = "Jūsų neužimtas vilkas užuodžia netoliese įtartiną smėlį ir žvyrą, jį iškasa ir atneša jums tai, ką būtų radęs Archeologas."
 lore1 = "Uostymo spindulys"
 lore2 = "Laikas tarp kasimų"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "Lavos atnešimas"
-description = "Jūsų neužimti vilkai brenda į lavą dėl išmesto daikto ir jį parneša, tuo metu apsaugoti nuo karščio. Daiktas, kurio jie eina, nesudega."
 lore1 = "Atnešimo nuotolis"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "Velkimas trunka"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "Prakeikta bendrystė"
-description = "Pasyvus: kiekvienas Prisirišimo prakeiksmas ar Išnykimo prakeiksmas ant jūsų dėvimų šarvų priverčia Raudonąjį potvynį bausti užpuolikus stipriau. Padaras ar žaidėjas, kuris jus smogia, praranda papildomos gyvybės, kurią gaunate jūs, ir gauna papildomą spyglių žalą, daugiau už kiekvieną prakeiksmą."
-lore1 = "Daugiau išsiurbimo per prakeiksmą"
-lore2 = "Spyglių žala per prakeiksmą"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "Dygliuotas grąžinimas"
@@ -44725,8 +44497,6 @@ lore1 = "Nuotolis iki įkąstų padarų"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "Žuvų kaulai"
-description = "Pasyvus: kai smūgis pataiko į jus vandenyje ar lietuje, o jums nebeliko kaulų Nemirtingajam (kuris sunaudoja vieną kaulą, kad sugertų dalį sunkaus smūgio), vietoj to sunaudojama viena žalia menkė ar lašiša ir sugeria dalį smūgio."
-lore1 = "Kaulo sugerties dalis per žuvį"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "Potvynio skausmas"
@@ -44756,7 +44526,6 @@ lore2 = "Daugiausia sukaupto kritimo"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "Išsiurbtas plyšys"
-description = "Pasyvus: Raudonojo potvynio siurbimas atima gyvybę iš to, kas jus žeidžia, ir atiduoda ją jums. Kai padaras ar žaidėjas jums smogia, jis taip pat siurbia padarą, laikomą jūsų nešamame Enderio žymos užrakto perle (sėlinimas + kairysis spustelėjimas padarui su Enderio perlu), jei jis nuotolyje."
 lore1 = "Atstumas blokais, iš kurio išsiurbiama"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "Gyvybė, prarasta per sekundę"
 lore2 = "Pėdsakas trunka"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "Sielų žemės sifonas"
-description = "Pasyvus: kol stovite ant sielų smėlio ar sielų žemės, jūsų padaryta žala pagydo jus papildoma dalimi virš Raudonojo potvynio gydymo (kuris grąžina dalį visos jūsų padarytos žalos kaip gyvybę), su savo riba per sekundę."
 lore1 = "Daugiau sifono gydymo"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "Atidėta žala, išvalyta per nužudymą"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "Iškelta kaukolė"
-description = "Skeleto tarnas, prikeltas su Nuvytimo skeleto kaukole antroje rankoje, dėvi kaukolę, kuri sunaudojama, ir daro daugiau žalos, o nuo 3 lygio jo smūgiai taip pat suteikia Nuvytimą."
 lore1 = "Papildoma žala"
-lore2 = "Nuvytimas per smūgį"
-usage = "Sėlinimas + spustelėkite dešiniuoju su kaulais, viterio skeleto kaukolė antroje rankoje"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "Kaulų kasėjai"
@@ -44844,7 +44608,6 @@ usage = "Sėlinimas + spustelėkite dešiniuoju su kaulais, užkerėta knyga ant
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "Krintantis tarnas"
-description = "Skeleto tarnas, prikeltas jums krentant, nusileidžia ant žemės keli blokai priešais jus. Jei kitas artimos kovos smūgis per kelias sekundes taip pat pataiko krentant, priešiški padarai aplink tą tarną gauna dalį jo žalos."
 lore1 = "Jūsų smūgio dalis"
 usage = "Sėlinimas + spustelėkite dešiniuoju su kaulais krisdami"
 
@@ -44855,7 +44618,6 @@ lore1 = "Perduodami nuotoliniai efektai"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "Perlo kapas"
-description = "Skeleto tarnas, prikeltas kol jūsų Enderio perlas dar ore, persikelia ten, kur perlas nukrenta, užuot likęs prie jūsų kojų."
 lore1 = "Tarnai per metimą"
 usage = "Meskite Enderio perlą, tada prieš jam nusileidžiant sėlinimas + spustelėkite dešiniuoju su kaulais"
 
@@ -44872,9 +44634,7 @@ lore1 = "Tarno nuotolis nuo jūsų"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "Geležies prikeltas"
-description = "Skeleto tarnas, prikeltas kol žiūrite į vieną savo golemų laikydami Meistro lazdą antroje rankoje, atsiranda šalia to golemo ir lieka ten sargyboje, užuot sekęs jus."
 lore1 = "Golemo nuotolis"
-usage = "Sėlinimas + spustelėkite dešiniuoju su kaulais žiūrėdami į savo golemą, Meistro lazda antroje rankoje"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "Lauko rankos"
@@ -44883,9 +44643,7 @@ lore1 = "Nuotolis"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "Wither tarnai"
-description = "Skeleto tarnas, prikeltas su Nuvytimo skeleto kaukole antroje rankoje, dėvi kaukolę, kuri sunaudojama, o kiekvienas jo smūgis kelioms sekundėms suteikia Nuvytimą."
 lore1 = "Nuvytimas per smūgį"
-usage = "Sėlinimas + spustelėkite dešiniuoju su kaulais, viterio skeleto kaukolė antroje rankoje"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "Tylūs tarnai"
@@ -44899,9 +44657,6 @@ lore1 = "Šarvų nuplėšimo krūvos per taikinį"
 lore2 = "Nuverčia skydus"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "Skydų laužantis plojimas"
-description = "Smūginės bangos plojimas prastumia padarus pro jų pakeltus skydus ir išjungia skydus, kaip kirvis."
-lore1 = "Skydai nuleisti"
 usage = "Sėlinkite ir smogkite į orą"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "Atsparumas ugniai"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "Kišenvagio dūris"
-description = "Pribaigimo nuginklavimas smūgiu, kurio padaras nenumatė, gali įdėti išmuštą daiktą tiesiai į jūsų inventorių."
-lore1 = "Šansas įsidėti į kišenę"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "Nervo smūgis"
@@ -44981,7 +44734,6 @@ lore1 = "Širdys, sukauptos per sekundę"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "Maro plojimas"
-description = "Smūginės bangos plojimas paskleidžia Nuodus ir Nuvytimą nuo padarų jo kūgyje visiems kitiems jame."
 lore1 = "Išplatinto laiko dalis"
 usage = "Sėlinkite ir smogkite į orą"
 
@@ -45062,7 +44814,6 @@ lore2 = "Reikalingos uždarytos pusės, įskaitant stogą"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "Pavogtas tonikas"
-description = "Bėgimo smūgis nuplėšia vieną naudingą poveikį nuo taikinio ir uždeda jį jums su likusiu laiku. Užsitęsęs virimas pratęsia tai, ką paimate."
 lore1 = "Daugiausia paimto laiko"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "Kartų greičiau"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "Gūsio dozė"
-description = "Smūginės bangos plojimas nupučia užsitęsiančio eliksyro debesį pirmyn savo kūgiu. Jo išmesti padarai nusineša debesies poveikį."
 lore1 = "Efektas perduodamas"
 usage = "Sėlinkite ir smogkite į orą"
 
@@ -45088,19 +44838,13 @@ lore1 = "Kartų greičiau"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "Nuplėšiantis smūgis"
-description = "Kai Nenutrūkstamos serijos pribaigimas išmuša užkerėtą daiktą iš padaro rankos, jo aukščiausias keras gali nukristi šalia kaip knyga."
-lore1 = "Šansas"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "Nokauto žinios"
-description = "Bėgimo smūgis, nužudantis užkerėtą įrangą dėvintį padarą, dar kartą numeta Magiško sifono patirtį už tą įrangą prie jūsų kojų."
-lore1 = "Patirties daugiklis"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "Neužrašytas gniaužtas"
-description = "Pasiekus daug Nenutrūkstamos serijos krūvų, kitas smūgis kurį laiką nuima aukščiausią kerą nuo taikinio laikomo ginklo. Jis kovoja su jumis paprastais ašmenimis."
 lore1 = "Reikalingos serijos krūvos"
-lore2 = "Nuimtas"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "Krintantis plojimas"
@@ -45127,8 +44871,6 @@ lore2 = "Atšokimai nuo sienų"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "Strėlės pagavimas"
-description = "Gaudykite atskriejančias strėles plikomis rankomis. Strėlė patenka į inventorių."
-lore1 = "Pagavimo nuotolis"
 usage = "Smogkite atskriejančiai strėlei tuščiomis rankomis"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "Papildomas nuotolis blokais"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "Kardo pagavimas"
-description = "Kai Nenutrūkstamos serijos pribaigimas išmuša kardą iš padaro, jis gali atsidurti jūsų tuščioje pagrindinėje rankoje. Pirmas smūgis juo yra Budelio ašmenų smūgis, nesvarbu, kiek gyvybės turi taikinys."
-lore1 = "Pagavimo šansas"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "Nuo rankos prie rankenos"
@@ -45228,7 +44968,6 @@ usage = "Smogkite medžio pagrindui tuščia ranka"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "Pavogtas kirvukas"
-description = "Nenutrūkstamos serijos pribaigimas, išmušantis kirvį, sviedžia jį tiesiai atgal į jo savininką kaip Metamo kirvio smūgį."
 lore1 = "Žala"
 
 [adapt.mutated.signature.unarmed.axes.third]

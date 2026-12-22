@@ -38,7 +38,7 @@ class HotSpringTest {
     nether.learn(AbilitySlot.THIRD, 1, HotSpring.class);
     swim(true);
 
-    assertThat(nether.bench.player.health()).isEqualTo(11D);
+    assertThat(nether.bench.player.health()).isEqualTo(12D);
   }
 
   @Test
@@ -46,7 +46,7 @@ class HotSpringTest {
     nether.learn(AbilitySlot.THIRD, 3, HotSpring.class);
     swim(true);
 
-    assertThat(nether.bench.player.health()).isEqualTo(13D);
+    assertThat(nether.bench.player.health()).isEqualTo(14D);
   }
 
   @Test

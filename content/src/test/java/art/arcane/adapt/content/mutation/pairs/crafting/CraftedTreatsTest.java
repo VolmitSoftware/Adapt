@@ -46,7 +46,7 @@ class CraftedTreatsTest {
     feed(wolf, treat());
 
     assertThat(wolf.health()).isEqualTo(13D);
-    assertThat(wolf.effect(Id.minecraft("speed")).durationTicks()).isEqualTo(100);
+    assertThat(wolf.effect(Id.minecraft("speed")).durationTicks()).isEqualTo(400);
   }
 
   @Test

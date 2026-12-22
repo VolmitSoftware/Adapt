@@ -8,6 +8,7 @@ import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.viewer.LayerSpec;
@@ -16,6 +17,7 @@ import art.arcane.adapt.content.adaptation.tragoul.TragoulCurseOfFrailty;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -40,13 +42,13 @@ public final class FrailtyBite extends PairAbility<FrailtyBite.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.isCancelled()) {
+    if (e.isCancelled() || e.finalDamage() <= 0D) {
       return;
     }
     LivingRef pet = PetEvents.biter(e);
     PlayerRef owner = PetEvents.owner(pet);
     if (owner != null && getActiveLevel(owner) > 0 && PetEvents.level(TragoulCurseOfFrailty.ID, owner) > 0) {
-      fire(owner, (LivingRef) e.entity(), e.entity().location(), false);
+      fire(owner, (LivingRef) e.entity(), e.entity().location(), false, pet);
     }
   }
 
@@ -55,6 +57,14 @@ public final class FrailtyBite extends PairAbility<FrailtyBite.Config> {
     LivingRef victim = use.target();
     if (victim == null || victim.isDead()) {
       return Outcome.MISSED;
+    }
+    LivingRef attacker = context(LivingRef.class);
+    if (attacker != null && !attacker.isDead() && victim.hasEffect(WEAKNESS)
+        && victim.has(EntityTrait.ENEMY) && !Mutations.farmed(use.player(), victim)) {
+      double stolen = Math.min(attacker.maxHealth() - attacker.health(), byLevel(getConfig().healByLevel, use.level()));
+      if (stolen > 0D) {
+        attacker.heal(stolen);
+      }
     }
     int ticks = byLevel(getConfig().weaknessTicksByLevel, use.level());
     boolean slow = use.level() >= getConfig().slownessLevel;
@@ -81,5 +91,7 @@ public final class FrailtyBite extends PairAbility<FrailtyBite.Config> {
     int[] weaknessTicksByLevel = {40, 60, 80};
     @ConfigDoc(value = "Ability level from which bites also give Slowness.", impact = "Lower values slow bitten targets sooner.")
     int slownessLevel = 3;
+    @ConfigDoc(value = "Health regained by a pet biting an already weakened hostile mob.", impact = "Higher values keep the pet fighting longer against a cursed enemy.")
+    double[] healByLevel = {1D, 2D, 4D};
   }
 }

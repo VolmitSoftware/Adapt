@@ -12,6 +12,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.pickaxe.PickaxeAutosmelt;
@@ -22,14 +23,26 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.player.PlayerFishEvent;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Seaborne leading Pickaxe, first ability: fishing deep underground can bring up ores, smelted by Autosmelt. */
+/** Seaborne leading Pickaxe, first ability: fishing in natural cave water can bring up ores, smelted by Autosmelt. */
 public final class DeepLine extends PairAbility<DeepLine.Config> {
+  private static final Id WATER = Id.minecraft("water");
+  private static final List<BlockFace> FACES = List.of(BlockFace.NORTH, BlockFace.SOUTH, BlockFace.EAST, BlockFace.WEST,
+      BlockFace.UP, BlockFace.DOWN);
+  /** One bucket spreads over 113 blocks on flat ground; the rest covers a fall from a ledge into the pool. */
+  private static final int CONNECTED_SEARCH = 256;
   private static final List<Id> ORES = List.of(Id.minecraft("raw_iron"), Id.minecraft("raw_iron"), Id.minecraft("raw_iron"),
       Id.minecraft("raw_copper"), Id.minecraft("raw_copper"), Id.minecraft("raw_copper"), Id.minecraft("raw_gold"),
       Id.minecraft("raw_gold"), Id.minecraft("lapis_lazuli"), Id.minecraft("lapis_lazuli"), Id.minecraft("diamond"));
@@ -56,7 +69,38 @@ public final class DeepLine extends PairAbility<DeepLine.Config> {
     if (SeaborneKit.caught(e) == null || e.hook().location().y() >= getConfig().belowY || getActiveLevel(player) <= 0) {
       return;
     }
-    fire(player, null, e.hook().location(), false, e);
+    BlockRef water = e.hook().world().blockAt(e.hook().location());
+    if (!WATER.equals(water.type())) {
+      water = water.relative(BlockFace.DOWN);
+    }
+    fire(player, null, e.hook().location(), poured(water), e);
+  }
+
+  /**
+   * Flowing water and sources formed between two pours carry no placement record, so the water connected to the hook
+   * is searched for the poured source, nearest first, up to the reach of one bucket's spread and fall.
+   */
+  private static boolean poured(BlockRef hooked) {
+    if (!WATER.equals(hooked.type())) {
+      return Mutations.farmed(hooked);
+    }
+    Set<BlockPos> seen = new HashSet<>();
+    Deque<BlockRef> open = new ArrayDeque<>();
+    seen.add(hooked.pos());
+    open.add(hooked);
+    while (!open.isEmpty()) {
+      BlockRef water = open.poll();
+      if (Mutations.farmed(water)) {
+        return true;
+      }
+      for (BlockFace face : FACES) {
+        BlockRef next = water.relative(face);
+        if (seen.size() < CONNECTED_SEARCH && WATER.equals(next.type()) && seen.add(next.pos())) {
+          open.add(next);
+        }
+      }
+    }
+    return false;
   }
 
   @Override
@@ -79,13 +123,13 @@ public final class DeepLine extends PairAbility<DeepLine.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Fishing below Y 0, catches can bring up raw iron, gold or copper, lapis, or rarely a diamond; Autosmelt smelts the raw ores.")
+  @ConfigDescription("Fish in natural water below Y 48 to haul up metal, lapis or an occasional diamond. Every catch brings ore at rank III. Autosmelt refines it on the line.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Chance of a bonus roll on each deep catch, as Fisher's Fantasy rolls it.", impact = "Higher values give more bonus rolls.")
-    double bonusChance = 0.5D;
+    @ConfigDoc(value = "Chance of a bonus roll on each deep catch.", impact = "Higher values give more bonus rolls.")
+    double bonusChance = 1D;
     @ConfigDoc(value = "Share of bonus rolls that come up as ore at levels 1, 2 and 3.", impact = "Higher values give more ore.")
-    double[] oreShareByLevel = {0.3D, 0.45D, 0.6D};
-    @ConfigDoc(value = "Height the bobber must be below for ore to bite.", impact = "Higher values let shallower fishing pull up ore.")
-    double belowY = 0D;
+    double[] oreShareByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Height the bobber must be below for ore to bite; sea level is 63.", impact = "Higher values let shallower fishing pull up ore.")
+    double belowY = 48D;
   }
 }

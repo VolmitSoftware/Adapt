@@ -61,7 +61,6 @@ import art.arcane.adapt.platform.event.entity.EntityWorldEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.fx.FxHost;
 import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Box;
@@ -107,6 +106,9 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
   private static final long PENDING_LAUNCH_TIMEOUT_NANOS = 1_000_000_000L;
   private static final long RESEEK_TIMEOUT_NANOS = 500_000_000L;
   private static final double MAX_TRAIL_LENGTH = 12D;
+  static final double TRAIL_EYE_CLEARANCE = 2D;
+  private static final double TRAIL_CORE_MAX = 0.7D;
+  private static final double TRAIL_EMBER_MAX = 0.4D;
   private static final Rgb SEEKER_RED = new Rgb(255, 30, 60);
   private static final Rgb SEEKER_EMBER = new Rgb(255, 140, 40);
 
@@ -916,8 +918,8 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     addStat(owner, "ranged.heartseeker.seeks", 1);
     xp(owner, Math.max(0D, getConfig().xpPerSeek));
     applyGlowOwned(owner, target);
-    cue(owner.location().add(0, 1.2D, 0), new FxCue(RangedFidelity.CUE_HEARTSEEKER_RELEASE, FxArgs.builder().vector("direction", owner.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner,
-        (FxEmitter emitter) -> emitter.dustRing(SEEKER_RED, 0.9D, 16, 1.1F)
+    cue(owner.location().add(0, 0.05D, 0), new FxCue(RangedFidelity.CUE_HEARTSEEKER_RELEASE, FxArgs.builder().vector("direction", owner.location().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, owner,
+        (FxEmitter emitter) -> emitter.dustRing(SEEKER_RED, 0.7D, 12, 0.8F)
         .chord(Sounds.BLOCK_NOTE_BLOCK_FLUTE, 0.7F, 1.8F,
             Sounds.ENTITY_ARROW_SHOOT, 0.6F, 0.7F));
   }
@@ -1107,9 +1109,9 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
   }
 
   private void updateTrailOwned(ProjectileRef arrow, HomingState state, Loc arrowLocation, long now) {
-    if (!SeekTrail.hold(this, arrow) && state.lastTrail != null && state.lastTrail.sameWorld(arrowLocation)
-        && Fx.particlesAllowed(this, FxKind.AESTHETIC, state.owner)) {
-      drawTrailSegmentOwned(state.lastTrail, arrowLocation);
+    SeekTrail.hold(this, arrow, SeekTrail.Colors.HEARTSEEKER);
+    if (state.lastTrail != null && state.lastTrail.sameWorld(arrowLocation)) {
+      drawTrailSegmentOwned(state.owner, state.lastTrail, arrowLocation);
     }
     state.lastTrail = arrowLocation;
     if (now - state.lastSoundNanos < 300_000_000L) {
@@ -1875,36 +1877,59 @@ public class RangedHeartseeker extends SimpleAdaptation<RangedHeartseeker.Config
     state.avoidanceClearChecks = 0;
   }
 
-  private void drawTrailSegmentOwned(Loc from, Loc to) {
-    Vec3 delta = to.position().subtract(from.position());
-    double fullLength = delta.length();
-    if (fullLength <= 0.000001D) {
+  /**
+   * The steered arrow's dust trail from {@code from} to {@code to} for every nearby client that draws no seek trail,
+   * leaving out the points within {@link #TRAIL_EYE_CLEARANCE} of the shooter's eye.
+   */
+  private void drawTrailSegmentOwned(PlayerRef shooter, Loc from, Loc to) {
+    List<Vec3> points = trailPoints(from.position(), to.position(), shooter.eyeLocation().position(), getTrailSpacing(),
+        getTrailPointLimit());
+    if (points.isEmpty()) {
       return;
     }
+    ParticleSpec core = Particles.dust(SEEKER_RED, (float) Math.min(TRAIL_CORE_MAX, getTrailCoreSize()));
+    ParticleSpec ember = Particles.dust(SEEKER_EMBER, (float) Math.min(TRAIL_EMBER_MAX, getTrailCoreSize() * 0.55D));
+    int allowed = 0;
+    while (allowed < points.size() && workBudget.tryTrailPoint()) {
+      allowed++;
+    }
+    List<Vec3> drawn = points.subList(0, allowed);
+    Vec3 anchor = to.position();
+    RangedFidelity.plain(this, to, FxPriority.TRAIL, FxKind.AESTHETIC, shooter, (FxEmitter plain) -> {
+      for (int index = 0; index < drawn.size(); index++) {
+        Vec3 offset = drawn.get(index).subtract(anchor);
+        plain.particle(core, 1, offset.x(), offset.y(), offset.z(), 0D, 0D);
+        if ((index & 1) == 0) {
+          plain.particle(ember, 1, offset.x(), offset.y(), offset.z(), 0.06D, 0D);
+        }
+      }
+    });
+  }
 
+  /**
+   * Trail points every {@code spacing} blocks from {@code from} toward {@code to}, at most {@code limit} and at most
+   * {@link #MAX_TRAIL_LENGTH} back from {@code to}, without those within {@link #TRAIL_EYE_CLEARANCE} of {@code eye}.
+   */
+  static List<Vec3> trailPoints(Vec3 from, Vec3 to, Vec3 eye, double spacing, int limit) {
+    Vec3 delta = to.subtract(from);
+    double fullLength = delta.length();
+    List<Vec3> points = new ArrayList<>();
+    if (fullLength <= 0.000001D) {
+      return points;
+    }
     double length = Math.min(MAX_TRAIL_LENGTH, fullLength);
     Vec3 direction = delta.multiply(1D / fullLength);
-    Vec3 start = fullLength > length
-        ? to.position().subtract(direction.multiply(length))
-        : from.position();
-    double spacing = getTrailSpacing();
-    int points = Math.min(getTrailPointLimit(), (int) Math.floor(length / spacing) + 1);
+    Vec3 point = fullLength > length ? to.subtract(direction.multiply(length)) : from;
     Vec3 increment = direction.multiply(spacing);
-    Vec3 point = start;
-    WorldRef world = to.world();
-    FxHost fxHost = AdaptApi.platform().fx();
-    ParticleSpec core = Particles.dust(SEEKER_RED, (float) getTrailCoreSize());
-    ParticleSpec ember = Particles.dust(SEEKER_EMBER, (float) Math.max(0.3D, getTrailCoreSize() * 0.55D));
-    for (int index = 0; index < points; index++) {
-      if (!workBudget.tryTrailPoint()) {
-        return;
-      }
-      fxHost.particle(world, core, point.x(), point.y(), point.z(), 1, 0D, 0D, 0D, 0D);
-      if ((index & 1) == 0) {
-        fxHost.particle(world, ember, point.x(), point.y(), point.z(), 1, 0.06D, 0.06D, 0.06D, 0D);
+    int count = Math.min(limit, (int) Math.floor(length / spacing) + 1);
+    double clear = TRAIL_EYE_CLEARANCE * TRAIL_EYE_CLEARANCE;
+    for (int index = 0; index < count; index++) {
+      if (point.distanceSquared(eye) >= clear) {
+        points.add(point);
       }
       point = point.add(increment);
     }
+    return points;
   }
 
   private boolean isAreaOwned(Loc center, double radius) {

@@ -56,6 +56,17 @@ class ThreshersFistTest {
   }
 
   @Test
+  void theTopRankReachesTheEdgeOfAnIrrigatedField() {
+    learn(3);
+    BlockRef punched = crop(0, 1);
+    BlockRef far = crop(4, 5);
+    BlockRef beyond = crop(5, 5);
+    moves.punch(punched);
+    assertThat(HerbalismHarvest.isMature(far)).isFalse();
+    assertThat(HerbalismHarvest.isMature(beyond)).isTrue();
+  }
+
+  @Test
   void aPunchHarvestsOnlyTheRipeCropItHitsAtTheFirstLevel() {
     learn(1);
     BlockRef punched = crop(0, 1);

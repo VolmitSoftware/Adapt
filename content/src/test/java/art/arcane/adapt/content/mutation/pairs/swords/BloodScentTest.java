@@ -42,7 +42,7 @@ class BloodScentTest {
   }
 
   @Test
-  void aBleedingHitSendsOnePetAtTheFirstLevel() {
+  void aBleedingHitSendsTwoPetsAtTheFirstLevel() {
     learn(1);
     TargetingMob zombie = TargetingMob.monster(bench, 2.5D, 0.5D);
     TargetingMob near = TargetingMob.pet(bench, bench.player, 3.5D, 0.5D);
@@ -52,7 +52,7 @@ class BloodScentTest {
 
     assertThat(zombie.hasEffect(WITHER)).isTrue();
     assertThat(near.target()).isSameAs(zombie);
-    assertThat(far.target()).isNull();
+    assertThat(far.target()).isSameAs(zombie);
   }
 
   @Test

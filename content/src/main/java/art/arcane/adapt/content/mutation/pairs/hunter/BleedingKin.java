@@ -96,6 +96,6 @@ public final class BleedingKin extends PairAbility<BleedingKin.Config> {
     @ConfigDoc(value = "How far the kin may be at levels 1, 2 and 3, in blocks.", impact = "Higher values reach kin farther away.")
     double[] reachByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Share of the hit the kin takes at levels 1, 2 and 3.", impact = "Higher values spread more pain.")
-    double[] shareByLevel = {0.3D, 0.4D, 0.5D};
+    double[] shareByLevel = {0.4D, 0.55D, 0.7D};
   }
 }

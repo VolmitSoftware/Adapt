@@ -34,7 +34,6 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
@@ -125,43 +124,57 @@ public class SwordsPoisonedBlade extends SimpleAdaptation<SwordsPoisonedBlade.Co
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
-    if (combat != null && preference(combat.attacker(), SwordPreferences.TARGETS).accepts(combat.target())) {
-      PlayerRef p = combat.attacker();
-      LivingRef victim = combat.target();
-      int level = combat.level();
-      UUID id = p.uuid();
-      long cooldownMillis = getCooldown(level);
-      if (!cooldowns.isReady(id, cooldownMillis)) {
-        return;
-      }
-      cooldowns.mark(id, cooldownMillis);
-      int coatTicks = (int) Math.max(1L, cooldownMillis / 50L);
-      FidelityKit.layer(p, SwordsDeclarations.LAYER_BLADE_COAT, VENOM, coatTicks, coatTicks);
-      if (victim instanceof PlayerRef pvic) {
-        startBleedVisual(pvic, p);
-        addPotionStacks(pvic, POISON, 2, poisonTicks(level), true);
-      } else {
-        if (isPoisonImmune(victim)) {
-          DamagingBleedEffect.DamageContext context = new DamagingBleedEffect.DamageContext(1D, victim, p);
-          new DamagingBleedEffect(context).start(this, BLEED_MATERIAL, bleedIterations(p), 5);
-        } else {
-          startBleedVisual(victim, p);
-          victim.addEffect(EffectInstance.of(POISON, poisonTicks(level), 2));
-        }
-      }
-      long now = System.currentTimeMillis();
-      pruneExpired(now);
-      poisonSource.put(victim.uuid(), new PoisonMark(id, now + (poisonTicks(level) * 50L) + KILL_CREDIT_GRACE_MS));
-      addStat(p, "swords.poisoned-blade.poison-applied", 1);
-      cue(victim.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_POISON, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT,
-          FxKind.AESTHETIC, p, (FxEmitter fx) -> {
-            GearRigs.wound(this, victim.location().add(0, 1, 0), p.location().direction(), VENOM_EDGE, VENOM_STAIN, 0.5D, p,
-                GearRigs.FALLBACK);
-            fx.particle(Particles.SNEEZE, 2, 0, 0, 0, 0.05D, 0.02D)
-                .chord(Sounds.ENTITY_BEE_STING, 0.5F, 1.3F, Sounds.ENTITY_WITCH_THROW, 0.35F, 1.5F);
-          });
+    MeleeContext combat = SwordsHits.melee(this, e);
+    if (combat != null) {
+      strike(combat.attacker(), combat.target(), combat.level());
     }
+  }
+
+  /**
+   * Poisoned Blade's poison on {@code target} as the attacker's sword hit would lay it, under its cooldown and target
+   * preference; for a hit that was not a melee swing. False when refused or not learned.
+   */
+  public boolean poison(PlayerRef attacker, LivingRef target) {
+    int level = getActiveLevel(attacker);
+    return level > 0 && canDamageTarget(attacker, target) && strike(attacker, target, level);
+  }
+
+  private boolean strike(PlayerRef p, LivingRef victim, int level) {
+    if (!preference(p, SwordPreferences.TARGETS).accepts(victim)) {
+      return false;
+    }
+    UUID id = p.uuid();
+    long cooldownMillis = getCooldown(level);
+    if (!cooldowns.isReady(id, cooldownMillis)) {
+      return false;
+    }
+    cooldowns.mark(id, cooldownMillis);
+    int coatTicks = (int) Math.max(1L, cooldownMillis / 50L);
+    FidelityKit.layer(p, SwordsDeclarations.LAYER_BLADE_COAT, VENOM, coatTicks, coatTicks);
+    if (victim instanceof PlayerRef pvic) {
+      startBleedVisual(pvic, p);
+      addPotionStacks(pvic, POISON, 2, poisonTicks(level), true);
+    } else {
+      if (isPoisonImmune(victim)) {
+        DamagingBleedEffect.DamageContext context = new DamagingBleedEffect.DamageContext(1D, victim, p);
+        new DamagingBleedEffect(context).start(this, BLEED_MATERIAL, bleedIterations(p), 5);
+      } else {
+        startBleedVisual(victim, p);
+        victim.addEffect(EffectInstance.of(POISON, poisonTicks(level), 2));
+      }
+    }
+    long now = System.currentTimeMillis();
+    pruneExpired(now);
+    poisonSource.put(victim.uuid(), new PoisonMark(id, now + (poisonTicks(level) * 50L) + KILL_CREDIT_GRACE_MS));
+    addStat(p, "swords.poisoned-blade.poison-applied", 1);
+    cue(victim.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_POISON, FxArgs.builder().vector("direction", p.location().direction()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, p, (FxEmitter fx) -> {
+          GearRigs.wound(this, victim.location().add(0, 1, 0), p.location().direction(), VENOM_EDGE, VENOM_STAIN, 0.5D, p,
+              GearRigs.FALLBACK);
+          fx.particle(Particles.SNEEZE, 2, 0, 0, 0, 0.05D, 0.02D)
+              .chord(Sounds.ENTITY_BEE_STING, 0.5F, 1.3F, Sounds.ENTITY_WITCH_THROW, 0.35F, 1.5F);
+        });
+    return true;
   }
 
   @Handle(priority = EventPriority.MONITOR)

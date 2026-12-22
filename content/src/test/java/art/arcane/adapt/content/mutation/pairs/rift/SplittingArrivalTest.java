@@ -5,6 +5,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillAxes;
 import art.arcane.adapt.content.skill.SkillRift;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import org.junit.jupiter.api.AfterEach;
@@ -59,6 +60,23 @@ class SplittingArrivalTest {
     RiftArrivalMoves.pearl(bench, RiftArrivalMoves.far(bench));
 
     assertThat(zombie.damageTaken()).isGreaterThan(6D).isLessThanOrEqualTo(8D);
+  }
+
+  @Test
+  void aSecondLandingWaitsOutTheCooldownWhichShrinksWithTheLevel() {
+    bench.ability("rift", "axes", AbilitySlot.FIRST, 1);
+    SplittingArrival arrival = bench.handler("rift", "axes", AbilitySlot.FIRST, SplittingArrival.class);
+    bench.player.holding(FakeItem.tool("iron_axe", 250));
+    RiftArrivalMoves.blink(bench, RiftArrivalMoves.far(bench));
+    double first = zombie.damageTaken();
+
+    bench.player.moveTo(new art.arcane.adapt.platform.value.Loc(bench.world, 0.5D, SignatureBench.Y, 0.5D));
+    RiftArrivalMoves.blink(bench, RiftArrivalMoves.far(bench));
+
+    assertThat(zombie.damageTaken()).isEqualTo(first);
+    assertThat(bench.ready(arrival)).isFalse();
+    assertThat(arrival.cooldownMillis(1)).isEqualTo(12_000L);
+    assertThat(arrival.cooldownMillis(3)).isEqualTo(8_000L);
   }
 
   @Test

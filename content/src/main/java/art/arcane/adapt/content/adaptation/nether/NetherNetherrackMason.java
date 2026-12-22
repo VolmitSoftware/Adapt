@@ -182,6 +182,19 @@ public class NetherNetherrackMason extends SimpleAdaptation<NetherNetherrackMaso
     });
   }
 
+  /**
+   * The break speed share Netherrack Mason's haste gives the player on {@code block}: 0 when the block is not one it
+   * hastens, the adaptation is not held or the mining preference is off.
+   */
+  public double speedBonus(PlayerRef player, Id block) {
+    int level = isEnabled() ? getActiveLevel(player) : 0;
+    if (level <= 0 || !preferenceEnabled(player, MINING)
+        || !isMasonBlock(block) && !(MASTERWORK_HASTE_BLOCKS.contains(block) && masterworked(player))) {
+      return 0D;
+    }
+    return breakSpeedBonus(getHasteTier(level));
+  }
+
   private ItemRef bonusDropFor(Id mined) {
     ItemOps items = AdaptApi.platform().host().items();
     if (ThreadLocalRandom.current().nextDouble() < getConfig().premiumDropChance) {

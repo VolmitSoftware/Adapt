@@ -40,10 +40,10 @@ class PatientKillTest {
   }
 
   @Test
-  void theFirstLevelThresholdIsTooLowForTheSameFight() {
+  void theFirstLevelCanAlsoFinishAfterSixHits() {
     learn(1);
 
-    assertThat(lastOfSixHits()).isLessThan(5D);
+    assertThat(lastOfSixHits()).isGreaterThanOrEqualTo(5D);
   }
 
   @Test

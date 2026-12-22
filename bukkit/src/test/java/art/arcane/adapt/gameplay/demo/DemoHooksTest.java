@@ -34,4 +34,20 @@ class DemoHooksTest {
 
         assertThat(hooks.offers(player)).isEqualTo("ADAPT_QA DEMO OFFERS none");
     }
+
+    /** A take must not read the offers an earlier take's table preview left behind. */
+    @Test
+    void resetForgetsThePlayersShownOffers() {
+        Player player = mock(Player.class);
+        when(player.getUniqueId()).thenReturn(UUID.randomUUID());
+        DemoHooks hooks = new DemoHooks();
+        PrepareItemEnchantEvent shown = new PrepareItemEnchantEvent(player, mock(EnchantmentView.class), mock(Block.class),
+                mock(ItemStack.class), new EnchantmentOffer[3], 0);
+        ListenerDispatch.dispatch(mock(Plugin.class), shown, hooks);
+        assertThat(hooks.offers(player)).isEqualTo("ADAPT_QA DEMO OFFERS - - -");
+
+        hooks.reset(player);
+
+        assertThat(hooks.offers(player)).isEqualTo("ADAPT_QA DEMO OFFERS none");
+    }
 }

@@ -35,6 +35,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.Container;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ambient.AmbientCreature;
 import net.minecraft.world.entity.animal.Animal;
@@ -413,7 +414,36 @@ public class ModEntityRef implements EntityRef {
         return moved;
     }
 
+    @Override
+    public CompletableFuture<Boolean> teleportKeepingRotation(Loc destination, TeleportCause cause) {
+        MinecraftServer server = ModPlatform.server();
+        if (server == null || destination == null) {
+            return CompletableFuture.completedFuture(Boolean.FALSE);
+        }
+        TeleportCause chosen = cause == null ? TeleportCause.PLUGIN : cause;
+        if (server.isSameThread()) {
+            return CompletableFuture.completedFuture(PlayerHooks.withTeleportCause(chosen, () -> teleportKeeping(destination)));
+        }
+        CompletableFuture<Boolean> result = new CompletableFuture<>();
+        server.execute(() -> result.complete(PlayerHooks.withTeleportCause(chosen, () -> teleportKeeping(destination))));
+        return result;
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return handle().fireImmune();
+    }
+
     private boolean teleportNow(Loc destination) {
+        return teleportNow(destination, Set.of(), destination.yaw(), destination.pitch());
+    }
+
+    /** Zero relative rotation, so a player's client keeps turning its camera through the move. */
+    private boolean teleportKeeping(Loc destination) {
+        return teleportNow(destination, Set.of(Relative.Y_ROT, Relative.X_ROT), 0.0F, 0.0F);
+    }
+
+    private boolean teleportNow(Loc destination, Set<Relative> relatives, float yaw, float pitch) {
         Entity current = handle();
         if (current.isRemoved()) {
             return false;
@@ -422,7 +452,7 @@ public class ModEntityRef implements EntityRef {
         if (target == null) {
             return false;
         }
-        return current.teleportTo(target, destination.x(), destination.y(), destination.z(), Set.of(), destination.yaw(), destination.pitch(), true);
+        return current.teleportTo(target, destination.x(), destination.y(), destination.z(), relatives, yaw, pitch, true);
     }
 
     @Override

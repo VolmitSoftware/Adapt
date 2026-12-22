@@ -76,11 +76,67 @@ class RisenGravesTest {
     art.arcane.adapt.platform.event.entity.EntityTargetEvent turn = bench.adapt.post(
         new art.arcane.adapt.platform.event.entity.EntityTargetEvent(servant, bench.player,
             art.arcane.adapt.platform.event.entity.EntityTargetEvent.Reason.CLOSEST_PLAYER));
-    bench.advance(601);
+    bench.advance(RisenGraves.CLIMB_TICKS + 1200 + RisenGraves.SINK_TICKS + 1);
 
     assertThat(dead).hasSize(1);
     assertThat(turn.isCancelled()).isTrue();
     assertThat(servant.isValid()).isFalse();
+  }
+
+  @Test
+  void theServantClimbsOutOfTheGroundUnhurtAndQuiet() {
+    learn(1).getConfig().graveChance = 1D;
+
+    Ground.dig(bench, 0, 60, 3, "dirt");
+    EntityRef servant = servant();
+
+    assertThat(servant.location().y()).isCloseTo(59D, within(1.0E-6D));
+    assertThat(servant.isInvulnerable()).isTrue();
+    assertThat(servant.isSilent()).isTrue();
+    assertThat(servant.hasGravity()).isFalse();
+    bench.advance(RisenGraves.CLIMB_TICKS - 1);
+    assertThat(servant.location().y()).isLessThan(60D);
+    assertThat(servant.isInvulnerable()).isTrue();
+    bench.advance(1);
+    assertThat(servant.location().y()).isCloseTo(60D, within(1.0E-6D));
+    assertThat(servant.isInvulnerable()).isFalse();
+    assertThat(servant.isSilent()).isFalse();
+    assertThat(servant.hasGravity()).isTrue();
+  }
+
+  @Test
+  void theServantSinksBackUnhurtBeforeItIsGone() {
+    learn(1).getConfig().graveChance = 1D;
+
+    Ground.dig(bench, 0, 60, 3, "dirt");
+    EntityRef servant = servant();
+    bench.advance(RisenGraves.CLIMB_TICKS + 1200);
+    double top = servant.location().y();
+
+    assertThat(servant.isValid()).isTrue();
+    assertThat(servant.isInvulnerable()).isTrue();
+    assertThat(servant.isSilent()).isTrue();
+    bench.advance(RisenGraves.SINK_TICKS - 1);
+    assertThat(servant.isValid()).isTrue();
+    assertThat(servant.isInvulnerable()).isTrue();
+    assertThat(servant.location().y()).isLessThan(top);
+    bench.advance(1);
+    assertThat(servant.isValid()).isFalse();
+  }
+
+  @Test
+  void theCrustIsBloodiedFlintNotGreen() {
+    assertThat(RisenGraves.CRUST.packed()).isNotEqualTo(0x5ADC8C);
+    assertThat(RisenGraves.mix(art.arcane.adapt.api.fx.SkillMaterial.TRAGOUL_BLOOD,
+        art.arcane.adapt.api.fx.SkillMaterial.EXCAVATION_FLINT, 0D)).isEqualTo(art.arcane.adapt.api.fx.SkillMaterial.TRAGOUL_BLOOD);
+    assertThat(RisenGraves.climbHeight(RisenGraves.CLIMB_TICKS)).isEqualTo(1D);
+  }
+
+  private EntityRef servant() {
+    List<EntityRef> risen = new ArrayList<>(spawned("zombie"));
+    risen.addAll(spawned("skeleton"));
+    assertThat(risen).hasSize(1);
+    return risen.get(0);
   }
 
   @Test

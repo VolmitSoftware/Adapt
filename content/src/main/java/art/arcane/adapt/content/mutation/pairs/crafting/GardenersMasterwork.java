@@ -145,7 +145,7 @@ public final class GardenersMasterwork extends PairAbility<GardenersMasterwork.C
   @ConfigDescription("Hoes you craft can roll Masterwork reach, which widens Harvest and Replant around the crop you harvest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of crafted hoes that roll reach at levels 1, 2 and 3.", impact = "Higher values give more hoes the wider harvest.")
-    double[] reachChanceByLevel = {0.2D, 0.35D, 0.5D};
+    double[] reachChanceByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Share of level 3 reach rolls that reach 5 by 5 instead of 3 by 3.", impact = "Higher values make the widest hoes more common.")
     double topRollChance = 0.25D;
   }

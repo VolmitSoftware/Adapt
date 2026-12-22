@@ -7,9 +7,12 @@ import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.List;
+
 /** Chronos's cues for going back: rewinds, recalls, echoes and afterimages along a path. */
 final class ChronosAdaptRewindCues {
     private static final Rgb ASH = Rgb.of(0x6E6455);
+    private static final double MARK_RISE = 6.0D;
 
     private ChronosAdaptRewindCues() {
     }
@@ -19,13 +22,13 @@ final class ChronosAdaptRewindCues {
         cues.cue("rewind_arrive", 3, ChronosAdaptRewindCues::rewindArrive);
         cues.cue("rewind_fizzle", 1, ChronosAdaptRewindCues::rewindFizzle);
         cues.cue("rewind_mark", 10, ChronosAdaptRewindCues::rewindMark);
-        cues.cue("rewind_trace", RewindShade.DURATION, ChronosAdaptRewindCues::rewindTrace);
+        cues.hard("rewind_trace", RewindShade.DURATION, ChronosAdaptRewindCues::rewindTrace);
         cues.cue("recall", 2, ChronosAdaptRewindCues::recall);
         cues.cue("recall_blink", 100, ChronosAdaptRewindCues::recallBlink);
         cues.cue("rewound_companion", 4, ChronosAdaptRewindCues::rewoundCompanion);
         cues.cue("echo", 2, ChronosAdaptRewindCues::echo);
         cues.cue("echo_trail", 4, ChronosAdaptRewindCues::echoTrail);
-        cues.cue("echo_strike", 3, ChronosAdaptRewindCues::echoStrike);
+        cues.hard("echo_strike", 3, ChronosAdaptRewindCues::echoStrike);
         cues.cue("dejavu", 3, ChronosAdaptRewindCues::dejavu);
     }
 
@@ -77,11 +80,11 @@ final class ChronosAdaptRewindCues {
         k.sound("minecraft:block.note_block.hat", 0.35D, 0.6D);
     }
 
-    /** Fixed historical positions, independent of the actor's current position and camera. */
-    private static void rewindTrace(CueKit k) {
-        if (k.firstPersonActor()) {
-            return;
-        }
+    /**
+     * Fixed historical positions, independent of the actor's current position. The actor in first person sees the
+     * shades too, each thinned away as it nears their camera or the middle of their screen.
+     */
+    static void rewindTrace(CueKit k) {
         int steps = Math.min(RewindShade.LIMIT, k.integer("steps", 0));
         for (int i = 0; i < steps; i++) {
             int age = k.age() - i * RewindShade.GAP;
@@ -93,25 +96,98 @@ final class ChronosAdaptRewindCues {
             if (feet == null || pose == null) {
                 continue;
             }
-            double fade = 1 - (double) age / RewindShade.LIFE;
+            double fade = RewindShade.strength(age);
+            List<Transform> body = RewindShade.pose(pose.x(), pose.y(), pose.z());
+            double alpha = 0.56 * fade * fade * ownView(k, feet, body);
+            if (alpha <= 0.0D) {
+                continue;
+            }
             int slot = i * 6;
-            for (Transform part : RewindShade.pose(pose.x(), pose.y(), pose.z())) {
-                k.mesh(slot++, WorldMeshes.box(feet, part).tint(0x100F1C).alpha(0.56 * fade * fade));
+            for (Transform part : body) {
+                k.mesh(slot++, WorldMeshes.box(feet, part).tint(0x100F1C).alpha(alpha));
             }
         }
     }
 
-    /** The marked moment: a faint standing afterimage where the player will come back to. */
-    private static void rewindMark(CueKit k) {
-        Vec3 feet = k.anchor();
+    /**
+     * The marked moment: a faint standing afterimage where the player will come back to. Given a {@code pose}, a
+     * glass shade of the player also stands at {@code feet} until the server ends the mark.
+     */
+    static void rewindMark(CueKit k) {
+        Vec3 feet = k.vector("feet", k.anchor());
         Vec3 rise = new Vec3(0.0D, 0.006D, 0.0D);
+        boolean own = k.firstPersonActor();
         if (k.at(0)) {
-            ChronosArt.ghost(k, feet, 1.8D, rise);
+            if (!own) {
+                ChronosArt.ghost(k, feet, 1.8D, rise);
+            }
             k.sound("minecraft:item.lodestone_compass.lock", 0.5D, 1.6D);
         }
-        if (k.at(8)) {
+        if (k.at(8) && !own) {
             ChronosArt.ghost(k, feet, 1.8D, rise);
         }
+        Vec3 pose = k.vector("pose", null);
+        if (pose == null) {
+            return;
+        }
+        List<Transform> body = RewindShade.pose(pose.x(), pose.y(), pose.z());
+        double alpha = 0.56 * Math.min(1.0D, (k.age() + 1.0D) / MARK_RISE) * clearOfCamera(k, feet, body);
+        if (alpha <= 0.0D) {
+            return;
+        }
+        int slot = 0;
+        for (Transform part : body) {
+            k.mesh(slot++, WorldMeshes.box(feet, part).tint(0x100F1C).alpha(alpha));
+        }
+    }
+
+    /**
+     * How much of a shade standing at {@code feet} this viewer sees: all of it for onlookers; for the actor in first
+     * person, nothing while any part is near the camera or inside the middle third of the screen, all of it from
+     * {@link CueKit#NEAR_CAMERA} away and off centre.
+     */
+    static double ownView(CueKit k, Vec3 feet, List<Transform> body) {
+        if (!k.firstPersonActor()) {
+            return 1.0D;
+        }
+        double view = 1.0D;
+        for (Transform part : body) {
+            Vec3 centre = feet.add(part.translation());
+            view = Math.min(view, Math.min(k.nearCamera(centre), offCentre(k.camera(), centre)));
+        }
+        return view;
+    }
+
+    /**
+     * As {@link #ownView} without the middle of the screen: the mark is the spot the player aims to return to, so they
+     * may look straight at it and only the camera's own reach hides it.
+     */
+    static double clearOfCamera(CueKit k, Vec3 feet, List<Transform> body) {
+        if (!k.firstPersonActor()) {
+            return 1.0D;
+        }
+        double view = 1.0D;
+        for (Transform part : body) {
+            view = Math.min(view, k.nearCamera(feet.add(part.translation())));
+        }
+        return view;
+    }
+
+    /** 0 well inside the middle third of the screen, rising to 1 at its edge; 1 behind the camera or without one. */
+    private static double offCentre(CueKit.Camera camera, Vec3 at) {
+        if (camera == null) {
+            return 1.0D;
+        }
+        Vec3 offset = at.subtract(camera.position());
+        double depth = offset.dot(camera.forward());
+        if (depth <= 0.0D) {
+            return 1.0D;
+        }
+        double tall = depth * Math.tan(Math.toRadians(Math.max(1.0D, Math.min(179.0D, camera.view().fov())) / 2.0D));
+        double wide = tall * camera.width() / Math.max(1, camera.height());
+        double edge = Math.max(Math.abs(offset.dot(camera.up())) / (tall / 3.0D),
+                Math.abs(offset.dot(camera.right())) / (wide / 3.0D));
+        return Math.max(0.0D, Math.min(1.0D, (edge - 0.6D) / 0.4D));
     }
 
     /** Instant Recall: afterimages along the recorded way collapse toward the arrival and a ring closes there. */
@@ -174,7 +250,7 @@ final class ChronosAdaptRewindCues {
     /** The echo projectile's wake: a sparse afterimage left behind it. */
     private static void echoTrail(CueKit k) {
         if (k.every(3)) {
-            k.point(ChronosArt.sprite(k, ChronosArt.GHOST), k.anchor(), k.motion().multiply(-0.15D));
+            k.point(ChronosArt.sprite(k, ChronosArt.GHOST).tint(ChronosArt.SHADE), k.anchor(), k.motion().multiply(-0.15D));
         }
     }
 

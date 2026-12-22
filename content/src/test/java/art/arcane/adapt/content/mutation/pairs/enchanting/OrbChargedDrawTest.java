@@ -57,12 +57,12 @@ class OrbChargedDrawTest {
   }
 
   @Test
-  void theTopLevelStoresUpToFiveOrbs() {
+  void theTopLevelStoresUpToEightOrbs() {
     bench.ability("enchanting", "ranged", AbilitySlot.THIRD, 3);
 
     kill(arrow(), 30);
 
-    assertThat(nextShot()).isCloseTo(9D, within(1.0E-9D));
+    assertThat(nextShot()).isCloseTo(12D, within(1.0E-9D));
   }
 
   @Test

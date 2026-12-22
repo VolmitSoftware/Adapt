@@ -98,7 +98,7 @@ public final class DigSite extends PairAbility<DigSite.Config> {
     @ConfigDoc(value = "Chance a suspicious block would turn up a reward, before the level share.", impact = "Higher values find more.")
     double suspiciousChance = 0.25D;
     @ConfigDoc(value = "Share of that chance a dig gets at levels 1, 2 and 3.", impact = "Higher values find more.")
-    double[] shareByLevel = {0.1D, 0.2D, 0.3D};
+    double[] shareByLevel = {0.2D, 0.35D, 0.5D};
     @ConfigDoc(value = "Weighted rewards formatted as MATERIAL:weight:min:max.", impact = "Changes what a dig site turns up.")
     List<String> lootTable = new ArrayList<>(ExcavationFinds.TREASURE_TABLE);
   }

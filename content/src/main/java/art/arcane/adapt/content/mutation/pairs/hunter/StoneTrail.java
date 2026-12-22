@@ -124,7 +124,7 @@ public final class StoneTrail extends PairAbility<StoneTrail.Config> {
   @ConfigDescription("A trailed mob hidden behind a few blocks of rock glows for you through it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most solid blocks the glow shows through at levels 1, 2 and 3.", impact = "Higher values follow prey deeper into rock.")
-    int[] throughBlocksByLevel = {4, 8, 12};
+    int[] throughBlocksByLevel = {8, 16, 24};
     @ConfigDoc(value = "Farthest prey that can glow through rock, in blocks.", impact = "Higher values trace farther but read more blocks each second.")
     double maxDistance = 48D;
   }

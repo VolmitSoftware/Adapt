@@ -35,13 +35,13 @@ class FieldDressingTest {
   }
 
   @Test
-  void twoRottenFleshBecomeLeatherAtTheFirstLevel() {
+  void fourRottenFleshBecomeLeatherAtTheFirstLevel() {
     hunter.learn(AbilitySlot.FIRST, 1);
     hunter.bench.upgrade("crafting", FieldWorkshop.class, 1);
 
-    hunter.kill(hunter.zombie(0.5D, 2.5D), new FakeItem(Id.minecraft("rotten_flesh"), 3));
+    hunter.kill(hunter.zombie(0.5D, 2.5D), new FakeItem(Id.minecraft("rotten_flesh"), 5));
 
-    assertThat(hunter.count("leather")).isEqualTo(2);
+    assertThat(hunter.count("leather")).isEqualTo(4);
     assertThat(hunter.count("rotten_flesh")).isEqualTo(1);
   }
 
@@ -53,31 +53,31 @@ class FieldDressingTest {
     PairCooldowns.set(dressing, 60_000L);
     RuntimeException failure = ThrowingPresentation.install(FlyInPort.class);
 
-    hunter.kill(hunter.zombie(0.5D, 2.5D), new FakeItem(Id.minecraft("rotten_flesh"), 3));
+    hunter.kill(hunter.zombie(0.5D, 2.5D), new FakeItem(Id.minecraft("rotten_flesh"), 5));
 
-    assertThat(hunter.count("leather")).isEqualTo(2);
+    assertThat(hunter.count("leather")).isEqualTo(4);
     assertThat(hunter.count("rotten_flesh")).isEqualTo(1);
     assertThat(hunter.bench.ready(dressing)).isFalse();
     assertThat(hunter.bench.platform.log().errors()).contains(failure);
   }
 
   @Test
-  void theTopLevelGrindsEightBonesAndStringByFours() {
+  void theTopLevelGrindsTheBonesAndAlsoHasRoomForWool() {
     hunter.learn(AbilitySlot.FIRST, 3);
     hunter.bench.upgrade("crafting", FieldWorkshop.class, 1);
 
     hunter.kill(hunter.zombie(0.5D, 2.5D), new FakeItem(Id.minecraft("bone"), 5), new FakeItem(Id.minecraft("string"), 4));
 
     assertThat(hunter.count("bone_meal")).isEqualTo(15);
-    assertThat(hunter.count("white_wool")).isEqualTo(0);
-    assertThat(hunter.count("string")).isEqualTo(4);
+    assertThat(hunter.count("white_wool")).isOne();
+    assertThat(hunter.count("string")).isZero();
   }
 
   @Test
   void withoutFieldWorkshopDropsStayRaw() {
     hunter.learn(AbilitySlot.FIRST, 3);
 
-    hunter.kill(hunter.zombie(0.5D, 2.5D), new FakeItem(Id.minecraft("rotten_flesh"), 3));
+    hunter.kill(hunter.zombie(0.5D, 2.5D), new FakeItem(Id.minecraft("rotten_flesh"), 5));
 
     assertThat(hunter.count("leather")).isZero();
   }

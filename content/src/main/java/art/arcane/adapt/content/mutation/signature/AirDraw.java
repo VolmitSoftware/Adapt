@@ -5,6 +5,8 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -55,10 +57,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class AirDraw extends Signature<AirDraw.Config> {
   private static final Id SLOW_FALLING = Id.minecraft("slow_falling");
   private static final int HOLD_TICKS = 4;
+  static final Id RELEASE_SOUND = Id.minecraft("block.wool.step");
+  static final Id REFILL_SOUND = Id.minecraft("item.armor.equip_leather");
   private final Map<UUID, PlayerRef> drawing = new ConcurrentHashMap<>();
   private final Map<UUID, Integer> spent = playerState();
   private final Map<UUID, ProjectileRef> shots = playerState();
   private final Map<UUID, Boolean> refreshed = playerState();
+  private final Map<UUID, FxAttach> hovers = new ConcurrentHashMap<>();
 
   public AirDraw(MutationSlot slot) {
     super(slot);
@@ -136,6 +141,7 @@ public final class AirDraw extends Signature<AirDraw.Config> {
       return;
     }
     drawing.remove(player.uuid());
+    endHover(player.uuid());
     if (e.force() < getConfig().minimumDraw || player.isOnGround() || !airborne(player) || getActiveLevel(player) <= 0) {
       return;
     }
@@ -157,15 +163,17 @@ public final class AirDraw extends Signature<AirDraw.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerMoveEvent e) {
-    if ((!spent.isEmpty() || !refreshed.isEmpty()) && e.player().isOnGround()) {
+    if ((!spent.isEmpty() || !refreshed.isEmpty() || !hovers.isEmpty()) && e.player().isOnGround()) {
       spent.remove(e.player().uuid());
       refreshed.remove(e.player().uuid());
+      endHover(e.player().uuid());
     }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
     drawing.remove(e.player().uuid());
+    endHover(e.player().uuid());
   }
 
   @Override
@@ -181,22 +189,27 @@ public final class AirDraw extends Signature<AirDraw.Config> {
     int level = getActiveLevel(player);
     if (level <= 0 || !player.isOnline() || !ShotFilter.launcher(getConfig().launchers, using)) {
       drawing.remove(id);
+      endHover(id);
       return;
     }
     if (player.isOnGround()) {
       spent.remove(id);
-      return;
-    }
-    if (RangedFidelity.predicts(player)) {
+      endHover(id);
       return;
     }
     int used = spent.getOrDefault(id, 0);
     if (!airborne(player) || used >= budgetTicks(level)) {
+      endHover(id);
       return;
     }
     spent.put(id, used + 1);
+    hovers.computeIfAbsent(id, (UUID ignored) -> Fx.attachForClients(this, player, FxCue.of(RangedFidelity.CUE_AIR_DRAW_HOVER),
+        FxKind.AESTHETIC, player));
+    if (RangedFidelity.predicts(player)) {
+      return;
+    }
     if (player.effect(SLOW_FALLING) == null || player.effect(SLOW_FALLING).durationTicks() <= HOLD_TICKS) {
-      player.addEffect(EffectInstance.of(SLOW_FALLING, HOLD_TICKS, 0).withAmbient(true).withParticles(false).withIcon(false));
+      player.addEffect(EffectInstance.of(SLOW_FALLING, HOLD_TICKS, 0).withAmbient(true).withIcon(false));
       Potions.recordApplied(player, SLOW_FALLING);
     }
   }
@@ -214,7 +227,7 @@ public final class AirDraw extends Signature<AirDraw.Config> {
     }
     arrow.setCritical(true);
     cue(use.player().location(), FxCue.of(RangedFidelity.CUE_AIR_DRAW), FxPriority.GAMEPLAY, FxKind.AESTHETIC, use.player(),
-        (FxEmitter emitter) -> emitter.burst(Particles.CLOUD, 6, 0.4D));
+        (FxEmitter emitter) -> emitter.particle(Particles.CLOUD, 6, 0D, 0.1D, 0D, 0.3D, 0D).sound(RELEASE_SOUND, 0.4F, 1.3F));
     return Outcome.INSTANT;
   }
 
@@ -226,8 +239,16 @@ public final class AirDraw extends Signature<AirDraw.Config> {
     Skyrunner skyrunner = PairAbility.owned(Id.adapt("agility/upgrade/skyrunner"), Skyrunner.class);
     if (skyrunner != null && skyrunner.refreshCharge(shooter)) {
       refreshed.put(shooter.uuid(), true);
-      cue(shooter.location(), FxCue.of(RangedFidelity.CUE_AIR_DRAW), FxPriority.GAMEPLAY, FxKind.AESTHETIC, shooter,
-          (FxEmitter emitter) -> emitter.burst(Particles.CLOUD, 4, 0.3D));
+      cue(shooter.location(), FxCue.of(RangedFidelity.CUE_AIR_DRAW_REFILL), FxPriority.GAMEPLAY, FxKind.AESTHETIC, shooter,
+          (FxEmitter emitter) -> emitter.ring(Particles.CLOUD, 0.5D, 4, 0.05D).sound(REFILL_SOUND, 0.5F, 1.4F));
+    }
+  }
+
+  /** Ends the streamers under {@code id}'s feet: the budget ran out, they landed, shot or stopped drawing. */
+  private void endHover(UUID id) {
+    FxAttach hover = hovers.remove(id);
+    if (hover != null) {
+      hover.end();
     }
   }
 

@@ -30,11 +30,13 @@ import art.arcane.adapt.testkit.FakeBlockState;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.TestAdapt;
+import art.arcane.adapt.testkit.RecordingFx;
 import art.arcane.adapt.testkit.TestPlatform;
 import art.arcane.adapt.testkit.XpPaid;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import art.arcane.adapt.content.mutation.pairs.herbalism.HerbalismCueSpy;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.MockedStatic;
 
@@ -121,6 +123,57 @@ class HerbalismUpgradesRuntimeTest {
     platform.scheduler().advance(1);
 
     assertThat(player.foodLevel()).isEqualTo(16);
+  }
+
+  @Test
+  void anAbsorbSendsNoBoonCue() {
+    mutate();
+    learn(IronStomach.class, 1);
+    player.setFoodLevel(20);
+    player.setSaturation(10F);
+
+    platform.fx().clear();
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      damage(DamageCause.MAGIC, 10D);
+
+      assertThat(spy.sent("hunger_guard")).isTrue();
+      assertThat(boonStrands()).isZero();
+    }
+  }
+
+  @Test
+  void aDoubledMealSendsSecondHelpingOnThePlayerEntityWithTheFoodId() {
+    mutate();
+    learn(IronStomach.class, 1);
+    player.setFoodLevel(6);
+    platform.fx().clear();
+
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      adapt.post(new PlayerItemConsumeEvent(player, FakeItem.of("bread"), Hand.MAIN_HAND, null));
+      player.setFoodLevel(11);
+      platform.scheduler().advance(1);
+
+      List<HerbalismCueSpy.Sent> helping = spy.named("second_helping");
+      assertThat(helping).hasSize(1);
+      assertThat(helping.get(0).entity()).isSameAs(player);
+      assertThat(helping.get(0).args().id("food", null)).isEqualTo(Id.minecraft("bread"));
+      assertThat(boonStrands()).isZero();
+    }
+  }
+
+  @Test
+  void aGoldenMealStillSendsHippoMeal() {
+    mutate();
+    learn(IronStomach.class, 1);
+    player.setFoodLevel(6);
+
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      adapt.post(new PlayerItemConsumeEvent(player, FakeItem.of("golden_carrot"), Hand.MAIN_HAND, null));
+      player.setFoodLevel(12);
+      platform.scheduler().advance(1);
+
+      assertThat(spy.sent("hippo_meal")).isTrue();
+    }
   }
 
   @Test
@@ -282,6 +335,11 @@ class HerbalismUpgradesRuntimeTest {
 
     assertThat(platform.world().blockAt(1, 61, 0).type()).isEqualTo(WHEAT);
     assertThat(player.inventory().item(0).amount()).isEqualTo(16);
+  }
+
+  private long boonStrands() {
+    return platform.fx().particles().stream()
+        .filter((RecordingFx.Particle p) -> p.spec().type().equals(Id.minecraft("dust_color_transition"))).count();
   }
 
   private void mutate() {

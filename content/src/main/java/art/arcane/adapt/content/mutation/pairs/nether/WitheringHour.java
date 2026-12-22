@@ -1,28 +1,26 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.field.Field;
-import art.arcane.adapt.api.field.FieldPort;
-import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.world.TimePort;
-import art.arcane.adapt.content.adaptation.nether.NetherSkullToss;
-import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
+import art.arcane.adapt.content.mutation.pairs.NetherBurn;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.NetherDeclarations;
+import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
@@ -30,118 +28,210 @@ import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.entity.EntityRegainHealthEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Nether leading Chronos, first ability: a wither skull you throw opens a Time Bomb field where it hits. Mobs inside
- * are slowed and withered, and arrows flying in stop dead. A cage of ribs stands over the field while it lasts.
+ * Nether leading Chronos, first ability: inside a Frozen Moment field you threw, death stops ticking for the enemy.
+ * Hostile creatures there are withered, their wither, fire and sear timers stay where they were when they entered,
+ * they cannot heal, and they are seared a little more each second. Players in the field only get Wither I and keep
+ * healing. Leaving the field lets every timer run again.
  */
 public final class WitheringHour extends PairAbility<WitheringHour.Config> {
-  private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final Id WITHER = Id.minecraft("wither");
-  private static final int PULSE_TICKS = 5;
+  private static final Id CHIME = Id.minecraft("block.amethyst_block.chime");
+  private static final Id WITHER_AMBIENT = Id.minecraft("entity.wither.ambient");
+
+  private final Map<UUID, Field> fields = new ConcurrentHashMap<>();
 
   public WitheringHour(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("soul_lantern"));
-    NetherSkullToss.onImpact(getClass().getName(), (NetherSkullToss.Impact impact) -> {
-      if (getActiveLevel(impact.thrower()) > 0) {
-        fire(impact.thrower(), null, impact.at(), false, impact);
+    FrozenMoment.listen(getId(), (PlayerRef owner, int level, Loc center, double radius, int ticks) -> {
+      if (isEnabled() && getActiveLevel(owner) > 0) {
+        fire(owner, null, center, false, new Opened(center, radius, ticks));
       }
     });
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.duration(byLevel(getConfig().fieldTicksByLevel, level) * 50L, 0), 1);
-    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 1), 2);
+    statLore(v, Format.f(byLevel(getConfig().searDpsByLevel, level), 1), 1);
+    statLore(v, Format.f(getConfig().witherAmplifier + 1D, 0), 2);
   }
 
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(ProjectileHitEvent e) {
-    PlayerRef player = NetherKit.skullThrower(e.projectile());
-    if (e.isCancelled() || player == null || getActiveLevel(player) <= 0) {
-      return;
+  @Override
+  public boolean quietVoice() {
+    return true;
+  }
+
+  @Override
+  public void unregister() {
+    for (Field field : fields.values()) {
+      field.end();
     }
-    Loc at = e.hitEntity() != null ? e.hitEntity().location() : e.hitBlock() != null ? e.hitBlock().center()
-        : e.projectile().location();
-    fire(player, null, at, false, e);
+    fields.clear();
+    super.unregister();
   }
 
   @Override
   public Outcome run(BlockUse use) {
-    Loc center = use.at();
-    if (center == null || center.world() == null) {
+    Opened opened = context(Opened.class);
+    PlayerRef owner = use.player();
+    if (opened == null) {
       return Outcome.MISSED;
     }
-    int ticks = byLevel(getConfig().fieldTicksByLevel, use.level());
-    double radius = byLevel(getConfig().radiusByLevel, use.level());
-    if (FieldPort.current().available() && TimePort.current().entitiesAvailable() && clockField(use.player(), center,
-        radius, ticks)) {
-      return Outcome.INSTANT;
+    Field field = new Field(owner, opened.center(), opened.radius());
+    Field previous = fields.put(owner.uuid(), field);
+    if (previous != null) {
+      previous.end();
     }
-    pulse(use.player(), center, radius, ticks);
-    cue(center, new FxCue(NetherDeclarations.Cues.WITHERING_HOUR, FxArgs.builder().number("radius", radius)
-            .integer("ticks", ticks).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, use.player(),
-        (FxEmitter fallback) -> {
-          fallback.particle(Particles.SOUL, 4, 0D, 0.8D, 0D, radius * 0.3D, 0.02D)
-              .sound(Sounds.ENTITY_WITHER_SHOOT, 0.4F, 0.6F);
-          HourCage.open(this, center, radius, ticks, use.player());
-        });
-    return Outcome.INSTANT;
+    long period = Math.max(1L, getConfig().checkTicks);
+    field.task = AdaptApi.scheduler().repeatAt(field.center, () -> tick(field), 1L, period);
+    cue(opened.center(), new FxCue(NetherDeclarations.Cues.WITHERING_HOUR, FxArgs.builder()
+            .number("radius", opened.radius()).integer("ticks", opened.ticks()).build()), FxPriority.COMBAT,
+        FxKind.AESTHETIC, owner,
+        (FxEmitter fallback) -> fallback.particle(Particles.SOUL, 6, 0D, 0.8D, 0D, opened.radius() * 0.3D, 0.02D)
+            .sound(CHIME, 0.5F, 0.7F).sound(WITHER_AMBIENT, 0.15F, 1.4F));
+    return Outcome.QUIET;
   }
 
-  /** A soul clock dome where mobs run at reduced ticks and arrows stop dead until it closes. */
-  private boolean clockField(PlayerRef thrower, Loc center, double radius, int ticks) {
-    FieldSpec spec = FieldSpec.builder(AdaptIds.EntityStyles.TIME_FIELD, radius)
-        .shape(FieldSpec.Shape.DOME, radius)
-        .lifetimeTicks(ticks)
-        .owner(thrower)
-        .tickScale(getConfig().fieldTickScale)
-        .args(FxArgs.builder().id("look", NetherDeclarations.Cues.WITHERING_HOUR).integer("ticks", ticks).build())
-        .onEnter((Field field, EntityRef entered) -> {
-          if (entered.has(EntityTrait.ARROW)) {
-            TimePort.current().scale(entered, 0D, ticks);
-          } else if (entered instanceof LivingRef living && !(entered instanceof PlayerRef) && !living.isDead()
-              && canDamageTarget(thrower, living)) {
-            living.addEffect(EffectInstance.of(WITHER, getConfig().witherTicks, 0));
-          }
-        })
-        .build();
-    return FieldPort.current().open(center, spec).isPresent();
+  @Handle(priority = EventPriority.HIGH)
+  public void on(EntityRegainHealthEvent e) {
+    if (e.isCancelled() || !(e.entity() instanceof LivingRef living) || living instanceof PlayerRef) {
+      return;
+    }
+    for (Field field : fields.values()) {
+      if (field.holds.containsKey(living.uuid()) && field.contains(living.location())) {
+        e.setCancelled(true);
+        return;
+      }
+    }
   }
 
-  private void pulse(PlayerRef thrower, Loc center, double radius, int ticksLeft) {
-    for (EntityRef nearby : center.world().nearbyEntities(center.position(), radius, radius, radius)) {
-      if (nearby.location().distanceSquared(center) > radius * radius) {
+  private void tick(Field field) {
+    PlayerRef owner = field.owner;
+    FrozenMoment moment = owned(FrozenMoment.ID, FrozenMoment.class);
+    int level = getActiveLevel(owner);
+    if (moment == null || level <= 0 || !owner.isOnline()
+        || !moment.stasis.insideOwnBubble(owner.uuid(), field.center)) {
+      fields.remove(owner.uuid(), field);
+      field.end();
+      return;
+    }
+    Config config = getConfig();
+    double dps = byLevel(config.searDpsByLevel, level);
+    Set<UUID> present = new HashSet<>();
+    for (EntityRef nearby : field.center.world().nearbyEntities(field.center.position(), field.radius, field.radius,
+        field.radius)) {
+      if (!(nearby instanceof LivingRef living) || living.uuid().equals(owner.uuid()) || living.isDead()
+          || !living.isValid() || living.has(EntityTrait.ARMOR_STAND) || !moment.insideOwnField(owner, living)
+          || Minions.isMinion(living) || !TargetRules.harmable(this, owner, living)) {
         continue;
       }
-      if (nearby.has(EntityTrait.ARROW)) {
-        nearby.setVelocity(Vec3.ZERO);
-      } else if (nearby instanceof LivingRef living && !(nearby instanceof PlayerRef) && !living.isDead()
-          && canDamageTarget(thrower, living)) {
-        living.addEffect(EffectInstance.of(SLOWNESS, PULSE_TICKS * 2, getConfig().slownessAmplifier));
-        living.addEffect(EffectInstance.of(WITHER, getConfig().witherTicks, 0));
+      if (living instanceof PlayerRef) {
+        living.addEffect(EffectInstance.of(WITHER, config.witherTicks, config.playerWitherAmplifier));
+        continue;
       }
+      present.add(living.uuid());
+      hold(field, living, dps, config);
     }
-    if (ticksLeft > PULSE_TICKS) {
-      AdaptApi.scheduler().runAt(center, () -> pulse(thrower, center, radius, ticksLeft - PULSE_TICKS), PULSE_TICKS);
+    field.holds.keySet().retainAll(present);
+  }
+
+  private void hold(Field field, LivingRef living, double dps, Config config) {
+    Hold held = field.holds.get(living.uuid());
+    if (held == null) {
+      EffectInstance wither = living.effect(WITHER);
+      NetherBurn.Sear sear = NetherBurn.state(living);
+      held = new Hold(living.fireTicks(), Math.max(config.witherTicks, wither == null ? 0 : wither.durationTicks()),
+          Math.max(config.searTicks, sear == null ? 0 : sear.ticksLeft()));
+      field.holds.put(living.uuid(), held);
+      cueMember(field.owner, living, config);
+    }
+    int burning = living.fireTicks();
+    if (held.fire == 0 && burning > 0) {
+      held.fire = burning;
+    }
+    if (held.fire > 0 && burning > 0) {
+      living.setFireTicks(held.fire);
+    }
+    living.addEffect(EffectInstance.of(WITHER, held.wither, config.witherAmplifier));
+    living.setEffectDuration(WITHER, held.wither);
+    NetherBurn.sear(this, living, dps, held.sear, field.owner);
+  }
+
+  private void cueMember(PlayerRef owner, LivingRef living, Config config) {
+    cue(living, new FxCue(NetherDeclarations.Cues.WITHERING_HOUR, FxArgs.builder().flag("member", true)
+            .integer("ticks", config.memberCueTicks).build()), FxPriority.COMBAT, FxKind.AESTHETIC, owner,
+        (FxEmitter fallback) -> fallback.particle(Particles.SOUL_FIRE_FLAME, 3, 0D, living.height() * 0.5D, 0D, 0.2D,
+            0.01D));
+  }
+
+  private record Opened(Loc center, double radius, int ticks) {
+  }
+
+  /** What a creature in the field had running when it came in, kept constant while it stays. */
+  private static final class Hold {
+    private int fire;
+    private final int wither;
+    private final int sear;
+
+    private Hold(int fire, int wither, int sear) {
+      this.fire = fire;
+      this.wither = wither;
+      this.sear = sear;
     }
   }
 
-  @ConfigDescription("Thrown wither skulls open a field that slows and withers mobs and stops arrows.")
+  private static final class Field {
+    private final PlayerRef owner;
+    private final Loc center;
+    private final double radius;
+    private final Map<UUID, Hold> holds = new ConcurrentHashMap<>();
+    private volatile @Nullable TaskHandle task;
+
+    private Field(PlayerRef owner, Loc center, double radius) {
+      this.owner = owner;
+      this.center = center;
+      this.radius = radius;
+    }
+
+    private boolean contains(Loc at) {
+      return at.sameWorld(center) && at.distanceSquared(center) <= (radius + 1D) * (radius + 1D);
+    }
+
+    private void end() {
+      TaskHandle running = task;
+      if (running != null) {
+        running.cancel();
+      }
+      holds.clear();
+    }
+  }
+
+  @ConfigDescription("Hostile creatures in your Frozen Moment field are withered, cannot heal and burn longer and harder.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "How long the field lasts, in ticks, at levels 1, 2 and 3.", impact = "Higher values hold the field longer.")
-    int[] fieldTicksByLevel = {40, 60, 60};
-    @ConfigDoc(value = "Radius of the field in blocks, at levels 1, 2 and 3.", impact = "Higher values cover more ground.")
-    double[] radiusByLevel = {2D, 2.5D, 3D};
-    @ConfigDoc(value = "Slowness strength inside the field, 0 for Slowness I.", impact = "Higher values slow mobs more.")
-    int slownessAmplifier = 2;
-    @ConfigDoc(value = "Wither length each pulse refreshes, in ticks.", impact = "Higher values wither mobs past the field's end.")
+    @ConfigDoc(value = "Extra sear damage per second on hostile creatures in the field, at levels 1, 2 and 3.", impact = "Higher values kill held creatures faster.")
+    double[] searDpsByLevel = {1D, 1.5D, 2D};
+    @ConfigDoc(value = "Wither strength on hostile creatures in the field, 1 for Wither II.", impact = "Higher values wither them harder.")
+    int witherAmplifier = 1;
+    @ConfigDoc(value = "Wither strength on players in the field, 0 for Wither I.", impact = "Higher values wither enemy players harder.")
+    int playerWitherAmplifier = 0;
+    @ConfigDoc(value = "Wither length kept topped up while a creature is in the field, in ticks.", impact = "Higher values leave the wither running longer after it leaves.")
     int witherTicks = 40;
-    @ConfigDoc(value = "Share of normal speed mobs keep inside the field, where the platform can slow their ticks.", impact = "Lower values slow mobs in the field more.")
-    double fieldTickScale = 0.4D;
+    @ConfigDoc(value = "Sear length kept topped up while a creature is in the field, in ticks.", impact = "Higher values keep the sear burning longer after it leaves.")
+    int searTicks = 20;
+    @ConfigDoc(value = "Ticks between field sweeps.", impact = "Lower values hold timers more tightly and cost more.")
+    int checkTicks = 2;
+    @ConfigDoc(value = "How long the still flame on a held creature draws, in ticks.", impact = "Higher values keep the flame visible longer.")
+    int memberCueTicks = 40;
   }
 }

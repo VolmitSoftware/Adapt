@@ -106,7 +106,7 @@ public final class PuntThrough extends PairAbility<PuntThrough.Config> {
     double dropBlocks = 3D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};
+      cooldownMillisByLevel = new long[]{10_000L, 7500L, 5000L};
     }
   }
 }

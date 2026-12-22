@@ -207,7 +207,7 @@ class DiscoveryMasteriesTest {
     double survivor = armor(player);
     assertThat(survivor - armor(plain)).isCloseTo(0.3D * worldArmor.getConfig().survivorArmor, within(1.0E-6D));
     platform.world().set(0, 60, 0, "air");
-    assertThat(worldArmor.survivorTarget(player)).isCloseTo(survivor, within(1.0E-6D));
+    assertThat(worldArmor.survivorTarget(player, 0D)).isCloseTo(survivor, within(1.0E-6D));
   }
 
   @Test

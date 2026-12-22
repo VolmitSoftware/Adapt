@@ -38,6 +38,26 @@ class TideMeditationTest {
   }
 
   @Test
+  void youCanCarryTheWardOutOfTheRain() {
+    TideMeditation ability = sea.ability(AbilitySlot.THIRD, 3, TideMeditation.class);
+    sea.bench.upgrade("seaborne", Leviathan.class, 1);
+    sea.rain();
+    sea.bench.player.setSneaking(true);
+    for (int tick = 0; tick < 10; tick++) {
+      ability.tick(sea.bench.player);
+    }
+    double full = sea.bench.player.absorption();
+    assertThat(full).isGreaterThanOrEqualTo(8D);
+    sea.bench.world.weather(false, false);
+    sea.bench.world.rainFalls(false);
+    sea.bench.player.setSneaking(false);
+    for (int tick = 0; tick < 4; tick++) {
+      ability.tick(sea.bench.player);
+    }
+    assertThat(sea.bench.player.absorption()).isEqualTo(full);
+  }
+
+  @Test
   void meditatingInTheRainFillsTheWard() {
     TideMeditation ability = sea.ability(AbilitySlot.THIRD, 1, TideMeditation.class);
     sea.bench.upgrade("seaborne", Leviathan.class, 1);

@@ -3,12 +3,25 @@ package art.arcane.adapt.content.adaptation.blocking;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.PackLook;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.content.fx.PackScene;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Transform;
+import art.arcane.adapt.platform.entity.display.Billboard;
+import art.arcane.adapt.platform.entity.display.Brightness;
+import art.arcane.adapt.platform.entity.display.ItemDisplayRef;
+import java.util.function.Predicate;
+import art.arcane.adapt.platform.fx.ParticleSpec;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.api.motion.MotionPort;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.projectile.ThrownHit;
@@ -99,6 +112,133 @@ public final class GuardFx {
       args.color("tint", tint);
     }
     cue(owner, from, cue, args.build(), FxPriority.COMBAT, cause, fallback);
+  }
+
+  /** Crack fragments of {@code block}, for viewers without cues. */
+  public static ParticleSpec crack(Id block) {
+    return Particles.blockCrack(AdaptApi.platform().host().items().blockState(block));
+  }
+
+  /** {@code player}'s look laid level and made unit. */
+  public static Vec3 level(PlayerRef player) {
+    Vec3 look = player.eyeLocation().direction();
+    Vec3 flat = new Vec3(look.x(), 0D, look.z());
+    return flat.lengthSquared() < 1.0E-6D ? Vec3.fromRotation(player.location().yaw(), 0F) : flat.normalize();
+  }
+
+  /** A turn about the vertical that faces a pack card along level {@code facing}. */
+  public static Quat facing(Vec3 facing) {
+    return Quat.axisAngle(0F, 1F, 0F, (float) Math.atan2(facing.x(), facing.z()));
+  }
+
+  /**
+   * For pack viewers among {@code audience} without cues: one baked {@code look} of {@code size} blocks at {@code at},
+   * turned by {@code tilt}, held {@code ticks} and faded out.
+   */
+  public static void packCard(ContentComponent owner, Loc at, @Nullable PlayerRef cause, PackLook look, @Nullable Rgb tint,
+                              double size, Quat tilt, int ticks, Predicate<PlayerRef> audience) {
+    PackScene scene = PackScene.open(owner, at, 48D, ticks + 12, FxKind.AESTHETIC, cause, 1D,
+        (PlayerRef viewer) -> DisplayRig.fallbackViewer(viewer) && audience.test(viewer));
+    if (scene == null) {
+      return;
+    }
+    scene.part(look, tint, Vec3.ZERO, new Vec3(size, size, size), tilt, 0D);
+    scene.show();
+    scene.later(Math.max(1, ticks), () -> scene.end(4, 1D));
+  }
+
+  /**
+   * For pack viewers without cues: {@code count} baked {@code look} pieces of {@code size} blocks leaving {@code at} and
+   * dropping {@code drop} blocks over {@code ticks}, spread a little along level {@code away}, then fading.
+   */
+  public static void packDrop(ContentComponent owner, Loc at, @Nullable PlayerRef cause, PackLook look, @Nullable Rgb tint,
+                              int count, double size, Vec3 away, double drop, int ticks) {
+    PackScene scene = PackScene.open(owner, at, 48D, ticks + 12, FxKind.AESTHETIC, cause, 1D);
+    if (scene == null || count <= 0) {
+      return;
+    }
+    Vec3 piece = new Vec3(size, size, size);
+    int[] parts = new int[count];
+    for (int index = 0; index < count; index++) {
+      parts[index] = scene.part(look, tint, Vec3.ZERO, piece, Quat.axisAngle(0F, 1F, 0F, index * 1.3F), 0D);
+    }
+    scene.show();
+    Vec3 flat = new Vec3(away.x(), 0D, away.z());
+    Vec3 base = flat.lengthSquared() < 1.0E-6D ? new Vec3(1D, 0D, 0D) : flat.normalize();
+    scene.later(1, () -> {
+      for (int index = 0; index < count; index++) {
+        double angle = count <= 1 ? 0D : (index / (count - 1D) * 2D - 1D) * 0.7D;
+        Vec3 out = new Vec3(base.x() * Math.cos(angle) - base.z() * Math.sin(angle), 0D,
+            base.x() * Math.sin(angle) + base.z() * Math.cos(angle));
+        scene.move(parts[index], out.multiply(0.3D).add(0D, size * 0.5D - drop, 0D), piece, ticks);
+      }
+    });
+    scene.later(ticks + 2, () -> scene.end(4, 1D));
+  }
+
+  /**
+   * For pack viewers among {@code audience} without cues: one baked {@code look} of {@code size} blocks that starts
+   * {@code stops[0]} from {@code at} and moves through the later stops, {@code legTicks} per leg, then fades.
+   */
+  public static void packFlight(ContentComponent owner, Loc at, @Nullable PlayerRef cause, PackLook look, @Nullable Rgb tint,
+                                double size, Quat tilt, int legTicks, Predicate<PlayerRef> audience, Vec3... stops) {
+    int legs = Math.max(0, stops.length - 1);
+    PackScene scene = PackScene.open(owner, at, 48D, legs * legTicks + 12, FxKind.AESTHETIC, cause, 1D,
+        (PlayerRef viewer) -> DisplayRig.fallbackViewer(viewer) && audience.test(viewer));
+    if (scene == null || stops.length == 0) {
+      return;
+    }
+    Vec3 piece = new Vec3(size, size, size);
+    int part = scene.part(look, tint, stops[0], piece, tilt, 0D);
+    scene.show();
+    for (int leg = 1; leg <= legs; leg++) {
+      Vec3 stop = stops[leg];
+      scene.later((leg - 1) * legTicks + 1, () -> scene.move(part, stop, piece, legTicks));
+    }
+    scene.later(legs * legTicks + 1, () -> scene.end(3, 0.5D));
+  }
+
+  /**
+   * For viewers among {@code audience} without cues or pack: one {@code item} display of {@code size} blocks that
+   * starts {@code stops[0]} from {@code at} and moves through the later stops, {@code legTicks} per leg, then closes.
+   */
+  public static void plainFlight(ContentComponent owner, Loc at, @Nullable PlayerRef cause, Id item, double size, int legTicks,
+                                 Predicate<PlayerRef> audience, Vec3... stops) {
+    int legs = Math.max(0, stops.length - 1);
+    ItemRef shown = stops.length == 0 ? null : AdaptApi.platform().host().items().create(item, 1);
+    if (shown == null || shown.isEmpty()) {
+      return;
+    }
+    DisplayRig rig = DisplayRig.open(owner, at, 48D, legs * legTicks + 4, FxKind.AESTHETIC, cause,
+        (PlayerRef viewer) -> PackLook.plainViewer(viewer) && audience.test(viewer));
+    if (rig == null) {
+      return;
+    }
+    Vec3 scale = new Vec3(size, size, size);
+    ItemDisplayRef part = rig.item(shown, new Transform(stops[0], Quat.IDENTITY, scale, Quat.IDENTITY), Billboard.CENTER,
+        new Brightness(15, 15));
+    if (part == null) {
+      rig.close();
+      return;
+    }
+    rig.reveal();
+    for (int leg = 1; leg <= legs; leg++) {
+      Vec3 stop = stops[leg];
+      rig.later((leg - 1) * legTicks + 1, () -> rig.pose(part, new Transform(stop, Quat.IDENTITY, scale, Quat.IDENTITY), legTicks));
+    }
+    rig.later(legs * legTicks + 2, rig::close);
+  }
+
+  /** Everyone but {@code player}, for a rig that would sit in that player's own view. */
+  public static Predicate<PlayerRef> others(PlayerRef player) {
+    return (PlayerRef viewer) -> !viewer.uuid().equals(player.uuid());
+  }
+
+  /** Offset of {@code player}'s raised off-hand shield face from their feet. */
+  public static Vec3 shieldOffset(PlayerRef player) {
+    Loc feet = player.location();
+    Loc face = FxAnchors.shield(player, Hand.OFF_HAND);
+    return new Vec3(face.x() - feet.x(), face.y() - feet.y(), face.z() - feet.z());
   }
 
   public static FxArgs args(String name, double value) {

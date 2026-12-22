@@ -52,7 +52,7 @@ class QuarryArcherTest {
   void anArrowShotOnStoneHitsHarderPerStack() {
     bench.kit.learn("pickaxe", "ranged", AbilitySlot.THIRD, 1);
 
-    assertThat(shootAndHit()).isCloseTo(10.6D, Offset.offset(1.0E-6D));
+    assertThat(shootAndHit()).isCloseTo(10.8D, Offset.offset(1.0E-6D));
   }
 
   @Test

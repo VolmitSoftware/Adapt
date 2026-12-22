@@ -93,9 +93,9 @@ public final class EssenceShelves extends PairAbility<EssenceShelves.Config> {
   @ConfigDescription("Gatherer golems holding essence near your enchanting table count as bookshelves.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Essence levels a golem needs for one point of table power at levels 1, 2 and 3.", impact = "Lower values give more power per golem.")
-    int[] essencePerPowerByLevel = {3, 2, 2};
+    int[] essencePerPowerByLevel = {2, 2, 1};
     @ConfigDoc(value = "Most table power golems give at levels 1, 2 and 3.", impact = "Higher values allow stronger offers.")
-    int[] maxPowerByLevel = {6, 10, 15};
+    int[] maxPowerByLevel = {8, 12, 15};
     @ConfigDoc(value = "Blocks from the table within which Gatherers count.", impact = "Higher values count golems farther away.")
     double radius = 8D;
   }

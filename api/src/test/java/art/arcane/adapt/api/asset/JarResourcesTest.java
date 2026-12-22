@@ -97,7 +97,7 @@ class JarResourcesTest {
 
   @Test
   void listsAJarWhoseUrlLeavesBracketsRawAndEncodesSpaces() throws Exception {
-    Path jar = jar(temp.resolve("Adapt v3.0.4 [Forge] 26.4+67.0.0.jar"), false);
+    Path jar = jar(temp.resolve("Adapt v3.0.4 [Forge] 26.4.1+68.0.1.jar"), false);
     String path = jar.toAbsolutePath().toString().replace(" ", "%20");
 
     assertThat(listFromSpec(jar, "jar:file://" + path + "!/" + PROBE)).isEqualTo(EXPECTED);
@@ -105,14 +105,14 @@ class JarResourcesTest {
 
   @Test
   void listsAJarWhoseUrlIsFullyEncoded() throws Exception {
-    Path jar = jar(temp.resolve("Adapt v3.0.4 [Forge] 26.4+67.0.0.jar"), false);
+    Path jar = jar(temp.resolve("Adapt v3.0.4 [Forge] 26.4.1+68.0.1.jar"), false);
 
     assertThat(listFromSpec(jar, "jar:" + jar.toUri() + "!/" + PROBE)).isEqualTo(EXPECTED);
   }
 
   @Test
   void listsAJarWhoseUrlIsFullyRaw() throws Exception {
-    Path jar = jar(temp.resolve("Adapt v3.0.4 [Forge] 26.4+67.0.0 100%.jar"), false);
+    Path jar = jar(temp.resolve("Adapt v3.0.4 [Forge] 26.4.1+68.0.1 100%.jar"), false);
 
     assertThat(listFromSpec(jar, "jar:file://" + jar.toAbsolutePath() + "!/" + PROBE)).isEqualTo(EXPECTED);
   }

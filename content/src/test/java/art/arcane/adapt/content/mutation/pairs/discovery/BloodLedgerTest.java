@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryXpResist;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
@@ -49,7 +50,7 @@ class BloodLedgerTest {
 
     DiscoveryBench.nearlyFatal(bench);
 
-    assertThat(bench.player.level()).isEqualTo(20 + (int) Math.floor(stored / 2D));
+    assertThat(bench.player.level()).isEqualTo(20 + (int) Math.floor(stored));
     assertThat(tide.blood(bench.player)).isLessThan(stored);
   }
 
@@ -73,5 +74,20 @@ class BloodLedgerTest {
 
     assertThat(bench.player.level()).isEqualTo(20);
     assertThat(bench.count(BONE)).isEqualTo(64);
+  }
+
+  @Test
+  void theLedgerNamesTheBloodAndBonesThatPaid() {
+    bench.ability("discovery", "tragoul", AbilitySlot.FIRST, 2);
+    bench.player.inventory().addItem(new FakeItem(BONE, 64));
+    List<AdaptEffectEvent> cues = DiscoveryBench.cues(bench, "blood_ledger");
+
+    DiscoveryBench.nearlyFatal(bench);
+
+    assertThat(cues).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.entity()).isSameAs(bench.player);
+      assertThat(event.args().number("blood", -1D)).isZero();
+      assertThat(event.args().integer("bones", 0)).isEqualTo(20);
+    });
   }
 }

@@ -98,7 +98,7 @@ final class UnarmedMoves {
     if (placed == null) {
       placed = PlacedBlocks.install();
     }
-    XpProvenance.recordPlacement(block);
+    XpProvenance.recordPlacement(block, null);
     return block;
   }
 

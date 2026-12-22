@@ -1,0 +1,1656 @@
+{
+  "id": "nether-lava",
+  "world": "minecraft:the_nether",
+  "anchor": [
+    148,
+    32,
+    0
+  ],
+  "biomes": [
+    "minecraft:nether_wastes",
+    "minecraft:basalt_deltas"
+  ],
+  "box": [
+    -48,
+    -6,
+    -28,
+    16,
+    20,
+    14
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -4,
+        -2,
+        4,
+        5
+      ],
+      "y": 0,
+      "clear": 12,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -37,
+        -4,
+        -25,
+        1
+      ],
+      "y": 0,
+      "clear": 8,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            6,
+            -4,
+            12,
+            2
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            6,
+            2,
+            12,
+            8
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -3,
+            -12,
+            3,
+            -8
+          ],
+          "y": [
+            1,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spit",
+      "at": [
+        -34,
+        0,
+        -2
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -30,
+            -14,
+            -24,
+            -8
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -46,
+            -6,
+            -40,
+            0
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -43,
+            -13,
+            -38,
+            -9
+          ],
+          "y": [
+            1,
+            6
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "nether-lava": "home",
+    "nether-strider": "spit"
+  },
+  "walls": [],
+  "views": {
+    "north": {
+      "min": 30,
+      "max": 90
+    },
+    "west": {
+      "min": 16,
+      "max": 60
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear"
+  ],
+  "night": null,
+  "pens": [],
+  "backdrop": [],
+  "features": [
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -7,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -4,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -3,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -2,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -1,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        0,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        1,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        2,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        3,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        4,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        5,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        6,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        7,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -7,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -4,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -3,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -2,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -1,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        0,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        1,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        2,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        3,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        4,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        5,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        6,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        7,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -7,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -4,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -3,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -2,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -1,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        0,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        1,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        2,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        3,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        4,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        5,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        6,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        7,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -7,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        5,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        6,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        7,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        5,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        6,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        7,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -7,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        5,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        6,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        7,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -7,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -6,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -5,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        5,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        6,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        7,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        5,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        6,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        7,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        6,
+        -1,
+        3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        7,
+        -1,
+        3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        7,
+        -1,
+        4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -37,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -36,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -35,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -34,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -33,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -32,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -31,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -30,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -29,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -28,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -27,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -26,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -25,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -23,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -22,
+        -1,
+        -7
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -37,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -36,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -35,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -34,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -33,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -32,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -31,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -30,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -29,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -28,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -27,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -26,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -22,
+        -1,
+        -6
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -37,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -36,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -35,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -34,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -33,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -32,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -31,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -30,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -29,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -28,
+        -1,
+        -5
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        -4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        -3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -23,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -22,
+        -1,
+        -2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -24,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -23,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -22,
+        -1,
+        -1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -24,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -23,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -22,
+        -1,
+        0
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -24,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -23,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -22,
+        -1,
+        1
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -37,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -24,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -23,
+        -1,
+        2
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -37,
+        -1,
+        3
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -40,
+        -1,
+        4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -39,
+        -1,
+        4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -38,
+        -1,
+        4
+      ]
+    },
+    {
+      "kind": "block",
+      "id": "minecraft:lava",
+      "at": [
+        -37,
+        -1,
+        4
+      ]
+    }
+  ],
+  "sets": [
+    "nether-lava",
+    "nether-strider"
+  ],
+  "skills": []
+}

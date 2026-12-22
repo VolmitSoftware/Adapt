@@ -44,7 +44,7 @@ class ScrapLanceTest {
   }
 
   @Test
-  void aKillOnAnArmedMobFiresItsSwordForFifteenPercentMore() {
+  void aKillOnAnArmedMobFiresItsSwordForTwentyFivePercentMore() {
     bench.ability("tragoul", "crafting", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("tragoul", "crafting", AbilitySlot.FIRST, ScrapLance.class)).isNotNull();
     FakeLiving armed = MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D);
@@ -53,11 +53,11 @@ class ScrapLanceTest {
 
     LanceTestKit.kill(bench, armed, 2D);
 
-    assertThat(target.damageTaken()).isCloseTo(2D * 3D * 1.15D, within(1.0E-9D));
+    assertThat(target.damageTaken()).isCloseTo(2D * 3D * 1.25D, within(1.0E-9D));
   }
 
   @Test
-  void theTopLevelHitsHalfAgainHarder() {
+  void theTopLevelHitsSeventyFivePercentHarder() {
     bench.ability("tragoul", "crafting", AbilitySlot.FIRST, 3);
     FakeLiving armed = MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D);
     armed.setEquipment(EquipmentSlot.HEAD, FakeItem.tool("iron_helmet", 165));
@@ -65,7 +65,7 @@ class ScrapLanceTest {
 
     LanceTestKit.kill(bench, armed, 2D);
 
-    assertThat(target.damageTaken()).isCloseTo(2D * 3D * 1.5D, within(1.0E-9D));
+    assertThat(target.damageTaken()).isCloseTo(2D * 3D * 1.75D, within(1.0E-9D));
   }
 
   @Test
@@ -77,7 +77,7 @@ class ScrapLanceTest {
 
     LanceTestKit.kill(bench, armed, 100D, 4D);
 
-    assertThat(target.damageTaken()).isCloseTo(4D * 3D * 1.5D, within(1.0E-9D));
+    assertThat(target.damageTaken()).isCloseTo(4D * 3D * 1.75D, within(1.0E-9D));
   }
 
   @Test
@@ -89,7 +89,7 @@ class ScrapLanceTest {
 
     LanceTestKit.kill(bench, armed, 100D, 100D);
 
-    assertThat(target.damageTaken()).isCloseTo(24D * 1.5D, within(1.0E-9D));
+    assertThat(target.damageTaken()).isCloseTo(24D * 1.75D, within(1.0E-9D));
   }
 
   @Test

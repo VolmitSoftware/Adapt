@@ -49,7 +49,7 @@ class ClodComboTest {
   }
 
   @Test
-  void twoClodsBuildTwoStacksThatTheFirstPunchCashesIn() {
+  void threeClodsBuildThreeStacksThatTheFirstPunchCashesIn() {
     FakeLiving zombie = learn(1);
 
     Ground.clodAt(bench, zombie, "dirt");
@@ -59,7 +59,7 @@ class ClodComboTest {
     double first = bench.kit.hit(bench.player, zombie, 1D, false).damage();
     double second = bench.kit.hit(bench.player, zombie, 1D, false).damage();
 
-    assertThat(first).isEqualTo(3D);
+    assertThat(first).isEqualTo(4D);
     assertThat(second).isEqualTo(1D);
   }
 

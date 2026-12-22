@@ -23,7 +23,7 @@ class OreHatchetTest {
   @BeforeEach
   void start() {
     axes = new AxesBench(data, List.of(SkillAxes.class, SkillPickaxes.class));
-    for (int y = 62; y <= 65; y++) {
+    for (int y = 62; y <= 70; y++) {
       axes.bench.world.set(0, y, 9, "iron_ore");
     }
   }
@@ -34,12 +34,12 @@ class OreHatchetTest {
   }
 
   @Test
-  void aThrowSplitsOneOreAtTheFirstLevel() {
+  void aThrowSplitsFourOresAtTheFirstLevel() {
     axes.bench.ability("axes", "pickaxe", AbilitySlot.SECOND, 1);
 
     axes.land(axes.thrown("iron_axe"), axes.bench.world.blockAt(0, 62, 9));
 
-    assertThat(ores()).isEqualTo(3);
+    assertThat(ores()).isEqualTo(5);
   }
 
   @Test
@@ -58,12 +58,12 @@ class OreHatchetTest {
 
     axes.land(axes.thrown("iron_axe"), axes.bench.world.blockAt(0, 62, 9));
 
-    assertThat(ores()).isEqualTo(3);
+    assertThat(ores()).isEqualTo(8);
   }
 
   private int ores() {
     int left = 0;
-    for (int y = 62; y <= 65; y++) {
+    for (int y = 62; y <= 70; y++) {
       left += axes.bench.world.blockAt(0, y, 9).type().path().equals("iron_ore") ? 1 : 0;
     }
     return left;

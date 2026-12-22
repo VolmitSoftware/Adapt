@@ -123,7 +123,7 @@ public final class VoidCompactor extends PairAbility<VoidCompactor.Config> {
     int threshold = 64;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{60_000L, 30_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{30_000L, 15_000L, 6000L};
     }
   }
 }

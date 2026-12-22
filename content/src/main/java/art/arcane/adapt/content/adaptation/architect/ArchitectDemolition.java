@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.architect;
 
+import art.arcane.adapt.api.world.GrownLedger;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -75,6 +76,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiPredicate;
 
 public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Config> {
   public static final Id ID = Id.adapt("architect/demolition");
@@ -85,6 +88,7 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
           new PlayerPreference.Choice<>(Materials.STONE, Text.key("adapt.architectdemolition.preferences.preference_materials_stone"), Id.minecraft("stone_bricks"), 1),
           new PlayerPreference.Choice<>(Materials.GLASS, Text.key("adapt.architectdemolition.preferences.preference_materials_glass"), Id.minecraft("glass"), 1))).labelled(Text.key("adapt.architectdemolition.preferences.preference_materials"));
 
+  private static final List<BiPredicate<PlayerRef, BlockRef>> NATURAL_ERASERS = new CopyOnWriteArrayList<>();
   private final Map<BlockKey, DemolitionMark> placed;
   private final Map<UUID, ConcurrentLinkedDeque<BlockKey>> order;
   private final Map<Long, PendingBreak> pendingBreaks = new ConcurrentHashMap<>();
@@ -170,13 +174,10 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockDamageEvent e) {
-    if (placed.isEmpty()) {
-      return;
-    }
-
     BlockKey key = BlockKey.of(e.block());
-    DemolitionMark mark = placed.get(key);
+    DemolitionMark mark = placed.isEmpty() ? null : placed.get(key);
     if (mark == null) {
+      eraseNatural(e);
       return;
     }
 
@@ -203,6 +204,30 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     e.setInstaBreak(true);
     fx(e.block().location().add(0.5, 0.5, 0.5), FxPriority.COMBAT, FxKind.AESTHETIC, p)
         .sound(Sounds.BLOCK_AMETHYST_BLOCK_HIT, 0.5f, 0.7f);
+  }
+
+  /**
+   * Asked when an eraser click lands on a block that is not a fresh placement, before it is refused; a handler that
+   * returns true takes the click. Only for players with Mason's Eraser.
+   */
+  public static void onEraseNatural(BiPredicate<PlayerRef, BlockRef> handler) {
+    NATURAL_ERASERS.add(handler);
+  }
+
+  private void eraseNatural(BlockDamageEvent e) {
+    if (NATURAL_ERASERS.isEmpty()) {
+      return;
+    }
+    PlayerRef p = e.player();
+    if (getActiveLevel(p) <= 0 || (preferenceEnabled(p, SNEAK) && !p.isSneaking())) {
+      return;
+    }
+    for (BiPredicate<PlayerRef, BlockRef> handler : NATURAL_ERASERS) {
+      if (handler.test(p, e.block())) {
+        e.setCancelled(true);
+        return;
+      }
+    }
   }
 
   /** Reserves the drop before other block recovery abilities run. */
@@ -255,13 +280,20 @@ public class ArchitectDemolition extends SimpleAdaptation<ArchitectDemolition.Co
     }
 
     PlayerRef p = e.player();
-    List<ItemRef> restitution = ArchitectScaffolder.collectRestitution(e.block(), original.placed());
-    if (restitution.isEmpty()) {
+    // A grown block returns what growing it cost, never the block itself.
+    GrownLedger.Build grown = GrownLedger.build(e.block());
+    List<ItemRef> restitution = grown == null ? ArchitectScaffolder.collectRestitution(e.block(), original.placed())
+        : grown.paid();
+    if (grown != null) {
+      GrownLedger.forget(e.block());
+    } else if (restitution.isEmpty()) {
       // A container without readable contents must use its native drops, never the original filled item.
       e.setDropItems(true);
       return;
     }
-    restitute(p, e.block().center(), restitution);
+    if (!restitution.isEmpty()) {
+      restitute(p, e.block().center(), restitution);
+    }
     Id demolished = e.block().type();
     cue(e.block().location().add(0.5, 0.5, 0.5), FxCue.of(ArchitectDeclarations.Cues.DEMOLISH_POP), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
       TradeLooks.burstRig(this, e.block().location().add(0.5D, 0.3D, 0.5D), demolished, 7, 14, FxKind.AESTHETIC, p);

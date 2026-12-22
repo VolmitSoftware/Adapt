@@ -1,19 +1,24 @@
 package art.arcane.adapt.content.mutation.pairs.architect;
 
-import art.arcane.adapt.content.skill.ArchitectDeclarations;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.SafeTeleport;
+import art.arcane.adapt.content.skill.ArchitectDeclarations;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -23,16 +28,21 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.platform.world.BlockRef;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Architect leading Rift, first ability: your two newest Elevators that do not share a column link, however far apart
  * in one world, and sneaking on one blinks you to the other, keeping your facing.
  */
 public final class FarElevator extends PairAbility<FarElevator.Config> {
+  private static final Vec3 FLAT = new Vec3(0D, 0.05D, 0D);
+  private static final Quat FLAT_CARD = ArchitectPlain.cardFacing(Vec3.UP);
   private final PlacedBlocks elevators = new PlacedBlocks(2);
 
   public FarElevator(MutationSlot slot) {
@@ -78,13 +88,27 @@ public final class FarElevator extends PairAbility<FarElevator.Config> {
     }
     Loc facing = player.location();
     Loc arrive = new Loc(to.world(), to.x() + 0.5D, to.y() + 1D, to.z() + 0.5D, facing.yaw(), facing.pitch());
-    cue(player.location(), FxCue.of(ArchitectDeclarations.Cues.RIFT_SEAM), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
-        (FxEmitter fallback) -> fallback.burst(Particles.PORTAL, 16, 0.6D));
+    if (!SafeTeleport.allowsFixed(this, player, arrive) || !RiftBlinkPath.isSafeDestination(arrive, player.height())) {
+      return Outcome.MISSED;
+    }
+    Loc leave = top(from, facing.yaw());
+    Loc land = top(to, facing.yaw());
+    cue(leave, FxCue.of(ArchitectDeclarations.Cues.ELEVATOR_TEAR), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> ArchitectPlain.flat(fallback, Particles.PORTAL, 10, FLAT, Vec3.UP, 0.05D, 0.3D)
+            .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.5F, 1.2F));
+    ArchitectPlain.packCard(this, leave.add(0D, 0.02D, 0D), player, PackLook.RIFT_TEAR, SkillMaterial.RIFT_VIOLET, 0.9D, FLAT_CARD, 12);
     player.teleport(arrive, TeleportCause.PLUGIN);
-    cue(arrive, FxCue.of(ArchitectDeclarations.Cues.RIFT_SEAM), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter fallback) -> fallback
-        .burst(Particles.REVERSE_PORTAL, 16, 0.6D)
-        .sound(Sounds.ENTITY_ENDERMAN_TELEPORT, 0.6F, 1.2F));
+    cue(land, new FxCue(ArchitectDeclarations.Cues.ELEVATOR_TEAR, FxArgs.builder().flag("arrive", true).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player,
+        (FxEmitter fallback) -> ArchitectPlain.flat(fallback, Particles.REVERSE_PORTAL, 10, FLAT, Vec3.UP, 0.05D, 0.3D)
+            .sound(Sounds.BLOCK_ENDER_CHEST_CLOSE, 0.4F, 1.4F));
+    ArchitectPlain.packCard(this, land.add(0D, 0.02D, 0D), player, PackLook.RIFT_TEAR, SkillMaterial.RIFT_VIOLET, 0.9D, FLAT_CARD, 8);
     return Outcome.INSTANT;
+  }
+
+  /** The middle of the top face of elevator {@code block}, turned to {@code yaw} so the tear runs along the heading. */
+  static Loc top(BlockRef block, float yaw) {
+    return new Loc(block.world(), block.x() + 0.5D, block.y() + 1D, block.z() + 0.5D, yaw, 0F);
   }
 
   private @Nullable BlockRef partner(PlayerRef player, BlockRef from, int distance) {
@@ -106,7 +130,7 @@ public final class FarElevator extends PairAbility<FarElevator.Config> {
     int[] distanceByLevel = {32, 64, 128};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{2_000L, 2_000L, 2_000L};
+      cooldownMillisByLevel = new long[]{2000L, 1500L, 1000L};
     }
   }
 }

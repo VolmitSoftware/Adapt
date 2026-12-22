@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.hunter;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.adaptation.crafting.CraftingMasterwork;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.GrandArtisan;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.SkillCrafting;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.lang.reflect.Field;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -29,6 +31,8 @@ class LuckyCraftTest {
 
   private HunterBench hunter;
   private LuckyCraft lucky;
+  private Runnable restore = () -> {
+  };
 
   @BeforeEach
   void start() {
@@ -41,6 +45,7 @@ class LuckyCraftTest {
 
   @AfterEach
   void stop() {
+    restore.run();
     hunter.close();
   }
 
@@ -64,6 +69,43 @@ class LuckyCraftTest {
     hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
 
     assertThat(craft("stick").type()).isEqualTo(Id.minecraft("stick"));
+  }
+
+  @Test
+  void gearCraftedFourMinutesAfterAHitStillRolls() throws ReflectiveOperationException {
+    noPlainRolls();
+    HunterBench.Clock clock = hunter.clock();
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+    clock.advance(240_000L);
+
+    assertThat(CraftingMasterwork.bonus(craft("iron_pickaxe"))).isNotNull();
+  }
+
+  @Test
+  void gearCraftedSixMinutesAfterAHitDoesNot() throws ReflectiveOperationException {
+    noPlainRolls();
+    HunterBench.Clock clock = hunter.clock();
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+    clock.advance(360_000L);
+
+    assertThat(CraftingMasterwork.bonus(craft("iron_pickaxe"))).isNull();
+  }
+
+  /** Masterwork's own roll never lands, so any Masterwork bonus comes from Lucky Craft. Undone in {@link #stop}. */
+  private void noPlainRolls() throws ReflectiveOperationException {
+    CraftingMasterwork masterwork = PairAbility.owned(CraftingMasterwork.ID, CraftingMasterwork.class);
+    Object config = masterwork.getConfig();
+    Field max = config.getClass().getDeclaredField("rollChanceMax");
+    max.setAccessible(true);
+    double was = max.getDouble(config);
+    max.setDouble(config, 0D);
+    restore = () -> {
+      try {
+        max.setDouble(config, was);
+      } catch (IllegalAccessException impossible) {
+        throw new IllegalStateException(impossible);
+      }
+    };
   }
 
   private ItemRef craft(String type) {

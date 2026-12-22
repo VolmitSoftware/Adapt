@@ -56,7 +56,7 @@ class GathererSpoilsTest {
   void aGathererPastTheFirstLevelReachGetsNothing() {
     hunter.learn(AbilitySlot.SECOND, 1);
     hunter.bench.upgrade("golemancy", Forgemaster.class, 1);
-    HunterMob gatherer = golems.golem(20.5D, 0.5D, GolemCoreType.GATHERER);
+    HunterMob gatherer = golems.golem(26.5D, 0.5D, GolemCoreType.GATHERER);
     fillInventory();
 
     kill();

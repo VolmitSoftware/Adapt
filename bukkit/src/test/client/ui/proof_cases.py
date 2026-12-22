@@ -263,13 +263,34 @@ def without_iris(body: dict) -> dict:
 
 
 class TakeStudio:
-    """The parts of a footage studio record_phase.prepare_take reads."""
+    """The parts of a take record_phase.prepare_take reads: the lane builds every set on the reserved flat site."""
 
     def __init__(self, ctx: CaseContext) -> None:
         self.rcon: StudioRcon = ctx.rcon
         self.actor: str = ctx.actor
         self.opponent: str = OPPONENT
         self.opponent_bridge: object = None
+        self.site: str = pb.FLAT_SITE
+        self.key: str | None = None
+        self.night_time: int | None = None
+        self.origin: tuple[float, float, float] | None = None
+        self.world: str | None = None
+
+
+def scenario_entry(identifier: str, body: dict) -> object:
+    """The entry as the recorder builds it, with the client capture on."""
+    import choreography
+    built: choreography.Entry = choreography.build_entry(identifier, body, lambda: choreography.adaptation_skills(DEMO.parents[3]))
+    return dataclasses.replace(built, pov_capture=True)
+
+
+def prepare(ctx: CaseContext, built: object) -> None:
+    """record_phase.prepare_take on the flat site; the set's origin becomes the stage origin the beats resolve against."""
+    import record_phase
+    studio: TakeStudio = TakeStudio(ctx)
+    record_phase.prepare_take(studio, built, '')
+    assert studio.origin is not None
+    ctx.stage.origin = studio.origin
 
 
 def drop_learn(target: str) -> Callable[[dict], dict]:
@@ -317,8 +338,6 @@ def controlled_scenario(ctx: CaseContext, entry: dict, spec: str) -> dict:
 
 def demo_scenario(ctx: CaseContext, entry: dict, spec: str, edit: Callable[[dict], dict] | None = None, control_take: bool = False) -> dict:
     import choreography
-    import footage
-    import record_phase
     identifier, body = scenario_body(spec)
     if body is None:
         return blocked('scenario ' + spec + ' does not exist')
@@ -327,13 +346,13 @@ def demo_scenario(ctx: CaseContext, entry: dict, spec: str, edit: Callable[[dict
     if body.get('draft'):
         return blocked('scenario ' + spec + ' is a draft')
     adaptation: str = entry['id'] if entry['kind'] == 'mutation' else identifier
-    built = footage.scenario_entry(adaptation, dict(without_iris(body), claim=False))
+    built = scenario_entry(adaptation, dict(without_iris(body), claim=False))
     if built.opponent:
         return blocked('scenario ' + spec + ' needs the opponent client; this lane runs one client at a time')
     world: str = str(body.get('world', choreography.OVERWORLD))
     if 'nether' in world or 'end' in world.split(':')[-1]:
-        return blocked('scenario ' + spec + ' needs the ' + world + ' world; the lane stage is the overworld plate')
-    record_phase.prepare_take(TakeStudio(ctx), built, '')
+        return blocked('scenario ' + spec + ' needs the ' + world + ' world; the lane stage is the flat overworld site')
+    prepare(ctx, built)
     restore: int = studio_gui(ctx)
     try:
         return scenario_take(ctx, spec, built, control_take)
@@ -875,7 +894,7 @@ def furnace_attempts(ctx: CaseContext, block: tuple[int, int, int], control: boo
         elif name == 'shiftClick':
             ctx.session.op('click', x=own['x'], y=own['y'], button='left', mods=['shift'], count=1)
         else:
-            ctx.session.op('mouse-move', x=target['x'], y=target['y'])
+            ctx.session.op('mouse-move', ticks=0, x=target['x'], y=target['y'])
             time.sleep(0.2)
             ctx.session.op('key', name='1', mods=[], action='tap')
         time.sleep(0.8)

@@ -148,7 +148,7 @@ public final class AirCatch extends PairAbility<AirCatch.Config> {
   @ConfigDescription("After a Windburst throws mobs, you can Grapple one out of the air from farther than arm's reach.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Reach of the catch at levels 1, 2 and 3, in blocks.", impact = "Higher values catch mobs farther away.")
-    double[] reachByLevel = {4D, 5D, 6D};
+    double[] reachByLevel = {5D, 7D, 9D};
     @ConfigDoc(value = "Time after the burst that thrown mobs can be caught, in milliseconds.", impact = "Higher values leave longer to catch one.")
     long windowMillis = 2000L;
     @ConfigDoc(value = "Reach of the burst that marks thrown mobs, in blocks; matches Windburst.", impact = "Higher values mark mobs farther from the smash.")

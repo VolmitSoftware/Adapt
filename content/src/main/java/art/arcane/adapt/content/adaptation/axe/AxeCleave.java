@@ -33,7 +33,9 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -49,11 +51,18 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class AxeCleave extends SimpleAdaptation<AxeCleave.Config> {
+  private static final Id STRIPPED_OAK_LOG = Id.minecraft("stripped_oak_log");
+  /** A bark splinter's size: two sixteenths by one by four. */
+  private static final Vec3 SPLINTER = new Vec3(0.125D, 0.0625D, 0.25D);
   public static final Id ID = Id.adapt("axe/cleave");
+  private static final Map<Id, ShareRule> SHARE_RULES = new ConcurrentHashMap<>();
   private final AxeCleaveArc arc = new AxeCleaveArc(this, () -> getConfig().ignorePassiveMobs);
 
   public AxeCleave() {
@@ -116,12 +125,19 @@ public class AxeCleave extends SimpleAdaptation<AxeCleave.Config> {
 
     double halfArc = getSkill() instanceof SkillAxes axes && axes.heavyBlow(p, primary)
         ? axes.heavyArc(getHalfArcDegrees(level)) : getHalfArcDegrees(level);
+    for (ShareRule rule : SHARE_RULES.values()) {
+      halfArc = Math.min(180D, halfArc + Math.max(0D, rule.arcWiden(p)));
+    }
     List<LivingRef> targets = arc.targets(p, primary, getRadius(level), halfArc, getTargetCap(level),
         preferenceEnabled(p, AxePreferences.PLAYERS),
         getConfig().ignorePassiveMobs || preferenceEnabled(p, AxePreferences.IGNORE_PASSIVE));
     AxeSunder sunder = masterworked(p) ? AxeSunder.of(getSkill()) : null;
     for (LivingRef target : targets) {
-      arc.strike(target, p, secondary, now, (LivingRef struck) -> {
+      double share = getDamageShare(level);
+      for (ShareRule rule : SHARE_RULES.values()) {
+        share = rule.share(p, target, share);
+      }
+      arc.strike(target, p, baseDamage * share, now, (LivingRef struck) -> {
         cue(struck.location().add(0D, struck.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_CLEAVE_CUT,
                 FxArgs.builder().vector("direction", p.eyeLocation().direction()).build()),
             FxPriority.COMBAT, FxKind.AESTHETIC, p,
@@ -140,12 +156,39 @@ public class AxeCleave extends SimpleAdaptation<AxeCleave.Config> {
         addStat(p, "axe.cleave.targets-hit", total);
         xp(p, total * getConfig().xpPerTarget);
       });
-      Loc origin = p.eyeLocation();
-      Loc tip = origin.add(origin.direction().normalize().multiply(1.6D));
-      cue(tip, AxeCleaveArc.cue(origin.direction(), getRadius(level), halfArc, total),
-          FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-              .particle(Particles.CRIT, Math.min(10, total * 3 + 3), 0D, 0D, 0D, 0.35D, 0.08D)
-              .chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 0.8F, Sounds.ITEM_AXE_STRIP, 0.35F, 1.2F));
+      Loc feet = p.location();
+      Vec3 look = p.eyeLocation().direction();
+      boolean left = p.leftHanded();
+      double reach = AxeCleaveArc.reach(feet, primary, targets);
+      double arcHalf = halfArc;
+      int splinters = Math.min(4, 1 + total);
+      cue(feet, AxeCleaveArc.cue(AxesDeclarations.CUE_CLEAVE, look, left, reach, arcHalf, total),
+          FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+            AxeCleaveArc.fallbackArc(fallback, Particles.CRIT, look, reach, arcHalf, 8);
+            fallback.chord(Sounds.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 0.8F, Sounds.ITEM_AXE_STRIP, 0.35F, 1.2F);
+            Vec3 head = AxeCleaveArc.head(look, left, arcHalf);
+            Loc at = feet.add(head.multiply(reach)).add(0D, AxeCleaveArc.WAIST, 0D);
+            AxeShards.blocks(this, p, at, head, STRIPPED_OAK_LOG, splinters, SPLINTER, 0.8D, AxeCleaveArc.WAIST, 16);
+            AxeShards.pack(this, p, at, head, PackLook.SHARD, SkillMaterial.AXES_BARK, splinters, SPLINTER, 0.8D,
+                AxeCleaveArc.WAIST, 4, 6);
+          });
+    }
+  }
+
+  /**
+   * Lets {@code source} change Cleave's damage share for each arc target, given the share so far, and widen its half
+   * arc, capped at a full turn. Registering again under {@code source} replaces the earlier rule.
+   */
+  public static void contributeShare(Id source, ShareRule rule) {
+    SHARE_RULES.put(source, rule);
+  }
+
+  /** A contribution to Cleave's per-target damage share and arc width. */
+  public interface ShareRule {
+    double share(PlayerRef p, LivingRef target, double base);
+
+    default double arcWiden(PlayerRef p) {
+      return 0D;
     }
   }
 

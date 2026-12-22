@@ -59,7 +59,6 @@ public final class BrewingDeclarations {
   /** Knockback resistance one level of {@code adapt:weighted} adds. */
   public static final double WEIGHT_STEP = 0.1D;
 
-  public static final Id UPDRAFT = Id.adapt("brewing/updraft");
   public static final Id SPRINGING_MIST = Id.adapt("brewing/springing_mist");
   public static final Id BOTTLED_BLINK = Id.adapt("brewing/bottled_blink");
   public static final Id BANDOLIER_PICK = Id.adapt("brewing/bandolier_pick");
@@ -70,6 +69,9 @@ public final class BrewingDeclarations {
   public static final Binding BIND_VANISHING_DECOY = Binding.builder(Id.adapt("brewing/vanishing_decoy"),
       VanillaAction.SNEAK).category(SKILL).gesture(Gesture.HOLD)
       .owner(BindingOwners.pair("brewing", "stealth", AbilitySlot.SECOND)).build();
+  /** Swap hands while blocking: the guard draught. */
+  public static final Binding BIND_GUARD_DRAUGHT = Binding.builder(Id.adapt("brewing/guard_draught"),
+      VanillaAction.SWAP_HANDS).category(SKILL).owner(BindingOwners.pair("brewing", "blocking", AbilitySlot.THIRD)).build();
 
   /** The skill's named cues. */
   public static final class Cues {
@@ -88,65 +90,76 @@ public final class BrewingDeclarations {
     public static final Id BRAWLER_GRIP = cue("brawler_grip");
     public static final Id PET_FLICK = cue("pet_flick");
     public static final Id KNUCKLE_SPARKS = cue("knuckle_sparks");
-    public static final Id CURSE_BURN = cue("curse_burn");
+    public static final Id CHARMED_FLASK = cue("charmed_flask");
     public static final Id ECHO_GHOST = cue("echo_ghost");
-    public static final Id SALVE_SEAM = cue("salve_seam");
-    public static final Id WARD_RING = cue("ward_ring");
+    public static final Id QUICKENED_FRAMES = cue("quickened_frames");
+    public static final Id FLASK_BEARER = cue("flask_bearer");
     public static final Id QUENCH_STEAM = cue("quench_steam");
     public static final Id TIMER_DRAIN = cue("timer_drain");
-    public static final Id PATINA_FRONT = cue("patina_front");
-    public static final Id INGREDIENT_BOUNCE = cue("ingredient_bounce");
+    public static final Id SIEGE_FLASK = cue("siege_flask");
     public static final Id BLOOD_FILL = cue("blood_fill");
-    public static final Id SEEP_STAIN = cue("seep_stain");
     public static final Id SHADE_SMOKE = cue("shade_smoke");
-    public static final Id CLEAVE_WEDGE = cue("cleave_wedge");
+    public static final Id SPLITTING_DRAUGHT = cue("splitting_draught");
     public static final Id DECOY_SMOKE = cue("decoy_smoke");
-    public static final Id STAND_PREVIEW = cue("stand_preview");
     public static final Id ARROW_DIP = cue("arrow_dip");
     public static final Id GROWTH_PULSE = cue("growth_pulse");
     public static final Id SOULFIRE_DISTILLERY = cue("soulfire_distillery");
     public static final Id FIST_BADGE = cue("fist_badge");
-    public static final Id SCENT_TINT = cue("scent_tint");
+    public static final Id HOMING_DRAUGHT = cue("homing_draught");
     public static final Id BLOOD_RIM = cue("blood_rim");
     public static final Id FUNGAL_SPORES = cue("fungal_spores");
-    public static final Id HASTE_WAVE = cue("haste_wave");
     public static final Id MINERAL_CRACKLE = cue("mineral_crackle");
-    public static final Id HEAT_SHIMMER = cue("heat_shimmer");
-    public static final Id MUD_SEAL = cue("mud_seal");
     public static final Id FROST_STEEP = cue("frost_steep");
-    public static final Id DUST_FILM = cue("dust_film");
-    public static final Id FUEL_FILL = cue("fuel_fill");
+    public static final Id REAPING_SPLASH = cue("reaping_splash");
     public static final Id ENDER_DROP = cue("ender_drop");
-    public static final Id CAMPFIRE_CLIMB = cue("campfire_climb");
+    public static final Id GROVE_TONIC = cue("grove_tonic");
     public static final Id RED_WISP = cue("red_wisp");
     public static final Id BOTTLE_SHATTER = cue("bottle_shatter");
-    public static final Id PETAL_BURST = cue("petal_burst");
+    public static final Id STRANGLING_IVY = cue("strangling_ivy");
     public static final Id VIAL_GLINT = cue("vial_glint");
     public static final Id FATIGUE_SAG = cue("fatigue_sag");
     public static final Id HUNGER_GNAW = cue("hunger_gnaw");
     public static final Id SATURATION_STEAM = cue("saturation_steam");
     public static final Id RESISTANCE_PLATE = cue("resistance_plate");
     public static final Id SUPERHEAT_FINISH = cue("superheat_finish");
-    public static final Id BATCH_LOOP = cue("batch_loop");
-    public static final Id DIGGERS_DRILL = cue("diggers_drill");
-    public static final Id XP_DISTILL = cue("xp_distill");
-    public static final Id QUICK_DRINK = cue("quick_drink");
-    public static final Id LAST_HEARTBEAT = cue("last_heartbeat");
+    public static final Id BRIMMING_RUNES = cue("brimming_runes");
     public static final Id SHARED_POOL = cue("shared_pool");
-    public static final Id SHACKLE = cue("shackle");
-    public static final Id STEADY_STANCE = cue("steady_stance");
     public static final Id MIX_POUR = cue("mix_pour");
     public static final Id BLINDNESS_BREW = cue("blindness_brew");
     public static final Id DECAY_BREW = cue("decay_brew");
     public static final Id DISTILL_EXTEND = cue("distill_extend");
     public static final Id ACID_PIT = cue("acid_pit");
-    public static final Id COAT_PASS = cue("coat_pass");
-    public static final Id COAT_APPLY = cue("coat_apply");
     public static final Id CUT_MARK_HIT = cue("cut_mark_hit");
-    public static final Id CLOUD_DOSE = cue("cloud_dose");
     public static final Id MIST_BOUNCE = cue("mist_bounce");
-    public static final Id UPDRAFT_LAUNCH = cue("updraft_launch");
     public static final Id OIL_SHEEN = cue("oil_sheen");
+    public static final Id RENDING_MIST = cue("rending_mist");
+    public static final Id INK_SPREAD = cue("ink_spread");
+    public static final Id POISONERS_CLOUD = cue("poisoners_cloud");
+    public static final Id MIST_DRIP = cue("mist_drip");
+    public static final Id SPRING_PAD = cue("spring_pad");
+    public static final Id LURE_CLOUD = cue("lure_cloud");
+    public static final Id ADRENAL_BREW = cue("adrenal_brew");
+    public static final Id QUICKSILVER = cue("quicksilver");
+    public static final Id BLAST_VAULT = cue("blast_vault");
+    public static final Id HIT_AND_RUN = cue("hit_and_run");
+    public static final Id MORTAR_FLASK = cue("mortar_flask");
+    public static final Id GLASSWORK_FLASK = cue("glasswork_flask");
+    public static final Id TONIC_SPIRE = cue("tonic_spire");
+    public static final Id BASH_FLASK = cue("bash_flask");
+    public static final Id BULWARK_CLOUD = cue("bulwark_cloud");
+    public static final Id GUARD_DRAUGHT = cue("guard_draught");
+    public static final Id INFUSED_GEAR = cue("infused_gear");
+    public static final Id COMPACT_VIALS = cue("compact_vials");
+    public static final Id MOSAIC_FLASK = cue("mosaic_flask");
+    public static final Id SEERS_DRAUGHT = cue("seers_draught");
+    public static final Id LAID_BARE = cue("laid_bare");
+    public static final Id SPECIMEN_JAR = cue("specimen_jar");
+    public static final Id MENDED_HOUR = cue("mended_hour");
+    public static final Id ECHO_SPLASH = cue("echo_splash");
+    public static final Id STOPWATCH_FLASK = cue("stopwatch_flask");
+    public static final Id QUICKMUD = cue("quickmud");
+    public static final Id SAPPERS_FLASK = cue("sappers_flask");
+    public static final Id MUDSLINGER = cue("mudslinger");
 
     private Cues() {
     }
@@ -190,12 +203,12 @@ public final class BrewingDeclarations {
     brew(AdaptIds.Potions.ELIXIR, 0xFFE38A, effect("absorption", 1200, 0),
         effect("health_boost", 1200, 0), effect("resistance", 1200, 0), effect("saturation", 1, 4),
         effect("haste", 1200, 0));
-    brew(AdaptIds.Potions.BRAWLERS_DRAUGHT, 0x8C8F94, EffectInstance.of(AdaptIds.Effects.BRAWLER, 1200, 1));
-    brew(AdaptIds.Potions.BRINE_DRAUGHT, 0x2E8B57, EffectInstance.of(BRINE_EFFECT, 3600, 0));
-    brew(AdaptIds.Potions.TIDE_DRAUGHT, 0x40E0D0, EffectInstance.of(TIDE_EFFECT, 3600, 0));
-    brew(AdaptIds.Potions.EAGLE_DRAUGHT, 0xD8C9A3, EffectInstance.of(EAGLE_EFFECT, 3600, 0));
+    brew(AdaptIds.Potions.BRAWLERS_DRAUGHT, 0x8C8F94, EffectInstance.of(AdaptIds.Effects.BRAWLER, 1200, 1).withParticles(true));
+    brew(AdaptIds.Potions.BRINE_DRAUGHT, 0x2E8B57, EffectInstance.of(BRINE_EFFECT, 3600, 0).withParticles(true));
+    brew(AdaptIds.Potions.TIDE_DRAUGHT, 0x40E0D0, EffectInstance.of(TIDE_EFFECT, 3600, 0).withParticles(true));
+    brew(AdaptIds.Potions.EAGLE_DRAUGHT, 0xD8C9A3, EffectInstance.of(EAGLE_EFFECT, 3600, 0).withParticles(true));
     brew(AdaptIds.Potions.RIFT_DRAUGHT, 0x2A7F72);
-    brew(AdaptIds.Potions.WHETSTONE_OIL, 0xB8C2C8, EffectInstance.of(WHETSTONE_EFFECT, 3600, 0));
+    brew(AdaptIds.Potions.WHETSTONE_OIL, 0xB8C2C8, EffectInstance.of(WHETSTONE_EFFECT, 3600, 0).withParticles(true));
     brew(AdaptIds.Potions.CRIMSON_BASE, 0xA8323A, effect("fire_resistance", 200, 0));
     brew(AdaptIds.Potions.WARPED_BASE, 0x2E9C8C, effect("slow_falling", 200, 0));
     tincture("poppy", 0xC8302A, "night_vision");
@@ -255,12 +268,7 @@ public final class BrewingDeclarations {
       declarations.potion(potion.build());
     }
     effect(declarations, AdaptIds.Effects.BRAWLER, "strength", EffectCategory.BENEFICIAL, 0x8C8F94);
-    effect(declarations, AdaptIds.Effects.COATED_RIM, "resistance", EffectCategory.BENEFICIAL, 0x6FA84B);
-    effect(declarations, AdaptIds.Effects.FLEETFOOT, "speed", EffectCategory.BENEFICIAL, 0x8FD3F0);
     effect(declarations, AdaptIds.Effects.HOBBLED, "slowness", EffectCategory.HARMFUL, 0x5A4A3A);
-    declarations.effect(CustomEffect.builder(AdaptIds.Effects.STEADY_FOOTING, Id.minecraft("resistance"))
-        .category(EffectCategory.BENEFICIAL).color(Rgb.of(0xC9B89A))
-        .modifier(Attributes.KNOCKBACK_RESISTANCE, 1D, AttributeOperation.ADD_VALUE).build());
     declarations.effect(CustomEffect.builder(AdaptIds.Effects.WEIGHTED, Id.minecraft("slowness"))
         .category(EffectCategory.NEUTRAL).color(Rgb.of(0x4E5560))
         .modifier(Attributes.KNOCKBACK_RESISTANCE, WEIGHT_STEP, AttributeOperation.ADD_VALUE).build());
@@ -274,7 +282,7 @@ public final class BrewingDeclarations {
     declarations.component(VIAL_ENCHANT);
     declarations.component(DOSES);
     declarations.component(FUNGAL_EXTRA);
-    declarations.particle(new ParticleDefinition(FUME, "brewing_fume", ParticleDefinition.Motion.RISE, 24, 0.18F, 0.42F,
+    declarations.particle(new ParticleDefinition(FUME, "brewing_fume", ParticleDefinition.Motion.RISE, 24, 0.08F, 0.16F,
         ParticleDefinition.Tint.CALLER, false, ParticleSpec.of(Id.minecraft("effect"))));
     declarations.particle(new ParticleDefinition(BUBBLE_POP, "brewing_bubble_pop", ParticleDefinition.Motion.GLINT, 6, 0.12F,
         0.2F, ParticleDefinition.Tint.SKILL, false, Particles.BUBBLE_POP));
@@ -295,7 +303,7 @@ public final class BrewingDeclarations {
     declarations.binding(BIND_BANDOLIER_PICK);
     declarations.binding(BIND_BANDOLIER_BACK);
     declarations.binding(BIND_VANISHING_DECOY);
-    declarations.motion(UPDRAFT, BrewingKernels.liftOnJump(1.1D, 10));
+    declarations.binding(BIND_GUARD_DRAUGHT);
     declarations.motion(SPRINGING_MIST, BrewingKernels.springOnLanding(0.25D, 0.9D));
     declarations.motion(BOTTLED_BLINK, BrewingKernels.blink(6.0D, 3));
   }
@@ -304,16 +312,23 @@ public final class BrewingDeclarations {
   public static List<Id> cueIds() {
     return List.of(Cues.SUPERHEAT, Cues.LINGERING_CURL, Cues.ABSORPTION_RING, Cues.BLINDNESS_INK, Cues.DARKNESS_SOULS,
         Cues.DECAY_ASH, Cues.HASTE_CHIME, Cues.HEALTH_HEARTS, Cues.NAUSEA_HELIX, Cues.SPLASH_RING, Cues.ELIXIR_SWIRL,
-        Cues.BRAWLER_GRIP, Cues.PET_FLICK, Cues.RIFT_SEAM, Cues.KNUCKLE_SPARKS, Cues.CURSE_BURN, Cues.ECHO_GHOST, Cues.SALVE_SEAM, Cues.WARD_RING,
-        Cues.QUENCH_STEAM, Cues.TIMER_DRAIN, Cues.PATINA_FRONT, Cues.INGREDIENT_BOUNCE, Cues.BLOOD_FILL,
-        Cues.SEEP_STAIN, Cues.SHADE_SMOKE, Cues.CLEAVE_WEDGE, Cues.DECOY_SMOKE, Cues.STAND_PREVIEW, Cues.ARROW_DIP,
-        Cues.GROWTH_PULSE, Cues.SOULFIRE_DISTILLERY, Cues.FIST_BADGE, Cues.SCENT_TINT, Cues.BLOOD_RIM, Cues.FUNGAL_SPORES, Cues.HASTE_WAVE, Cues.MINERAL_CRACKLE,
-        Cues.HEAT_SHIMMER, Cues.MUD_SEAL, Cues.FROST_STEEP, Cues.DUST_FILM, Cues.FUEL_FILL, Cues.ENDER_DROP,
-        Cues.CAMPFIRE_CLIMB, Cues.RED_WISP, Cues.BOTTLE_SHATTER, Cues.PETAL_BURST, Cues.VIAL_GLINT,
-        Cues.FATIGUE_SAG, Cues.HUNGER_GNAW, Cues.SATURATION_STEAM, Cues.RESISTANCE_PLATE, Cues.SUPERHEAT_FINISH, Cues.BATCH_LOOP,
-        Cues.DIGGERS_DRILL, Cues.XP_DISTILL, Cues.QUICK_DRINK, Cues.LAST_HEARTBEAT, Cues.SHARED_POOL, Cues.SHACKLE, Cues.STEADY_STANCE,
-        Cues.MIX_POUR, Cues.BLINDNESS_BREW, Cues.DECAY_BREW, Cues.DISTILL_EXTEND, Cues.ACID_PIT, Cues.COAT_PASS,
-        Cues.COAT_APPLY, Cues.CUT_MARK_HIT, Cues.CLOUD_DOSE, Cues.MIST_BOUNCE, Cues.UPDRAFT_LAUNCH, Cues.OIL_SHEEN);
+        Cues.BRAWLER_GRIP, Cues.PET_FLICK, Cues.RIFT_SEAM, Cues.KNUCKLE_SPARKS, Cues.CHARMED_FLASK, Cues.ECHO_GHOST, Cues.QUICKENED_FRAMES, Cues.FLASK_BEARER,
+        Cues.QUENCH_STEAM, Cues.TIMER_DRAIN, Cues.SIEGE_FLASK, Cues.BLOOD_FILL,
+        Cues.SHADE_SMOKE, Cues.SPLITTING_DRAUGHT, Cues.DECOY_SMOKE, Cues.ARROW_DIP,
+        Cues.GROWTH_PULSE, Cues.SOULFIRE_DISTILLERY, Cues.FIST_BADGE, Cues.HOMING_DRAUGHT, Cues.BLOOD_RIM, Cues.FUNGAL_SPORES, Cues.MINERAL_CRACKLE,
+        Cues.FROST_STEEP, Cues.REAPING_SPLASH, Cues.ENDER_DROP,
+        Cues.GROVE_TONIC, Cues.RED_WISP, Cues.BOTTLE_SHATTER, Cues.STRANGLING_IVY, Cues.VIAL_GLINT,
+        Cues.FATIGUE_SAG, Cues.HUNGER_GNAW, Cues.SATURATION_STEAM, Cues.RESISTANCE_PLATE, Cues.SUPERHEAT_FINISH,
+        Cues.BRIMMING_RUNES, Cues.SHARED_POOL,
+        Cues.MIX_POUR, Cues.BLINDNESS_BREW, Cues.DECAY_BREW, Cues.DISTILL_EXTEND, Cues.ACID_PIT,
+        Cues.CUT_MARK_HIT, Cues.MIST_BOUNCE, Cues.OIL_SHEEN,
+        Cues.RENDING_MIST, Cues.INK_SPREAD, Cues.POISONERS_CLOUD, Cues.MIST_DRIP, Cues.SPRING_PAD,
+        Cues.LURE_CLOUD, Cues.ADRENAL_BREW, Cues.QUICKSILVER, Cues.BLAST_VAULT, Cues.HIT_AND_RUN,
+        Cues.MORTAR_FLASK, Cues.GLASSWORK_FLASK, Cues.TONIC_SPIRE, Cues.BASH_FLASK, Cues.BULWARK_CLOUD, Cues.GUARD_DRAUGHT,
+        Cues.INFUSED_GEAR, Cues.COMPACT_VIALS, Cues.MOSAIC_FLASK,
+        Cues.SEERS_DRAUGHT, Cues.LAID_BARE, Cues.SPECIMEN_JAR,
+        Cues.MENDED_HOUR, Cues.ECHO_SPLASH, Cues.STOPWATCH_FLASK,
+        Cues.QUICKMUD, Cues.SAPPERS_FLASK, Cues.MUDSLINGER);
   }
 
   private static void brew(Id id, int tint, EffectInstance... effects) {
@@ -331,7 +346,7 @@ public final class BrewingDeclarations {
   }
 
   private static EffectInstance effect(String type, int ticks, int amplifier) {
-    return EffectInstance.of(Id.minecraft(type), ticks, amplifier);
+    return EffectInstance.of(Id.minecraft(type), ticks, amplifier).withParticles(true);
   }
 
   private static void effect(Declarations declarations, Id id, String fallback, EffectCategory category, int color) {

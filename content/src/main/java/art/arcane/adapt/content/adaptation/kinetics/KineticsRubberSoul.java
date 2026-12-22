@@ -1,8 +1,8 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
-import art.arcane.adapt.api.viewer.LayerPort;
-import art.arcane.adapt.api.viewer.LayerSpec;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.attribute.AdaptAttributeService;
@@ -18,7 +18,6 @@ import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -152,11 +151,29 @@ public class KineticsRubberSoul extends SimpleAdaptation<KineticsRubberSoul.Conf
     return softBlockBonus(getConfig().softBlockBonusBase, getConfig().softBlockBonusFactor, getLevelPercent(level));
   }
 
-  static void springloadFx(Adaptation<?> owner, PlayerRef p, Loc at) {
-    LayerPort.current().show(p, LayerSpec.of(KineticsMotionIds.LAYER_SPRING).forTicks(40));
-    Fx.cue(owner, at, FxCue.of(KineticsMotionIds.CUE_BOUNCE), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
+  /** The ring on the surface landed on, the surface's own landing sound, and the springload window on the HUD. */
+  static void springloadFx(Adaptation<?> owner, PlayerRef p, Loc at, Id surface, long windowTicks) {
+    HudStatus.duration(p.uuid(), owner, System.currentTimeMillis(), windowTicks * 50L);
+    Landing landing = landing(surface);
+    Fx.cue(owner, at, new FxCue(KineticsMotionIds.CUE_BOUNCE, FxArgs.builder().id("sound", landing.sound())
+            .number("volume", landing.volume()).build()), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, p, (FxEmitter fx) -> fx
         .particle(Particles.ITEM_SLIME, 6, 0, 0.2D, 0, 0.3D, 0.05D)
-        .sound(Sounds.BLOCK_SLIME_BLOCK_FALL, 0.5F, 1.4F));
+        .sound(landing.sound(), (float) landing.volume(), 1F));
+  }
+
+  /** A landing sound and its volume. */
+  record Landing(Id sound, double volume) {
+  }
+
+  /** Beds land on wool, honey on honey; slime only tops up the slime landing vanilla already plays. */
+  static Landing landing(Id surface) {
+    if (surface.path().endsWith("_bed")) {
+      return new Landing(Id.minecraft("block.wool.fall"), 0.6D);
+    }
+    if (surface.path().equals("honey_block")) {
+      return new Landing(Id.minecraft("block.honey_block.fall"), 0.6D);
+    }
+    return new Landing(Id.minecraft("block.slime_block.fall"), 0.25D);
   }
 
   @ConfigDescription("Passive bounciness preserves landing momentum. Slime, honey, and bed landings grant a short springload bonus.")

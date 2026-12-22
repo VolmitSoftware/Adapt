@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.ranged;
 
-import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
@@ -13,7 +12,9 @@ import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
 import art.arcane.adapt.content.adaptation.ranged.ProjectileMemo;
 import art.arcane.adapt.content.adaptation.ranged.ShotFilter;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -57,7 +58,8 @@ public final class PlungingShot extends PairAbility<PlungingShot.Config> {
   public void on(EntityDamageByEntityEvent e) {
     Double from = LAUNCH_Y.get(e.damager());
     PlayerRef player = from == null ? null : ArrowShots.archer(e, getConfig().projectiles);
-    if (player == null || from - e.entity().location().y() <= getConfig().freeDrop || getActiveLevel(player) <= 0) {
+    if (player == null || e.isCancelled() || !(e.entity() instanceof LivingRef target) || !TargetRules.harmable(this, player, target)
+        || from - e.entity().location().y() <= getConfig().freeDrop || getActiveLevel(player) <= 0) {
       return;
     }
     fire(player, e.entity(), e.entity().location(), false, e);
@@ -71,7 +73,10 @@ public final class PlungingShot extends PairAbility<PlungingShot.Config> {
       return Outcome.MISSED;
     }
     LivingRef target = (LivingRef) e.entity();
-    double drop = from - target.location().y() - getConfig().freeDrop;
+    double drop = Math.min(getConfig().maxDrop, from - target.location().y() - getConfig().freeDrop);
+    if (target instanceof PlayerRef) {
+      drop = Math.min(drop, getConfig().playerDrop);
+    }
     e.setDamage(e.damage() + (drop * byLevel(getConfig().damagePerBlockByLevel, use.level())));
     double share = byLevel(getConfig().throwShareByLevel, use.level());
     Loc center = target.location();
@@ -80,7 +85,8 @@ public final class PlungingShot extends PairAbility<PlungingShot.Config> {
       int thrown = 0;
       for (EntityRef entity : center.world().nearbyEntities(center.position(), radius, radius, radius)) {
         if (thrown >= getConfig().maxThrown || !(entity instanceof LivingRef near) || near.uuid().equals(target.uuid())
-            || near.uuid().equals(use.player().uuid()) || !canDamageTarget(use.player(), near)) {
+            || near.uuid().equals(use.player().uuid()) || !TargetRules.harmable(this, use.player(), near)
+            || !TargetRules.movable(use.player(), near) || !target.hasLineOfSight(near)) {
           continue;
         }
         Vec3 away = near.location().position().subtract(center.position()).withY(0D);
@@ -97,8 +103,12 @@ public final class PlungingShot extends PairAbility<PlungingShot.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Arrows fired from well above their target hit like a mace smash and throw nearby mobs.")
+  @ConfigDescription("Shoot downhill to scatter the crowd around your target. Each block past the first three adds damage, up to a limit.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Most blocks credited after the initial drop.", impact = "Higher values increase the height damage ceiling.")
+    double maxDrop = 24D;
+    @ConfigDoc(value = "Most blocks credited against another player.", impact = "Higher values raise the PvP damage ceiling.")
+    double playerDrop = 8D;
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)
     List<String> launchers = new ArrayList<>(ShotFilter.BOW);
     @ConfigDoc(value = ShotFilter.PROJECTILES_DOC, impact = ShotFilter.PROJECTILES_IMPACT)
@@ -106,9 +116,9 @@ public final class PlungingShot extends PairAbility<PlungingShot.Config> {
     @ConfigDoc(value = "Extra damage per block dropped past the free drop, at levels 1, 2 and 3.", impact = "Higher values reward high shots more.")
     double[] damagePerBlockByLevel = {0.3D, 0.4D, 0.5D};
     @ConfigDoc(value = "Share of a Windburst throw nearby mobs take at levels 1, 2 and 3.", impact = "Higher values throw nearby mobs harder.")
-    double[] throwShareByLevel = {0D, 0.5D, 1D};
+    double[] throwShareByLevel = {0.4D, 0.7D, 1D};
     @ConfigDoc(value = "Blocks of drop that add nothing.", impact = "Lower values let shorter drops smash.")
-    double freeDrop = 10D;
+    double freeDrop = 3D;
     @ConfigDoc(value = "Blocks around the target within which mobs are thrown.", impact = "Higher values throw a wider crowd.")
     double throwRadius = 3.5D;
     @ConfigDoc(value = "Horizontal speed of a full throw, in blocks per tick.", impact = "Higher values throw mobs farther.")

@@ -1,13 +1,28 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.fx.CueRuntime;
 import art.arcane.adapt.client.world.WorldMeshes;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Kinetics' kernel and adaptation cues: hops, bounces, dives, braces, lunges and shocks. */
 final class KineticsMoveCues {
-    private static final Rgb HEAT = new Rgb(255, 140, 50);
+    /** Kinetics' pale air for rings and vapour. */
+    static final int AIR = 0xE8EEF2;
+    /** Kinetics iron for the planted crack. */
+    static final int IRON = 0x9AA0A8;
+    private static final Id GUST = Shells.texture("gust");
+    private static final Id DIVE = Id.adapt("kinetics/dive");
+    private static final Id PLATE = Id.minecraft("iron_block");
+    static final int SHRED_TICKS = 12;
+    private static final int SHRED_CHIPS = 5;
+    /** Blocks behind the feet the meteor cone's mouth opens. */
+    static final double CONE_LENGTH = 1.5D;
+    /** Radius the bounce ring settles at after its overshoot. */
+    static final double BOUNCE_SETTLE = 0.85D;
     private static final Rgb PALE = new Rgb(229, 201, 186);
     private static final Rgb STEEL = new Rgb(214, 222, 232);
     /** Blocks per tick below which a body counts as at rest. */
@@ -18,15 +33,18 @@ final class KineticsMoveCues {
 
     static void register(CueSet cues) {
         cues.cue("moon_hop", 8, KineticsMoveCues::moonHop);
-        cues.cue("bounce", 8, KineticsMoveCues::bounce);
+        cues.cue("bounce", 10, KineticsMoveCues::bounce);
         cues.cue("cushion", 1, KineticsMoveCues::cushion);
         cues.cue("skate", 1, KineticsMoveCues::skate);
         cues.cue("skate_brake", 1, KineticsMoveCues::skateBrake);
         cues.cue("dive", 1, KineticsMoveCues::dive);
         cues.cue("hang", 1, KineticsMoveCues::hang);
         cues.cue("mass_shift", 10, KineticsMoveCues::massShift);
-        cues.cue("planted", 1, KineticsMoveCues::planted);
-        cues.cue("meteor", 60, KineticsMoveCues::meteor);
+        cues.cue("planted", 12, KineticsMoveCues::planted);
+        cues.cue("frame_shove", 8, KineticsMoveCues::frameShove);
+        cues.cue("pikeman_shove", 8, KineticsMoveCues::pikemanShove);
+        cues.cue("shred", SHRED_TICKS, KineticsMoveCues::shred);
+        cues.cue("meteor", 1, KineticsMoveCues::meteor);
         cues.cue("windburst", 10, KineticsMoveCues::windburst);
         cues.cue("brace", 14, KineticsMoveCues::brace);
         cues.cue("spring", 8, KineticsMoveCues::spring);
@@ -37,7 +55,6 @@ final class KineticsMoveCues {
         cues.cue("hoof_impact", 1, KineticsMoveCues::hoofImpact);
         cues.cue("dead_zone", 1, KineticsMoveCues::deadZone);
         cues.cue("comet", 11, KineticsMoveCues::comet);
-        cues.cue("momentum_bank", 9, KineticsMoveCues::momentumBank);
         cues.cue("impact", 1, KineticsMoveCues::impact);
         cues.cue("glint", 6, KineticsMoveCues::glint);
         cues.cue("riposte", 1, KineticsMoveCues::riposte);
@@ -56,19 +73,36 @@ final class KineticsMoveCues {
         }
     }
 
+    /** A pale ring spreads across the surface under the landing, overshoots, springs back and settles. */
     private static void bounce(CueKit k) {
-        // Soft rebound leaves three stretching drops at the landing point.
-        for (int i = 0; i < 3; i++) {
-            double t = k.progress();
-            double rise = t * (1 - t) * (1.3 + i * 0.49);
-            Vec3 at = k.at((i - 1) * (0.2 + 0.44 * t), 0.07 + rise, (i == 1 ? -1 : 1) * 0.31);
-            double size = (1 - t * t) * 0.12;
-            k.mesh(i, WorldMeshes.sprite(Shells.texture("star"), at, size, size * (1 + rise * 2))
-                    .turn((1 - i) * t).tint(0xACFF99));
+        Vec3 surface = k.anchor().add(0.0D, CueKit.GROUND_LIFT, 0.0D);
+        double outer = bounceRadius(k.age());
+        KineticsGround.ring(k, 0, surface, outer, Math.min(outer, 0.35D), AIR, 0.7D * KineticsGround.fading(k, 5, 10));
+        if (k.at(2)) {
+            CueKit.Brush puff = k.brush("dustwave").tint(SkillMaterial.KINETICS_AIR);
+            for (int i = 0; i < 4; i++) {
+                Vec3 out = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), 45.0D + i * 90.0D);
+                k.point(puff, surface.add(out.multiply(outer)), out.multiply(0.04D));
+            }
         }
-        if (k.at(0)) {
-            k.sound("adapt:kinetics.rubber_thud", 0.7D, 1.0D);
+        Id sound = k.id("sound", null);
+        if (k.at(0) && sound != null) {
+            k.sound(sound, k.anchor(), k.number("volume", 0.6D), 1.0D);
         }
+    }
+
+    /** The bounce ring's radius at {@code age}: out to 1.0 by tick 3, back to 0.8 at 5, settled at 0.85 from 7. */
+    static double bounceRadius(int age) {
+        if (age <= 3) {
+            return 0.3D + 0.7D * Shells.ease((age + 1) / 4.0D);
+        }
+        if (age <= 5) {
+            return 1.0D - 0.2D * (age - 3) / 2.0D;
+        }
+        if (age < 7) {
+            return 0.8D + (BOUNCE_SETTLE - 0.8D) * (age - 5) / 2.0D;
+        }
+        return BOUNCE_SETTLE;
     }
 
     private static void cushion(CueKit k) {
@@ -113,10 +147,21 @@ final class KineticsMoveCues {
         }
         Vec3 fall = motion.multiply(1.0D / speed);
         boolean own = k.firstPersonActor();
+        rushStreaks(k, body, fall, pace, k.count(own ? 8 : 4, strength), own);
+        if (!own && strength > 0.3D) {
+            int window = k.age() / 8;
+            MotionArt.gust(k, window % 2, body.subtract(fall.multiply(0.6D)), fall, 0.2D, 0.8D, window * 8, 8, MotionArt.WHITE);
+        }
+    }
+
+    /**
+     * Speedline streaks round a falling body: for the actor in first person they sit 1.7 to 2.6 blocks off the fall axis
+     * and rush back past from ahead; for everyone else they trail 0.4 to 0.9 blocks round the body.
+     */
+    static void rushStreaks(CueKit k, Vec3 body, Vec3 fall, double pace, int streaks, boolean own) {
         Vec3 first = CueKit.side(fall);
         Vec3 second = fall.cross(first).normalize();
         CueKit.Brush streak = k.brush("speedline");
-        int streaks = k.count(own ? 8 : 4, strength);
         for (int i = 0; i < streaks; i++) {
             double angle = k.random().nextDouble() * Math.PI * 2.0D;
             double radius = own ? 1.7D + k.random().nextDouble() * 0.9D : 0.4D + k.random().nextDouble() * 0.5D;
@@ -124,10 +169,6 @@ final class KineticsMoveCues {
             Vec3 head = body.add(first.multiply(Math.cos(angle) * radius)).add(second.multiply(Math.sin(angle) * radius))
                     .add(fall.multiply(lead));
             k.streak(streak, head, fall.multiply(-1.0D));
-        }
-        if (!own && strength > 0.3D) {
-            int window = k.age() / 8;
-            MotionArt.gust(k, window % 2, body.subtract(fall.multiply(0.6D)), fall, 0.2D, 0.8D, window * 8, 8, MotionArt.WHITE);
         }
     }
 
@@ -190,30 +231,141 @@ final class KineticsMoveCues {
         }
     }
 
+    /** Planting cracks the ground under the boots with a dust puff and a heavy thud; release lifts a pale gust ring. */
     private static void planted(CueKit k) {
+        Vec3 floor = k.ground();
         if (k.flag("release")) {
-            k.sound("minecraft:block.chain.break", 0.3D, 1.25D);
-        } else {
-            k.sound("adapt:kinetics.chain_tension", 0.5D, 0.9D);
+            MotionArt.gust(k, 0, floor, 0.3D, 1.0D, 0, 7, AIR);
+            if (k.at(0)) {
+                k.sound("minecraft:block.chain.break", 0.3D, 1.25D);
+            }
+            return;
+        }
+        MotionArt.crack(k, 0, floor, 0.8D, 0, 12, IRON);
+        if (k.at(0)) {
+            CueKit.Brush dust = k.brush("dustwave").tint(SkillMaterial.KINETICS_AIR);
+            for (int i = 0; i < 4; i++) {
+                Vec3 out = CueKit.turn(new Vec3(1.0D, 0.0D, 0.0D), 45.0D + i * 90.0D);
+                k.point(dust, floor.add(out.multiply(0.3D)).add(0.0D, 0.05D, 0.0D), out.multiply(0.05D));
+            }
+            k.sound("minecraft:block.heavy_core.place", 0.6D, 0.8D);
+            Id sound = k.id("sound", null);
+            if (sound != null) {
+                k.sound(sound, k.anchor(), 0.35D, 0.6D);
+            }
         }
     }
 
+    /** A Masterwork shove: a pressure ring pressed into the ground ahead of the stagger and a short flash at the contact. */
+    private static void frameShove(CueKit k) {
+        Vec3 along = KineticsGround.level(k.vector("direction", null), CueKit.flat(k.heading()));
+        Vec3 floor = k.ground();
+        MotionArt.gust(k, 0, frameRing(floor, along, MotionArt.through(k, 0, 6)), 0.3D, 0.9D, 0, 6, AIR);
+        Vec3 contact = k.anchor().add(0.0D, k.number("height", 1.8D) * 0.5D, 0.0D)
+                .subtract(along.multiply(k.number("width", 0.6D) * 0.5D));
+        MotionArt.impact(k, 1, contact, 0.3D, 0, 3, SkillMaterial.KINETICS_IMPACT.packed());
+        if (k.at(0)) {
+            CueKit.Brush dust = k.brush("dustwave").tint(SkillMaterial.KINETICS_AIR);
+            Vec3 side = CueKit.side(along);
+            for (int i = 0; i < 4; i++) {
+                k.point(dust, floor.add(side.multiply(-0.3D + 0.2D * i)).add(0.0D, 0.05D, 0.0D), along.multiply(0.06D));
+            }
+            k.sound("minecraft:block.piston.extend", 0.5D, 0.9D);
+            k.sound("minecraft:entity.player.attack.knockback", 0.4D, 0.8D);
+        }
+    }
+
+    /**
+     * Breachwright's shred: iron plate chips knocked off the struck side, falling and settling at the target's feet,
+     * with an orange bite at the contact. The worn plate that stays for the shred is the target's layer.
+     */
+    private static void shred(CueKit k) {
+        Vec3 hit = k.contact();
+        Vec3 out = KineticsGround.level(k.vector("direction", null), CueKit.flat(k.heading()));
+        double fade = k.firstPersonFade(hit);
+        if (fade <= 0.0D) {
+            return;
+        }
+        MotionArt.impact(k, 0, hit, 0.3D * fade, 0, 3, SkillMaterial.KINETICS_IMPACT.packed());
+        TradeArt.chipsOut(k, 1, hit, out, PLATE, TradeArt.Chips.settle(SHRED_CHIPS, 0.12D, 0.06D, k.ground().y()),
+                k.age(), SHRED_TICKS);
+        if (k.at(0)) {
+            k.sound("minecraft:block.anvil.land", 0.35D, 1.4D);
+        }
+    }
+
+    /** Where the shove's ground ring sits, pushed 0.2 along the shove as it grows. */
+    static Vec3 frameRing(Vec3 floor, Vec3 along, double through) {
+        return floor.add(along.multiply(0.2D * through));
+    }
+
+    /**
+     * Pikeman's shove: a short thrust down the spear into the mob, an orange bite at the tip, and the mob's heels skidding
+     * back with a dust kick.
+     */
+    private static void pikemanShove(CueKit k) {
+        Vec3 along = KineticsGround.level(k.vector("direction", null), CueKit.flat(k.heading()));
+        Vec3 contact = k.anchor();
+        Vec3 butt = contact.subtract(along.multiply(Math.max(0.1D, Math.min(1.0D, k.number("shaft", 1.5D) - 0.5D))));
+        MotionArt.thrust(k, 0, butt, contact, 0.06D, 0, 4, AIR);
+        MotionArt.impact(k, 1, contact, 0.2D, 0, 3, SkillMaterial.KINETICS_IMPACT.packed());
+        Vec3 feet = contact.add(0.0D, CueKit.GROUND_LIFT - k.number("drop", 0.9D), 0.0D);
+        double length = 0.35D * Shells.ease(MotionArt.through(k, 0, 4));
+        KineticsGround.heels(k, 2, feet, along, length, 0.1D, k.id("block", Id.minecraft("dirt")), KineticsGround.fading(k, 4, 8));
+        if (k.at(0)) {
+            CueKit.Brush dust = k.brush("dustwave").tint(SkillMaterial.KINETICS_AIR);
+            Vec3 side = CueKit.side(along);
+            for (int i = -1; i <= 1; i++) {
+                k.point(dust, feet.add(side.multiply(KineticsGround.HEEL_GAP * i)).add(0.0D, 0.05D, 0.0D), along.multiply(0.08D));
+            }
+            k.sound("minecraft:entity.player.attack.knockback", 0.4D, 0.9D);
+            k.sound("minecraft:block.piston.extend", 0.25D, 1.2D);
+        }
+    }
+
+    /**
+     * Meteor Cadence's dive: a pale vapour cone trails up behind the feet and tightens as speed builds; the diver in first
+     * person sees only streaks rushing past. With Terminal Toggle's dive cue on the same body, only the cone draws.
+     */
     private static void meteor(CueKit k) {
-        double fall = -k.motion().y();
-        double cap = k.number("cap", 3.0D);
+        Vec3 motion = k.motion();
+        double fall = -motion.y();
         if (k.age() > 2 && fall < 0.05D) {
             return;
         }
-        double heat = Math.max(0.0D, Math.min(1.0D, (fall - 0.6D) / Math.max(0.1D, cap - 0.6D)));
+        double heat = meteorHeat(fall, k.number("cap", 3.0D));
         if (heat <= 0.0D) {
             return;
         }
+        double speed = motion.length();
+        Vec3 down = speed > 1.0E-6D ? motion.multiply(1.0D / speed) : new Vec3(0.0D, -1.0D, 0.0D);
+        boolean own = k.firstPersonActor();
+        double strength = k.envelope(4, 0);
+        if (!own) {
+            Vec3 tip = k.anchor().add(down.multiply(0.1D));
+            k.mesh(0, WorldMeshes.lathe(GUST, tip, new double[]{coneMouth(heat), 0.02D}, new double[]{CONE_LENGTH, 0.0D})
+                    .axis(down.multiply(-1.0D)).segments(16).scroll(0.0D, -k.age() * fall / CONE_LENGTH)
+                    .tint(AIR).alpha(0.25D * heat * strength));
+        }
+        if (CueRuntime.attached(k.entityId(), DIVE)) {
+            return;
+        }
+        k.loop("minecraft:item.elytra.flying", 0.15D + 0.35D * heat, 0.8D + 0.5D * heat);
         if (k.every(2)) {
-            k.cone(k.dust(HEAT, 1.2F), k.at(0.0D, 0.2D, 0.0D), Vec3.UP, 25.0D, (int) Math.round(3 * heat), 0.05D, 0.15D);
+            Vec3 body = k.at(0.0D, 0.9D, 0.0D);
+            int count = own ? 4 + (int) Math.round(2.0D * heat) : 2 + (int) Math.round(2.0D * heat);
+            rushStreaks(k, body, down, Math.min(3.0D, speed), k.count(count, strength), own);
         }
-        if (k.every(10)) {
-            k.sound("minecraft:entity.blaze.burn", (float) (0.2D + 0.3D * heat), 0.6D + 0.4D * heat);
-        }
+    }
+
+    /** 0 below a 0.6 blocks-a-tick fall, rising to 1 at {@code cap}. */
+    static double meteorHeat(double fall, double cap) {
+        return Math.max(0.0D, Math.min(1.0D, (fall - 0.6D) / Math.max(0.1D, cap - 0.6D)));
+    }
+
+    /** Radius of the cone's open end, narrowing as heat rises. */
+    static double coneMouth(double heat) {
+        return 0.9D - 0.4D * heat;
     }
 
     private static void windburst(CueKit k) {
@@ -349,14 +501,6 @@ final class KineticsMoveCues {
                     new Vec3(side * (.36 + .53 * kick), .07 + .23 * lift, .24),
                     new Vec3(side * (.35 + .81 * kick), .04 + lift, .09),
                     new Vec3(side * (.32 + kick), .03 + .74 * lift, -.14));
-        }
-    }
-
-    private static void momentumBank(CueKit k) {
-        double bank = k.number("bank", 1.0D);
-        MotionArt.gust(k, 0, k.anchor(), 0.2D, 1.0D, 0, 9, MotionArt.WHITE);
-        if (k.at(0)) {
-            k.sound("adapt:kinetics.anvil_thud", 0.5D, 1.2D + Math.min(0.6D, bank * 0.1D));
         }
     }
 

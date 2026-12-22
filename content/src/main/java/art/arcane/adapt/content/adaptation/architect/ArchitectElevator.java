@@ -40,6 +40,7 @@ import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.protection.ProtectionProbes;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.motion.MotionLedger;
@@ -276,7 +277,26 @@ public class ArchitectElevator extends SimpleAdaptation<ArchitectElevator.Config
       return;
     }
 
-    BlockRef block = event.block();
+    link(event.block(), maxDistance);
+  }
+
+  /**
+   * Turns {@code at} into an elevator for {@code player}, linked up and down the column as a placed one is: only an empty
+   * or replaceable spot they may build in, and only while they have Elevator. Takes no item; false when refused.
+   */
+  public boolean placeElevator(PlayerRef player, BlockRef at) {
+    int maxDistance = getMaxDistance(player);
+    if (maxDistance <= 0 || !(at.isAir() || at.isReplaceable()) || !canBlockPlace(player, at.location())
+        || !ProtectionProbes.attemptBlockPlaceProbe(player, at)) {
+      return false;
+    }
+    at.setType(NOTE_BLOCK, false);
+    XpProvenance.recordPlacement(at, player);
+    link(at, maxDistance);
+    return true;
+  }
+
+  private void link(BlockRef block, int maxDistance) {
     WorldRef world = block.world();
     DataHolder data = block.data();
     data.set(ELEVATOR_KEY, maxDistance);

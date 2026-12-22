@@ -51,13 +51,13 @@ class BrineMendingTest {
   }
 
   @Test
-  void theTopLevelDoublesTheRepair() {
+  void theTopLevelTriplesTheRepair() {
     bench.ability("discovery", "seaborne", AbilitySlot.THIRD, 3);
     int dry = mend(false);
 
     int wet = mend(true);
 
-    assertThat(wet).isBetween(dry * 2 - 1, dry * 2 + 1);
+    assertThat(wet).isBetween(dry * 3 - 1, dry * 3 + 1);
   }
 
   @Test

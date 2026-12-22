@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.discovery;
 
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillDiscovery;
@@ -22,6 +23,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** Discovery leading Rift, second ability: Survey Pearl outlines chests near a pearl's landing. */
 class SurveyPearlTest {
+  private static final Id FRAME_FILL = Id.minecraft("block.end_portal_frame.fill");
+
   @TempDir
   Path data;
 
@@ -71,5 +74,38 @@ class SurveyPearlTest {
     FakeProjectile pearl = bench.world.add(new FakeProjectile(Id.minecraft("ender_pearl"), new Loc(bench.world, x, SignatureBench.Y, 0.5D)));
     pearl.setShooter(bench.player);
     bench.adapt.post(new ProjectileHitEvent(pearl, null, null, null));
+  }
+
+  @Test
+  void theRippleCarriesItsReachButNoFindCount() {
+    bench.ability("discovery", "rift", AbilitySlot.SECOND, 1);
+    List<AdaptEffectEvent> cues = DiscoveryBench.cues(bench, "ground_ripple");
+    bench.world.set(new BlockPos(3, SignatureBench.Y, 0), FakeBlockState.of("chest"));
+
+    land(0D);
+
+    assertThat(cues).singleElement().satisfies((AdaptEffectEvent event) -> {
+      assertThat(event.args().number("radius", 0D)).isPositive();
+      assertThat(event.args().integer("found", -1)).isEqualTo(-1);
+    });
+  }
+
+  @Test
+  void theOwnerHearsTheFrameChimeForAFind() {
+    bench.ability("discovery", "rift", AbilitySlot.SECOND, 1);
+    bench.world.set(new BlockPos(3, SignatureBench.Y, 0), FakeBlockState.of("chest"));
+
+    land(0D);
+
+    assertThat(bench.player.heardSounds()).contains(FRAME_FILL);
+  }
+
+  @Test
+  void anEmptyLandingPlaysNoFrameChime() {
+    bench.ability("discovery", "rift", AbilitySlot.SECOND, 1);
+
+    land(0D);
+
+    assertThat(bench.player.heardSounds()).doesNotContain(FRAME_FILL);
   }
 }

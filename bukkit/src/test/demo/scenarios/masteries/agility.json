@@ -1,0 +1,524 @@
+{
+  "freerunner": {
+    "site": "cave",
+    "view": "cleft",
+    "shot": "both",
+    "set": "corridor",
+    "start": [
+      1.0,
+      0,
+      1.5,
+      180,
+      -8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill agility 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:agility/wall_jump 1",
+      "adaptqa proof mastery {actor} agility/freerunner reset rs",
+      "adaptqa proof masterwork {actor} agility on mw",
+      "adaptqa proof mastery {actor} agility/freerunner grant ms"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:stone_pickaxe",
+      "item replace entity {actor} hotbar.1 with minecraft:torch 20",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 32"
+    ],
+    "downward": "the climb is upward by nature: the actor looks up the rock cleft it is climbing",
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": -8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": -24
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 3
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "right",
+          "sneak"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "left"
+        ],
+        "off": [
+          "sneak",
+          "right"
+        ],
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "left",
+          "sneak"
+        ],
+        "ticks": 7
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "right"
+        ],
+        "off": [
+          "sneak",
+          "left"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "right",
+          "sneak"
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "left"
+        ],
+        "off": [
+          "sneak",
+          "right"
+        ],
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "left",
+          "sneak"
+        ],
+        "ticks": 60
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 30
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "pan",
+      "x": 1.0,
+      "y": 3.0,
+      "z": 9.5,
+      "yaw": 180,
+      "pitch": -18
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "location",
+          "y"
+        ],
+        "op": "delta>=",
+        "value": 6,
+        "at": "result",
+        "control": true,
+        "text": "three wall kicks carry the actor six blocks up the cleft; Wall Jump I alone gives one kick, about three and a half blocks"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "agility.wall-jump.air-jumps"
+        ],
+        "op": "delta>=",
+        "value": 3,
+        "text": "the actor kicked off the walls three times"
+      }
+    ],
+    "expect": {
+      "visual": "In the rock cleft the actor, with only the first rank of Wall Jump, kicks from wall to wall three times and hangs on the rock six blocks up, looking down at the floor; without Freerunner the second kick never comes."
+    },
+    "povSubject": {
+      "point": [
+        0.19,
+        8.2,
+        -2.5
+      ]
+    }
+  },
+  "long_stride": {
+    "site": "road",
+    "view": "field",
+    "shot": "both",
+    "set": "runway",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill agility 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:agility/wind_up 3",
+      "adaptqa proof mastery {actor} agility/long_stride reset rs",
+      "adaptqa proof masterwork {actor} agility on mw",
+      "adaptqa proof mastery {actor} agility/long_stride grant ms"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:wheat_seeds 12"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 9
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -16.5
+        ],
+        "stop": 0.1,
+        "sprint": true,
+        "carry": true
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 18
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -3.5,
+          0.8,
+          -22.5
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "follow",
+      "follow": true,
+      "fit": 3,
+      "angle": -45
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "attributes",
+          "minecraft:movement_speed"
+        ],
+        "op": "delta>=",
+        "value": 0.015,
+        "at": "result",
+        "control": true,
+        "text": "most of a second after the sprint stops the built-up Wind Up speed is still on the walking actor; without Long Stride it drops the moment the sprint ends"
+      }
+    ],
+    "expect": {
+      "visual": "On the field track the actor sprints up to speed, eases off the sprint to look at something by the verge, and keeps walking at the speed they built instead of dropping to a stroll."
+    },
+    "povSubject": {
+      "point": [
+        -3.5,
+        0.8,
+        -22.5
+      ]
+    }
+  },
+  "momentum_line": {
+    "site": "road",
+    "view": "home",
+    "shot": "both",
+    "set": "runway",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill agility 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:agility/air_dash 1",
+      "adaptqa proof mastery {actor} agility/momentum_line reset rs",
+      "adaptqa proof masterwork {actor} agility on mw",
+      "adaptqa proof mastery {actor} agility/momentum_line grant ms"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "effect give {actor} minecraft:saturation 1 0 true",
+      "item replace entity {actor} weapon.mainhand with minecraft:bread 9",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 18"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 10
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -14.5
+        ],
+        "stop": 6.0,
+        "sprint": true,
+        "carry": true
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint",
+          "jump"
+        ],
+        "ticks": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 30
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject"
+    ],
+    "camera": {
+      "mode": "follow",
+      "follow": true,
+      "fit": 5,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "saturation"
+        ],
+        "op": "delta<=",
+        "value": -3.5,
+        "at": "result",
+        "control": true,
+        "text": "both swings in the one jump fire a dash and each pays its hunger; Air Dash I alone holds a single dash"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "agility.air-dash.dashes"
+        ],
+        "op": "delta>=",
+        "value": 2,
+        "text": "two air dashes fired in one jump"
+      }
+    ],
+    "expect": {
+      "visual": "Running down the road the actor sprint-jumps and dashes through the air, then swings again and dashes a second time before landing far down the road."
+    },
+    "povSubject": {
+      "point": [
+        0.5,
+        0.08,
+        -17.5
+      ]
+    }
+  }
+}

@@ -4,6 +4,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -63,4 +65,24 @@ class ChummedWaterTest {
 
     assertThat(sea.bench.player.inventory().offHand().amount()).isEqualTo(3);
   }
+  @Test
+  void everySpentBaitSinksAtTheHookAndOnlyABonusRollIsMarked() {
+    ChummedWater ability = sea.ability(AbilitySlot.SECOND, 1, ChummedWater.class);
+    sea.bench.player.inventory().setOffHand(new FakeItem(Id.minecraft("carrot"), 3));
+
+    try (SeaborneCueSpy spy = new SeaborneCueSpy()) {
+      ability.getConfig().baseChance = 0D;
+      sea.catchFish("cod", 3D, SignatureBench.Y, 0.5D);
+      ability.getConfig().baseChance = 1D;
+      sea.catchFish("cod", 3D, SignatureBench.Y, 0.5D);
+
+      List<SeaborneCueSpy.Sent> sinks = spy.named("chum_sink");
+      assertThat(sinks).hasSize(2);
+      assertThat(sinks.get(0).at().position().distance(new Vec3(3D, SignatureBench.Y, 0.5D))).isLessThanOrEqualTo(1D);
+      assertThat(sinks.get(0).args().id("bait", null)).isEqualTo(Id.minecraft("carrot"));
+      assertThat(sinks.get(0).args().flag("bonus")).isFalse();
+      assertThat(sinks.get(1).args().flag("bonus")).isTrue();
+    }
+  }
+
 }

@@ -1,11 +1,13 @@
 package art.arcane.adapt.engine.mutation.sound;
 
 import art.arcane.adapt.api.content.Skill;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.mutation.SoundPalette;
 import art.arcane.adapt.content.BuiltinAddon;
 import art.arcane.adapt.engine.mutation.kit.Kits;
 import art.arcane.adapt.platform.RegistryKind;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.testkit.FakeGameContent;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
@@ -42,13 +44,16 @@ class SoundPalettesTest {
 
   private static TestAdapt adapt;
   private static Map<String, SoundPalette> kits;
+  private static Map<String, Rgb> colors;
 
   @BeforeAll
   static void start() {
     adapt = TestAdapt.start(TestPlatform.builder(data).build(), new BuiltinAddon());
     kits = new LinkedHashMap<>();
+    colors = new LinkedHashMap<>();
     for (Skill<?> skill : adapt.core().getAdaptServer().getSkillRegistry().getAllSkills()) {
       kits.put(skill.getId().path(), Kits.of(skill).sounds());
+      colors.put(skill.getId().path(), skill.getColor());
     }
   }
 
@@ -76,7 +81,7 @@ class SoundPalettesTest {
         "26.1.2", FakeGameContent.v26_1_2(),
         "26.2", FakeGameContent.v26_2(),
         "26.3", FakeGameContent.v26_3(),
-        "26.4", FakeGameContent.v26_4());
+        "26.4.1", FakeGameContent.v26_4());
     Set<Id> sounds = new TreeSet<>();
     for (SoundPalette palette : kits.values()) {
       sounds.addAll(palette.sounds());
@@ -125,6 +130,55 @@ class SoundPalettesTest {
     }
 
     assertThat(tooLong).isEmpty();
+  }
+
+  @Test
+  void noSkillBorrowsASoundTheGuideBans() {
+    Map<String, List<String>> banned = Map.of(
+        "agility", List.of("entity.horse."),
+        "chronos", List.of("block.note_block."),
+        "hunter", List.of("entity.rabbit.", "block.note_block."),
+        "kinetics", List.of("slime"),
+        "seaborne", List.of("entity.puffer_fish."),
+        "swords", List.of("block.grass.", "block.pointed_dripstone."),
+        "taming", List.of("entity.horse.", "entity.parrot."),
+        "tragoul", List.of("entity.vex."),
+        "rift", List.of("entity.enderman.hurt"),
+        "stealth", List.of("entity.illusioner."));
+    List<String> found = new ArrayList<>();
+    for (Map.Entry<String, List<String>> skill : banned.entrySet()) {
+      for (Id sound : kits.get(skill.getKey()).sounds()) {
+        for (String ban : skill.getValue()) {
+          if (sound.path().contains(ban)) {
+            found.add(skill.getKey() + " " + sound);
+          }
+        }
+      }
+    }
+
+    assertThat(found).isEmpty();
+  }
+
+  @Test
+  void noPaletteUsesAnotherNoteBlockOrAnAdaptAlias() {
+    List<String> found = new ArrayList<>();
+    for (Map.Entry<String, SoundPalette> palette : kits.entrySet()) {
+      for (Id sound : palette.getValue().sounds()) {
+        if (!sound.isMinecraft() || sound.path().startsWith("block.note_block.")) {
+          found.add(palette.getKey() + " " + sound);
+        }
+      }
+    }
+
+    assertThat(found).isEmpty();
+  }
+
+  @Test
+  void everySkillColourIsItsMaterialColour() {
+    for (Map.Entry<String, Rgb> color : colors.entrySet()) {
+      SkillMaterial material = SkillMaterial.find(Id.adapt(color.getKey())).orElseThrow();
+      assertThat(color.getValue()).as(color.getKey()).isEqualTo(material.primary());
+    }
   }
 
   private static Map<Id, Integer> lengths() throws IOException {

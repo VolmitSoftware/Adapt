@@ -77,8 +77,8 @@ class EssenceShelvesTest extends GolemAbilityTest {
     bench.adapt.post(enchant(first));
     bench.adapt.post(enchant(again));
 
-    assertThat(first.getFirst().cost()).isEqualTo(7);
-    assertThat(again.getFirst().cost()).isEqualTo(7);
+    assertThat(first.getFirst().cost()).isEqualTo(9);
+    assertThat(again.getFirst().cost()).isEqualTo(9);
     assertThat(bench.ready(shelves)).isTrue();
     take();
     assertThat(bench.ready(shelves)).isFalse();

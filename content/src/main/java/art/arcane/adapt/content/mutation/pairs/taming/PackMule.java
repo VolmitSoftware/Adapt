@@ -160,7 +160,7 @@ public final class PackMule extends PairAbility<PackMule.Config> {
   @ConfigDescription("A pack animal near you carries what Shovel Drop to Inventory cannot fit.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest the pack animal can be from you at levels 1, 2 and 3, in blocks.", impact = "Higher values let it trail farther behind.")
-    double[] reachByLevel = {8D, 12D, 16D};
+    double[] reachByLevel = {16D, 24D, 32D};
     @ConfigDoc(value = "Slots in the pack animal's saddlebag.", impact = "Higher values carry more.")
     int slots = 15;
     @ConfigDoc(value = "How long after a shovel break its spilled drops are caught, in milliseconds.", impact = "Higher values catch late drops too.")

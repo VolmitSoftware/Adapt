@@ -121,6 +121,6 @@ public final class DryBore extends PairAbility<DryBore.Config> {
   @ConfigDescription("Tunnel Bore under water keeps the water out of the faces it cuts for a while.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks each cut face is kept clear of water at levels 1, 2 and 3.", impact = "Higher values keep the tunnel dry longer.")
-    int[] holdTicksByLevel = {200, 400, 600};
+    int[] holdTicksByLevel = {400, 800, 1200};
   }
 }

@@ -23,7 +23,7 @@ masterwork = "Sneak-punch the air with an empty hand to open your ender chest."
 masterwork = "No cooldown, and the full fall guard still follows each release."
 
 [rift.gate]
-masterwork = "The channel takes half as long and leaves you without Blindness."
+masterwork = "The channel takes half as long."
 
 [rift.resist]
 masterwork = "While it is active, ender pearl and blink landings deal no damage."

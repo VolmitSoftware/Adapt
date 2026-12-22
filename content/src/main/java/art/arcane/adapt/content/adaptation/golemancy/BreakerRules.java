@@ -2,6 +2,7 @@ package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.golem.GolemToolEnchants;
 import art.arcane.adapt.content.golem.GolemToolNeed;
 import art.arcane.adapt.content.golem.GolemToolNote;
@@ -27,7 +28,25 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-final class BreakerRules {
+public final class BreakerRules {
+  /** Enchantment levels a pair adds to the tool a Breaker Core mines with. */
+  public record ToolBonus(int fortune, int silkTouch) {
+    public static final ToolBonus NONE = new ToolBonus(0, 0);
+
+    public ToolBonus {
+      fortune = Math.max(0, fortune);
+      silkTouch = Math.max(0, silkTouch);
+    }
+
+    ToolBonus plus(ToolBonus other) {
+      return new ToolBonus(fortune + other.fortune, Math.max(silkTouch, other.silkTouch));
+    }
+
+    boolean none() {
+      return fortune == 0 && silkTouch == 0;
+    }
+  }
+
   static final String BREAK = "break";
   static final String SILK_KEY = "silk";
   static final String FORTUNE_KEY = "fortune";
@@ -36,6 +55,8 @@ final class BreakerRules {
       "STRUCTURE_BLOCK", "STRUCTURE_VOID", "JIGSAW", "SPAWNER", "TRIAL_SPAWNER", "VAULT", "END_PORTAL_FRAME", "REINFORCED_DEEPSLATE",
       "BUDDING_AMETHYST", "#beds", "#doors");
 
+  private static final Id SILK_TOUCH = Id.minecraft("silk_touch");
+  private static final Id FORTUNE = Id.minecraft("fortune");
   private static final String ON = "true";
   private static final char TAG_PREFIX = '#';
   private static final String PICKAXE_SUFFIX = "_pickaxe";
@@ -131,6 +152,26 @@ final class BreakerRules {
     return enchanted ? held : virtual.apply(held.type());
   }
 
+  /** A copy of {@code tool} with the bonus applied; Fortune only counts on a natural block that is not a crop. */
+  static ItemRef withBonus(ItemRef tool, ToolBonus bonus, boolean fortuneAllowed) {
+    int fortune = fortuneAllowed ? bonus.fortune() : 0;
+    if (fortune == 0 && bonus.silkTouch() == 0) {
+      return tool;
+    }
+    ItemRef boosted = tool.copy();
+    if (bonus.silkTouch() > 0) {
+      boosted.setEnchantment(SILK_TOUCH, Math.max(GolemToolEnchants.silkTouch(tool), bonus.silkTouch()));
+    }
+    if (fortune > 0) {
+      boosted.setEnchantment(FORTUNE, GolemToolEnchants.fortune(tool) + fortune);
+    }
+    return boosted;
+  }
+
+  static boolean naturalNonCrop(BlockRef block) {
+    return !XpProvenance.isPlayerPlaced(block) && block.state().property("age") == null;
+  }
+
   static String toolName(Id type) {
     return Format.capitalizeWords(type.legacyName().toLowerCase(Locale.ROOT).replace('_', ' '));
   }
@@ -200,7 +241,7 @@ final class BreakerRules {
     return toggle(node, FORTUNE_KEY, SILK_KEY);
   }
 
-  private static boolean pickaxe(ItemRef item) {
+  static boolean pickaxe(ItemRef item) {
     return item.type().path().endsWith(PICKAXE_SUFFIX);
   }
 

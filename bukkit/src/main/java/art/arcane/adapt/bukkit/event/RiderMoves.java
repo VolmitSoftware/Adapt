@@ -21,6 +21,7 @@ import java.util.WeakHashMap;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
+import static art.arcane.adapt.bukkit.event.BukkitEventMaps.entity;
 import static art.arcane.adapt.bukkit.event.BukkitEventMaps.player;
 
 /**
@@ -30,7 +31,7 @@ import static art.arcane.adapt.bukkit.event.BukkitEventMaps.player;
  * most once a tick. A boat's first passenger steers it and already gets Bukkit's own move. The first vehicle move on a
  * new vehicle or after a long pause only sets the starting point. A cancel or a changed target dismounts the rider and
  * sends them back or to the new target on the next tick, as Bukkit does for the steering player and the mod loaders do
- * for every passenger; the vehicle keeps going.
+ * for every passenger; the vehicle keeps going. Every vehicle move is also posted as the core vehicle move.
  */
 final class RiderMoves extends Translation<VehicleMoveEvent> {
   private static final double MOVE_DISTANCE_SQUARED = 1.0D / 256.0D;
@@ -43,13 +44,19 @@ final class RiderMoves extends Translation<VehicleMoveEvent> {
   private final Map<Player, Ride> rides = Collections.synchronizedMap(new WeakHashMap<>());
 
   RiderMoves(Supplier<AdaptScheduler> scheduler, LongSupplier tick) {
-    super(VehicleMoveEvent.class, List.of(PlayerMoveEvent.class));
+    super(VehicleMoveEvent.class,
+        List.of(PlayerMoveEvent.class, art.arcane.adapt.platform.event.entity.VehicleMoveEvent.class));
     this.scheduler = scheduler;
     this.tick = tick;
   }
 
   @Override
-  public Class<PlayerMoveEvent> target(VehicleMoveEvent event) {
+  public Class<art.arcane.adapt.platform.event.entity.VehicleMoveEvent> target(VehicleMoveEvent event) {
+    return art.arcane.adapt.platform.event.entity.VehicleMoveEvent.class;
+  }
+
+  @Override
+  public Class<PlayerMoveEvent> alsoTarget(VehicleMoveEvent event) {
     return event.getVehicle().isEmpty() ? null : PlayerMoveEvent.class;
   }
 
@@ -61,6 +68,13 @@ final class RiderMoves extends Translation<VehicleMoveEvent> {
   @Override
   public void bridge(VehicleMoveEvent event, Poster poster) {
     Vehicle vehicle = event.getVehicle();
+    if (poster.wants(art.arcane.adapt.platform.event.entity.VehicleMoveEvent.class, false)) {
+      poster.post(new art.arcane.adapt.platform.event.entity.VehicleMoveEvent(entity(vehicle), BukkitRefs.loc(event.getFrom()),
+          BukkitRefs.loc(event.getTo())));
+    }
+    if (!poster.wants(PlayerMoveEvent.class, false)) {
+      return;
+    }
     List<Entity> passengers = vehicle.getPassengers();
     for (int i = vehicle instanceof Boat ? 1 : 0; i < passengers.size(); i++) {
       if (passengers.get(i) instanceof Player rider) {

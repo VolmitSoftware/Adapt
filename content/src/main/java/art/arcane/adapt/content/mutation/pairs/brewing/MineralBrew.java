@@ -125,6 +125,6 @@ public final class MineralBrew extends PairAbility<MineralBrew.Config> {
   @ConfigDescription("Redstone you mined yourself lengthens potions more than usual in your stand.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How many times the usual added length your own redstone gives, at levels 1, 2 and 3.", impact = "Higher values brew longer potions.")
-    double[] addedMultiplierByLevel = {1.15D, 1.3D, 1.5D};
+    double[] addedMultiplierByLevel = {1.25D, 1.5D, 2D};
   }
 }

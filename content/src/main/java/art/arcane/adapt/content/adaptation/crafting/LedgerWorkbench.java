@@ -1,5 +1,8 @@
 package art.arcane.adapt.content.adaptation.crafting;
 
+import art.arcane.adapt.api.input.Subscription;
+import art.arcane.adapt.content.adaptation.crafting.upgraded.ArtisansLedger;
+import java.util.concurrent.CopyOnWriteArrayList;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationRequirement;
@@ -27,11 +30,24 @@ import java.util.Set;
  */
 public final class LedgerWorkbench {
   private static final int INVENTORY_SLOTS = 36;
+  private static final List<StepResolver> STEP_RESOLVERS = new CopyOnWriteArrayList<>();
 
   private final Adaptation<?> owner;
 
   public LedgerWorkbench(Adaptation<?> owner) {
     this.owner = owner;
+  }
+
+  /** Extra steps the planner may run to make {@code result}, tried after the stored recipes. */
+  @FunctionalInterface
+  public interface StepResolver {
+    List<RecipeView> steps(PlayerRef p, Id result);
+  }
+
+  /** Adds {@code resolver}'s steps to every Ledger plan. */
+  public static Subscription addStepResolver(StepResolver resolver) {
+    STEP_RESOLVERS.add(resolver);
+    return () -> STEP_RESOLVERS.remove(resolver);
   }
 
   /** What one run made: crafts of the asked result, or the parts the first recipe lacks. */
@@ -82,6 +98,16 @@ public final class LedgerWorkbench {
     return recipes.isEmpty() ? Map.of() : deficits(CraftingIngredients.perCraftChoices(recipes.getFirst()), bench.view());
   }
 
+  /** How many times {@code result} could be crafted from what the player carries, up to {@code limit}; nothing changes. */
+  public int craftable(PlayerRef p, Id result, List<Id> pages, int depth, int limit) {
+    Bench bench = Bench.of(p.inventory());
+    int crafts = 0;
+    while (crafts < limit && craftOnce(p, bench, result, pages, depth, new ArrayList<>(), new ArrayList<>(), false)) {
+      crafts++;
+    }
+    return crafts;
+  }
+
   /** Crafts {@code result} up to {@code limit} times and hands the items over; nothing changes when none can be made. */
   public Result craft(PlayerRef p, Id result, List<Id> pages, int depth, int limit) {
     Bench bench = Bench.of(p.inventory());
@@ -95,14 +121,24 @@ public final class LedgerWorkbench {
       return new Result(0, missing(p, bench, result, pages, depth));
     }
     boolean[] committed = {false};
-    if (!owner.payItemCost(p, "materials", null, crafts, () -> committed[0] = commit(p, bench, made)) || !committed[0]) {
+    if (!owner.payItemCost(p, "materials", null, crafts, () -> committed[0] = commit(p, bench, finished(p, made)))
+        || !committed[0]) {
       return new Result(0, Map.of());
+    }
+    for (ItemRef item : made) {
+      CraftingBulkArtisan.bonusCrafted(p, item);
     }
     CraftingThriftyHands thrifty = original(CraftingThriftyHands.class);
     if (thrifty != null) {
       thrifty.refundCrafts(p, materials);
     }
     return new Result(crafts, Map.of());
+  }
+
+  /** The made results passed through the registered stampers and Ledger result hooks, in place. */
+  private static List<ItemRef> finished(PlayerRef p, List<ItemRef> made) {
+    made.replaceAll((ItemRef item) -> ArtisansLedger.result(p, item.type(), CraftingStations.stamp(p, item)));
+    return made;
   }
 
   /** Whether the player carries {@code type} in the inventory or in a backpack there. */
@@ -112,7 +148,7 @@ public final class LedgerWorkbench {
 
   private boolean craftOnce(PlayerRef p, Bench bench, Id result, List<Id> pages, int depth, List<ItemRef> made,
                             List<Set<Id>> materials, boolean intoBench) {
-    List<RecipeView> recipes = recipes(p, result);
+    List<RecipeView> recipes = steps(p, result);
     for (RecipeView recipe : recipes) {
       if (attempt(bench, recipe, made, materials, intoBench)) {
         return true;
@@ -122,7 +158,7 @@ public final class LedgerWorkbench {
       return false;
     }
     for (RecipeView recipe : recipes) {
-      List<RecipeChoice> choices = CraftingIngredients.perCraftChoices(recipe);
+      List<RecipeChoice> choices = choices(recipe);
       Bench trial = bench.copy();
       List<ItemRef> trialMade = new ArrayList<>();
       List<Set<Id>> trialMaterials = new ArrayList<>();
@@ -142,9 +178,27 @@ public final class LedgerWorkbench {
     return false;
   }
 
+  private List<RecipeView> steps(PlayerRef p, Id result) {
+    List<RecipeView> steps = recipes(p, result);
+    if (STEP_RESOLVERS.isEmpty()) {
+      return steps;
+    }
+    steps = new ArrayList<>(steps);
+    for (StepResolver resolver : STEP_RESOLVERS) {
+      steps.addAll(resolver.steps(p, result));
+    }
+    return steps;
+  }
+
+  /** A crafting recipe's ingredients per craft; a resolver's cooking step's single input. */
+  private static List<RecipeChoice> choices(RecipeView recipe) {
+    List<RecipeChoice> choices = CraftingIngredients.perCraftChoices(recipe);
+    return choices.isEmpty() ? List.copyOf(recipe.choices()) : choices;
+  }
+
   private static boolean attempt(Bench bench, RecipeView recipe, List<ItemRef> made, List<Set<Id>> materials,
                                  boolean intoBench) {
-    List<RecipeChoice> choices = CraftingIngredients.perCraftChoices(recipe);
+    List<RecipeChoice> choices = choices(recipe);
     ItemRef[] storage = bench.view();
     CraftingIngredients.BatchPlan plan = CraftingIngredients.plan(choices, storage, 1, 0);
     if (plan.crafts() < 1) {

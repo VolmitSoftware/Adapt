@@ -19,7 +19,7 @@ public abstract class DoorBreakEvents extends DoorInteractGoal {
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;removeBlock(Lnet/minecraft/core/BlockPos;Z)Z"),
         cancellable = true)
     private void adapt$breaking(CallbackInfo callback) {
-        if (ChangeBlockHooks.clearing(mob, doorPos)) {
+        if (ChangeBlockHooks.breakingDoor(mob, doorPos)) {
             callback.cancel();
         }
     }

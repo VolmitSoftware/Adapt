@@ -37,11 +37,6 @@ class CraftingTextTest {
   }
 
   @Test
-  void sherdMoldDoesNotClaimRelicAppraiser() throws IOException {
-    assertThat(value(PAIRS, "[mutated.signature.crafting.discovery.second]", "description")).doesNotContain("Relic Appraiser");
-  }
-
-  @Test
   void petCollarSaysPetsInLoadedChunksAndHowToCollar() throws IOException {
     assertThat(value(PAIRS, "[mutated.signature.crafting.taming.third]", "description"))
         .doesNotContain("anywhere in the world").contains("loaded");
@@ -50,33 +45,35 @@ class CraftingTextTest {
   }
 
   @Test
-  void walkingWorkshopNamesTheHomeChestReach() throws IOException {
+  void fuelSurgeExplainsTheCrookGestureAndThePerGolemCost() throws IOException {
     assertThat(value(PAIRS, "[mutated.signature.crafting.golemancy.third]", "description"))
-        .doesNotContain("wherever the golem has walked").contains("96 blocks");
+        .contains("Sneak and right-click air", "Artificer's Crook", "iron nuggets per golem");
   }
 
   @Test
-  void feltLiningSaysItDoesNotWorkWhileSneaking() throws IOException {
-    assertThat(value(PAIRS, "[mutated.signature.crafting.stealth.first]", "description")).contains("not sneaking");
+  void feltLiningSaysWalkSprintAndJumpNeedNothingToSeeYou() throws IOException {
+    assertThat(value(PAIRS, "[mutated.signature.crafting.stealth.first]", "description"))
+        .contains("walk").contains("sprint").contains("jump").contains("nothing sees you");
   }
 
   @Test
-  void clockworkEdgeSaysMobs() throws IOException {
+  void practicedHandsNamesWhatItSpeedsUp() throws IOException {
     assertThat(value(PAIRS, "[mutated.signature.crafting.chronos.second]", "description"))
-        .doesNotContain("a target").contains("mob");
+        .contains("Food").contains("crossbows").contains("shields");
   }
 
   @Test
-  void templateCopyAndPrefabCrateNameSkyhookAsTheTemplateSource() throws IOException {
-    assertThat(value(PAIRS, "[mutated.signature.crafting.architect.second]", "description")).contains("Skyhook");
+  void billOfMaterialsExplainsWithdrawalsAndReturnsAndPrefabCrateNamesTheTemplateSource() throws IOException {
+    assertThat(value(PAIRS, "[mutated.signature.crafting.architect.second]", "description"))
+        .contains("ender chest", "containers", "go back into the chest they came from");
     assertThat(value(ROOT, "[mutated.signature.crafting.architect.first]", "description")).contains("Skyhook");
   }
 
   @Test
-  void chiselKitAndUndoTheCraftSayHowToUseThem() throws IOException {
+  void chiselKitAndClockworkDoubleSayHowToUseThem() throws IOException {
     assertThat(value(PAIRS, "[mutated.signature.crafting.pickaxe.third]", "usage")).isEqualTo("Right-click an ore with the chisel");
     assertThat(value(PAIRS, "[mutated.signature.crafting.chronos.first]", "usage"))
-        .isEqualTo("Sneak + right-click a dropped item you crafted, holding shears");
+        .isEqualTo("Sneak and left-click air holding a clock.");
   }
 
   @Test

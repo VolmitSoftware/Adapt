@@ -64,12 +64,14 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiConsumer;
 
 
 public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Config> {
@@ -83,6 +85,10 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
   public static final PlayerPreference<CommonPreferences.Toggle> FLAT = CommonPreferences.toggle("flat", Text.key("adapt.seabornetidecaller.preferences.preference_flat"), CommonPreferences.Toggle.OFF);
 
   private static final Id HEART_OF_THE_SEA = Id.minecraft("heart_of_the_sea");
+
+  private static final Map<Id, BiConsumer<PlayerRef, List<BlockRef>>> SURGE_LISTENERS = new ConcurrentHashMap<>();
+  private static final double CELL_STEP = 0.5D;
+  private static final int MAX_CELLS = 64;
 
   private final Cooldowns fizzleThrottle = cooldowns();
   private final Set<UUID> teleportDashes = ConcurrentHashMap.newKeySet();
@@ -231,6 +237,11 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
       int level = getActiveLevel(p);
       if (level > 0) {
         settle(p, level);
+        Vec3 velocity = result.velocity();
+        if (velocity != null && velocity.lengthSquared() > 0.000001D) {
+          Loc start = p.location();
+          crossed(p, start, start.add(velocity.normalize().multiply(getDashDistance(level))));
+        }
       }
     });
   }
@@ -327,6 +338,7 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
         applyVelocityDash(p, direction, level);
         dashWake(p, launch, direction);
         finishSuccessfulDash(p, wasSwimming, level);
+        crossed(p, launch, launch.add(direction.multiply(dashDistance)));
         return;
       }
 
@@ -404,6 +416,44 @@ public class SeaborneTidecaller extends SimpleAdaptation<SeaborneTidecaller.Conf
     applyDashMomentum(p, origin, actualTarget);
     dashWake(p, origin, actualTarget.position().subtract(origin.position()).normalize());
     finishSuccessfulDash(p, wasSwimming, level);
+    crossed(p, origin, actualTarget);
+  }
+
+  /** Calls {@code listener} with the cells each Tidecaller surge crossed, start to end; same key replaces. */
+  public static void onSurge(Id key, BiConsumer<PlayerRef, List<BlockRef>> listener) {
+    SURGE_LISTENERS.put(key, listener);
+  }
+
+  /** Tells surge listeners the blocks from {@code from} to {@code to}, each once, at most 64. */
+  static void crossed(PlayerRef p, Loc from, Loc to) {
+    SeaborneSurge.surged(p);
+    if (SURGE_LISTENERS.isEmpty() || !from.sameWorld(to)) {
+      return;
+    }
+    List<BlockRef> cells = cells(from, to);
+    for (BiConsumer<PlayerRef, List<BlockRef>> listener : SURGE_LISTENERS.values()) {
+      listener.accept(p, cells);
+    }
+  }
+
+  static List<BlockRef> cells(Loc from, Loc to) {
+    Vec3 path = to.position().subtract(from.position());
+    double length = path.length();
+    WorldRef world = from.world();
+    List<BlockRef> cells = new ArrayList<>();
+    Set<Long> seen = new HashSet<>();
+    int steps = (int) Math.ceil(length / CELL_STEP);
+    for (int i = 0; i <= steps && cells.size() < MAX_CELLS; i++) {
+      Vec3 at = steps == 0 ? from.position() : from.position().add(path.multiply((double) i / steps));
+      int x = (int) Math.floor(at.x());
+      int y = (int) Math.floor(at.y());
+      int z = (int) Math.floor(at.z());
+      long key = (((long) x & 0x3FFFFFFL) << 38) | (((long) z & 0x3FFFFFFL) << 12) | ((long) y & 0xFFFL);
+      if (seen.add(key)) {
+        cells.add(world.blockAt(x, y, z));
+      }
+    }
+    return cells;
   }
 
   private void dashWake(PlayerRef player, Loc origin, Vec3 direction) {

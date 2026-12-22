@@ -167,9 +167,9 @@ public final class PitSnare extends PairAbility<PitSnare.Config> {
   @ConfigDescription("Shovel digs with a hostile near become pits that hold the first hostile to step in.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks a caught hostile is held at levels 1, 2 and 3.", impact = "Higher values hold it longer.")
-    int[] holdTicksByLevel = {30, 40, 60};
+    int[] holdTicksByLevel = {50, 80, 120};
     @ConfigDoc(value = "Most open pits at once at levels 1, 2 and 3.", impact = "Higher values let you dig more traps.")
-    int[] pitsByLevel = {1, 2, 3};
+    int[] pitsByLevel = {2, 4, 6};
     @ConfigDoc(value = "Blocks around you a hostile must be within for a dig to make a pit.", impact = "Higher values make pits from farther fights.")
     double hostileRadius = 12D;
     @ConfigDoc(value = "Ticks a pit stays open before it closes unsprung.", impact = "Higher values keep traps waiting longer.")

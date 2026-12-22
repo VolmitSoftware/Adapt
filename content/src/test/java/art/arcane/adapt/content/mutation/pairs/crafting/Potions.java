@@ -14,8 +14,16 @@ final class Potions {
   }
 
   static ItemRef of(String effect, int ticks) {
-    ItemRef potion = FakeItem.of("potion");
-    potion.setPotionContents(PotionContents.EMPTY.withCustomEffects(List.of(EffectInstance.of(Id.minecraft(effect), ticks, 0))));
+    return of(Id.minecraft(effect), ticks, 0, "potion");
+  }
+
+  static ItemRef of(String effect, int ticks, int amplifier) {
+    return of(Id.minecraft(effect), ticks, amplifier, "potion");
+  }
+
+  static ItemRef of(Id effect, int ticks, int amplifier, String holder) {
+    ItemRef potion = FakeItem.of(holder);
+    potion.setPotionContents(PotionContents.EMPTY.withCustomEffects(List.of(EffectInstance.of(effect, ticks, amplifier))));
     return potion;
   }
 }

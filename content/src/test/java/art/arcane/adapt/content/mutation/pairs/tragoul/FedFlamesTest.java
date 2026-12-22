@@ -46,7 +46,7 @@ class FedFlamesTest {
     hits.struck(attacker, 6D);
 
     assertThat(attacker.damageTaken()).isCloseTo(1D + 0.5D, within(1.0E-9D));
-    assertThat(attacker.fireTicks()).isEqualTo(60);
+    assertThat(attacker.fireTicks()).isEqualTo(80);
   }
 
   @Test
@@ -60,7 +60,7 @@ class FedFlamesTest {
     hits.struck(attacker, 6D);
 
     assertThat(attacker.damageTaken()).isCloseTo(2D, within(1.0E-9D));
-    assertThat(attacker.fireTicks()).isEqualTo(100);
+    assertThat(attacker.fireTicks()).isEqualTo(160);
   }
 
   @Test

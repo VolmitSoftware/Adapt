@@ -20,7 +20,7 @@
       "class": "ExplorersLuck",
       "source": "../content/src/main/java/art/arcane/adapt/content/adaptation/discovery/upgraded/ExplorersLuck.java",
       "fuses": ["adapt:discovery/trailblazer", "adapt:discovery/field_notes", "adapt:discovery/relic_appraiser"],
-      "triggers": ["EntityDeathEvent", "EntityDamageByEntityEvent", "PlayerInteractEvent", "BlockPlaceEvent", "BlockDropItemEvent"]
+      "triggers": ["EntityDeathEvent", "EntityDamageByEntityEvent", "PlayerInteractEvent", "BlockPlaceEvent", "BlockDropItemEvent", "PlayerQuitEvent"]
     }
   ]
 }

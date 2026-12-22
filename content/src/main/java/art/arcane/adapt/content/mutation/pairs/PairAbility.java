@@ -7,6 +7,7 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.api.text.Text;
+import art.arcane.adapt.content.menu.MenuSheet;
 import art.arcane.adapt.content.mutation.signature.PairMessages;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -85,6 +86,11 @@ public abstract class PairAbility<C extends PairAbility.Config> extends Signatur
   protected static <T> @Nullable T context(Class<T> type) {
     Object context = CONTEXT.get();
     return type.isInstance(context) ? type.cast(context) : null;
+  }
+
+  /** The page this ability opens from its entry in the pair book, or null when it has none. */
+  protected @Nullable MenuSheet bookPage(PlayerRef player) {
+    return null;
   }
 
   /** The value for {@code level} from one value per level, level 1 first; the last one past the end. */

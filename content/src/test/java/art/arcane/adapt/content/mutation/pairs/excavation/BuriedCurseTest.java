@@ -1,37 +1,37 @@
 package art.arcane.adapt.content.mutation.pairs.excavation;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.mutation.pairs.unarmed.PlacedBlocks;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
-import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.content.skill.SkillEnchanting;
-import art.arcane.adapt.platform.entity.EntityRef;
-import art.arcane.adapt.platform.event.world.ChunkEvent;
-import art.arcane.adapt.platform.value.ChunkPos;
+import art.arcane.adapt.content.skill.SkillExcavation;
+import art.arcane.adapt.engine.xp.XpProvenance;
+import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeItem;
-import art.arcane.adapt.testkit.FakeLiving;
-import art.arcane.adapt.testkit.MutationKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import java.lang.reflect.Field;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.within;
 
 class BuriedCurseTest {
+  private static final Id BINDING = Id.minecraft("binding_curse");
+  private static final Id VANISHING = Id.minecraft("vanishing_curse");
+  private static final Id PROTECTION = Id.minecraft("protection");
+
   @TempDir
   Path data;
 
   private SignatureBench bench;
+  private int dug;
 
   @BeforeEach
   void start() {
@@ -46,80 +46,121 @@ class BuriedCurseTest {
 
   private BuriedCurse learn(int level) {
     Ground.setUp(bench, "enchanting", AbilitySlot.THIRD, level, Map.of());
-    return level > 0 ? bench.handler("excavation", "enchanting", AbilitySlot.THIRD, BuriedCurse.class) : null;
+    return bench.handler("excavation", "enchanting", AbilitySlot.THIRD, BuriedCurse.class);
   }
 
-  private int found(String type) {
-    return bench.count(Id.minecraft(type));
+  private FakeItem cursedHelmet() {
+    FakeItem helmet = FakeItem.tool("iron_helmet", 165);
+    helmet.setEnchantment(BINDING, 1);
+    helmet.setEnchantment(PROTECTION, 3);
+    return helmet;
   }
 
-  private List<EntityRef> spawned(String type) {
-    List<EntityRef> found = new ArrayList<>();
-    for (EntityRef entity : bench.world.entities()) {
-      if (entity.type().equals(Id.minecraft(type)) && entity.isValid()) {
-        found.add(entity);
-      }
+  /** Digs {@code count} grave-soil blocks, each in a fresh spot so none reads as dug and replaced. */
+  private void digs(int count, String type) {
+    for (int i = 0; i < count; i++) {
+      Ground.dig(bench, 2 + (dug % 20), 60, 2 + (dug / 20), type);
+      dug++;
     }
-    return found;
-  }
-
-  private art.arcane.adapt.platform.event.entity.EntityDeathEvent death(FakeLiving victim, EntityRef by,
-                                                                    art.arcane.adapt.platform.entity.PlayerRef killer) {
-    return bench.adapt.post(new art.arcane.adapt.platform.event.entity.EntityDeathEvent(victim, killer, by, by,
-        art.arcane.adapt.platform.event.entity.DamageCause.ENTITY_ATTACK, new ArrayList<>(), 0));
   }
 
   @Test
-  void aCursedItemBuriedInYourHoleComesBackCleansed() {
+  void aWornCursedHelmetLosesTheCurseAfterEnoughGraveSoilDigs() {
     learn(3);
-    BlockRef hole = Ground.dig(bench, 0, 60, 3, "dirt");
-    bench.world.items().forEach(art.arcane.adapt.testkit.FakeItemEntity::remove);
-    FakeItem helmet = FakeItem.tool("iron_helmet", 165);
-    helmet.setEnchantment(Id.minecraft("binding_curse"), 1);
-    bench.world.dropItem(hole.center().position(), helmet);
-    bench.world.set(0, 60, 3, "dirt");
+    bench.player.inventory().setArmor(EquipmentSlot.HEAD, cursedHelmet());
 
-    bench.adapt.post(new art.arcane.adapt.platform.event.block.BlockPlaceEvent(bench.player, hole, art.arcane.adapt.testkit.FakeBlockState.of("air"),
-        hole.relative(art.arcane.adapt.platform.value.BlockFace.DOWN), FakeItem.of("dirt"),
-        art.arcane.adapt.platform.entity.Hand.MAIN_HAND));
-    boolean gone = found("iron_helmet") == 0;
-    bench.advance(1300);
+    digs(7, "dirt");
 
-    assertThat(gone).isTrue();
-    assertThat(found("iron_helmet")).isEqualTo(1);
-    for (art.arcane.adapt.testkit.FakeItemEntity item : bench.world.items()) {
-      if (item.isValid() && item.item().type().equals(Id.minecraft("iron_helmet"))) {
-        assertThat(item.item().enchantmentLevel(Id.minecraft("binding_curse"))).isZero();
+    ItemRef helmet = bench.player.inventory().armor(EquipmentSlot.HEAD);
+    assertThat(helmet.type()).isEqualTo(Id.minecraft("iron_helmet"));
+    assertThat(helmet.enchantmentLevel(BINDING)).isZero();
+    assertThat(helmet.enchantmentLevel(PROTECTION)).isEqualTo(3);
+  }
+
+  @Test
+  void noBurialOrFillingInIsNeeded() {
+    learn(1);
+    FakeItem tool = FakeItem.tool("iron_pickaxe", 250);
+    tool.setEnchantment(VANISHING, 1);
+    bench.player.inventory().setItem(4, tool);
+
+    digs(40, "grass_block");
+
+    assertThat(bench.player.inventory().item(4).enchantmentLevel(VANISHING)).isZero();
+  }
+
+  @Test
+  void oneDigShortOfTheCountLeavesTheCurse() {
+    learn(3);
+    bench.player.inventory().setArmor(EquipmentSlot.HEAD, cursedHelmet());
+
+    digs(6, "dirt");
+
+    assertThat(bench.player.inventory().armor(EquipmentSlot.HEAD).enchantmentLevel(BINDING)).isEqualTo(1);
+  }
+
+  @Test
+  void digsWithNothingCursedDoNotCount() {
+    learn(3);
+    digs(6, "dirt");
+    bench.player.inventory().setArmor(EquipmentSlot.HEAD, cursedHelmet());
+
+    digs(1, "dirt");
+
+    assertThat(bench.player.inventory().armor(EquipmentSlot.HEAD).enchantmentLevel(BINDING)).isEqualTo(1);
+  }
+
+  @Test
+  void sandIsNotGraveSoil() {
+    learn(3);
+    bench.player.inventory().setArmor(EquipmentSlot.HEAD, cursedHelmet());
+
+    digs(7, "sand");
+
+    assertThat(bench.player.inventory().armor(EquipmentSlot.HEAD).enchantmentLevel(BINDING)).isEqualTo(1);
+  }
+
+  @Test
+  void placedDirtDoesNotCount() {
+    learn(3);
+    bench.player.inventory().setArmor(EquipmentSlot.HEAD, cursedHelmet());
+    PlacedBlocks store = PlacedBlocks.install();
+    try {
+      for (int i = 0; i < 16; i++) {
+        BlockRef block = bench.world.set(2 + i, 60, 2, "dirt").blockAt(2 + i, 60, 2);
+        XpProvenance.recordPlacement(block, null);
+        bench.platform.protection().attemptBreak(bench.player, block);
       }
+    } finally {
+      store.uninstall();
     }
+
+    assertThat(bench.player.inventory().armor(EquipmentSlot.HEAD).enchantmentLevel(BINDING)).isEqualTo(1);
   }
 
   @Test
-  void aBurialSurvivesALostRuntimeWithoutAnAnchor() throws ReflectiveOperationException {
-    BuriedCurse curse = learn(3);
-    BlockRef hole = Ground.dig(bench, 0, 60, 3, "dirt");
-    bench.world.items().forEach(art.arcane.adapt.testkit.FakeItemEntity::remove);
-    FakeItem helmet = FakeItem.tool("iron_helmet", 165);
-    helmet.setEnchantment(Id.minecraft("binding_curse"), 1);
-    bench.world.dropItem(hole.center().position(), helmet);
-    bench.world.set(0, 60, 3, "dirt");
-    bench.adapt.post(new art.arcane.adapt.platform.event.block.BlockPlaceEvent(bench.player, hole, art.arcane.adapt.testkit.FakeBlockState.of("air"),
-        hole.relative(art.arcane.adapt.platform.value.BlockFace.DOWN), FakeItem.of("dirt"),
-        art.arcane.adapt.platform.entity.Hand.MAIN_HAND));
+  void wornArmorIsCleansedBeforeTheHotbar() {
+    learn(3);
+    bench.player.inventory().setArmor(EquipmentSlot.HEAD, cursedHelmet());
+    FakeItem tool = FakeItem.tool("iron_pickaxe", 250);
+    tool.setEnchantment(VANISHING, 1);
+    bench.player.inventory().setItem(4, tool);
 
-    Field memory = BuriedCurse.class.getDeclaredField("buried");
-    memory.setAccessible(true);
-    ((Map<?, ?>) memory.get(curse)).clear();
-    bench.adapt.post(new ChunkEvent(bench.world, new ChunkPos(0, 0), ChunkEvent.Phase.LOAD, false));
-    bench.advance(1300);
+    digs(7, "dirt");
 
-    assertThat(found("iron_helmet")).isEqualTo(1);
+    assertThat(bench.player.inventory().armor(EquipmentSlot.HEAD).enchantmentLevel(BINDING)).isZero();
+    assertThat(bench.player.inventory().item(4).enchantmentLevel(VANISHING)).isEqualTo(1);
   }
 
   @Test
-  void theBurialKeyCarriesWhenItIsDue() {
-    assertThat(BuriedCurse.due("3f2a@123456789")).isEqualTo(123456789L);
-    assertThat(BuriedCurse.due("no-due")).isZero();
-    assertThat(BuriedCurse.due("x@soon")).isZero();
+  void aCursedBookIsNeverTouched() {
+    learn(3);
+    FakeItem book = FakeItem.of("enchanted_book");
+    book.setStoredEnchantment(BINDING, 1);
+    bench.player.inventory().setItem(4, book);
+
+    digs(7, "dirt");
+
+    assertThat(bench.player.inventory().item(4).storedEnchantments()).containsKey(BINDING);
   }
 }

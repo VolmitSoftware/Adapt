@@ -9522,10 +9522,6 @@ description = ["models yapılandırmasından özel model aramalarını etkinleş
 label = "Otomatik Renk Geçişleri"
 description = ["core.automaticGradients bölümündeki otomatik renk geçişleri ayarını denetler."]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "Öğren/Unut Düğmesi Gecikme Tick'i"
-description = ["core.learnUnlearnButtonDelayTicks bölümünün kullandığı süre veya zamanlama."]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "Azami Tarif Listesi Önlemi"
 description = ["core.maxRecipeListPrecaution bölümüne uygulanan azami üst sınır."]
@@ -34944,7 +34940,6 @@ lore2 = "Korunan hız süresi"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Koro Bahçesi"
-description = "Hasat ettiğin her olgun ekin yakınındaki koro çiçeklerini zorla büyütme olarak bir adım büyütür. Koro meyvesi seni rastgele bir yer yerine baktığın noktaya gönderir."
 lore1 = "Blok olarak koro meyvesi menzili"
 lore2 = "Hasat başına çiçek"
 
@@ -36530,7 +36525,6 @@ lore3 = "En çok patlama"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "Geri Çağırma Kavrayışı"
-description = "Sismik Fırlatma ile bir yaratığı tutarken İkinci Şans geri sarması yaratığı seninle geri götürür. Bir creeper'ı birkaç saniye önce olduğun yere sürükle, sonra fırlat."
 lore1 = "En büyük yaratık, boyutunun katı"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36569,7 +36563,6 @@ usage = "Saatle eğil + sol tıkla ya da eğil + havaya sağ tıkla."
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "Ok Durdurma"
-description = "Yakınındaki düşman oklarını, üçlü mızrakları ve ateş toplarını dondur. Devam ettiklerinde Fırtına Atışı delmen ve Avcının Ağı tuzağınla senin kendi atışların olarak atıcılarına geri uçarlar."
 lore1 = "Blok cinsinden dondurma yarıçapı"
 lore2 = "Donma süresi"
 usage = "Saatle eğil + havaya sağ tıkla."
@@ -36614,7 +36607,6 @@ lore2 = "Aynı anda çekilen yaratık"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "Demlenmiş Bomba"
-description = "Donmuş An alanını bir iksire batır: zararlı etkiler çivilediği yaratıklarda, yararlı olanlar içerideki sende kalır."
 lore1 = "İksir gücü"
 usage = "Yedek elinde demlenmiş bir iksirle Donmuş An'ı fırlat."
 
@@ -36658,8 +36650,6 @@ usage = "Baltayla yerdeki bir eşyaya eğil + sağ tıkla"
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "Fırlatılmış Söküm"
-description = "Düşmüş eşyaların arasına inen Fırlatma Baltası onları parçalarına ayırır ve malzemeler düştükleri yerde kalır."
-lore1 = "Fırlatma başına yerdeki yığın"
 lore2 = "Geri gelen ana malzeme"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36681,9 +36671,6 @@ description = "Büyülü bir eşyayı Söküm ile parçalamak büyülerinden bir
 lore1 = "Kitap şansı"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "Parçalanmış Teçhizat"
-description = "Bir yaratığın düşürdüğü teçhizatı Söküm ile parçalamak o türün Saha Notları'na öldürme olarak sayılır."
-lore1 = "Parça başına öldürme"
 lore2 = "Tür başına günlük sınır"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36828,7 +36815,6 @@ lore1 = "Kurtarış başına yanan bonus"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "Kan Seti Üretimi"
-description = "Yan elinde saklanan bir küre bir sonraki alet ya da zırh üretiminde harcanır. Kan küresi Başyapıt'ın aralığının en üstünden belirlenmesini sağlar, 3. seviyede kesin; kemik küresi her malzemeden birini geri verir."
 lore1 = "Kan küresi: aralığın üst payı"
 usage = "Saklamak için bir Kemik Hasadı kan küresinin üstünde eğil"
 
@@ -36908,9 +36894,7 @@ condition = "XP seviyesi harcar; aynı anda tek üretim"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Yürüyen Atölye"
-description = "Golemlerinden birinin ev sandığında tutulan bir istasyonu, golem sandığa 96 blok yakınken, Taşınabilir Masalar açlığı olmadan aç. Önce üretim masası, 2. seviyeden itibaren taş kesiciler, dokuma tezgâhları ve haritacılık masaları, 3. seviyede örsler ve bileği taşları. Sandıktaki en yüksek kademeli istasyonu açar."
 lore1 = "Açılan istasyon türleri"
-usage = "Boş elle golemine eğil + sağ tıkla"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "Yarık Zanaatkârı"
@@ -36929,7 +36913,6 @@ lore1 = "Geri verilen hız"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "Koşan Tezgâh"
-description = "Koşu ortasında Taşınabilir Masadan aldığın her üretim birkaç saniyelik Zırhlanma zırhı biriktirir."
 lore1 = "Üretim başına tutulan zırh"
 lore2 = "En uzun zırh tutma"
 
@@ -36952,8 +36935,6 @@ lore1 = "Aranan sırt çantası"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "Safra Çantaları"
-description = "Taşıdığın dolu sırt çantaları seni işe yarar şekilde ağırlaştırır: topuz ya da mızrakla eğilirken her biri Ağır Çerçeve'nin geri savrulma direncine eklenir."
-lore1 = "Çanta başına geri savurma direnci"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "El Bandajları"
@@ -37056,8 +37037,6 @@ lore1 = "Sonraki vuruşta bonus yığın"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "Çaresiz Bölge"
-description = "Adrenalin'in hasarını büyütmesi gibi, canın azaldıkça Ölü Bölge'nin erişimi büyür."
-lore1 = "Düşük canda ek menzil (blok)"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "Kıvrılmış Çerçeve"
@@ -37106,7 +37085,6 @@ lore2 = "Kalkan devre dışı kalma süresi"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "Kereste Depremi"
-description = "Bir ağacın yanına topuzla çarpmak onu sarsıp dağıtır. Kütükler kesilmiş gibi kırılıp envanterine düşer ve gevşek yapraklar onlarla birlikte iner."
 lore1 = "En çok devrilen kütük"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37122,7 +37100,6 @@ lore2 = "Bulgular gösterilme süresi"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "Cep Fırçalama"
-description = "Kütle Değişimi'nin Cep formunda şüpheli kum ve çakılı daha hızlı fırçalarsın ve Arkeolog iki kez deneyebilir."
 lore1 = "Çift darbe şansı"
 lore2 = "İkinci zar şansı"
 
@@ -37152,13 +37129,8 @@ lore2 = "Ezmenin payı"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "Tohum Ezmesi"
-description = "Çime, toprağa ya da tarlaya topuz darbesi çiçeklenir: yakındaki ekinler büyür ve taşıdığın tohumlar o halkadaki boş tarlaya ekilir."
-lore1 = "Menzil (blok)"
-lore2 = "Büyüme aşaması"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "Havadan Ekim"
-description = "Tarlanın üstünde Havada Geçiş ile asılı kalırken envanterindeki tohumlar düşüp altına ekilir."
 lore1 = "Saniyede ekilen tohum"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37181,7 +37153,6 @@ lore2 = "En çok ok"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "Dayanıklı Çekiş"
-description = "Ağır Çerçeve'de sağlam durmak nişanını sabitler. Hareketsiz durdukça Ağır Çekiş'in hız cezası küçülür."
 lore1 = "Ceza azalması"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37296,7 +37267,6 @@ usage = "Ana elinde bloklarla eğilmeyi basılı tut ve zıpla"
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "Duvar İtişi"
-description = "Bir saldırganı inşa ettiğin bir duvara süren Ölü Bölge itmesi onu duvara sert çarptırır: hasar alır ve yavaşlar."
 lore1 = "Çarpma hasarı"
 lore2 = "Yavaşlık"
 
@@ -37335,7 +37305,6 @@ usage = "Süre bitmeden saate geç ve ona sağ tıkla"
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "Büyü Kırıcı"
-description = "İsabet eden bir topuz darbesi bir yaratığın zırhının her parçasındaki en yüksek büyüyü bir süre kapatır. 3. seviyede o sürede bir öldürme onlardan birini kitap olarak düşürebilir."
 lore1 = "Büyüler kalkık kalma süresi"
 lore2 = "Kitap şansı"
 
@@ -37378,7 +37347,6 @@ lore2 = "Kükürtle ek hasar"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "Deprem Sığınağı"
-description = "Sarsıntı Muhafızı'nın sağlamlığı sürdükçe patlamaları ve ateş toplarını da yumuşatır."
 lore1 = "Daha az patlama hasarı"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37594,7 +37562,6 @@ lore1 = "Direnç süresi"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "Eyere Atlayış"
-description = "Kendi atının, eşeğinin, katırının, lamanın, strider'ının ya da domuzunun üstüne düş, düşme hasarı almadan doğrudan eyere oturursun. Binek kısa bir Hız patlaması alır."
 lore1 = "Binek Hız seviyesi"
 lore2 = "Binek Hız süresi"
 
@@ -37618,8 +37585,6 @@ lore2 = "Yük şu aralıkla bir kez birikir"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "Bulut Sıyıran"
-description = "Fırlattığın kalıcı bir bulutun içinden kaymak geçerken etkisini emer. Buluttan çıktıktan sonra birkaç saniye korursun."
-lore1 = "Ek etki süresi"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "Şişeden Kaçış"
@@ -37641,8 +37606,6 @@ lore1 = "Golemin bulunduğu mesafe, blok"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "Golem Yakalayışı"
-description = "Kendi Golemancy golemlerinden birinin üstüne inmek düşüşü orada bitirir. Düşme hasarı almazsın ve golem küçük bir kısmını alır."
-lore1 = "En uzun düşüş, blok"
 lore2 = "Golemin aldığı düşme hasarı payı"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37676,7 +37639,6 @@ lore2 = "Kayma başına yaratık"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "Kemik Yuvarlanışı"
-description = "Dokunulmaz'ın yuvarlanmasına fazla uzun gelen bir düşüş yine de envanterindeki bir kemik üzerinde yuvarlanır ve kemik düşüşün bir kısmını üstlenir."
 lore1 = "Alınan düşme hasarı"
 usage = "Yere inerken eğil"
 
@@ -37809,8 +37771,6 @@ lore2 = "Atış başına şans"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "Kapı Bekçisi"
-description = "Kale Duruşu al, Kızıltaş Kumandan bağlı bloğuna sinyal gönderir; kalkanını dikmek bir kapıyı çarparak kapatabilir ya da bir işaret yakabilir."
-lore1 = "Kumanda erişimi"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "Dönen Tuğla"
@@ -37853,8 +37813,6 @@ lore1 = "Dakikada pişen blok"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "Harç Taşıyıcısı"
-description = "İkmal Hattı'nın son bloğunu dolduracak bir şeyi kalmadığında en yakın eşeğin, katırın ya da laman yanına gelir, böylece heybelerinden stok yenileyebilirsin. Sandıklı olanlar önce gelir."
-lore1 = "Çağrı menzili"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "Kulübe Avlusu"
@@ -37864,8 +37822,6 @@ lore2 = "Ayağa kalkınca Hız"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "Tebeşir Tasma"
-description = "Çizdiğin bir Tebeşir Çizgisi dairesinin içinde ayakta duran evcil hayvanların içinde kalır ve çizgiyi geçen düşmanların peşine düşer."
-lore1 = "En geniş daire, blok çapında"
 usage = "Daireni çizen Tebeşir Asası hızlı çubukta ya da ikincil elinde kalsın"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37882,7 +37838,6 @@ lore1 = "Dakikada yenileme"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "Mühürlü Damıtma Odası"
-description = "Duvarı, zemini ve çatısıyla kendi inşa ettiğin bir odanın içindeki simya standı daha hızlı demler ve iksirleri daha uzun sürer."
 lore1 = "En geniş oda"
 lore2 = "Daha hızlı demleme"
 
@@ -37918,8 +37873,6 @@ lore1 = "Hasar"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "Sinyal Oku"
-description = "Koyduğun bir hedef bloğuna isabet eden ok Kızıltaş Kumandalarını tetikler, böylece bir atış uzak bir kapıyı açabilir ya da bir makineyi başlatabilir."
-lore1 = "Bağlı bloğa erişim"
 lore2 = "İsabet başına tetiklenen kumanda"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38069,8 +38022,6 @@ lore2 = "Görüş menzili"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "Etüt Edilmiş Tuğla"
-description = "Saha Notları'nda yeni olan bir türü Tuğla Atışı ile öldürmek ganimetinden ek çekilişler düşürür."
-lore1 = "Ek ganimet çekimi"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "Zıplama Pedi"
@@ -38085,7 +38036,6 @@ lore2 = "En çok ek hasar"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "Payandalı Blok"
-description = "İsabet eden bir topuz darbesinden sonraki birkaç saniye koyduğun bloklar desteklenir: patlamalar ve pistonlar onları bir süre hareket ettiremez."
 lore1 = "Payandalanan blok"
 lore2 = "Payandalı kalma süresi"
 
@@ -38150,7 +38100,6 @@ lore1 = "Yanma süresi"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "Ghast Siperi"
-description = "Ghast Kalkanı sana yönelen bir ateş topunu yumuşattığında, sonraki 2 saniyede koyduğun bloklar bir süre patlamaya dayanıklı olur."
 lore1 = "Ayarlanan blok"
 lore2 = "Patlamaya dayanıklı kalma süresi"
 
@@ -38307,13 +38256,9 @@ lore1 = "Taşınan büyü"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "Yazılmamış Zırh"
-description = "Bir hedefe koyduğun her Parçala yığını, yığın sürdükçe zırhındaki Koruma'yı da bir seviye zayıflatır. Büyülü teçhizat baltana karşı duvar olmaktan çıkar."
-lore1 = "Yok sayılan en çok Koruma seviyesi"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "Bağlı Atış"
-description = "Büyülü bir baltayı Ruhta Dövülmüş ile Ruh Bağı'na bağla; ıskalayan fırlatılmış balta düştüğü yerde kalmak yerine bir an sonra eline geri uçar."
-lore1 = "Dönüş süresi"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "Kök Devirici"
@@ -38324,8 +38269,6 @@ usage = "Eğil ve baltayla bir kızıl ya da çarpık gövde kır"
 
 [adapt.mutated.signature.axes.nether.third]
 name = "Kömürleşmiş Kabuk"
-description = "Kabuk Post emilimi taşırken yanmak onu artık yemez ve Ghast Kalkanı'nın ateş topları ile patlamalardaki azaltması güçlenir."
-lore1 = "Patlama kesinti çarpanı"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "Kızıl Yay"
@@ -38352,8 +38295,6 @@ lore2 = "Yığın başına ezme hasarı"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "Kabuk Tahta"
-description = "Kabuk Post yığınların varken engellenen vuruşlar kalkanının dayanıklılığı yerine kabuğu yer ve harcanan kabuk kalkanını biraz onarır."
-lore1 = "Yığın başına engellenen vuruş"
 lore2 = "Yığın başına onarılan dayanıklılık"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38463,7 +38404,6 @@ lore1 = "Hamle Atışı itişinin payı"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "Devirme Darbesi"
-description = "Havada süzülen bir yaratığa balta vuruşu Havaya Yükselme etkisini bitirir ve onu yere çarpar, indiğinde hasar verir."
 lore1 = "Çarpma hasarı"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38481,7 +38421,6 @@ lore2 = "En çok sekme"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "Kemik Kabuk"
-description = "Envanterinde kemik yokken İlik Zırhı bunun yerine bir Kabuk Post yığını harcayıp ağır bir vuruşun bir kısmını onunla alabilir."
 lore1 = "Alınan vuruş payı"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38527,7 +38466,6 @@ usage = "Baltayla uzaktaki bir kütüğe doğru havaya sağ tıkla"
 
 [adapt.mutated.signature.axes.rift.third]
 name = "Yarıcı Işınlanma"
-description = "Engelleyen bir düşmana Kalkan Yaran vuruşu onu boşluğun içinden geriye ışınlar ve dengesini bozar."
 lore1 = "Geriye ışınlanan blok"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38542,8 +38480,6 @@ description = "Baltanı fırlattıktan sonraki birkaç saniye çıplak el vuruş
 lore1 = "Atıştan sonraki pencere"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "Kabuk Yumruklar"
-description = "Taşıdığın her Kabuk Post yığını yumruklarını sertleştirir, çıplak el hasarı ekler."
 lore1 = "Yığın başına hasar"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38568,8 +38504,6 @@ lore1 = "Fırlatma mesafesi, blok"
 lore2 = "Golem başına bekleme"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "Eğitilmiş İskeletler"
-description = "Kılıç tutan kemik golemler kılıç becerilerinle savaşır: Kanlı Kılıç kanatır, Zehirli Kılıç zehirler ve Diz Arkası Kesiği yavaşlatır."
 lore1 = "Kılıç adaptasyon seviyelerinin payı"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38697,7 +38631,6 @@ lore3 = "Yaylımlar arası süre"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "Golem Sıçrama Tahtası"
-description = "Kendi golemin senin için balçık bloğu sayılır: üstüne in, düşme hasarı almadan geri sekersin. O sekmeden yapılan topuz darbesi yayı düşüş sayar."
 lore1 = "Düşülen blok başına zıplama yüksekliği"
 lore2 = "Düşüş sayılan zıplama payı"
 
@@ -38796,7 +38729,6 @@ lore1 = "Nether kayalarını daha hızlı temizleme"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "Kazı Alanı Golemi"
-description = "Ev sandığında fırça olan Yıkıcı golem yakınındaki şüpheli kum ve çakılı işler, her biri için Arkeolog bonusunu bir kez dener. Blok fırçalaman için bırakılır."
 lore1 = "Arkeolog şansının payı"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38891,7 +38823,6 @@ lore2 = "Tutulan en çok deneyim puanı"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "Uykudaki Saatler"
-description = "Taşıdığın her Uykudaki Golem uyuduğu zamanı taşıdığın Şişedeki Zaman'a biriktirir."
 lore1 = "Golem başına saatte şişe zamanı"
 lore2 = "En çok biriken zaman"
 
@@ -38907,7 +38838,6 @@ lore1 = "Ender sandığında tutulan golem"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "Golem Bileği Taşı"
-description = "Erişiminde bileği taşı olan evdeki bakır golemler ev sandıklarındaki kılıçları Bileği Taşı Ritüeli gibi biler, böylece yedek kılıçların aldığında hazırdır."
 lore1 = "Keskin kalma süresi"
 lore2 = "Kılıç başına süre"
 lore3 = "Vuruş başına ek hasar"
@@ -38934,7 +38864,6 @@ lore1 = "En fazla Yavaşlık ve Zayıflık seviyesi"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "Araya Giren İşaret"
-description = "Araya Girme bir müttefik için vuruşu üstlendiğinde saldırganı işaretlersin. Ona kılıç vuruşların birkaç saniye daha çok hasar verir."
 lore1 = "İşaretliye ekstra kılıç hasarı"
 lore2 = "İşaret süresi"
 
@@ -39007,8 +38936,6 @@ lore1 = "Körlük"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "Rün Darbesi"
-description = "Siper Darbesi vurulan yaratığın silahındaki büyüleri kısa bir süre bir seviye düşürür."
-lore1 = "Zayıflama süresi"
 lore2 = "Düşürülen büyü sayısı"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39048,9 +38975,7 @@ lore2 = "Başyapıt kalkanda onarılan dayanıklılık"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "Özsu Onarımı"
-description = "Engellenen vuruşlar kalkanını çiftlikten onarabilir: onarım çıktığında envanterinden kemik tozu ya da tohum yer ve daha çok onarır."
 lore1 = "Kemik tozu başına dayanıklılık"
-lore2 = "Tohum başına dayanıklılık"
 lore3 = "Engellenen vuruşun onarım tetikleme şansı"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39078,12 +39003,10 @@ lore1 = "Harcanan kalkan dayanıklılığı"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Zincir Ustası"
-description = "Giydiğin her zincir zırh parçası kalkanının engellenen vuruşlarla kaybettiği dayanıklılığı azaltır."
 lore1 = "Parça başına daha az kalkan aşınması"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "Ortak İçki"
-description = "Bir müttefik için araya girmek yararlı iksir etkilerini de bir süre onunla paylaşır."
 lore1 = "Paylaşım süresi"
 lore2 = "Oyuncu başına paylaşımlar arası bekleme"
 usage = "Canı %40'ın altındaki bir müttefikin yakınında eğil ve engelle"
@@ -39092,11 +39015,9 @@ usage = "Canı %40'ın altındaki bir müttefikin yakınında eğil ve engelle"
 name = "Ortak Kiler"
 description = "Araya Girme ile kalkanına çektiğin hasar, Aç Kalkan'ın kendi vuruşlarını ödemesi gibi kısmen yiyeceğinden ödenir ve kalkan korunur."
 lore1 = "Yemekten ödenen hasar"
-usage = "Canı %40'ın altındaki bir müttefikin yakınında eğil ve engelle"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "Uzak Araya Girme"
-description = "Araya Girme müttefiklere yarığın içinden ulaşır. Normal menzilin çok ötesinde görebildiğin yaralı bir müttefikin vuruşundan pay alabilirsin."
 lore1 = "Ek koruma menzili, blok olarak"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39114,7 +39035,6 @@ usage = "Engellerken eğil"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "Düşüşü Yakala"
-description = "Araya Girme düşüşleri de kapsar: sen engellerken sert inen yakındaki bir müttefikin düşüşünün bir kısmı kalkanına alınır."
 lore1 = "Kalkanına binen düşme hasarı"
 lore2 = "Koruma menzili, blok olarak"
 
@@ -39177,7 +39097,6 @@ lore1 = "Dünya Zırhı artışı"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "Kovan Savunması"
-description = "Engellediğin yakın dövüş vuruşları yakındaki arıları saldırgana gönderir. Bir kez sokar ve ölmeden yuvaya uçarlar."
 lore1 = "Gönderilen arı"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39353,7 +39272,6 @@ lore2 = "Evcil hayvan başına bekleme"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "Sızan Sıçrama"
-description = "Koyduğun bir blokta kırılan, demlediğin sıçrama iksiri koyduğun bağlı blokların içine sızar. Her biri üzerinde durana etkiyi verir, böylece bir şişe inşa ettiğin bir duvarı ya da zemini kaplar."
 lore1 = "Bağlı blok"
 lore2 = "Her blokta etki süresi"
 
@@ -39382,7 +39300,6 @@ lore1 = "İyileşme gücü"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "Patina İksiri"
-description = "Şişelenmiş Çürüme sıçraması bakır golemini daha çok zırh için bir patina aşaması yaşlandırır, Şişelenmiş Acele sıçraması ise daha çok hız için onu bir aşama geri kazır. Aşama bir süre kalır."
 lore1 = "Aşama tutulur"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39399,7 +39316,6 @@ lore2 = "Daha uzun iksirler"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "Kazıcının İçkisi"
-description = "Elinde kürekle demlediğin bir Acele iksirini iç, sürdükçe Tünelci eğilmeden her kazıda oyar."
 lore1 = "En uzun oyma süresi"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39420,7 +39336,6 @@ lore1 = "Kızıltaşından eklenen süre"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "Kaplı Kenar"
-description = "Kalkan tutarken demlediğin zararlı bir iksiri iç, sana dokunmaz. Bunun yerine sonraki engellediğin vuruşlar o etkiyi saldırgana koyar."
 lore1 = "Kaplama başına engellenen vuruş"
 lore2 = "Saldırgandaki etki"
 
@@ -39448,8 +39363,6 @@ lore1 = "İçki süresi"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "Kaplı Geri Alma"
-description = "İksirlerinden birinin etkisindeki bir yaratıktan Ok Kurtarma ile geri aldığın oklar o iksirle kaplanmış olarak dönebilir."
-lore1 = "Geri alınan okun kaplı olma şansı"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "Kanlı Damıtma"
@@ -39459,7 +39372,6 @@ lore2 = "Ek can çalma iyileşmesi"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "Can Tentürü"
-description = "Demlediğin bir Şişelenmiş Yaşam'ı içmek Son Ayinler'i geri sarar ve kalan bekleme süresini kısaltır."
 lore1 = "Bekleme kesintisi"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39532,7 +39444,6 @@ lore2 = "İçki süresi"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "Çıplak Tonik"
-description = "Cam Top'un dövüştüğü gibi zırhsızken demlediğin iksirler sende daha uzun sürer."
 lore1 = "Daha uzun iksirler"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39579,7 +39490,6 @@ lore2 = "İzli öldürmelerden ganimet"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "Tuzak Yemi"
-description = "Son 10 dakikada kurduğun bir Avcı Tuzağına atılan, kendi demlediğin kalıcı bir iksir ona siner. Bir canavar tuzağı tetiklediğinde bulut çevresinde patlar."
 lore1 = "Patlama genişliği, blok olarak"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39603,7 +39513,6 @@ tide = "Gelgit İçkisi"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "Mürekkep Şişesi"
-description = "Suya düşen, demlediğin bir Körlük ya da Şişelenmiş Karanlık sıçraması Mürekkep Peçesi'nin bulutu gibi yayılır, sıçramadan geniş olur ve içindeki her canavarı kör eder."
 lore1 = "Ek genişlik, blok olarak"
 lore2 = "Körlük süresi"
 
@@ -39650,12 +39559,10 @@ lore2 = "Fırlatma gücü"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "Sıçratan Sis"
-description = "Sen ve müttefiklerin fırlattığın kalıcı bir bulutun içine inerken Lastik Ruh'taki gibi seker ve orada düşme hasarı almazsınız."
 lore1 = "Sıçrama gücü"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "Ağır İçki"
-description = "Ana elinde topuz ya da mızrak varken demlediğin bir iksiri içmek sana bir süre yavaşlama olmadan Ağır Çerçeve'nin geri savrulma direncini verir."
 lore1 = "Direniş sürer"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39672,9 +39579,7 @@ usage = "İksiri içerken eğil"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "Gölgeli Demleme"
-description = "Karanlıktaki sahip olduğun simya standları daha büyük bir Kalıcı Demleme bonusu alır."
 lore1 = "Daha büyük Usta Damıtıcı bonusu"
-lore2 = "Sayılan en parlak ışık seviyesi"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "Efsunlu Şişeler"
@@ -39688,7 +39593,6 @@ lore1 = "Kaybedilen deneyim"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "Arındıran Sıçrama"
-description = "Demlediğin bir İyileşme ya da Yenilenme sıçrama iksiri yerdeki lanetli bir eşyaya atılınca ondan Kaybolma Laneti'ni ya da Bağlanma Laneti'ni yıkayabilir."
 lore1 = "Lanet başına şans"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39758,7 +39662,6 @@ lore2 = "Zırh sürer"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "Şanslı Kazı"
-description = "Vurulduktan sonra Avcının Şansı üzerindeyken Arkeolog'un nadir ödülleri daha sık çıkar."
 lore1 = "Nadir bulgu şansı"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39802,7 +39705,6 @@ lore2 = "Arama menzili"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "İlk Ayak İzi"
-description = "Hiç ziyaret etmediğin bir biyoma inmek daha az düşme hasarına mal olur ve bir hız patlaması verir."
 lore1 = "Alınan düşme hasarı"
 lore2 = "Hız patlaması sürer"
 
@@ -39816,7 +39718,6 @@ unseen = "Senden habersiz"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "Gizli Vuruş Notları"
-description = "Bir tür için Saha Notları hasar bonusun o yaratığın hiç beklemediği vuruşlarda daha çok sayılır."
 lore1 = "Görülmeyen vuruşlarda biriken öldürme hasarı"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39967,7 +39868,6 @@ lore1 = "Malzeme şansı"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "İlk Bakış İşareti"
-description = "Bir biyoma ya da yapıya ilk ziyaret o noktayı işaretler. Bir süre oraya geri dönebilirsin."
 lore1 = "İşaret sürer"
 lore2 = "Dönüş erişimi, blok olarak"
 usage = "Saate sağ tıkla"
@@ -40011,7 +39911,6 @@ lore3 = "Kilit sürer"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "Sinyal Fişeği"
-description = "Yan elinde yayla Haritacı Sinyali yapıya doğru yanan bir işaret oku da atar ve ona yönelen bir işaret çizgisi bırakır. Bir ok harcar."
 lore1 = "Fişek sürer"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40026,7 +39925,6 @@ lore1 = "Ek Kızıl Gelgit iyileşmesi"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "Hacının Hizmetkârı"
-description = "İlk kez bulduğun her yapı türü yanında seninle içeri girecek bedava bir İskelet Hizmetkâr kaldırır. Kemik gerektirmez."
 lore1 = "Hizmetkâr sürer"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40042,7 +39940,6 @@ lore2 = "Koklayıcı yumurtası şansı"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Yerli Toprak"
-description = "Yan elinde fidan ya da tohumla Haritacı Sinyali pusulanı çevrende o bitkinin yabani yetiştiği en yakın araziye çevirir."
 lore1 = "Arama erişimi, blok olarak"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40059,7 +39956,6 @@ lore1 = "İniş çevresinde erişim"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "Atlas Dönüşü"
-description = "Boşlukta Doğan yakında güvenli bir yer bulamadığında seni dünyanın doğma noktası yerine Kâşifin Atlası'ndaki en yakın yapıya ışınlar."
 lore1 = "Yapı erişimi, blok olarak"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40144,7 +40040,6 @@ lore2 = "Alınan düşme hasarı"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "Bileme Taşı Yayı"
-description = "Botlardaki büyüleri bileği taşında soymak onları kaldırılan seviye başına bir tane olmak üzere hava atılışı olarak biriktirir. Sönmeden önce havada atıl."
 lore1 = "En fazla depolanan atılış"
 lore2 = "Kaybolma süresi"
 usage = "Havadayken eğil + salla"
@@ -40200,7 +40095,6 @@ lore2 = "Canla ödenen en fazla seviye"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "Acılı Yankı"
-description = "Acının İradesi'nin emdiği can ana elindeki büyülü kitabı doldurur."
 lore1 = "Yük adımı başına verilen yarım kalp"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40222,7 +40116,6 @@ usage = "Yedek elinde 2+ büyülü bir kitap tut ve baltayla bir kütüğe sağ 
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "Harabe Masası"
-description = "Bir yapının yakınındaki büyü masası onun hazine büyüsünü sunabilir: kadim şehrin yanında Hızlı Sinsilik, bastion yanında Ruh Hızı, iglo yanında Buzda Yürüme ya da kale yanında Onarım."
 lore1 = "Teklif başına hazine şansı"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40232,11 +40125,9 @@ lore1 = "Parça başına kitap"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "Arayan Cilt"
-description = "Onarım, Buzda Yürüme ya da Ruh Hızı gibi bir hazine kitabı bir pusulayı o büyüyü barındıran en yakın yapıyı gösteren bir göstergeye çevirir."
 lore1 = "Kitap başına pusula kullanımı"
 usage = "Kitaba tıklayıp pusulanın üstüne bırak, sonra pusulayı kullan"
 one_compass = "Bir seferde tek pusula"
-not_found = "Yakında {structure} yok"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Yemyeşil Masa"
@@ -40284,7 +40175,6 @@ lore1 = "En fazla sayılan Diken seviyesi"
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "Büyü Yumruğu"
-description = "Bileği taşında kaldırdığın bir lanet yumruğunda kalır. Sonraki yumrukların onu hedefe çevirir: Bağlanma onu yerine çiviler, Kaybolma onu gizler ve hedefini unutturur."
 lore1 = "Lanetli yumruk"
 lore2 = "Süre"
 usage = "Bileği taşı sonucunu alırken eğil"
@@ -40334,7 +40224,6 @@ lore3 = "Keskinlik başlangıç seviyesi"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "Tutulan Bilgi"
-description = "Ana elinde büyülü bir kitap varken kalkanla engellediğin vuruşlar o kitabı deneyim toplamışsın gibi doldurur."
 lore1 = "Engellenen vuruş başına sayılan deneyim"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40379,12 +40268,10 @@ usage = "Pantolon büyülerken eğil"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "Gizli Etüt"
-description = "Gölgeye Karışma seni gizlerken topladığın deneyim yan elindeki büyülü kitabı daha yüksek oranda doldurur."
 lore1 = "Gizli yük çarpanı"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "Dikenli Gölge"
-description = "Sen gizliyken seni bulup vuran yaratık Dikenler'ini ekstra güçle alır ve bir an kör olur."
 lore1 = "Diken çarpanı"
 lore2 = "Körlük süresi"
 
@@ -40447,8 +40334,6 @@ lore2 = "Vanilla en yükseğin ötesinde seviye"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "Ateşe Dayanıklı Bağ"
-description = "Ruh Bağı ya da Ruhta Dövülmüş ile bağladığın ve yakınına düşen eşyalar lavda ya da ateşte asla yanmaz."
-lore1 = "Dakikada korunan eşya"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Cehennem Ateşi Etüdü"
@@ -40553,7 +40438,6 @@ lore2 = "Yanıt veren evcil hayvan"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "Çamur Keseği"
-description = "Kesek Fırlatıcı'nın çamur ya da kil kesekleri çarptıklarına yapışır, onu yavaşlatır ve ona bir sonraki yakın dövüş vuruşunun harcadığı Avcı Odağı yığınları verir."
 lore1 = "Yavaşlık"
 lore2 = "Kesek başına odak yığını"
 
@@ -40599,8 +40483,6 @@ lore1 = "Kuyu başına ekstra taş bloğu"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "Kalkan Siperi"
-description = "Kalkanla açılan Toprak Biçimci kuyusu bir siper çukuruna dönüşür. Yukarıdan gelen atışlar kalkanın kalkıkmış gibi engellenir."
-lore1 = "Korunma süresi"
 usage = "Toprak Biçimci kuyusu açarken yedek elinde kalkan tut."
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -40615,7 +40497,6 @@ lore1 = "Telafi edilen eksik geriş"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "Nehir Yatağı Oyuğu"
-description = "Su altında açılan Toprak Biçimci kuyusu, kuyunun çevresine gömülü sandıkları ve varilleri Derin Kurtarıcı'nın işaretlemesi gibi senin için işaretler."
 lore1 = "Arama yarıçapı"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -40667,10 +40548,7 @@ lore1 = "En yüksek büyü seviyesi"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "Gömülü Lanet"
-description = "Kazdığın bir çukura gömülen lanetli bir eşya bir süre sonra arınmış olarak yukarı çıkar."
-lore1 = "Gömülü kalma süresi"
 lore2 = "Çukur başına eşya"
-usage = "Son 2 dakikada kürekle kazdığın bir çukura lanetli bir eşya at ve üstünü doldur."
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "Titan Kazıcı"
@@ -40779,7 +40657,6 @@ lore1 = "Temel buluntu şansının oranı"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "Toprak Safrası"
-description = "Üzerinde ender incisi yokken öldürücü bir vuruş, Boşluk Derisi'nin inciyle yaptığı gibi ender sandığından toprak harcayarak seni ondan uzağa ışınlar."
 lore1 = "Kurtuluş başına toprak"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -40893,7 +40770,6 @@ lore2 = "Kitap dolum hızı"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Yosunlanma Geçişi"
-description = "Spor Çiçeği yakına koyduğun blokları da eskitir: kırık taş ve taş tuğlalar yosunlanır, altlarından sarmaşıklar sarkar. Yalnızca senin koyduğun bloklar değişir."
 lore1 = "Yıpranma menzili"
 lore2 = "Sarmaşık şansı"
 
@@ -40910,7 +40786,6 @@ lore1 = "Nabız başına ekstra aşama şansı"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "Spor Bulutu"
-description = "Yan elinde kalıcı bir iksirle yapılan Spor Çiçeği, çiçeklenen zeminin üstünde o iksirin bulutunu asılı bırakır. Şişe tükenir."
 lore1 = "Bulut süresi"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -40931,7 +40806,6 @@ usage = "Eğil + netherrack üzerinde kızıl ya da çarpık mantar kullan."
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "Sürü Kılıcı"
-description = "Yan elinde çiçek varken çevrendeki arılar kılıcının hedefini takip edip onu sokar ve sokmaları Zehirli Kılıç zehrini taşır."
 lore1 = "Sürüdeki arı"
 lore2 = "Zehirli Kılıç zehir süresi oranı"
 
@@ -40994,7 +40868,6 @@ lore1 = "Koruma yayı"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "Tarla Fırıncısı"
-description = "Yedek elinde üretim masasıyla yapılan Hasat Ayı taraması ürünü yerinde pişirir: buğday ekmeğe, patates fırınlanmış patatese, pancar çorbaya (her biri bir kase). 2. seviyeden itibaren Erzakçı bir porsiyon ekler."
 lore1 = "Pişen hasat"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -41027,7 +40900,6 @@ lore2 = "Yol yarıçapı"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "Sürü Siperi"
-description = "Çiçek tutarken çevrendeki arılar seni hedef alan bir yaratığa üşüşür, onu kör eder ve seni kaybettirir."
 lore1 = "Gönderilen arı"
 lore2 = "Körlük"
 
@@ -41095,7 +40967,6 @@ lore2 = "Acele süresi"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "Kovan İşareti"
-description = "Çiçek tutarken çevrendeki arılar az önce vurduğun yaratığa saldırır, sonra sana geri döner."
 lore1 = "Gönderilen arı"
 lore2 = "Kovalama süresi"
 
@@ -41156,7 +41027,6 @@ lore1 = "Bitki başına inci şansı"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "Mezar Kompostu"
-description = "Kompost Çağlayanı çevresindeki yerdeki çürük eti, kemikleri ve Kemik Hasadı kürelerini alır. Her küre menzilindeki ekinleri büyütür."
 lore1 = "Küre başına aşama"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -41225,12 +41095,10 @@ lore1 = "Kat başına eklenen Yenilenme"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "Büyük Av Yarması"
-description = "Zirve Avcı ile bir yıkıcı, warden, demir golem ya da başka bir büyük av üzerindeki her Parçalayıcı Yarma katmanı ona karşı hasarına eklenir."
 lore1 = "Parçalama yığını başına hasar"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "Büyük Av Pusulası"
-description = "Her Şeyi Bilen en yakın vahşi yıkıcıyı, wardenı ya da yaşlı gardiyanı uzaklığı ve yönüyle bildirir."
 lore1 = "Blok olarak menzil"
 readout = "{name}: {distance} blok {bearing}"
 
@@ -41265,7 +41133,6 @@ lore2 = "Golemin kayıp canının ağırlığı"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "Sürü Çağrısı"
-description = "Yabani Büyüme ile çiçek tutarken vurulmak yakındaki arıları saldırgana gönderir."
 lore1 = "En çok gönderilen arı"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -41308,7 +41175,6 @@ lore1 = "Blok olarak bulut yarıçapı"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "Gölge Onarımı"
-description = "Görünmezken ya da bir Duman Uçuşu bulutunun içindeyken vuruştan sonraki Kan Çılgınlığı yenilenmesi bir seviye daha güçlü olur ve daha uzun sürer."
 lore1 = "Yenilenme süresi çarpanı"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -41349,7 +41215,6 @@ lore1 = "Önden vuruşu durdurma şansı"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "Dişli Muhafız"
-description = "Zirve Avcı ile bir yıkıcıyı, wardenı, demir golemi ya da başka bir büyük avı engellemek geri savrulma vermez ve kalkanını daha az aşındırır."
 lore1 = "Daha az kalkan aşınması"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -41364,7 +41229,6 @@ lore1 = "Öldürme başına dönüşen eşya"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "Şanslı Zanaat"
-description = "Bir vuruştan gelen Avcının Şansı bir süre Başyapıt şanslarını da artırır: sıradan ürettiğin teçhizat ikinci bir Başyapıt şansı alır."
 lore1 = "İkinci Başyapıt şansı"
 lore2 = "Vuruştan sonra şans süresi"
 
@@ -41459,7 +41323,6 @@ lore1 = "Kitap şansı"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "Kupa Ciltleri"
-description = "Büyük avın temiz öldürülmesi o tür av için yapılmış büyülü bir kitap bırakabilir: Wither ve ölümsüz boss'lar için Çarpma, yaşlı gardiyanlar için Saplama, geri kalanlar için Keskinlik."
 lore1 = "Kitap şansı"
 lore2 = "Kitap seviyesi"
 
@@ -41509,7 +41372,6 @@ lore1 = "Işınlanma sıfırlamaları arası süre"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "İnci Tuzağı"
-description = "Tuzağına yakalanan yaratık işaretlenir, böylece bir sonraki ender incin onu incinin düştüğü yere taşır."
 lore1 = "Etiket süresi"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -41583,8 +41445,6 @@ lore1 = "İşlenmiş düşenler"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "Kor Kereste"
-description = "Pasif: yanarken ana elindeki baltayla kırdığın kütükler ve odun bunun yerine kömür olarak düşebilir."
-lore1 = "Kömürleşen kütükler"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "Piglin Eczacısı"
@@ -41629,7 +41489,6 @@ lore1 = "Ekstra eşya şansı"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "Demirci Elleri"
-description = "Pasif: yanarken kazdığın demir, altın ve bakır cevheri ham cevher yerine külçe düşebilir. En üst seviyede kadim kalıntı netherit kırıntısı olarak düşer."
 lore1 = "Eritilen cevher"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -41693,7 +41552,6 @@ lore2 = "Isırıkla tutuşturma şansı"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "Kül Yazısı"
-description = "Pasif: yanarken ya da Ateş Yönü silahı tutarken yanan bir yaratığı öldürdüğünde, giydiği teçhizattaki en yüksek büyüyü taşıyan büyülü bir kitap düşürebilir. Yalnızca büyülü teçhizat giyen yaratıklar sayılır."
 lore1 = "Kitap şansı"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -41770,7 +41628,6 @@ lore1 = "Kafatası hasarından içilen"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "Kafatası Şişesi"
-description = "Yan elindeki kalıcı bir iksir Wither Kralı ile fırlattığın Wither kafataslarıyla gider: kafatasının çarptığı yerde bir bulut birkaç saniye içindeki her şeye etkilerini verir. Zararlı etkiler yalnızca başkalarına, yararlılar yalnızca sana ulaşır."
 lore1 = "Bulut yarıçapı"
 lore2 = "İksir süresinin oranı"
 
@@ -41810,7 +41667,6 @@ lore2 = "Ghast Kalkanı'nın oranı"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "Ghast Sığınağı"
-description = "Pasif: kalkanını kaldırdığında arkanda duran oyuncular ghast ateş toplarından ve diğer patlamalardan daha az hasar alır."
 lore1 = "Ghast Kalkanı'nın oranı"
 lore2 = "Siper menzili"
 
@@ -41833,7 +41689,6 @@ lore2 = "Patlama gücü"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "Silkelenen Wither"
-description = "Pasif: üzerindeki Wither hasarı her iptal edildiğinde, örneğin Wither Kralı'nın Wither direnciyle, sonraki birkaç okun yüklenir. Yüklü bir ok isabet ettiği yaratığa ya da oyuncuya birkaç saniye Wither verir."
 lore1 = "Yüklenen ok"
 lore2 = "İsabette Wither"
 
@@ -41904,7 +41759,6 @@ lore2 = "Evcil hayvan menzili"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Lav Pulluğu"
-description = "Cehennem Yürüyüşçüsü ile lavın üzerinde yürürken (lavda hareket seni onun üzerinden iter) kalkanını kaldır; önünde bir dalga iter, önündeki yaratıkları tutuşturur ve geri savurur. İsabet eden her dalga bir açlık puanı (yarım but) harcar."
 lore1 = "Dalga uzunluğu"
 lore2 = "Yanma süresi"
 
@@ -41936,12 +41790,10 @@ lore1 = "Yol genişliği"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "Strider Hücumu"
-description = "Pasif: bir strider'a binerken mızrak vuruşların strider ne kadar hızlı hareket ederse o kadar ekstra hasar verir, artı bonus ateş hasarı ve hedefi tutuşturur."
 lore1 = "Vuruş başına ateş hasarı"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "Strider Kapısı"
-description = "Pasif: bir strider'a binerken bir ışınlanma, örneğin bir Yarık Kapısı sıçraması (seni bağlı bir noktaya döndüren kapı eşyası), seni taşıdığında strider da seninle gelir ve yeniden eyerine inersin."
 lore1 = "En uzun taşınan sıçrama"
 
 [adapt.mutated.signature.pickaxe.architect.second]
@@ -41963,12 +41815,10 @@ lore1 = "Cevher başına süre"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "Tavlanmış Karışım"
-description = "Diğer elin hasarlı bir kazma tutarken herhangi bir iksiri, su şişeleri dahil, iç; kazma biraz dayanıklılık geri kazanır. Yalnızca Onarım Ritmi ya da Ebedi Kazma varken çalışır (kazman asla kırılmaz ve kazmak onu onarır)."
 lore1 = "Geri kazanılan dayanıklılık"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "Alevli Eritme"
-description = "Pasif: Ana Damar'ın erittiği demir, altın ve bakır cevheri (bu cevherler kazmayla kazılınca külçe düşürür) üzerinde alev tozu taşırken bir külçe daha düşürebilir. Bir alev tozu bu şekilde kazılan her birkaç cevher için yanar. İpek Dokunuşu bunu kapatır."
 lore1 = "Fazladan külçe şansı"
 lore2 = "Toz başına cevher"
 
@@ -41990,13 +41840,10 @@ lore2 = "Taranan nokta hatırlanır"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "Kitaplı Kazma"
-description = "Pasif: Servet ya da İpek Dokunuşu büyülü bir kitap taşı, bu büyülerin hiçbiri olmayan bir kazmayla kazdığın cevher onu ödünç alır. Kitap asla tükenmez."
-lore1 = "Ödünç verilen en yüksek Servet seviyesi"
 usage = "İpek Dokunuşu için kazarken eğil ya da Servet için normal kaz"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "Tamir Anlaşması"
-description = "Pasif: Ebedi Kazma, Tamir büyülü bir kazmayı kırılmaktan kurtardığında (son dayanıklılık puanında durur) çevrendeki deneyim küreleri sana çekilir; böylece Tamir onu onarmaya başlayabilir."
 lore1 = "Çekme yarıçapı"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -42012,8 +41859,6 @@ usage = "Eğilmeden ayağının altındaki bloğu kaz"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Ocak Depremi"
-description = "Pasif: kazdığın her birkaç blok Ebedi Kazma'nın kazma Direncini bir seviye artırır. Bu Direnç üzerindeyken inen her gürz ezmesi (düşerken bir gürz darbesi) sana birkaç saniye ek zırh sertliği verir, o Direncin her seviyesi için daha fazla. Sarsıntı Muhafızı'nın desteğinin üstüne biner."
-lore1 = "Direnç seviyesi başına sertlik"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "Damar Patlaması"
@@ -42050,7 +41895,6 @@ lore1 = "Hizmetkâr kalır"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "Mezar Soyguncusu"
-description = "Pasif: kazmayla kazdığın doğal bir kafa ya da kafatası, Kemik Hasadı'ndan bir kemik küresi de düşürebilir. Kaybolmadan önce al, kısa süreli rastgele güçlendirmeler kazan."
 lore1 = "Küre şansı"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -42073,15 +41917,8 @@ name = "Ocak Yumrukları"
 description = "Pasif: kazmayla kazdığın her taş ya da derin kayrak bloğu bir sınıra kadar biraz ek yumruk hasarı depolar ve son bloğundan sonra birkaç saniye saklar. Boş ele geç, sonraki vuruşun hepsini ekler."
 lore1 = "Depolanan en çok yumruk hasarı"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "Son Savuruş Elleri"
-description = "Pasif: Titan Yumrukları ile Ebedi Kazma kazmanı kırılmaktan kurtardığında (son dayanıklılık puanında durur) çıplak ellerin bir süre taşı ve derin kayrağı o kazmanın hızının bir payıyla kazar."
-lore1 = "Hızlı eller sürer"
-lore2 = "Kazmanın hızının payı"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "Kaya Kayması Hücumu"
-description = "Pasif: Titan Yumrukları ile Ebedi Kazma'nın kazma Direnci üzerindeyken (her birkaç kazılan blok onu bir seviye artırır) boş elle koşarak yumruk atmak o Direnci harcayıp hedefi senden uzağa fırlatır, harcanan her seviye için daha uzağa."
 lore1 = "Direnç seviyesi başına fırlatma mesafesi"
 lore2 = "Harcanan en çok Direnç seviyesi"
 
@@ -42133,7 +41970,6 @@ lore1 = "Canavar yaratıcı başına kupa atışı"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "Çukur Tuzağı"
-description = "Bir düşman yaratığın üzerinde durduğu bloğu kazmayla kır; onu çukura, birkaç saniye yavaşlamış hâlde düşürür. İz Sürücünün İzi ile ayrıca yaratığın üzerinde, her canda, kan izini başlatır (yalnızca senin görebildiğin parlayan bir iz)."
 lore1 = "Yavaşlama süresi"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -42148,7 +41984,6 @@ lore1 = "Çerçevelenen en çok kap"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "Söndürme Darbesi"
-description = "Pasif: suda ya da yağmurda dururken lavın yanındaki bir bloğu kazmayla kazmak, o bloğa değen lavı sana ulaşmadan obsidyene, lav akıyorsa kırık taşa çevirir."
 lore1 = "Blok başına söndürülen lav bloğu"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -42177,7 +42012,6 @@ lore1 = "Araştırma yarıçapı payı"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "Cilalı Kalıntı"
-description = "Pasif: Kâşifin Şansı ile kazmayla kazdığın her doğal kafa ya da kafatası, Kupa Parlatma'nın ödüllendirdiği türden, ayrıca bir deneyim küresi patlaması düşürür."
 lore1 = "Deneyim çarpanı"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -42190,8 +42024,6 @@ usage = "Kazmayla bir cevhere sağ tıkla"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "Kor Ocağı"
-description = "Pasif: Kor rünü (Rün Güçlendirmeleri) taşıyan golemlerinden biri yakındayken kazmayla kazdığın demir, altın ve bakır cevheri, fazladan bir külçe için daha iyi bir şansla külçeye eritilir ve külçeler doğrudan envanterine gider. İpek Dokunuşu bunu kapatır."
-lore1 = "Kor golemi menzili"
 lore2 = "Fazladan külçe şansı çarpanı"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -42203,7 +42035,6 @@ usage = "Kazmayla demir ya da bakır cevherine sağ tıkla"
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "Yedek Kazma"
-description = "Pasif: Ebedi Kazma kazmanı kırılmaktan kurtardığında (son dayanıklılık puanında durur) en yakın bakır golemin ya da Toplayıcı çekirdekli golemin ev sandığından sana en iyi yedek kazmayı getirir."
 lore1 = "Golem menzili"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -42269,8 +42100,6 @@ lore1 = "Kılıcı kurtarma şansı"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "Kupa Çentiği"
-description = "Pasif: kazmayla kazdığın her doğal kafa ya da kafatası, Kupa Parlatma'nın ödüllendirdiği türden, hızlı erişim çubuğundaki Yadigâr Kılıç için öldürme sayılır (bir örste adlandırılıp her birkaç öldürmede güçlenen bir kılıç)."
-lore1 = "Kafa başına eklenen öldürme"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "Madencinin Siperi"
@@ -42285,8 +42114,6 @@ lore1 = "Dakikada yakalanan düşen blok"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "Taş Sağlamlığı"
-description = "Pasif: Ebedi Kazma'nın kazma Direnci ilk seviyesinin üzerine çıktığında (her birkaç kazılan blok onu bir seviye artırır) kaldırdığın kalkanı devre dışı bırakan bir balta darbesi onu daha kısa süre devre dışı bırakır."
-lore1 = "Kalkan daha erken geri gelir"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "Damardan Bloğa"
@@ -42309,11 +42136,6 @@ name = "Cevher Tazısı"
 description = "Pasif: bir kazmayla bir cevher kazdığında en yakın evcil kurdun o cevherin yakındaki en yakın diğer bloğuna koşar ve oturur, ve o cevher birkaç saniye, kayanın içinden bile, senin için parlar."
 lore1 = "Cevher arama yarıçapı"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "Yük Laması"
-description = "Pasif: envanterinde yer yokken kazmayla kazdığın blokların düşenleri yakınındaki evcil lamanın yanına taşınır; orada kaybolmadan seni bekler ve yalnızca sen alabilirsin."
-lore1 = "Lama menzili"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "Ritim Onarımı"
 description = "Pasif: Ebedi Kazma kazarken kazmanı her onardığında en yakın yaralı evcil hayvanın biraz iyileşir."
@@ -42327,7 +42149,6 @@ usage = "Yedek elinde kalkanla kıpırdamadan eğil"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "Darbe Atışı"
-description = "Siper Darbesi'nden kısa süre sonra bırakılan ok tam gerilmiş atış olarak uçar ve isabet ettiğinde Yüzücüler darbe vurduğun yaratığı kaldırır."
 lore1 = "Darbeden sonraki pencere"
 lore2 = "Kaldırma gücü"
 
@@ -42383,8 +42204,6 @@ description = "Kendi atın dörtnala koşarken atılan oklar onun hızının bir
 lore1 = "Tam hızda ek hasar"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "Gözcü Papağan"
-description = "Papağanın omzundan inmiş ve yakındayken, yayını gerdiğinde göremediğin düşmanların dış çizgisi görünür."
 lore1 = "Çerçeve menzili"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -42395,7 +42214,6 @@ lore2 = "Sekme başına hasar"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "Çivilenmiş"
-description = "Tuzak Oku'nun çivilediği, koyduğun bir bloğa yaslanmış duran bir yaratığa ok isabeti onu duvara çakar. Bir an hiç hareket edemez."
 lore1 = "Çivilenme süresi"
 lore2 = "Aynı hedef yeniden, şu süreden sonra"
 
@@ -42414,7 +42232,6 @@ usage = "Yedek elinde iksirle yayı tam ger"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "Parçalayan Atış"
-description = "Senin ya da bir cadının sıçrayan iksirini havada vur, o noktada daha geniş bir bulutla patlar."
 lore1 = "Sıçrama yarıçapı çarpanı"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -42441,12 +42258,9 @@ lore2 = "Uzak menzilde kitap şansı çarpanı"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "Koruma Kırıcı"
-description = "Delici oklar Koruma'nın içinden zırh çıplakmış gibi geçer. Hedefin giydiği her Koruma seviyesi hasarı azaltmak yerine hasar ekler."
-lore1 = "Koruma seviyesi başına hasar"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "Yeniden Atış"
-description = "Bir büyü masasına isabet eden tam gerilmiş ok, Teklif Yenileme gibi aynı lapis ve seviyeler karşılığında tekliflerini senin için yeniden karıştırır."
 lore1 = "Sana en uzak masa"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -42610,7 +42424,6 @@ usage = "Gerili yayla bir yaratığı süz"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "Fırça Atışı"
-description = "Şüpheli kum ya da çakıla atılan ok onu Arkeolog şanslarıyla anında fırçalar ve Getiren Atış buluntuyu sana getirir."
 lore1 = "Nadir buluntu şansı"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -42633,18 +42446,14 @@ lore2 = "Ek hasar"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "Çalı Oku"
-description = "Çime, toprağa ya da tarlaya saplanan ok envanterindeki bir tatlı meyveyi kullanarak oraya bir tatlı meyve çalısı diker. İçine yakalanan yaratıklar her çalıdaki gibi yavaşlar ve yaralanır."
-lore1 = "Çalı büyüme aşaması"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "Polen Oku"
-description = "Ok düştüğü yerde polen olarak patlar ve çevresindeki ekinleri büyütür."
 lore1 = "Büyüme yarıçapı"
 usage = "Yedek elinde çiçekle ateş et"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "Korkuluk Duruşu"
-description = "Tarla üzerinde dururken attığın oklar daha hızlı uçar, böylece kendi tarlanı koruyabilirsin."
 lore1 = "Ek ok hızı"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -42660,7 +42469,6 @@ lore1 = "Hedef yanar"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "Altın Atış"
-description = "Piglin sana külçe verilmiş gibi takas yapar. Getiren Atış sonucu sana getirir."
 lore1 = "Atış başına külçe"
 usage = "Yedek elinde altın külçe tutarken bir piglini vur"
 
@@ -42693,7 +42501,6 @@ lore1 = "Yavaşlama süresi"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "Hokkabaz Atışı"
-description = "Tuzak Oku'nun kaldırdığı hedef düşen savuruşuna açıktır: Kızıl Kasırga'nın ardındaki darbe olan kritik kılıç vuruşları ona ek hasar verir."
 lore1 = "Ek hasar"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -42708,7 +42515,6 @@ lore1 = "Kırılma başına ender sandığından alınan kalkan"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "Ok Deposu"
-description = "Kalkanının durdurduğu oklar ve üçlü mızraklar düşmek yerine ender sandığına çekilir."
 lore1 = "Blok olarak çekme menzili"
 lore2 = "Üçlü mızrakların da çekildiği seviye"
 
@@ -42884,8 +42690,6 @@ lore2 = "Blok olarak golem menzili"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "Cevher Etiketi"
-description = "Bir cevheri sade bir ender incisiyle işaretle, sonra cevheri uzaktan kazmak ve ganimetini sana çekmek için fırlat; Otomatik Eritme senin için çalışıyorsa eritilmiş olarak."
-lore1 = "En uzak etiketli cevher (blok)"
 usage = "Ender incisiyle bir cevhere eğilerek vur, sonra fırlat."
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -42895,7 +42699,6 @@ lore1 = "Varışta tutulma"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "Çıpa Yarığı"
-description = "Boşlukta Doğan seni elinde topuzla Havaya Yükselme'den düşürdüğünde düşüş bir Meteor Ritmi dalışına dönüşür ve iniş, ne kadar düştüysen çevrendeki zemini o kadar sert ezer."
 lore1 = "Sayılan en çok düşüş bloğu"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -42945,9 +42748,6 @@ lore2 = "Çalışan üreticiler"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "Kurtarma Anahtarı"
-description = "Batık bir sandığı ya da fıçıyı bir Emanet Anahtarıyla bağla ve yüzeyden aç."
-lore1 = "Blok olarak bağlama menzili"
-usage = "Sandığa bakarken bir Anahtar ile suya eğil + sol tıkla."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Uzak Kargo"
@@ -43047,7 +42847,6 @@ lore1 = "Görünmezlik süresi"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "Koro Kaçışı"
-description = "Ender incin yokken Boşlukta Doğan bunun yerine koro meyvesi harcayabilir."
 lore1 = "Kurtuluş başına koro meyvesi"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -43169,7 +42968,6 @@ usage = "Yedek elinde kalkan tut ve Su Jeti kullan"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "Jet İzi"
-description = "Su Jeti demlerini de taşır. Yanından jetle geçtiğin oyuncular, demleyip içtiğin iksirlerin yararlı etkilerinin bir kopyasını kısa bir süre alır."
 lore1 = "Kopyalar sürer"
 lore2 = "Paylaşılan etkiler"
 
@@ -43230,7 +43028,6 @@ lore1 = "Fazladan balık şansı"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "Derin Misina"
-description = "Y 0'ın altında balık tutarken avlar ham demir, altın ya da bakır, lapis ya da nadiren elmas çıkarabilir; Ana Damar ile ham cevherler külçe olarak çıkar."
 lore1 = "Bonus atışlarda cevher payı"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -43312,7 +43109,6 @@ lore1 = "Tutulma süresi"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "Gök Gürültüsü Atılımı"
-description = "Yağmurda bir yaratığın 2 blok yakınında biten Hava Atılışı onun üstüne Fırtına Darbesi yıldırımı indirir."
 lore1 = "Fırtına Darbesi hasarı"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -43367,7 +43163,6 @@ lore1 = "Kalıntı şansı"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "Dalış Çanı"
-description = "Su altında sana bağlı bir demir golemin 3 blok yakınında durmak, Organik Oksijen Tankı havayı golemden çekiyormuş gibi havanı doldurur."
 lore1 = "Saniyede yenilenen hava kabarcığı"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -43600,7 +43395,6 @@ lore2 = "Halka durma süresi"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "Katkılı Duman"
-description = "Duman Topu buluta bir kalıcı iksir karıştırır. İçinde kör olan yaratıklar onun etkisini de alır. Atış başına bir iksir."
 lore1 = "İksir süresinden pay"
 usage = "Diğer elinde kalıcı bir iksir tut."
 
@@ -43612,12 +43406,9 @@ usage = "Yedek elinde barut tut."
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "Veba Dumanı"
-description = "Zehir ya da Solma bir Duman Topu bulutunun içinde yayılır: onu taşıyan bir yaratık buluttaki diğer her yaratığa bulaştırır, top başına bir kez."
-lore1 = "Yayılan etki süresi"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "Atılma Vuruşu"
-description = "Görünmezken, bir hava atılışından ya da duvarı bırakmaktan sonraki 1 sn içinde indirilen vuruş, can sınırından büyük yaratıklarda bile Ölüm İşareti gibi anında öldürür."
 lore1 = "Ölüm İşareti can sınırı şuna yükselir"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43649,7 +43440,6 @@ lore2 = "Aldığın malzemelerden pay"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "Çalınan Desen"
-description = "Bir yağmacıya, savunucuya ya da piglin'e görünmeden vuruş silahının kalıbını çalabilir. O silahı bir sonraki üretişin malzemelerinin bir kısmını geri verir."
 lore1 = "Görülmemiş vuruş başına şans"
 lore2 = "Geri verilen malzemelerden pay"
 
@@ -43697,13 +43487,10 @@ lore2 = "Çekiş başına azami düşürme"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Taşma Kapması"
-description = "Envanterin doluyken Eşya Kapma yakaladığını en yakın Toplayıcı golemine gönderir, golem onu eve götürür. Yalnızca eğilirken: eşyalar golemin ayaklarına düşer ve çalışan bir Toplayıcı onları eve götürür."
 lore1 = "Toplayıcı golem menzili (blok)"
-usage = "Envanterin doluyken eğil"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Lav Kapması"
-description = "Eğilirken Eşya Kapma ganimeti yanmadan önce lavdan ve ateşten çeker."
 lore1 = "Lav ve ateş üzerindeki menzil (blok)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43723,8 +43510,6 @@ lore1 = "Cevher menzili (blok)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "Sessiz Oduncu"
-description = "Gölgeye Karışma seni gizlerken baltayla kestiğin kütükler örtünü bozmaz ve düşen odun kimseyi uyarmaz."
-lore1 = "Çömelme başına kütük"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "Gölge Taraması"
@@ -43809,12 +43594,10 @@ lore1 = "Eğilerek uzaklaşılacak blok"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "Kör Nokta"
-description = "Celladın Kılıcı seni görmemiş bir yaratığı canının daha yüksek bir payında alır."
 lore1 = "Düşük can eşiğine eklenen"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "Kırık Kılıç"
-description = "Kılıcın dövüşte kırıldığında ya da elinden çıktığında yumrukların hazır kalkar: Kombo Zinciri üzerinde yığınlarla başlar."
 lore1 = "Başlangıç kombo yığını"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43880,8 +43663,6 @@ lore1 = "Geri gelen can (yarım kalp)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "Tuğla Savuşturma"
-description = "Bir saldırgan savururken aranıza blok koymak vuruşu engelleme olarak alır ve Karşı Saldırı Fırsatı'nı hazırlar."
-lore1 = "Yerleştirme fırsatı"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "Ok Karşı Saldırısı"
@@ -43941,7 +43722,6 @@ lore2 = "Yağ kılıçta sürer"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "Bilenmiş Eklemler"
-description = "Bileği Taşı Ritüeli parmak eklemlerini de biler: kılıç keskin kaldıkça Demir Yumruklar daha sert vurur."
 lore1 = "Yumruk hasarı"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43999,7 +43779,6 @@ lore1 = "Zemin yanar"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "Lav Atılışı"
-description = "Lavın üstünden yapılan Atılma Darbesi seni uzun bir adım ve Ateş Direnci ile karşıya taşır ve botların öbür tarafa basar."
 lore1 = "Geçilen en geniş lav"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44140,7 +43919,6 @@ lore2 = "Yumruk hasarından pay"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "Akan Yazı"
-description = "Bir Kılıç Akışı serisi vurulmadan bittiğinde yığınları yan elindeki büyülü kitaba Bilginin Yankısı yükü olarak dökülür."
 lore1 = "Yığın başına şarj"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44210,7 +43988,6 @@ lore2 = "Ganimet çevirme şansı"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "Lama Topçusu"
-description = "Lamaların senin vurduğun ya da sana zarar veren her şeye tükürür. Tükürük Çivileyen Atış'ını, 3. seviyede Yüzücüler'i de taşır."
 lore1 = "Lama başına tükürükler arası süre"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44436,13 +44213,11 @@ lore1 = "Getirilen en uzak öldürme, blok olarak"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "Kalıntı Tazısı"
-description = "Boştaki bir kurdun yakındaki şüpheli kumu ve çakılı koklayıp bulur, kazar ve Arkeolog'un bulacağı şeyi sana getirir."
 lore1 = "Koklama yarıçapı"
 lore2 = "Kazılar arası süre"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "Lav Getirmesi"
-description = "Boştaki kurtların düşmüş bir eşya için lava girer ve onu getirir, bunu yaparken sıcaktan korunurlar. Peşine düştükleri eşya yanmaz."
 lore1 = "Getirme menzili"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44676,9 +44451,6 @@ lore2 = "Sürükleme sürer"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "Lanetli Cemaat"
-description = "Pasif: giydiğin zırhtaki her Bağlanma Laneti ya da Yok Olma Laneti, Kızıl Gelgit'in saldırganları daha sert cezalandırmasını sağlar. Sana vuran yaratık ya da oyuncu ekstra can kaybeder, onu sen kazanırsın ve ekstra diken hasarı alır, her lanet için daha fazla."
-lore1 = "Lanet başına daha çok emilim"
-lore2 = "Lanet başına diken hasarı"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "Dikenli Dönüş"
@@ -44725,8 +44497,6 @@ lore1 = "Isırılan yaratıklara menzil"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "Balık Kemikleri"
-description = "Pasif: suda ya da yağmurdayken bir darbe sana isabet ettiğinde ve Ölümsüz için kemiğin kalmadığında (o ağır bir darbenin bir kısmını emmek için bir kemik harcar), bunun yerine bir çiğ morina ya da somon harcanır ve darbenin bir kısmını emer."
-lore1 = "Balık başına bir kemiğin emilim payı"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "Gelgit Acısı"
@@ -44756,7 +44526,6 @@ lore2 = "Azami biriken düşme"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "Yarıkla Emilen"
-description = "Pasif: Kızıl Gelgit'in emişi sana zarar verenden can alır ve sana verir. Bir yaratık ya da oyuncu sana vurduğunda, menzildeyse taşıdığın Ender Etiket Kilidi incisinde tutulan yaratıktan da emer (ender incisiyle bir yaratığa eğil + sol tıkla)."
 lore1 = "Emildiği blok uzaklığı"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44766,8 +44535,6 @@ lore1 = "Saniyede kaybedilen can"
 lore2 = "İz sürer"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "Ruh Toprağı Emici"
-description = "Pasif: ruh kumunun ya da ruh toprağının üzerinde dururken, verdiğin hasar Kızıl Gelgit'in iyileşmesine (verdiğin tüm hasarın bir payını can olarak geri verir) ek olarak fazladan bir pay kadar seni iyileştirir, saniye başına kendi sınırıyla."
 lore1 = "Daha çok emici iyileşmesi"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44806,10 +44573,7 @@ lore2 = "Öldürme başına silinen geciktirilmiş hasar"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "Dikilen Kafatası"
-description = "Yan elinde Wither iskeleti kafatasıyla kaldırılan iskelet hizmetkâr kafatasını takar, kafatası tükenir, daha çok hasar verir ve 3. seviyeden itibaren vuruşları Solma da verir."
 lore1 = "Ek hasar"
-lore2 = "Vuruşta Wither"
-usage = "Yedek elinde Wither iskeleti kafatasıyla, kemiklerle eğil + sağ tıkla"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "Kemik Kazıcılar"
@@ -44844,7 +44608,6 @@ usage = "Yedek elinde büyülü kitapla, kemiklerle eğil + sağ tıkla"
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "Düşen Hizmetkâr"
-description = "Düşerken kaldırılan iskelet hizmetkâr birkaç blok önüne iner. Birkaç saniye içindeki bir sonraki yakın dövüş vuruşun da düşerken inerse o hizmetkârın çevresindeki düşman yaratıklar hasarından pay alır."
 lore1 = "Vuruşundan pay"
 usage = "Düşerken kemiklerle eğil + sağ tıkla"
 
@@ -44855,7 +44618,6 @@ lore1 = "Taşınan menzilli etki"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "İnci Mezarı"
-description = "Ender incin hâlâ havadayken kaldırılan iskelet hizmetkâr ayaklarının dibinde kalmak yerine incinin düştüğü yere gider."
 lore1 = "Atış başına hizmetkâr"
 usage = "Bir ender incisi fırlat, sonra o yere inmeden kemiklerle eğil + sağ tıkla"
 
@@ -44872,9 +44634,7 @@ lore1 = "Senden hizmetkâr menzili"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "Demirle Yükseltilen"
-description = "Yan elinde Zanaatkârın Asası varken golemlerinden birine bakarak kaldırılan iskelet hizmetkâr o golemin yanında belirir ve seni takip etmek yerine orada nöbet tutar."
 lore1 = "Golem menzili"
-usage = "Yedek elinde Zanaatkârın Asası varken golemine bakarak kemiklerle eğil + sağ tıkla"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "Tarla İşçileri"
@@ -44883,9 +44643,7 @@ lore1 = "Menzil"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "Wither Hizmetkârları"
-description = "Yan elinde Wither iskeleti kafatasıyla kaldırılan iskelet hizmetkâr kafatasını takar, kafatası tükenir, ve her vuruşu birkaç saniye Solma verir."
 lore1 = "Vuruşta Wither"
-usage = "Yedek elinde Wither iskeleti kafatasıyla, kemiklerle eğil + sağ tıkla"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "Sessiz Hizmetkârlar"
@@ -44899,9 +44657,6 @@ lore1 = "Hedef başına zırh sıyırma yığını"
 lore2 = "Kalkanları düşürür"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "Kalkan Kıran Alkış"
-description = "Şok Dalgası Alkışı yaratıkları kalkık kalkanlarının içinden iter ve kalkanları bir baltanın yapacağı gibi devre dışı bırakır."
-lore1 = "Kalkanlar şu süre kapalı"
 usage = "Eğil ve havaya yumruk at"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44953,8 +44708,6 @@ lore1 = "Ateş Direnci süresi"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "Yankesici Dürtüşü"
-description = "Yaratığın beklemediği bir vuruştan gelen bitirici silahsızlandırma, düşen eşyayı doğrudan envanterine koyabilir."
-lore1 = "Cebe indirme şansı"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "Sinir Vuruşu"
@@ -44981,7 +44734,6 @@ lore1 = "Saniyede depolanan kalp"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "Veba Alkışı"
-description = "Şok Dalgası Alkışı konisindeki yaratıklardaki Zehir ve Solma'yı içindeki diğer her şeye yayar."
 lore1 = "Yayılan sürenin payı"
 usage = "Eğil ve havaya yumruk at"
 
@@ -45062,7 +44814,6 @@ lore2 = "Gereken kapalı yan, çatı dahil"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "Çalınan Tonik"
-description = "Koşu yumruğu hedeften yararlı bir etkiyi söküp kalan süresiyle sana koyar. Kalıcı Demleme aldığın her şeyi uzatır."
 lore1 = "Alınan azami süre"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45072,7 +44823,6 @@ lore1 = "Kaç kat hızlı"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "Rüzgâr Dozu"
-description = "Şok Dalgası Alkışı kalıcı bir iksir bulutunu konisi boyunca ileri üfler. Fırlattığı yaratıklar bulutun etkisini yanlarında taşır."
 lore1 = "Etki taşınma süresi"
 usage = "Eğil ve havaya yumruk at"
 
@@ -45088,19 +44838,13 @@ lore1 = "Kaç kat hızlı"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "Soyan Darbe"
-description = "Kırılmaz Kombo'nun bitiricisi bir yaratığın elinden büyülü bir eşya düşürdüğünde, en yüksek büyüsü yanına kitap olarak düşebilir."
-lore1 = "Şans"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "Nakavt Bilgisi"
-description = "Büyülü teçhizat giyen bir yaratığı öldüren koşu yumruğu, o teçhizat için Gizemli Emme deneyimini ayaklarının dibine bir kez daha düşürür."
-lore1 = "Deneyim çarpanı"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "Yazılmamış Kavrayış"
-description = "Yüksek Kırılmaz Kombo yığınlarına ulaş, bir sonraki yumruğun hedefin tuttuğu silahtan en yüksek büyüyü bir süre söker. Seninle sade bir silahla savaşır."
 lore1 = "Gereken kombo yığını"
-lore2 = "Kaldırılma süresi"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "Düşen Alkış"
@@ -45127,8 +44871,6 @@ lore2 = "Duvar sekmesi"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "Ok Yakalama"
-description = "Gelen okları çıplak ellerinle yakala. Ok envanterine gider."
-lore1 = "Yakalama menzili"
 usage = "Gelen bir oka boş ellerle yumruk at"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45148,8 +44890,6 @@ lore1 = "Blok olarak ek menzil"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "Kılıç Yakalama"
-description = "Kırılmaz Kombo'nun bitiricisi bir yaratıktan kılıç düşürdüğünde boş ana eline gelebilir. Onunla ilk vuruşun, hedefin canı ne olursa olsun bir Celladın Kılıcı vuruşudur."
-lore1 = "Yakalama şansı"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "Elden Kabzaya"
@@ -45228,7 +44968,6 @@ usage = "Bir ağacın dibine boş elle yumruk at"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "Çalınan El Baltası"
-description = "Baltayı düşüren Kırılmaz Kombo bitiricisi onu Fırlatma Baltası vuruşu olarak doğrudan sahibine geri savurur."
 lore1 = "Hasar"
 
 [adapt.mutated.signature.unarmed.axes.third]

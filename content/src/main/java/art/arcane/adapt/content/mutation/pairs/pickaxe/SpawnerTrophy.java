@@ -77,7 +77,7 @@ public final class SpawnerTrophy extends PairAbility<SpawnerTrophy.Config> {
   @ConfigDescription("Spawners broken with a pickaxe also drop the trophy materials of their mob.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Trophy rolls per spawner at levels 1, 2 and 3.", impact = "Higher values drop more materials.")
-    int[] rollsByLevel = {1, 2, 3};
+    int[] rollsByLevel = {2, 4, 6};
     @ConfigDoc(value = "Most items one roll drops.", impact = "Higher values drop bigger stacks.")
     int maxPerRoll = 3;
   }

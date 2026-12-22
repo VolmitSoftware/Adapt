@@ -2,12 +2,14 @@ package art.arcane.adapt.content.mutation.pairs.swords;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.skill.SkillSeaborne;
+import art.arcane.adapt.platform.value.Id;
+
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,6 +29,14 @@ class BrineRiposteTest {
   @AfterEach
   void stop() {
     swords.close();
+  }
+
+  @Test
+  void theCurrentHoldsAMobEvenOnDryGround() {
+    swords.ability(3);
+    swords.armByBlock();
+    swords.hit(swords.zombie, 4D);
+    assertThat(swords.zombie.effect(Id.minecraft("slowness")).durationTicks()).isEqualTo(80);
   }
 
   @Test

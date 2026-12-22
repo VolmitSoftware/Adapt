@@ -4,13 +4,23 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.crafting.CraftingPairCues;
 import art.arcane.adapt.content.adaptation.crafting.upgraded.GrandArtisan;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.RegistryKind;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.InventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -23,6 +33,7 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -45,6 +56,8 @@ public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
   private static final int MATERIAL_SLOT = 2;
   private static final int RESULT_SLOT = 3;
   private static final Id BOOK = Id.minecraft("enchanted_book");
+  /** The enchantment the level 3 raise lifted on a piece; present on a piece that was raised, which is raised once. */
+  private static final DataKey<String> RAISED = DataKey.adapt("etched_raised", DataCodecs.STRING);
   static final Id RECIPE = Id.adapt("crafting-etched-reforge");
   private static final List<String> TIERS = List.of("wooden", "stone", "iron", "golden", "diamond", "netherite", "copper",
       "leather", "chainmail");
@@ -122,36 +135,46 @@ public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
 
   /** The gear with the book written onto it, or null when the three inputs are not an etched reforge. */
   @Nullable ItemRef etched(ItemRef book, ItemRef gear, ItemRef material, int level) {
+    Etching etching = etching(book, gear, material, level);
+    return etching == null ? null : etching.item();
+  }
+
+  /** The reforge of the three inputs: the gear it makes and the enchantments written at the book's own levels. */
+  private @Nullable Etching etching(ItemRef book, ItemRef gear, ItemRef material, int level) {
     if (book == null || !BOOK.equals(book.type()) || book.storedEnchantments().isEmpty() || gear == null || gear.isEmpty()
         || gear.amount() != 1 || material == null || material.isEmpty()
         || !GrandArtisan.reforgeMaterial(gear.type(), material.type())) {
       return null;
     }
-    List<Map.Entry<Id, Integer>> written = new ArrayList<>(book.storedEnchantments().entrySet());
-    written.sort(Map.Entry.<Id, Integer>comparingByValue().reversed());
+    List<Map.Entry<Id, Integer>> offered = new ArrayList<>(book.storedEnchantments().entrySet());
+    offered.sort(Map.Entry.<Id, Integer>comparingByValue().reversed());
     ItemRef etched = gear.copy();
     int limit = byLevel(getConfig().enchantmentsByLevel, level);
-    int added = 0;
-    for (Map.Entry<Id, Integer> enchantment : written) {
-      if (added >= limit) {
+    List<Map.Entry<Id, Integer>> written = new ArrayList<>();
+    for (Map.Entry<Id, Integer> enchantment : offered) {
+      if (written.size() >= limit) {
         break;
       }
       if (!AdaptApi.platform().host().items().canEnchant(enchantment.getKey(), etched) || conflicts(etched, enchantment.getKey())) {
         continue;
       }
       etched.setEnchantment(enchantment.getKey(), Math.max(enchantment.getValue(), etched.enchantmentLevel(enchantment.getKey())));
-      added++;
+      written.add(enchantment);
     }
-    if (added == 0) {
+    if (written.isEmpty()) {
       return null;
     }
-    if (level >= 3 && Forging.isMasterwork(etched)) {
-      raiseLowest(etched);
-    }
-    return etched;
+    boolean raised = level >= 3 && Forging.isMasterwork(etched) && !etched.data().has(RAISED) && raiseLowest(etched);
+    return new Etching(etched, written, raised);
   }
 
-  private void raiseLowest(ItemRef gear) {
+  /** The level {@code enchantment} had before an Etched Reforge raised it; {@code level} for a piece it never raised. */
+  public static int unraised(ItemRef item, Id enchantment, int level) {
+    String raised = item.data().get(RAISED);
+    return raised != null && raised.equals(enchantment.toString()) ? Math.max(1, level - 1) : level;
+  }
+
+  private boolean raiseLowest(ItemRef gear) {
     Map<String, Integer> caps = new LinkedHashMap<>();
     for (String entry : getConfig().maxLevels) {
       String[] parts = entry.split(":");
@@ -166,9 +189,12 @@ public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
         lowest = enchantment;
       }
     }
-    if (lowest != null) {
-      gear.setEnchantment(lowest.getKey(), lowest.getValue() + 1);
+    if (lowest == null) {
+      return false;
     }
+    gear.setEnchantment(lowest.getKey(), lowest.getValue() + 1);
+    gear.data().set(RAISED, lowest.getKey().toString());
+    return true;
   }
 
   private static boolean conflicts(ItemRef gear, Id candidate) {
@@ -196,8 +222,9 @@ public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
     PlayerRef player = use.player();
     ItemRef preview = context(ItemRef.class);
     InventoryRef top = player.openMenuInventory();
-    if (preview == null || top == null
-        || etched(top.item(TEMPLATE_SLOT), top.item(GEAR_SLOT), top.item(MATERIAL_SLOT), use.level()) == null) {
+    Etching etching = preview == null || top == null ? null
+        : etching(top.item(TEMPLATE_SLOT), top.item(GEAR_SLOT), top.item(MATERIAL_SLOT), use.level());
+    if (etching == null) {
       return Outcome.MISSED;
     }
     ItemRef nothing = AdaptApi.platform().host().items().empty();
@@ -208,8 +235,18 @@ public final class EtchedReforge extends PairAbility<EtchedReforge.Config> {
     top.setItem(MATERIAL_SLOT, material.amount() > 1 ? material.copyWithAmount(material.amount() - 1) : nothing);
     top.setItem(RESULT_SLOT, nothing);
     previews.remove(player.uuid());
-    Refunds.give(player, preview.copy());
-    return Outcome.INSTANT;
+    ScribedLibrary.learn(player, etching.written());
+    Refunds.give(player, etching.item().copy());
+    Loc table = player.openMenuLocation();
+    Loc at = table == null ? player.location() : table.add(0.5D, 0.5D, 0.5D);
+    cue(at, new FxCue(CraftingPairCues.ETCHED_REFORGE, FxArgs.builder().integer("count", etching.written().size())
+            .flag("raised", etching.raised()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter fx) -> fx.particle(Particles.ENCHANT, 18, 0, 0.6D, 0, 0.4D, 0.3D)
+            .sound(Sounds.BLOCK_ANVIL_USE, 0.5F, 1.4F));
+    return Outcome.QUIET;
+  }
+
+  private record Etching(ItemRef item, List<Map.Entry<Id, Integer>> written, boolean raised) {
   }
 
   @ConfigDescription("A reforge at a smithing table with an enchanted book in the template slot writes the book's enchantments onto the gear.")

@@ -68,6 +68,20 @@ class LeapFrogTest {
     assertThat(horse.velocity().y()).isZero();
   }
 
+  @Test
+  void anAimedAirDashSendsTheWolfOnFoot() {
+    learn(3);
+    AgilityMob wolf = AgilityMob.at(bench, "wolf", 1.5D, 0.5D);
+    wolf.trait(EntityTrait.TAMEABLE);
+    wolf.setTameOwner(bench.player.uuid());
+    AgilityMob target = AgilityMob.at(bench, "zombie", 0.5D, 6.5D);
+    AgilityParents.sprintJump(bench);
+    AgilityParents.leftClickAir(bench);
+    assertThat(wolf.target()).isSameAs(target);
+    assertThat(wolf.velocity().z()).isPositive();
+    assertThat(wolf.velocity().y()).isPositive();
+  }
+
   private AgilityMob ride() {
     AgilityMob horse = AgilityMob.at(bench, "horse", 0.5D, 0.5D);
     horse.trait(EntityTrait.VEHICLE);

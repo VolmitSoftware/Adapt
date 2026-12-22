@@ -133,14 +133,14 @@ public final class SurveyBurrow extends PairAbility<SurveyBurrow.Config> {
   @ConfigDescription("A Burrow shaft runs on as a sloping tunnel toward the nearest underground structure.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Length of the sloping tunnel at levels 1, 2 and 3, in blocks.", impact = "Higher values dig farther toward the structure.")
-    int[] lengthByLevel = {6, 10, 16};
+    int[] lengthByLevel = {10, 16, 24};
     @ConfigDoc(value = "Chunks around the shaft searched for structures.", impact = "Higher values find farther structures at a small cost.")
     int chunkRadius = 3;
     @ConfigDoc(value = "Blocks above the world floor the tunnel never cuts below.", impact = "Higher values keep tunnels farther from the bottom.")
     int safeFloorMargin = 16;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 20_000L, 15_000L};
+      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
     }
   }
 }

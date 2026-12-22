@@ -49,21 +49,21 @@ class LastLessonTest {
     bench.player.setHealth(5D);
 
     bench.kit.hit(bench.player, zombie, 10D, false);
-    assertThat(bench.player.health()).isCloseTo(8D, within(1.0E-6D));
+    assertThat(bench.player.health()).isCloseTo(9D, within(1.0E-6D));
 
     bench.kit.hit(bench.player, zombie, 10D, false);
-    assertThat(bench.player.health()).isCloseTo(8D, within(1.0E-6D));
+    assertThat(bench.player.health()).isCloseTo(9D, within(1.0E-6D));
   }
 
   @Test
-  void theTopLevelHealsHalf() {
+  void theTopLevelHealsSeventyPercent() {
     bench.ability("discovery", "swords", AbilitySlot.SECOND, 3);
     DiscoveryBench.nearlyFatal(bench);
     bench.player.setHealth(5D);
 
     bench.kit.hit(bench.player, zombie, 10D, false);
 
-    assertThat(bench.player.health()).isCloseTo(10D, within(1.0E-6D));
+    assertThat(bench.player.health()).isCloseTo(12D, within(1.0E-6D));
   }
 
   @Test

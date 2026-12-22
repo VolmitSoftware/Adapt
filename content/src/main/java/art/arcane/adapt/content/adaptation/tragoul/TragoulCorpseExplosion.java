@@ -18,9 +18,12 @@
 
 package art.arcane.adapt.content.adaptation.tragoul;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.attribute.Attributes;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
@@ -32,6 +35,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
@@ -134,6 +138,27 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
     nova.request(killer, e.entity(), false);
   }
 
+  /**
+   * Bursts Corpse Explosion's nova from {@code corpse} as the owner's: its damage for the corpse's maximum health times
+   * {@code multiplier}, over {@code radius} blocks, under the target cap and the per-mob chain lockout, never harming
+   * blocks. A farmed corpse bursts but grants the owner nothing. Call on the owner's thread.
+   */
+  public void detonate(PlayerRef owner, LivingRef corpse, double multiplier, double radius) {
+    int level = getActiveLevel(owner);
+    if (level <= 0 || !(multiplier > 0D) || !Double.isFinite(multiplier)) {
+      return;
+    }
+    double attributeMaxHealth = corpse.attributeValue(Attributes.MAX_HEALTH);
+    double maxHealth = Double.isNaN(attributeMaxHealth) ? 20D : attributeMaxHealth;
+    nova.requestAt(owner, corpse.location(), radius, getNovaDamage(level, maxHealth) * multiplier, false,
+        !Mutations.farmed(owner, corpse));
+  }
+
+  /** Bursts the nova at {@code at} for a set {@code damage}, as {@link #detonate} does from a corpse; {@code paid} false grants nothing. */
+  public void burstAt(PlayerRef owner, Loc at, double radius, double damage, boolean paid) {
+    nova.requestAt(owner, at, radius, damage, false, paid);
+  }
+
   static void detonateServantKill(TragoulCorpseExplosion explosion, PlayerRef owner, LivingRef victim) {
     explosion.nova.request(owner, victim, true);
   }
@@ -152,19 +177,26 @@ public class TragoulCorpseExplosion extends SimpleAdaptation<TragoulCorpseExplos
     return Math.min(getConfig().maxDamage, damage);
   }
 
-  static void novaFx(Adaptation<?> owner, Loc center, double radius, boolean servant, PlayerRef cause) {
+  static void novaFx(Adaptation<?> owner, Loc center, double radius, boolean servant, TragoulNova.Affliction affliction,
+                     PlayerRef cause) {
     Rgb tint = servant ? NOVA_BONE : NOVA_CRIMSON;
-    FxArgs args = FxArgs.builder().number("radius", radius).flag("servant", servant).color("tint", tint).build();
+    boolean plagued = affliction != TragoulNova.Affliction.NONE;
+    boolean withered = affliction == TragoulNova.Affliction.WITHER;
+    FxArgs args = FxArgs.builder().number("radius", radius).flag("servant", servant).color("tint", tint)
+        .flag("plagued", plagued).flag("withered", withered).build();
+    Rgb ring = !plagued ? SkillMaterial.TRAGOUL_BLOOD : withered ? TragoulPlagueBearer.PLAGUE_WITHER : TragoulPlagueBearer.PLAGUE_POISON;
     Fx.cue(owner, center, new FxCue(TragOulDeclarations.CUE_NOVA, args), FxPriority.GAMEPLAY, FxKind.FUNCTIONAL, cause,
-        (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 2, -.23, .45, .16, .09, .02)
-            .particle(Particles.DAMAGE_INDICATOR, 1, .41, .21, -.12, .06, .01)
+        (FxEmitter fx) -> fx.ring(Particles.dust(ring, 1.0F), radius, 24, 0.1D)
+            .particle(Particles.blockCrack(AdaptApi.platform().host().items().blockState(Id.minecraft("bone_block"))), 8,
+                0D, 0.3D, 0D, 0.4D, 0.05D)
             .chord(Sounds.BLOCK_BONE_BLOCK_BREAK, .55F, .65F, Sounds.BLOCK_RESPAWN_ANCHOR_DEPLETE, .3F, .85F));
   }
 
-  static void novaHitFx(Adaptation<?> owner, LivingRef enemy, PlayerRef cause) {
+  /** A splinter lodged in {@code enemy}, its tail back toward the corpse at {@code from}. */
+  static void novaHitFx(Adaptation<?> owner, LivingRef enemy, Loc from, PlayerRef cause) {
     TragoulCues.play(owner, enemy.location().add(0, 1.0D, 0), TragOulDeclarations.CUE_HIT_FLASH,
-        FxArgs.builder().entity("target", enemy.uuid()).color("tint", NOVA_CRIMSON).build(), FxPriority.COMBAT, cause,
-        (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 2, 0, 0, 0, 0.2D, 0.02D));
+        FxArgs.builder().entity("target", enemy.uuid()).color("tint", NOVA_CRIMSON).vector("from", from.position()).build(),
+        FxPriority.COMBAT, cause, (FxEmitter fx) -> fx.particle(Particles.DAMAGE_INDICATOR, 2, 0, 0, 0, 0.2D, 0.02D));
   }
 
   @ConfigDescription("Mobs you kill detonate in a blood nova that damages nearby hostile mobs.")

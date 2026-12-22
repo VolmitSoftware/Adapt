@@ -10,7 +10,6 @@
     "block.adapt.tide_shrine": "Tide Shrine",
     "item.adapt.seaborne.tool.tide_shrine": "Tide Shrine",
     "item.adapt.seaborne.tool.tide_shrine.desc": "Makes the water around it breathable and calm",
-    "item.adapt.tide_shrine.desc": "Makes the water around it breathable and calm",
-    "item.adapt.sea_chart.desc": "Leads to an undiscovered structure"
+    "item.adapt.tide_shrine.desc": "Makes the water around it breathable and calm"
   }
 }

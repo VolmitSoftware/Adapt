@@ -11,11 +11,13 @@ import art.arcane.adapt.api.motion.MotionResult;
 import art.arcane.adapt.api.motion.MotionState;
 import art.arcane.adapt.api.motion.MotionTuning;
 import art.arcane.adapt.api.motion.WallContact;
+import art.arcane.adapt.content.adaptation.agility.WallJumpKernel;
 import art.arcane.adapt.platform.entity.Pose;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Optional;
+import java.util.Set;
 
 /** Agility's movement kernels. Each reads only its arguments, so client prediction and server checks agree. */
 public final class AgilityKernels {
@@ -29,6 +31,12 @@ public final class AgilityKernels {
   public static final int SPRINT_GROUND = 2;
   /** Wall Jump phase for hanging from a piton the server latched; its memory is the hang point. */
   public static final int PITON = 3;
+  public static final int HANGING = 1;
+  public static final int DRIFTING = 1;
+  /** Air Dash and Skyrunner phase while a dash curves onto the target the server granted in the tuning. */
+  public static final int HOMING = 4;
+  /** Blocks that have no collision box or only a partial one, which a latch treats as a wall. */
+  private static final Set<String> PLANT_WALLS = Set.of("minecraft:sugar_cane", "minecraft:bamboo");
 
   private static final double EPSILON = 1.0E-6D;
   /** How far ahead of the bounding box a vault finds its obstacle, as the server's fence probe reaches. */
@@ -77,22 +85,35 @@ public final class AgilityKernels {
       return aged.phase() == LATCHED ? Optional.of(MotionResult.pass(aged.enter(IDLE, Vec3.ZERO))) : Optional.empty();
     }
     boolean holding = input.down(binding) && !input.released(binding);
+    boolean plants = tuning.scalar("plantLatch", 0.0D) > 0.0D;
+    boolean owned = tuning.scalar("holdLatch", 0.0D) > 0.0D;
     if (aged.phase() == LATCHED) {
       Vec3 normal = aged.memory();
       if (!holding) {
         MotionState idle = aged.enter(IDLE, Vec3.ZERO);
-        if (aged.charges() < 1 || !input.released(binding)) {
+        if ((aged.charges() < 1 && !owned) || !input.released(binding)) {
           return Optional.of(MotionResult.pass(idle));
         }
         Vec3 kick = kick(normal, input.look(), tuning);
+        int spend = owned ? 0 : 1;
         FxCue cue = new FxCue(AgilityMotionIds.CUE_WALL_KICK,
-            FxArgs.builder().vector("normal", normal).integer("left", aged.charges() - 1).build());
+            FxArgs.builder().vector("normal", normal).integer("left", aged.charges() - spend).build());
         return Optional.of(MotionResult.act(idle.withCooldown((int) tuning.scalar("cooldown", 4.0D)), kick)
-            .spending(1).withCue(cue));
+            .spending(spend).withCue(cue));
+      }
+      if (owned) {
+        // The owning ability moves the body itself, so the held latch keeps its phase and leaves the velocity alone.
+        return Optional.of(MotionResult.pass(aged));
       }
       Optional<WallContact> wall = body.wallContact(reach);
       if (wall.isEmpty()) {
         wall = body.fluidWall(reach);
+      }
+      if (wall.isEmpty() && plants) {
+        wall = plantWall(body, reach);
+      }
+      if (wall.isEmpty()) {
+        wall = WallJumpKernel.surface(body, tuning, reach);
       }
       if (wall.isEmpty()) {
         return Optional.of(MotionResult.pass(aged.enter(IDLE, Vec3.ZERO)));
@@ -105,6 +126,12 @@ public final class AgilityKernels {
       return Optional.empty();
     }
     Optional<WallContact> wall = body.wallContact(reach);
+    if (wall.isEmpty() && plants) {
+      wall = plantWall(body, reach);
+    }
+    if (wall.isEmpty()) {
+      wall = WallJumpKernel.surface(body, tuning, reach);
+    }
     if (wall.isEmpty()) {
       return Optional.empty();
     }
@@ -113,6 +140,27 @@ public final class AgilityKernels {
     MotionState latched = aged.enter(LATCHED, normal);
     FxCue cue = new FxCue(AgilityMotionIds.CUE_WALL_LATCH, FxArgs.builder().vector("normal", normal).build());
     return Optional.of(MotionResult.act(latched, velocity.withY(clingFall(velocity.y(), 0.05D))).withCue(cue));
+  }
+
+  /** The nearest plant block beside the body, as a wall to latch; sugar cane has no collision box and bamboo a partial one. */
+  static Optional<WallContact> plantWall(MotionBody body, double reach) {
+    double half = body.width() / 2.0D;
+    double middle = body.height() / 2.0D;
+    WallContact nearest = null;
+    for (int side = 0; side < 4; side++) {
+      double sx = side == 0 ? 1.0D : side == 1 ? -1.0D : 0.0D;
+      double sz = side == 2 ? 1.0D : side == 3 ? -1.0D : 0.0D;
+      for (double gap = 0.0D; gap <= reach; gap += 0.125D) {
+        double out = half + gap + 0.01D;
+        if (PLANT_WALLS.contains(body.blockAt(sx * out, middle, sz * out).toString())) {
+          if (nearest == null || gap < nearest.distance()) {
+            nearest = new WallContact(new Vec3(0.0D - sx, 0.0D, 0.0D - sz), gap);
+          }
+          break;
+        }
+      }
+    }
+    return Optional.ofNullable(nearest);
   }
 
   private static MotionResult cling(Vec3 velocity, Vec3 normal, MotionState held, MotionTuning tuning) {
@@ -164,6 +212,9 @@ public final class AgilityKernels {
         int phase = body.sprinting() ? SPRINT_GROUND : IDLE;
         return MotionResult.pass(aged.phase() == phase ? aged : aged.enter(phase, Vec3.ZERO));
       }
+      if (aged.phase() == HOMING) {
+        return home(body, aged, tuning, SPRINT_AIR);
+      }
       if (aged.phase() == SPRINT_GROUND) {
         aged = aged.enter(SPRINT_AIR, Vec3.ZERO);
       }
@@ -174,8 +225,13 @@ public final class AgilityKernels {
     };
   }
 
+  /**
+   * The dash both Air Dash and Skyrunner throw. While the server sets {@code yieldSneak} a sneaking press is left to
+   * another ability bound to the same key, since a predicted dash cannot be taken back.
+   */
   static Optional<MotionResult> dash(Id binding, MotionInput input, MotionState aged, MotionTuning tuning) {
-    if (!input.pressed(binding) || aged.charges() < 1 || aged.cooldownTicks() > 0) {
+    if (!input.pressed(binding) || aged.charges() < 1 || aged.cooldownTicks() > 0
+        || (tuning.scalar("yieldSneak", 0.0D) > 0.0D && input.down(VanillaAction.SNEAK))) {
       return Optional.empty();
     }
     Vec3 aim = flat(input.look());
@@ -187,8 +243,42 @@ public final class AgilityKernels {
     Vec3 velocity = new Vec3(aim.x() * speed, tuning.scalar("lift", 0.12D), aim.z() * speed);
     FxCue cue = new FxCue(AgilityMotionIds.CUE_DASH,
         FxArgs.builder().vector("direction", aim).integer("left", aged.charges() - 1).build());
-    return Optional.of(MotionResult.act(aged.withCooldown((int) tuning.scalar("cooldown", 5.0D)), velocity)
-        .spending(1).withCue(cue));
+    MotionState thrown = aged.withCooldown((int) tuning.scalar("cooldown", 5.0D));
+    if (tuning.scalar("homeTurn", 0.0D) > 0.0D) {
+      thrown = thrown.enter(HOMING, Vec3.ZERO);
+    }
+    return Optional.of(MotionResult.act(thrown, velocity).spending(1).withCue(cue));
+  }
+
+  /**
+   * A dash curving onto a target the server set in the tuning ({@code homeX} and {@code homeZ} as its position,
+   * {@code homeTurn} as the most radians the heading turns in a tick, {@code homeReach} as the melee distance it stops
+   * at, {@code homeTicks} as how long it may last). The speed is kept; the first solid block ahead, melee reach, the
+   * ground or the time limit end it and hand the phase to {@code back}.
+   */
+  static MotionResult home(MotionBody body, MotionState aged, MotionTuning tuning, int back) {
+    MotionState done = aged.enter(back, Vec3.ZERO);
+    Vec3 velocity = body.velocity();
+    Vec3 heading = flat(velocity);
+    Vec3 toTarget = new Vec3(tuning.scalar("homeX", 0.0D) - body.position().x(), 0.0D,
+        tuning.scalar("homeZ", 0.0D) - body.position().z());
+    if (body.onGround() || aged.phaseTicks() > (int) tuning.scalar("homeTicks", 10.0D)
+        || heading.lengthSquared() < EPSILON || toTarget.length() <= tuning.scalar("homeReach", 3.0D)) {
+      return MotionResult.pass(done);
+    }
+    Vec3 current = heading.normalize();
+    Vec3 want = toTarget.normalize();
+    double angle = Math.acos(Math.max(-1.0D, Math.min(1.0D, current.dot(want))));
+    double turn = Math.min(angle, tuning.scalar("homeTurn", 0.3D))
+        * (current.x() * want.z() - current.z() * want.x() >= 0.0D ? 1.0D : -1.0D);
+    double cos = Math.cos(turn);
+    double sin = Math.sin(turn);
+    Vec3 steered = new Vec3(current.x() * cos - current.z() * sin, 0.0D, current.x() * sin + current.z() * cos)
+        .multiply(heading.length());
+    if (body.collides(steered.x(), 0.0D, steered.z())) {
+      return MotionResult.pass(done);
+    }
+    return MotionResult.act(aged, new Vec3(steered.x(), velocity.y(), steered.z()));
   }
 
   /**
@@ -478,6 +568,9 @@ public final class AgilityKernels {
   public static MotionAbility skyrunner(Id wallBinding, Id dashBinding) {
     return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
       MotionState aged = state.aged();
+      if (aged.phase() == HOMING) {
+        return body.onGround() ? MotionResult.pass(aged.enter(IDLE, Vec3.ZERO)) : home(body, aged, tuning, IDLE);
+      }
       Optional<MotionResult> wall = wallStep(wallBinding, body, input, aged, tuning);
       if (wall.isPresent() && (wall.get().acted() || aged.phase() == LATCHED)) {
         return wall.get();
@@ -555,6 +648,130 @@ public final class AgilityKernels {
     }
     double cap = tuning.scalar("maxSpeed", 1.6D);
     return swung.length() > cap ? swung.normalize().multiply(cap) : swung;
+  }
+
+  /**
+   * A hang the server grants by arming one charge: in the air the body holds with no gravity and its vertical speed
+   * clamped to {@code maxFall}, for at most {@code ticks}. A sneak press lets go; landing ends it, and a hit ends it when
+   * the server takes the charge back.
+   */
+  public static MotionAbility hang() {
+    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
+      MotionState aged = state.aged();
+      if (aged.phase() == HANGING) {
+        if (body.onGround() || input.pressed(VanillaAction.SNEAK)
+            || aged.phaseTicks() > (int) tuning.scalar("ticks", 40.0D)) {
+          return MotionResult.pass(aged.enter(IDLE, Vec3.ZERO));
+        }
+        return MotionResult.act(aged, clampFall(body.velocity(), tuning.scalar("maxFall", 0.02D))).withGravity(0.0D);
+      }
+      if (body.onGround() || aged.charges() < 1) {
+        return MotionResult.pass(aged);
+      }
+      return MotionResult.act(aged.enter(HANGING, Vec3.ZERO), clampFall(body.velocity(), tuning.scalar("maxFall", 0.02D)))
+          .withGravity(0.0D).spending(1);
+    };
+  }
+
+  /**
+   * Rune glide while the server keeps a charge armed: in the air with sneak held the fall is held to {@code fall} and
+   * the body is pushed along the look up to {@code speed}.
+   */
+  public static MotionAbility runeGlide() {
+    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
+      MotionState aged = state.aged();
+      if (body.onGround() || aged.charges() < 1 || !input.down(VanillaAction.SNEAK)) {
+        return MotionResult.pass(aged);
+      }
+      Vec3 velocity = body.velocity();
+      Vec3 look = flat(input.look());
+      Vec3 forward = look.lengthSquared() < EPSILON ? Vec3.ZERO : look.normalize();
+      Vec3 pushed = flat(velocity).add(forward.multiply(tuning.scalar("push", 0.04D)));
+      double speed = tuning.scalar("speed", 0.35D);
+      if (pushed.length() > speed) {
+        pushed = pushed.normalize().multiply(speed);
+      }
+      return MotionResult.act(aged, new Vec3(pushed.x(), Math.max(velocity.y(), -tuning.scalar("fall", 0.08D)),
+          pushed.z()));
+    };
+  }
+
+  /**
+   * Water run while the server keeps a charge armed and the body sprints: feet at the water surface stay on it, and
+   * feet just under it are lifted back up.
+   */
+  public static MotionAbility waterRun() {
+    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
+      MotionState aged = state.aged();
+      if (aged.charges() < 1 || !body.sprinting()) {
+        return MotionResult.pass(aged);
+      }
+      boolean waterBelow = isWater(body.blockAt(0.0D, -0.05D, 0.0D));
+      boolean waterAtFeet = isWater(body.blockAt(0.0D, 0.05D, 0.0D));
+      Vec3 velocity = body.velocity();
+      if (waterBelow && !waterAtFeet) {
+        return MotionResult.act(aged, velocity.withY(Math.max(0.0D, velocity.y()))).withGravity(0.0D);
+      }
+      if (waterAtFeet && !isWater(body.blockAt(0.0D, 0.6D, 0.0D))) {
+        return MotionResult.act(aged, velocity.withY(tuning.scalar("lift", 0.1D))).withGravity(0.0D);
+      }
+      return MotionResult.pass(aged);
+    };
+  }
+
+  /**
+   * Drift after a launch the server armed with a charge: while {@code binding} is held in the air the fall is held to
+   * {@code fall} and the horizontal speed kept; letting go, landing or {@code maxTicks} end it, and a hit ends it when
+   * the server takes the charge back.
+   */
+  public static MotionAbility drift(Id binding) {
+    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
+      MotionState aged = state.aged();
+      double fall = tuning.scalar("fall", 0.08D);
+      if (aged.phase() == DRIFTING) {
+        if (body.onGround() || !input.down(binding) || aged.phaseTicks() > (int) tuning.scalar("maxTicks", 60.0D)) {
+          return MotionResult.pass(aged.enter(IDLE, Vec3.ZERO));
+        }
+        return MotionResult.act(aged, clampFall(body.velocity(), fall));
+      }
+      if (body.onGround() || aged.charges() < 1 || !input.down(binding)) {
+        return MotionResult.pass(aged);
+      }
+      return MotionResult.act(aged.enter(DRIFTING, Vec3.ZERO), clampFall(body.velocity(), fall)).spending(1);
+    };
+  }
+
+  /**
+   * Bridge while the server keeps charges armed: a sprinting body on the ground whose next step, {@code lead} blocks
+   * ahead along its heading, has no block under it spends one charge and reports the block to place as the state's
+   * memory (block x, y, z), so the server can confirm the same tick or roll back.
+   */
+  public static MotionAbility bridge() {
+    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
+      MotionState aged = state.aged();
+      Vec3 heading = flat(body.velocity());
+      if (aged.charges() < 1 || aged.cooldownTicks() > 0 || !body.onGround() || !body.sprinting()
+          || heading.lengthSquared() < EPSILON) {
+        return MotionResult.pass(aged);
+      }
+      Vec3 ahead = heading.normalize().multiply(tuning.scalar("lead", 1.0D));
+      if (!body.blockAt(ahead.x(), -0.5D, ahead.z()).toString().equals("minecraft:air")) {
+        return MotionResult.pass(aged);
+      }
+      Vec3 feet = body.position();
+      Vec3 block = new Vec3(Math.floor(feet.x() + ahead.x()), Math.floor(feet.y()) - 1.0D,
+          Math.floor(feet.z() + ahead.z()));
+      return MotionResult.act(aged.enter(IDLE, block).withCooldown((int) tuning.scalar("cooldown", 2.0D)),
+          body.velocity()).spending(1);
+    };
+  }
+
+  private static Vec3 clampFall(Vec3 velocity, double maxFall) {
+    return velocity.withY(Math.max(-maxFall, Math.min(maxFall, velocity.y())));
+  }
+
+  private static boolean isWater(Id block) {
+    return block.toString().equals("minecraft:water");
   }
 
   static Vec3 flat(Vec3 vector) {

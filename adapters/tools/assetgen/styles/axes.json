@@ -10,24 +10,6 @@
   "sprites": [],
   "particles": {},
   "sounds": {
-    "trunk_crack": {
-      "variants": [
-        {
-          "event": "minecraft:block.wood.break",
-          "pitch": 0.6,
-          "volume": 1.0
-        }
-      ]
-    },
-    "trunk_land": {
-      "variants": [
-        {
-          "event": "minecraft:block.wood.place",
-          "pitch": 0.5,
-          "volume": 1.0
-        }
-      ]
-    },
     "whirl": {
       "variants": [
         {

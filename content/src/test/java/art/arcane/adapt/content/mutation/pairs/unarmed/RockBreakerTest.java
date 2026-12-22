@@ -72,21 +72,21 @@ class RockBreakerTest {
   }
 
   @Test
-  void punchingNetherrackDigsAtHalfAPickaxesSpeedAtTheFirstLevel() {
+  void punchingNetherrackDigsAtThreeQuartersOfAPickaxesSpeedAtTheFirstLevel() {
     learn(1);
 
     moves.punch(block("netherrack"));
 
-    assertThat(speedBonus()).isCloseTo((13.3D * 0.5D) - 1D, within(1.0E-6D));
+    assertThat(speedBonus()).isCloseTo((13.3D * 0.75D) - 1D, within(1.0E-6D));
   }
 
   @Test
-  void theTopLevelDigsSoulSandAtAFullShovelsSpeed() {
+  void theTopLevelDigsSoulSandAtOneAndAHalfTimesAShovelsSpeed() {
     learn(3);
 
     moves.punch(block("soul_sand"));
 
-    assertThat(speedBonus()).isCloseTo(3D, within(1.0E-6D));
+    assertThat(speedBonus()).isCloseTo(5D, within(1.0E-6D));
   }
 
   @Test

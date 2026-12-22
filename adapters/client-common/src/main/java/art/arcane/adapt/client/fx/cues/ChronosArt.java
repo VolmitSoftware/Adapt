@@ -2,6 +2,7 @@ package art.arcane.adapt.client.fx.cues;
 
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -12,6 +13,8 @@ final class ChronosArt {
     static final String SAND = "adapt:sand_grain";
     static final String GHOST = "adapt:afterimage";
     static final String RUNE = "adapt:rune_line";
+    /** The colour the protected rewind, recall and echo trails were drawn in before Chronos moved to brass; they keep it. */
+    static final Rgb SHADE = Rgb.of(0x42ADAA);
     /** How fast loose sand falls, in blocks per tick. */
     private static final double SAND_FALL = 0.07D;
 
@@ -26,6 +29,8 @@ final class ChronosArt {
     static final Id BLADE_BAND = Shells.texture("chrono_arc");
     private static final int DIAL_TICKS = 10;
     private static final int GHOST_TICKS = 12;
+    /** The protected rewind and echo figures start at this alpha; never change it. */
+    private static final double GHOST_ALPHA = 0.7D;
     private static final int BRASS = 0xFFF0CC;
 
     /**
@@ -72,6 +77,11 @@ final class ChronosArt {
             k.point(sand, from.add(k.gauss(spread), k.gauss(spread * 0.5D), k.gauss(spread)),
                     new Vec3(k.gauss(0.01D), -SAND_FALL * (0.6D + k.random().nextDouble() * 0.6D), k.gauss(0.01D)));
         }
+    }
+
+    /** One sand grain in {@code tone} at {@code at}, falling under its own weight and carried by {@code drift}. */
+    static void grain(CueKit k, Rgb tone, Vec3 at, Vec3 drift) {
+        k.point(k.brush(SAND).tint(tone), at, drift.add(0.0D, -SAND_FALL, 0.0D));
     }
 
     /**
@@ -124,8 +134,7 @@ final class ChronosArt {
         k.flourish(DIAL_TICKS, (int age) -> {
             double reach = Math.max(0.15D, radius + outward * age);
             double strength = Math.min(Shells.ease((age + 1.0D) / 2.0D), Shells.ease((DIAL_TICKS - age) / 5.0D));
-            return WorldMeshes.disc(DIAL_BAND, center.add(0.0D, 0.03D, 0.0D), reach * 0.55D, reach).segments(36).repeat(12.0D)
-                    .turn(-age * 0.05D).alpha(strength);
+            return dialFace(center, reach).turn(-age * 0.05D).alpha(strength);
         });
     }
 
@@ -139,11 +148,15 @@ final class ChronosArt {
      * {@code radius} wide; called each tick it turns with the axis.
      */
     static void hourglass(CueKit k, Vec3 center, Vec3 axis, double half, double radius) {
+        k.flourish(3, (int age) -> hourglassMesh(center, axis, half, radius).alpha(MeshArt.fade(age, 3)));
+    }
+
+    /** The glass of {@link #hourglass} as one surface, for a caller that holds it. */
+    static WorldMeshes.Mesh hourglassMesh(Vec3 center, Vec3 axis, double half, double radius) {
         Vec3 up = axis.lengthSquared() < 1.0E-6D ? Vec3.UP : axis.normalize();
         double[] radii = {radius, radius, radius * 0.85D, radius * 0.12D, radius * 0.85D, radius, radius};
         double[] heights = {half, half * 0.9D, half * 0.55D, 0.0D, -half * 0.55D, -half * 0.9D, -half};
-        k.flourish(3, (int age) -> WorldMeshes.lathe(GLASS_BAND, center, radii, heights).axis(up).segments(12)
-                .repeat(2.0D).alpha(MeshArt.fade(age, 3)));
+        return WorldMeshes.lathe(GLASS_BAND, center, radii, heights).axis(up).segments(12).repeat(2.0D);
     }
 
     /**
@@ -161,7 +174,24 @@ final class ChronosArt {
 
     /** A standing afterimage of a body {@code height} tall from {@code feet}, drifting at {@code drift} and fading. */
     static void ghost(CueKit k, Vec3 feet, double height, Vec3 drift) {
-        MeshArt.figure(k, GHOST_FIGURE, feet, height, drift, GHOST_TICKS, BRASS, 0.7D);
+        ghost(k, feet, height, drift, GHOST_ALPHA);
+    }
+
+    /** {@link #ghost(CueKit, Vec3, double, Vec3)} at its own starting {@code alpha}, for a fainter figure. */
+    static void ghost(CueKit k, Vec3 feet, double height, Vec3 drift, double alpha) {
+        MeshArt.figure(k, GHOST_FIGURE, feet, height, drift, GHOST_TICKS, BRASS, alpha);
+    }
+
+    /**
+     * The clock face of {@link #dial} lying still at {@code center}, drawn into this cue's surface {@code slot} at
+     * {@code strength}; called each tick it holds for as long as the caller keeps it.
+     */
+    static void heldDial(CueKit k, int slot, Vec3 center, double radius, double strength) {
+        k.mesh(slot, dialFace(center, radius).alpha(strength));
+    }
+
+    private static WorldMeshes.Mesh dialFace(Vec3 center, double radius) {
+        return WorldMeshes.disc(DIAL_BAND, center.add(0.0D, 0.03D, 0.0D), radius * 0.55D, radius).segments(36).repeat(12.0D);
     }
 
     /** The level unit vector at {@code degrees}, in the same turn the clock hands use. */

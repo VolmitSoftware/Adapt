@@ -56,14 +56,14 @@ public final class DeepPing extends PairAbility<DeepPing.Config> {
     @ConfigDoc(value = "Ping range in blocks before the level bonus.", impact = "Higher values reach farther.")
     int baseRange = 0;
     @ConfigDoc(value = "Blocks of range at levels 1, 2 and 3; the sweep caps at 8.", impact = "Higher values reach farther.")
-    int[] extraRangeByLevel = {4, 6, 8};
+    int[] extraRangeByLevel = {6, 8, 10};
     @ConfigDoc(value = "Most ores one ping outlines.", impact = "Higher values show more ores.")
     int maxMarks = 8;
     @ConfigDoc(value = "Times the outline flashes, a second apart.", impact = "Higher values keep it up longer.")
     int pulses = 3;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{3000L, 3000L, 3000L};
+      cooldownMillisByLevel = new long[]{2500L, 2000L, 1500L};
     }
   }
 }

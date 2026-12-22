@@ -1,10 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.AdaptPorts;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.api.world.GrownLedger;
+import art.arcane.adapt.content.adaptation.enchanting.upgraded.Soulforged;
+import art.arcane.adapt.engine.data.BlockStorePort;
+import art.arcane.adapt.engine.data.OwnedPlacementsTest;
+import art.arcane.adapt.engine.data.WorldDataPort;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.content.skill.SkillHerbalism;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakePlacements;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +25,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Herbalism leading Enchanting, first ability: Harvest Lore pays experience for Harvest &amp; Replant crops. */
+/** Herbalism leading Enchanting, first ability: Harvest Lore pays experience for every natural crop a sweep takes. */
 class HarvestLoreTest {
   @TempDir
   Path data;
@@ -26,54 +36,86 @@ class HarvestLoreTest {
   @BeforeEach
   void start() {
     bench = new SignatureBench(data, List.of(SkillHerbalism.class, SkillEnchanting.class));
+    AdaptPorts.install(WorldDataPort.class, new FakePlacements());
+    AdaptPorts.install(BlockStorePort.class, new OwnedPlacementsTest.MemoryBlockStore());
   }
 
   @AfterEach
   void stop() {
+    AdaptPorts.uninstall(BlockStorePort.class);
+    AdaptPorts.uninstall(WorldDataPort.class);
     FakeBreakWaves.uninstall();
     bench.close();
   }
 
-  @Test
-  void everyFifthCropDropsAnExperiencePointAtTheFirstLevel() {
-    bench.ability("herbalism", "enchanting", AbilitySlot.FIRST, 1);
-    assertThat(bench.handler("herbalism", "enchanting", AbilitySlot.FIRST, HarvestLore.class)).isNotNull();
+  private HarvestLore learn(int level) {
+    bench.ability("herbalism", "enchanting", AbilitySlot.FIRST, level);
+    bench.upgrade("enchanting", Soulforged.class, 1);
     HerbalismG2Tests.learnReplant(bench);
+    return bench.handler("herbalism", "enchanting", AbilitySlot.FIRST, HarvestLore.class);
+  }
 
-    pick(4);
-    assertThat(bench.world.experience()).isEmpty();
+  @Test
+  void aNaturalCropPaysTwoPointsAtTheFirstLevel() {
+    learn(1);
+
     pick(1);
 
-    assertThat(bench.world.experience()).containsExactly(1);
+    assertThat(bench.world.experience()).containsExactly(2);
     assertThat(bench.player.heardSounds()).isNotEmpty();
   }
 
   @Test
-  void cropsSweptAsAWavePayOnceTheWaveEnds() {
-    FakeBreakWaves.install();
-    bench.ability("herbalism", "enchanting", AbilitySlot.FIRST, 3);
-    HerbalismG2Tests.learnReplant(bench);
+  void aHigherLevelPaysMorePerCrop() {
+    HarvestLore lore = learn(3);
 
-    pick(6);
+    pick(1);
 
-    assertThat(bench.world.experience()).containsExactly(1, 1);
+    assertThat(bench.world.experience()).containsExactly(lore.getConfig().pointsPerCropByLevel[2]);
+    assertThat(lore.getConfig().pointsPerCropByLevel[2]).isGreaterThan(lore.getConfig().pointsPerCropByLevel[0]);
   }
 
   @Test
-  void theTopLevelPaysEveryThirdCrop() {
-    bench.ability("herbalism", "enchanting", AbilitySlot.FIRST, 3);
-    HerbalismG2Tests.learnReplant(bench);
+  void aCropRipenedByAdaptStaysUnpaidUntilHarvested() {
+    learn(1);
+    BlockRef grown = HerbalismG2Tests.crop(bench, 2, 0, 7);
+    GrownLedger.markGrown(grown);
 
-    pick(6);
+    HerbalismG2Tests.click(bench, grown);
+    bench.advance(10);
 
-    assertThat(bench.world.experience()).containsExactly(1, 1);
+    assertThat(bench.world.experience()).isEmpty();
   }
 
   @Test
-  void cropsTakenWithoutHarvestAndReplantPayNothing() {
+  void theHourlyCapStopsPayment() {
+    HarvestLore lore = learn(1);
+    lore.getConfig().hourlyCap = 3;
+
+    pick(3);
+
+    assertThat(bench.world.experience()).containsExactly(2, 1);
+  }
+
+  @Test
+  void aChargeableBookOnTheHotbarTakesTheExperienceInstead() {
+    learn(1);
+    FakeItem book = FakeItem.of("enchanted_book");
+    book.setStoredEnchantment(Id.minecraft("sharpness"), 2);
+    bench.player.inventory().setItem(3, book);
+
+    pick(1);
+
+    assertThat(bench.world.experience()).isEmpty();
+    ItemRef after = bench.player.inventory().item(3);
+    assertThat(after.equals(book)).isFalse();
+  }
+
+  @Test
+  void cropsTakenWithoutHarvestMoonPayNothing() {
     bench.ability("herbalism", "enchanting", AbilitySlot.FIRST, 3);
 
-    pick(6);
+    pick(2);
 
     assertThat(bench.world.experience()).isEmpty();
   }

@@ -1,24 +1,28 @@
 package art.arcane.adapt.content.mutation.pairs.unarmed;
 
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.adaptation.unarmed.upgraded.UnbrokenCombo;
+import art.arcane.adapt.content.mutation.pairs.PairCooldowns;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.content.skill.SkillUnarmed;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
-import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.event.entity.CreatureSpawnEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
+
+import java.lang.reflect.Field;
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -52,6 +56,20 @@ class CatchBladeTest {
   }
 
   @Test
+  void switchingToAnotherSwordDoesNotTransferTheExecution() {
+    learn(3);
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
+    moves.finish(zombie, 1);
+    ItemRef caught = bench.player.inventory().mainHand().copy();
+    bench.player.holding(FakeItem.of("diamond_sword"));
+    double swapped = bench.kit.hit(bench.player, zombie, 10D, false).damage();
+    bench.player.inventory().setMainHand(caught);
+    double caughtHit = bench.kit.hit(bench.player, zombie, 10D, false).damage();
+    assertThat(caughtHit).isCloseTo(swapped * 1.5D, within(0.6D));
+  }
+
+  @Test
   void theTopLevelCatchesTheSwordAndItsFirstHitExecutes() {
     learn(3);
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
@@ -66,18 +84,50 @@ class CatchBladeTest {
   }
 
   @Test
-  void aFarmedDisarmNeverCatchesAShopDisplayLyingNearby() {
+  void aFarmedMobsSwordIsNeverCaught() {
     learn(3);
     bench.adapt.post(new CreatureSpawnEvent(zombie, zombie.location(), CreatureSpawnEvent.Reason.SPAWNER));
     zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
     zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
-    ItemEntityRef display = bench.world.dropItem(new Vec3(1.5D, SignatureBench.Y, 2.5D), FakeItem.of("iron_sword"));
-    display.setPickupDelay(Short.MAX_VALUE);
 
     moves.finish(zombie, 1);
 
-    assertThat(display.isValid()).isTrue();
     assertThat(bench.player.inventory().mainHand().isEmpty()).isTrue();
+  }
+
+  @Test
+  void aSwordThatWouldNotDropIsStillCaught() {
+    learn(1);
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("golden_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 0.0001F);
+
+    moves.finish(zombie, 1);
+
+    assertThat(bench.player.inventory().mainHand().type()).isEqualTo(Id.minecraft("golden_sword"));
+    assertThat(bench.count(Id.minecraft("golden_sword"))).isEqualTo(1);
+  }
+
+  @Test
+  void aDroppedSwordIsCaughtWithoutLeavingACopyBehind() {
+    learn(1);
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 1F);
+
+    moves.finish(zombie, 1);
+
+    assertThat(bench.count(Id.minecraft("iron_sword"))).isEqualTo(1);
+  }
+
+  @Test
+  void aFullMainHandCatchesNothing() {
+    learn(3);
+    bench.player.holding(FakeItem.of("torch"));
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 0.0001F);
+
+    moves.finish(zombie, 1);
+
+    assertThat(bench.player.inventory().mainHand().type()).isEqualTo(Id.minecraft("torch"));
   }
 
   @Test
@@ -92,9 +142,29 @@ class CatchBladeTest {
   }
 
   @Test
-  void theFirstLevelCatchesAboutOneInThree() {
-    CatchBlade blade = learn(1);
+  void theCatchRestsForItsCooldown() throws ReflectiveOperationException {
+    assertThat(secondFinisherCatches(30_000L)).isFalse();
+  }
 
-    assertThat(blade.getConfig().chanceByLevel[0]).isEqualTo(0.33D);
+  @Test
+  void withNoCooldownTheSecondFinisherCatchesAgain() throws ReflectiveOperationException {
+    assertThat(secondFinisherCatches(0L)).isTrue();
+  }
+
+  private boolean secondFinisherCatches(long cooldownMillis) throws ReflectiveOperationException {
+    PairCooldowns.set(learn(1), cooldownMillis);
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+    zombie.setEquipmentDropChance(EquipmentSlot.MAIN_HAND, 0.0001F);
+    moves.finish(zombie, 1);
+    bench.player.holding(FakeItem.empty());
+    UnbrokenCombo combo = bench.upgrade("unarmed", UnbrokenCombo.class, 1);
+    Field finisherCooldown = UnbrokenCombo.class.getDeclaredField("finisherCooldown");
+    finisherCooldown.setAccessible(true);
+    ((Cooldowns) finisherCooldown.get(combo)).clear(bench.player.uuid());
+    zombie.setEquipment(EquipmentSlot.MAIN_HAND, FakeItem.of("iron_sword"));
+
+    moves.finish(zombie, 1);
+
+    return !bench.player.inventory().mainHand().isEmpty();
   }
 }

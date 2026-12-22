@@ -1,7 +1,5 @@
 package art.arcane.adapt.content.mutation.pairs.axes;
 
-import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.Adaptation;
@@ -11,16 +9,20 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
+import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
+import art.arcane.adapt.content.adaptation.rift.RiftBlinkPath;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.SafeTeleport;
 import art.arcane.adapt.content.skill.AxesDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -32,8 +34,9 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.WorldRef;
 
 /**
- * Axes leading Rift, third ability: an axe hit on a raised shield, as Shield Splitter answers it, blinks the blocker
- * backward through the void to the farthest safe spot in reach, breaking its footing.
+ * Axes leading Rift, third ability: an axe hit on a raised shield, or a sneaking axe hit on a mob hunting you, blinks
+ * the target backward through the void to the farthest safe spot in reach, breaking its footing. The blink never
+ * passes through a wall.
  */
 public final class SplittingBlink extends PairAbility<SplittingBlink.Config> {
   private static final Rgb GHOST = new Rgb(150, 90, 210);
@@ -49,7 +52,7 @@ public final class SplittingBlink extends PairAbility<SplittingBlink.Config> {
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext hit = resolveMeleeContext(e, ItemKinds::isAxe);
-    if (hit != null && blocking(hit.target())) {
+    if (hit != null && !e.isCancelled() && engaged(hit.target(), hit.attacker())) {
       fire(hit.attacker(), hit.target(), hit.target().location(), false);
     }
   }
@@ -71,7 +74,9 @@ public final class SplittingBlink extends PairAbility<SplittingBlink.Config> {
       return Outcome.MISSED;
     }
     Loc from = target.location();
-    target.teleport(spot, TeleportCause.PLUGIN);
+    if (!canInteract(player, spot) || !SafeTeleport.moveEntity(this, player, target, spot)) {
+      return Outcome.MISSED;
+    }
     MarkPort marks = MarkPort.current();
     if (marks.renders(player)) {
       marks.line(getId().toString(), target.uuid().toString(), player, from.add(0D, target.height() * 0.5D, 0D),
@@ -88,33 +93,50 @@ public final class SplittingBlink extends PairAbility<SplittingBlink.Config> {
     return Outcome.INSTANT;
   }
 
-  /** The farthest spot up to {@code blocks} along {@code direction} with room to stand and ground below, or null. */
+  /**
+   * The farthest spot up to {@code blocks} along {@code direction} with room to stand and ground below, reached with
+   * every step before it clear at feet and head height, or null.
+   */
   static Loc safeSpot(Loc from, Vec3 direction, int blocks) {
     WorldRef world = from.world();
-    for (int step = blocks; step >= 1; step--) {
+    Loc spot = null;
+    for (int step = 1; step <= blocks; step++) {
       Loc at = from.add(direction.multiply(step));
+      if (!RiftBlinkPath.isSafeDestination(at, 1.8D)) {
+        break;
+      }
       BlockRef feet = world.blockAt(at);
-      if (feet.isPassable() && feet.relative(0, 1, 0).isPassable() && feet.relative(0, -1, 0).isSolid()) {
-        return at;
+      if (!feet.isPassable() || !feet.relative(0, 1, 0).isPassable()) {
+        break;
+      }
+      BlockRef ground = feet.relative(0, -1, 0);
+      if (!feet.isLiquid() && ground.isSolid() && !ground.type().equals(Id.minecraft("magma_block"))
+          && !ground.type().equals(Id.minecraft("cactus"))) {
+        spot = at;
       }
     }
-    return null;
+    return spot;
   }
 
-  private static boolean blocking(LivingRef target) {
+  /** A raised shield, or a mob hunting the attacker struck while the attacker sneaks. */
+  private static boolean engaged(LivingRef target, PlayerRef attacker) {
     if (target instanceof PlayerRef player) {
       return player.isBlocking();
     }
-    return target.isHandRaised() && target.activeItem() != null && BlockingShields.isShield(target.activeItem());
+    if (target.isHandRaised() && target.activeItem() != null && BlockingShields.isShield(target.activeItem())) {
+      return true;
+    }
+    return attacker.isSneaking() && target instanceof MobRef mob && mob.target() != null
+        && mob.target().uuid().equals(attacker.uuid());
   }
 
-  @ConfigDescription("An axe hit on a raised shield blinks the blocker backward to a safe spot.")
+  @ConfigDescription("An axe blow against a raised shield or a crouched strike on your pursuer pushes the target through a short rift. Walls, flames and protected land stop the blink.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Blocks the blocker is blinked back at levels 1, 2 and 3.", impact = "Higher values throw blockers farther.")
+    @ConfigDoc(value = "Blocks the target is blinked back at levels 1, 2 and 3.", impact = "Higher values throw targets farther.")
     int[] blocksByLevel = {2, 3, 4};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 8_000L, 6_000L};
+      cooldownMillisByLevel = new long[]{7_000L, 5_000L, 3_000L};
     }
   }
 }

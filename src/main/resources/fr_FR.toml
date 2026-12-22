@@ -9518,10 +9518,6 @@ description = ["Active la recherche de modèles personnalisés depuis la configu
 label = "Dégradés automatiques"
 description = ["Contrôle le paramètre « Dégradés automatiques » dans la section core.automaticGradients."]
 
-[adapt.config.fields.core.learnUnlearnButtonDelayTicks]
-label = "Délai du bouton Apprendre/Désapprendre (ticks)"
-description = ["Durée ou délai utilisé par la section core.learnUnlearnButtonDelayTicks."]
-
 [adapt.config.fields.core.maxRecipeListPrecaution]
 label = "Précaution de taille max. de liste de recettes"
 description = ["Plafond maximal appliqué à la section core.maxRecipeListPrecaution."]
@@ -34940,7 +34936,6 @@ lore2 = "Durée de la vitesse conservée"
 
 [adapt.mutated.signature.rift.herbalism.first]
 name = "Verger de chorus"
-description = "Chaque culture mûre que vous récoltez fait pousser d'un cran les fleurs de chorus proches, comme une croissance forcée. Le fruit de chorus vous envoie là où vous regardez plutôt qu'au hasard."
 lore1 = "Portée du fruit de chorus en blocs"
 lore2 = "Fleurs par récolte"
 
@@ -36526,7 +36521,6 @@ lore3 = "Maximum d'éclatements"
 
 [adapt.mutated.signature.chronos.unarmed.second]
 name = "Prise de Rappel"
-description = "Un rembobinage de Seconde Chance pendant que vous tenez un monstre dans la prise de Projection Sismique l'emmène avec vous. Traînez un creeper là où vous étiez quelques secondes plus tôt, puis lancez-le."
 lore1 = "Plus gros monstre, fois votre taille"
 
 [adapt.mutated.signature.chronos.hunter.first]
@@ -36565,7 +36559,6 @@ usage = "Accroupi + clic gauche, ou accroupi + clic droit dans le vide, avec une
 
 [adapt.mutated.signature.chronos.ranged.first]
 name = "Arrêt de Flèche"
-description = "Figez les flèches, tridents et boules de feu ennemis proches. En reprenant, ils repartent vers leurs tireurs comme vos propres tirs, avec la perforation de Tir d'Orage et le piège de Toile du Chasseur."
 lore1 = "Rayon de gel en blocs"
 lore2 = "Gelé pendant"
 usage = "Accroupi + clic droit dans le vide avec une horloge."
@@ -36610,7 +36603,6 @@ lore2 = "Monstres drainés à la fois"
 
 [adapt.mutated.signature.chronos.brewing.second]
 name = "Bombe Infusée"
-description = "Imprégnez votre champ d'Instant Figé d'une potion : les effets néfastes restent sur les monstres figés, les bénéfiques sur vous à l'intérieur."
 lore1 = "Puissance de la potion"
 usage = "Lancez Instant Figé avec une potion infusée en main secondaire."
 
@@ -36654,8 +36646,6 @@ usage = "Accroupi + clic droit sur un objet lâché avec une hache"
 
 [adapt.mutated.signature.crafting.axes.third]
 name = "Démolition par Lancer"
-description = "Une Hache de Jet qui atterrit parmi des objets au sol les démonte, et les matériaux restent là où ils sont tombés."
-lore1 = "Piles lâchées par lancer"
 lore2 = "Matériau principal rendu"
 
 [adapt.mutated.signature.crafting.chronos.first]
@@ -36677,9 +36667,6 @@ description = "Démonter un objet enchanté avec Déconstruction peut rendre l'u
 lore1 = "Chance d'obtenir le livre"
 
 [adapt.mutated.signature.crafting.discovery.third]
-name = "Équipement Disséqué"
-description = "Démonter avec Déconstruction un équipement lâché par un monstre compte comme des éliminations pour les Notes de Terrain de cette espèce."
-lore1 = "Victimes par pièce"
 lore2 = "Plafond quotidien par espèce"
 
 [adapt.mutated.signature.crafting.tragoul.third]
@@ -36824,7 +36811,6 @@ lore1 = "Bonus brûlé par sauvetage"
 
 [adapt.mutated.signature.crafting.tragoul.first]
 name = "Fabrication Sanglante"
-description = "Un globe conservé en main secondaire est dépensé par la prochaine fabrication d'outil ou d'armure. Un globe de sang lui fait tirer Chef-d'œuvre au sommet de sa plage, garanti au niveau 3 ; un globe d'os rend un exemplaire de chaque ingrédient."
 lore1 = "Globe de sang : part haute de l'intervalle"
 usage = "Accroupissez-vous au-dessus d'un globe de sang de Moisson d'Os pour le garder"
 
@@ -36904,9 +36890,7 @@ condition = "Coûte des niveaux d'XP ; une fabrication à la fois"
 
 [adapt.mutated.signature.crafting.golemancy.third]
 name = "Atelier Ambulant"
-description = "Ouvrez une station rangée dans le coffre du foyer de l'un de vos golems tant que le golem est à moins de 96 blocs de celui-ci, sans la faim des Établis Portatifs. Un établi d'abord, tailleurs de pierre, métiers à tisser et tables de cartographie dès le niveau 2, enclumes et meules au niveau 3. Il ouvre la station du rang le plus élevé du coffre."
 lore1 = "Types de postes de travail ouverts"
-usage = "Accroupi + clic droit à main nue sur votre golem"
 
 [adapt.mutated.signature.crafting.rift.second]
 name = "Artisan de Faille"
@@ -36925,7 +36909,6 @@ lore1 = "Vitesse rendue"
 
 [adapt.mutated.signature.crafting.agility.third]
 name = "Établi Courant"
-description = "Chaque fabrication prise d'un Établi Portatif en plein sprint stocke quelques secondes de l'armure d'Armure Cinétique."
 lore1 = "Armure conservée par fabrication"
 lore2 = "Durée maximale de conservation de l'armure"
 
@@ -36948,8 +36931,6 @@ lore1 = "Sacs à Dos fouillés"
 
 [adapt.mutated.signature.crafting.kinetics.third]
 name = "Sacs de Lest"
-description = "Les sacs à dos pleins que vous portez vous alourdissent utilement : accroupi avec une masse ou une lance, chacun s'ajoute à la résistance au recul de Châssis Lourd."
-lore1 = "Résistance au recul par sac"
 
 [adapt.mutated.signature.crafting.unarmed.first]
 name = "Bandes de Poing"
@@ -37052,8 +37033,6 @@ lore1 = "Cumuls bonus au prochain coup"
 
 [adapt.mutated.signature.kinetics.hunter.second]
 name = "Zone Désespérée"
-description = "La portée de Zone Morte augmente à mesure que votre vie baisse, comme Adrénaline augmente vos dégâts."
-lore1 = "Allonge supplémentaire à faible santé (blocs)"
 
 [adapt.mutated.signature.kinetics.hunter.third]
 name = "Châssis Ressort"
@@ -37102,7 +37081,6 @@ lore2 = "Durée de désactivation du bouclier"
 
 [adapt.mutated.signature.kinetics.axes.second]
 name = "Séisme des Bûcherons"
-description = "Frapper le sol à la masse à côté d'un arbre le disloque. Les bûches se brisent comme coupées et tombent dans votre inventaire, et les feuilles détachées tombent avec elles."
 lore1 = "Maximum de bûches abattues"
 
 [adapt.mutated.signature.kinetics.axes.third]
@@ -37118,7 +37096,6 @@ lore2 = "Trouvailles affichées pendant"
 
 [adapt.mutated.signature.kinetics.discovery.second]
 name = "Brossage de Poche"
-description = "En forme Poche de Transfert de Masse, vous brossez plus vite le sable et le gravier suspects et Archéologue peut tirer deux fois."
 lore1 = "Chance de double coup de pinceau"
 lore2 = "Chance du second tirage"
 
@@ -37148,13 +37125,8 @@ lore2 = "Part de la frappe"
 
 [adapt.mutated.signature.kinetics.herbalism.first]
 name = "Frappe Semeuse"
-description = "Une frappe de masse sur l'herbe, la terre ou une terre labourée fait éclore la nature : les cultures proches poussent, et les graines que vous portez plantent les terres labourées vides de cet anneau."
-lore1 = "Portée (blocs)"
-lore2 = "Stades de croissance"
 
 [adapt.mutated.signature.kinetics.herbalism.second]
-name = "Semis Aérien"
-description = "Quand vous planez avec Contrôle de Chute au-dessus d'une terre labourée, des graines de votre inventaire tombent et se plantent sous vous."
 lore1 = "Graines plantées par seconde"
 
 [adapt.mutated.signature.kinetics.herbalism.third]
@@ -37177,7 +37149,6 @@ lore2 = "Maximum de flèches"
 
 [adapt.mutated.signature.kinetics.ranged.third]
 name = "Tension Arc-boutée"
-description = "Vous stabiliser avec Châssis Lourd affermit votre visée. La pénalité de vitesse de Tension Lourde diminue tant que vous restez immobile."
 lore1 = "Pénalité réduite"
 
 [adapt.mutated.signature.kinetics.tragoul.first]
@@ -37292,7 +37263,6 @@ usage = "Restez accroupi et sautez avec des blocs en main principale"
 
 [adapt.mutated.signature.kinetics.architect.third]
 name = "Poussée au Mur"
-description = "Une poussée de Zone Morte qui envoie un attaquant contre un mur construit par vous le fait heurter violemment : il subit des dégâts et est ralenti."
 lore1 = "Dégâts d'écrasement"
 lore2 = "Lenteur"
 
@@ -37331,7 +37301,6 @@ usage = "Passez à une horloge et clic droit avec avant la fin de la fenêtre"
 
 [adapt.mutated.signature.kinetics.enchanting.first]
 name = "Briseur d'Enchantement"
-description = "Une frappe de masse réussie désactive un moment l'enchantement le plus élevé de chaque pièce d'armure d'un monstre. Au niveau 3, une élimination pendant ce temps peut en lâcher un en livre."
 lore1 = "Enchantements retirés pendant"
 lore2 = "Chance du livre"
 
@@ -37374,7 +37343,6 @@ lore2 = "Dégâts supplémentaires avec Soufre Ardent"
 
 [adapt.mutated.signature.kinetics.nether.third]
 name = "Abri Sismique"
-description = "La stabilisation de Garde Sismique atténue aussi les explosions et boules de feu tant qu'elle dure."
 lore1 = "Moins de dégâts d'explosion"
 
 [adapt.mutated.signature.kinetics.swords.first]
@@ -37590,7 +37558,6 @@ lore1 = "Durée de Résistance"
 
 [adapt.mutated.signature.agility.taming.first]
 name = "Chute en selle"
-description = "Tombez sur votre propre cheval, âne, mule, lama, arpenteur ou cochon et vous atterrissez directement en selle sans dégâts de chute. La monture obtient une courte salve de Vitesse."
 lore1 = "Niveau de Vitesse de la monture"
 lore2 = "Durée de Vitesse de la monture"
 
@@ -37614,8 +37581,6 @@ lore2 = "Charge mise en réserve une fois toutes les"
 
 [adapt.mutated.signature.agility.brewing.second]
 name = "Écumeur de nuage"
-description = "Une glissade dans un nuage persistant que vous avez lancé absorbe son effet au passage. Vous le gardez quelques secondes après avoir quitté le nuage."
-lore1 = "Durée d'effet supplémentaire"
 
 [adapt.mutated.signature.agility.brewing.third]
 name = "Esquive de flacon"
@@ -37637,8 +37602,6 @@ lore1 = "Golem dans un rayon de, en blocs"
 
 [adapt.mutated.signature.agility.golemancy.third]
 name = "Prise de golem"
-description = "Atterrir sur l'un de vos golems de Golémancie y met fin à la chute. Vous ne subissez aucun dégât de chute et le golem en subit une petite partie."
-lore1 = "Plus longue chute, en blocs"
 lore2 = "Part des dégâts de chute prise par le golem"
 
 [adapt.mutated.signature.agility.ranged.first]
@@ -37672,7 +37635,6 @@ lore2 = "Monstres par glissade"
 
 [adapt.mutated.signature.agility.tragoul.third]
 name = "Roulade d'os"
-description = "Une chute trop longue pour la roulade d'Intouchable est quand même amortie sur un os de votre inventaire, et l'os absorbe une partie de la chute."
 lore1 = "Dégâts de chute retirés"
 usage = "Accroupissez-vous en atterrissant"
 
@@ -37805,8 +37767,6 @@ lore2 = "Chance par tir"
 
 [adapt.mutated.signature.architect.blocking.second]
 name = "Garde de la porte"
-description = "Prenez la Posture de Bastion et votre Télécommande Redstone envoie une impulsion à son bloc lié : planter votre bouclier peut claquer une porte ou allumer un signal."
-lore1 = "Portée de la télécommande"
 
 [adapt.mutated.signature.architect.blocking.third]
 name = "Brique de retour"
@@ -37849,8 +37809,6 @@ lore1 = "Blocs cuits par minute"
 
 [adapt.mutated.signature.architect.taming.first]
 name = "Porteur de mortier"
-description = "Quand Ligne d'Approvisionnement n'a plus rien pour remplacer votre dernier bloc, votre âne, mule ou lama le plus proche vient à vous pour que vous puisiez dans ses sacoches. Ceux équipés d'un coffre répondent en premier."
-lore1 = "Portée d'appel"
 
 [adapt.mutated.signature.architect.taming.second]
 name = "Cour du chenil"
@@ -37860,8 +37818,6 @@ lore2 = "Vitesse au lever"
 
 [adapt.mutated.signature.architect.taming.third]
 name = "Laisse de craie"
-description = "Vos familiers debout dans un cercle de Cordeau à Tracer que vous avez tracé y restent et attaquent les hostiles qui franchissent la ligne."
-lore1 = "Cercle le plus large, blocs de diamètre"
 usage = "Gardez la Baguette à Tracer de votre cercle dans la barre rapide ou la main secondaire"
 
 [adapt.mutated.signature.architect.brewing.first]
@@ -37878,7 +37834,6 @@ lore1 = "Réapprovisionnements par minute"
 
 [adapt.mutated.signature.architect.brewing.third]
 name = "Laboratoire scellé"
-description = "Un alambic dans une pièce que vous avez construite vous-même, murs, sol et toit, infuse plus vite et ses potions durent plus longtemps."
 lore1 = "Pièce la plus large"
 lore2 = "Préparation plus rapide"
 
@@ -37914,8 +37869,6 @@ lore1 = "Dégâts"
 
 [adapt.mutated.signature.architect.ranged.third]
 name = "Flèche signal"
-description = "Une flèche qui touche un bloc cible que vous avez posé active vos Télécommandes Redstone : un tir peut ouvrir une porte lointaine ou lancer une machine."
-lore1 = "Portée jusqu'au bloc lié"
 lore2 = "Télécommandes déclenchées par coup"
 
 [adapt.mutated.signature.architect.tragoul.first]
@@ -38065,8 +38018,6 @@ lore2 = "Portée de vue"
 
 [adapt.mutated.signature.architect.discovery.third]
 name = "Brique étudiée"
-description = "Une élimination par Brique volante d'une espèce nouvelle dans vos Notes de Terrain donne des tirages de butin supplémentaires."
-lore1 = "Tirages de butin supplémentaires"
 
 [adapt.mutated.signature.architect.kinetics.first]
 name = "Plateforme rebondissante"
@@ -38081,7 +38032,6 @@ lore2 = "Maximum de dégâts supplémentaires"
 
 [adapt.mutated.signature.architect.kinetics.third]
 name = "Bloc étayé"
-description = "Quelques secondes après une frappe de masse réussie, les blocs que vous posez sont renforcés : explosions et pistons ne peuvent pas les déplacer pendant un moment."
 lore1 = "Blocs étayés"
 lore2 = "Étayés pendant"
 
@@ -38146,7 +38096,6 @@ lore1 = "Brûle pendant"
 
 [adapt.mutated.signature.architect.nether.third]
 name = "Rempart anti-ghast"
-description = "Quand Égide Anti-Ghast atténue une boule de feu qui vous vise, les blocs posés dans les 2 secondes suivantes résistent aux explosions un moment."
 lore1 = "Blocs posés"
 lore2 = "Résistants aux explosions pendant"
 
@@ -38303,13 +38252,9 @@ lore1 = "Enchantements transmis"
 
 [adapt.mutated.signature.axes.enchanting.second]
 name = "Armure non écrite"
-description = "Chaque cumul de Fracasse-Armure posé sur une cible affaiblit aussi d'un niveau la Protection de son armure tant que le cumul dure. L'équipement enchanté n'est plus un mur contre votre hache."
-lore1 = "Maximum de niveaux de Protection ignorés"
 
 [adapt.mutated.signature.axes.enchanting.third]
 name = "Lancer lié"
-description = "Liez avec Lien d'Âme une hache enchantée avec Forgé d'Âme, et une hache lancée qui rate revient dans votre main après un instant au lieu de rester où elle est tombée."
-lore1 = "Temps de retour"
 
 [adapt.mutated.signature.axes.nether.first]
 name = "Abatteur de tiges"
@@ -38320,8 +38265,6 @@ usage = "Accroupissez-vous et cassez une tige carmin ou biscornue avec une hache
 
 [adapt.mutated.signature.axes.nether.third]
 name = "Écorce calcinée"
-description = "Tant que vous avez l'absorption de Peau d'Écorce, brûler ne la consomme plus, et la réduction d'Égide Anti-Ghast sur les boules de feu et explosions est plus forte."
-lore1 = "Multiplicateur de réduction d'explosion"
 
 [adapt.mutated.signature.axes.swords.first]
 name = "Arc rouge"
@@ -38348,8 +38291,6 @@ lore2 = "Dégâts de frappe par cumul"
 
 [adapt.mutated.signature.axes.blocking.second]
 name = "Planche d'écorce"
-description = "Tant que vous avez des cumuls de Peau d'Écorce, les coups bloqués consomment l'écorce au lieu de la durabilité du bouclier, et l'écorce dépensée répare un peu votre bouclier."
-lore1 = "Coups bloqués par cumul"
 lore2 = "Durabilité réparée par cumul"
 
 [adapt.mutated.signature.axes.blocking.third]
@@ -38459,7 +38400,6 @@ lore1 = "Part de la poussée du Tir d'Impulsion"
 
 [adapt.mutated.signature.axes.ranged.third]
 name = "Coup d'abattage"
-description = "Un coup de hache sur un monstre en lévitation met fin à sa Lévitation et l'écrase au sol, avec des dégâts à l'atterrissage."
 lore1 = "Dégâts d'écrasement"
 
 [adapt.mutated.signature.axes.tragoul.first]
@@ -38477,7 +38417,6 @@ lore2 = "Maximum de rebonds"
 
 [adapt.mutated.signature.axes.tragoul.third]
 name = "Écorce d'os"
-description = "Sans os dans votre inventaire, Armure de Moelle peut dépenser un cumul de Peau d'Écorce pour absorber une partie d'un coup lourd."
 lore1 = "Part du coup absorbée"
 
 [adapt.mutated.signature.axes.architect.second]
@@ -38523,7 +38462,6 @@ usage = "Clic droit dans le vide vers une bûche lointaine avec une hache"
 
 [adapt.mutated.signature.axes.rift.third]
 name = "Éclair fendant"
-description = "Un coup de Brise-Bouclier sur un ennemi qui bloque le fait clignoter en arrière à travers le vide, lui faisant perdre l'équilibre."
 lore1 = "Blocs téléportés en arrière"
 
 [adapt.mutated.signature.axes.unarmed.first]
@@ -38538,8 +38476,6 @@ description = "Quelques secondes après avoir lancé votre hache, vos coups à m
 lore1 = "Fenêtre après un lancer"
 
 [adapt.mutated.signature.axes.unarmed.third]
-name = "Jointures d'écorce"
-description = "Chaque cumul de Peau d'Écorce que vous portez durcit vos poings et ajoute des dégâts à mains nues."
 lore1 = "Dégâts par cumul"
 
 [adapt.mutated.signature.golemancy.tragoul.second]
@@ -38564,8 +38500,6 @@ lore1 = "Distance de projection en blocs"
 lore2 = "Attente par golem"
 
 [adapt.mutated.signature.golemancy.swords.first]
-name = "Squelettes dressés"
-description = "Les golems d'os qui tiennent une épée combattent avec vos compétences d'épée : Lame Sanglante fait saigner, Lame Empoisonnée empoisonne et Coupe-Jarret ralentit."
 lore1 = "Part de vos niveaux d'adaptation d'épée"
 
 [adapt.mutated.signature.golemancy.swords.second]
@@ -38693,7 +38627,6 @@ lore3 = "Temps entre les salves"
 
 [adapt.mutated.signature.golemancy.kinetics.first]
 name = "Tremplin de golem"
-description = "Votre propre golem compte comme un bloc de slime pour vous : atterrissez dessus pour rebondir sans dégâts de chute. Une frappe de masse depuis ce rebond compte la courbe comme chute."
 lore1 = "Hauteur de rebond par bloc de chute"
 lore2 = "Part du rebond comptée comme chute"
 
@@ -38792,7 +38725,6 @@ lore1 = "Dégagement plus rapide de la roche du Nether"
 
 [adapt.mutated.signature.golemancy.discovery.second]
 name = "Golem de fouilles"
-description = "Un golem Mineur avec un pinceau dans le coffre de son foyer travaille le sable et le gravier suspects proches, tirant une fois votre bonus d'Archéologue pour chacun. Le bloc vous est laissé à brosser."
 lore1 = "Part de votre chance d'Archéologue"
 
 [adapt.mutated.signature.golemancy.axes.first]
@@ -38887,7 +38819,6 @@ lore2 = "Maximum de points d'expérience détenus"
 
 [adapt.mutated.signature.golemancy.chronos.second]
 name = "Heures dormantes"
-description = "Chaque Golem dormant que vous portez stocke son temps de sommeil dans le Temps en Flacon que vous portez."
 lore1 = "Temps en flacon par golem et par heure"
 lore2 = "Maximum de temps accumulé"
 
@@ -38903,7 +38834,6 @@ lore1 = "Golems gardés dans le coffre de l'Ender"
 
 [adapt.mutated.signature.golemancy.swords.third]
 name = "Pierre à aiguiser de golem"
-description = "Les golems de cuivre chez eux avec une meule à portée aiguisent les épées du coffre de leur foyer, comme Rituel d'Affûtage : vos lames de rechange sont prêtes quand vous les prenez."
 lore1 = "Reste aiguisée pendant"
 lore2 = "Temps par épée"
 lore3 = "Dégâts supplémentaires par coup"
@@ -38930,7 +38860,6 @@ lore1 = "Niveau max. de Lenteur et de Faiblesse"
 
 [adapt.mutated.signature.blocking.swords.second]
 name = "Marque d'Interposition"
-description = "Quand Interposition encaisse un coup pour un allié, vous marquez l'attaquant. Vos coups d'épée sur lui infligent plus pendant quelques secondes."
 lore1 = "Dégâts d'épée supplémentaires sur la marque"
 lore2 = "La marque dure"
 
@@ -39003,8 +38932,6 @@ lore1 = "Cécité"
 
 [adapt.mutated.signature.blocking.enchanting.third]
 name = "Heurt Runique"
-description = "Un Heurt de Rempart abaisse d'un niveau les enchantements de l'arme du monstre frappé pendant un court moment."
-lore1 = "Affaibli pendant"
 lore2 = "Enchantements abaissés"
 
 [adapt.mutated.signature.blocking.unarmed.second]
@@ -39044,9 +38971,7 @@ lore2 = "Durabilité réparée sur un bouclier chef-d'œuvre"
 
 [adapt.mutated.signature.blocking.herbalism.second]
 name = "Réparation de Sève"
-description = "Les coups bloqués peuvent réparer votre bouclier grâce à la ferme : quand la réparation se déclenche, elle consomme de la poudre d'os ou des graines de votre inventaire et répare davantage."
 lore1 = "Durabilité par poudre d'os"
-lore2 = "Durabilité par graine"
 lore3 = "Chance qu'un coup bloqué déclenche la réparation"
 
 [adapt.mutated.signature.blocking.pickaxe.first]
@@ -39074,12 +38999,10 @@ lore1 = "De la durabilité du bouclier dépensée"
 
 [adapt.mutated.signature.blocking.crafting.third]
 name = "Ajusteur de Mailles"
-description = "Chaque pièce d'armure en mailles portée réduit la durabilité que votre bouclier perd sur les coups bloqués."
 lore1 = "Moins d'usure du bouclier par pièce"
 
 [adapt.mutated.signature.blocking.brewing.third]
 name = "Gorgée Partagée"
-description = "S'interposer pour un allié partage aussi avec lui vos effets de potion bénéfiques pendant un moment."
 lore1 = "Partagé pendant"
 lore2 = "Attente par joueur entre deux partages"
 usage = "Accroupissez-vous et parez près d'un allié sous 40% de santé"
@@ -39088,11 +39011,9 @@ usage = "Accroupissez-vous et parez près d'un allié sous 40% de santé"
 name = "Garde-Manger Partagé"
 description = "Les dégâts attirés sur votre bouclier avec Interposition sont payés en partie par votre nourriture, comme Bouclier Vorace paie vos propres coups, en épargnant le bouclier."
 lore1 = "Dégâts absorbés payés avec la nourriture"
-usage = "Accroupissez-vous et parez près d'un allié sous 40% de santé"
 
 [adapt.mutated.signature.blocking.rift.second]
 name = "Interposition Lointaine"
-description = "Interposition atteint les alliés à travers la faille. Vous pouvez encaisser une part d'un coup pour un allié blessé visible bien au-delà de la portée normale."
 lore1 = "Portée de couverture supplémentaire, en blocs"
 
 [adapt.mutated.signature.blocking.golemancy.second]
@@ -39110,7 +39031,6 @@ usage = "Accroupissez-vous en parant"
 
 [adapt.mutated.signature.blocking.kinetics.third]
 name = "Rattraper la Chute"
-description = "Interposition couvre aussi les chutes : un allié proche qui atterrit lourdement pendant que vous bloquez voit une partie de la chute encaissée par votre bouclier."
 lore1 = "Chute encaissée par votre bouclier"
 lore2 = "Portée de couverture, en blocs"
 
@@ -39173,7 +39093,6 @@ lore1 = "Armure Environnementale augmentée de"
 
 [adapt.mutated.signature.blocking.herbalism.first]
 name = "Garde de la Ruche"
-description = "Les coups de mêlée bloqués envoient les abeilles proches sur l'attaquant. Elles piquent une fois et rentrent sans mourir."
 lore1 = "Abeilles envoyées"
 
 [adapt.mutated.signature.blocking.rift.first]
@@ -39349,7 +39268,6 @@ lore2 = "Attente par animal"
 
 [adapt.mutated.signature.brewing.architect.first]
 name = "Éclaboussure Infiltrante"
-description = "Une potion jetable que vous avez infusée qui se brise sur un bloc posé par vous s'infiltre dans les blocs posés connectés. Chacun donne l'effet à ce qui s'y tient : une fiole couvre un mur ou un sol construit."
 lore1 = "Blocs reliés"
 lore2 = "Durée de l'effet à chaque bloc"
 
@@ -39378,7 +39296,6 @@ lore1 = "Puissance du soin"
 
 [adapt.mutated.signature.brewing.golemancy.third]
 name = "Préparation de Patine"
-description = "Une éclaboussure de Flétrissure en Flacon vieillit votre golem de cuivre d'un stade de patine pour plus d'armure, et une éclaboussure de Célérité en Flacon le ramène d'un stade pour plus de vitesse. Le stade tient un moment."
 lore1 = "Stade maintenu pendant"
 
 [adapt.mutated.signature.brewing.excavation.first]
@@ -39395,7 +39312,6 @@ lore2 = "Potions plus longues"
 
 [adapt.mutated.signature.brewing.excavation.third]
 name = "Breuvage du Terrassier"
-description = "Buvez une potion de célérité que vous avez infusée pelle en main et Foreur de Galerie creuse à chaque coup sans s'accroupir tant qu'elle dure."
 lore1 = "Temps de creusage le plus long"
 
 [adapt.mutated.signature.brewing.pickaxe.first]
@@ -39416,7 +39332,6 @@ lore1 = "Durée ajoutée par votre redstone"
 
 [adapt.mutated.signature.brewing.blocking.first]
 name = "Bord Enduit"
-description = "Buvez une potion néfaste que vous avez infusée en tenant un bouclier et elle ne vous touche pas. Vos prochains coups bloqués appliquent plutôt cet effet à l'attaquant."
 lore1 = "Coups bloqués par enduit"
 lore2 = "Effet sur l'attaquant"
 
@@ -39444,8 +39359,6 @@ lore1 = "Durée du breuvage"
 
 [adapt.mutated.signature.brewing.ranged.third]
 name = "Récupération Imprégnée"
-description = "Les flèches récupérées avec Récupération de Flèches sur une créature sous l'une de vos potions peuvent revenir enduites de cette potion."
-lore1 = "Chance qu'une flèche récupérée soit imprégnée"
 
 [adapt.mutated.signature.brewing.tragoul.first]
 name = "Distillat Sanguin"
@@ -39455,7 +39368,6 @@ lore2 = "Soin supplémentaire du vol de vie"
 
 [adapt.mutated.signature.brewing.tragoul.second]
 name = "Teinture de Vie"
-description = "Boire une Vitalité en Flacon que vous avez infusée remonte Derniers Sacrements, réduisant le reste de son temps de recharge."
 lore1 = "Temps de recharge réduit"
 
 [adapt.mutated.signature.brewing.tragoul.third]
@@ -39528,7 +39440,6 @@ lore2 = "Durée du breuvage"
 
 [adapt.mutated.signature.brewing.unarmed.third]
 name = "Tonique à Nu"
-description = "Sans armure, comme pour Canon de Verre, les potions que vous avez infusées durent plus longtemps sur vous."
 lore1 = "Préparations plus longues"
 
 [adapt.mutated.signature.brewing.agility.first]
@@ -39575,7 +39486,6 @@ lore2 = "Trophées des morts pistées"
 
 [adapt.mutated.signature.brewing.hunter.second]
 name = "Appât à Piège"
-description = "Une potion persistante que vous avez infusée, lancée sur un Collet du chasseur posé dans les 10 dernières minutes, l'imprègne. Quand un monstre déclenche le collet, le nuage éclate autour de lui."
 lore1 = "Largeur de l'éruption en blocs"
 
 [adapt.mutated.signature.brewing.hunter.third]
@@ -39599,7 +39509,6 @@ tide = "Breuvage de Marée"
 
 [adapt.mutated.signature.brewing.seaborne.third]
 name = "Flacon d'Encre"
-description = "Une éclaboussure de cécité ou d'Obscurité en Flacon infusée par vous qui tombe dans l'eau s'étend comme le nuage de Voile d'Encre, plus large que l'éclaboussure, aveuglant chaque monstre dedans."
 lore1 = "Largeur supplémentaire en blocs"
 lore2 = "Aveugle pendant"
 
@@ -39646,12 +39555,10 @@ lore2 = "Force de projection"
 
 [adapt.mutated.signature.brewing.kinetics.second]
 name = "Brume Rebondissante"
-description = "Vous et vos alliés qui atterrissez dans un nuage persistant que vous avez lancé rebondissez comme avec Âme Élastique et n'y subissez aucun dégât de chute."
 lore1 = "Force du rebond"
 
 [adapt.mutated.signature.brewing.kinetics.third]
 name = "Breuvage Lesté"
-description = "Boire une potion que vous avez infusée avec une masse ou une lance en main principale vous donne un moment la résistance au recul de Châssis Lourd, sans le ralentissement."
 lore1 = "L'appui dure"
 
 [adapt.mutated.signature.brewing.stealth.first]
@@ -39668,9 +39575,7 @@ usage = "Accroupissez-vous en buvant la potion"
 
 [adapt.mutated.signature.brewing.stealth.third]
 name = "Préparation à l'Ombre"
-description = "Les alambics à vous dans l'obscurité obtiennent un plus grand bonus d'Infusion Persistante."
 lore1 = "Bonus plus grand de Maître Distillateur"
-lore2 = "Niveau de lumière le plus clair qui compte"
 
 [adapt.mutated.signature.brewing.enchanting.first]
 name = "Fioles Enchantées"
@@ -39684,7 +39589,6 @@ lore1 = "Expérience perdue"
 
 [adapt.mutated.signature.brewing.enchanting.third]
 name = "Éclaboussure Purifiante"
-description = "Une potion jetable de soin ou de régénération que vous avez infusée, lancée sur un objet maudit au sol, peut en laver la malédiction de disparition ou du lien éternel."
 lore1 = "Chance par malédiction"
 
 [adapt.mutated.signature.discovery.blocking.third]
@@ -39754,7 +39658,6 @@ lore2 = "L'armure dure"
 
 [adapt.mutated.signature.discovery.hunter.third]
 name = "Fouille Chanceuse"
-description = "Tant que Chance du Chasseur est active après un coup reçu, les récompenses rares d'Archéologue sortent plus souvent."
 lore1 = "Chance de trouvaille rare"
 
 [adapt.mutated.signature.discovery.seaborne.first]
@@ -39798,7 +39701,6 @@ lore2 = "Portée de recherche"
 
 [adapt.mutated.signature.discovery.kinetics.third]
 name = "Premier Pas"
-description = "Atterrir dans un biome jamais visité vous coûte moins de dégâts de chute et vous donne une pointe de vitesse."
 lore1 = "Dégâts de chute retirés"
 lore2 = "Le regain de vitesse dure"
 
@@ -39812,7 +39714,6 @@ unseen = "Ne vous a pas remarqué"
 
 [adapt.mutated.signature.discovery.stealth.second]
 name = "Notes d'Angle Mort"
-description = "Votre bonus de dégâts de Notes de Terrain contre une espèce compte davantage sur les coups que la créature n'a pas vus venir."
 lore1 = "Dégâts de morts accumulés sur coups non vus"
 
 [adapt.mutated.signature.discovery.enchanting.second]
@@ -39963,7 +39864,6 @@ lore1 = "Chance d'ingrédient"
 
 [adapt.mutated.signature.discovery.chronos.first]
 name = "Marque du Premier Regard"
-description = "La première visite d'un biome ou d'une structure marque l'endroit. Pendant un moment, vous pouvez y revenir."
 lore1 = "La marque dure"
 lore2 = "Portée de retour en blocs"
 usage = "Clic droit avec une horloge"
@@ -40007,7 +39907,6 @@ lore3 = "Le verrouillage dure"
 
 [adapt.mutated.signature.discovery.ranged.second]
 name = "Fusée d'Impulsion"
-description = "Une Impulsion du Cartographe avec un arc en main secondaire tire aussi une flèche éclairante enflammée vers la structure et laisse une ligne de repère pointée vers elle. Elle utilise une flèche."
 lore1 = "La fusée dure"
 
 [adapt.mutated.signature.discovery.ranged.third]
@@ -40022,7 +39921,6 @@ lore1 = "Soin supplémentaire de Marée Écarlate"
 
 [adapt.mutated.signature.discovery.tragoul.third]
 name = "Serviteur du Pèlerin"
-description = "Chaque type de structure trouvé pour la première fois lève à vos côtés un Serviteur Squelettique gratuit qui y entre avec vous. Il ne coûte aucun os."
 lore1 = "Le serviteur dure"
 
 [adapt.mutated.signature.discovery.herbalism.first]
@@ -40038,7 +39936,6 @@ lore2 = "Chance d'œuf de renifleur"
 
 [adapt.mutated.signature.discovery.herbalism.third]
 name = "Terre Native"
-description = "Une Impulsion du Cartographe avec une pousse ou des graines en main secondaire pointe votre boussole vers la terre la plus proche où cette plante pousse à l'état sauvage."
 lore1 = "Portée de recherche en blocs"
 
 [adapt.mutated.signature.discovery.rift.first]
@@ -40055,7 +39952,6 @@ lore1 = "Portée autour de l'atterrissage"
 
 [adapt.mutated.signature.discovery.rift.third]
 name = "Rappel de l'Atlas"
-description = "Quand Né du Vide ne trouve aucun endroit sûr à proximité, il vous fait clignoter vers la structure la plus proche de votre Atlas de l'explorateur au lieu du point d'apparition du monde."
 lore1 = "Portée des structures en blocs"
 
 [adapt.mutated.signature.discovery.unarmed.first]
@@ -40140,7 +40036,6 @@ lore2 = "Dégâts de chute retirés"
 
 [adapt.mutated.signature.enchanting.agility.second]
 name = "Ressort de Meule"
-description = "Retirer les enchantements de bottes à la meule les stocke en ruées aériennes, une par niveau retiré. Foncez en plein air avant qu'elles ne s'estompent."
 lore1 = "Bonds stockés max."
 lore2 = "Temps d'estompement"
 usage = "Accroupi + coup d'arme en plein vol"
@@ -40196,7 +40091,6 @@ lore2 = "Niveaux max. payés en santé"
 
 [adapt.mutated.signature.enchanting.tragoul.second]
 name = "Écho de Douleur"
-description = "La vie drainée par Volonté de Douleur charge le livre enchanté dans votre main principale."
 lore1 = "Demi-cœurs infligés par palier de charge"
 
 [adapt.mutated.signature.enchanting.tragoul.third]
@@ -40218,7 +40112,6 @@ usage = "Tenez un livre de 2 enchantements ou plus en main secondaire et clic dr
 
 [adapt.mutated.signature.enchanting.discovery.first]
 name = "Table des Ruines"
-description = "Une table d'enchantement près d'une structure peut proposer son enchantement de trésor : Furtivité rapide près d'une cité antique, Agilité des âmes près d'un bastion, Semelles givrantes près d'un igloo ou Raccommodage près d'un fort."
 lore1 = "Chance de trésor par offre"
 
 [adapt.mutated.signature.enchanting.discovery.second]
@@ -40228,11 +40121,9 @@ lore1 = "Livres par pièce"
 
 [adapt.mutated.signature.enchanting.discovery.third]
 name = "Grimoire Chercheur"
-description = "Un livre de trésor comme Raccommodage, Semelles givrantes ou Agilité des âmes transforme une boussole en pointeur vers la structure la plus proche qui contient cet enchantement."
 lore1 = "Utilisations de boussole par livre"
 usage = "Cliquez le livre sur une boussole, puis utilisez la boussole"
 one_compass = "Une seule boussole à la fois"
-not_found = "Aucun {structure} à proximité"
 
 [adapt.mutated.signature.enchanting.herbalism.first]
 name = "Table Verdoyante"
@@ -40280,7 +40171,6 @@ lore1 = "Niveaux d'Épines comptés max."
 
 [adapt.mutated.signature.enchanting.unarmed.third]
 name = "Coup Maléfique"
-description = "Une malédiction retirée à la meule reste sur votre poing. Vos coups suivants la retournent contre la cible : le lien éternel l'immobilise, la disparition la cache et lui fait oublier sa cible."
 lore1 = "Coups maudits"
 lore2 = "Durée"
 usage = "Accroupissez-vous en prenant le résultat de la meule"
@@ -40330,7 +40220,6 @@ lore3 = "Tranchant dès le niveau"
 
 [adapt.mutated.signature.enchanting.blocking.second]
 name = "Savoir Retenu"
-description = "Les coups bloqués au bouclier avec un livre enchanté en main principale chargent ce livre, comme si vous ramassiez de l'expérience."
 lore1 = "Expérience comptée par coup bloqué"
 
 [adapt.mutated.signature.enchanting.blocking.third]
@@ -40375,12 +40264,10 @@ usage = "Accroupissez-vous en enchantant des jambières"
 
 [adapt.mutated.signature.enchanting.stealth.second]
 name = "Étude Cachée"
-description = "L'expérience ramassée pendant que Fusion dans l'Ombre vous cache charge plus vite le livre enchanté en main secondaire."
 lore1 = "Multiplicateur de charge caché"
 
 [adapt.mutated.signature.enchanting.stealth.third]
 name = "Ombre Épineuse"
-description = "Un monstre qui vous trouve et vous frappe pendant que vous êtes caché subit vos Épines renforcées et devient aveugle un instant."
 lore1 = "Multiplicateur d'épines"
 lore2 = "Durée de la cécité"
 
@@ -40443,8 +40330,6 @@ lore2 = "Niveaux au-delà du maximum du jeu de base"
 
 [adapt.mutated.signature.enchanting.nether.second]
 name = "Lien Ignifugé"
-description = "Les objets liés par Lien d'Âme ou Forgé d'Âme qui tombent près de vous ne brûlent jamais dans la lave ou le feu."
-lore1 = "Objets couverts par minute"
 
 [adapt.mutated.signature.enchanting.nether.third]
 name = "Étude du Feu Infernal"
@@ -40549,7 +40434,6 @@ lore2 = "Animaux qui répondent"
 
 [adapt.mutated.signature.excavation.hunter.third]
 name = "Motte de Boue"
-description = "Les mottes de boue ou d'argile de Lanceur de mottes collent à ce qu'elles touchent, le ralentissant et vous donnant des cumuls de Focalisation du Prédateur que votre prochain coup de mêlée dépense."
 lore1 = "Lenteur"
 lore2 = "Cumuls de concentration par motte"
 
@@ -40595,8 +40479,6 @@ lore1 = "Blocs de pierre supplémentaires par puits"
 
 [adapt.mutated.signature.excavation.blocking.third]
 name = "Trou d'Homme Bouclier"
-description = "Forer un puits de Façonneur de Terres avec un bouclier en fait un trou de tirailleur. Les tirs venant d'en haut sont bloqués comme si votre bouclier était levé."
-lore1 = "Durée de la couverture"
 usage = "Tenez un bouclier en main secondaire quand vous forez un puits de Façonneur de Terres."
 
 [adapt.mutated.signature.excavation.nether.second]
@@ -40611,7 +40493,6 @@ lore1 = "Tension manquante compensée"
 
 [adapt.mutated.signature.excavation.seaborne.third]
 name = "Terrier du Lit de Rivière"
-description = "Un puits de Façonneur de Terres foré sous l'eau marque pour vous les coffres et tonneaux enfouis autour du puits, comme les marque Récupérateur des Fonds."
 lore1 = "Rayon de recherche"
 
 [adapt.mutated.signature.excavation.axes.second]
@@ -40663,10 +40544,7 @@ lore1 = "Niveau d'enchantement maximal"
 
 [adapt.mutated.signature.excavation.enchanting.third]
 name = "Malédiction Enfouie"
-description = "Un objet maudit enterré dans un trou que vous avez creusé remonte purifié après un moment."
-lore1 = "Enfoui pendant"
 lore2 = "Objets par trou"
-usage = "Lâchez un objet maudit dans un trou creusé à la pelle dans les 2 dernières minutes et rebouchez-le."
 
 [adapt.mutated.signature.excavation.kinetics.second]
 name = "Terrassier Titan"
@@ -40775,7 +40653,6 @@ lore1 = "Part de la probabilité de trouvaille de base"
 
 [adapt.mutated.signature.excavation.rift.third]
 name = "Lest de Terre"
-description = "Sans perle de l'Ender sur vous, un coup fatal dépense de la terre de votre coffre de l'Ender pour vous faire clignoter hors de portée, comme Peau du Vide avec une perle."
 lore1 = "Terre par sauvetage"
 
 [adapt.mutated.signature.excavation.unarmed.first]
@@ -40889,7 +40766,6 @@ lore2 = "Vitesse de charge du livre"
 
 [adapt.mutated.signature.herbalism.architect.first]
 name = "Passe de Végétation"
-description = "Floraison de Spores patine aussi les blocs posés à proximité : la pierre taillée et les briques de pierre deviennent moussues, et des lianes pendent dessous. Seuls vos propres placements changent."
 lore1 = "Portée d'érosion"
 lore2 = "Probabilité de liane"
 
@@ -40906,7 +40782,6 @@ lore1 = "Probabilité de stade supplémentaire par pulsation"
 
 [adapt.mutated.signature.herbalism.brewing.third]
 name = "Nuage de Spores"
-description = "Une Floraison de Spores faite avec une potion persistante en main secondaire laisse le nuage de cette potion flotter au-dessus du sol fleuri. La fiole est consommée."
 lore1 = "Durée du nuage"
 
 [adapt.mutated.signature.herbalism.enchanting.second]
@@ -40927,7 +40802,6 @@ usage = "Accroupi + utilisez un champignon carmin ou biscornu sur de la netherra
 
 [adapt.mutated.signature.herbalism.swords.first]
 name = "Lame d'Essaim"
-description = "Avec une fleur en main secondaire, les abeilles autour de vous suivent la cible de votre épée et la piquent, et les piqûres portent le poison de Lame Empoisonnée."
 lore1 = "Abeilles dans l'essaim"
 lore2 = "Part de la durée de poison de la Lame Empoisonnée"
 
@@ -40990,7 +40864,6 @@ lore1 = "Arc de garde"
 
 [adapt.mutated.signature.herbalism.crafting.first]
 name = "Boulanger des Champs"
-description = "Un passage de Lune des Moissons avec un établi en main secondaire cuit la récolte sur place : blé en pain, pommes de terre en pommes de terre cuites et betteraves en soupe (un bol chacune). Dès le niveau 2, Pourvoyeur ajoute une portion."
 lore1 = "Part de récolte cuite"
 
 [adapt.mutated.signature.herbalism.crafting.second]
@@ -41023,7 +40896,6 @@ lore2 = "Rayon du trajet"
 
 [adapt.mutated.signature.herbalism.stealth.first]
 name = "Couverture d'Essaim"
-description = "Tant que vous tenez une fleur, les abeilles autour de vous assaillent un monstre qui vous cible, l'aveuglant pour qu'il vous perde."
 lore1 = "Abeilles envoyées"
 lore2 = "Cécité"
 
@@ -41091,7 +40963,6 @@ lore2 = "Durée de Célérité"
 
 [adapt.mutated.signature.herbalism.ranged.first]
 name = "Marque de Ruche"
-description = "Tant que vous tenez une fleur, les abeilles autour de vous attaquent le monstre que vous venez de toucher, puis reviennent vers vous."
 lore1 = "Abeilles envoyées"
 lore2 = "Durée de poursuite"
 
@@ -41152,7 +41023,6 @@ lore1 = "Probabilité de perle par plante"
 
 [adapt.mutated.signature.herbalism.tragoul.first]
 name = "Compost Funèbre"
-description = "Cascade de Compost prend la chair putréfiée, les os et les globes de Moisson d'Os au sol autour d'elle. Chaque globe fait pousser les cultures à sa portée."
 lore1 = "Stades par globe"
 
 [adapt.mutated.signature.herbalism.tragoul.second]
@@ -41221,12 +41091,10 @@ lore1 = "Régénération ajoutée par couche"
 
 [adapt.mutated.signature.hunter.axes.third]
 name = "Fracture du Gros Gibier"
-description = "Avec Superprédateur, chaque couche de Fendoir Brisant sur un ravageur, un warden, un golem de fer ou un autre gros gibier augmente vos dégâts contre lui."
 lore1 = "Dégâts par cumul de lacération"
 
 [adapt.mutated.signature.hunter.discovery.first]
 name = "Boussole du Gros Gibier"
-description = "Omniscience indique le ravageur, warden ou gardien ancien sauvage le plus proche avec sa distance et sa direction."
 lore1 = "Portée en blocs"
 readout = "{name} : {distance} blocs {bearing}"
 
@@ -41261,7 +41129,6 @@ lore2 = "Poids de la santé perdue du golem"
 
 [adapt.mutated.signature.hunter.herbalism.first]
 name = "Appel de l'Essaim"
-description = "Avec Croissance Sauvage, subir un coup en tenant une fleur envoie les abeilles proches sur l'attaquant."
 lore1 = "Maximum d'abeilles envoyées"
 
 [adapt.mutated.signature.hunter.herbalism.second]
@@ -41304,7 +41171,6 @@ lore1 = "Rayon du nuage en blocs"
 
 [adapt.mutated.signature.hunter.stealth.third]
 name = "Soin de l'Ombre"
-description = "La régénération de Frénésie Sanguinaire après un coup est d'un niveau plus forte et dure plus longtemps tant que vous êtes invisible ou dans un nuage de Fuite Fumigène."
 lore1 = "Multiplicateur de durée de Régénération"
 
 [adapt.mutated.signature.hunter.nether.first]
@@ -41345,7 +41211,6 @@ lore1 = "Probabilité d'arrêter un coup frontal"
 
 [adapt.mutated.signature.hunter.blocking.second]
 name = "Garde de Défense"
-description = "Avec Superprédateur, bloquer un ravageur, un warden, un golem de fer ou un autre gros gibier n'entraîne aucun recul et use moins votre bouclier."
 lore1 = "Usure du bouclier réduite"
 
 [adapt.mutated.signature.hunter.blocking.third]
@@ -41360,7 +41225,6 @@ lore1 = "Objets convertis par mise à mort"
 
 [adapt.mutated.signature.hunter.crafting.second]
 name = "Fabrication Chanceuse"
-description = "La Chance du Chasseur d'un coup augmente aussi vos tirages Chef-d'œuvre un moment : l'équipement fabriqué ordinaire obtient une seconde chance de Chef-d'œuvre."
 lore1 = "Seconde chance de Chef-d'œuvre"
 lore2 = "Temps de chance après un coup"
 
@@ -41455,7 +41319,6 @@ lore1 = "Probabilité de livre"
 
 [adapt.mutated.signature.hunter.enchanting.second]
 name = "Grimoire de Trophée"
-description = "Une élimination propre d'un gros gibier peut laisser un livre enchanté adapté à ce type de proie : Châtiment pour le wither et les boss morts-vivants, Empalement pour les gardiens anciens, Tranchant pour le reste."
 lore1 = "Probabilité de livre"
 lore2 = "Niveau du livre"
 
@@ -41505,7 +41368,6 @@ lore1 = "Temps entre les réinitialisations du clignement"
 
 [adapt.mutated.signature.hunter.rift.third]
 name = "Piège à Perle"
-description = "Un monstre pris dans votre collet est marqué : votre prochaine perle de l'Ender le déplace là où elle atterrit."
 lore1 = "Durée de la marque"
 
 [adapt.mutated.signature.hunter.unarmed.first]
@@ -41579,8 +41441,6 @@ lore1 = "Objets travaillés"
 
 [adapt.mutated.signature.nether.axes.second]
 name = "Bois de Braise"
-description = "Passif : tant que vous êtes en feu, les bûches et le bois que vous cassez avec une hache dans votre main principale peuvent tomber sous forme de charbon de bois à la place."
-lore1 = "Bûches carbonisées"
 
 [adapt.mutated.signature.nether.brewing.third]
 name = "Apothicaire Piglin"
@@ -41625,7 +41485,6 @@ lore1 = "Probabilité d'objet supplémentaire"
 
 [adapt.mutated.signature.nether.pickaxe.first]
 name = "Mains de Forge"
-description = "Passif : tant que vous êtes en feu, les minerais de fer, d'or et de cuivre que vous minez peuvent lâcher des lingots au lieu de minerai brut. Au niveau maximal, les débris antiques tombent sous forme de ferraille de netherite."
 lore1 = "Minerai fondu"
 
 [adapt.mutated.signature.nether.pickaxe.third]
@@ -41689,7 +41548,6 @@ lore2 = "Probabilité d'enflammer par morsure"
 
 [adapt.mutated.signature.nether.enchanting.first]
 name = "Lettrage de Cendre"
-description = "Passif : quand vous tuez un monstre en feu alors que vous brûlez vous-même ou que vous tenez une arme d'Aura de feu, il peut lâcher un livre enchanté contenant le meilleur enchantement de l'équipement qu'il portait. Seuls les monstres portant un équipement enchanté comptent."
 lore1 = "Probabilité de livre"
 
 [adapt.mutated.signature.nether.enchanting.second]
@@ -41766,7 +41624,6 @@ lore1 = "Des dégâts du crâne absorbés"
 
 [adapt.mutated.signature.nether.brewing.second]
 name = "Flasque du Crâne"
-description = "Une potion persistante en main secondaire voyage sur les crânes de wither lancés avec Roi Wither : là où le crâne touche, un nuage donne ses effets à tout ce qui s'y trouve pendant quelques secondes. Les effets néfastes n'atteignent que les autres, les bénéfiques que vous."
 lore1 = "Rayon du nuage"
 lore2 = "De la durée de la potion"
 
@@ -41806,7 +41663,6 @@ lore2 = "De votre Égide Anti-Ghast"
 
 [adapt.mutated.signature.nether.blocking.second]
 name = "Abri Anti-Ghast"
-description = "Passif : tant que vous levez un bouclier, les joueurs derrière vous subissent moins de dégâts des boules de feu de ghast et des autres explosions."
 lore1 = "De votre Égide Anti-Ghast"
 lore2 = "Portée de la couverture"
 
@@ -41829,7 +41685,6 @@ lore2 = "Puissance de l'explosion"
 
 [adapt.mutated.signature.nether.ranged.third]
 name = "Wither Ignoré"
-description = "Passif : chaque fois que les dégâts de Wither sur vous sont annulés, par exemple par la résistance au Wither de Roi Wither, vos prochaines flèches sont chargées. Une flèche chargée donne Wither pendant quelques secondes au monstre ou au joueur qu'elle touche."
 lore1 = "Flèches chargées"
 lore2 = "Wither au toucher"
 
@@ -41900,7 +41755,6 @@ lore2 = "Portée des animaux"
 
 [adapt.mutated.signature.nether.blocking.first]
 name = "Charrue de Lave"
-description = "Levez votre bouclier en marchant sur la lave avec Marcheur des Enfers (avancer sur la lave vous pousse à travers) pour pousser devant vous une vague qui enflamme les monstres devant vous et les repousse. Chaque vague qui touche coûte un point de faim (un demi-pilon)."
 lore1 = "Longueur de la vague"
 lore2 = "Durée de combustion"
 
@@ -41932,12 +41786,10 @@ lore1 = "Largeur du chemin"
 
 [adapt.mutated.signature.nether.kinetics.third]
 name = "Charge d'Arpenteur"
-description = "Passif : tant que vous chevauchez un arpenteur, vos coups de lance infligent d'autant plus de dégâts que l'arpenteur se déplace vite, plus des dégâts de feu bonus, et enflamment la cible."
 lore1 = "Dégâts de feu par coup"
 
 [adapt.mutated.signature.nether.rift.third]
 name = "Portail d'Arpenteur"
-description = "Passif : quand une téléportation, comme un saut de Portail de Faille (un objet de portail qui vous ramène à un point lié), vous déplace pendant que vous chevauchez un arpenteur, l'arpenteur est emporté avec vous et vous retombez en selle."
 lore1 = "Saut emporté le plus long"
 
 [adapt.mutated.signature.pickaxe.architect.second]
@@ -41959,12 +41811,10 @@ lore1 = "Temps par minerai"
 
 [adapt.mutated.signature.pickaxe.brewing.second]
 name = "Philtre Trempé"
-description = "Buvez n'importe quelle potion, fioles d'eau comprises, pendant que votre autre main tient une pioche endommagée, et la pioche regagne un peu de durabilité. Cela ne marche que tant que vous possédez Rythme de Réparation ou Pioche Éternelle (votre pioche ne se casse jamais et miner la répare)."
 lore1 = "Durabilité restaurée"
 
 [adapt.mutated.signature.pickaxe.brewing.third]
 name = "Fonte Ardente"
-description = "Passif : le minerai de fer, d'or et de cuivre que Filon Mère fond (ces minerais lâchent des lingots quand on les mine avec une pioche) peut lâcher un lingot de plus tant que vous portez de la poudre de blaze. Une poudre de blaze brûle pour quelques minerais minés ainsi. Toucher de soie le désactive."
 lore1 = "Chance de lingot en plus"
 lore2 = "Minerais par poudre"
 
@@ -41986,13 +41836,10 @@ lore2 = "Endroit sondé mémorisé pendant"
 
 [adapt.mutated.signature.pickaxe.enchanting.first]
 name = "Pioche Liée au Livre"
-description = "Passif : portez un livre enchanté Fortune ou Toucher de soie, et le minerai miné avec une pioche qui n'a aucun des deux l'emprunte. Le livre n'est jamais consommé."
-lore1 = "Niveau de Fortune prêté maximal"
 usage = "Accroupissez-vous en minant pour Toucher de soie, ou minez normalement pour Fortune"
 
 [adapt.mutated.signature.pickaxe.enchanting.second]
 name = "Pacte de Raccommodage"
-description = "Passif : quand Pioche Éternelle sauve de la casse une pioche enchantée Raccommodage (elle s'arrête à son dernier point de durabilité), les orbes d'expérience autour de vous sont attirés vers vous, pour que Raccommodage puisse commencer à la réparer."
 lore1 = "Rayon d'attraction"
 
 [adapt.mutated.signature.pickaxe.enchanting.third]
@@ -42008,8 +41855,6 @@ usage = "Minez le bloc sous vos pieds sans vous accroupir"
 
 [adapt.mutated.signature.pickaxe.kinetics.second]
 name = "Séisme de Carrière"
-description = "Passif : tous les quelques blocs minés font monter la Résistance de minage de Pioche Éternelle d'un niveau. Chaque frappe de masse qui atterrit pendant qu'elle est sur vous vous donne un surcroît de robustesse d'armure pendant quelques secondes, plus pour chaque niveau de cette Résistance. Une frappe de masse est un coup de masse en tombant. Elle s'ajoute à l'arc-boutement de Garde Sismique."
-lore1 = "Robustesse par niveau de Résistance"
 
 [adapt.mutated.signature.pickaxe.kinetics.third]
 name = "Éclat de Filon"
@@ -42046,7 +41891,6 @@ lore1 = "Le serviteur dure"
 
 [adapt.mutated.signature.pickaxe.tragoul.third]
 name = "Pilleur de Tombes"
-description = "Passif : une tête ou un crâne naturel que vous minez avec une pioche peut aussi lâcher un globe d'os de Moisson d'Os. Ramassez-le avant qu'il ne disparaisse pour obtenir de courts bonus aléatoires."
 lore1 = "Chance d'orbe"
 
 [adapt.mutated.signature.pickaxe.rift.first]
@@ -42069,15 +41913,8 @@ name = "Poings de Carrière"
 description = "Passif : chaque bloc de pierre ou d'ardoise des abîmes que vous minez avec une pioche emmagasine un peu de dégâts de coup de poing en plus, jusqu'à une limite, conservés quelques secondes après votre dernier bloc. Passez à la main vide et votre prochain coup ajoute le tout."
 lore1 = "Dégâts de poing emmagasinés au maximum"
 
-[adapt.mutated.signature.pickaxe.unarmed.second]
-name = "Mains du Dernier Coup"
-description = "Passif : avec Poings de Titan, quand Pioche Éternelle sauve votre pioche de la casse (elle s'arrête à son dernier point de durabilité), vos mains nues minent la pierre et l'ardoise des abîmes à une part de la vitesse de cette pioche pendant un temps."
-lore1 = "Les mains rapides durent"
-lore2 = "Part de la vitesse de la pioche"
-
 [adapt.mutated.signature.pickaxe.unarmed.third]
 name = "Charge d'Éboulement"
-description = "Passif : avec Poings de Titan, un coup de poing en sprint avec la main vide, pendant que la Résistance de minage de Pioche Éternelle est sur vous (tous les quelques blocs minés la font monter d'un niveau), dépense cette Résistance pour projeter la cible loin de vous, plus loin pour chaque niveau dépensé."
 lore1 = "Distance de projection par niveau de Résistance"
 lore2 = "Niveaux de Résistance dépensés au maximum"
 
@@ -42129,7 +41966,6 @@ lore1 = "Tirages de trophée par générateur"
 
 [adapt.mutated.signature.pickaxe.hunter.third]
 name = "Fosse Piège"
-description = "Cassez avec une pioche le bloc sur lequel se tient un monstre hostile pour le faire tomber dans le trou, ralenti pendant quelques secondes. Avec Piste du Traqueur, cela lance aussi sa piste de sang sur le monstre (une piste lumineuse que vous seul voyez) quelle que soit sa santé."
 lore1 = "Ralenti pendant"
 
 [adapt.mutated.signature.pickaxe.seaborne.first]
@@ -42144,7 +41980,6 @@ lore1 = "Conteneurs entourés au maximum"
 
 [adapt.mutated.signature.pickaxe.seaborne.third]
 name = "Frappe Trempante"
-description = "Passif : tant que vous êtes dans l'eau ou sous la pluie, miner avec une pioche un bloc à côté de la lave change la lave touchant ce bloc en obsidienne, ou en pierre taillée là où la lave coule, avant qu'elle puisse vous atteindre."
 lore1 = "Blocs de lave éteints par bloc"
 
 [adapt.mutated.signature.pickaxe.axes.first]
@@ -42173,7 +42008,6 @@ lore1 = "Part du rayon du relevé"
 
 [adapt.mutated.signature.pickaxe.discovery.second]
 name = "Relique Polie"
-description = "Passif : avec Chance de l'Explorateur, chaque tête ou crâne naturel que vous minez avec une pioche, du genre que récompense Polissage de Gemmes, lâche aussi une salve d'orbes d'expérience en plus."
 lore1 = "Multiplicateur d'expérience"
 
 [adapt.mutated.signature.pickaxe.discovery.third]
@@ -42186,8 +42020,6 @@ usage = "Clic droit sur un minerai avec une pioche"
 
 [adapt.mutated.signature.pickaxe.golemancy.first]
 name = "Fondeur de Braise"
-description = "Passif : tant qu'un de vos golems portant une rune de Braise (Augmentations runiques) est près de vous, le minerai de fer, d'or et de cuivre que vous minez avec une pioche est fondu en lingots avec une meilleure chance d'en avoir un en plus, et les lingots vont directement dans votre inventaire. Toucher de soie le désactive."
-lore1 = "Portée du golem de Braise"
 lore2 = "Multiplicateur de chance de lingot en plus"
 
 [adapt.mutated.signature.pickaxe.golemancy.second]
@@ -42199,7 +42031,6 @@ usage = "Clic droit sur du minerai de fer ou de cuivre avec une pioche"
 
 [adapt.mutated.signature.pickaxe.golemancy.third]
 name = "Pioche de Rechange"
-description = "Passif : quand Pioche Éternelle sauve votre pioche de la casse (elle s'arrête à son dernier point de durabilité), votre golem de cuivre le plus proche ou un golem à noyau de Cueilleur vous apporte la meilleure pioche de rechange de son coffre d'attache."
 lore1 = "Portée du golem"
 
 [adapt.mutated.signature.pickaxe.herbalism.first]
@@ -42265,8 +42096,6 @@ lore1 = "Chance de sauver l'épée"
 
 [adapt.mutated.signature.pickaxe.swords.third]
 name = "Encoche de Trophée"
-description = "Passif : chaque tête ou crâne naturel que vous minez avec une pioche, du genre que récompense Polissage de Gemmes, compte comme des morts pour l'épée Lame Héritage de votre barre rapide (une épée nommée à l'enclume qui devient plus forte toutes les quelques morts)."
-lore1 = "Morts ajoutées par tête"
 
 [adapt.mutated.signature.pickaxe.blocking.first]
 name = "Rempart du Mineur"
@@ -42281,8 +42110,6 @@ lore1 = "Blocs en chute rattrapés par minute"
 
 [adapt.mutated.signature.pickaxe.blocking.third]
 name = "Roc Stable"
-description = "Passif : tant que la Résistance de minage de Pioche Éternelle est montée au-delà de son premier niveau (tous les quelques blocs minés la font monter d'un niveau), un coup de hache qui désactive votre bouclier levé le met hors service moins longtemps."
-lore1 = "Bouclier de retour plus tôt de"
 
 [adapt.mutated.signature.pickaxe.crafting.first]
 name = "Du Filon au Bloc"
@@ -42305,11 +42132,6 @@ name = "Loup Pisteur de Minerai"
 description = "Passif : quand vous minez un minerai avec une pioche, votre loup apprivoisé le plus proche court vers l'autre bloc le plus proche de ce minerai et s'assoit, et ce minerai brille pour vous pendant quelques secondes, même à travers la roche."
 lore1 = "Rayon de recherche du minerai"
 
-[adapt.mutated.signature.pickaxe.taming.second]
-name = "Lama de Bât"
-description = "Passif : quand votre inventaire n'a plus de place, le butin des blocs que vous minez avec une pioche est déplacé à côté de votre lama apprivoisé proche, où il vous attend sans disparaître et où vous seul pouvez le ramasser."
-lore1 = "Portée du lama"
-
 [adapt.mutated.signature.pickaxe.taming.third]
 name = "Soin au Rythme"
 description = "Passif : chaque fois que Pioche Éternelle répare votre pioche pendant que vous minez, votre animal blessé le plus proche est un peu soigné."
@@ -42323,7 +42145,6 @@ usage = "Restez accroupi immobile avec un bouclier en main secondaire"
 
 [adapt.mutated.signature.ranged.blocking.second]
 name = "Tir de Heurt"
-description = "Une flèche tirée peu après un Heurt de Rempart part comme un tir pleinement bandé, et Projectiles Flottants soulève le monstre heurté quand elle touche."
 lore1 = "Fenêtre après un heurt"
 lore2 = "Force de soulèvement"
 
@@ -42379,8 +42200,6 @@ description = "Les flèches tirées pendant que votre propre cheval galope prenn
 lore1 = "Dégâts en plus à pleine vitesse"
 
 [adapt.mutated.signature.ranged.taming.third]
-name = "Perroquet Guetteur"
-description = "Avec votre perroquet hors de votre épaule et à proximité, les hostiles hors de vue sont soulignés pendant que vous bandez votre arc."
 lore1 = "Portée du contour"
 
 [adapt.mutated.signature.ranged.architect.first]
@@ -42391,7 +42210,6 @@ lore2 = "Dégâts par rebond"
 
 [adapt.mutated.signature.ranged.architect.second]
 name = "Cloué au Mur"
-description = "Une flèche qui touche une créature clouée par votre Flèche de piège, adossée à un bloc que vous avez posé, la cloue au mur. Elle ne peut plus bouger du tout un instant."
 lore1 = "Cloué pendant"
 lore2 = "Même cible de nouveau après"
 
@@ -42410,7 +42228,6 @@ usage = "Bandez complètement un arc avec la potion en main secondaire"
 
 [adapt.mutated.signature.ranged.brewing.second]
 name = "Tir Fracassant"
-description = "Abattez en l'air une potion jetable, la vôtre ou celle d'une sorcière, et elle éclate à cet endroit avec un nuage plus large."
 lore1 = "Multiplicateur du rayon d'éclaboussure"
 
 [adapt.mutated.signature.ranged.brewing.third]
@@ -42437,12 +42254,9 @@ lore2 = "Multiplicateur de chance de livre à longue distance"
 
 [adapt.mutated.signature.ranged.enchanting.second]
 name = "Brise-Protection"
-description = "Les flèches perforantes traversent la Protection comme si l'armure était nue. Chaque niveau de Protection porté par la cible ajoute des dégâts au lieu d'en retirer."
-lore1 = "Dégâts par niveau de Protection"
 
 [adapt.mutated.signature.ranged.enchanting.third]
 name = "Tir de Relance"
-description = "Une flèche pleinement bandée qui touche une table d'enchantement rebat ses offres pour vous, comme Relance d'Offres, pour le même lapis et les mêmes niveaux."
 lore1 = "Table la plus éloignée de vous"
 
 [adapt.mutated.signature.ranged.kinetics.first]
@@ -42606,7 +42420,6 @@ usage = "Survolez une créature du regard avec un arc bandé"
 
 [adapt.mutated.signature.ranged.discovery.third]
 name = "Tir au Pinceau"
-description = "Une flèche dans du sable ou du gravier suspect le brosse aussitôt avec les tirages d'Archéologue, et Tir Grappin vous rapporte la trouvaille."
 lore1 = "Chance de trouvaille rare"
 
 [adapt.mutated.signature.ranged.golemancy.first]
@@ -42629,18 +42442,14 @@ lore2 = "Dégâts en plus"
 
 [adapt.mutated.signature.ranged.herbalism.first]
 name = "Flèche de Ronce"
-description = "Une flèche plantée dans l'herbe, la terre ou une terre labourée y plante un buisson à baies sucrées, en utilisant une baie sucrée de votre inventaire. Les monstres pris dedans sont ralentis et blessés comme par tout buisson."
-lore1 = "Stade de croissance du buisson"
 
 [adapt.mutated.signature.ranged.herbalism.second]
 name = "Flèche de Pollen"
-description = "La flèche éclate en pollen là où elle atterrit, faisant pousser les cultures autour."
 lore1 = "Rayon de pousse"
 usage = "Tirez avec une fleur en main secondaire"
 
 [adapt.mutated.signature.ranged.herbalism.third]
 name = "Posture d'Épouvantail"
-description = "Les flèches tirées debout sur une terre labourée volent plus vite, pour défendre votre propre champ."
 lore1 = "Vitesse de flèche en plus"
 
 [adapt.mutated.signature.ranged.nether.first]
@@ -42656,7 +42465,6 @@ lore1 = "La cible brûle pendant"
 
 [adapt.mutated.signature.ranged.nether.third]
 name = "Tir Doré"
-description = "Le piglin troque avec vous comme si vous lui donniez le lingot. Tir Grappin vous rapporte le résultat."
 lore1 = "Lingots par tir"
 usage = "Tirez sur un piglin en tenant un lingot d'or en main secondaire"
 
@@ -42689,7 +42497,6 @@ lore1 = "Ralenti pendant"
 
 [adapt.mutated.signature.ranged.swords.third]
 name = "Tir de Jonglage"
-description = "Une cible soulevée par votre Flèche de piège est exposée à votre coup plongeant : les critiques d'épée sur elle, la frappe derrière Cyclone Carmin, infligent des dégâts supplémentaires."
 lore1 = "Dégâts en plus"
 
 [adapt.mutated.signature.rift.excavation.third]
@@ -42704,7 +42511,6 @@ lore1 = "Boucliers déplacés depuis votre coffre de l'Ender par bris"
 
 [adapt.mutated.signature.rift.blocking.third]
 name = "Réserve de Flèches"
-description = "Les flèches et tridents arrêtés par votre bouclier sont aspirés dans votre coffre de l'Ender au lieu de tomber."
 lore1 = "Portée d'attraction en blocs"
 lore2 = "Niveau à partir duquel les tridents sont aussi attirés"
 
@@ -42880,8 +42686,6 @@ lore2 = "Portée des golems en blocs"
 
 [adapt.mutated.signature.rift.pickaxe.second]
 name = "Marquage de Minerai"
-description = "Marquez un minerai avec une perle de l'Ender ordinaire, puis lancez-la pour miner le minerai à distance et attirer son butin vers vous, fondu quand Fonte Automatique s'applique."
-lore1 = "Minerai marqué le plus éloigné (blocs)"
 usage = "Frappez accroupi un minerai avec une perle de l'Ender, puis lancez-la."
 
 [adapt.mutated.signature.rift.chronos.third]
@@ -42891,7 +42695,6 @@ lore1 = "Immobilisation à l'arrivée"
 
 [adapt.mutated.signature.rift.kinetics.third]
 name = "Faille d'Ancrage"
-description = "Quand Né du Vide vous fait sortir de la lévitation masse en main, la chute devient un piqué de Cadence Météorique, et l'atterrissage frappe le sol autour de vous d'autant plus fort que vous êtes tombé de haut."
 lore1 = "Blocs de chute comptés au maximum"
 
 [adapt.mutated.signature.rift.axes.third]
@@ -42941,9 +42744,6 @@ lore2 = "Fabricateurs qui travaillent"
 
 [adapt.mutated.signature.rift.seaborne.second]
 name = "Portoloin de Récupération"
-description = "Liez un coffre ou un tonneau englouti avec un Portoloin Reliquaire et ouvrez-le depuis la surface."
-lore1 = "Portée de liaison en blocs"
-usage = "Accroupi + clic gauche sur l'eau avec un Portoloin, en regardant le coffre."
 
 [adapt.mutated.signature.rift.golemancy.third]
 name = "Cargaison à Distance"
@@ -43043,7 +42843,6 @@ lore1 = "Durée de l'invisibilité"
 
 [adapt.mutated.signature.rift.herbalism.third]
 name = "Fuite de Chorus"
-description = "Né du Vide peut dépenser un fruit de chorus à la place d'une perle de l'Ender quand vous n'en avez pas."
 lore1 = "Fruits de chorus par sauvegarde"
 
 [adapt.mutated.signature.rift.nether.third]
@@ -43165,7 +42964,6 @@ usage = "Tenez un bouclier en main secondaire et utilisez Hydropropulsion"
 
 [adapt.mutated.signature.seaborne.brewing.third]
 name = "Sillage du Jet"
-description = "Une Hydropropulsion emporte vos potions. Les joueurs que vous dépassez reçoivent un court moment une copie des effets bénéfiques des potions que vous avez infusées et bues."
 lore1 = "Les copies durent"
 lore2 = "Effets partagés"
 
@@ -43226,7 +43024,6 @@ lore1 = "Chance de poisson en plus"
 
 [adapt.mutated.signature.seaborne.pickaxe.first]
 name = "Ligne Profonde"
-description = "En pêchant sous Y 0, les prises peuvent remonter du fer, de l'or ou du cuivre brut, du lapis ou, rarement, un diamant, et avec Filon Mère les minerais bruts remontent en lingots."
 lore1 = "Part de minerai des tirages bonus"
 
 [adapt.mutated.signature.seaborne.architect.third]
@@ -43308,7 +43105,6 @@ lore1 = "Retenu pendant"
 
 [adapt.mutated.signature.seaborne.agility.third]
 name = "Élan du Tonnerre"
-description = "Sous la pluie, une Ruée Aérienne qui se termine à moins de 2 blocs d'un monstre fait tomber sur lui la foudre de Frappe de l'orage."
 lore1 = "Dégâts de Frappe de l'orage"
 
 [adapt.mutated.signature.seaborne.taming.second]
@@ -43363,7 +43159,6 @@ lore1 = "Chance de relique"
 
 [adapt.mutated.signature.seaborne.golemancy.second]
 name = "Cloche de Plongée"
-description = "Se tenir sous l'eau à moins de 3 blocs d'un golem de fer lié à vous remplit votre air, comme si Réservoir d'Oxygène Organique le puisait dans le golem."
 lore1 = "Bulles d'air rechargées par seconde"
 
 [adapt.mutated.signature.seaborne.crafting.third]
@@ -43596,7 +43391,6 @@ lore2 = "Durée de l'anneau"
 
 [adapt.mutated.signature.stealth.brewing.second]
 name = "Fumée Imprégnée"
-description = "Une Bille Fumigène mêle une potion persistante au nuage. Les monstres aveuglés à l'intérieur reçoivent aussi son effet. Une potion par lancer."
 lore1 = "Part de la durée de la potion"
 usage = "Tenez une potion persistante dans l'autre main."
 
@@ -43608,12 +43402,9 @@ usage = "Tenez de la poudre à canon en main secondaire."
 
 [adapt.mutated.signature.stealth.tragoul.third]
 name = "Fumée de Peste"
-description = "Le Poison ou le Wither se propage dans un nuage de Bille Fumigène : un monstre à l'intérieur qui en est porteur le transmet à tous les autres monstres du nuage, une fois par bille."
-lore1 = "Durée de l'effet propagé"
 
 [adapt.mutated.signature.stealth.agility.third]
 name = "Frappe en Bond"
-description = "Un coup porté sans être vu, dans la seconde suivant une ruée aérienne ou après avoir lâché un mur, tue net comme Marque de Mort sur les monstres au-delà de son plafond de vie."
 lore1 = "Limite de santé de Marque de Mort relevée à"
 
 [adapt.mutated.signature.stealth.hunter.first]
@@ -43645,7 +43436,6 @@ lore2 = "Part des matériaux obtenue"
 
 [adapt.mutated.signature.stealth.crafting.third]
 name = "Plan Dérobé"
-description = "Un coup invisible sur un pillard, un vindicateur ou un piglin peut voler le patron de son arme. Votre prochaine fabrication de cette arme rend une partie de ses ingrédients."
 lore1 = "Chance par coup non vu"
 lore2 = "Part des matériaux rendue"
 
@@ -43693,13 +43483,10 @@ lore2 = "Maximum de drops par attraction"
 
 [adapt.mutated.signature.stealth.golemancy.second]
 name = "Rafle de Débordement"
-description = "Quand votre inventaire est plein, Rafle Furtive envoie ce qu'elle attrape à votre golem Cueilleur le plus proche, qui le rapporte chez lui. Seulement accroupi : les objets tombent aux pieds du golem, et un Cueilleur au travail les rapporte chez lui."
 lore1 = "Portée du golem Cueilleur (blocs)"
-usage = "Accroupissez-vous avec l'inventaire plein"
 
 [adapt.mutated.signature.stealth.nether.second]
 name = "Rafle de Lave"
-description = "Quand vous êtes accroupi, Rafle Furtive tire les objets hors de la lave et du feu avant qu'ils ne brûlent."
 lore1 = "Portée sur la lave et le feu (blocs)"
 
 [adapt.mutated.signature.stealth.enchanting.third]
@@ -43719,8 +43506,6 @@ lore1 = "Portée de minerai (blocs)"
 
 [adapt.mutated.signature.stealth.axes.third]
 name = "Bûcheron Discret"
-description = "Tant que Fusion dans l'Ombre vous cache, les bûches coupées à la hache ne brisent pas votre voile, et le bois qui tombe n'alerte personne."
-lore1 = "Bûches par accroupissement"
 
 [adapt.mutated.signature.stealth.discovery.first]
 name = "Repérage d'Ombre"
@@ -43805,12 +43590,10 @@ lore1 = "Blocs à parcourir accroupi"
 
 [adapt.mutated.signature.swords.stealth.third]
 name = "Angle Mort"
-description = "Tranchant du Bourreau achève une créature qui ne vous a pas vu à une part de vie plus élevée."
 lore1 = "Ajouté au seuil de faible santé"
 
 [adapt.mutated.signature.swords.unarmed.third]
 name = "Lame Brisée"
-description = "Quand votre épée se brise ou quitte votre main en combat, vos poings sont prêts : Enchaînement de Coups démarre avec des cumuls."
 lore1 = "Cumuls de combo de départ"
 
 [adapt.mutated.signature.swords.brewing.first]
@@ -43876,8 +43659,6 @@ lore1 = "Santé rendue (demi-cœurs)"
 
 [adapt.mutated.signature.swords.architect.second]
 name = "Parade de Brique"
-description = "Poser un bloc entre vous et un attaquant au moment où il frappe encaisse le coup comme un blocage et arme votre Fenêtre de Riposte."
-lore1 = "Fenêtre de placement"
 
 [adapt.mutated.signature.swords.ranged.second]
 name = "Riposte de Flèche"
@@ -43937,7 +43718,6 @@ lore2 = "L'huile reste sur l'épée"
 
 [adapt.mutated.signature.swords.unarmed.second]
 name = "Jointures Aiguisées"
-description = "Rituel d'Affûtage aiguise aussi vos jointures : Poings d'Acier frappe plus fort tant que l'épée reste affûtée."
 lore1 = "Dégâts des coups de poing"
 
 [adapt.mutated.signature.swords.pickaxe.third]
@@ -43995,7 +43775,6 @@ lore1 = "Le sol brûle pendant"
 
 [adapt.mutated.signature.swords.nether.third]
 name = "Fente de Lave"
-description = "Une Fente Avant au-dessus de la lave vous fait traverser d'une longue foulée avec Résistance au Feu, et vos bottes se posent de l'autre côté."
 lore1 = "Lave la plus large franchie"
 
 [adapt.mutated.signature.swords.pickaxe.first]
@@ -44136,7 +43915,6 @@ lore2 = "Part des dégâts d'un coup de poing"
 
 [adapt.mutated.signature.swords.enchanting.third]
 name = "Écriture Fluide"
-description = "Quand une série de Danse des Lames se termine sans que vous soyez touché, ses cumuls se déversent dans le livre enchanté en main secondaire comme charge d'Écho du Savoir."
 lore1 = "Charge par cumul"
 
 [adapt.mutated.signature.swords.chronos.first]
@@ -44206,7 +43984,6 @@ lore2 = "Chance de trophée"
 
 [adapt.mutated.signature.taming.ranged.first]
 name = "Artillerie de Lamas"
-description = "Vos lamas crachent sur ce que vous tirez ou ce qui vous blesse. Le crachat porte votre Tir d'Immobilisation, plus Projectiles Flottants au niveau 3."
 lore1 = "Temps entre les crachats par lama"
 
 [adapt.mutated.signature.taming.swords.first]
@@ -44432,13 +44209,11 @@ lore1 = "Kill le plus éloigné rapporté, en blocs"
 
 [adapt.mutated.signature.taming.discovery.second]
 name = "Chien de Reliques"
-description = "Un de vos loups inactifs flaire le sable et le gravier suspects proches, les déterre et vous rapporte ce qu'Archéologue aurait trouvé."
 lore1 = "Rayon de flair"
 lore2 = "Temps entre les fouilles"
 
 [adapt.mutated.signature.taming.nether.second]
 name = "Rapport de Lave"
-description = "Vos loups inactifs entrent dans la lave pour récupérer un objet tombé et le rapportent, protégés de la chaleur pendant ce temps. Un objet qu'ils vont chercher ne brûle pas."
 lore1 = "Portée de rapport"
 
 [adapt.mutated.signature.taming.stealth.second]
@@ -44672,9 +44447,6 @@ lore2 = "Le ralentissement dure"
 
 [adapt.mutated.signature.tragoul.enchanting.first]
 name = "Communion Maudite"
-description = "Passif : chaque Malédiction du lien éternel ou Malédiction de disparition sur l'armure que vous portez fait que Marée Écarlate punit plus durement les attaquants. Un monstre ou un joueur qui vous frappe perd de la santé supplémentaire, que vous gagnez, et subit des dégâts d'épines supplémentaires, davantage pour chaque malédiction."
-lore1 = "Plus de drain par malédiction"
-lore2 = "Dégâts d'épines par malédiction"
 
 [adapt.mutated.signature.tragoul.ranged.third]
 name = "Retour Barbelé"
@@ -44721,8 +44493,6 @@ lore1 = "Portée jusqu'aux monstres mordus"
 
 [adapt.mutated.signature.tragoul.seaborne.second]
 name = "Arêtes de Poisson"
-description = "Passif : quand un coup arrive alors que vous êtes dans l'eau ou sous la pluie et que vous n'avez plus d'os pour Immortel (qui consomme un os pour absorber une partie d'un coup lourd), une morue ou un saumon cru est consommé à la place et absorbe une partie du coup."
-lore1 = "Part de l'absorption d'un os par poisson"
 
 [adapt.mutated.signature.tragoul.seaborne.third]
 name = "Douleur de la Marée"
@@ -44752,7 +44522,6 @@ lore2 = "Chute maximale stockée"
 
 [adapt.mutated.signature.tragoul.rift.third]
 name = "Faille Drainée"
-description = "Passif : le drain de Marée Écarlate prend de la vie à quiconque vous blesse et vous la donne. Quand un monstre ou un joueur vous frappe, il draine aussi le monstre retenu dans une perle de Verrouillage Dimensionnel que vous portez (accroupi + clic gauche sur un monstre avec une perle de l'Ender), s'il est à portée."
 lore1 = "Blocs de distance à laquelle il est drainé"
 
 [adapt.mutated.signature.tragoul.agility.second]
@@ -44762,8 +44531,6 @@ lore1 = "Santé perdue par seconde"
 lore2 = "La traînée dure"
 
 [adapt.mutated.signature.tragoul.excavation.third]
-name = "Siphon de Terre des Âmes"
-description = "Passif : tant que vous vous tenez sur du sable des âmes ou de la terre des âmes, les dégâts que vous infligez vous soignent d'une part supplémentaire en plus du soin de Marée Écarlate (qui rend en santé une part de tous les dégâts que vous causez), avec sa propre limite par seconde."
 lore1 = "Plus de soin par siphon"
 
 [adapt.mutated.signature.tragoul.taming.first]
@@ -44802,10 +44569,7 @@ lore2 = "Dégâts retardés effacés par kill"
 
 [adapt.mutated.signature.tragoul.crafting.third]
 name = "Crâne Levé"
-description = "Un serviteur squelette levé avec un crâne de wither squelette en main secondaire porte le crâne, qui est consommé, inflige plus de dégâts, et dès le niveau 3 ses coups donnent aussi Wither."
 lore1 = "Dégâts supplémentaires"
-lore2 = "Wither au coup"
-usage = "Accroupi + clic droit avec des os, un crâne de wither squelette en main secondaire"
 
 [adapt.mutated.signature.tragoul.pickaxe.first]
 name = "Fossoyeurs d'Os"
@@ -44840,7 +44604,6 @@ usage = "Accroupi + clic droit avec des os, un livre enchanté en main secondair
 
 [adapt.mutated.signature.tragoul.kinetics.third]
 name = "Serviteur en Chute"
-description = "Un serviteur squelette levé pendant votre chute atterrit quelques blocs devant vous. Si votre prochain coup de mêlée dans les quelques secondes est aussi porté en tombant, les monstres hostiles autour de ce serviteur en subissent une part des dégâts."
 lore1 = "Part de votre frappe"
 usage = "Accroupi + clic droit avec des os en tombant"
 
@@ -44851,7 +44614,6 @@ lore1 = "Effets à distance transmis"
 
 [adapt.mutated.signature.tragoul.rift.second]
 name = "Tombe de Perle"
-description = "Un serviteur squelette levé pendant que votre perle de l'Ender est encore en vol va là où la perle atterrit au lieu de rester à vos pieds."
 lore1 = "Serviteurs par lancer"
 usage = "Lancez une perle de l'Ender, puis accroupi + clic droit avec des os avant qu'elle n'atterrisse"
 
@@ -44868,9 +44630,7 @@ lore1 = "Portée des serviteurs depuis vous"
 
 [adapt.mutated.signature.tragoul.golemancy.third]
 name = "Levé par le Fer"
-description = "Un serviteur squelette levé pendant que vous regardez l'un de vos golems avec la Houlette de l'artificier en main secondaire apparaît à côté de ce golem et y reste de garde au lieu de vous suivre."
 lore1 = "Portée du golem"
-usage = "Accroupi + clic droit avec des os en regardant votre golem, la Houlette de l'artificier en main secondaire"
 
 [adapt.mutated.signature.tragoul.herbalism.second]
 name = "Ouvriers des Champs"
@@ -44879,9 +44639,7 @@ lore1 = "Portée"
 
 [adapt.mutated.signature.tragoul.nether.second]
 name = "Serviteurs Wither"
-description = "Un serviteur squelette levé avec un crâne de wither squelette en main secondaire porte le crâne, qui est consommé, et chacun de ses coups donne Wither pendant quelques secondes."
 lore1 = "Wither par coup"
-usage = "Accroupi + clic droit avec des os, un crâne de wither squelette en main secondaire"
 
 [adapt.mutated.signature.tragoul.stealth.second]
 name = "Serviteurs Silencieux"
@@ -44895,9 +44653,6 @@ lore1 = "Cumuls de perte d'armure par cible"
 lore2 = "Abat les boucliers"
 
 [adapt.mutated.signature.unarmed.blocking.second]
-name = "Claque Brise-Bouclier"
-description = "Un Claquement d'Onde de Choc repousse les créatures à travers leurs boucliers levés et met ces boucliers hors d'usage, comme une hache."
-lore1 = "Boucliers baissés pendant"
 usage = "Accroupissez-vous et frappez dans le vide"
 
 [adapt.mutated.signature.unarmed.chronos.second]
@@ -44949,8 +44704,6 @@ lore1 = "Résistance au feu pendant"
 
 [adapt.mutated.signature.unarmed.stealth.first]
 name = "Jab de Pickpocket"
-description = "Un désarmement par coup final que le monstre n'a pas vu venir peut mettre l'objet détaché directement dans votre inventaire."
-lore1 = "Chance de l'empocher"
 
 [adapt.mutated.signature.unarmed.stealth.second]
 name = "Frappe Nerveuse"
@@ -44977,7 +44730,6 @@ lore1 = "Cœurs stockés par seconde"
 
 [adapt.mutated.signature.unarmed.tragoul.third]
 name = "Claque de Peste"
-description = "Un Claquement d'Onde de Choc propage le Poison et le Wither des créatures de son cône à tout ce qui s'y trouve."
 lore1 = "Part du temps propagé"
 usage = "Accroupissez-vous et frappez dans le vide"
 
@@ -45058,7 +44810,6 @@ lore2 = "Côtés fermés nécessaires, toit compris"
 
 [adapt.mutated.signature.unarmed.brewing.first]
 name = "Tonique Volé"
-description = "Un coup de poing en sprint arrache un effet bénéfique à la cible et vous le donne avec son temps restant. Infusion Persistante prolonge ce que vous prenez."
 lore1 = "Temps maximum pris"
 
 [adapt.mutated.signature.unarmed.brewing.second]
@@ -45068,7 +44819,6 @@ lore1 = "Fois plus vite"
 
 [adapt.mutated.signature.unarmed.brewing.third]
 name = "Dose de Bourrasque"
-description = "Un Claquement d'Onde de Choc pousse un nuage de potion persistante le long de son cône. Les monstres projetés emportent l'effet du nuage avec eux."
 lore1 = "Effet transporté pendant"
 usage = "Accroupissez-vous et frappez dans le vide"
 
@@ -45084,19 +44834,13 @@ lore1 = "Fois plus vite"
 
 [adapt.mutated.signature.unarmed.enchanting.first]
 name = "Coup Dépouillant"
-description = "Quand le coup final de Combo Ininterrompu fait tomber un objet enchanté de la main d'un monstre, son enchantement le plus élevé peut tomber en livre à côté."
-lore1 = "Chance"
 
 [adapt.mutated.signature.unarmed.enchanting.second]
 name = "Savoir du K.O."
-description = "Un coup de poing en sprint qui tue un monstre en équipement enchanté fait retomber à vos pieds l'expérience de Siphon Arcanique pour cet équipement."
-lore1 = "Multiplicateur d'expérience"
 
 [adapt.mutated.signature.unarmed.enchanting.third]
 name = "Prise Non Écrite"
-description = "Atteignez un nombre élevé de cumuls de Combo Ininterrompu et votre prochain coup de poing retire un moment l'enchantement le plus élevé de l'arme tenue par la cible. Elle vous combat avec une lame ordinaire."
 lore1 = "Cumuls de combo nécessaires"
-lore2 = "Retiré pendant"
 
 [adapt.mutated.signature.unarmed.kinetics.first]
 name = "Claque de Chute"
@@ -45123,8 +44867,6 @@ lore2 = "Rebonds sur les murs"
 
 [adapt.mutated.signature.unarmed.ranged.second]
 name = "Prise de Flèche"
-description = "Attrapez les flèches à mains nues. La flèche va dans votre inventaire."
-lore1 = "Portée de capture"
 usage = "Frappez à mains nues une flèche qui arrive"
 
 [adapt.mutated.signature.unarmed.ranged.third]
@@ -45144,8 +44886,6 @@ lore1 = "Portée supplémentaire en blocs"
 
 [adapt.mutated.signature.unarmed.swords.first]
 name = "Lame Attrapée"
-description = "Quand le coup final de Combo Ininterrompu fait tomber l'épée d'un monstre, elle peut atterrir dans votre main principale vide. Votre premier coup avec compte comme Tranchant du Bourreau, quelle que soit la vie de la cible."
-lore1 = "Chance de capture"
 
 [adapt.mutated.signature.unarmed.swords.second]
 name = "De la Main à la Garde"
@@ -45224,7 +44964,6 @@ usage = "Frappez à main nue la base d'un arbre"
 
 [adapt.mutated.signature.unarmed.axes.second]
 name = "Hachette Volée"
-description = "Un coup final de Combo Ininterrompu qui fait tomber une hache la renvoie droit sur son porteur comme un coup de Hache de Jet."
 lore1 = "Dégâts"
 
 [adapt.mutated.signature.unarmed.axes.third]

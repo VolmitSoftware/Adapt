@@ -48,7 +48,7 @@ class BoneTreatsTest {
     OverflowHealBench.struck(bench, OverflowHealBench.zombie(bench, 2D, 0.5D), 8D);
 
     assertThat(bench.count(MarrowSpends.BONE)).isEqualTo(3);
-    assertThat(wolf.health()).isEqualTo(12D);
+    assertThat(wolf.health()).isEqualTo(14D);
   }
 
   @Test
@@ -59,7 +59,7 @@ class BoneTreatsTest {
 
     OverflowHealBench.struck(bench, OverflowHealBench.zombie(bench, 2D, 0.5D), 8D);
 
-    assertThat(wolf.health()).isEqualTo(14D);
+    assertThat(wolf.health()).isEqualTo(18D);
   }
 
   @Test

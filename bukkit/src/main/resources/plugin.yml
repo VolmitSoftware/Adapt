@@ -76,6 +76,9 @@ permissions:
   adapt.theme:
     description: Allows choosing light or dark paper for the Adapt book
     default: true
+  adapt.hud:
+    description: Allows showing or hiding your own Adapt HUD lines
+    default: true
   adapt.pack:
     description: Allows asking for the Adapt resource pack again
     default: true

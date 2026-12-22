@@ -61,7 +61,7 @@ class PlacedThroughBreakTest {
   void aLateMonitorBreakHandlerAndTheDropHandlerSeeABlockThePlayerPlaced() {
     world.set(3, 64, 0, "stone");
     BlockRef block = world.blockAt(3, 64, 0);
-    XpProvenance.recordPlacement(block);
+    XpProvenance.recordPlacement(block, null);
 
     assertThat(platform.protection().attemptBreak(player, block)).isTrue();
 
@@ -82,7 +82,7 @@ class PlacedThroughBreakTest {
   void aTickAfterTheBreakTheSpotIsNoLongerPlacedButReplacingItIsDenied() {
     world.set(3, 64, 0, "stone");
     BlockRef block = world.blockAt(3, 64, 0);
-    XpProvenance.recordPlacement(block);
+    XpProvenance.recordPlacement(block, null);
 
     platform.protection().attemptBreak(player, block);
     platform.scheduler().advance(2);
@@ -96,11 +96,11 @@ class PlacedThroughBreakTest {
   void placingAgainInTheBreakTickIsAFreshPlacementAndStillDenied() {
     world.set(3, 64, 0, "stone");
     BlockRef block = world.blockAt(3, 64, 0);
-    XpProvenance.recordPlacement(block);
+    XpProvenance.recordPlacement(block, null);
 
     platform.protection().attemptBreak(player, block);
     world.set(3, 64, 0, "stone");
-    XpProvenance.recordPlacement(block);
+    XpProvenance.recordPlacement(block, null);
     platform.scheduler().advance(2);
 
     assertThat(XpProvenance.wasPlaced(block)).isTrue();

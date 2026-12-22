@@ -18,6 +18,7 @@
 
 package art.arcane.adapt.content.adaptation.pickaxe;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -36,6 +37,7 @@ import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.content.adaptation.pickaxe.upgraded.EternalPick;
 import art.arcane.adapt.content.fx.Looks;
 import art.arcane.adapt.content.skill.PickaxesDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
@@ -47,6 +49,7 @@ import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
 
@@ -81,6 +84,78 @@ public class PickaxeStoneSkin extends SimpleAdaptation<PickaxeStoneSkin.Config> 
 
   private int getTierCap(int level) {
     return Math.min(level, getConfig().maxAmplifier + 1);
+  }
+
+  /**
+   * Adds {@code stacks} mined-block stacks that last {@code lifeMillis}, reaching at least tier {@code minTierCap} even
+   * without Stone Skin learned, or Stone Skin's own cap when that is higher.
+   */
+  public void add(PlayerRef player, int stacks, int minTierCap, long lifeMillis) {
+    int level = getActiveLevel(player);
+    int cap = Math.max(minTierCap, level > 0 ? getTierCap(level) : 0);
+    if (cap <= 0) {
+      return;
+    }
+    for (int i = 0; i < stacks; i++) {
+      hardening.harden(player, cap, getConfig().blocksPerStack, lifeMillis, getConfig().effectDurationTicks);
+    }
+  }
+
+  /**
+   * Adds {@code stacks} mined-block stacks up to Stone Skin's cap, or Eternal Pick's when only that carries Stone Skin;
+   * returns the live stacks afterwards, 0 when neither is held.
+   */
+  public static int addStacks(PlayerRef player, int stacks) {
+    PickaxeStoneSkin skin = registered();
+    int level = skin == null ? 0 : skin.getActiveLevel(player);
+    if (level > 0) {
+      for (int i = 0; i < stacks; i++) {
+        skin.hardening.harden(player, skin.getTierCap(level), skin.getConfig().blocksPerStack,
+            skin.getConfig().stackDurationMs, skin.getConfig().effectDurationTicks);
+      }
+      return skin.hardening.stacks(player);
+    }
+    EternalPick eternal = eternal();
+    return eternal == null ? 0 : eternal.addStacks(player, stacks);
+  }
+
+  /**
+   * Empties the player's Stone Skin from both Stone Skin and Eternal Pick and takes off its Resistance; mining builds it
+   * again. An Eternal Pick keep flag saves that upgrade's stacks and the Resistance once.
+   */
+  public static void spend(PlayerRef player) {
+    PickaxeStoneSkin skin = registered();
+    if (skin != null) {
+      skin.hardening.clear(player);
+    }
+    EternalPick eternal = eternal();
+    if (eternal == null || eternal.spend(player)) {
+      PickaxeHardening.unresist(player);
+    }
+  }
+
+  /** The player's live mined-block stacks, the higher of Stone Skin's and Eternal Pick's. */
+  public static int stacks(PlayerRef player) {
+    PickaxeStoneSkin skin = registered();
+    EternalPick eternal = eternal();
+    return Math.max(skin == null ? 0 : skin.hardening.stacks(player), eternal == null ? 0 : eternal.hardening.stacks(player));
+  }
+
+  /** The player's live Stone Skin tier, 0 to 4, from Stone Skin or Eternal Pick. */
+  public static int tier(PlayerRef player) {
+    PickaxeStoneSkin skin = registered();
+    EternalPick eternal = eternal();
+    return Math.max(skin == null ? 0 : skin.hardening.tier(player), eternal == null ? 0 : eternal.tier(player));
+  }
+
+  private static @Nullable PickaxeStoneSkin registered() {
+    return AdaptApi.content().adaptation(ID).filter(PickaxeStoneSkin.class::isInstance).map(PickaxeStoneSkin.class::cast)
+        .orElse(null);
+  }
+
+  private static @Nullable EternalPick eternal() {
+    return AdaptApi.content().adaptation(EternalPick.ID).filter(EternalPick.class::isInstance).map(EternalPick.class::cast)
+        .orElse(null);
   }
 
   @Handle(priority = EventPriority.HIGHEST)

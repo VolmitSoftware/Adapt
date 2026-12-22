@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.server.permission.PermissionAPI;
 import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent;
 import net.neoforged.neoforge.server.permission.handler.DefaultPermissionHandler;
-import net.neoforged.neoforge.server.permission.nodes.PermissionDynamicContext;
 import net.neoforged.neoforge.server.permission.nodes.PermissionNode;
 import net.neoforged.neoforge.server.permission.nodes.PermissionTypes;
 
@@ -16,7 +15,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -37,7 +35,7 @@ final class NeoForgePermissions implements PermissionBridge {
         List<PermissionNode<?>> created = new ArrayList<>();
         for (String name : PermissionNodeCache.nodes(configDirectory)) {
             PermissionNode<Boolean> node = new PermissionNode<>(AdaptModIdentity.ID, PermissionNodeCache.path(name), PermissionTypes.BOOLEAN,
-                    (ServerPlayer player, UUID id, PermissionDynamicContext<?>... context) -> player != null && ModPermissionHost.fallback(player, name));
+                    NeoForgePermissionDefaults.resolver(name));
             nodes.put(name, node);
             created.add(node);
         }

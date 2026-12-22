@@ -35,13 +35,13 @@ class LowGlideTest {
   }
 
   @Test
-  void aCrouchOutOfASprintKeepsHalfTheSpeedAtTheFirstLevel() {
+  void aCrouchOutOfASprintKeepsThreeQuartersOfTheSpeedAtTheFirstLevel() {
     bench.ability("stealth", "kinetics", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("stealth", "kinetics", AbilitySlot.FIRST, LowGlide.class)).isNotNull();
 
     crouchOutOfSprint();
 
-    assertThat(bench.player.velocity().x()).isCloseTo(0.2D, within(1.0E-9D));
+    assertThat(bench.player.velocity().x()).isCloseTo(0.3D, within(1.0E-9D));
     assertThat(PairTests.veiled(bench)).as("hidden only from level 2").isFalse();
   }
 

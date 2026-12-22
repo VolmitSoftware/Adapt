@@ -4,8 +4,6 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.protection.ProtectionProbes;
@@ -34,7 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * Accelerate's aura: on every pulse, random blocks around each learner are sampled, and crops grow a stage while
+ * Accelerate's aura: on every pulse, random block columns around each learner are sampled, and crops grow a stage while
  * running furnaces and brewing stands skip ahead.
  */
 public final class ChronosAura {
@@ -156,15 +154,16 @@ public final class ChronosAura {
       return;
     }
 
-    AccelerationBatch acceleration = new AccelerationBatch(player, center, level, granted);
+    AccelerationBatch acceleration = new AccelerationBatch(player, granted);
     ThreadLocalRandom random = ThreadLocalRandom.current();
     int radius = Math.max(1, (int) Math.round(tuning.radius(level) * tuning.radiusScale(player)));
+    int feet = center.blockY();
     for (int i = 0; i < granted; i++) {
       int x = center.blockX() + random.nextInt(-radius, radius + 1);
-      int y = center.blockY() + random.nextInt(-2, 3);
+      int y = feet + random.nextInt(-2, 3);
       int z = center.blockZ() + random.nextInt(-radius, radius + 1);
       Loc target = new Loc(world, x, y, z);
-      if (!AdaptApi.scheduler().runAt(target, () -> acceleration.complete(accelerateBlock(player, target, level)))) {
+      if (!AdaptApi.scheduler().runAt(target, () -> acceleration.complete(accelerateColumn(player, target, feet, level)))) {
         acceleration.complete(false);
       }
     }
@@ -200,19 +199,38 @@ public final class ChronosAura {
     }
   }
 
-  private boolean accelerateBlock(PlayerRef player, Loc target, int level) {
-    WorldRef world = target.world();
+  /**
+   * One sampled column of the aura, from two blocks above the player's feet to two below: the highest crop or station
+   * in it is sped up, a crop by one stage on every server. Where blocks tick for real, a column without either runs
+   * the sampled block fast instead.
+   */
+  private boolean accelerateColumn(PlayerRef player, Loc sampled, int feet, int level) {
+    WorldRef world = sampled.world();
     if (world == null) {
       return false;
     }
 
-    int chunkX = target.blockX() >> 4;
-    int chunkZ = target.blockZ() >> 4;
+    int chunkX = sampled.blockX() >> 4;
+    int chunkZ = sampled.blockZ() >> 4;
     if (!AdaptApi.scheduler().owns(world, chunkX, chunkZ) || !world.isChunkLoaded(chunkX, chunkZ)) {
       return false;
     }
 
-    BlockRef block = world.blockAt(target);
+    for (int y = feet + 2; y >= feet - 2; y--) {
+      BlockRef block = world.blockAt(sampled.blockX(), y, sampled.blockZ());
+      Id type = block.type();
+      if (ChronosAccelerate.FURNACE_TYPES.contains(type) || ChronosAccelerate.BREWING_STAND.equals(type)) {
+        return accelerateBlock(player, block, level);
+      }
+      if (growable(block)) {
+        return tuning.crops(player) && ThreadLocalRandom.current().nextDouble() < tuning.growChance(level)
+            && advanceCrop(owner, player, block);
+      }
+    }
+    return TimePort.current().blocksAvailable() && accelerateBlock(player, world.blockAt(sampled), level);
+  }
+
+  private boolean accelerateBlock(PlayerRef player, BlockRef block, int level) {
     Id type = block.type();
     if (block.isAir()) {
       return false;
@@ -221,40 +239,33 @@ public final class ChronosAura {
       return accelerateReal(player, block, type, level);
     }
 
+    WorldRef world = block.world();
     if (ChronosAccelerate.FURNACE_TYPES.contains(type)) {
       if (tuning.furnaces(player)) {
         FurnaceRef furnace = block.furnace().orElse(null);
         if (furnace != null
             && advanceFurnace(owner, player, block, furnace, (int) Math.round(furnace.cookTimeTotal() * tuning.cookBoost(level)))) {
-          ChronosAccelerate.stationFx(owner, world, target.blockX(), target.blockY(), target.blockZ(), true, player);
+          ChronosAccelerate.stationFx(owner, world, block.x(), block.y(), block.z(), true, player);
           return true;
         }
       }
       return false;
     }
 
-    if (ChronosAccelerate.BREWING_STAND.equals(type)) {
-      if (tuning.brewing(player)) {
-        BrewingStandRef stand = block.brewingStand().orElse(null);
-        if (stand != null && advanceBrewingStand(owner, player, block, stand, (int) Math.round(400D * tuning.cookBoost(level)))) {
-          ChronosAccelerate.stationFx(owner, world, target.blockX(), target.blockY(), target.blockZ(), false, player);
-          return true;
-        }
+    if (ChronosAccelerate.BREWING_STAND.equals(type) && tuning.brewing(player)) {
+      BrewingStandRef stand = block.brewingStand().orElse(null);
+      if (stand != null && advanceBrewingStand(owner, player, block, stand, (int) Math.round(400D * tuning.cookBoost(level)))) {
+        ChronosAccelerate.stationFx(owner, world, block.x(), block.y(), block.z(), false, player);
+        return true;
       }
-      return false;
     }
-
-    if (!tuning.crops(player) || !growable(block)
-        || ThreadLocalRandom.current().nextDouble() >= tuning.growChance(level)) {
-      return false;
-    }
-    return advanceCrop(owner, player, block);
+    return false;
   }
 
   /**
    * The aura where blocks tick for real: a sampled block entity or random-ticking block runs extra ticks for one pulse,
-   * so furnace arrows, brewing bubbles and crops visibly run fast instead of jumping a stage. Only a block doing work
-   * counts, by the same rule as the stage jumps: a cooking furnace, a running brew, or a growable crop at grow chance.
+   * so furnace arrows and brewing bubbles visibly run fast instead of jumping ahead. Only a station doing work counts:
+   * a cooking furnace or a running brew.
    */
   private boolean accelerateReal(PlayerRef player, BlockRef block, Id type, int level) {
     boolean station = ChronosAccelerate.FURNACE_TYPES.contains(type) || ChronosAccelerate.BREWING_STAND.equals(type);
@@ -269,8 +280,7 @@ public final class ChronosAura {
     boolean working = ChronosAccelerate.FURNACE_TYPES.contains(type)
         ? block.furnace().map(ChronosAura::cooking).orElse(false)
         : ChronosAccelerate.BREWING_STAND.equals(type)
-        ? block.brewingStand().map((BrewingStandRef stand) -> stand.brewingTime() > 0).orElse(false)
-        : growable(block) && ThreadLocalRandom.current().nextDouble() < tuning.growChance(level);
+        && block.brewingStand().map((BrewingStandRef stand) -> stand.brewingTime() > 0).orElse(false);
     if (time.exempt(block) || !time.accelerate(block, Math.max(1D, tuning.realFactor(level)), ticks)) {
       return false;
     }
@@ -321,7 +331,6 @@ public final class ChronosAura {
     return true;
   }
 
-  /** Moves a burning furnace's current smelt {@code ticks} ahead, never finishing it outright. */
   /**
    * Where blocks tick for real, a jump of {@code ticks} becomes the same number of extra ticks spread over a short run
    * at {@value #STATION_FACTOR}x, so the arrow and flame advance smoothly instead of skipping ahead.
@@ -332,6 +341,7 @@ public final class ChronosAura {
     return !time.exempt(block) && time.accelerate(block, STATION_FACTOR, run);
   }
 
+  /** Moves a burning furnace's current smelt {@code ticks} ahead, never finishing it outright. */
   public static boolean advanceFurnace(Adaptation<?> owner, PlayerRef player, BlockRef block, FurnaceRef furnace, int ticks) {
     if (!cooking(furnace)) {
       return false;
@@ -387,16 +397,12 @@ public final class ChronosAura {
 
   private final class AccelerationBatch {
     private final PlayerRef player;
-    private final Loc center;
-    private final int level;
     private final AtomicInteger remaining;
     private final AtomicInteger accelerated;
     private final AtomicBoolean finalized;
 
-    private AccelerationBatch(PlayerRef player, Loc center, int level, int samples) {
+    private AccelerationBatch(PlayerRef player, int samples) {
       this.player = player;
-      this.center = center;
-      this.level = level;
       remaining = new AtomicInteger(samples);
       accelerated = new AtomicInteger();
       finalized = new AtomicBoolean(false);
@@ -418,9 +424,6 @@ public final class ChronosAura {
         return;
       }
       tuning.accelerated(player, count);
-      ChronosCues.play(owner, center, ChronosCues.AURA, FxPriority.AMBIENT, FxKind.AESTHETIC, player,
-          (FxEmitter cueFx) -> ChronosCues.marksRig(owner, center, FxKind.AESTHETIC, player, tuning.radius(level) * 0.8D,
-              tuning.radius(level)));
     }
   }
 }

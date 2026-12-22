@@ -43,7 +43,7 @@ class PinningHookTest {
     hook.remove();
     sea.bench.advance(10);
 
-    assertThat(zombie.effect(Id.minecraft("slowness")).durationTicks()).isEqualTo(40);
+    assertThat(zombie.effect(Id.minecraft("slowness")).durationTicks()).isEqualTo(60);
   }
 
   @Test

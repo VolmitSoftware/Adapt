@@ -224,7 +224,7 @@ public final class GraveSmash extends PairAbility<GraveSmash.Config> {
   @ConfigDescription("Smashed mobs can drop a bone globe, and a high smash widens the corpse blast of each mob it kills.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance a smashed mob drops a bone globe at levels 1, 2 and 3.", impact = "Higher values give more globes.")
-    double[] globeChanceByLevel = {0.3D, 0.5D, 0.7D};
+    double[] globeChanceByLevel = {0.45D, 0.75D, 1D};
     @ConfigDoc(value = "How many times as wide as your corpse blast or nova the blast reaches at levels 1, 2 and 3.", impact = "Higher values blast a wider area.")
     double[] blastScaleByLevel = {1.25D, 1.5D, 2D};
     @ConfigDoc(value = "Least fall distance for a smash kill to blast, in blocks.", impact = "Higher values need a higher drop.")

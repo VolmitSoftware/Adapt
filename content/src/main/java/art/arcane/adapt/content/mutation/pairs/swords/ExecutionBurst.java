@@ -1,16 +1,22 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.PackLook;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.sword.SwordDuels;
+import art.arcane.adapt.content.adaptation.sword.SwordsPairCues;
 import art.arcane.adapt.content.adaptation.sword.SwordsExecutionersEdge;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCorpseExplosion;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -20,9 +26,10 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.content.adaptation.sword.FidelityKit;
+import art.arcane.adapt.platform.value.Rgb;
 
 /**
  * Swords leading Tragoul, second ability: an Executioner's Edge kill bursts in a second blood nova carrying the extra
@@ -30,6 +37,7 @@ import art.arcane.adapt.content.adaptation.sword.FidelityKit;
  */
 public final class ExecutionBurst extends PairAbility<ExecutionBurst.Config> {
   private static final Id MAGIC = Id.minecraft("magic");
+  private static final Rgb BURST_BLOOD = Rgb.of(0x8A1E1E);
 
   private final FallenKills kills = new FallenKills();
 
@@ -83,11 +91,12 @@ public final class ExecutionBurst extends PairAbility<ExecutionBurst.Config> {
       target.damage(damage, MAGIC, player);
       hit++;
     }
-    if (!FidelityKit.shock(center, 3D, 0.8D, 8, player)) {
-      fx(center.add(0, 0.8D, 0), FxPriority.COMBAT, FxKind.AESTHETIC, player)
-          .particle(Particles.DAMAGE_INDICATOR, 10, 0.6D, 0.4D, 0.6D, 0.1D, 0D)
-          .particle(Particles.CRIMSON_SPORE, 16, 1D, 0.5D, 1D, 0.02D, 0D);
-    }
+    ParticleSpec chips = Particles.blockCrack(AdaptApi.platform().host().items().blockState(Id.minecraft("bone_block")));
+    cue(center, new FxCue(SwordsPairCues.EXECUTION_BURST, FxArgs.builder().number("radius", getConfig().radius).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter
+            .ring(Particles.dust(BURST_BLOOD, 1.2F), 1.5D, 16, 0.4D)
+            .particle(chips, 6, 0D, 0.3D, 0D, 0.5D, 0D));
+    SwordsPack.card(this, center, player, PackLook.BLOOD_SMALL, null, 0.5D, 8);
     return hit > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 

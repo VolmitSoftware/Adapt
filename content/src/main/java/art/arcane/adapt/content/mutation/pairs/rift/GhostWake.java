@@ -32,7 +32,7 @@ public final class GhostWake extends PairAbility<GhostWake.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerTeleportEvent e) {
     PlayerRef player = e.player();
-    if (!RiftMoves.isPhase(e) || getActiveLevel(player) <= 0) {
+    if ((!RiftMoves.isPhase(e) && !RiftMoves.isPearl(e)) || getActiveLevel(player) <= 0) {
       return;
     }
     fire(player, null, RiftMoves.from(e), false, e);
@@ -55,7 +55,7 @@ public final class GhostWake extends PairAbility<GhostWake.Config> {
     return decoy == null ? Outcome.MISSED : Outcome.INSTANT;
   }
 
-  @ConfigDescription("A Phase Step blink leaves a decoy where you stood that the mobs hunting you turn on.")
+  @ConfigDescription("Phase Step or throw an ender pearl to leave a decoy at your departure point. It draws pursuit without spending a Smoke Pellet.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the decoy stands at levels 1, 2 and 3, in ticks.", impact = "Higher values hold the mobs' attention longer.")
     int[] decoyTicksByLevel = {40, 60, 80};

@@ -49,7 +49,7 @@ class CorpseShoveTest {
     bench.advance(2);
 
     Vec3 push = victim.velocity();
-    assertThat(push.x()).isCloseTo(0.6D, within(1.0E-9D));
+    assertThat(push.x()).isCloseTo(0.9D, within(1.0E-9D));
     assertThat(push.z()).isCloseTo(0D, within(1.0E-9D));
     assertThat(push.y()).isPositive();
   }
@@ -65,7 +65,7 @@ class CorpseShoveTest {
     NovaTestKit.novaHit(bench, victim, 4D);
     bench.advance(2);
 
-    assertThat(victim.velocity().z()).isCloseTo(-1.2D, within(1.0E-9D));
+    assertThat(victim.velocity().z()).isCloseTo(-1.8D, within(1.0E-9D));
   }
 
   @Test

@@ -43,13 +43,13 @@ class KelpTinctureTest {
   }
 
   @Test
-  void aTideDraughtGivesAMinuteOfDolphinsGrace() {
+  void aTideDraughtGivesTwoMinutesOfDolphinsGrace() {
     bench.ability("brewing", "seaborne", AbilitySlot.SECOND, 1);
     KelpTincture ability = bench.handler("brewing", "seaborne", AbilitySlot.SECOND, KelpTincture.class);
 
     BrewTestKit.drink(bench, finish(recipe(ability, "nautilus_shell")));
 
-    assertThat(bench.player.effect(BrewTestKit.DOLPHINS_GRACE)).isEqualTo(EffectInstance.of(BrewTestKit.DOLPHINS_GRACE, 1200, 0));
+    assertThat(bench.player.effect(BrewTestKit.DOLPHINS_GRACE)).isEqualTo(EffectInstance.of(BrewTestKit.DOLPHINS_GRACE, 2400, 0));
   }
 
   @Test

@@ -98,6 +98,42 @@ class AgilityVaultTest extends AdaptTestBase {
   }
 
   @Test
+  void aFenceAheadIsFoundWhileStandingOnADirtPath() {
+    WorldRef world = mock(WorldRef.class);
+    BlockRef path = mock(BlockRef.class);
+    BlockRef air = mock(BlockRef.class);
+    BlockRef fence = mock(BlockRef.class);
+    Id oakFence = Id.minecraft("oak_fence");
+    when(path.type()).thenReturn(Id.minecraft("dirt_path"));
+    when(path.isPassable()).thenReturn(false);
+    when(air.type()).thenReturn(Id.minecraft("air"));
+    when(air.isPassable()).thenReturn(true);
+    when(fence.type()).thenReturn(oakFence);
+    when(world.blockAt(anyInt(), anyInt(), anyInt())).thenAnswer(invocation -> {
+      int blockX = invocation.getArgument(0);
+      int blockY = invocation.getArgument(1);
+      if (blockY <= 64) {
+        return path;
+      }
+      return blockY == 65 && blockX == 2 ? fence : air;
+    });
+
+    BlockRef result = AgilityVault.findFence(new Loc(world, 0.5D, 64.9375D, 0.5D), new Vec3(1D, 0D, 0D),
+        material -> material.equals(oakFence));
+
+    assertThat(result).isSameAs(fence);
+  }
+
+  @Test
+  void theLiftCarriesWhicheverHorizontalMotionIsFaster() {
+    Vec3 server = new Vec3(0.05D, 0.42D, 0D);
+    Vec3 client = new Vec3(0.3D, 0.1D, 0.1D);
+
+    assertThat(AgilityVault.carriedHorizontal(server, client)).isEqualTo(new Vec3(0.3D, 0D, 0.1D));
+    assertThat(AgilityVault.carriedHorizontal(new Vec3(0.6D, 0D, 0D), client)).isEqualTo(new Vec3(0.6D, 0D, 0D));
+  }
+
+  @Test
   void delayedCorrectionReachesTheRemainingApexWithoutChangingHorizontalVelocity() {
     double risenHeight = 0.42D;
     Vec3 existing = new Vec3(0.31D, 0.20D, -0.17D);

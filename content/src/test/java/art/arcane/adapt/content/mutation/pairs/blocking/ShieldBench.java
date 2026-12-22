@@ -42,6 +42,11 @@ final class ShieldBench {
     this.partner = partner;
   }
 
+  ShieldBench(Path data, String partner, Class<? extends SimpleSkill<?>> partnerSkill, Class<? extends SimpleSkill<?>> extraSkill) {
+    bench = new SignatureBench(data, List.of(SkillBlocking.class, partnerSkill, extraSkill));
+    this.partner = partner;
+  }
+
   void close() {
     ShieldAbility.Guard.forget(bench.player.uuid());
     bench.close();

@@ -41,21 +41,21 @@ class HuntersRationsTest {
   }
 
   @Test
-  void cookedMeatFromYourKillGivesThreeSecondsOfSpeed() {
+  void cookedMeatFromYourKillGivesTwelveSecondsOfSpeed() {
     craft.ability(AbilitySlot.THIRD, 1, HuntersRations.class);
 
     eat(cook(hunt()));
 
-    assertThat(craft.bench.player.effect(SPEED).durationTicks()).isEqualTo(60);
+    assertThat(craft.bench.player.effect(SPEED).durationTicks()).isEqualTo(240);
   }
 
   @Test
-  void theTopLevelGivesEightSeconds() {
+  void theTopLevelGivesThirtySeconds() {
     craft.ability(AbilitySlot.THIRD, 3, HuntersRations.class);
 
     eat(cook(hunt()));
 
-    assertThat(craft.bench.player.effect(SPEED).durationTicks()).isEqualTo(160);
+    assertThat(craft.bench.player.effect(SPEED).durationTicks()).isEqualTo(600);
   }
 
   @Test

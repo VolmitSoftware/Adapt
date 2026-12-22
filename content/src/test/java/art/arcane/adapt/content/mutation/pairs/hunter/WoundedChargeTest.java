@@ -56,6 +56,26 @@ class WoundedChargeTest {
   }
 
   @Test
+  void aHigherLevelGivesALargerShareOfLancersBonus() {
+    hunter.relearn(AbilitySlot.FIRST, 1);
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+    double low = hunter.hit(hunter.zombie(0.5D, 2.5D), 10D).damage();
+    hunter.relearn(AbilitySlot.FIRST, 3);
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+
+    assertThat(hunter.hit(hunter.zombie(0.5D, 3.5D), 10D).damage()).isGreaterThan(low);
+  }
+
+  @Test
+  void aHitWithoutASpearInHandSpendsNothing() {
+    hunter.relearn(AbilitySlot.FIRST, 3);
+    hunter.bench.player.holding(FakeItem.of("iron_sword"));
+    hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
+
+    assertThat(hunter.hit(hunter.zombie(0.5D, 2.5D), 10D).damage()).isEqualTo(10D);
+  }
+
+  @Test
   void withoutBeingStruckTheHitStaysPlain() {
     double plain = hunter.hit(hunter.zombie(0.5D, 2.5D), 10D).damage();
     hunter.relearn(AbilitySlot.FIRST, 3);

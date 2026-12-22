@@ -67,7 +67,7 @@ class HeirloomInkTest {
     bench.player.setLevel(25);
     bench.advance(1);
 
-    assertThat(bench.player.level()).isEqualTo(27);
+    assertThat(bench.player.level()).isEqualTo(29);
   }
 
   @Test
@@ -77,10 +77,10 @@ class HeirloomInkTest {
     anvil(heirloom(), 5);
 
     take();
-    bench.player.setLevel(27);
+    bench.player.setLevel(29);
     bench.advance(1);
 
-    assertThat(bench.player.level()).isEqualTo(27);
+    assertThat(bench.player.level()).isEqualTo(29);
   }
 
   @Test
@@ -95,7 +95,7 @@ class HeirloomInkTest {
     bench.player.setLevel(25);
     bench.advance(1);
 
-    assertThat(bench.player.level()).isEqualTo(27);
+    assertThat(bench.player.level()).isEqualTo(29);
   }
 
   @Test

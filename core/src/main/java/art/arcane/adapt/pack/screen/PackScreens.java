@@ -369,7 +369,10 @@ public final class PackScreens {
     show(viewer, state);
   }
 
-  /** Masterworks {@code skillId} from its confirmation and returns to the skill's page. */
+  /**
+   * Masterworks {@code skillId} from its confirmation. A success closes the menu so the masterwork's title and ceremony
+   * are not hidden behind it; a refusal stays on the confirmation and says why.
+   */
   void masterworkNow(PlayerRef viewer, String skillId) {
     PackActions.Masterwork masterwork = actions.masterwork(viewer, skillId);
     if (masterwork == null) {
@@ -377,12 +380,7 @@ public final class PackScreens {
       return;
     }
     if (masterwork.masterworked()) {
-      PackViewer state = viewers.get(viewer.uuid());
-      if (state != null) {
-        state.go(PackViewer.Screen.SKILL);
-      }
-      quiet(viewer);
-      notice(viewer, masterwork.text());
+      close(viewer);
       return;
     }
     refuse(viewer, masterwork.text());

@@ -75,7 +75,7 @@ public final class RecallDecoy extends RecallKit<RecallDecoy.Config> {
   @ConfigDescription("A Second Chance rewind leaves a Shadow Decoy where you stood while you return to your mark unseen.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the decoy lasts and keeps you invisible, in ticks, at levels 1, 2 and 3.", impact = "Higher values keep hunters on the decoy longer.")
-    int[] decoyTicksByLevel = {60, 80, 100};
+    int[] decoyTicksByLevel = {100, 140, 180};
     @ConfigDoc(value = "How far the decoy pulls hostile mobs onto itself, in blocks.", impact = "Higher values distract mobs from farther away.")
     double aggroRadius = 12D;
   }

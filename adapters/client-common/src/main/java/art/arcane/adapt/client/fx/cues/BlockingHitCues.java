@@ -1,21 +1,33 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.DisplayRig;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
+import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 
 /** Blocking's secondary cues: hit sparks, procs, crafting flourishes and the pair mutations' touches. */
 final class BlockingHitCues {
     private static final Rgb PALE = new Rgb(228, 234, 246);
     private static final Rgb FOG = new Rgb(120, 122, 128);
+    private static final Id GLASS_TEXTURE = TradeArt.blockTexture(Id.minecraft("glass"));
+    private static final Id DRAPE = Shells.texture("veil");
+    /** The holder's last eased ghost board fill, so a refill rises instead of jumping. Only this client's player draws one. */
+    private static volatile GhostFill lastGhostFill;
+
+    private record GhostFill(int entityId, double fill) {
+    }
 
     private BlockingHitCues() {
     }
 
     static void register(CueSet cues) {
         cues.cue("hard_parry", 1, BlockingHitCues::hardParry);
-        cues.cue("soften", 7, BlockingHitCues::soften);
+        cues.cue("soften", 10, BlockingHitCues::soften);
         cues.cue("bash_hit", 6, BlockingHitCues::bashHit);
         cues.cue("chain_craft", 6, BlockingHitCues::chainCraft);
         cues.cue("harness_craft", 9, BlockingHitCues::harnessCraft);
@@ -33,28 +45,12 @@ final class BlockingHitCues {
         cues.cue("plant_ready", 6, BlockingHitCues::plantReady);
         cues.cue("wall_fall", 14, BlockingHitCues::wallFall);
         cues.cue("wall_absorb", 1, BlockingHitCues::wallAbsorb);
-        cues.cue("breach", 7, BlockingHitCues::breach);
-        cues.cue("tidal_ward", 8, BlockingHitCues::tidalWard);
-        cues.cue("volley_crit", 8, BlockingHitCues::volleyCrit);
-        cues.cue("rampart_sink", 12, BlockingHitCues::rampartSink);
-        cues.cue("ember_catch", 1, BlockingHitCues::emberCatch);
         cues.cue("ghost_fill", 1, BlockingHitCues::ghostFill);
-        cues.cue("bark_shed", 3, BlockingHitCues::barkShed);
         cues.cue("held_shot", 9, BlockingHitCues::heldShot);
-        cues.cue("hide_fade", 1, BlockingHitCues::hideFade);
+        cues.cue("marrow_rim", 12, BlockingHitCues::marrowRim);
         cues.cue("hunker", 1, BlockingHitCues::hunker);
-        cues.cue("read_focus", 10, BlockingHitCues::readFocus);
         cues.cue("ricochet", 10, BlockingHitCues::ricochet);
-        cues.cue("cover_dash", 7, BlockingHitCues::coverDash);
-        cues.cue("sand_burst", 12, BlockingHitCues::sandBurst);
-        cues.cue("draught_share", 11, BlockingHitCues::draughtShare);
-        cues.cue("hop_spring", 8, BlockingHitCues::hopSpring);
         cues.cue("snare", 12, BlockingHitCues::snare);
-        cues.cue("splash_drain", 9, BlockingHitCues::splashDrain);
-        cues.cue("cleave_arc", 8, BlockingHitCues::cleaveArc);
-        cues.cue("sunder", 3, BlockingHitCues::sunder);
-        cues.cue("study_glyph", 13, BlockingHitCues::studyGlyph);
-        cues.cue("wither_bash", 16, BlockingHitCues::witherBash);
     }
 
     /** Attached to the braced player: sparks off the shield, a ward ring that tightens and sinks into the ground. */
@@ -68,15 +64,25 @@ final class BlockingHitCues {
         }
     }
 
-    /** A cushion of air flattening on the shield face and spilling round its edges. */
-    private static void soften(CueKit k) {
-        Vec3 facing = direction(k);
-        double share = GearMeshes.window(k, 0, 7);
-        GearMeshes.face(k, 0, GearMeshes.SWIRL, GearMeshes.WHITE, k.anchor(), facing, 0.1D + 0.3D * share, 0.3D + 0.4D * share, share * 2.0D,
-                GearMeshes.flare(share));
+    /**
+     * A softened arrow: the blue-glass ward on the shield face flexes back and three slate chips spill off its lower rim;
+     * in first person only a small flex at the shield's place low on the screen.
+     */
+    static void soften(CueKit k) {
         if (k.at(0)) {
             k.sound("minecraft:item.shield.block", 0.75D, 0.75D);
             k.sound("minecraft:block.wool.fall", 0.4D, 1.2D);
+        }
+        Vec3 facing = level(k);
+        boolean firstPerson = k.firstPersonActor();
+        Vec3 point = firstPerson ? BlockingCues.lowHand(k) : BlockingCues.shieldPoint(k, facing);
+        double flex = k.age() <= 3 ? 0.06D * Math.sin(k.age() * Math.PI / 3.0D) : 0.0D;
+        GearMeshes.face(k, 0, GearMeshes.WARD, BlockingCues.GLASS, point.subtract(facing.multiply(flex)), facing, 0.0D,
+                firstPerson ? 0.15D : 0.4D, 0.0D, 0.5D * k.envelope(1, 4));
+        if (!firstPerson && k.age() >= 1) {
+            Vec3 rim = point.add(0.0D, -0.38D, 0.0D);
+            TradeArt.chipsOut(k, 1, rim, facing.add(0.0D, 0.6D, 0.0D), BlockingCues.SLATE_BLOCK,
+                    TradeArt.Chips.settle(3, 0.06D, 0.04D, k.ground().y()).size(0.06D, 0.08D), k.age() - 1, 9);
         }
     }
 
@@ -102,23 +108,73 @@ final class BlockingHitCues {
         }
     }
 
-    /** A saddle stitched in a zig-zag of leather, or with {@code horse} a horseshoe hammered out over three strikes. */
-    private static void harnessCraft(CueKit k) {
+    /**
+     * Crafting at the table, heard through the open GUI: metal horse armour rings two anvil strikes and its metal's
+     * equip sound, leather armour a strap and a stitch; a saddle buckles as before.
+     */
+    static void harnessCraft(CueKit k) {
+        if (!k.flag("horse")) {
+            if (k.at(0)) {
+                k.sound("minecraft:entity.horse.saddle", 0.7D, 1.0D);
+            }
+            if (k.at(8)) {
+                k.sound("minecraft:item.armor.equip_leather", 0.4D, 1.2D);
+            }
+            return;
+        }
+        String equip = metalEquip(k.id("result", null));
+        if (equip == null) {
+            if (k.at(0)) {
+                k.sound("minecraft:item.armor.equip_leather", 0.6D, 1.0D);
+            }
+            if (k.at(4)) {
+                k.sound("minecraft:block.wool.place", 0.4D, 1.1D);
+            }
+            return;
+        }
         if (k.at(0)) {
-            k.sound("minecraft:entity.horse.saddle", 0.7D, 1.0D);
+            k.sound("minecraft:block.anvil.use", 0.4D, 1.1D);
+        }
+        if (k.at(4)) {
+            k.sound("minecraft:block.anvil.use", 0.35D, 1.2D);
         }
         if (k.at(8)) {
-            k.sound("minecraft:item.armor.equip_leather", 0.4D, 1.2D);
+            k.sound(equip, 0.6D, 1.0D);
         }
     }
 
-    /** Wool and plank shavings settling onto a round shield face, or with {@code netherite} a dark rim hammered on. */
-    private static void shieldCraft(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.anvil.use", 0.4D, 1.2D);
+    /** The equip sound of a crafted metal horse armour, or null for leather and anything else. */
+    static String metalEquip(Id result) {
+        if (result == null) {
+            return null;
         }
-        if (k.at(8)) {
-            k.sound("minecraft:item.armor.equip_leather", 0.5D, 1.0D);
+        return switch (result.path()) {
+            case "iron_horse_armor" -> "minecraft:item.armor.equip_iron";
+            case "golden_horse_armor" -> "minecraft:item.armor.equip_gold";
+            case "diamond_horse_armor" -> "minecraft:item.armor.equip_diamond";
+            default -> null;
+        };
+    }
+
+    /** A basic shield sounds of wood and wool set together; a netherite reinforcement of a low anvil and netherite plate. */
+    static void shieldCraft(CueKit k) {
+        if (k.flag("netherite")) {
+            if (k.at(0)) {
+                k.sound("minecraft:block.anvil.use", 0.5D, 0.7D);
+            }
+            if (k.at(4)) {
+                k.sound("minecraft:block.anvil.use", 0.4D, 0.75D);
+            }
+            if (k.at(8)) {
+                k.sound("minecraft:item.armor.equip_netherite", 0.7D, 0.9D);
+            }
+            return;
+        }
+        if (k.at(0)) {
+            k.sound("minecraft:block.wood.place", 0.5D, 1.1D);
+        }
+        if (k.at(4)) {
+            k.sound("minecraft:block.wool.place", 0.5D, 1.0D);
         }
     }
 
@@ -313,82 +369,29 @@ final class BlockingHitCues {
         }
     }
 
-    /** The bashed stone face breaks: chips spray back out of the face, cracks spread across it, grit settles. */
-    private static void breach(CueKit k) {
-        Vec3 into = direction(k);
-        Id block = k.id("block", null);
-        double share = GearMeshes.window(k, 0, 7);
-        GearMeshes.face(k, 0, GearMeshes.SHOCK, 0xC8C0B0, k.anchor().subtract(into.multiply(0.51D)), into, 0.05D, 0.25D + 0.35D * share, 0.0D,
-                GearMeshes.flare(share));
-        if (k.at(0)) {
-            k.cone(k.block(block), k.anchor().subtract(into.multiply(0.5D)), into.multiply(-1.0D), 35.0D, 10, 0.12D, 0.3D);
-
-            k.sound("minecraft:block.stone.break", 1.0D, 0.7D);
+    /**
+     * Ghost Board, drawn only for its holder: a faint glass board on the shield face whose frosted fill rises toward the
+     * buffer's {@code fill}. One attached run lasts the whole blocking spell; it fades in once and out when it ends.
+     */
+    static void ghostFill(CueKit k) {
+        if (!k.followsSelf()) {
+            return;
         }
-        if (k.at(6)) {
-            k.sound("minecraft:block.gravel.break", 0.5D, 0.8D);
-        }
-    }
-
-    /** Water beads spiral up the body and spread into a film over the shield face. */
-    private static void tidalWard(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:entity.generic.splash", 0.3D, 1.6D);
-        }
-        if (k.at(7)) {
-            k.sound("minecraft:block.bubble_column.upwards_inside", 0.3D, 1.4D);
-        }
-    }
-
-    /** The caught-volley shot leaves the bow in a tight corkscrew of sparks. */
-    private static void volleyCrit(CueKit k) {
-        Vec3 aim = direction(k);
-        GearMeshes.swirl(k, 0, GearMeshes.SWIRL, BlockingCues.GUARD.packed(), k.anchor().add(aim.multiply(0.4D + k.age() * 0.4D)), aim, 0.16D, 0.7D,
-                k.age() * 1.2D, GearMeshes.life(k, 1, 4));
-        if (k.at(0)) {
-            k.sound("minecraft:entity.player.attack.crit", 0.5D, 1.3D);
-        }
-    }
-
-    /** A rampart block sinks back: its crumbs slide down the faces and a dust ring spreads at the base. */
-    private static void rampartSink(CueKit k) {
-        Id block = k.id("block", null);
-        if (k.during(0, 5)) {
-            double height = 0.5D - k.age() * 0.2D;
-            for (int face = 0; face < 4; face++) {
-                Vec3 spoke = CueKit.turn(new Vec3(0.52D, 0.0D, 0.0D), face * 90.0D + 45.0D);
-                k.point(k.block(block), k.anchor().add(spoke).add(0.0D, height, 0.0D), new Vec3(0.0D, -0.08D, 0.0D));
-            }
-        }
-        if (k.at(0)) {
-            k.sound("minecraft:block.rooted_dirt.break", 0.4D, 0.8D);
-        }
-        GearMeshes.shock(k, 0, GearMeshes.SHOCK, 0xD0C8B8, k.at(0.0D, -0.45D, 0.0D), 0.3D, 0.9D, 6, 6);
-    }
-
-    /** The attacker catches fire: a flare, then flames winding up round it. */
-    private static void emberCatch(CueKit k) {
-        if (k.at(0)) {
-            k.cone(k.brush("ember").tint(BlockingCues.FORGE), k.at(0.0D, -0.4D, 0.0D), Vec3.UP, 30.0D, 6, 0.05D, 0.15D);
-            k.sound("minecraft:item.firecharge.use", 0.5D, 1.2D);
-        }
-    }
-
-    /** A breath of ash where the ghost shield takes shape. */
-    private static void ghostFill(CueKit k) {
-        if (k.at(0)) {
-            Vec3 board = feet(k, 1.12D).add(level(k).multiply(0.55D));
-            k.point(k.dust(PALE, 0.45F), board, new Vec3(0D, 0.009D, 0D));
-        }
-    }
-
-    /** Bark plates peel off the forearm and their sap winds up into the chest. */
-    private static void barkShed(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.wood.place", 0.8D, 0.7D);
-        }
-        if (k.at(2)) {
-            k.sound("minecraft:block.wood.break", 0.5D, 0.9D);
+        double target = Math.max(0.0D, Math.min(1.0D, k.number("fill", 0.0D)));
+        GhostFill last = lastGhostFill;
+        double fill = k.age() == 0 || last == null || last.entityId() != k.entityId() ? target : last.fill() + (target - last.fill()) / 6.0D;
+        lastGhostFill = new GhostFill(k.entityId(), fill);
+        double alpha = Math.min(1.0D, (k.age() + 1) / 6.0D);
+        Vec3 facing = level(k);
+        Vec3 board = BlockingCues.guardPoint(k, facing).add(facing.multiply(0.05D));
+        Vec3 across = CueKit.side(facing);
+        k.mesh(0, WorldMeshes.card(GLASS_TEXTURE, board, new double[]{0.16D, 0.16D}, new double[]{0.21D, -0.21D}).across(across)
+                .alpha(0.25D * alpha));
+        double height = 0.4D * fill;
+        if (height > 0.005D) {
+            Vec3 base = board.add(facing.multiply(0.01D)).add(0.0D, -0.2D, 0.0D);
+            k.mesh(1, WorldMeshes.card(DRAPE, base, new double[]{0.15D, 0.15D}, new double[]{height, 0.0D}).across(across)
+                    .tint(SkillMaterial.STEALTH_WOOL.packed()).alpha(0.3D * alpha));
         }
     }
 
@@ -403,10 +406,43 @@ final class BlockingHitCues {
         }
     }
 
-    /** The braced silhouette dissolves from the head down, wisps drifting off its outline. */
-    private static void hideFade(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:item.armor.equip_leather", 0.3D, 0.7D);
+    /** A bone presses into the shield's lower rim with a dry knock; an ivory chip breaks off and falls with a blood drop. */
+    static void marrowRim(CueKit k) {
+        Vec3 facing = level(k);
+        boolean firstPerson = k.firstPersonActor();
+        Vec3 point = firstPerson ? BlockingCues.lowHand(k) : BlockingCues.shieldPoint(k, facing);
+        double scale = firstPerson ? 0.4D : 1.0D;
+        Vec3 side = CueKit.side(facing);
+        Quat along = DisplayRig.basis(side, Vec3.UP, side.cross(Vec3.UP).normalize());
+        BlockingCues.Press press = BlockingCues.rimPress(k, point, scale);
+        int ivory = SkillMaterial.TRAGOUL_IVORY.packed();
+        if (press != null && press.size() > 0.0D) {
+            double s = press.size();
+            k.mesh(0, WorldMeshes.box(press.at(), new Transform(Vec3.ZERO, along, new Vec3(0.32D * s, 0.07D * s, 0.07D * s), Quat.IDENTITY))
+                    .tint(ivory));
+            for (int end = -1; end <= 1; end += 2) {
+                k.mesh(end < 0 ? 1 : 2, WorldMeshes.box(press.at().add(side.multiply(end * 0.16D * s)),
+                        new Transform(Vec3.ZERO, along, new Vec3(0.1D * s, 0.1D * s, 0.1D * s), Quat.IDENTITY)).tint(ivory));
+            }
+        }
+        Vec3 rim = point.add(0.0D, -BlockingCues.RIM_OUTER * scale, 0.0D);
+        if (k.at(3)) {
+            k.sound("minecraft:block.bone_block.hit", 0.6D, 1.0D);
+        }
+        if (k.age() >= 3) {
+            double floor = k.ground().y();
+            TradeArt.chipsOut(k, 3, rim, facing, Id.minecraft("bone_block"),
+                    TradeArt.Chips.settle(1, 0.03D, 0.02D, floor).size(0.06D, 0.06D).tint(ivory), k.age() - 3, 9);
+            if (!firstPerson) {
+                double t = k.age() - 3;
+                double y = Math.max(floor, rim.y() - 0.5D * 0.045D * t * t);
+                Vec3 tip = new Vec3(rim.x(), y, rim.z()).add(facing.multiply(0.02D));
+                double alpha = y <= floor ? Math.max(0.0D, 1.0D - (t - 4.0D) / 4.0D) : 1.0D;
+                if (alpha > 0.0D) {
+                    k.mesh(4, WorldMeshes.lathe(DRAPE, tip, new double[]{0.0D, 0.02D, 0.012D, 0.0D}, new double[]{0.0D, 0.015D, 0.04D, 0.07D})
+                            .segments(8).tint(SkillMaterial.TRAGOUL_BLOOD.packed()).alpha(alpha));
+                }
+            }
         }
     }
 
@@ -417,24 +453,7 @@ final class BlockingHitCues {
         }
     }
 
-    /** Read the arc: ward motes ahead draw in toward the eye and stop just short of it. */
-    private static void readFocus(CueKit k) {
-        Vec3 look = direction(k);
-        if (k.at(0)) {
-            Vec3 ring = k.anchor().add(look.multiply(1.6D));
-            Vec3 first = CueKit.side(look);
-            Vec3 second = look.cross(first).normalize();
-            Vec3 stop = k.anchor().add(look.multiply(0.7D));
-            for (int mote = 0; mote < 6; mote++) {
-                double angle = Math.PI * 2.0D * mote / 6.0D;
-                Vec3 at = ring.add(first.multiply(Math.cos(angle) * 0.6D)).add(second.multiply(Math.sin(angle) * 0.6D));
-                k.point(k.brush("ward_glyph").tint(BlockingCues.WARD), at, stop.subtract(at).multiply(1.0D / 6.0D));
-            }
-            k.sound("minecraft:block.amethyst_block.resonate", 0.3D, 1.8D);
-        }
-    }
-
-    /** The reflected shot jumps to the next target as a kinked bead of light and strikes with a spark burst. */
+    /** The sent-back Stormshot arrow jumps to the next target as a kinked blue bead of light and strikes with a spark burst. */
     private static void ricochet(CueKit k) {
         Vec3 to = k.vector("to", k.anchor());
         Vec3 along = to.subtract(k.anchor());
@@ -442,24 +461,15 @@ final class BlockingHitCues {
         for (int leg = 0; leg < 4; leg++) {
             Vec3 from = k.anchor().add(along.multiply(leg / 4.0D)).add(kink.multiply(leg == 0 ? 0.0D : leg % 2 == 0 ? 1.0D : -1.0D));
             Vec3 next = k.anchor().add(along.multiply((leg + 1) / 4.0D)).add(kink.multiply(leg == 3 ? 0.0D : leg % 2 == 0 ? -1.0D : 1.0D));
-            GearMeshes.streak(k, leg, GearMeshes.STRAND, 0xF4F8FF, from, next, 0.05D, leg, 6);
+            GearMeshes.streak(k, leg, GearMeshes.STRAND, BlockingCues.GUARD.packed(), from, next, 0.07D, leg, 6);
         }
         if (k.at(0)) {
             k.sound("minecraft:block.chain.hit", 0.5D, 1.5D);
+            k.sound("minecraft:item.trident.thunder", 0.2D, 1.6D);
         }
         if (k.at(4)) {
             k.cone(k.brush("guard_spark").tint(BlockingCues.GUARD), to, along, 35.0D, 6, 0.15D, 0.3D);
             k.sound("minecraft:entity.arrow.hit", 0.6D, 1.4D);
-        }
-    }
-
-    /** Pushing off for cover: dust kicked back from the feet and streaks trailing the dash. */
-    private static void coverDash(CueKit k) {
-        Vec3 dash = direction(k);
-        GearMeshes.slash(k, 0, 0xE0D8C8, k.at(0.0D, 0.05D, 0.0D), Vec3.UP, dash.multiply(-1.0D), 0.6D, 90.0D, 30.0D, 0, 7);
-        if (k.at(0)) {
-            k.cone(k.brush("gust"), k.at(0.0D, 0.1D, 0.0D), dash.multiply(-1.0D).add(0.0D, 0.3D, 0.0D), 35.0D, 5, 0.1D, 0.2D);
-            k.sound("minecraft:item.shield.block", 0.7D, 1.4D);
         }
     }
 
@@ -480,55 +490,10 @@ final class BlockingHitCues {
                 seam.add(side.multiply(.56 * spread)).add(0, .28 * spread, 0));
     }
 
-    /** Two low skips of loose ground thrown beyond the point of contact. */
-    static void sandBurst(CueKit k) {
-        Vec3 forward = level(k);
-        Vec3 ground = new Vec3(0, -.42, 0);
-        Id block = k.id("block", Id.minecraft("sand"));
-        if (k.at(0)) {
-            k.cone(k.block(block), k.anchor().add(ground), forward.add(0, .65, 0).normalize(), 38, 5, .12, .24);
-            k.sound("minecraft:block.sand.break", .65, .88);
-        }
-        double reach = Math.clamp(k.number("radius", 2) * .65, .65, 2);
-        for (int i = 0; i < 2; i++) {
-            double time = (k.age() - i * 2) / 8.0;
-            if (time < 0 || time >= 1) continue;
-            Vec3 travel = forward.multiply(reach * (1 - .38 * i)).add(CueKit.side(forward).multiply(i == 0 ? .52 : -.68));
-            Vec3[] path = new Vec3[6];
-            for (int j = 0; j < path.length; j++) {
-                double t = Math.max(0, time + .18 - .08 * (5 - j));
-                path[j] = ground.add(travel.multiply(t)).add(0, Math.max(0, t * (1 - t)) * (i == 0 ? .96 : 1.8), 0);
-            }
-            MeshArt.taper(k, i, i == 0 ? 0xD6AF71 : 0xF5E1A2, .072, .8 * (1 - time), path);
-        }
-    }
-
-    /** Shared draught: bubbles in the shared effects' colour wind up the ally and pop at the top. */
-    private static void draughtShare(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:block.brewing_stand.brew", 0.4D, 1.6D);
-        }
-        if (k.at(10)) {
-            k.sound("minecraft:block.bubble_column.bubble_pop", 0.5D, 1.2D);
-        }
-    }
-
-    /** A coil sprung at the feet against the hop, with a puff ring. */
-    private static void hopSpring(CueKit k) {
-        Vec3 back = direction(k);
-        double share = GearMeshes.window(k, 0, 8);
-        GearMeshes.swirl(k, 0, GearMeshes.SWIRL, 0xA8E890, k.at(0.0D, 0.1D, 0.0D), back.multiply(-1.0D).add(0.0D, 0.4D, 0.0D), 0.2D,
-                0.5D * (1.0D - 0.5D * share), share * 3.0D, GearMeshes.flare(share));
-        GearMeshes.shock(k, 1, GearMeshes.SHOCK, 0xF0F0F0, k.anchor(), 0.15D, 0.6D, 0, 8);
-        if (k.at(0)) {
-            k.sound("minecraft:block.piston.extend", 0.3D, 1.8D);
-        }
-    }
-
     /** A loose end catches the ankle. A shorter length pulls taut across it a beat later. */
     static void snare(CueKit k) {
-        if (k.at(0)) k.sound("minecraft:block.tripwire.click_on", .62, .8);
-        if (k.at(6)) k.sound("minecraft:block.tripwire.attach", .48, 1.16);
+        if (k.at(0)) k.sound("minecraft:entity.leash_knot.place", .62, .9);
+        if (k.at(6)) k.sound("minecraft:block.note_block.basedrum", .5, .6);
         Vec3 forward = level(k);
         Vec3 side = CueKit.side(forward);
         Vec3 ankle = new Vec3(0, .32, 0).subtract(forward.multiply(.36));
@@ -552,72 +517,6 @@ final class BlockingHitCues {
     }
 
     /** The caught potion drains from the shield face into the player in a narrowing swirl. */
-    private static void splashDrain(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:item.bottle.empty", 0.5D, 1.2D);
-        }
-        if (k.at(8)) {
-            k.sound("minecraft:entity.generic.drink", 0.4D, 1.3D);
-        }
-    }
-
-    /** Cleave carried through: a sweep arc swung across each struck mob, chips falling from its far edge. */
-    private static void cleaveArc(CueKit k) {
-        Vec3 swing = direction(k);
-        GearMeshes.slash(k, 0, BlockingCues.STEEL.packed(), k.anchor().subtract(swing.multiply(0.5D)), GearMeshes.lean(swing, 20.0D), swing, 0.8D,
-                90.0D, 90.0D, 0, 6);
-        if (k.at(0)) {
-            k.sound("minecraft:entity.player.attack.sweep", 0.6D, 1.1D);
-        }
-        if (k.at(2)) {
-            k.cone(k.brush("woodchip"), k.anchor(), swing, 40.0D, 3, 0.08D, 0.15D);
-        }
-    }
-
-    /** Sundered armor: sparks off the face the guard struck and steel flakes peeling down the attacker. */
-    private static void sunder(CueKit k) {
-        Vec3 push = direction(k);
-        if (k.at(0)) {
-            k.cone(k.brush("steel_spark").tint(BlockingCues.STEEL), k.anchor().subtract(push.multiply(0.3D)), push.multiply(-1.0D), 35.0D, 6, 0.15D, 0.3D);
-            k.sound("minecraft:item.axe.strip", 0.5D, 0.8D);
-        }
-        if (k.at(2)) {
-            k.sound("minecraft:entity.item.break", 0.3D, 1.4D);
-        }
-    }
-
-    /** Study glyphs circle above the attacker's head like notes being taken, then lift away. */
-    private static void studyGlyph(CueKit k) {
-        if (k.at(0)) {
-            k.sound("minecraft:item.book.page_turn", 0.4D, 1.2D);
-        }
-        if (k.at(12)) {
-            k.cone(k.brush("glyph", "minecraft:enchant").tint(BlockingCues.ENCHANT), k.at(0.0D, 0.2D, 0.0D), Vec3.UP, 20.0D, 3, 0.08D, 0.14D);
-        }
-    }
-
-    /** A crooked black shoot forks at the ribs. The tip droops and crumbles first. */
-    static void witherBash(CueKit k) {
-        if (k.at(0)) k.sound("minecraft:entity.wither.ambient", .14, 1.4);
-        Vec3 forward = level(k);
-        Vec3 side = CueKit.side(forward);
-        double height = Math.clamp(k.number("height", 1.8), .45, 2.5);
-        Vec3 stem = new Vec3(0, height * .38, 0).subtract(forward.multiply(.39));
-        double rise = Math.min(1, (k.age() + 1) / 7.0);
-        double wilt = Math.max(0, (k.age() - 7) / 8.0);
-        Vec3 fork = stem.add(0, .23 * height * rise, 0).add(side.multiply(-.16));
-        MeshArt.taper(k, 0, 0x241B2B, .102, 1 - wilt,
-                stem.add(side.multiply(.36)), stem.add(0, -.08, 0), fork,
-                fork.add(side.multiply(.17)).add(0, .13 * height * rise, 0),
-                fork.add(side.multiply(.44)).add(0, .23 * height * rise - .25 * wilt, 0),
-                fork.add(side.multiply(.57)).add(0, .14 * height * rise - .48 * wilt, 0));
-        if (k.age() >= 3) {
-            MeshArt.taper(k, 1, 0x513855, .064, 1 - wilt * 1.5,
-                    fork, fork.add(side.multiply(-.21)).add(0, .04, 0),
-                    fork.add(side.multiply(-.33)).add(0, .18 * rise, 0),
-                    fork.add(side.multiply(-.27)).add(0, .37 * rise - wilt * .46, 0));
-        }
-    }
 
     private static Vec3 notch(Vec3 face, Vec3 facing, int index, int slots) {
         Vec3 side = CueKit.side(facing);

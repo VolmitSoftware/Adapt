@@ -35,7 +35,7 @@ class ParryCutTest {
   }
 
   @Test
-  void aParryWithASwordCutsTheAttackerForPartOfASwordHit() {
+  void aParryWithASwordCutsTheAttackerForAFullSwordHit() {
     shield.ability(AbilitySlot.FIRST, 1, ParryCut.class);
     shield.bench.player.holding(FakeItem.tool("iron_sword", 250));
     shield.bench.player.setAttributeBase(Attributes.ATTACK_DAMAGE, 10D);
@@ -43,12 +43,12 @@ class ParryCutTest {
 
     shield.parry(attacker);
 
-    assertThat(attacker.damageTaken()).isCloseTo(6D, within(0.001D));
+    assertThat(attacker.damageTaken()).isCloseTo(10D, within(0.001D));
     assertThat(attacker.attributeValue(Attributes.MOVEMENT_SPEED)).isEqualTo(1D);
   }
 
   @Test
-  void theTopLevelCutsForAWholeHitAndHamstrings() {
+  void theTopLevelCutsForACriticalHitAndHamstrings() {
     shield.ability(AbilitySlot.FIRST, 3, ParryCut.class);
     shield.bench.player.holding(FakeItem.tool("iron_sword", 250));
     shield.bench.player.setAttributeBase(Attributes.ATTACK_DAMAGE, 10D);
@@ -56,7 +56,7 @@ class ParryCutTest {
 
     shield.parry(attacker);
 
-    assertThat(attacker.damageTaken()).isCloseTo(10D, within(0.001D));
+    assertThat(attacker.damageTaken()).isCloseTo(15D, within(0.001D));
     assertThat(attacker.attributeValue(Attributes.MOVEMENT_SPEED)).isLessThan(1D);
   }
 
@@ -70,7 +70,7 @@ class ParryCutTest {
     EntityDamageByEntityEvent hit = shield.unblocked(attacker, 200L);
 
     assertThat(hit.isCancelled()).isTrue();
-    assertThat(attacker.damageTaken()).isCloseTo(10D, within(0.001D));
+    assertThat(attacker.damageTaken()).isCloseTo(15D, within(0.001D));
   }
 
   @Test

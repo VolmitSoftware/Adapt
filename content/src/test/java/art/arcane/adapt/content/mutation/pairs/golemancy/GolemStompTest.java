@@ -40,7 +40,7 @@ class GolemStompTest extends GolemAbilityTest {
     rig.hit(zombie, golem.mob(), 5D);
 
     assertThat(zombie.velocity().y()).isPositive();
-    assertThat(zombie.effect(SLOWNESS).durationTicks()).isEqualTo(20);
+    assertThat(zombie.effect(SLOWNESS).durationTicks()).isEqualTo(30);
   }
 
   @Test

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.mutation.pairs.crafting;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.content.SimpleSkill;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.Signature;
@@ -153,5 +154,16 @@ final class CraftingBench {
       cells.add(FakeItem.empty());
     }
     return cells;
+  }
+
+  /** Every cue {@code cue} sent from now on, as the effect events the engine posts for it. */
+  List<AdaptEffectEvent> cues(Id cue) {
+    List<AdaptEffectEvent> seen = new ArrayList<>();
+    bench.adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (cue.equals(event.cue())) {
+        seen.add(event);
+      }
+    });
+    return seen;
   }
 }

@@ -7,7 +7,7 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -38,6 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class StonebackedPets extends PairAbility<StonebackedPets.Config> {
   private static final Id RESISTANCE = Id.minecraft("resistance");
+  private static final Id STONE_BLOCK = Id.minecraft("stone");
+  private static final Id DEEPSLATE_STEP = Id.minecraft("block.deepslate.step");
   private static final Set<Id> STONE = Set.of(Id.minecraft("stone"), Id.minecraft("deepslate"), Id.minecraft("cobblestone"),
       Id.minecraft("cobbled_deepslate"), Id.minecraft("andesite"), Id.minecraft("diorite"), Id.minecraft("granite"),
       Id.minecraft("tuff"), Id.minecraft("calcite"), Id.minecraft("smooth_stone"), Id.minecraft("blackstone"),
@@ -83,11 +85,21 @@ public final class StonebackedPets extends PairAbility<StonebackedPets.Config> {
   }
 
   private void harden(PlayerRef player) {
+    int shown = 0;
     for (LivingRef pet : TamePets.near(player, getConfig().resistanceRadius)) {
       if (pet.location().y() < getConfig().resistanceBelowY) {
+        boolean show = shown < TamingLooks.PET_CAP;
+        if (show) {
+          shown++;
+        }
         AdaptApi.scheduler().runEntity(pet, () -> {
-          pet.addEffect(EffectInstance.of(RESISTANCE, getConfig().resistanceTicks, 0).withParticles(false));
-          GuardFx.accent(this, pet, TamingDeclarations.CUE_STONE_BACK, FxArgs.builder().build(), player);
+          boolean fresh = !pet.hasEffect(RESISTANCE);
+          pet.addEffect(EffectInstance.of(RESISTANCE, getConfig().resistanceTicks, 0));
+          if (fresh && show) {
+            GuardFx.cue(this, pet, TamingDeclarations.CUE_STONE_BACK, FxArgs.builder().flag("resist", true).build(),
+                FxPriority.AMBIENT, player, (FxEmitter fallback) -> fallback.particle(GuardFx.crack(STONE_BLOCK), 3, 0D, 0.1D, 0D, 0.2D, 0D)
+                    .sound(DEEPSLATE_STEP, 0.4F, 1F));
+          }
         });
       }
     }
@@ -128,8 +140,11 @@ public final class StonebackedPets extends PairAbility<StonebackedPets.Config> {
     AdaptApi.scheduler().runEntity(pet, () -> {
       if (pet.isValid() && !pet.isDead()) {
         pet.heal(heal);
-        GuardFx.cue(this, pet, TamingDeclarations.CUE_STONE_BACK, FxArgs.builder().build(), FxPriority.GAMEPLAY, owner,
-            (FxEmitter fx) -> fx.burst(Particles.CLOUD, 3, 0.2D));
+        Loc feet = pet.location();
+        Id block = feet.world().blockAt(feet.add(0, -0.5D, 0)).type();
+        GuardFx.cue(this, pet, TamingDeclarations.CUE_STONE_BACK, FxArgs.builder().id("block", block).build(), FxPriority.GAMEPLAY,
+            owner, (FxEmitter fallback) -> fallback.particle(GuardFx.crack(block), 4, 0D, 0.1D, 0D, 0.25D, 0D)
+                .sound(Sounds.BLOCK_STONE_PLACE, 0.4F, 1.2F));
       }
     }, 1L);
     return Outcome.INSTANT;
@@ -142,7 +157,7 @@ public final class StonebackedPets extends PairAbility<StonebackedPets.Config> {
   @ConfigDescription("Pets heal more on stone, and at the top level resist damage deep underground.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Multiplier on Tame Regeneration's heal while a pet stands on stone, at levels 1, 2 and 3.", impact = "Higher values heal pets more underground.")
-    double[] healMultiplierByLevel = {1.5D, 1.75D, 2D};
+    double[] healMultiplierByLevel = {1.75D, 2D, 2.5D};
     @ConfigDoc(value = "Time between two extra heals of the same pet, in milliseconds, matching Tame Regeneration.", impact = "Lower values heal more often.")
     long healGapMillis = 6_000L;
     @ConfigDoc(value = "Ability level from which deep pets have Resistance I.", impact = "Lower values give Resistance sooner.")

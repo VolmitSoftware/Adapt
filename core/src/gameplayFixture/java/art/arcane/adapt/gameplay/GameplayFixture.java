@@ -70,7 +70,6 @@ public final class GameplayFixture {
         }
         platform.requireIsolatedServer();
         Fixtures.install(platform);
-        Fixtures.register(new StudioActorFixture());
         instance = new GameplayFixture(platform);
         return instance;
     }

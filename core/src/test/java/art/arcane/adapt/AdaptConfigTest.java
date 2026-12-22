@@ -17,6 +17,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class AdaptConfigTest {
     @Test
+    void stockPackUsesCloudflareOnNewAndExistingServers() throws IOException {
+        String cloudflare = "https://media.volmitsoftware.com/packs/adapt/Adapt.Pack.v3.0.0.zip";
+        assertThat(new AdaptConfig().getPack().getReleaseUrl()).isEqualTo(cloudflare);
+        for (String legacy : List.of("https://github.com/VolmitSoftware/Adapt/releases/download/ResourcePack/Adapt.Pack.zip",
+                "https://packs.volmitsoftware.com/adapt/Adapt.Pack.v{version}.zip")) {
+            AdaptConfig config = TomlCodec.fromToml("[pack]\nreleaseUrl = \"" + legacy + "\"", AdaptConfig.class);
+            config.normalize();
+            assertThat(config.getPack().getReleaseUrl()).isEqualTo(cloudflare);
+            assertThat(TomlCodec.toToml(config, "core-config")).contains(cloudflare).doesNotContain(legacy);
+        }
+        for (String custom : List.of("", "https://example.test/custom.zip")) {
+            AdaptConfig config = TomlCodec.fromToml("[pack]\nreleaseUrl = \"" + custom + "\"", AdaptConfig.class);
+            config.normalize();
+            assertThat(config.getPack().getReleaseUrl()).isEqualTo(custom);
+        }
+    }
+
+    @Test
     void integrationSnapshotCapacityIsBoundedAndSerialized() throws IOException {
         AdaptConfig config = new AdaptConfig();
         assertThat(config.getIntegrationSnapshotMaxMetrics()).isEqualTo(65_536);

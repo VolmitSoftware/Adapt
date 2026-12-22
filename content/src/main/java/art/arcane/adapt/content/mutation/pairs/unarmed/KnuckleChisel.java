@@ -100,7 +100,7 @@ public final class KnuckleChisel extends PairAbility<KnuckleChisel.Config> {
   @ConfigDescription("Punch natural ore with an empty hand to try for its one bonus chip.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of Ore Chisel's chance a punch has at levels 1, 2 and 3.", impact = "Higher values chisel more often.")
-    double[] chanceShareByLevel = {0.3D, 0.5D, 0.7D};
+    double[] chanceShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Ore Chisel's chance at its top level, which the share scales.", impact = "Match it to Ore Chisel's top chance.")
     double chiselChance = 0.29D;
     @ConfigDoc(value = "Level from which iron, gold and copper come out as ingots.", impact = "Lower values smelt sooner.")

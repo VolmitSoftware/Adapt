@@ -18,7 +18,7 @@ public final class LongRoad {
   }
 
   /** Whether Sixth Sense passes over a found {@code structure} for {@code player}. */
-  static boolean skips(DiscoverySixthSense sense, PlayerRef player, Id structure) {
+  public static boolean skips(DiscoverySixthSense sense, PlayerRef player, Id structure) {
     PlayerProfile data = sense.getPlayer(player);
     return data != null && sense.mastery(player, ID) && sense.preference(player, DiscoverySixthSense.STRUCTURES).type() == null
         && FirstVisits.logged(data, structure);

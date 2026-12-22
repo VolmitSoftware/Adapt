@@ -12,12 +12,14 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
 import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.sword.SwordFlow;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.content.skill.BlockingDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -26,10 +28,11 @@ import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Blocking leading Swords, third ability: a Blade Flow of your own that sword hits and blocked hits both build, and
@@ -46,6 +49,7 @@ public final class SteadyFlow extends ShieldAbility<SteadyFlow.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.f(byLevel(getConfig().blocksPerStackByLevel, level), 0), 1);
+    statLore(v, Format.pc(byLevel(getConfig().cutPerStack, level), 1), 2);
   }
 
   @Override
@@ -90,6 +94,19 @@ public final class SteadyFlow extends ShieldAbility<SteadyFlow.Config> {
     }
   }
 
+  @Handle(priority = EventPriority.HIGH)
+  public void cut(EntityDamageByEntityEvent e) {
+    if (!(e.damager() instanceof PlayerRef player) || !(e.entity() instanceof LivingRef target)
+        || !ItemKinds.isSword(player.inventory().mainHand()) || AbilityDamage.fixed(e) || AbilityDamage.dealing()) {
+      return;
+    }
+    int stacks = flow.stacks(player.uuid(), System.currentTimeMillis());
+    int level = getActiveDamageLevel(player, target);
+    if (level > 0 && stacks > 0 && !Mutations.farmed(player, target) && TargetRules.harmable(this, player, target)) {
+      e.setDamage(e.damage() * (1D + stacks * byLevel(getConfig().cutPerStack, level)));
+    }
+  }
+
   @ConfigDescription("Sword hits and blocked hits build your Blade Flow, and blocked hits never break it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocked hits with a sword in hand that build one flow stack at levels 1, 2 and 3.", impact = "Lower values build flow faster behind the shield.")
@@ -98,5 +115,7 @@ public final class SteadyFlow extends ShieldAbility<SteadyFlow.Config> {
     int stackCap = 5;
     @ConfigDoc(value = "How long the flow lasts after the last hit that built it, in milliseconds.", impact = "Higher values keep the flow between fights.")
     long windowMillis = 4_000L;
+    @ConfigDoc(value = "Extra sword damage per active flow stack.", impact = "Higher values reward maintaining a chain.")
+    double[] cutPerStack = {0.05D, 0.075D, 0.1D};
   }
 }

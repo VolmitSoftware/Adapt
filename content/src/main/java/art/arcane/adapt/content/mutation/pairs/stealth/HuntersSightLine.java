@@ -141,7 +141,7 @@ public final class HuntersSightLine extends PairAbility<HuntersSightLine.Config>
   @ConfigDescription("While you sneak with a bow drawn, the mobs you aim toward are outlined for you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Reach in blocks of the outlines at levels 1, 2 and 3.", impact = "Higher values mark mobs farther away.")
-    double[] rangeByLevel = {16D, 24D, 32D};
+    double[] rangeByLevel = {24D, 36D, 48D};
     @ConfigDoc(value = "How wide the aim cone is, as the lowest dot to a mob; 1 is a straight line.", impact = "Lower values mark mobs farther off your aim.")
     double coneDot = 0.8D;
     @ConfigDoc(value = "Most mobs outlined at once.", impact = "Bounds the outline work.")

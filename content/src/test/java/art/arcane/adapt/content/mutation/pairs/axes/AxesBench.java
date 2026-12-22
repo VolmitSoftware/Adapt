@@ -4,6 +4,7 @@ import art.arcane.adapt.content.adaptation.axe.upgraded.Worldsplitter;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.SimpleSkill;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
@@ -26,6 +27,7 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeItem;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 /** {@link SignatureBench} with the steps the Axes ability tests share: learning parents and landing thrown axes. */
@@ -40,6 +42,17 @@ final class AxesBench {
 
   void close() {
     bench.close();
+  }
+
+  /** Every cue and attachment of {@code cue} sent from now on, as it is sent. */
+  List<AdaptEffectEvent> cues(Id cue) {
+    List<AdaptEffectEvent> seen = new ArrayList<>();
+    bench.adapt.bus().register(new Object(), AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (cue.equals(event.cue())) {
+        seen.add(event);
+      }
+    });
+    return seen;
   }
 
   /** Sets the player's level in the adaptation {@code id} of {@code skill}, as if learned. */

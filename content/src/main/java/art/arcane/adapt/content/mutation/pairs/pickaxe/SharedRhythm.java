@@ -52,7 +52,11 @@ public final class SharedRhythm extends PairAbility<SharedRhythm.Config> {
     PlayerRef player = e.player();
     if (getActiveLevel(player) > 0 && ItemKinds.isPickaxe(player.inventory().mainHand())
         && PickaxeSignals.anyActive(player, PickaxeSignals.REPAIR_RHYTHM, PickaxeSignals.ETERNAL_PICK)) {
-      watch.broke(player);
+      if (PickaxeSignals.dugOre(e)) {
+        fire(player, null, player.location(), false, new Repair(byLevel(getConfig().oreRepairByLevel, getActiveLevel(player))));
+      } else {
+        watch.broke(player);
+      }
     }
   }
 
@@ -87,8 +91,10 @@ public final class SharedRhythm extends PairAbility<SharedRhythm.Config> {
   record Repair(int restored) {
   }
 
-  @ConfigDescription("Repair Rhythm's repairs also mend the shovel on your hotbar.")
+  @ConfigDescription("Each natural ore strike sends a repair to a shovel on your hotbar. Repair Rhythm also shares the wear it fixes on your pickaxe.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Base durability shared with a shovel for mining natural ore.", impact = "The normal rank share applies to this base.")
+    int[] oreRepairByLevel = {12, 20, 32};
     @ConfigDoc(value = "Share of each pickaxe repair given to the shovel at levels 1, 2 and 3.", impact = "Higher values mend the shovel faster.")
     double[] shareByLevel = {0.5D, 0.75D, 1D};
   }

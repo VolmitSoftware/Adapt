@@ -1,0 +1,271 @@
+{
+  "level_up": {
+    "site": "road",
+    "view": "home",
+    "shot": "observer",
+    "set": "runway",
+    "grants": [],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 20"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 8
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -7.5
+        ],
+        "stop": 0.1,
+        "sprint": true,
+        "carry": true
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint",
+          "jump"
+        ],
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "right"
+        ],
+        "ticks": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "tripod",
+      "x": 3.3,
+      "y": 2.35,
+      "z": -13.8,
+      "yaw": 43,
+      "pitch": 10,
+      "fit": 2
+    },
+    "levelUp": {
+      "skill": "adapt:agility",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "xp",
+          "agility"
+        ],
+        "op": "delta>",
+        "value": 0,
+        "text": "the run pays Agility experience, which crosses into rank 15"
+      }
+    ],
+    "expect": {
+      "visual": "On the country road the actor sprints and leaps; the run tips Agility into rank 15 and the level-up plays round them as they land, and they glance down at the burst at their feet."
+    }
+  },
+  "masterwork": {
+    "site": "meadow-flower",
+    "view": "home",
+    "shot": "pov",
+    "set": "arena",
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill agility 20 player={actor}",
+      "adaptqa proof masterwork {actor} agility off mw"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 8",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 10"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 6,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 177,
+        "pitch": 12
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:agility",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 260,
+    "subject": {
+      "point": [
+        0.5,
+        1.62,
+        -6.0
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "⇉ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Agility"
+      }
+    ],
+    "length": "opening the menu, two pages and the confirm take about five seconds before the reveal",
+    "expect": {
+      "visual": "The player opens Agility, reviews the Masterwork choice and confirms. The book shows the new perks and the Masterworked Agility notification."
+    }
+  }
+}

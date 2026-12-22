@@ -67,6 +67,8 @@ import art.arcane.adapt.engine.xp.XpNovelty;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.util.common.format.C;
 import art.arcane.adapt.util.common.io.Json;
+import art.arcane.adapt.engine.preference.HudLines;
+import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.volmlib.util.collection.KList;
 import art.arcane.volmlib.util.collection.KMap;
 import art.arcane.volmlib.util.collection.KSet;
@@ -421,7 +423,8 @@ public class PlayerData {
   private void notifyMasterLevel(AdaptPlayer player, int level) {
     try (LanguageAudience.Scope audience = LanguageAudience.open(player.getPlayer() == null ? null : player.getPlayer().uuid())) {
       AdaptConfig config = AdaptConfig.get();
-      boolean showPopup = config.isActionbarNotifyMasterLevel();
+      boolean showPopup = config.isActionbarNotifyMasterLevel()
+          && HudLines.Line.LEVEL.setting().resolve(this) == CommonPreferences.Toggle.ON;
       boolean playSounds = config.isProgressionSoundsEnabled();
       if (!showPopup && !playSounds) {
         return;

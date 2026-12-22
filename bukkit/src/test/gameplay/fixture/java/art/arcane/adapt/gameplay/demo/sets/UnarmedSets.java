@@ -39,5 +39,7 @@ public final class UnarmedSets implements DemoSetProvider {
     private static void buildSoftPile(World world, int x, int y, int z) {
         world.getBlockAt(x - 2, y, z + 1).setType(Material.DIRT, false);
         world.getBlockAt(x - 2, y + 1, z + 1).setType(Material.SAND, false);
+        world.getBlockAt(x - 3, y, z + 1).setType(Material.SAND, false);
+        world.getBlockAt(x - 2, y, z + 2).setType(Material.DIRT, false);
     }
 }

@@ -73,7 +73,7 @@ public final class BorrowedHarvest extends PairAbility<BorrowedHarvest.Config> {
   @ConfigDescription("Borrowed Time's payback pulses are paid partly from your food bar.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of each payback pulse paid from food at levels 1, 2 and 3.", impact = "Higher values spare more health.")
-    double[] foodShareByLevel = {0.4D, 0.6D, 0.8D};
+    double[] foodShareByLevel = {0.6D, 0.8D, 1D};
     @ConfigDoc(value = "Food and saturation always left untouched.", impact = "Higher values keep more food in reserve.")
     double foodFloor = 2D;
   }

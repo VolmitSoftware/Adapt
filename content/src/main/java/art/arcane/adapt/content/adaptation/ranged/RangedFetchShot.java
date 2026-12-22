@@ -18,7 +18,6 @@
 
 package art.arcane.adapt.content.adaptation.ranged;
 
-import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -26,16 +25,19 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.projectile.ProjectileCooperativeKeys;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.FlyInPath;
+import art.arcane.adapt.api.world.FlyInRig;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.data.DataCodecs;
@@ -51,12 +53,14 @@ import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class RangedFetchShot extends SimpleAdaptation<RangedFetchShot.Config> {
   public static final Id ID = Id.adapt("ranged/fetch_shot");
+  static final Id REEL_SOUND = Id.minecraft("entity.fishing_bobber.retrieve");
   private static final DataKey<Byte> LAUNCH_SNEAK_KEY = DataKey.adapt("fetch-launch-sneak", DataCodecs.BYTE);
   private static final Id FISHING_BOBBER = Id.minecraft("fishing_bobber");
   private static final int HARD_MAX_CANDIDATES_PER_ACTIVATION = 32;
@@ -65,8 +69,8 @@ public class RangedFetchShot extends SimpleAdaptation<RangedFetchShot.Config> {
 
   private final RangedFetch fetch = new RangedFetch(this, new RangedFetch.Listener() {
     @Override
-    public void delivered(PlayerRef player, Loc from) {
-      fetchedOne(player, from);
+    public void delivered(PlayerRef player, Loc from, ItemRef stack, boolean flown) {
+      fetchedOne(player, from, stack, flown);
     }
 
     @Override
@@ -172,13 +176,17 @@ public class RangedFetchShot extends SimpleAdaptation<RangedFetchShot.Config> {
         getTargetFxLimit(), (ItemRef stack) -> preference(player, RangedPreferences.ITEMS).accepts(stack.type())));
   }
 
-  private void fetchedOne(PlayerRef player, Loc from) {
-    Loc eye = player.eyeLocation();
-    cue(from, new FxCue(RangedFidelity.CUE_FETCH, FxArgs.builder().vector("to", eye.position()).build()), FxPriority.TRAIL, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> {
-          GearRigs.streak(this, from, eye.position(), GearRigs.VOID, 0.06D, 8, FxKind.AESTHETIC, player, GearRigs.FALLBACK);
-          emitter.chord(Sounds.ENTITY_ITEM_PICKUP, 0.6F, 1.5F, Sounds.ENTITY_ARROW_HIT_PLAYER, 0.3F, 1.8F);
-        });
+  /**
+   * One fetched item shown arriving: where no client flies it, it rises off the ground as itself and arcs into the
+   * archer's hand for everyone, and cue viewers also see a string twitch taut off the drop.
+   */
+  private void fetchedOne(PlayerRef player, Loc from, ItemRef stack, boolean flown) {
+    Vec3 hand = FlyInPath.end(FlyInSpec.FlightEnd.HAND, player.location().position(), player.location().yaw(),
+        player.location().yaw(), 0D, player.width(), player.leftHanded());
+    FlyInRig.fly(this, stack.copyWithAmount(1), from, player, RangedFidelity.RETURN_FLIGHT, player,
+        flown ? DisplayRig::fallbackViewer : (PlayerRef viewer) -> true);
+    cue(from, new FxCue(RangedFidelity.CUE_FETCH, FxArgs.builder().vector("to", hand).build()), FxPriority.TRAIL,
+        FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.sound(REEL_SOUND, 0.35F, 1.4F));
   }
 
   private void fetchedAll(PlayerRef player, int fetched) {

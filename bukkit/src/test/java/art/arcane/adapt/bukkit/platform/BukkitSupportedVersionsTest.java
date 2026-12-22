@@ -6,8 +6,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class BukkitSupportedVersionsTest {
   @Test
-  void rangeReachesMinecraft264() {
-    assertThat(BukkitSupportedVersions.RANGE).isEqualTo("26.1.2-26.4");
+  void rangeReachesMinecraft2641() {
+    assertThat(BukkitSupportedVersions.RANGE).isEqualTo("26.1.2-26.4.1");
   }
 
   @Test

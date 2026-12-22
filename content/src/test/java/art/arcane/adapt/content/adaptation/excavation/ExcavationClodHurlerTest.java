@@ -28,6 +28,9 @@ import art.arcane.adapt.content.adaptation.axe.AxeThrow;
 import art.arcane.adapt.content.skill.SkillExcavation;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.EntityTrait;
+import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.api.input.Subscription;
+import org.jetbrains.annotations.Nullable;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
@@ -74,6 +77,7 @@ class ExcavationClodHurlerTest {
   private static final Id DIRT = Id.minecraft("dirt");
   private static final Id SNOWBALL = Id.minecraft("snowball");
   private static final String PROBE_ROUTE = ExcavationClodHurlerTest.class.getName();
+  private static final Id EXTRA = Id.adapt("test/extra_clods");
 
   @TempDir
   Path data;
@@ -100,6 +104,7 @@ class ExcavationClodHurlerTest {
   void stop() {
     ExcavationClods.route(PROBE_ROUTE, (ExcavationClods.Strike ignored) -> {
     });
+    ExcavationClodHurler.contributeTargets(EXTRA, (PlayerRef owner) -> 0);
     adapt.close();
     assertThat(adapt.handlerFailures()).isEmpty();
   }
@@ -543,6 +548,107 @@ class ExcavationClodHurlerTest {
     assertThat(balls()).isEmpty();
     assertThat(strikes).hasSize(1);
     assertThat(zombie.damageTaken()).isPositive();
+  }
+
+  @Test
+  void aThrowHookClaimTakesTheDigAndTheBlockDropsOnce() {
+    learn(5);
+    FakeLiving zombie = zombie(0.5D, 61D, 6.5D);
+    AtomicReference<LivingRef> offered = new AtomicReference<>();
+    Subscription claim = ExcavationClodHurler.onThrow(new ExcavationClodHurler.ThrowHook() {
+      @Override
+      public boolean claim(PlayerRef owner, BlockRef dug, @Nullable LivingRef target) {
+        offered.set(target);
+        return true;
+      }
+    });
+    try {
+      dig(0, 60, 1);
+    } finally {
+      claim.cancel();
+    }
+
+    assertThat(offered.get()).isSameAs(zombie);
+    assertThat(balls()).isEmpty();
+    assertThat(world.items()).hasSize(1);
+  }
+
+  @Test
+  void aLaunchIsHeardWithTheClodItsSourceBlockAndTarget() {
+    learn(5);
+    FakeLiving zombie = zombie(0.5D, 61D, 6.5D);
+    List<EntityRef> clods = new ArrayList<>();
+    List<BlockRef> sources = new ArrayList<>();
+    List<EntityRef> thrown = new ArrayList<>();
+    Subscription launch = ExcavationClodHurler.onLaunch((PlayerRef owner, EntityRef clod, BlockRef source,
+                                                         @Nullable LivingRef target) -> {
+      assertThat(target).isSameAs(zombie);
+      clods.add(clod);
+      sources.add(source);
+    });
+    Subscription hook = ExcavationClodHurler.onThrow(new ExcavationClodHurler.ThrowHook() {
+      @Override
+      public void thrown(PlayerRef owner, EntityRef clod) {
+        thrown.add(clod);
+      }
+    });
+    try {
+      dig(0, 60, 1);
+    } finally {
+      launch.cancel();
+      hook.cancel();
+    }
+
+    assertThat(clods).containsExactly(onlyBall());
+    assertThat(thrown).containsExactly(onlyBall());
+    assertThat(sources.get(0).x()).isZero();
+    assertThat(sources.get(0).y()).isEqualTo(60);
+    assertThat(sources.get(0).z()).isEqualTo(1);
+  }
+
+  @Test
+  void extraTargetsGetDisplayCopiesThatDropNothing() {
+    learn(5);
+    FakeLiving near = zombie(0.5D, 61D, 6.5D);
+    FakeLiving next = zombie(2.5D, 61D, 8.5D);
+    zombie(0.5D, 61D, 60.5D);
+    ExcavationClodHurler.contributeTargets(EXTRA, (PlayerRef owner) -> 2);
+    assertThat(ExcavationClodHurler.extraTargets(player)).isEqualTo(2);
+
+    dig(0, 60, 1);
+
+    List<ProjectileRef> flying = balls();
+    assertThat(flying).hasSize(2);
+    adapt.post(new ProjectileHitEvent(flying.get(0), near, null, null));
+    adapt.post(new ProjectileHitEvent(flying.get(1), next, null, null));
+    platform.scheduler().advance(40);
+    assertThat(near.damageTaken()).isPositive();
+    assertThat(next.damageTaken()).isPositive();
+    assertThat(count(DIRT)).isEqualTo(1);
+    assertThat(world.items()).isEmpty();
+  }
+
+  @Test
+  void aYieldedDigThrowsNothingAndHandsItsDropBackOnce() {
+    learn(5);
+    zombie(0.5D, 61D, 6.5D);
+    BlockRef block = world.set(0, 60, 1, "dirt").blockAt(0, 60, 1);
+    AtomicReference<ExcavationClodHurler.Return> handed = new AtomicReference<>();
+    ExcavationClodHurler.yield(player, block, handed::set);
+
+    platform.protection().attemptBreak(player, block);
+
+    assertThat(balls()).isEmpty();
+    assertThat(world.items()).isEmpty();
+    assertThat(handed.get().items()).hasSize(1);
+    assertThat(handed.get().items().get(0).type()).isEqualTo(DIRT);
+    handed.get().land(new Loc(world, 0.5D, 61D, 6.5D));
+    handed.get().land(new Loc(world, 0.5D, 61D, 6.5D));
+    platform.scheduler().advance(40);
+    assertThat(count(DIRT)).isEqualTo(1);
+
+    dig(0, 60, 2);
+    assertThat(balls()).hasSize(1);
   }
 
   /** A claim where nobody may hurt anything. */

@@ -1,0 +1,261 @@
+{
+  "id": "lot",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1632,
+    64,
+    1936
+  ],
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow"
+  ],
+  "box": [
+    -24,
+    -2,
+    -26,
+    30,
+    24,
+    30
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -6,
+        -6,
+        9,
+        6
+      ],
+      "y": 0,
+      "clear": 10,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        2,
+        15,
+        11,
+        21
+      ],
+      "y": 1,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -6,
+        -13,
+        6,
+        -10
+      ],
+      "y": 0,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -6,
+        16,
+        0,
+        21
+      ],
+      "y": 1,
+      "clear": 8,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            5,
+            6,
+            8,
+            9
+          ],
+          "y": [
+            0,
+            3
+          ]
+        },
+        {
+          "rect": [
+            10,
+            -8,
+            13,
+            -5
+          ],
+          "y": [
+            0,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verge",
+      "at": [
+        6,
+        1,
+        18
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            4,
+            9,
+            8,
+            12
+          ],
+          "y": [
+            0,
+            2
+          ]
+        },
+        {
+          "rect": [
+            -1,
+            13,
+            1,
+            15
+          ],
+          "y": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frame-west",
+      "at": [
+        -3,
+        0,
+        -12
+      ],
+      "hashed": false,
+      "cameraBands": [
+        {
+          "rect": [
+            2,
+            -8,
+            5,
+            -6
+          ],
+          "y": [
+            0,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frame-east",
+      "at": [
+        3,
+        0,
+        -11
+      ],
+      "hashed": false,
+      "cameraBands": [
+        {
+          "rect": [
+            -3,
+            -7,
+            0,
+            -5
+          ],
+          "y": [
+            0,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bank",
+      "at": [
+        -3,
+        1,
+        18
+      ],
+      "hashed": false,
+      "cameraBands": [
+        {
+          "rect": [
+            1,
+            11,
+            4,
+            13
+          ],
+          "y": [
+            0,
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "architect-window": "frame-west",
+    "architect-logs": "frame-west",
+    "adapt:architect/elevator": "frame-west",
+    "architect-planks": "frame-east",
+    "architect-signal": "frame-east",
+    "architect-lawn": "home",
+    "architect-ledge": "bank"
+  },
+  "walls": [
+    "architect-window",
+    "architect-logs",
+    "architect-planks",
+    "adapt:architect/elevator"
+  ],
+  "views": {
+    "north": {
+      "min": 6,
+      "max": 20
+    },
+    "west": {
+      "min": 30,
+      "max": 190
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": false
+  },
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "architect-yard",
+    "architect-lawn",
+    "architect-window",
+    "architect-logs",
+    "architect-planks",
+    "architect-signal",
+    "adapt:architect/elevator",
+    "architect-ledge"
+  ],
+  "skills": [
+    "architect"
+  ]
+}

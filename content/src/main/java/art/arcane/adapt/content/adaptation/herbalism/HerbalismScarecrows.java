@@ -446,6 +446,12 @@ public final class HerbalismScarecrows {
       return harvests;
     }
 
+    /** The centre of the scarecrow block, where its head turns; null while its world is not loaded. */
+    public @Nullable Loc head() {
+      WorldRef loaded = AdaptApi.platform().host().world(world);
+      return loaded == null ? null : new Loc(loaded, x + 0.5D, y + 0.5D, z + 0.5D);
+    }
+
     boolean at(BlockRef block) {
       return world.equals(block.world().uid()) && x == block.pos().x() && y == block.pos().y() && z == block.pos().z();
     }

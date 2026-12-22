@@ -1,8 +1,10 @@
 package art.arcane.adapt.content.mutation.pairs.brewing;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -29,20 +31,30 @@ import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.BrewingStandRef;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
- * Brewing leading Enchanting, first ability: an enchanted book goes into your stand as a last ingredient on a finished
- * potion. The book is spent and the potions gain a second effect matching its highest enchantment. The brew reports
- * the book spent by the stand, including changes made between the original click and completion.
+ * Brewing leading Enchanting, first ability: an enchanted book brewed into a finished potion is spent, and the bottles
+ * gain the effect matching its enchantment for the potion's whole length. From the top level a book carrying two
+ * matching enchantments adds both, and a book at its enchantment's maximum adds the effect one level higher.
  */
 public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
   private static final Id BOOK = Id.minecraft("enchanted_book");
   private static final int INGREDIENT_SLOT = 3;
-  private static final List<String> BASES = List.of("swiftness", "strength", "regeneration", "fire_resistance",
-      "night_vision", "water_breathing", "leaping", "invisibility", "slow_falling", "healing", "poison", "weakness");
+  private static final List<Potions.Type> BOTTLES = List.of(Potions.Type.REGULAR, Potions.Type.SPLASH,
+      Potions.Type.LINGERING);
+  private static final List<String> BASES = List.of("swiftness", "long_swiftness", "strong_swiftness", "strength",
+      "long_strength", "strong_strength", "regeneration", "long_regeneration", "strong_regeneration", "fire_resistance",
+      "long_fire_resistance", "night_vision", "long_night_vision", "water_breathing", "long_water_breathing", "leaping",
+      "long_leaping", "strong_leaping", "invisibility", "long_invisibility", "slow_falling", "long_slow_falling",
+      "healing", "strong_healing", "harming", "strong_harming", "poison", "long_poison", "strong_poison", "weakness",
+      "long_weakness", "slowness", "long_slowness", "strong_slowness", "turtle_master", "long_turtle_master",
+      "strong_turtle_master");
   private static final Map<Id, Id> GIFTS = Map.of(
       Id.minecraft("sharpness"), Id.minecraft("strength"),
       Id.minecraft("protection"), Id.minecraft("resistance"),
@@ -54,16 +66,19 @@ public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
 
   public EnchantedVials(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("bookshelf"));
-    for (String base : BASES) {
-      ItemRef potion = Potions.vanilla(Potions.Type.REGULAR, Id.minecraft(base));
-      registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-vial-" + base.replace('_', '-')), BOOK, potion,
-          potion.copy(), 400, 20));
+    for (Potions.Type type : BOTTLES) {
+      for (String base : BASES) {
+        ItemRef potion = Potions.vanilla(type, Id.minecraft(base));
+        registerBrewingRecipe(new BrewingRecipe(Id.adapt("brewing-vial-" + type.name().toLowerCase() + "-"
+            + base.replace('_', '-')), BOOK, potion, potion.copy(), 400, 20));
+      }
     }
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.pc(byLevel(getConfig().shareByLevel, level), 0), 1);
+    statLore(v, Format.f(level >= getConfig().secondBookFromLevel ? getConfig().mostAddedEffects : 1), 1);
+    statLore(v, level >= getConfig().topBookAmplifierFromLevel ? "I / II" : "I", 2);
   }
 
   /**
@@ -81,7 +96,8 @@ public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
     if (stand.isEmpty() || !stand.get().brewingStand().map((BrewingStandRef inside) -> inside.ingredient().isEmpty()).orElse(false)) {
       return;
     }
-    if (gift(book) == null && getActiveLevel(e.player()) > 0) {
+    int level = getActiveLevel(e.player());
+    if (level > 0 && gifts(book, level).isEmpty()) {
       e.setCancelled(true);
     }
   }
@@ -109,28 +125,49 @@ public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
     Vial vial = context(Vial.class);
     BrewingRecipe recipe = vial == null ? null : StandBrews.recipe(this, vial.event());
     Optional<BrewingStandRef> stand = vial == null ? Optional.empty() : StandBrews.stand(vial.event());
-    Id gift = vial == null ? null : gift(vial.book());
-    if (recipe == null || stand.isEmpty() || gift == null) {
+    List<Gift> gifts = vial == null ? List.of() : gifts(vial.book(), use.level());
+    if (recipe == null || stand.isEmpty() || gifts.isEmpty()) {
       return Outcome.MISSED;
     }
-    double share = byLevel(getConfig().shareByLevel, use.level());
+    int bottles = 0;
+    int added = 0;
     for (int slot : StandBrews.filled(stand.get(), recipe)) {
       ItemRef bottle = stand.get().bottle(slot);
       List<EffectInstance> effects = Brews.effects(bottle);
+      Set<Id> present = new HashSet<>();
       int longest = 0;
       for (EffectInstance effect : effects) {
+        present.add(effect.type());
         longest = Math.max(longest, Brews.instant(effect.type()) ? 0 : effect.durationTicks());
       }
-      List<EffectInstance> added = new ArrayList<>(bottle.potionContents().orElseThrow().customEffects());
-      added.add(EffectInstance.of(gift, Math.max(getConfig().shortestTicks, (int) Math.round(longest * share)), 0));
-      Brews.setEffects(bottle, added);
-      BrewingDeclarations.VIAL_ENCHANT.write(bottle, gift.toString());
+      int ticks = longest > 0 ? longest : getConfig().instantPotionTicks;
+      List<EffectInstance> custom = new ArrayList<>(bottle.potionContents().orElseThrow().customEffects());
+      List<String> written = new ArrayList<>(gifts.size());
+      for (Gift gift : gifts) {
+        if (present.add(gift.effect())) {
+          custom.add(EffectInstance.of(gift.effect(), ticks, gift.amplifier()).withParticles(true));
+          written.add(gift.effect().toString());
+        }
+      }
+      if (written.isEmpty()) {
+        continue;
+      }
+      Brews.setEffects(bottle, custom);
+      BrewingDeclarations.VIAL_ENCHANT.write(bottle, String.join(",", written));
       stand.get().setBottle(slot, bottle);
+      bottles++;
+      added = Math.max(added, written.size());
     }
-    cue(use.center(), FxCue.of(BrewingDeclarations.Cues.VIAL_GLINT), FxPriority.TRANSITION, FxKind.AESTHETIC, use.player(),
-        (FxEmitter fallback) -> fallback
-        .particle(Particles.ENCHANT, 16, 0.3D, 0.4D, 0.3D, 0.3D, 0D));
-    return Outcome.INSTANT;
+    if (bottles == 0) {
+      return Outcome.MISSED;
+    }
+    FxArgs args = FxArgs.builder().integer("bottles", bottles).integer("gifts", added)
+        .color("potion", BrewFx.color(gifts.getFirst().effect())).build();
+    cue(use.center(), new FxCue(BrewingDeclarations.Cues.VIAL_GLINT, args), FxPriority.TRANSITION, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fallback) -> fallback
+            .particle(Particles.ENCHANT, getConfig().fallbackGlyphs, 0D, 0.6D, 0D, 0.3D, 1D)
+            .sound(Id.minecraft("block.enchantment_table.use"), 0.6F, 1.2F));
+    return Outcome.QUIET;
   }
 
   private static void giveBack(BlockRef block, BrewingStandRef stand, ItemRef book) {
@@ -144,24 +181,53 @@ public final class EnchantedVials extends PairAbility<EnchantedVials.Config> {
   private record Vial(AdaptBrewCompleteEvent event, ItemRef book) {
   }
 
-  /** The effect the book's highest enchantment with a match gives, or null. */
-  static Id gift(ItemRef book) {
-    Id best = null;
-    int bestLevel = 0;
-    for (Map.Entry<Id, Integer> entry : book.storedEnchantments().entrySet()) {
-      if (GIFTS.containsKey(entry.getKey()) && entry.getValue() > bestLevel) {
-        best = GIFTS.get(entry.getKey());
-        bestLevel = entry.getValue();
-      }
-    }
-    return best;
+  /** One effect a book adds, at the level it adds it. */
+  record Gift(Id effect, int amplifier) {
   }
 
-  @ConfigDescription("An enchanted book in your stand adds a second effect matching its enchantment to your potions.")
+  /**
+   * The effects {@code book} adds at {@code level}: its matching enchantments, highest first, one effect each, as
+   * many as the level allows. A book at its enchantment's maximum adds amplifier II from the top-book level, except
+   * for the effects held at I.
+   */
+  List<Gift> gifts(ItemRef book, int level) {
+    List<Map.Entry<Id, Integer>> matching = new ArrayList<>();
+    for (Map.Entry<Id, Integer> entry : book.storedEnchantments().entrySet()) {
+      if (GIFTS.containsKey(entry.getKey()) && entry.getValue() > 0) {
+        matching.add(entry);
+      }
+    }
+    matching.sort(Comparator.comparingInt((Map.Entry<Id, Integer> entry) -> entry.getValue()).reversed()
+        .thenComparing((Map.Entry<Id, Integer> entry) -> entry.getKey().toString()));
+    int most = level >= getConfig().secondBookFromLevel ? getConfig().mostAddedEffects : 1;
+    List<Gift> gifts = new ArrayList<>(most);
+    Set<Id> seen = new HashSet<>();
+    for (Map.Entry<Id, Integer> entry : matching) {
+      Id effect = GIFTS.get(entry.getKey());
+      if (gifts.size() >= most || !seen.add(effect)) {
+        continue;
+      }
+      boolean top = level >= getConfig().topBookAmplifierFromLevel
+          && entry.getValue() >= AdaptApi.platform().host().registries().enchantmentMaxLevel(entry.getKey())
+          && !getConfig().heldAtLevelOne.contains(effect.toString());
+      gifts.add(new Gift(effect, top ? 1 : 0));
+    }
+    return gifts;
+  }
+
+  @ConfigDescription("An enchanted book brewed into your potions adds its matching effect for the potion's whole length.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Share of the potion's length the second effect lasts at levels 1, 2 and 3.", impact = "Higher values keep the second effect longer.")
-    double[] shareByLevel = {0.25D, 0.5D, 0.75D};
-    @ConfigDoc(value = "Shortest the second effect lasts, in ticks, for instant potions.", impact = "Higher values give instant potions a longer second effect.")
-    int shortestTicks = 600;
+    @ConfigDoc(value = "Ticks an added effect lasts on a potion with no lasting effect of its own, such as Healing.", impact = "Higher values give instant potions a longer added effect.")
+    int instantPotionTicks = 1800;
+    @ConfigDoc(value = "Mutation level from which a book with two matching enchantments adds both effects.", impact = "Lower values give the second added effect sooner.")
+    int secondBookFromLevel = 3;
+    @ConfigDoc(value = "Most effects one brew adds to a bottle.", impact = "Higher values stack more added effects on one potion.")
+    int mostAddedEffects = 2;
+    @ConfigDoc(value = "Mutation level from which a book at its enchantment's maximum adds the effect at level II.", impact = "Lower values give stronger added effects sooner.")
+    int topBookAmplifierFromLevel = 3;
+    @ConfigDoc(value = "Effects that are always added at level I, whatever the book.", impact = "Removing an id lets a top book add it at level II.")
+    List<String> heldAtLevelOne = List.of("minecraft:resistance");
+    @ConfigDoc(value = "Enchant glyph particles a plain client sees drift into the stand.", impact = "Higher values draw a thicker swirl.")
+    int fallbackGlyphs = 24;
   }
 }

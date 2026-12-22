@@ -7,6 +7,11 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -20,6 +25,7 @@ import art.arcane.adapt.platform.entity.AttributeOperation;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,6 +39,7 @@ public final class GuardedStride extends PairAbility<GuardedStride.Config> {
   private static final String SPEED_SLOT = "stride";
   private static final String STEP_SLOT = "step";
   private final Set<UUID> striding = ConcurrentHashMap.newKeySet();
+  private final Map<UUID, Boolean> raised = playerState();
 
   public GuardedStride(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("leather_boots"));
@@ -69,6 +76,14 @@ public final class GuardedStride extends PairAbility<GuardedStride.Config> {
   private void pace(PlayerRef p) {
     int level = getActiveLevel(p);
     String name = getId().toString();
+    if (level > 0 && usable() && p.isBlocking() && BlockingShields.held(this, p)) {
+      if (raised.putIfAbsent(p.uuid(), Boolean.TRUE) == null) {
+        GuardFx.cue(this, p, BlockingDeclarations.CUE_GUARDED_STRIDE, FxArgs.EMPTY, FxPriority.GAMEPLAY, FxKind.AESTHETIC,
+            p, (FxEmitter fallback) -> fallback.sound(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.35F, 1.1F));
+      }
+    } else {
+      raised.remove(p.uuid());
+    }
     if (GuardFx.grant(p, BlockingDeclarations.KERNEL_STRIDE, usable() ? level : 0)) {
       return;
     }

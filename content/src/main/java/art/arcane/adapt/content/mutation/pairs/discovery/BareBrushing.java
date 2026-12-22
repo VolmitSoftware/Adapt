@@ -107,9 +107,9 @@ public final class BareBrushing extends PairAbility<BareBrushing.Config> {
   @ConfigDescription("Brush suspicious sand and gravel with an empty hand, faster than a brush, for a better rare find.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Brushing speed at levels 1, 2 and 3, against a brush's.", impact = "Higher values brush faster.")
-    double[] speedByLevel = {1.5D, 1.75D, 2D};
+    double[] speedByLevel = {1.75D, 2.25D, 3D};
     @ConfigDoc(value = "Rare find chance added at levels 1, 2 and 3.", impact = "Higher values give rare finds more often.")
-    double[] rareBonusByLevel = {0.02D, 0.04D, 0.06D};
+    double[] rareBonusByLevel = {0.05D, 0.12D, 0.2D};
     @ConfigDoc(value = "Milliseconds between strokes at brush speed; each stroke dusts one stage.", impact = "Lower values brush faster for everyone.")
     long strokeMillis = 600L;
     @ConfigDoc(value = "Rare find chance used when you have not learned Archaeologist.", impact = "Higher values give rare finds more often.")

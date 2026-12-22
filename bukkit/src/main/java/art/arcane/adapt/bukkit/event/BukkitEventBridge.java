@@ -1,9 +1,12 @@
 package art.arcane.adapt.bukkit.event;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.platform.event.AdaptEvent;
 import art.arcane.adapt.platform.event.AdaptEventBus;
 import art.arcane.adapt.platform.event.EventPriority;
+import art.arcane.adapt.util.common.compat.PaperApi;
 import art.arcane.adapt.util.common.plugin.ProtectionEventProbe;
+import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -36,6 +39,8 @@ public final class BukkitEventBridge {
   private static final EventPriority[] PRIORITIES = EventPriority.values();
   private static final org.bukkit.event.EventPriority[] NATIVE_PRIORITIES = org.bukkit.event.EventPriority.values();
   private static volatile BukkitEventBridge installed;
+  /** Paper's slot-change event stands in for this, so it is registered only without Paper. */
+  private static HeldStackWatch heldStacks;
 
   private final Plugin plugin;
   private final AdaptEventBus bus;
@@ -74,6 +79,10 @@ public final class BukkitEventBridge {
     uninstall();
     BukkitEventBridge bridge = new BukkitEventBridge(plugin, bus, BukkitTranslations.all());
     bridge.start();
+    if (!PaperApi.isPaper()) {
+      heldStacks = new HeldStackWatch(bus, AdaptApi::scheduler, Bukkit::getOnlinePlayers);
+      plugin.getServer().getPluginManager().registerEvents(heldStacks, plugin);
+    }
     installed = bridge;
     return bridge;
   }
@@ -83,6 +92,10 @@ public final class BukkitEventBridge {
     installed = null;
     if (previous != null) {
       previous.stop();
+    }
+    if (heldStacks != null) {
+      HandlerList.unregisterAll(heldStacks);
+      heldStacks = null;
     }
   }
 
@@ -236,11 +249,8 @@ public final class BukkitEventBridge {
         return;
       }
       B event = translation.nativeType().cast(raw);
-      Class<? extends AdaptEvent> target = translation.target(event);
-      if (target == null || (bus.priorityMask(target) & bit) == 0) {
-        return;
-      }
-      if (translation.cancelled(event) && (bus.receivesCancelledMask(target) & bit) == 0) {
+      boolean cancelled = translation.cancelled(event);
+      if (!wants(translation.target(event), cancelled) && !wants(translation.alsoTarget(event), cancelled)) {
         return;
       }
       Event previous = BRIDGING.get();
@@ -254,6 +264,12 @@ public final class BukkitEventBridge {
           BRIDGING.set(previous);
         }
       }
+    }
+
+    @Override
+    public boolean wants(Class<? extends AdaptEvent> type, boolean cancelled) {
+      return type != null && (bus.priorityMask(type) & bit) != 0
+          && (!cancelled || (bus.receivesCancelledMask(type) & bit) != 0);
     }
 
     @Override

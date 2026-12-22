@@ -53,10 +53,10 @@ class DesperateBleedTest {
   }
 
   @Test
-  void atFullHealthTheWoundStaysAsWitherbladeMadeIt() {
+  void atFullHealthMonstersStillTakeHalfTheExtraWound() {
     learn(3);
 
-    assertThat(witherTicks()).isEqualTo(base());
+    assertThat(witherTicks()).isEqualTo(base() + 30);
   }
 
   private void learn(int level) {

@@ -93,7 +93,7 @@ public final class ClodCombo extends PairAbility<ClodCombo.Config> {
   @ConfigDescription("Clod hits build combo stacks that your first punch on the mob cashes in.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most combo stacks clods build on one mob at levels 1, 2 and 3.", impact = "Higher values let a long volley build more.")
-    int[] maxStacksByLevel = {2, 3, 4};
+    int[] maxStacksByLevel = {3, 4, 6};
     @ConfigDoc(value = "Extra punch damage per stack cashed in.", impact = "Higher values make the opening punch hit harder.")
     double damagePerStack = 1D;
     @ConfigDoc(value = "Milliseconds the stacks wait for your punch after the last clod.", impact = "Higher values give you longer to close in.")

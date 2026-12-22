@@ -86,6 +86,48 @@ public final class ServantRise {
     return true;
   }
 
+  /**
+   * Sinks the servant into the ground below where it stands over {@code ticks} with its AI held, then runs
+   * {@code done} on its thread. False, and {@code done} never run, when the servant is gone or dies on the way. Call on
+   * the servant's thread.
+   */
+  public static boolean sink(ContentComponent owner, MobRef servant, int ticks, Runnable done) {
+    if (!servant.isValid() || servant.isDead()) {
+      return false;
+    }
+    Loc stand = servant.location();
+    servant.setAware(false);
+    servant.setGravity(false);
+    sinkStep(servant, stand, 1, Math.max(1, ticks), done);
+    return true;
+  }
+
+  /** How far below its standing spot a sinking servant is {@code tick} ticks in; {@code depth} once it is under. */
+  static double sunkAt(int tick, int sinkTicks, double depth) {
+    if (sinkTicks <= 0 || tick >= sinkTicks) {
+      return depth;
+    }
+    if (tick <= 0) {
+      return 0D;
+    }
+    double done = (double) tick / sinkTicks;
+    return depth * done * done;
+  }
+
+  private static void sinkStep(MobRef servant, Loc stand, int tick, int ticks, Runnable done) {
+    AdaptApi.scheduler().runEntity(servant, () -> {
+      if (!servant.isValid() || servant.isDead()) {
+        return;
+      }
+      servant.teleport(stand.add(0D, -sunkAt(tick, ticks, DEPTH), 0D), TeleportCause.PLUGIN);
+      if (tick >= ticks) {
+        done.run();
+        return;
+      }
+      sinkStep(servant, stand, tick + 1, ticks, done);
+    }, 1L);
+  }
+
   private static void step(MobRef servant, Loc stand, int tick, boolean aware) {
     AdaptApi.scheduler().runEntity(servant, () -> {
       if (!servant.isValid() || servant.isDead()) {

@@ -24,17 +24,13 @@ import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.declare.Declarations;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Text;
-import art.arcane.adapt.content.fx.Looks;
-import art.arcane.adapt.content.fx.TradeLooks;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -46,8 +42,6 @@ import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.recipe.RecipeView;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
 import java.util.Map;
@@ -60,8 +54,9 @@ public class CraftingSkulls extends SimpleAdaptation<CraftingSkulls.Config> {
   private static final Id ZOMBIE_HEAD = Id.minecraft("zombie_head");
   private static final Id CREEPER_HEAD = Id.minecraft("creeper_head");
   private static final Id DRAGON_HEAD = Id.minecraft("dragon_head");
-  /** Soul thread tint per skull: skeleton, wither skeleton, zombie, creeper, dragon. */
-  private static final int[] SOUL_TINTS = {0xE6E0C8, 0x3A3A44, 0x6FA65A, 0x5DBB4A, 0x7A3FB0};
+  private static final Id[] IMITATE = {Id.minecraft("block.note_block.imitate.skeleton"),
+      Id.minecraft("block.note_block.imitate.wither_skeleton"), Id.minecraft("block.note_block.imitate.zombie"),
+      Id.minecraft("block.note_block.imitate.creeper"), Id.minecraft("block.note_block.imitate.ender_dragon")};
 
   public CraftingSkulls() {
     super(ID);
@@ -107,54 +102,26 @@ public class CraftingSkulls extends SimpleAdaptation<CraftingSkulls.Config> {
           || result.equals(ZOMBIE_HEAD) || result.equals(CREEPER_HEAD)
           || result.equals(DRAGON_HEAD)) {
         addStat(p, "crafting.skulls.skulls-crafted", 1);
-        soulForge(p, p.location().add(0, 1, 0), result);
+        soulForge(p, result);
       }
     }
   }
 
-  private void soulForge(PlayerRef p, Loc center, Id result) {
-    int kind = result.equals(WITHER_SKELETON_SKULL) ? 1 : result.equals(ZOMBIE_HEAD) ? 2 : result.equals(CREEPER_HEAD) ? 3
-        : result.equals(DRAGON_HEAD) ? 4 : 0;
-    Rgb tint = Rgb.of(SOUL_TINTS[kind]);
-    cue(center, new FxCue(CraftingPairCues.SKULL_FORGE, FxArgs.builder().integer("kind", kind).color("tint", tint).build()),
-        FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
-          if (!Declarations.registered()) {
-            timeline(center, FxKind.AESTHETIC, p)
-                .duration(10)
-                .priority(FxPriority.TRANSITION)
-                .cullRadius(20)
-                .frame((fx, tick, progress) -> {
-                  double rise = 0.2D + (progress * 1.2D);
-                  fx.particle(Particles.SOUL, 2, 0, rise, 0, 0.1D, 0.01D);
-                  fx.particle(Particles.SMOKE, 2, 0, rise, 0, 0.12D, 0.01D);
-                  if (tick == 0) {
-                    TradeLooks.crownRig(this, center.add(0D, 1.4D, 0D), 0.35D, 16, FxKind.AESTHETIC, p);
-                    fx.chord(Sounds.PARTICLE_SOUL_ESCAPE, 0.7F, 0.6F, Sounds.BLOCK_BONE_BLOCK_PLACE, 0.8F, 0.8F, Sounds.ENTITY_SKELETON_AMBIENT, 0.4F, 0.5F);
-                  }
-                })
-                .start();
-          }
-          if (result.equals(CREEPER_HEAD)) {
-            fallback
-                .burst(Particles.SMOKE, 6, 0.3D)
-                .sound(Sounds.ENTITY_CREEPER_PRIMED, 0.4F, 1.2F);
-          } else if (result.equals(WITHER_SKELETON_SKULL)) {
-            fallback
-                .burst(Particles.SOUL, 6, 0.3D)
-                .sound(Sounds.ENTITY_WITHER_SPAWN, 0.3F, 1.4F);
-          } else if (result.equals(DRAGON_HEAD)) {
-            Looks.waveRig(this, center, 0.4D, 1.4D, 12, new Rgb(60, 30, 80), FxKind.AESTHETIC, p);
-            fallback
-                .particle(Particles.REVERSE_PORTAL, 6, 0, 0.6D, 0, 0.4D, 0.05D)
-                .sound(Sounds.ENTITY_ENDER_DRAGON_GROWL, 0.3F, 0.8F);
-          } else if (result.equals(ZOMBIE_HEAD)) {
-            fallback
-                .sound(Sounds.ENTITY_ZOMBIE_AMBIENT, 0.4F, 0.6F);
-          }
-        });
+  private void soulForge(PlayerRef p, Id result) {
+    int kind = kind(result);
+    FxCue cue = new FxCue(CraftingPairCues.SKULL_FORGE, FxArgs.builder().integer("kind", kind).build());
+    if (!CraftingPairCues.playOwn(this, p, cue, 8)) {
+      Fx.now(this, p, FxPriority.TRANSITION, FxKind.AESTHETIC, p).only(p)
+          .sound(Sounds.BLOCK_BONE_BLOCK_PLACE, 0.6F, 0.9F)
+          .sound(IMITATE[kind], 0.4F, 1.0F);
+    }
   }
 
-
+  /** Skull kind sent to the client: skeleton, wither skeleton, zombie, creeper, dragon. */
+  private static int kind(Id result) {
+    return result.equals(WITHER_SKELETON_SKULL) ? 1 : result.equals(ZOMBIE_HEAD) ? 2 : result.equals(CREEPER_HEAD) ? 3
+        : result.equals(DRAGON_HEAD) ? 4 : 0;
+  }
 
   @ConfigDescription("Craft Mob Skulls using materials surrounding a Bone Block.")
   protected static class Config extends AdaptationConfig {

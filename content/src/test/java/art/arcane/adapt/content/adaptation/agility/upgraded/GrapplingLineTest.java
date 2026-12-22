@@ -21,6 +21,7 @@ import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.event.player.UseResult;
 import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.recipe.Ingredient;
 import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Id;
@@ -82,6 +83,24 @@ class GrapplingLineTest {
       assertThat(recipe.key()).isEqualTo(Id.adapt("agility/tool/grappling_line"));
       assertThat(line.is(recipe.result())).isTrue();
     });
+  }
+
+  @Test
+  void goldDiamondAndNetheriteLinesAreStampedWithTheirTier() {
+    List<RecipeSpec> recipes = line.recipes();
+    RecipeSpec.Smithing netherite = recipes.stream().filter(RecipeSpec.Smithing.class::isInstance)
+        .map(RecipeSpec.Smithing.class::cast).findFirst().orElseThrow();
+    Ingredient.Matching base = (Ingredient.Matching) netherite.base();
+    ItemRef diamond = recipes.stream().map(RecipeSpec::result)
+        .filter((ItemRef result) -> Integer.valueOf(2).equals(result.data().get(GrapplingLine.LINE_TIER))).findFirst()
+        .orElseThrow();
+
+    assertThat(recipes).hasSize(4);
+    assertThat(recipes).allSatisfy((RecipeSpec recipe) -> assertThat(line.is(recipe.result())).isTrue());
+    assertThat(recipes.stream().map((RecipeSpec recipe) -> recipe.result().data().get(GrapplingLine.LINE_TIER)).toList())
+        .containsExactly(null, 1, 2, 3);
+    assertThat(base.matches().test(diamond)).isTrue();
+    assertThat(base.matches().test(recipes.getFirst().result())).isFalse();
   }
 
   @Test

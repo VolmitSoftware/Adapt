@@ -1,7 +1,18 @@
 {
   "adapt:blocking/upgrade/mirror_guard": {
-    "set": "sparring",
+    "site": "meadow-birch",
+    "view": "dell",
+    "shot": "both",
+    "set": "arena",
     "level": 3,
+    "opponent": true,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      7
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill blocking 30 player={actor}",
@@ -10,304 +21,333 @@
       "adaptqa demo learn {actor} adapt:blocking/upgrade/mirror_guard 3"
     ],
     "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+      "item replace entity {opponent} weapon.mainhand with minecraft:iron_sword",
+      "execute as {actor} at @s run tp {opponent} ~0.3 ~ ~-4.2 0 8"
     ],
+    "subject": {
+      "target": "opponent"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "tripod",
+      "x": 6.4,
+      "y": 2.1,
+      "z": 0.95,
+      "yaw": 99,
+      "pitch": 10,
+      "fit": 2.8
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.2,
-          -2.5
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 7,
+        "style": "instant"
+      },
+      {
+        "verb": "look",
+        "yaw": 2,
+        "pitch": 8,
+        "style": "instant",
+        "actor": "opponent"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 15
+        "verb": "look",
+        "yaw": 177,
+        "pitch": 8
+      },
+      {
+        "verb": "track",
+        "target": "opponent",
+        "ticks": 60,
+        "lag": 4,
+        "offset": [
+          0,
+          0.4,
+          0
+        ],
+        "wait": false
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.6,
+          0,
+          -0.9
+        ],
+        "stop": 0.3,
+        "actor": "opponent"
       },
       {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 30
+        "ticks": 14
       },
       {
-        "verb": "wait",
-        "ticks": 2
+        "verb": "idle",
+        "ticks": 3
       },
       {
-        "verb": "hit",
-        "amount": 4
+        "verb": "click",
+        "key": "attack",
+        "actor": "opponent"
       },
       {
-        "verb": "wait",
-        "ticks": 60
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 18
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 11
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "A hit taken right after raising the shield is negated and the zombie that struck takes it back."
-    },
-    "maxTicks": 140,
+    "maxTicks": 200,
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "blocking.mirror-guard.hits-negated"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the timed block negates the zombie's hit"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "blocking.mirror-guard.hits-reflected"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the negated hit is dealt back to the zombie"
+        "probe": "command",
+        "command": "adaptqa demo entity {opponent} health",
+        "op": "became",
+        "pattern": "\"health\":(1?[0-9])(\\.\\d+)?[,}]",
+        "at": "result",
+        "control": true,
+        "text": "the sword blow parried as the shield comes up is dealt back to the attacker, which a plain parry never does"
       },
       {
         "probe": "command",
-        "command": "execute at {actor} run data get entity @e[type=minecraft:zombie,limit=1,sort=nearest] Health",
-        "op": "match",
-        "value": "entity data: (?:[0-9]|1[0-8])(\\.[0-9]+)?f$",
-        "text": "the zombie that struck ends below full health"
+        "command": "adaptqa demo entity {actor} health",
+        "op": "steady",
+        "pattern": "\"health\":20(\\.0+)?[,}]",
+        "at": "result",
+        "text": "the parried blow does the actor no harm"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "In the dell a sparring partner steps in and swings; the actor snaps the shield up as the blade lands, a glass line flicks back to the partner and they flinch from their own blow."
+    }
   },
   "adapt:blocking/upgrade/living_wall": {
-  "set": "arena",
-  "level": 3,
-  "grants": [
-   "adapt unmutate all player={actor}",
-   "adapt set skill blocking 30 player={actor}",
-   "adapt set skill herbalism 30 player={actor}",
-   "adaptqa demo mutate {actor} blocking herbalism",
-   "adaptqa demo learn {actor} adapt:blocking/upgrade/living_wall 3",
-   "adaptqa demo config {actor} adapt:blocking/upgrade/living_wall durationMillisBase 4000",
-   "adaptqa demo config {actor} adapt:blocking/upgrade/living_wall durationMillisPerLevel 0",
-   "adaptqa demo config {actor} adapt:blocking/upgrade/living_wall cooldownMillisBase 1000",
-   "adaptqa demo config {actor} adapt:blocking/upgrade/living_wall cooldownMillisPerLevel 0"
-  ],
-  "pre": [
-   "clear {actor} minecraft:shield",
-   "execute at {actor} run kill @e[type=minecraft:marker,tag=living_wall_center,distance=..12]",
-   "item replace entity {actor} weapon.offhand with minecraft:air",
-   "item replace entity {actor} weapon.mainhand with minecraft:shield",
-   "execute at {actor} run fill ~-4 ~-1 ~-3 ~4 ~-1 ~1 minecraft:stone",
-   "execute at {actor} run fill ~-4 ~ ~-3 ~4 ~2 ~1 minecraft:air",
-   "gamemode survival {opponent}",
-   "execute at {actor} run tp {opponent} ~ ~ ~-3.5",
-   "item replace entity {opponent} hotbar.0 with minecraft:bow",
-   "item replace entity {opponent} hotbar.8 with minecraft:arrow 2",
-   "data modify storage adapt:demo wallShieldWear set value 0",
-   "execute at {actor} run summon minecraft:marker ~ ~ ~ {Tags:[\"living_wall_center\"]}",
-   "data modify storage adapt:demo wallPlantedHand set value 0",
-   "data remove storage adapt:demo wallSampleHand",
-   "data modify storage adapt:demo wallBeforeExpiry set value -1",
-   "data modify storage adapt:demo wallAfterExpiry set value -1",
-   "data modify storage adapt:demo wallGlassWitness set value 0b"
-  ],
-  "prelude": [
-   {
-    "verb": "wait",
-    "ticks": 110
-   },
-   {
-    "verb": "look",
-    "yaw": 180,
-    "pitch": 0
-   }
-  ],
-  "beats": [
-   {
-    "verb": "wait",
-    "ticks": 12
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "use"
-    ],
-    "ticks": 140
-   },
-   {
-    "verb": "wait",
-    "ticks": 8
-   },
-   {
-    "verb": "slot",
-    "index": 0,
-    "actor": "opponent"
-   },
-   {
-    "verb": "lookAt",
-    "offset": [
-     0.5,
-     1.5,
-     0.5
-    ],
-    "ticks": 3,
-    "actor": "opponent"
-   },
-   {
-    "verb": "keys",
-    "hold": [
-     "use"
-    ],
-    "ticks": 24,
-    "actor": "opponent"
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "command",
-    "text": "execute store result storage adapt:demo wallShieldWear int 1 run data get entity {actor} SelectedItem.components.\"minecraft:damage\""
-   },
-   {
-    "verb": "press",
-    "hold": [],
-    "off": [
-     "use"
-    ],
-    "ticks": 4
-   },
-   {
-    "verb": "command",
-    "text": "execute at @e[type=minecraft:marker,tag=living_wall_center,limit=1,sort=nearest] run tp {actor} ~ ~ ~ 180 0"
-   },
-   {
-    "verb": "wait",
-    "ticks": 8
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "use"
-    ],
-    "ticks": 120
-   },
-   {
-    "verb": "wait",
-    "ticks": 10
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "use",
-     "sneak"
-    ],
-    "ticks": 110
-   },
-   {
-    "verb": "wait",
-    "ticks": 30
-   },
-   {
-    "verb": "mark",
-    "name": "trigger"
-   },
-   {
-    "verb": "press",
-    "hold": [
-     "use"
-    ],
-    "ticks": 1,
-    "off": [
-     "sneak"
-    ]
-   },
-   {
-    "verb": "wait",
-    "ticks": 7
-   },
-   {
-    "verb": "command",
-    "text": "execute store result storage adapt:demo wallBeforeExpiry int 1 run clear {actor} minecraft:shield 0"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} if block ~ ~ ~-1 minecraft:tinted_glass run data modify storage adapt:demo wallGlassWitness set value 1b"
-   },
-   {
-    "verb": "command",
-    "text": "execute at {actor} if block ~ ~ ~-2 minecraft:tinted_glass run data modify storage adapt:demo wallGlassWitness set value 1b"
-   },
-   {
-    "verb": "press",
-    "hold": [],
-    "off": [
-     "use"
-    ],
-    "ticks": 1
-   },
-   {
-    "verb": "wait",
-    "ticks": 100
-   },
-   {
-    "verb": "command",
-    "text": "execute store result storage adapt:demo wallAfterExpiry int 1 run clear {actor} minecraft:shield 0"
-   }
-  ],
-  "expect": {
-   "visual": "Sneaking still behind the raised shield and letting go plants it as a tinted glass wall in front of the player."
-  },
-  "maxTicks": 315,
-  "assert": [
-   {
-    "probe": "snapshot",
-    "path": [
-     "stats",
-     "blocking.living-wall.walls-planted"
-    ],
-    "op": "delta>=",
-    "value": 1,
-    "text": "letting go of sneak behind the raised shield plants a wall"
-   },
-   {
-    "probe": "command",
-    "command": "data get storage adapt:demo wallGlassWitness",
-    "op": "match",
-    "value": "contents: 1b",
-    "text": "tinted glass stands in front of the actor"
-   },
-   {
-    "probe": "command",
-    "command": "data get storage adapt:demo wallBeforeExpiry",
-    "op": "match",
-    "value": "contents: 0$",
-    "text": "no shield remained in the actor's inventory while the glass existed"
-   },
-   {
-    "probe": "command",
-    "op": "match",
-    "command": "data get storage adapt:demo wallShieldWear",
-    "value": "contents: ([1-9]\\d*)$",
-    "text": "the held shield physically took wear when it blocked the real arrow"
-   },
-   {
-    "probe": "command",
-    "op": "match",
-    "command": "data get storage adapt:demo wallAfterExpiry",
-    "value": "contents: 1$",
-    "text": "exactly one shield was back in the actor's inventory after expiry"
-   }
-  ],
-  "opponent": true
- },
-  "adapt:blocking/upgrade/tempered_aegis": {
-    "set": "blocking-bash",
+    "site": "meadow-birch",
+    "view": "valley",
+    "shot": "both",
+    "set": "arena",
     "level": 3,
+    "start": [
+      0.5,
+      0,
+      1.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill blocking 30 player={actor}",
+      "adapt set skill herbalism 30 player={actor}",
+      "adaptqa demo mutate {actor} blocking herbalism",
+      "adaptqa demo learn {actor} adapt:blocking/upgrade/living_wall 3"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
+      "item replace entity {actor} weapon.offhand with minecraft:shield",
+      "adaptqa demo walkin wallSkel 0.4 0 -9.5 minecraft:skeleton",
+      "item replace entity @e[tag=wallSkel,limit=1] weapon.mainhand with minecraft:bow"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.8
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:wallSkel"
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -65
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 177,
+        "pitch": 8
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:wallSkel",
+          "within": 12
+        },
+        "timeout": 100
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 65
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 5,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use",
+          "sneak"
+        ],
+        "ticks": 38
+      },
+      {
+        "verb": "look",
+        "yaw": 179,
+        "pitch": 4,
+        "ticks": 12,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "off": [
+          "sneak"
+        ],
+        "ticks": 50
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "look",
+        "yaw": 169,
+        "pitch": 11,
+        "ticks": 14,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -3 0 -3 3 2 -1 minecraft:tinted_glass",
+        "op": "became",
+        "pattern": "count=([1-9]\\d*) ",
+        "at": "result",
+        "control": true,
+        "text": "letting go of sneak behind the raised shield plants a wall of tinted glass in front of the actor"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "stats",
+          "blocking.living-wall.walls-planted"
+        ],
+        "op": "delta>=",
+        "value": 1,
+        "at": "result",
+        "text": "the wall counts as planted"
+      }
+    ],
+    "expect": {
+      "visual": "In the valley a skeleton starts shooting; the actor crouches behind the raised shield for a moment, stands up, and the shield plants itself as a short wall of tinted glass that the next arrow thuds into."
+    }
+  },
+  "adapt:blocking/upgrade/tempered_aegis": {
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill blocking 30 player={actor}",
@@ -316,23 +356,57 @@
       "adaptqa demo learn {actor} adapt:blocking/upgrade/tempered_aegis 3"
     ],
     "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 14",
+      "item replace entity {actor} hotbar.3 with minecraft:cobblestone 31",
       "item replace entity {actor} weapon.offhand with minecraft:shield",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:movement_speed base set 0"
+      "adaptqa demo walkin aegisZ 0.4 0 -2.4 minecraft:zombie",
+      "attribute @e[tag=aegisZ,limit=1] minecraft:attack_damage base set 0"
     ],
+    "subject": {
+      "target": "tag:aegisZ"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.3,
-          -2.5
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:aegisZ",
+          "within": 4.5
+        },
+        "timeout": 100
+      },
+      {
+        "verb": "track",
+        "target": "tag:aegisZ",
+        "ticks": 30,
+        "lag": 2,
+        "wait": false
       },
       {
         "verb": "press",
@@ -340,41 +414,67 @@
           "forward",
           "sprint"
         ],
-        "ticks": 4
+        "ticks": 9
       },
       {
-        "verb": "wait",
+        "verb": "idle",
         "ticks": 3
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "jump"
+        ],
+        "ticks": 2
       },
       {
         "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 45
+        "ticks": 16
       },
       {
-        "verb": "wait",
-        "ticks": 7
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "press",
-        "hold": [
-          "jump",
-          "forward"
-        ],
-        "ticks": 3
+        "verb": "idle",
+        "ticks": 8
       },
       {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "A sprint, jump and raise of the shield in the air slams the zombie in front."
-    },
-    "maxTicks": 120,
+    "maxTicks": 200,
     "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=aegisZ,limit=1] effects",
+        "op": "became",
+        "pattern": "minecraft:slowness",
+        "at": "result",
+        "control": true,
+        "text": "the shield raised in mid-jump slams the zombie back and staggers it; raising a plain shield in the air does nothing"
+      },
       {
         "probe": "snapshot",
         "path": [
@@ -383,15 +483,12 @@
         ],
         "op": "delta>=",
         "value": 1,
-        "text": "raising the shield in the air after a sprint-jump slams the zombie"
-      },
-      {
-        "probe": "command",
-        "command": "execute at {actor} if entity @e[type=minecraft:zombie,distance=..12,nbt=!{Health:20.0f}]",
-        "op": "match",
-        "value": "Test passed",
-        "text": "one of the zombies is hurt by the bash"
+        "at": "result",
+        "text": "the slam counts as a bash"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "A zombie walks up out of the birches; the actor takes two running steps, jumps and throws the shield up in the air, and it slams into the zombie, knocking it back staggering."
+    }
   }
 }

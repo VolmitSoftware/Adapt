@@ -28,17 +28,25 @@ public final class GolemRuneGlyphs {
     layers.show(body, LayerSpec.of(GolemancyDeclarations.LAYER_RUNES).value(pack(runes)).tint(tint(runes.getFirst().aspect())));
   }
 
-  /** A twin-core golem shows one core glow per core in its chest; a single core shows none. */
+  /** A twin-core golem shows its two core gems high on its chest; a single core shows none. */
   public static void showCores(MobRef body, int cores) {
     LayerPort layers = LayerPort.current();
     if (body == null || !layers.available()) {
       return;
     }
     if (cores < 2) {
-      layers.hide(body, GolemancyDeclarations.LAYER_CORE_GLOW);
+      layers.hide(body, GolemancyDeclarations.LAYER_TWIN_CORES);
       return;
     }
-    layers.show(body, LayerSpec.of(GolemancyDeclarations.LAYER_CORE_GLOW).value(cores));
+    layers.show(body, LayerSpec.of(GolemancyDeclarations.LAYER_TWIN_CORES));
+  }
+
+  /** Takes the masterwork filigree off a golem that is no longer one. */
+  public static void hideFiligree(MobRef body) {
+    LayerPort layers = LayerPort.current();
+    if (body != null && layers.available()) {
+      layers.hide(body, GolemancyDeclarations.LAYER_FILIGREE);
+    }
   }
 
   /** Each rune as five bits, first rune lowest: aspect ordinal plus one in the low three, tier minus one in the high two. */

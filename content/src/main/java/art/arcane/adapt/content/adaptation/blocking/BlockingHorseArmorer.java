@@ -93,11 +93,43 @@ public class BlockingHorseArmorer extends SimpleAdaptation<BlockingHorseArmorer.
     PlayerRef p = e.player();
     if (hasActiveAdaptation(p) && isAdaptationRecipe(e.recipeKey())) {
       addStat(p, "blocking.horse-armorer.armor-crafted", 1);
-      cue(p, new FxCue(BlockingDeclarations.CUE_HARNESS_CRAFT, FxArgs.builder().flag("horse", true).build()), FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> fallback
-          .column(Particles.WAX_ON, 5, 1.4D)
-          .burst(Particles.CRIT, 4, 0.3D)
-          .chord(Sounds.ENTITY_HORSE_SADDLE, 0.6F, 1.0F, Sounds.BLOCK_ANVIL_USE, 0.3F, 1.3F));
+      Id result = result(e.recipeKey());
+      Id equip = equipSound(result);
+      cue(p, new FxCue(BlockingDeclarations.CUE_HARNESS_CRAFT, FxArgs.builder().flag("horse", true).id("result", result).build()),
+          FxPriority.TRANSITION, FxKind.AESTHETIC, p, (FxEmitter fallback) -> {
+            fallback.column(Particles.WAX_ON, 5, 1.4D);
+            if (equip == null) {
+              fallback.chord(Sounds.ITEM_ARMOR_EQUIP_LEATHER, 0.6F, 1.0F, Sounds.BLOCK_WOOL_PLACE, 0.4F, 1.1F);
+            } else {
+              fallback.burst(Particles.CRIT, 4, 0.3D).chord(Sounds.BLOCK_ANVIL_USE, 0.4F, 1.1F, equip, 0.6F, 1.0F);
+            }
+          });
     }
+  }
+
+  /** The horse armour a recipe of this adaptation crafts. */
+  static Id result(Id recipeKey) {
+    String path = recipeKey.path();
+    if (path.endsWith("iron")) {
+      return Id.minecraft("iron_horse_armor");
+    }
+    if (path.endsWith("gold")) {
+      return Id.minecraft("golden_horse_armor");
+    }
+    if (path.endsWith("diamond")) {
+      return Id.minecraft("diamond_horse_armor");
+    }
+    return Id.minecraft("leather_horse_armor");
+  }
+
+  /** The equip sound of a metal horse armour; null for leather. */
+  static Id equipSound(Id result) {
+    return switch (result.path()) {
+      case "iron_horse_armor" -> Sounds.ITEM_ARMOR_EQUIP_IRON;
+      case "golden_horse_armor" -> Id.minecraft("item.armor.equip_gold");
+      case "diamond_horse_armor" -> Id.minecraft("item.armor.equip_diamond");
+      default -> null;
+    };
   }
 
   /** Armorer: a mount whose rider holds a raised shield takes less damage. */

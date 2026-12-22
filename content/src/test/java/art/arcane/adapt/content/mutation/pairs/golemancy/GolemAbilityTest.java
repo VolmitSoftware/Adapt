@@ -2,6 +2,7 @@ package art.arcane.adapt.content.mutation.pairs.golemancy;
 
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.content.SimpleSkill;
+import art.arcane.adapt.api.event.AdaptEffectEvent;
 import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.api.mutation.Signature;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 /** The bench and golem rig every Golemancy ability test starts from, for one partner skill. */
@@ -66,6 +68,22 @@ abstract class GolemAbilityTest {
     mob.setHealth(20D);
     bench.platform.host().track(mob);
     return mob;
+  }
+
+  /** Every cue played or attached from now on, in order. */
+  List<AdaptEffectEvent> watchCues() {
+    List<AdaptEffectEvent> seen = new ArrayList<>();
+    bench.adapt.bus().register(this, AdaptEffectEvent.class, (AdaptEffectEvent event) -> {
+      if (event.type() == AdaptEffectEvent.Type.CUE || event.type() == AdaptEffectEvent.Type.ATTACH) {
+        seen.add(event);
+      }
+    });
+    return seen;
+  }
+
+  /** The events of {@code seen} that play {@code cue}. */
+  static List<AdaptEffectEvent> named(List<AdaptEffectEvent> seen, Id cue) {
+    return seen.stream().filter((AdaptEffectEvent event) -> cue.equals(event.cue())).toList();
   }
 
   FakeLiving armoured(String type, double x, double z, double armor) {

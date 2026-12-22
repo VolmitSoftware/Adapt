@@ -147,7 +147,7 @@ public final class CaveWarning extends PairAbility<CaveWarning.Config> {
   @ConfigDescription("While you mine, your nearest wolf growls at creepers coming close and they glow for you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How close a creeper comes before the warning, at levels 1, 2 and 3, in blocks.", impact = "Higher values warn earlier.")
-    double[] radiusByLevel = {8D, 12D, 16D};
+    double[] radiusByLevel = {12D, 18D, 24D};
     @ConfigDoc(value = "How long after breaking a block with a pickaxe you count as mining, in milliseconds.", impact = "Higher values keep the watch on longer.")
     long miningMillis = 10_000L;
     @ConfigDoc(value = "Farthest the warning wolf can be from you, in blocks.", impact = "Higher values let farther wolves warn you.")

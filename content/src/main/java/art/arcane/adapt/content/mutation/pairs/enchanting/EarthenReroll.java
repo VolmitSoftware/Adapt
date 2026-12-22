@@ -28,7 +28,7 @@ public final class EarthenReroll extends PaidReroll<EarthenReroll.Config> {
   @ConfigDescription("Sneak right-click an enchanting table to reroll its offers for clay balls or mud.")
   public static class Config extends PaidReroll.Config {
     public Config() {
-      costByLevel = new int[]{4, 3, 2};
+      costByLevel = new int[]{3, 2, 1};
     }
   }
 }

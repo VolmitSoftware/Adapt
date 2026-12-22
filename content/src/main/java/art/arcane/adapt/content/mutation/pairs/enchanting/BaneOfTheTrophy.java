@@ -130,6 +130,6 @@ public final class BaneOfTheTrophy extends PairAbility<BaneOfTheTrophy.Config> {
   @ConfigDescription("Enchanting a weapon with a Trophy Skinner head in your off hand gives it a bane for that mob.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra damage the bane deals to its kind of mob, by the level it was made at.", impact = "Higher values hit that mob harder.")
-    double[] bonusByLevel = {0.1D, 0.2D, 0.3D};
+    double[] bonusByLevel = {0.2D, 0.35D, 0.5D};
   }
 }

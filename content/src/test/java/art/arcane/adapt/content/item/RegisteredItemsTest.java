@@ -177,7 +177,7 @@ class RegisteredItemsTest {
         .contains(new GolemRune(GolemRuneType.EMBER, 2));
     assertThat(GolemItems.kindOf(new FakeItem(Id.adapt("golemancy/masterwork_heart"), 1))).contains(GolemItemKind.MASTERWORK_HEART);
     assertThat(GolemItems.kindOf(FakeItem.of("firework_star"))).isEmpty();
-    assertThat(GolemItems.kindOf(new FakeItem(Id.adapt("golemancy/rune/ember/4"), 1))).isEmpty();
+    assertThat(GolemItems.kindOf(new FakeItem(Id.adapt("golemancy/rune/ember/5"), 1))).isEmpty();
   }
 
   @Test

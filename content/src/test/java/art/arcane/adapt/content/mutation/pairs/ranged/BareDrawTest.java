@@ -43,6 +43,18 @@ class BareDrawTest {
   }
 
   @Test
+  void aCloseDrawPunchesTheAttackerAwayEvenInArmor() {
+    bench.ability("ranged", "unarmed", AbilitySlot.THIRD, 3);
+    FakeLiving near = MutationKit.zombie(bench.world, 0.5D, SignatureBench.Y, 3.5D);
+    bench.player.setEquipment(EquipmentSlot.CHEST, new FakeItem(Id.minecraft("iron_chestplate"), 1).armor(EquipmentSlot.CHEST, 6D, 0D));
+    assertThat(archery.hit(archery.loose(), near, 4D).damage()).isEqualTo(11D);
+    bench.advance(2);
+    assertThat(near.velocity().z()).isGreaterThan(1D);
+    bench.player.inventory().setOffHand(FakeItem.of("shield"));
+    assertThat(archery.hit(archery.loose(), near, 4D).damage()).isEqualTo(4D);
+  }
+
+  @Test
   void anUnarmoredStormshotArrowGainsPartOfItsBonusAgain() {
     bench.ability("ranged", "unarmed", AbilitySlot.THIRD, 1);
     Stormshot storm = bench.upgrade("ranged", Stormshot.class, 1);

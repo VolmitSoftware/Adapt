@@ -40,8 +40,6 @@ public final class ItemVariants {
 
   private static final List<String> TOOL_MATERIALS = List.of("wooden", "stone", "copper", "iron", "golden", "diamond", "netherite");
   private static final List<String> ARMOR_MATERIALS = List.of("leather", "chainmail", "copper", "iron", "golden", "diamond", "netherite");
-  private static final List<String> WOODS = List.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove",
-      "cherry", "pale_oak");
   private static final List<Variant> ALL = new ArrayList<>();
   private static final DataKey<Long> FLASH_UNTIL = DataKey.adapt("shield_flash_until", DataCodecs.LONG);
 
@@ -49,25 +47,16 @@ public final class ItemVariants {
   public static final Set<Id> SWORDS_AND_AXES = union(SWORDS, tools("axe"));
   public static final Set<Id> TOOLS = union(SWORDS_AND_AXES, union(tools("pickaxe"), union(tools("shovel"), tools("hoe"))));
   public static final Set<Id> ARMOR = armor();
-  public static final Set<Id> BOOTS = pieces("boots");
   public static final Set<Id> SHIELD = Set.of(Id.minecraft("shield"));
-  public static final Set<Id> HEADS = ids("zombie_head", "skeleton_skull", "creeper_head", "wither_skeleton_skull", "piglin_head");
+  public static final Set<Id> HELMETS = pieces("helmet");
   public static final Set<Id> RATIONS = ids("bread", "cooked_beef", "cooked_porkchop", "cooked_chicken", "cooked_mutton",
       "cooked_rabbit", "cooked_cod", "cooked_salmon", "baked_potato", "apple", "carrot", "potato", "beetroot",
       "melon_slice", "sweet_berries", "cookie", "pumpkin_pie", "dried_kelp");
-  public static final Set<Id> WOOD = wood();
 
-  public static final Variant CLOCKWORK_EDGE = variant("crafting/clockwork_edge", SWORDS_AND_AXES);
   public static final Variant FELT_LINING = variant("crafting/felt_lining", ARMOR);
   public static final Variant OSSUARY_REPAIR = variant("crafting/ossuary_repair", union(ARMOR, ids("turtle_helmet")));
-  public static final Variant SOFT_SOLES = variant("crafting/soft_soles", BOOTS);
   public static final Variant BREWED_RATIONS = variant("crafting/brewed_rations", RATIONS);
-  public static final Variant CHARTED_COMPASS = variant("crafting/charted_compass", ids("compass"));
-  public static final Variant PATCH_PLANK = variant("crafting/patch_plank", SHIELD);
-  public static final Variant PATCH_IRON = variant("crafting/patch_iron", SHIELD);
-  public static final Variant SKULL_MASK = variant("crafting/skull_mask", HEADS);
-  public static final Variant POTION_SPLICE = variant("crafting/potion_splice", ids("potion"));
-  public static final Variant TIMBER_STAMP = variant("crafting/timber_stamp", WOOD);
+  public static final Variant SKULL_MASK = variant("crafting/skull_mask", HELMETS);
   public static final List<Variant> MASTERWORK = List.of(variant("crafting/masterwork_1", union(TOOLS, ARMOR)),
       variant("crafting/masterwork_2", union(TOOLS, ARMOR)), variant("crafting/masterwork_3", union(TOOLS, ARMOR)));
   public static final List<Variant> HEIRLOOM = List.of(variant("swords/heirloom_1", SWORDS),
@@ -247,16 +236,6 @@ public final class ItemVariants {
 
   private static Set<Id> armor() {
     return union(union(pieces("helmet"), pieces("chestplate")), union(pieces("leggings"), pieces("boots")));
-  }
-
-  private static Set<Id> wood() {
-    Set<Id> ids = new LinkedHashSet<>();
-    for (String wood : WOODS) {
-      ids.add(Id.minecraft(wood + "_log"));
-      ids.add(Id.minecraft(wood + "_planks"));
-    }
-    ids.add(Id.minecraft("stick"));
-    return Set.copyOf(ids);
   }
 
   private static Set<Id> ids(String... paths) {

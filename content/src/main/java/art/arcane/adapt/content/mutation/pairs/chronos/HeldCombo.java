@@ -52,7 +52,7 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
   }
 
   /**
-   * Runs last of the clock pairs, after Arrow Stop (LOW) and Rewound Throw (NORMAL), on a click neither took.
+   * Runs on a click no earlier clock handler took.
    */
   @Handle(priority = EventPriority.HIGH)
   public void on(PlayerInteractEvent e) {
@@ -123,10 +123,10 @@ public final class HeldCombo extends PairAbility<HeldCombo.Config> {
   @ConfigDescription("Sneak and click a clock to hold your Unbroken Combo stacks for a while with no grace timer.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the combo is held, in milliseconds, at levels 1, 2 and 3.", impact = "Higher values give more time to reach the next mob.")
-    long[] heldMillisByLevel = {4_000L, 7_000L, 10_000L};
+    long[] heldMillisByLevel = {8000L, 12_000L, 18_000L};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 20_000L, 20_000L};
+      cooldownMillisByLevel = new long[]{18_000L, 15_000L, 12_000L};
     }
   }
 }

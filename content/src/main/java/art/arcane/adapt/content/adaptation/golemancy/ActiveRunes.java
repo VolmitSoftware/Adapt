@@ -82,7 +82,7 @@ record ActiveRunes(Map<GolemRuneType, List<Integer>> stacks, boolean tierUp, dou
     List<Integer> tiers = tiers(aspect);
     double total = 0D;
     for (int rank = 0; rank < tiers.size(); rank++) {
-      total += weight(aspect, rank) * scaled(valuesByTier, tiers.get(rank));
+      total += weight(aspect, rank) * scaled(valuesByTier, aspect, tiers.get(rank));
     }
     return total;
   }
@@ -93,14 +93,14 @@ record ActiveRunes(Map<GolemRuneType, List<Integer>> stacks, boolean tierUp, dou
 
   int strongest(List<Integer> valuesByTier, GolemRuneType aspect) {
     List<Integer> tiers = tiers(aspect);
-    return tiers.isEmpty() ? 0 : Math.toIntExact(Math.round(scaled(valuesByTier, tiers.getFirst())));
+    return tiers.isEmpty() ? 0 : Math.toIntExact(Math.round(scaled(valuesByTier, aspect, tiers.getFirst())));
   }
 
   double chance(List<Double> valuesByTier, GolemRuneType aspect) {
     List<Integer> tiers = tiers(aspect);
     double chance = 0D;
     for (int rank = 0; rank < tiers.size(); rank++) {
-      double roll = weight(aspect, rank) * scaled(valuesByTier, tiers.get(rank));
+      double roll = weight(aspect, rank) * scaled(valuesByTier, aspect, tiers.get(rank));
       chance += (Double.isFinite(roll) ? Math.clamp(roll, 0D, 1D) : 0D) * (1D - chance);
     }
     return chance;
@@ -119,8 +119,8 @@ record ActiveRunes(Map<GolemRuneType, List<Integer>> stacks, boolean tierUp, dou
     return stacks.getOrDefault(aspect, List.of());
   }
 
-  private double scaled(List<? extends Number> valuesByTier, int slottedTier) {
-    GolemRuneEffects.Tier tier = GolemRuneEffects.effectiveTier(slottedTier, tierUp, tierThreeBoost);
+  private double scaled(List<? extends Number> valuesByTier, GolemRuneType aspect, int slottedTier) {
+    GolemRuneEffects.Tier tier = GolemRuneEffects.effectiveTier(aspect, slottedTier, tierUp, tierThreeBoost);
     Number base = RunicAugmentsRules.atTier(valuesByTier, tier.tier(), null);
     return base == null ? 0D : tier.scale(base.doubleValue());
   }

@@ -111,7 +111,7 @@ public final class WhetstoneVein extends PairAbility<WhetstoneVein.Config> {
   @ConfigDescription("Ore Veinminer breaks hone you with Whetstone Ritual steps while a sword rides your hotbar.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ores per honing step at levels 1, 2 and 3.", impact = "Lower values hone faster.")
-    int[] oresPerStepByLevel = {24, 16, 12};
+    int[] oresPerStepByLevel = {12, 8, 4};
     @ConfigDoc(value = "Most honing steps at levels 1, 2 and 3.", impact = "Higher values allow a sharper edge.")
     int[] maxStepsByLevel = {1, 2, 3};
     @ConfigDoc(value = "Attack damage each step adds.", impact = "Higher values make each step sharper.")

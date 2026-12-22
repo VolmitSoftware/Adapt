@@ -11,6 +11,9 @@ import art.arcane.adapt.testkit.FakeContainer;
 import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakePlayer;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -43,6 +46,17 @@ class ShieldbearingGolemsTest extends GolemAbilityTest {
 
     assertThat(rig.shot(bench.player, skeleton, "arrow", 5D).isCancelled()).isTrue();
     assertThat(chest.item(0).damage()).isEqualTo(1);
+  }
+
+  @Test
+  void aPlayerArcherIsCaughtAtTheFlatRateAtEveryLevel() {
+    learn(3);
+    GolemRig.Golem guardian = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 3.5D, 0.5D);
+    rig.homeChest(guardian, 4, 5).setItem(0, FakeItem.tool("shield", 336));
+    handler(ShieldbearingGolems.class).getConfig().playerShotChance = 0D;
+    FakePlayer archer = new FakePlayer("Archer", new Loc(bench.world, 12.5D, SignatureBench.Y, 0.5D));
+
+    assertThat(rig.shot(bench.player, archer, "arrow", 5D).isCancelled()).isFalse();
   }
 
   @Test

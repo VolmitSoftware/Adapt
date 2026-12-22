@@ -25,9 +25,7 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
@@ -37,7 +35,7 @@ import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.api.xp.MobOrigin;
-import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.golem.GolemKillCredit;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -53,7 +51,8 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
-import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockStateRef;
 
 import java.util.List;
 import java.util.Set;
@@ -61,6 +60,8 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Config> {
   public static final Id ID = Id.adapt("hunter/big_game");
+  private static final Id BONE_BLOCK = Id.minecraft("bone_block");
+  private static final Id DIRT = Id.minecraft("dirt");
   private static final Set<Id> BIG_GAME = Set.of(
       Id.minecraft("ravager"),
       Id.minecraft("iron_golem"),
@@ -118,8 +119,24 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
   }
 
   /** Elite mobs the masterworked damage bonus adds on top of {@link #isLargeQuarry}. */
-  private static boolean isEliteGame(Id type) {
+  public static boolean isEliteGame(Id type) {
     return ELITE_GAME.contains(type);
+  }
+
+  /** Large quarry or elite game: everything a masterworked Big Game Hunter hits harder. */
+  public static boolean isHuntedGame(EntityRef entity) {
+    return isLargeQuarry(entity) || isEliteGame(entity.type());
+  }
+
+  /** The owner's Big Game Hunter damage bonus against {@code target}, as a fraction; 0 when it does not apply. */
+  public double bonus(PlayerRef owner, LivingRef target) {
+    int level = getActiveLevel(owner);
+    return level <= 0 || !hunts(owner, target) ? 0D : Math.max(0D, getBonusDamage(level));
+  }
+
+  private boolean hunts(PlayerRef owner, EntityRef target) {
+    return isBigGame(target.type()) || (masterworked(owner) && isHuntedGame(target))
+        || TrophyHunter.quarry(this, owner, target);
   }
 
   /** One more roll of {@code victim}'s own loot table as if {@code killer} had killed it; empty when mobs drop no loot. */
@@ -150,9 +167,7 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
     AttackContext attack = resolveAttackContext(e);
-    if (attack == null || !(isBigGame(attack.target().type())
-        || (masterworked(attack.attacker()) && (isLargeQuarry(attack.target()) || isEliteGame(attack.target().type())))
-        || TrophyHunter.quarry(this, attack.attacker(), attack.target()))) {
+    if (attack == null || !hunts(attack.attacker(), attack.target())) {
       return;
     }
 
@@ -164,10 +179,12 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
 
     e.setDamage(e.damage() * (1.0D + bonus));
     EntityRef target = attack.target();
-    cue(target.location().add(0, target.height() * 0.5D, 0), FxCue.of(HunterFidelity.CUE_BIG_GAME), FxPriority.COMBAT, FxKind.AESTHETIC, p,
-        (FxEmitter emitter) -> emitter
-        .burst(Particles.CRIT, 4, 0.25D)
-        .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.5F, 0.7F));
+    Vec3 toward = target.location().position().subtract(p.location().position());
+    cue(target, new FxCue(HunterFidelity.CUE_BIG_GAME, FxArgs.builder().number("mid", target.height() * 0.5D)
+            .number("half_width", target.width() * 0.5D).vector("direction", new Vec3(toward.x(), 0D, toward.z())).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter emitter) -> emitter
+            .particle(Particles.CRIT, 4, 0D, target.height() * 0.5D, 0D, 0.25D, 0D)
+            .sound(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.5F, 0.7F));
   }
 
   @Handle(priority = EventPriority.NORMAL)
@@ -197,26 +214,19 @@ public class HunterBigGameHunter extends SimpleAdaptation<HunterBigGameHunter.Co
     addStat(killer, "hunter.big-game.big-game-slain", 1);
     xp(killer, getConfig().xpPerBigGameKill, "hunter:big-game:" + victim.type().path());
 
-    Loc center = victim.location().add(0, victim.height() * 0.5D, 0);
-    FxAttach fall = Fx.attach(this, killer, new FxCue(HunterFidelity.CUE_BIG_GAME_FALL, FxArgs.builder()
-        .vector("at", center.position()).number("half", victim.height() * 0.5D).build()), FxKind.AESTHETIC, killer);
-    if (fall.active()) {
-      AdaptApi.scheduler().runEntity(killer, fall::end, 14);
-    } else {
-      Looks.waveRig(this, center, 1.0D, 3.5D, 8, new Rgb(242, 193, 78), FxKind.AESTHETIC, killer);
-      timeline(center, FxKind.AESTHETIC, killer)
-          .duration(6)
-          .priority(FxPriority.TRANSITION)
-          .cullRadius(40)
-          .frame((f, tick, progress) -> {
-            f.particle(Particles.GLOW, 2, 0, 0.5D, 0, 0.4D, 0);
-
-            if (tick == 0) {
-              f.chord(Sounds.ENTITY_PLAYER_LEVELUP, 0.5F, 0.9F, Sounds.BLOCK_NOTE_BLOCK_CHIME, 0.6F, 1.4F);
-            }
-          })
-          .start();
-    }
+    Loc floor = GearRigs.floor(victim.location());
+    Loc ground = floor == null ? victim.location() : floor;
+    BlockStateRef soil = AdaptApi.platform().host().items().blockState(GearRigs.ground(victim.location(), DIRT));
+    BlockStateRef bone = AdaptApi.platform().host().items().blockState(BONE_BLOCK);
+    cue(ground, FxCue.of(HunterFidelity.CUE_BIG_GAME_FALL), FxPriority.TRANSITION, FxKind.AESTHETIC, killer, (FxEmitter emitter) -> {
+      if (bone != null) {
+        emitter.particle(Particles.blockCrack(bone), 8, 0D, 0.1D, 0D, 0.4D, 0D);
+      }
+      if (soil != null) {
+        emitter.particle(Particles.blockCrack(soil), 6, 0D, 0.05D, 0D, 0.8D, 0D);
+      }
+      emitter.sound(Sounds.ENTITY_RAVAGER_STEP, 0.8F, 0.8F).sound(Sounds.BLOCK_BONE_BLOCK_BREAK, 0.6F, 0.9F);
+    });
   }
 
   @ConfigDescription("Deal bonus damage to and reap extra drops from large and boss-class mobs.")

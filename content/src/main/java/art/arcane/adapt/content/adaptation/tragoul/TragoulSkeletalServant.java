@@ -44,6 +44,7 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.integration.Integrations;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.player.PlayerProfile;
@@ -85,7 +86,9 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
 import art.arcane.adapt.platform.event.player.InteractAction;
@@ -116,6 +119,8 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServant.Config> implements ServantPack {
@@ -125,6 +130,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   private static final int MAX_IMMEDIATE_RETARGETS = 4;
   private static final int MAX_LOCAL_TARGET_CANDIDATES = 8;
   private static final int MIN_RETARGET_INTERVAL_TICKS = 10;
+  private static final long HELD_RECHECK_TICKS = 20L;
   private static final int MAX_RETARGET_SEARCHES_PER_TICK = 64;
   private static final int TARGET_ASSIGNMENT_DELAY_TICKS = 2;
   private static final int OWNER_HANDOFF_TIMEOUT_TICKS = 10;
@@ -193,6 +199,8 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   private static final String ROLE_REACH = "role-reach";
 
   private static final Rgb SERVANT_BONE = new Rgb(230, 225, 205);
+  private static final Map<Id, Function<PlayerRef, @Nullable ServantForm>> FORMS = new ConcurrentHashMap<>();
+  private static final Map<Id, ServantListener> LISTENERS = new ConcurrentHashMap<>();
   private final Map<UUID, CopyOnWriteArrayList<MobRef>> servants = new ConcurrentHashMap<>();
   private final Map<UUID, UUID> servantOwners = new ConcurrentHashMap<>();
   private final Map<MobRef, UUID> servantOwnersByEntity = new ConcurrentHashMap<>();
@@ -348,7 +356,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   @Override
   public long expiresAt(MobRef servant) {
     ServantRecord record = records.get(servant.uuid());
-    return record == null ? 0L : record.expiresAt();
+    return record == null ? 0L : settledExpiry(servant, record, System.currentTimeMillis());
   }
 
   /** The role the servant fights as; null for a servant this pack no longer tracks. */
@@ -380,6 +388,110 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
     record.order(Objects.requireNonNull(order));
     return true;
+  }
+
+  /** A body other than the plain skeleton, and the loadout it spawns with in place of the rolled gear. */
+  public record ServantForm(Id entityType, Consumer<MobRef> loadout) {
+  }
+
+  /** Told when a servant of this pack rises and when it ends, by death, lifetime, dismissal or unload. */
+  public interface ServantListener {
+    default void raised(PlayerRef owner, MobRef servant) {
+    }
+
+    default void ended(UUID owner, MobRef servant) {
+    }
+  }
+
+  /** Picks the body a player's servants rise in; the first chooser that answers wins, null leaves the skeleton. */
+  public static Subscription form(Id source, Function<PlayerRef, @Nullable ServantForm> chooser) {
+    FORMS.put(source, chooser);
+    return () -> FORMS.remove(source, chooser);
+  }
+
+  /** Registers raised and ended callbacks for every servant of this pack, Deathless's and pair raises included. */
+  public static Subscription onServant(Id source, ServantListener listener) {
+    LISTENERS.put(source, listener);
+    return () -> LISTENERS.remove(source, listener);
+  }
+
+  /**
+   * Sets how many slots of the owner's cap the servant takes, 0 for one that never counts, and its upkeep: 0 frees the
+   * owner's maximum health from it, anything above keeps the one burden a servant costs.
+   */
+  public void slotWeight(MobRef servant, int slots, int upkeepParts) {
+    ServantRecord record = records.get(servant.uuid());
+    UUID ownerId = servantOwners.get(servant.uuid());
+    if (record == null || ownerId == null) {
+      return;
+    }
+    record.slots(Math.max(0, slots));
+    if (upkeepParts <= 0) {
+      Minions.releaseBurden(ownerId, servant);
+    } else {
+      PlayerRef owner = AdaptApi.platform().host().player(ownerId);
+      if (owner != null && !masterworked(owner)) {
+        Minions.burden(owner, servant);
+      }
+    }
+    showPack(ownerId);
+  }
+
+  /** For {@code ticks} the servant deals {@code damageBonus} more (0.25 is 25%) and, with {@code fireImmune}, takes no fire damage. */
+  public void buff(MobRef servant, double damageBonus, boolean fireImmune, int ticks) {
+    ServantRecord record = records.get(servant.uuid());
+    if (record == null || ticks <= 0) {
+      return;
+    }
+    record.buff(Math.max(0D, damageBonus), fireImmune, System.currentTimeMillis() + (ticks * 50L));
+    if (fireImmune) {
+      AdaptApi.scheduler().runEntity(servant, () -> servant.setFireTicks(0));
+    }
+  }
+
+  /** Gives the servant another role's tricks on top of its own: a guard's front block, a berserker's follow-up, a bowman's arrows. */
+  public void addRole(MobRef servant, ServantRole role) {
+    ServantRecord record = records.get(servant.uuid());
+    if (record != null) {
+      record.addRole(Objects.requireNonNull(role));
+    }
+  }
+
+  /**
+   * Raises one armed servant for {@code owner} at their own level, at least 1, outside the cap: it takes no slot and
+   * never refuses for a full pack. The caller counts its own extras. Call on the owner's thread.
+   */
+  public @Nullable MobRef raiseExtra(PlayerRef owner, Loc at, int durationTicks) {
+    int level = Math.max(1, getActiveLevel(owner));
+    MobRef servant = raise(owner, at, level, ServantLifetime.of(durationTicks, false, getConfig().lifetimeCeilingTicks,
+        getConfig().damageBonusPerExtraTenSeconds), false, List.of());
+    if (servant != null) {
+      ServantRecord record = records.get(servant.uuid());
+      if (record != null) {
+        record.slots(0);
+        showPack(owner.uuid());
+      }
+    }
+    return servant;
+  }
+
+  /** Cap slots the owner's servants take now. */
+  private int packWeight(UUID ownerId) {
+    CopyOnWriteArrayList<MobRef> pack = servants.get(ownerId);
+    if (pack == null) {
+      return 0;
+    }
+    int weight = 0;
+    for (MobRef servant : pack) {
+      ServantRecord record = records.get(servant.uuid());
+      weight += record == null ? 1 : record.slots();
+    }
+    return weight;
+  }
+
+  private boolean packFull(PlayerRef owner, int level) {
+    UUID id = owner.uuid();
+    return packWeight(id) >= getServantCap(Math.max(1, level), golemancyLevel(owner)) - ServantFrame.legion(id);
   }
 
   static int golemancyCapBonus(int golemancyLevel, int everyLevels, int maxBonus) {
@@ -481,7 +593,8 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     int golemancyLevel = golemancyLevel(p);
     int cap = getServantCap(level, golemancyLevel);
     int room = cap - ServantFrame.legion(id);
-    if (room <= 0 || (list.size() >= room
+    int weight = packWeight(id);
+    if (room <= 0 || (weight >= room
         && (!getConfig().replaceOldestAtCap || !preferenceEnabled(p, TragoulPreferences.REPLACE)))) {
       refuse(p, 1.2F, Text.key(REFUSE_CAP));
       return;
@@ -501,7 +614,18 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       return;
     }
 
-    List<MobRef> evicted = new ArrayList<>(list.subList(0, Math.max(0, Math.min(list.size(), list.size() - room + 1))));
+    List<MobRef> evicted = new ArrayList<>();
+    for (MobRef oldest : list) {
+      if (weight < room) {
+        break;
+      }
+      ServantRecord record = records.get(oldest.uuid());
+      int slots = record == null ? 1 : record.slots();
+      if (slots > 0) {
+        evicted.add(oldest);
+        weight -= slots;
+      }
+    }
     packCaps.put(id, cap);
     Loc at = ServantRise.available() ? SummonSpot.flank(p) : p.location();
     if (raise(p, at, level, lifetime(level, getDurationTicks(level, golemancyLevel)), false, evicted) == null) {
@@ -576,7 +700,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
    * Raises one servant for {@code owner} at {@code at}, armed and as strong as this adaptation at {@code level}, for
    * {@code durationTicks}, at most this adaptation's lifetime ceiling; time past the ceiling becomes extra damage. It
    * joins the owner's pack and counts toward it, takes the role of the loadout slot it fills, follows their stance and
-   * drops nothing when it dies. Null when nothing rose. Call on the owner's thread.
+   * drops nothing when it dies. Null when nothing rose or the pack is full. Call on the owner's thread.
    */
   public @Nullable MobRef raise(PlayerRef owner, Loc at, int level, int durationTicks) {
     return raise(owner, at, level, durationTicks, false);
@@ -591,17 +715,18 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     if (level <= 0) {
       return null;
     }
-    UUID id = owner.uuid();
-    int golemancyLevel = golemancyLevel(owner);
-    if (servants(id).size() >= getServantCap(level, golemancyLevel) - ServantFrame.legion(id)) {
+    if (packFull(owner, level)) {
       return null;
     }
-    return raise(owner, owner.location(), level, lifetime(level, getDurationTicks(level, golemancyLevel)), false,
+    return raise(owner, owner.location(), level, lifetime(level, getDurationTicks(level, golemancyLevel(owner))), false,
         List.of());
   }
 
   /** As {@link #raise(PlayerRef, Loc, int, int)}; a {@code reassembled} servant gathers its bones on the spot. */
   public @Nullable MobRef raise(PlayerRef owner, Loc at, int level, int durationTicks, boolean reassembled) {
+    if (packFull(owner, level)) {
+      return null;
+    }
     return raise(owner, at, level, ServantLifetime.of(durationTicks, false, getConfig().lifetimeCeilingTicks,
         getConfig().damageBonusPerExtraTenSeconds), reassembled, List.of());
   }
@@ -615,7 +740,8 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     ServantRole role = preference(owner, TragoulPreferences.slot(slot));
     ThreadLocalRandom random = ThreadLocalRandom.current();
     Loc spot = SummonSpot.beside(owner, at);
-    EntityRef spawned = spot.world().spawn(SKELETON, spot, (EntityRef created) -> {
+    ServantForm form = form(owner);
+    EntityRef spawned = spot.world().spawn(form == null ? SKELETON : form.entityType(), spot, (EntityRef created) -> {
       Integrations.excludeFromStacking(created);
       created.data().set(SERVANT_KEY, id.toString());
       created.setPersistent(false);
@@ -623,7 +749,11 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
         s.setRemoveWhenFarAway(false);
         s.setBurnsInDaylight(false);
         s.setCanPickupItems(false);
-        equipServant(s, level, role, random);
+        if (form == null) {
+          equipServant(s, level, role, random);
+        } else {
+          form.loadout().accept(s);
+        }
       }
     });
     if (!(spawned instanceof MobRef servant) || !servant.isValid()) {
@@ -643,6 +773,16 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       playSummonRitual(stand, owner);
     }
     return servant;
+  }
+
+  private static @Nullable ServantForm form(PlayerRef owner) {
+    for (Function<PlayerRef, @Nullable ServantForm> chooser : FORMS.values()) {
+      ServantForm form = chooser.apply(owner);
+      if (form != null) {
+        return form;
+      }
+    }
+    return null;
   }
 
   @Override
@@ -675,11 +815,46 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     if (!masterworked(owner)) {
       Minions.burden(owner, servant);
     }
-    scheduleServantPulse(servant, ownerId, expiresAt);
+    scheduleServantPulse(servant, ownerId);
     showPack(ownerId);
     if (!lifetime.permanent()) {
-      AdaptApi.scheduler().runEntity(servant, () -> removeServantOwned(ownerId, servant, true), lifetime.ticks());
+      scheduleExpiry(ownerId, servant, lifetime.ticks(), expiresAt);
     }
+    for (ServantListener listener : LISTENERS.values()) {
+      listener.raised(owner, servant);
+    }
+  }
+
+  /** {@code dueAt} is the expiry this timer was set for; it fires again only when a hold has pushed the expiry later. */
+  private void scheduleExpiry(UUID ownerId, MobRef servant, long ticks, long dueAt) {
+    AdaptApi.scheduler().runEntity(servant, () -> {
+      ServantRecord record = records.get(servant.uuid());
+      if (record == null) {
+        return;
+      }
+      long now = System.currentTimeMillis();
+      long expiresAt = settledExpiry(servant, record, now);
+      if (expiresAt == ServantPack.NEVER_EXPIRES) {
+        if (ServantLifetime.held(servant)) {
+          scheduleExpiry(ownerId, servant, HELD_RECHECK_TICKS, dueAt);
+        }
+        return;
+      }
+      if (expiresAt > dueAt && expiresAt > now) {
+        scheduleExpiry(ownerId, servant, Math.max(1L, (expiresAt - now) / 50L), expiresAt);
+        return;
+      }
+      removeServantOwned(ownerId, servant, true);
+    }, Math.max(1L, ticks));
+  }
+
+  /** The servant's expiry with any {@link ServantLifetime#hold} applied; an ended hold is folded into the record. */
+  private static long settledExpiry(MobRef servant, ServantRecord record, long now) {
+    long expiresAt = ServantLifetime.settle(servant, record.expiresAt(), now);
+    if (!ServantLifetime.held(servant)) {
+      record.expiresAt(expiresAt);
+    }
+    return expiresAt;
   }
 
   private List<Integer> occupiedSlots(UUID ownerId, List<MobRef> leaving) {
@@ -702,7 +877,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityTargetEvent e) {
-    MobRef skeleton = asSkeleton(e.entity());
+    MobRef skeleton = asServant(e.entity());
     if (skeleton == null) {
       return;
     }
@@ -785,17 +960,16 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     if (servant != null) {
       ServantRecord record = records.get(servant.servant().uuid());
       if (record != null) {
-        double multiplier = outgoingMultiplier(record.role(), record.damageBonus(), e.damager() instanceof ProjectileRef,
-            getConfig());
+        double multiplier = outgoingMultiplier(record, e.damager() instanceof ProjectileRef, getConfig());
         if (multiplier != 1D) {
           e.setDamage(e.damage() * multiplier);
         }
       }
     }
 
-    MobRef guard = asSkeleton(e.entity());
+    MobRef guard = asServant(e.entity());
     ServantRecord guarded = guard == null ? null : records.get(guard.uuid());
-    if (guarded == null || guarded.role() != ServantRole.GUARD) {
+    if (guarded == null || !guarded.has(ServantRole.GUARD)) {
       return;
     }
     double blocked = ServantRoles.profile(ServantRole.GUARD, getConfig()).frontBlockFraction();
@@ -807,6 +981,31 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
 
   void shieldBlockFx(Loc at) {
     fx(at.add(0, 1.0D, 0), FxPriority.COMBAT, FxKind.FUNCTIONAL, null).sound(Sounds.ITEM_SHIELD_BLOCK, 0.8F, 1.0F);
+  }
+
+  private static double outgoingMultiplier(ServantRecord record, boolean projectile, Config config) {
+    double multiplier = outgoingMultiplier(record.has(ServantRole.BOWMAN) ? ServantRole.BOWMAN : record.role(),
+        record.damageBonus(), projectile, config);
+    return multiplier * (1D + record.buffBonus(System.currentTimeMillis()));
+  }
+
+  /** Cancels fire damage on a servant whose buff makes it fire immune. */
+  @Handle(priority = EventPriority.LOW)
+  public void onServantFire(EntityDamageEvent e) {
+    if (!isFire(e.cause())) {
+      return;
+    }
+    MobRef servant = asServant(e.entity());
+    ServantRecord record = servant == null ? null : records.get(servant.uuid());
+    if (record != null && record.fireImmune(System.currentTimeMillis())) {
+      e.setCancelled(true);
+      servant.setFireTicks(0);
+    }
+  }
+
+  private static boolean isFire(DamageCause cause) {
+    return cause == DamageCause.FIRE || cause == DamageCause.FIRE_TICK || cause == DamageCause.LAVA
+        || cause == DamageCause.HOT_FLOOR || cause == DamageCause.CAMPFIRE;
   }
 
   /** What a servant's hit is multiplied by: its lifetime bonus, and for a bowman's arrow, the bowman's arrow multiplier. */
@@ -821,7 +1020,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   @Handle(priority = EventPriority.MONITOR)
   public void onCombatPerks(EntityDamageByEntityEvent e) {
     EntityRef entity = e.entity();
-    MobRef skeleton = asSkeleton(entity);
+    MobRef skeleton = asServant(entity);
     if (skeleton != null) {
       UUID ownerId = resolveServantOwnerOwned(skeleton);
       if (ownerId != null) {
@@ -848,7 +1047,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDeathEvent e) {
-    MobRef skeleton = asSkeleton(e.entity());
+    MobRef skeleton = asServant(e.entity());
     if (skeleton == null) {
       return;
     }
@@ -870,7 +1069,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       return;
     }
     for (EntityRef entity : event.entities()) {
-      MobRef skeleton = asSkeleton(entity);
+      MobRef skeleton = asServant(entity);
       if (skeleton == null) {
         continue;
       }
@@ -1312,7 +1511,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
    */
   private void scheduleFollowUp(MobRef servant, LivingRef victim, double landed) {
     ServantRecord record = records.get(servant.uuid());
-    if (record == null || record.role() != ServantRole.BERSERKER) {
+    if (record == null || !record.has(ServantRole.BERSERKER)) {
       return;
     }
     double amount = landed * ServantRoles.profile(ServantRole.BERSERKER, getConfig()).followUpFraction();
@@ -1407,20 +1606,22 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
   }
 
-  private void scheduleServantPulse(MobRef servant, UUID ownerId, long expiresAt) {
+  private void scheduleServantPulse(MobRef servant, UUID ownerId) {
     if (!AdaptApi.scheduler().runEntity(servant, () -> {
       UUID servantId = servant.uuid();
+      ServantRecord record = records.get(servantId);
       if (!ownerId.equals(servantOwners.get(servantId))) {
         return;
       }
 
-      if (!servant.isValid() || servant.isDead() || System.currentTimeMillis() >= expiresAt) {
+      long now = System.currentTimeMillis();
+      if (!servant.isValid() || servant.isDead() || record == null || now >= settledExpiry(servant, record, now)) {
         removeServantOwned(ownerId, servant, true);
         return;
       }
 
       pulseOwned(servant, servantId, ownerId);
-      scheduleServantPulse(servant, ownerId, expiresAt);
+      scheduleServantPulse(servant, ownerId);
     }, getRetargetIntervalTicks())) {
       UUID servantId = servant.uuid();
       forgetServant(ownerId, servant, servantId);
@@ -1766,7 +1967,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     servantIdsByEntity.remove(servant, servantId);
     servantThornsCooldowns.remove(servantId);
     pendingLocalRetargets.remove(servantId);
-    records.remove(servantId);
+    ServantRecord record = records.remove(servantId);
     CopyOnWriteArrayList<MobRef> list = servants.get(ownerId);
     if (list != null) {
       list.remove(servant);
@@ -1776,6 +1977,11 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     }
     Minions.releaseBurden(ownerId, servant);
     showPack(ownerId);
+    if (record != null) {
+      for (ServantListener listener : LISTENERS.values()) {
+        listener.ended(ownerId, servant);
+      }
+    }
   }
 
   /** One lit pip per living servant out of the owner's cap; gone with the last servant. */
@@ -1964,8 +2170,8 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     return AdaptApi.platform().host().items().create(BONE, amount);
   }
 
-  private static MobRef asSkeleton(EntityRef entity) {
-    return entity instanceof MobRef mob && SKELETON.equals(mob.type()) ? mob : null;
+  private static MobRef asServant(EntityRef entity) {
+    return entity instanceof MobRef mob && isServant(mob) ? mob : null;
   }
 
   private int getGearTier(int level) {
@@ -2055,7 +2261,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
       source = projectile.shooter();
     }
 
-    MobRef skeleton = asSkeleton(source);
+    MobRef skeleton = asServant(source);
     if (skeleton != null) {
       UUID ownerId = servantOwnersByEntity.get(skeleton);
       if (ownerId != null) {
@@ -2084,7 +2290,7 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   }
 
   private boolean isTrackedServant(LivingRef entity) {
-    MobRef skeleton = asSkeleton(entity);
+    MobRef skeleton = asServant(entity);
     return skeleton != null && servantOwnersByEntity.containsKey(skeleton);
   }
 
@@ -2129,6 +2335,9 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
     PlayerProfile adaptPlayer = getPlayer(player);
     Id golemancy = Id.parseAdapt(GOLEMANCY_SKILL);
     SkillProgress line = adaptPlayer == null ? null : adaptPlayer.skill(golemancy);
+    if (line == null) {
+      return 0;
+    }
     return golemancyLevel(AdaptApi.content().skill(golemancy).orElse(null), line);
   }
 
@@ -2285,9 +2494,14 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
   }
 
   static final class ServantRecord {
-    private final long expiresAt;
+    private volatile long expiresAt;
     private final int slot;
     private final double damageBonus;
+    private final Set<ServantRole> extraRoles = ConcurrentHashMap.newKeySet();
+    private volatile int slots = 1;
+    private volatile double buffBonus;
+    private volatile boolean buffFireImmune;
+    private volatile long buffUntil;
     private final AtomicReference<ServantOrder> order = new AtomicReference<>(ServantOrder.FREE);
     private final AtomicBoolean lookPending = new AtomicBoolean();
     private volatile ServantRole role;
@@ -2302,6 +2516,41 @@ public class TragoulSkeletalServant extends SimpleAdaptation<TragoulSkeletalServ
 
     private long expiresAt() {
       return expiresAt;
+    }
+
+    private void expiresAt(long next) {
+      expiresAt = next;
+    }
+
+    private int slots() {
+      return slots;
+    }
+
+    private void slots(int next) {
+      slots = next;
+    }
+
+    /** True when the servant fights as {@code role} or was given its tricks. */
+    boolean has(ServantRole role) {
+      return this.role == role || extraRoles.contains(role);
+    }
+
+    private void addRole(ServantRole role) {
+      extraRoles.add(role);
+    }
+
+    private void buff(double bonus, boolean fireImmune, long until) {
+      buffBonus = bonus;
+      buffFireImmune = fireImmune;
+      buffUntil = until;
+    }
+
+    private double buffBonus(long now) {
+      return now < buffUntil ? buffBonus : 0D;
+    }
+
+    private boolean fireImmune(long now) {
+      return buffFireImmune && now < buffUntil;
     }
 
     /** The loadout slot, counted from 0, whose role this servant takes. */

@@ -46,7 +46,7 @@ class TidalEdgeWardTest {
 
     kill();
 
-    assertThat(SeaborneKit.ward().held(sea.bench.player)).isEqualTo(2D);
+    assertThat(SeaborneKit.ward().held(sea.bench.player)).isEqualTo(3D);
   }
 
   @Test

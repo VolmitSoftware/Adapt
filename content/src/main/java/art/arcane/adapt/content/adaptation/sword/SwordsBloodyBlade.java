@@ -31,12 +31,12 @@ import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.declare.Declarations;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
@@ -52,25 +52,30 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
+import art.arcane.adapt.api.input.Subscription;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.ToDoubleBiFunction;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.skill.SwordsDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 
 public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config> {
   public static final Id ID = Id.adapt("sword/bloody_blade");
   private static final Rgb BLOOD = Rgb.of(0x9E1414);
-  private static final Id BLOOD_EDGE = Id.minecraft("red_stained_glass");
+  private static final ParticleSpec WOUND_DROP = Particles.dust(BLOOD, 0.8F);
   private static final Id BLOOD_STAIN = Id.minecraft("red_concrete");
   private static final long KILL_CREDIT_GRACE_MS = 4000L;
   private final Cooldowns cooldowns = cooldowns();
   /** Masterwork cooldowns, one per attacker and target pair. */
   private final Cooldowns targetCooldowns = cooldowns();
   private final Map<UUID, BleedMark> bleedSource = playerState();
+  private static final Map<String, ToDoubleBiFunction<PlayerRef, LivingRef>> BLEED_RATES = new ConcurrentHashMap<>();
   private final SwordBleed bleed = new SwordBleed(this,
       (PlayerRef source, double dealt) -> addStat(source, "swords.bloody-blade.bleed-damage", dealt));
 
@@ -118,16 +123,37 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
-    if (combat == null || !preference(combat.attacker(), SwordPreferences.TARGETS).accepts(combat.target())) {
-      return;
+    MeleeContext combat = SwordsHits.melee(this, e);
+    if (combat != null) {
+      strike(combat.attacker(), combat.target(), combat.level());
     }
+  }
 
-    PlayerRef player = combat.attacker();
+  /**
+   * Bloody Blade's bleed on {@code target} as the attacker's sword hit would lay it, under its cooldowns and target
+   * preference; for a hit that was not a melee swing. False when refused or not learned.
+   */
+  public boolean bleed(PlayerRef attacker, LivingRef target) {
+    int level = getActiveLevel(attacker);
+    return level > 0 && canDamageTarget(attacker, target) && strike(attacker, target, level);
+  }
+
+  /**
+   * Scales the bleed pulse damage on chosen targets, multiplied over keys, so the bleed removes health faster at the
+   * same pulse rhythm. Registering again under {@code key} replaces it.
+   */
+  public static Subscription bleedRate(String key, ToDoubleBiFunction<PlayerRef, LivingRef> multiplier) {
+    BLEED_RATES.put(key, multiplier);
+    return () -> BLEED_RATES.remove(key, multiplier);
+  }
+
+  private boolean strike(PlayerRef player, LivingRef target, int level) {
+    if (!preference(player, SwordPreferences.TARGETS).accepts(target)) {
+      return false;
+    }
     UUID playerId = player.uuid();
-    LivingRef target = combat.target();
-    long durationMillis = getDurationOfEffect(combat.level());
-    long cooldownMillis = getCooldown(combat.level());
+    long durationMillis = getDurationOfEffect(level);
+    long cooldownMillis = getCooldown(level);
     long now = System.currentTimeMillis();
     boolean masterworked = masterworked(player);
     UUID pairKey = masterworked ? pairKey(playerId, target.uuid()) : null;
@@ -135,15 +161,15 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
       BleedMark live = bleedSource.get(target.uuid());
       if (!targetCooldowns.isReady(pairKey, cooldownMillis)
           || (live != null && live.source().equals(playerId) && live.expiresAt() - KILL_CREDIT_GRACE_MS > now)) {
-        return;
+        return false;
       }
     } else if (!cooldowns.isReady(playerId, cooldownMillis)) {
-      return;
+      return false;
     }
 
-    if (!bleed.start(target, player, Math.max(0.01D, getConfig().damagePerBleedProc),
+    if (!bleed.start(target, player, Math.max(0.01D, getConfig().damagePerBleedProc) * rate(player, target),
         SwordBleed.procCount(durationMillis))) {
-      return;
+      return false;
     }
 
     if (masterworked) {
@@ -153,14 +179,34 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
       cooldowns.mark(playerId, cooldownMillis);
     }
     pruneExpired(now);
-    bleedSource.put(target.uuid(), new BleedMark(playerId, now + durationMillis + KILL_CREDIT_GRACE_MS));
-    applyBleed(target, (int) (durationMillis / 50L), 0);
-    cue(target.location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_BLEED, FxArgs.builder().vector("direction", player.location().direction()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+    bleedSource.put(target.uuid(), new BleedMark(playerId, now + durationMillis + KILL_CREDIT_GRACE_MS,
+        AdaptApi.clock().tick()));
+    int bleedTicks = (int) (durationMillis / 50L);
+    applyBleed(target, bleedTicks, 0);
+    cue(target, new FxCue(SwordsDeclarations.CUE_BLEED, FxArgs.builder()
+            .vector("direction", player.location().direction())
+            .integer("ticks", bleedTicks)
+            .number("height", target.height() * FxAnchors.CONTACT_HEIGHT)
+            .build()), FxPriority.COMBAT, FxKind.AESTHETIC,
         player, (FxEmitter fx) -> {
-          GearRigs.wound(this, target.location().add(0, 1, 0), player.location().direction(), BLOOD_EDGE, BLOOD_STAIN, 0.5D, player,
-              GearRigs.FALLBACK);
-          fx.chord(Sounds.ENTITY_PLAYER_ATTACK_STRONG, 0.6F, 0.8F, Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.3F, 0.6F);
+          Loc nick = FxAnchors.contact(target, player.location());
+          GearRigs.streak(this, nick.add(0, 0.08D, 0), nick.position().add(0, -0.08D, 0), BLOOD_STAIN, 0.04D, 10, FxKind.AESTHETIC,
+              player, GearRigs.FALLBACK);
+          Loc pool = GearRigs.floor(target.location());
+          if (pool != null) {
+            GearRigs.splat(this, pool, BLOOD_STAIN, 0.6D, bleedTicks + 10, FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+          }
+          fx.sound(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.6F, 0.7F);
         });
+    return true;
+  }
+
+  private static double rate(PlayerRef player, LivingRef target) {
+    double rate = 1D;
+    for (ToDoubleBiFunction<PlayerRef, LivingRef> multiplier : BLEED_RATES.values()) {
+      rate *= Math.max(0D, multiplier.applyAsDouble(player, target));
+    }
+    return rate;
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -195,23 +241,30 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
     return mark != null && mark.expiresAt() - KILL_CREDIT_GRACE_MS > System.currentTimeMillis();
   }
 
-  static void pulseFx(Adaptation<?> owner, PlayerRef cause, LivingRef target) {
-    if (Declarations.registered() && target.hasEffect(AdaptIds.Effects.BLEED)) {
-      return;
+  /** Whether Bloody Blade opened a bleed on {@code target} this tick, so the plain sword hit cue leaves the frame to the wound. */
+  public static boolean openedThisTick(UUID target) {
+    if (!(AdaptApi.content().adaptation(ID).orElse(null) instanceof SwordsBloodyBlade blade)) {
+      return false;
     }
+    BleedMark mark = blade.bleedSource.get(target);
+    return mark != null && mark.openedTick() == AdaptApi.clock().tick();
+  }
+
+  static void pulseFx(Adaptation<?> owner, PlayerRef cause, LivingRef target) {
     Fx.cue(owner, target.location().add(0, 0.8D, 0), FxCue.of(SwordsDeclarations.CUE_BLEED_PULSE), FxPriority.COMBAT,
         FxKind.AESTHETIC, cause, (FxEmitter emitter) -> {
           Loc drop = GearRigs.floor(target.location());
           if (drop != null) {
-            GearRigs.splat(owner, drop, BLOOD_STAIN, 0.22D, 28, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
+            GearRigs.splat(owner, drop, BLOOD_STAIN, 0.3D, 28, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
           }
+          emitter.particle(WOUND_DROP, 1, 0D, target.height() * FxAnchors.CONTACT_HEIGHT - 0.8D, 0D, 0.12D, 0D);
           emitter.sound(Sounds.BLOCK_HONEY_BLOCK_SLIDE, 0.2F, 0.7F);
         });
   }
 
   /**
-   * Gives {@code target} the registered bleed effect, whose icon, timer and drips the client draws; false where
-   * declared content is not registered, which leaves the pulses as the only sign.
+   * Gives {@code target} the registered bleed effect for its icon and timer; false where declared content is not
+   * registered. The blood itself is drawn by the pulses either way.
    */
   public static boolean applyBleed(LivingRef target, int ticks, int amplifier) {
     if (!Declarations.registered() || ticks <= 0) {
@@ -230,7 +283,7 @@ public class SwordsBloodyBlade extends SimpleAdaptation<SwordsBloodyBlade.Config
     bleedSource.values().removeIf(mark -> mark.expiresAt() < now);
   }
 
-  private record BleedMark(UUID source, long expiresAt) {
+  private record BleedMark(UUID source, long expiresAt, long openedTick) {
   }
 
 

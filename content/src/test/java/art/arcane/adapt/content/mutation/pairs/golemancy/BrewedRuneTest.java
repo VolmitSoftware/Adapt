@@ -77,4 +77,31 @@ class BrewedRuneTest extends GolemAbilityTest {
 
     assertThat(golem.mob().hasEffect(Id.minecraft("speed"))).isFalse();
   }
+
+  @Test
+  void levelOneKeepsTheBrewAtEffectLevelOne() {
+    assertThat(keptAmplifier(1)).isZero();
+  }
+
+  @Test
+  void theTopLevelKeepsTheBrewAtEffectLevelTwo() {
+    assertThat(keptAmplifier(3)).isEqualTo(1);
+  }
+
+  private int keptAmplifier(int level) {
+    learn(level);
+    BrewedRune brewed = handler(BrewedRune.class);
+    GolemRig.Golem golem = rig.golem(GolemBody.IRON, GolemCoreType.GUARDIAN, 1.5D, 0.5D);
+    FakeItem potion = FakeItem.of("potion");
+    potion.setPotionContents(PotionContents.of(Id.minecraft("strength")));
+    bench.player.holding(potion);
+    bench.player.setSneaking(true);
+
+    bench.adapt.post(new PlayerInteractEntityEvent(bench.player, golem.mob(), Hand.MAIN_HAND, new Vec3(1.5D, 62D, 0.5D)));
+    golem.mob().removeEffect(Id.minecraft("strength"));
+    brewed.refresh(bench.player);
+    bench.advance(2);
+
+    return golem.mob().effect(Id.minecraft("strength")).amplifier();
+  }
 }

@@ -50,10 +50,10 @@ class ChorusLuckTest {
   }
 
   @Test
-  void theTopLevelRollsSixPercent() {
+  void theTopLevelRollsTwentyPercent() {
     ChorusLuck luck = learn(3);
 
-    assertThat(luck.getConfig().chanceByLevel[2]).isEqualTo(0.06D);
+    assertThat(luck.getConfig().chanceByLevel[2]).isEqualTo(0.20D);
   }
 
   @Test

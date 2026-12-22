@@ -1,22 +1,30 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
 import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryShield;
 import art.arcane.adapt.content.adaptation.herbalism.upgraded.Wildgrowth;
 import art.arcane.adapt.content.adaptation.tragoul.upgraded.CrimsonTide;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.testkit.FakeBlockState;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
+import art.arcane.adapt.testkit.FakeItem;
 
 import java.nio.file.Path;
 import java.util.List;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 
 /** Herbalism leading Tragoul, second ability: Blood Fertilizer pays for growth with blood when food is low. */
 class BloodFertilizerTest {
@@ -36,6 +44,19 @@ class BloodFertilizerTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void aFedFarmerChoosesToSpendBloodAndPaysOnlyForActualGrowth() {
+    learn(3);
+    bench.player.setFoodLevel(20);
+    bench.player.holding(FakeItem.tool("iron_hoe", 250));
+    bench.player.setSneaking(true);
+    double before = tide.blood(bench.player);
+    fertilizer.onTick();
+    int steps = grown();
+    assertThat(steps).isPositive();
+    assertThat(before - tide.blood(bench.player)).isCloseTo(steps / 4D, org.assertj.core.api.Assertions.within(1.0E-6D));
   }
 
   @Test
@@ -71,6 +92,36 @@ class BloodFertilizerTest {
 
     assertThat(grown()).isZero();
     assertThat(tide.blood(bench.player)).isEqualTo(full);
+  }
+
+  @Test
+  void aGrowingPulseSendsNoScreenEffect() {
+    learn(1);
+    bench.player.setFoodLevel(5);
+
+    try (MockedStatic<HerbalismHungryShield> shield = mockStatic(HerbalismHungryShield.class, CALLS_REAL_METHODS)) {
+      fertilizer.onTick();
+
+      assertThat(grown()).isPositive();
+      shield.verify(() -> HerbalismHungryShield.hudFlash(any(), any()), never());
+    }
+  }
+
+  @Test
+  void aPulseSendsAtMostThreeBloodFeedCuesAndOnlyTheFirstIsHeard() {
+    learn(3);
+    bench.player.setFoodLevel(5);
+
+    try (HerbalismCueSpy spy = new HerbalismCueSpy()) {
+      fertilizer.onTick();
+
+      List<HerbalismCueSpy.Sent> feeds = spy.named("blood_feed");
+      assertThat(feeds).isNotEmpty().hasSizeLessThanOrEqualTo(3);
+      assertThat(feeds.get(0).args().flag("sound")).isTrue();
+      assertThat(feeds.subList(1, feeds.size())).noneMatch((HerbalismCueSpy.Sent sent) -> sent.args().flag("sound"));
+      assertThat(feeds).allMatch((HerbalismCueSpy.Sent sent) -> sent.args().number("radius", 0D) == 0.4D);
+      assertThat(spy.sent("glint")).isFalse();
+    }
   }
 
   private void learn(int level) {

@@ -10,7 +10,7 @@ import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -110,9 +110,11 @@ public final class FrozenQuarry extends PairAbility<FrozenQuarry.Config> {
     if (!TimePort.current().scale(victim, 0D, ticks)) {
       ChronosRoot.root(victim, ticks, getConfig().rootAmplifier);
     }
-    cue(victim.location().add(0, 0.2D, 0), new FxCue(TamingDeclarations.CUE_FROZEN_QUARRY, FxArgs.EMPTY),
+    double middle = victim.height() * 0.5D;
+    cue(victim.location(), new FxCue(TamingDeclarations.CUE_FROZEN_QUARRY, FxArgs.builder().integer("ticks", ticks).build()),
         FxPriority.COMBAT, FxKind.AESTHETIC, use.player(),
-        (FxEmitter fallback) -> fallback.burst(Particles.END_ROD, 8, 0.4D));
+        (FxEmitter fallback) -> fallback.particle(TamingLooks.sand(), 8, 0D, middle, 0D, 0.4D, 0D)
+            .dustRing(SkillMaterial.CHRONOS_BRASS, 0.6D, 10, 1F));
     return Outcome.INSTANT;
   }
 

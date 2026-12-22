@@ -9,6 +9,7 @@ import art.arcane.adapt.engine.protection.ProtectionProbes;
 import art.arcane.adapt.engine.xp.XpProvenance;
 import art.arcane.adapt.platform.TaskHandle;
 import art.arcane.adapt.platform.entity.InventoryRef;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -19,6 +20,7 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.platform.world.CampfireRef;
 import art.arcane.adapt.platform.world.BlockStateRef;
+import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.platform.world.WorldRef;
 import art.arcane.adapt.util.common.scheduling.Tasks;
 import org.jetbrains.annotations.Nullable;
@@ -31,6 +33,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /**
  * Runs build batches and undoes them. Each player runs at most one batch or undo at a time, a few steps per tick on
@@ -42,6 +45,11 @@ import java.util.function.Consumer;
  */
 public final class BuildBatches {
   private static final Id AIR = Id.minecraft("air");
+  private static final Id WATER = Id.minecraft("water");
+  private static final Id LAVA = Id.minecraft("lava");
+  private static final Id WATER_BUCKET = Id.minecraft("water_bucket");
+  private static final String WATERLOGGED = "waterlogged";
+  private static final int HOTBAR = 9;
   private static volatile BuildBatches current = new BuildBatches();
 
   private final BuildBudget budget = new BuildBudget();
@@ -70,12 +78,38 @@ public final class BuildBatches {
     }
   }
 
+  /**
+   * A step the engine batch has no step for, run just before the batch's step {@code before} (or after the last step
+   * when {@code before} is the step count).
+   */
+  public sealed interface Extra permits Fluid, HotbarBreak {
+    int before();
+
+    BlockRef block();
+  }
+
+  /** Drains or floods {@code block}. */
+  public record Fluid(int before, BlockRef block, boolean drain) implements Extra {
+  }
+
+  /**
+   * Breaks {@code block} with the first hotbar item, the main hand first, that passes {@code tool} and can pay
+   * {@code durability}; drops go to the inventory. A refused block is skipped; no such tool stops the batch.
+   */
+  public record HotbarBreak(int before, BlockRef block, int durability, Predicate<ItemRef> tool) implements Extra {
+  }
+
   /** Starts the batch; false when the player already runs one or the batch is empty. */
   public boolean start(BuildBatch batch) {
-    if (batch.steps().isEmpty()) {
+    return start(batch, List.of());
+  }
+
+  /** Starts the batch with {@code extras} among its steps; false when the player already runs one or it is empty. */
+  public boolean start(BuildBatch batch, List<Extra> extras) {
+    if (batch.steps().isEmpty() && extras.isEmpty()) {
       return false;
     }
-    return begin(new BuildRun(batch));
+    return begin(new BuildRun(batch, extras));
   }
 
   /**
@@ -245,17 +279,36 @@ public final class BuildBatches {
     private final BuildBatch batch;
     private final Adaptation<?> owner;
     private final @Nullable BuildJournal.Builder journaled;
+    private final List<Object> ops;
 
-    BuildRun(BuildBatch batch) {
+    BuildRun(BuildBatch batch, List<Extra> fluids) {
       super(batch.player(), batch.pace());
       this.batch = batch;
       this.owner = batch.owner();
       this.journaled = batch.keep() > 0 ? new BuildJournal.Builder(owner.getId().toString()) : null;
+      this.ops = merged(batch.steps(), fluids);
+    }
+
+    private static List<Object> merged(List<BuildBatch.Step> steps, List<Extra> fluids) {
+      List<Object> merged = new ArrayList<>(steps.size() + fluids.size());
+      int fluid = 0;
+      for (int index = 0; index <= steps.size(); index++) {
+        while (fluid < fluids.size() && fluids.get(fluid).before() <= index) {
+          merged.add(fluids.get(fluid++));
+        }
+        if (index < steps.size()) {
+          merged.add(steps.get(index));
+        }
+      }
+      while (fluid < fluids.size()) {
+        merged.add(fluids.get(fluid++));
+      }
+      return merged;
     }
 
     @Override
     int size() {
-      return batch.steps().size();
+      return ops.size();
     }
 
     @Override
@@ -263,8 +316,8 @@ public final class BuildBatches {
       if (placed + broken >= batch.limit()) {
         return BuildResult.Stop.LIMIT;
       }
-      BuildBatch.Step step = batch.steps().get(index);
-      BlockRef block = step.block();
+      Object op = ops.get(index);
+      BlockRef block = op instanceof Extra extra ? extra.block() : ((BuildBatch.Step) op).block();
       if (!block.world().equals(player.world())) {
         skipped++;
         return null;
@@ -272,10 +325,115 @@ public final class BuildBatches {
       if (!Tasks.isOwnedByCurrentRegion(block.location())) {
         return BuildResult.Stop.OUT_OF_REACH;
       }
-      return switch (step) {
+      if (op instanceof Fluid fluid) {
+        return fluid.drain() ? drain(block) : flood(block);
+      }
+      if (op instanceof HotbarBreak hit) {
+        return hotbarBreak(hit);
+      }
+      return switch ((BuildBatch.Step) op) {
         case BuildBatch.Place place -> place(place);
         case BuildBatch.Break hit -> breakBlock(hit);
       };
+    }
+
+    /** A drained source is journaled before it goes, so an undo puts it back; a waterlogged block only dries. */
+    private @Nullable BuildResult.Stop drain(BlockRef block) {
+      BlockStateRef state = block.state();
+      boolean logged = "true".equals(state.property(WATERLOGGED));
+      if ((!logged && !block.isLiquid()) || !owner.canBlockBreak(player, block.location())
+          || !ProtectionProbes.attemptBlockBreakProbe(player, block)) {
+        skipped++;
+        return null;
+      }
+      if (logged) {
+        block.setState(state.with(WATERLOGGED, "false"), true);
+      } else {
+        if (journaled != null && source(state)) {
+          journaled.add(block, null);
+        }
+        block.setType(AIR, true);
+      }
+      broken++;
+      return null;
+    }
+
+    private @Nullable BuildResult.Stop flood(BlockRef block) {
+      BlockStateRef state = block.state();
+      boolean loggable = "false".equals(state.property(WATERLOGGED));
+      boolean open = block.isAir() || (block.isReplaceable() && !block.type().equals(LAVA)
+          && !(block.type().equals(WATER) && source(state)));
+      if ((!loggable && !open) || block.world().environment() == Environment.NETHER) {
+        skipped++;
+        return null;
+      }
+      if (!carries(WATER_BUCKET)) {
+        return BuildResult.Stop.NO_ITEMS;
+      }
+      if (!owner.canBlockPlace(player, block.location()) || !ProtectionProbes.attemptBlockPlaceProbe(player, block)) {
+        skipped++;
+        return null;
+      }
+      if (loggable) {
+        block.setState(state.with(WATERLOGGED, "true"), true);
+      } else {
+        block.setType(WATER, true);
+        if (journaled != null) {
+          journaled.add(block, null);
+        }
+      }
+      changed.add(block);
+      placed++;
+      return null;
+    }
+
+    private @Nullable BuildResult.Stop hotbarBreak(HotbarBreak step) {
+      BlockRef block = step.block();
+      if (block.isAir() || block.isLiquid()) {
+        skipped++;
+        return null;
+      }
+      PlayerInventoryRef inventory = player.inventory();
+      int slot = hotbarSlot(inventory, step);
+      if (slot < 0) {
+        return BuildResult.Stop.TOOL_WORN;
+      }
+      ItemRef tool = inventory.item(slot);
+      if (!owner.canBlockBreak(player, block.location())
+          || !BonusBlockBreaks.breakBlockWith(player, block, tool, step.durability(), BonusBreaks.Drops.INVENTORY)) {
+        skipped++;
+        return null;
+      }
+      if (slot != inventory.heldSlot()) {
+        inventory.setItem(slot, tool);
+      }
+      broken++;
+      return null;
+    }
+
+    private int hotbarSlot(PlayerInventoryRef inventory, HotbarBreak step) {
+      int held = inventory.heldSlot();
+      for (int offset = 0; offset < HOTBAR; offset++) {
+        int slot = offset == 0 ? held : (offset <= held ? offset - 1 : offset);
+        ItemRef item = inventory.item(slot);
+        if (item != null && !item.isEmpty() && step.tool().test(item)
+            && BonusBreaks.canCharge(item, step.durability())) {
+          return slot;
+        }
+      }
+      return -1;
+    }
+
+    private boolean carries(Id item) {
+      if (item.equals(player.inventory().offHand().type())) {
+        return true;
+      }
+      for (ItemRef held : player.inventory().contents()) {
+        if (held != null && !held.isEmpty() && held.type().equals(item)) {
+          return true;
+        }
+      }
+      return false;
     }
 
     private @Nullable BuildResult.Stop place(BuildBatch.Place step) {
@@ -305,9 +463,9 @@ public final class BuildBatches {
         }
         return BuildResult.Stop.PROTECTED;
       }
-      XpProvenance.recordPlacement(block);
+      XpProvenance.recordPlacement(block, player);
       if (journaled != null) {
-        journaled.add(block, taken[0]);
+        journaled.add(block, taken[0] != null && batch.payment().refundOnUndo(taken[0]) ? taken[0] : null);
       }
       changed.add(block);
       placed++;
@@ -371,6 +529,9 @@ public final class BuildBatches {
       if (!Tasks.isOwnedByCurrentRegion(block.location())) {
         return BuildResult.Stop.OUT_OF_REACH;
       }
+      if (block.isAir() && refills(batch.stateKey(entry))) {
+        return refill(block, Id.parse(batch.stateKey(entry)));
+      }
       if (!BuildJournal.stateKey(block.state()).equals(batch.stateKey(entry)) || holdsItems(block)) {
         skipped++;
         return null;
@@ -395,6 +556,21 @@ public final class BuildBatches {
           AdaptLog.warn("Undo listener failed", listener);
         }
       }
+      return null;
+    }
+
+    /** A journaled fluid source now gone was drained by the batch; the undo puts the source back. */
+    private boolean refills(String key) {
+      return key.equals(WATER.toString()) || key.equals(LAVA.toString());
+    }
+
+    private @Nullable BuildResult.Stop refill(BlockRef block, Id fluid) {
+      if (!ProtectionProbes.attemptBlockPlaceProbe(player, block)) {
+        return BuildResult.Stop.PROTECTED;
+      }
+      block.setType(fluid, true);
+      changed.add(block);
+      undone++;
       return null;
     }
 
@@ -432,6 +608,11 @@ public final class BuildBatches {
     void finished(BuildResult result) {
       done.accept(result);
     }
+  }
+
+  private static boolean source(BlockStateRef state) {
+    String level = state.property("level");
+    return level == null || "0".equals(level);
   }
 
   /** An undo kept for one redo: the steps that place back what it cleared, until {@code expiresAt}. */

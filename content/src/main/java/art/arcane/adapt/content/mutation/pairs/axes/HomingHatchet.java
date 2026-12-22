@@ -97,9 +97,9 @@ public final class HomingHatchet extends PairAbility<HomingHatchet.Config> {
   @ConfigDescription("A thrown axe returns through the void when it hits and drags what it struck toward you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest a hit may be from you for the axe to come back, in blocks, at levels 1, 2 and 3.", impact = "Higher values bring back longer throws.")
-    double[] returnRangeByLevel = {16D, 24D, 32D};
+    double[] returnRangeByLevel = {24D, 36D, 48D};
     @ConfigDoc(value = "Blocks a struck creature is dragged toward you at levels 1, 2 and 3.", impact = "Higher values pull targets closer.")
-    double[] dragBlocksByLevel = {2D, 3D, 4D};
+    double[] dragBlocksByLevel = {3D, 4D, 6D};
     @ConfigDoc(value = "Launch speed per block of drag, in blocks per tick.", impact = "Raise it if targets fall short of the drag distance.")
     double velocityPerBlock = 0.22D;
     @ConfigDoc(value = "Upward speed added to the drag so targets clear the ground.", impact = "Higher values lift dragged targets more.")

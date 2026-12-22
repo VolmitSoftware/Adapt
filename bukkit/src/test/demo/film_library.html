@@ -168,7 +168,7 @@ function select(index) {
   history.replaceState(null, '', '#' + encodeURIComponent(clip.file));
   get('count').textContent = (index + 1).toLocaleString() + ' of ' + matches.length.toLocaleString();
   get('title').textContent = clip.name;
-  const camera = {actor: 'First person', spectator: 'Third person'}[clip.perspective] || clip.perspective;
+  const camera = {actor: 'First person', observer: 'Third person'}[clip.camera] || clip.camera;
   get('caption').textContent = [clip.details, clip.view, camera, (clip.frames / clip.fps).toFixed(2) + ' s']
     .filter(Boolean).join(' · ');
 

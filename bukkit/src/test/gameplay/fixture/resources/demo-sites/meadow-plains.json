@@ -1,0 +1,307 @@
+{
+  "id": "meadow-plains",
+  "world": "minecraft:overworld",
+  "anchor": [
+    898,
+    69,
+    2118
+  ],
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains"
+  ],
+  "box": [
+    -16,
+    -4,
+    -48,
+    64,
+    24,
+    36
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -10,
+        -30,
+        10,
+        8
+      ],
+      "y": 0,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        22,
+        -32,
+        38,
+        -2
+      ],
+      "y": -1,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        50,
+        -36,
+        62,
+        -8
+      ],
+      "y": -2,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -8,
+        10,
+        8,
+        32
+      ],
+      "y": 1,
+      "clear": 8,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            6,
+            -2,
+            9,
+            3
+          ],
+          "y": [
+            1,
+            7
+          ]
+        },
+        {
+          "rect": [-7, -8, -3, -4],
+          "y": [
+            1,
+            7
+          ]
+        },
+        {
+          "rect": [
+            -22,
+            -40,
+            -12,
+            -30
+          ],
+          "y": [
+            1,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake-bend",
+      "at": [
+        30,
+        -1,
+        -12
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            12,
+            -30,
+            20,
+            -4
+          ],
+          "y": [
+            0,
+            6
+          ]
+        },
+        {
+          "rect": [27, -22, 33, -18],
+          "y": [
+            0,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "far-shore",
+      "at": [
+        56,
+        -2,
+        -20
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            43,
+            -40,
+            48,
+            -8
+          ],
+          "y": [
+            -1,
+            5
+          ]
+        },
+        {
+          "rect": [
+            59,
+            -26,
+            63,
+            -22
+          ],
+          "y": [
+            -1,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "south-field",
+      "at": [
+        0,
+        1,
+        24
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -18,
+            6,
+            -10,
+            40
+          ],
+          "y": [
+            2,
+            8
+          ]
+        },
+        {
+          "rect": [
+            -2,
+            15,
+            3,
+            19
+          ],
+          "y": [
+            2,
+            8
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "discovery-pasture": "home",
+    "hunter-retreat": "home"
+  },
+  "walls": [],
+  "views": {
+    "north": {
+      "min": 40,
+      "max": 190
+    },
+    "west": {
+      "min": 30,
+      "max": 190
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": false
+  },
+  "pens": [
+    {
+      "id": "pasture-west",
+      "rect": [
+        -60,
+        -34,
+        -46,
+        -14
+      ],
+      "fence": "minecraft:oak_fence"
+    }
+  ],
+  "backdrop": [
+    {
+      "type": "SHEEP",
+      "at": [
+        -53.5,
+        -27.5
+      ],
+      "pen": "pasture-west"
+    },
+    {
+      "type": "SHEEP",
+      "at": [
+        -50.5,
+        -20.5
+      ],
+      "pen": "pasture-west"
+    },
+    {
+      "type": "HORSE",
+      "at": [
+        -56.5,
+        -18.5
+      ],
+      "pen": "pasture-west"
+    },
+    {
+      "type": "SHEEP",
+      "at": [
+        -55.5,
+        -23.5
+      ],
+      "pen": "pasture-west"
+    }
+  ],
+  "features": [],
+  "sets": [
+    "taming-yard",
+    "taming-run",
+    "taming-wild",
+    "taming-cow",
+    "taming-pack",
+    "hunter-duel",
+    "hunter-wound",
+    "hunter-trophy",
+    "hunter-snare",
+    "hunter-retreat",
+    "hunter-range",
+    "discovery-pasture"
+  ],
+  "skills": [
+    "brewing",
+    "crafting",
+    "enchanting",
+    "golemancy",
+    "hunter",
+    "seaborne",
+    "taming"
+  ]
+}

@@ -3,11 +3,13 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -31,6 +33,7 @@ import java.util.List;
 /** Discovery leading Rift, second ability: an ender pearl you throw maps where it lands: chests and spawners there glow. */
 public final class SurveyPearl extends PairAbility<SurveyPearl.Config> {
   private static final Id PEARL = Id.minecraft("ender_pearl");
+  private static final Id FRAME_FILL = Id.minecraft("block.end_portal_frame.fill");
 
   public SurveyPearl(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ender_pearl"));
@@ -61,10 +64,13 @@ public final class SurveyPearl extends PairAbility<SurveyPearl.Config> {
       return Outcome.MISSED;
     }
     PlayerRef player = use.player();
-    cue(landing, new FxCue(DiscoveryDeclarations.CUE_GROUND_RIPPLE, FxArgs.builder().number("radius", reach(use.level())).build()),
-        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter ignored) -> {
-        });
-    List<BlockRef> found = KeenEyeFinds.around(landing, reach(use.level()), getConfig().maxOutlines, KeenEyeScan::isTarget);
+    int reach = reach(use.level());
+    List<BlockRef> found = KeenEyeFinds.around(landing, reach, getConfig().maxOutlines, KeenEyeScan::isTarget);
+    cue(landing, new FxCue(DiscoveryDeclarations.CUE_GROUND_RIPPLE, FxArgs.builder().number("radius", reach).build()),
+        FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter emitter) -> emitter.ring(Particles.PORTAL, reach * 0.5D, 12, 0.1D));
+    if (!found.isEmpty()) {
+      Fx.now(this, landing, FxPriority.TRANSITION, FxKind.FUNCTIONAL, player).only(player).sound(FRAME_FILL, 0.4F, 1.3F);
+    }
     for (BlockRef block : found) {
       KeenEyeScan.glimmer(this, player, block,
           KeenEyeScan.isSpawner(block.type()) ? DiscoveryKeenEye.SPAWNER_COLOR : DiscoveryKeenEye.CHEST_COLOR, getConfig().glowTicks);
@@ -85,7 +91,7 @@ public final class SurveyPearl extends PairAbility<SurveyPearl.Config> {
   @ConfigDescription("An ender pearl you throw makes chests and spawners near its landing glow for you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Reach around the landing at levels 1, 2 and 3, in blocks.", impact = "Higher values map more around the landing.")
-    int[] reachByLevel = {8, 12, 16};
+    int[] reachByLevel = {10, 14, 18};
     @ConfigDoc(value = "How long the glow lasts, in ticks.", impact = "Higher values keep the glow up longer.")
     int glowTicks = 100;
     @ConfigDoc(value = "Most blocks outlined per landing.", impact = "Lower values send fewer outlines.")

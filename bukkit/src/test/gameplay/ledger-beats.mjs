@@ -14,7 +14,7 @@ import { MountedBowSetupError, MOUNTED_BOW_INPUT, playMountedBow } from './ledge
 
 export const DEMO_SCENARIOS = 'bukkit/src/test/demo/scenarios'
 export const OVERWORLD_KEY = 'minecraft:overworld'
-export const DEMO_OVERWORLD = 'iris:adapt_demo'
+export const FLAT_SITE = 'flat'
 export const NETHER = 'minecraft:the_nether'
 export const PLAYER_EYE_HEIGHT = 1.62
 export const PRE_SETTLE_TICKS = 20
@@ -101,8 +101,7 @@ export function clientPathSupported(path) {
 export const fillNames = (text, actor, opponent = '') => String(text).replaceAll('{actor}', actor).replaceAll('{opponent}', opponent)
 
 export function scenarioWorld(scenario) {
-  const world = scenario.world ?? DEMO_OVERWORLD
-  return world === DEMO_OVERWORLD ? OVERWORLD_KEY : world
+  return scenario.world ?? OVERWORLD_KEY
 }
 
 /** Why the scenario cannot run on mineflayer; empty when it can. */
@@ -445,61 +444,25 @@ export function runTemplate(operator, template, names) {
   return operator.run(`/function ${LONG_COMMAND_NAMESPACE}:${functionName(template)}${macroArgs(template, names)}`)
 }
 
-const stages = new WeakMap()
-const PLATE_ATTEMPTS = 3
+const stages = new WeakSet()
 
-const overworldSite = plate => {
-  const [x, z] = String(plate || '3072,3072').split(',').map(Number)
-  return { x, z }
-}
-
-/** The plate site for a searched world: the cached one, or a fresh `demo locate` result, which is then cached. */
-async function locateSite(context, operator, world, current) {
-  let site = current.sites?.[world]
-  // a cold nether search walks about 1800 candidate columns and can take a few minutes on a busy host
-  const deadline = Date.now() + 300000
-  while (!site) {
-    const reply = await operator.run('/adaptqa demo locate 1536 64')
-    const found = /ADAPT_QA DEMO LOCATE (-?\d+) (-?\d+) (\S+)/.exec(reply)
-    if (found) site = { x: Number(found[1]), z: Number(found[2]) }
-    else if (!reply.includes('PENDING') || Date.now() > deadline) throw new Error(`Plate search in ${world} failed: ${reply.trim()}`)
-    else await context.sleep(1000)
-  }
-  current.sites = { ...current.sites, [world]: site }
-  return site
-}
-
-/** Prepares the demo world and plate the scenario plays on (once per world per server); returns the plate origin. */
-export async function ensureStage(context, operator, world, { plate = process.env.ADAPT_PROOF_PLATE } = {}) {
-  const current = stages.get(context) ?? { world: null, origins: {} }
-  stages.set(context, current)
-  if (current.world === world && current.origins[world]) return current.origins[world]
-  // the fixture leaves its plate the moment it changes world; a failed switch must not leave the old origin cached
-  current.world = null
-  const worldReply = await operator.run(`/adaptqa demo world ${world}`)
-  if (!worldReply.includes(`ADAPT_QA DEMO WORLD ${world}`)) {
-    const error = new Error(`World ${world} is not available: ${worldReply.trim()}`)
+/**
+ * Activates the fixture's reserved flat site the scenarios build their sets on (once per server). It is an overworld
+ * site, so a scenario in another world is blocked.
+ */
+export async function ensureStage(context, operator, world) {
+  if (world !== OVERWORLD_KEY) {
+    const error = new Error(`World ${world} has no flat site; the ledger runs overworld scenarios only`)
     error.blocked = true
     throw error
   }
-  // demo world turns command feedback off for filming; the operator is a player, so assert commands need it back on.
+  if (stages.has(context)) return
+  const reply = await operator.run(`/adaptqa demo site ${FLAT_SITE}`, { timeoutMs: 60000 })
+  if (!reply.includes(`ADAPT_QA DEMO SITE ${FLAT_SITE}`)) throw new Error(`Site ${FLAT_SITE} failed: ${String(reply ?? '').trim()}`)
+  // the site switch turns command feedback off for filming; the operator is a player, so assert commands need it back on.
   const feedback = await operator.run(`/execute in ${world} run gamerule minecraft:send_command_feedback true`)
   if (/Unknown|Incorrect/.test(feedback)) await operator.run(`/execute in ${world} run gamerule sendCommandFeedback true`)
-  const located = world !== OVERWORLD_KEY
-  let plated = null
-  for (let attempt = 1; !plated; attempt++) {
-    const site = located ? await locateSite(context, operator, world, current) : overworldSite(plate)
-    const reply = await operator.run(`/adaptqa demo plate ${site.x} ${site.z}`, { timeoutMs: 60000 })
-    plated = /ADAPT_QA DEMO PLATE (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/.exec(reply)
-    if (plated) break
-    // a cached search site can go bad (a plate that failed there once); search again rather than fail every later take
-    if (located) current.sites = { ...current.sites, [world]: undefined }
-    if (!located || attempt >= PLATE_ATTEMPTS) throw new Error(`Plate in ${world} at ${site.x} ${site.z} failed: ${String(reply ?? '').trim()}`)
-  }
-  const origin = { x: Number(plated[1]), y: Number(plated[2]), z: Number(plated[3]) }
-  current.world = world
-  current.origins[world] = origin
-  return origin
+  stages.add(context)
 }
 
 const UNTARGETED = /^(air|cave_air|void_air|water|lava|light|bubble_column)$/
@@ -1143,27 +1106,35 @@ export function inWorld(operator, world, actorName) {
   return { ...operator, run: (text, options) => operator.run(scoped(text), options) }
 }
 
-const PLATE_REACH = 96
+const SET_REACH = 96
 const SPREAD_REACH = 320
 const START_MARGIN = 32
 
-/** The actor start a `demo set` reply names ({ x, y, z, yaw, pitch }), or null when the reply carries none. */
-export function setActorPose(reply) {
+function setReplyBody(reply) {
   const found = /ADAPT_QA DEMO SET \S+ (\{.*\})/.exec(String(reply ?? ''))
   if (!found) return null
-  try {
-    const actor = JSON.parse(found[1])?.actor
-    return Number.isFinite(actor?.x) && Number.isFinite(actor?.z) ? actor : null
-  } catch { return null }
+  try { return JSON.parse(found[1]) } catch { return null }
+}
+
+/** The actor start a `demo set` reply names ({ x, y, z, yaw, pitch }), or null when the reply carries none. */
+export function setActorPose(reply) {
+  const actor = setReplyBody(reply)?.actor
+  return Number.isFinite(actor?.x) && Number.isFinite(actor?.z) ? actor : null
+}
+
+/** The set's origin a `demo set` reply names ({ x, y, z }), or null when the reply carries none. */
+export function setOrigin(reply) {
+  const origin = setReplyBody(reply)?.origin
+  return Number.isFinite(origin?.x) && Number.isFinite(origin?.y) && Number.isFinite(origin?.z) ? { x: origin.x, y: origin.y, z: origin.z } : null
 }
 
 /**
- * How far from the plate origin the actor may stand once set up: 96 blocks, 320 when a pre spreads the actor out to a
+ * How far from the set origin the actor may stand once set up: 96 blocks, 320 when a pre spreads the actor out to a
  * structure, and never less than the set's own actor start plus a margin, since some sets start the actor at a structure
- * far past the plate.
+ * far past the origin.
  */
-export function plateReach(scenario, setReply, origin) {
-  const base = (scenario.pre ?? []).some(command => /spreadplayers/.test(command)) ? SPREAD_REACH : PLATE_REACH
+export function setReach(scenario, setReply, origin) {
+  const base = (scenario.pre ?? []).some(command => /spreadplayers/.test(command)) ? SPREAD_REACH : SET_REACH
   const pose = setActorPose(setReply)
   if (!pose) return base
   return Math.max(base, Math.hypot(pose.x - origin.x, pose.z - origin.z) + START_MARGIN)
@@ -1186,10 +1157,11 @@ export async function runScenario(ctx, scenario, { actor = ctx.actor, opponent =
     const conditions = longConditionAsserts(scenario)
     if (long.length || conditions.length) await installLongCommands(ctx.context, operator, long, conditions)
     const world = scenarioWorld(scenario)
-    origin = await ensureStage(ctx.context, operator, world)
+    await ensureStage(ctx.context, operator, world)
     const staged = inWorld(operator, world, names.actor)
-    const setReply = await operator.run(`/adaptqa demo set ${scenario.set}`, { timeoutMs: 60000 })
-    if (!setReply.includes('ADAPT_QA DEMO SET ')) throw new Error(`Set ${scenario.set} failed: ${setReply.trim()}`)
+    const setReply = await operator.run(`/adaptqa demo set ${scenario.set} ${FLAT_SITE}`, { timeoutMs: 60000 })
+    origin = setOrigin(setReply)
+    if (!origin) throw new Error(`Set ${scenario.set} failed: ${setReply.trim()}`)
     await operator.run(`/adaptqa demo actor ${names.actor}`)
     if (scenario.opponent) await operator.run(`/adaptqa demo actor ${names.opponent} opponent`)
     else if (names.opponent) await operator.run(`/adaptqa demo park ${names.opponent}`)
@@ -1207,9 +1179,9 @@ export async function runScenario(ctx, scenario, { actor = ctx.actor, opponent =
     if (scenario.opponent) await operator.run(`/adaptqa demo sync ${names.opponent}`)
     const failures = transcript.filter(line => /ADAPT_QA ERROR|Unknown or incomplete command|Incorrect argument/.test(line.reply))
     if (failures.length) return { status: 'fail', reason: 'setup command refused', failures, asserts: [], marks, ticks: 0, transcript, origin }
-    const reach = plateReach(scenario, setReply, origin)
+    const reach = setReach(scenario, setReply, origin)
     await ctx.context.waitUntil(() => actor.bot.entity?.position && Math.hypot(actor.bot.entity.position.x - origin.x, actor.bot.entity.position.z - origin.z) < reach,
-      { label: 'actor on the plate', timeoutMs: 15000 })
+      { label: 'actor at the set', timeoutMs: 15000 })
     await actor.bot.waitForChunksToLoad?.()
     await clock.wait(PRE_SETTLE_TICKS)
     await look(actor.bot, NUDGE_YAW, NUDGE_PITCH)

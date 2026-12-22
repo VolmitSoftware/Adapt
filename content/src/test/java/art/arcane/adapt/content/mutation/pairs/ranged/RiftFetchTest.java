@@ -36,7 +36,7 @@ class RiftFetchTest {
     bench = new SignatureBench(data, List.of(SkillRanged.class, SkillRift.class));
     archery = new Archery(bench);
     bench.world.set(GROUND, FakeBlockState.of("stone"));
-    bench.world.dropItem(new Vec3(0.5D, SignatureBench.Y, 10.5D), new FakeItem(DIRT, 12));
+    bench.world.dropItem(new Vec3(0.5D, SignatureBench.Y, 10.5D), new FakeItem(DIRT, 20));
   }
 
   @AfterEach
@@ -53,8 +53,8 @@ class RiftFetchTest {
     archery.hitBlock(archery.loose(), GROUND, BlockFace.UP);
     bench.advance(5);
 
-    assertThat(bench.player.enderChest().contains(DIRT, 8)).isTrue();
-    assertThat(bench.player.enderChest().contains(DIRT, 9)).isFalse();
+    assertThat(bench.player.enderChest().contains(DIRT, 16)).isTrue();
+    assertThat(bench.player.enderChest().contains(DIRT, 17)).isFalse();
   }
 
   @Test
@@ -66,7 +66,7 @@ class RiftFetchTest {
     archery.hitBlock(archery.loose(), GROUND, BlockFace.UP);
     bench.advance(5);
 
-    assertThat(bench.player.enderChest().contains(DIRT, 12)).isTrue();
+    assertThat(bench.player.enderChest().contains(DIRT, 20)).isTrue();
   }
 
   @Test

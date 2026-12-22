@@ -1,0 +1,287 @@
+{
+  "level_up": {
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "observer",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24",
+      "adaptqa demo walkin luZ 0.5 0 -5.8 minecraft:zombie {Health:5f,attributes:[{id:\\\"minecraft:attack_damage\\\",base:0d}]}"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 7,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:luZ",
+          "within": 5.3
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "spar",
+        "target": "tag:luZ",
+        "swings": 1,
+        "range": [
+          2.37,
+          3.07
+        ],
+        "gap": [
+          13,
+          16
+        ],
+        "trigger": 1,
+        "timeout": 80
+      },
+      {
+        "verb": "idle",
+        "ticks": 15
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 16,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "tripod",
+      "x": 4.298,
+      "y": 2.1,
+      "z": 0.987,
+      "yaw": 86.714,
+      "pitch": 12.592,
+      "fit": 2.0
+    },
+    "levelUp": {
+      "skill": "adapt:hunter",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} unless entity @e[tag=luZ,distance=..16]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "text": "one swing finishes the wounded zombie"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "hunter"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "at": "result",
+        "text": "the XP for that kill carries Hunter from under the rank 15 line to over it"
+      }
+    ],
+    "expect": {
+      "visual": "In the plains the actor meets a limping zombie and kills it with one swing; the kill crosses into Hunter rank 15 and the level-up plays round them while they glance up at it."
+    }
+  },
+  "masterwork": {
+    "site": "meadow-plains",
+    "view": "home",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill hunter 20 player={actor}",
+      "adaptqa proof masterwork {actor} hunter off mw"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 24"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 12
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:hunter",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 11
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        0.5,
+        1.62,
+        -1.5
+      ]
+    },
+    "settle": 110,
+    "length": "the Masterwork sits three pages deep in the menu (skills, Hunter, Masterwork) and is armed then confirmed",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "☠ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Hunter"
+      }
+    ],
+    "expect": {
+      "visual": "Standing in the plains, the actor opens the skills menu, picks Hunter, arms Masterwork and confirms it; the page turns to Masterworked under the Masterworked Hunter toast and the pointer moves up to the perk it grants."
+    }
+  }
+}

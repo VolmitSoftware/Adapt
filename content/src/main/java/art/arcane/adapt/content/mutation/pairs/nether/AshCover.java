@@ -55,11 +55,13 @@ public final class AshCover extends PairAbility<AshCover.Config> {
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityTargetEvent e) {
-    if (covered.isEmpty() || !(e.target() instanceof PlayerRef player) || !SHOOTERS.contains(e.entity().type())) {
+    if (e.isCancelled() || !(e.target() instanceof PlayerRef player) || !SHOOTERS.contains(e.entity().type())) {
       return;
     }
     Long until = covered.get(player.uuid());
     if (until != null && until >= System.currentTimeMillis()) {
+      e.setCancelled(true);
+    } else if (player.isSneaking() && getActiveLevel(player) > 0 && fire(player, null, player.location(), false)) {
       e.setCancelled(true);
     }
   }
@@ -91,10 +93,10 @@ public final class AshCover extends PairAbility<AshCover.Config> {
     return Outcome.lasting(player, (int) (millis / 50L));
   }
 
-  @ConfigDescription("Surviving a ghast fireball hides you from ghasts and blazes for a few seconds.")
+  @ConfigDescription("Stay crouched when a ghast or blaze spots you to disappear in a cloud of ash. Surviving a ghast fireball also hides you from both.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long ghasts and blazes lose sight of you, in milliseconds, at levels 1, 2 and 3.", impact = "Higher values hide you longer.")
-    long[] coverMillisByLevel = {2000L, 3000L, 4000L};
+    long[] coverMillisByLevel = {4000L, 6000L, 8000L};
     @ConfigDoc(value = "How far away ghasts and blazes already after you drop you, in blocks.", impact = "Higher values shake off shooters further away.")
     double loseSightRange = 48D;
     @ConfigDoc(value = "Radius of the ash cloud in blocks, where the cloud is a real volume that blocks sight.", impact = "Higher values hide you in a wider cloud.")

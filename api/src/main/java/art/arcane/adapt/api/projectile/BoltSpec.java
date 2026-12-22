@@ -15,13 +15,13 @@ import java.util.function.Predicate;
  * surface at a shallow angle. {@code waterDrag} replaces the in-water drag per tick, below 0 for the vanilla arrow
  * drag. {@code bounceOn} limits {@code bounces} to the blocks it accepts, null for any block. {@code keepLook} keeps
  * an adopted arrow's potion colour and model. {@code inheritMotion} adds that share of the shooter's (or its
- * vehicle's) velocity to the launch.
+ * vehicle's) velocity to the launch. {@code shows} is the item a bolt is drawn as, null for the style's own look.
  */
 @ApiStatus.Experimental
 public record BoltSpec(Id style, double gravity, double drag, int bounces, int pierce, double damage, boolean pins,
                        int lifetimeTicks, @Nullable Id trail, @Nullable Consumer<BoltHit> onHit, int waterSkips,
                        double waterDrag, @Nullable Predicate<BlockRef> bounceOn, boolean keepLook,
-                       double inheritMotion) {
+                       double inheritMotion, @Nullable Id shows) {
   public BoltSpec {
     Objects.requireNonNull(style, "style");
   }
@@ -46,6 +46,7 @@ public record BoltSpec(Id style, double gravity, double drag, int bounces, int p
     private Predicate<BlockRef> bounceOn;
     private boolean keepLook;
     private double inheritMotion;
+    private Id shows;
 
     private Builder(Id style) {
       this.style = Objects.requireNonNull(style, "style");
@@ -121,9 +122,15 @@ public record BoltSpec(Id style, double gravity, double drag, int bounces, int p
       return this;
     }
 
+    /** Draws the bolt as {@code item} in flight in place of its style's arrow. */
+    public Builder shows(Id item) {
+      this.shows = item;
+      return this;
+    }
+
     public BoltSpec build() {
       return new BoltSpec(style, gravity, drag, bounces, pierce, damage, pins, lifetimeTicks, trail, onHit, waterSkips,
-          waterDrag, bounceOn, keepLook, inheritMotion);
+          waterDrag, bounceOn, keepLook, inheritMotion, shows);
     }
   }
 }

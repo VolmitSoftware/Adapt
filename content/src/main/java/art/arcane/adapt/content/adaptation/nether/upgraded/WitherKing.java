@@ -1,9 +1,20 @@
 package art.arcane.adapt.content.adaptation.nether.upgraded;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.ReceiveCancelledEvents;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -15,6 +26,10 @@ import art.arcane.adapt.content.adaptation.nether.NetherSkullYeet;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherHarvest;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherResist;
 import art.arcane.adapt.content.adaptation.nether.NetherWitherWard;
+import art.arcane.adapt.content.skill.NetherDeclarations;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.GameMode;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -25,10 +40,17 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.event.entity.EntityExplodeEvent;
 import art.arcane.adapt.platform.event.entity.EntityRemoveEvent;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiConsumer;
 
 /**
  * Skull Toss, Wither Resistance and Wither Harvest fused: wither skeleton skulls are thrown as wither skulls, wither
@@ -37,11 +59,19 @@ import java.util.concurrent.ThreadLocalRandom;
 public class WitherKing extends SkillUpgrade<WitherKing.Config> {
   public static final Id ID = Id.adapt("nether/upgrade/wither_king");
 
+  private static final Map<Id, BiConsumer<PlayerRef, EntityRef>> THROWN = new ConcurrentHashMap<>();
+
   private final NetherSkullToss toss = new NetherSkullToss(this);
   private final NetherWitherWard ward = new NetherWitherWard(this, this::fx, cooldowns());
+  private final Map<UUID, Long> freeUntil = playerState();
 
   public WitherKing() {
     super(ID);
+    toss.onLaunch((PlayerRef thrower, EntityRef skull) -> {
+      for (BiConsumer<PlayerRef, EntityRef> listener : THROWN.values()) {
+        listener.accept(thrower, skull);
+      }
+    });
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("wither_skeleton_skull"));
   }
@@ -66,10 +96,104 @@ public class WitherKing extends SkillUpgrade<WitherKing.Config> {
       return;
     }
     withAdaptedPlayer(p, () -> {
-      if (toss.toss(e, p, getSkullCooldownMillis(getLevel(p)), getConfig().xpPerSkull)) {
+      boolean free = freeThrowHeld(p);
+      if (toss.toss(e, p, getSkullCooldownMillis(getLevel(p)), getConfig().xpPerSkull, free)) {
+        if (free) {
+          freeUntil.remove(p.uuid());
+        }
         cue(p, MutationCue.FIGHT);
       }
     });
+  }
+
+  /**
+   * Calls {@code listener} after each Wither King skull launches, with the skull in flight, replacing an earlier
+   * listener under {@code source}.
+   */
+  public static Subscription onThrown(Id source, BiConsumer<PlayerRef, EntityRef> listener) {
+    THROWN.put(source, listener);
+    return () -> THROWN.remove(source, listener);
+  }
+
+  /** Whether the player's skull throw cooldown has run out. */
+  public boolean ready(PlayerRef p) {
+    return toss.ready(p, getSkullCooldownMillis(getLevel(p)));
+  }
+
+  /** Starts the player's skull throw cooldown as if they had just thrown. */
+  public void markThrown(PlayerRef p) {
+    toss.markThrown(p, getSkullCooldownMillis(getLevel(p)));
+  }
+
+  /** The player's next throw before {@code untilMillis} spends no skull and ignores the cooldown. */
+  public void freeThrow(PlayerRef player, long untilMillis) {
+    freeUntil.put(player.uuid(), untilMillis);
+  }
+
+  private boolean freeThrowHeld(PlayerRef p) {
+    Long until = freeUntil.get(p.uuid());
+    if (until == null) {
+      return false;
+    }
+    if (System.currentTimeMillis() > until) {
+      freeUntil.remove(p.uuid());
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Throws the player's skull from their eye now, honouring the cooldown and blast rules; a {@code conjured} skull costs
+   * nothing, otherwise one wither skeleton skull is taken from the inventory. Null when on cooldown, not owned or out of
+   * skulls.
+   */
+  public @Nullable EntityRef throwFrom(PlayerRef player, boolean conjured) {
+    if (!isEnabled() || getActiveLevel(player) <= 0) {
+      return null;
+    }
+    long cooldownMillis = getSkullCooldownMillis(getLevel(player));
+    if (!toss.ready(player, cooldownMillis) || !conjured && !spendSkull(player)) {
+      return null;
+    }
+    toss.markThrown(player, cooldownMillis);
+    EntityRef skull = toss.throwNow(player, getConfig().xpPerSkull);
+    if (skull != null) {
+      cue(player, MutationCue.FIGHT);
+    }
+    return skull;
+  }
+
+  private boolean spendSkull(PlayerRef player) {
+    if (player.gameMode() == GameMode.CREATIVE) {
+      return true;
+    }
+    for (int slot = 0; slot < player.inventory().size(); slot++) {
+      ItemRef item = player.inventory().item(slot);
+      if (item != null && !item.isEmpty() && item.type().equals(NetherSkullToss.WITHER_SKELETON_SKULL)) {
+        int found = slot;
+        return payItemCost(player, "skull", AdaptApi.platform().host().items().create(NetherSkullToss.WITHER_SKELETON_SKULL),
+            1, () -> {
+              item.setAmount(item.amount() - 1);
+              player.inventory().setItem(found, item);
+              return true;
+            });
+      }
+    }
+    return false;
+  }
+
+  /** Wither King's skull look flying from {@code from} into {@code target}, with no skull and no blast. */
+  public static void skullFx(Adaptation<?> owner, PlayerRef player, Loc from, LivingRef target) {
+    Loc at = target.location().add(0D, target.height() * 0.5D, 0D);
+    Fx.now(owner, from, FxPriority.COMBAT, FxKind.AESTHETIC, player)
+        .line(Particles.SOUL_FIRE_FLAME, at.x(), at.y(), at.z(), 12);
+    Fx.cue(owner, at, new FxCue(NetherDeclarations.Cues.SKULL_IMPACT, FxArgs.builder()
+            .vector("velocity", at.position().subtract(from.position()).normalize())
+            .flag("block", false)
+            .number("radius", 0D)
+            .build()), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .particle(Particles.SOUL, 8, 0D, 0D, 0D, 0.4D, 0.04D)
+        .sound(Sounds.ENTITY_WITHER_SHOOT, 0.6F, 1.2F));
   }
 
   @Handle(priority = EventPriority.LOWEST)

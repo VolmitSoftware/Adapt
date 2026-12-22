@@ -25,8 +25,11 @@ public abstract class RecallKit<C extends PairAbility.Config> extends PairAbilit
     requires(SecondChance.ID);
   }
 
-  /** Where the player stood when the recall began, the mark it takes them to, and when each was. */
-  public record Recall(Loc departure, Loc mark, long castAt, long markAt) {
+  /**
+   * Where the player stood when the recall began, the mark it takes them to, and when each was; {@code deathSave} is
+   * true when a killing blow spent the rewind rather than the player.
+   */
+  public record Recall(Loc departure, Loc mark, long castAt, long markAt, boolean deathSave) {
     /** True when {@code at} falls between the mark and the cast. */
     public boolean rewound(long at) {
       return at >= markAt && at <= castAt;
@@ -51,7 +54,7 @@ public abstract class RecallKit<C extends PairAbility.Config> extends PairAbilit
     if (rewind != null) {
       triggerHook = rewind.observe((player, path, landed) -> {
         if (getActiveLevel(player) > 0) {
-          Recall recall = new Recall(path.departure(), path.mark(), path.castAt(), path.markAt());
+          Recall recall = new Recall(path.departure(), path.mark(), path.castAt(), path.markAt(), path.deathSave());
           if (landed) {
             arrived(player, recall);
           } else {

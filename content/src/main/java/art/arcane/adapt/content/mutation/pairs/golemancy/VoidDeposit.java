@@ -109,6 +109,6 @@ public final class VoidDeposit extends PairAbility<VoidDeposit.Config> {
   @ConfigDescription("Golems whose home chest is an ender chest deliver into your own ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Most golems that deliver into your ender chest at levels 1, 2 and 3.", impact = "Higher values let more golems use it.")
-    int[] golemsByLevel = {1, 2, 3};
+    int[] golemsByLevel = {2, 4, 6};
   }
 }

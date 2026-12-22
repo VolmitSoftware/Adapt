@@ -103,7 +103,7 @@ public final class FortuneAnglers extends PairAbility<FortuneAnglers.Config> {
     @ConfigDoc(value = "Share of your Fisher's Fantasy chance the golem rolls at levels 1, 2 and 3.", impact = "Higher values give more extra catches.")
     double[] shareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "How much shorter the golem waits for a bite with Fish Whisperer at levels 1, 2 and 3.", impact = "Higher values fish faster.")
-    double[] shorterWaitByLevel = {0.1D, 0.2D, 0.3D};
+    double[] shorterWaitByLevel = {0.15D, 0.3D, 0.45D};
     @ConfigDoc(value = "Chance per Fisher's Fantasy level of one extra catch.", impact = "Higher values give more extra catches.")
     double chancePerFantasyLevel = 0.08D;
   }

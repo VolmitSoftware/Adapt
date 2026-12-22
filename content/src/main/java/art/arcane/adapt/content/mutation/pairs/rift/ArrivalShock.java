@@ -24,8 +24,8 @@ import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 
 /**
- * Rift leading Kinetics, first ability: a pearl landing throws the mobs around you as Windburst does and braces you as
- * Quake Guard does.
+ * Blink at a sprint or land an ender pearl to throw nearby mobs back and brace yourself against knockback and
+ * falls.
  */
 public final class ArrivalShock extends PairAbility<ArrivalShock.Config> {
   private final KineticsShockwave shockwave = new KineticsShockwave(this);
@@ -44,7 +44,7 @@ public final class ArrivalShock extends PairAbility<ArrivalShock.Config> {
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerTeleportEvent e) {
     PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !RiftMoves.isPearl(e)) {
+    if (getActiveLevel(player) <= 0 || !(RiftMoves.isPearl(e) || (RiftBlinkShifts.blinked(e) && player.isSprinting()))) {
       return;
     }
     RiftArrivals.afterArrival(e, (RiftArrivals.Arrival arrival) -> fire(player, null, player.location(), false));
@@ -74,7 +74,7 @@ public final class ArrivalShock extends PairAbility<ArrivalShock.Config> {
     }
   }
 
-  @ConfigDescription("A pearl landing throws the mobs around you and braces you for a few seconds.")
+  @ConfigDescription("Blink at a sprint or land an ender pearl to throw nearby mobs back and brace yourself against knockback and falls.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Reach of the burst in blocks at levels 1, 2 and 3.", impact = "Higher values throw mobs from farther away.")
     double[] radiusByLevel = {3D, 4D, 4D};

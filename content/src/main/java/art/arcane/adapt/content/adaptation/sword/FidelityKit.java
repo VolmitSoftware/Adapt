@@ -2,12 +2,14 @@ package art.arcane.adapt.content.adaptation.sword;
 
 import art.arcane.adapt.api.projectile.BoltPort;
 import art.arcane.adapt.api.projectile.BoltSpec;
+import art.arcane.adapt.api.viewer.GlowLayer;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.viewer.MarkPort;
 import art.arcane.adapt.api.viewer.MarkStyle;
 import art.arcane.adapt.api.viewer.ScreenFx;
 import art.arcane.adapt.api.viewer.ScreenPort;
+import art.arcane.adapt.api.viewer.ViewerGlowPort;
 import art.arcane.adapt.api.world.FlyInPort;
 import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.world.ShockPort;
@@ -48,7 +50,10 @@ public final class FidelityKit {
         && port.show(entity, LayerSpec.of(layer).item(item).value(value).forTicks(Math.max(0, ticks)));
   }
 
-  /** A static layer on {@code entity} only {@code viewer} sees. */
+  /**
+   * A static layer on {@code entity} only {@code viewer} sees: the look for a state only its owner should know, such as
+   * charges left or a buffer's fill. Give it {@code ticks} or {@link #hide} it when the state ends.
+   */
   public static boolean privateLayer(EntityRef entity, Id layer, PlayerRef viewer, @Nullable Rgb tint, int value,
                                      int ticks) {
     LayerPort port = LayerPort.current();
@@ -64,6 +69,14 @@ public final class FidelityKit {
     if (port.available()) {
       port.hide(entity, layer);
     }
+  }
+
+  /**
+   * {@code target} glows for {@code viewer} alone for {@code ticks}, in the exact colour where their client draws
+   * outlines. False where private glow is unavailable; there is no public Glowing fallback.
+   */
+  public static boolean privateGlow(GlowLayer layer, PlayerRef viewer, EntityRef target, Rgb color, int ticks) {
+    return ViewerGlowPort.current().setFor(layer, target, viewer, color, ticks);
   }
 
   /** An outline on {@code target} only {@code viewer} sees. */

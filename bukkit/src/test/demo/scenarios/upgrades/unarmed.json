@@ -1,83 +1,164 @@
 {
   "adapt:unarmed/upgrade/titan_fists": {
-    "set": "unarmed-lane",
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
     "level": 5,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill unarmed 30 player={actor}",
       "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} unarmed brewing",
-      "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 5"
+      "adaptqa demo learn {actor} adapt:unarmed/upgrade/titan_fists 3"
     ],
     "pre": [
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..12] run attribute @s minecraft:movement_speed base set 0"
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
+      "execute as {actor} at @s run fill ~-1 ~ ~-6 ~1 ~ ~-6 minecraft:hay_block",
+      "execute as {actor} at @s run fill ~-1 ~1 ~-6 ~0 ~1 ~-6 minecraft:hay_block",
+      "execute as {actor} at @s run fill ~-1 ~ ~-7 ~0 ~ ~-7 minecraft:hay_block"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -3.5
+      ]
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.0,
-          -6.5
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
         "verb": "press",
         "hold": [
-          "forward",
-          "sprint"
+          "forward"
         ],
-        "ticks": 24
+        "ticks": 13
       },
       {
-        "verb": "wait",
-        "ticks": 18
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          1.5,
+          -3.5
+        ],
+        "aimError": 2,
+        "style": "pursuit",
+        "ticks": 9
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 60
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -3.5
+        ],
+        "aimError": 2,
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0,
+          0.6,
+          -4.2
+        ],
+        "style": "pursuit",
+        "ticks": 9
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -1 0 -5 1 1 -4 minecraft:hay_block",
+        "op": "became",
+        "pattern": "count=[0-5] ",
+        "at": "result",
+        "text": "two single taps of a bare fist knock two hay bales out of the stack; a plain tap on a bale breaks nothing",
+        "control": true
       }
     ],
     "expect": {
-      "visual": "A sprinting punch hits the zombie hard and shoves it away with a burst."
-    },
-    "maxTicks": 170,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "unarmed.titan-fists.hits"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the bare-fist punch lands as a Titan Fists hit"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "unarmed.titan-fists.sprint-punches"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the sprinting punch breaks through as a sprint punch"
-      }
-    ]
+      "visual": "The actor walks up to a hay stack in the meadow and taps it twice with a bare fist; each tap pops a whole bale out of the stack at once."
+    }
   },
   "adapt:unarmed/upgrade/unbroken_combo": {
-    "set": "unarmed-dummy",
+    "site": "meadow-birch",
+    "view": "valley",
+    "shot": "both",
+    "set": "arena",
     "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill unarmed 30 player={actor}",
@@ -86,81 +167,83 @@
       "adaptqa demo learn {actor} adapt:unarmed/upgrade/unbroken_combo 1"
     ],
     "pre": [
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run attribute @s minecraft:max_health base set 500",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..8] run data merge entity @s {NoAI:1b,Health:500.0f}"
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
+      "adaptqa demo walkin ubZ 0.5 0 -7.0 minecraft:zombie {Health:40f,equipment:{mainhand:{id:\"minecraft:iron_sword\",count:1,components:{\"minecraft:attribute_modifiers\":[]}}},drop_chances:{mainhand:2.0f},attributes:[{id:\"minecraft:max_health\",base:40d},{id:\"minecraft:attack_damage\",base:0d}]}"
     ],
+    "subject": {
+      "target": "tag:ubZ"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "length": "six combo punches have to land before the crouched finisher, each 12 to 16 ticks apart for the hit cooldown",
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.2,
-          -2.0
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
       },
       {
-        "verb": "click",
-        "key": "attack"
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:ubZ",
+          "within": 7
+        },
+        "timeout": 50
       },
       {
-        "verb": "wait",
-        "ticks": 12
+        "verb": "approach",
+        "target": "tag:ubZ",
+        "stop": 3.0
       },
       {
-        "verb": "click",
-        "key": "attack"
+        "verb": "spar",
+        "target": "tag:ubZ",
+        "swings": 6,
+        "range": [
+          2.2,
+          3.0
+        ],
+        "gap": [
+          12,
+          16
+        ],
+        "trigger": 0,
+        "timeout": 120
       },
       {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 20
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 30
+        "ticks": 14
       },
       {
-        "verb": "wait",
+        "verb": "idle",
         "ticks": 3
       },
       {
@@ -168,128 +251,225 @@
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.2,
+          -2.2
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 260,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=ubZ,limit=1] mainhand",
+        "op": "became",
+        "pattern": "\"mainhand\":null",
+        "at": "result",
+        "text": "the crouched punch at full stacks spends the combo and knocks the sword out of the zombie hand; plain punches never disarm",
+        "control": true
       }
     ],
     "expect": {
-      "visual": "Six punches build the combo, then a sneaking punch spends it in one finishing blow."
-    },
-    "maxTicks": 220,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "unarmed.unbroken-combo.combo-hits"
-        ],
-        "op": "delta>=",
-        "value": 6,
-        "text": "six punches build the combo to its full stacks"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "unarmed.unbroken-combo.finishers"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the sneaking punch at full stacks lands as a finisher"
-      }
-    ]
+      "visual": "The actor works a big sword-carrying zombie over with six punches, the combo meter filling and the zombie slowing under blue pressure points, then crouches and lands the finisher: a heavy crit burst and the sword flies out of its hand."
+    }
   },
   "adapt:unarmed/upgrade/seismic_throw": {
-    "set": "unarmed-throw",
-    "level": 5,
+    "site": "meadow-birch",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill unarmed 30 player={actor}",
       "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} unarmed brewing",
-      "adaptqa demo learn {actor} adapt:unarmed/upgrade/seismic_throw 5"
+      "adaptqa demo learn {actor} adapt:unarmed/upgrade/seismic_throw 1"
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.1 with minecraft:bread 9",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_log 12",
+      "adaptqa demo walkin stA 0.5 0 -6.0 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}",
+      "adaptqa demo walkin stB -1.5 0 -11.0 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}",
+      "adaptqa demo walkin stC 2.5 0 -12.0 minecraft:zombie {attributes:[{id:\"minecraft:attack_damage\",base:0d}]}"
+    ],
+    "subject": {
+      "target": "tag:stB"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:stA"
+      },
+      {
+        "target": "tag:stC"
+      }
     ],
     "camera": {
-      "x": 9.5,
-      "y": 3.5,
-      "z": 2.0,
-      "yaw": 90,
-      "pitch": 12
+      "mode": "pan",
+      "fit": 4,
+      "angle": -70
     },
-    "pre": [
-      "execute at {actor} run summon minecraft:zombie ~ ~ ~4 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b}",
-      "execute at {actor} run summon minecraft:zombie ~2.5 ~ ~5 {equipment:{head:{id:\"minecraft:leather_helmet\",count:1}},NoAI:1b,Silent:1b}",
-      "execute at {actor} as @e[type=minecraft:zombie,distance=..14] run attribute @s minecraft:movement_speed base set 0"
-    ],
+    "control": {
+      "expect": "absent"
+    },
+    "length": "the grab waits for the first zombie in reach and the slam waits for the other two to close within eight blocks",
+    "downward": "the slam is aimed at the grass a few blocks ahead so the thrown zombie comes down among the others instead of sailing past them",
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          1.2,
-          -2.0
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 9
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:stA",
+          "within": 7
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "approach",
+        "target": "tag:stA",
+        "stop": 3.0
+      },
+      {
+        "verb": "track",
+        "target": "tag:stA",
+        "ticks": 10,
+        "lag": 3,
+        "wait": false
+      },
+      {
+        "verb": "waitFor",
+        "crosshair": "entity",
+        "timeout": 10
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 30
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
+        "ticks": 60
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 14
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:stB",
+          "within": 8
+        },
+        "timeout": 12
       },
       {
         "verb": "look",
-        "yaw": 0,
-        "pitch": -8
+        "yaw": 182,
+        "pitch": 60
       },
       {
-        "verb": "wait",
-        "ticks": 110
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 3,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 220,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity @e[tag=stB,limit=1] health",
+        "op": "became",
+        "pattern": "\"health\":([0-9]|1[0-7])(\\.\\d+)?[,}]",
+        "at": "result",
+        "text": "the slammed zombie lands with a shockwave that hurts the zombie walking up behind it; a plain sneak punch never touches the second zombie",
+        "control": true
       }
     ],
     "expect": {
-      "visual": "The grabbed zombie is hurled over the player and lands with a shockwave that shakes the zombies there."
-    },
-    "maxTicks": 260,
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "unarmed.seismic-throw.throws"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the sneak grab hurls the zombie"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "unarmed.seismic-throw.mobs-shaken"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the landing shockwave shakes the zombies around it"
-      }
-    ]
+      "visual": "Three zombies come across the meadow; the actor grabs the first, slams it down into the grass ahead and where it lands a shockwave knocks the other two off their feet."
+    }
   }
 }

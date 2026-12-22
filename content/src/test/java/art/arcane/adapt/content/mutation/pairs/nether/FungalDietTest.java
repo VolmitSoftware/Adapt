@@ -38,18 +38,18 @@ class FungalDietTest {
 
     nether.eat("crimson_fungus");
 
-    assertThat(nether.bench.player.effect(FIRE_RESISTANCE).durationTicks()).isEqualTo(100);
+    assertThat(nether.bench.player.effect(FIRE_RESISTANCE).durationTicks()).isEqualTo(400);
   }
 
   @Test
-  void theTopLevelLastsTenSeconds() {
+  void theTopLevelLastsOneMinute() {
     nether.learn(AbilitySlot.FIRST, 3, FungalDiet.class);
     nether.bench.platform.host().effect(FIRE_RESISTANCE, EffectCategory.BENEFICIAL, false);
     nether.bench.player.setFoodLevel(6);
 
     nether.eat("warped_roots");
 
-    assertThat(nether.bench.player.effect(FIRE_RESISTANCE).durationTicks()).isEqualTo(200);
+    assertThat(nether.bench.player.effect(FIRE_RESISTANCE).durationTicks()).isEqualTo(1200);
   }
 
   @Test

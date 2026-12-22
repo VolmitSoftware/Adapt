@@ -1,122 +1,253 @@
 {
   "adapt:herbalism/bee_shepherd": {
-    "set": "herbalism-apiary", "level": 3,
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 20}, {"verb": "command", "text": "execute at {actor} run fill ~-13 ~ ~-15 ~12 ~ ~-1 minecraft:wheat[age=5] replace minecraft:wheat"}, {"verb": "command", "text": "item replace entity {actor} weapon.mainhand with minecraft:dandelion"}],
-    "beats": [
-      {"verb": "wait", "ticks": 180}
+    "site": "farm",
+    "view": "field",
+    "shot": "both",
+    "set": "herbalism-apiary",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
     ],
-    "expect": {"sound": "minecraft:entity.bee.pollinate", "particle": "happy_villager"}, "maxTicks": 300,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.bee-shepherd.bees-attracted"], "op": "delta>=", "value": 1, "text": "the held flower draws nearby bees to the player"},
-               {"probe": "snapshot", "path": ["xp", "herbalism"], "op": "delta>", "value": 0, "text": "the bee-driven crop growth pays herbalism experience"}]
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 18",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:dandelion 3",
+      "item replace entity {actor} hotbar.4 with minecraft:bone_meal 7",
+      "execute as {actor} at @s run tag @e[type=minecraft:bee,distance=..20] add apiaryBee"
+    ],
+    "subject": {
+      "target": "tag:apiaryBee"
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 196,
+        "pitch": 6
+      },
+      {
+        "verb": "glance",
+        "target": "tag:apiaryBee",
+        "hold": 10
+      },
+      {
+        "verb": "slot",
+        "index": 3
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:apiaryBee",
+          "within": 4
+        },
+        "timeout": 70
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 4
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:bee,tag=apiaryBee,distance=..3]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the bees that were working the far wheat fly in and circle the player holding the dandelion"
+      }
+    ],
+    "expect": {
+      "visual": "In the wheat field the actor spots bees working the far rows and switches to a dandelion; the bees break off, fly straight in and circle the flower in the actor's hand."
+    }
   },
   "adapt:herbalism/cobweb": {
+    "site": "workshop",
+    "view": "home",
     "set": "herbalism-workbench",
     "level": 1,
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:string 9"
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      12
     ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:string 9",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 12"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "slot",
-        "index": 0
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.6
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.35,
-          -0.05
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
+          0.9,
+          -0.5
+        ],
+        "aimError": 1
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 5
+        "verb": "idle",
+        "ticks": 4
       },
       {
-        "verb": "window",
-        "action": "list"
+        "verb": "point",
+        "containerSlot": 37,
+        "ticks": 4
       },
       {
-        "verb": "window",
+        "verb": "mouse",
         "action": "click",
-        "slot": 37
+        "button": 0
       },
       {
-        "verb": "window",
-        "action": "click",
-        "slot": 1,
+        "verb": "point",
+        "containerSlot": 1,
+        "ticks": 4
+      },
+      {
+        "verb": "mouse",
+        "action": "down",
         "button": 1
       },
       {
-        "verb": "window",
-        "action": "click",
-        "slot": 2,
+        "verb": "point",
+        "containerSlot": 2,
+        "ticks": 1
+      },
+      {
+        "verb": "point",
+        "containerSlot": 3,
+        "ticks": 1
+      },
+      {
+        "verb": "point",
+        "containerSlot": 6,
+        "ticks": 1
+      },
+      {
+        "verb": "point",
+        "containerSlot": 5,
+        "ticks": 1
+      },
+      {
+        "verb": "point",
+        "containerSlot": 4,
+        "ticks": 1
+      },
+      {
+        "verb": "point",
+        "containerSlot": 7,
+        "ticks": 1
+      },
+      {
+        "verb": "point",
+        "containerSlot": 8,
+        "ticks": 1
+      },
+      {
+        "verb": "point",
+        "containerSlot": 9,
+        "ticks": 1
+      },
+      {
+        "verb": "mouse",
+        "action": "up",
         "button": 1
       },
       {
-        "verb": "window",
-        "action": "click",
-        "slot": 3,
-        "button": 1
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 4,
-        "button": 1
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 5,
-        "button": 1
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 6,
-        "button": 1
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 7,
-        "button": 1
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 8,
-        "button": 1
-      },
-      {
-        "verb": "window",
-        "action": "click",
-        "slot": 9,
-        "button": 1
-      },
-      {
-        "verb": "wait",
-        "ticks": 5
-      },
-      {
-        "verb": "window",
-        "action": "hover",
-        "slot": 0
-      },
-      {
-        "verb": "wait",
-        "ticks": 35
+        "verb": "point",
+        "containerSlot": 0,
+        "ticks": 4
       },
       {
         "verb": "window",
@@ -124,217 +255,958 @@
         "slot": 0
       },
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "wait",
-        "ticks": 35
-      },
-      {
-        "verb": "window",
-        "action": "close"
-      },
-      {
-        "verb": "wait",
+        "verb": "idle",
         "ticks": 4
       },
       {
-        "verb": "slot",
-        "index": 8
+        "verb": "mark",
+        "name": "result"
       },
       {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 560,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:cobweb 0",
+        "op": "became",
+        "pattern": "Found [1-9]",
+        "at": "result",
+        "control": true,
+        "text": "nine string on the crafting grid make a cobweb, which vanilla has no recipe for"
       }
     ],
     "expect": {
-      "sound": "minecraft:block.wool.break",
-      "particle": "end_rod"
+      "visual": "At the porch crafting table the actor fills the grid with nine string and a cobweb appears in the result slot; a shift click drops it into the hotbar."
     },
-    "maxTicks": 459,
-    "povCapture": true,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.cobweb.cobwebs-crafted"], "op": "delta>=", "value": 1, "text": "nine string craft into a cobweb"}]
+    "length": "the recipe is laid by hand one cell at a time, since the hidden client has no recipe book; the result shows as the last cell fills"
   },
   "adapt:herbalism/compost_cascade": {
-    "set": "herbalism-compost", "level": 6,
-    "pre": ["execute at {actor} run gamerule random_tick_speed 0", "execute at {actor} run summon minecraft:item ~-1 ~0.2 ~-3 {Item:{id:\"minecraft:wheat_seeds\",count:24}}", "execute at {actor} run summon minecraft:item ~1 ~0.2 ~-3 {Item:{id:\"minecraft:wheat_seeds\",count:24}}", "execute at {actor} run summon minecraft:item ~-1 ~0.2 ~-2 {Item:{id:\"minecraft:beetroot_seeds\",count:16}}", "execute at {actor} run summon minecraft:item ~1 ~0.2 ~-2 {Item:{id:\"minecraft:wheat_seeds\",count:16}}"],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 0.85, -2.5]}],
-    "beats": [
-      {"verb": "press", "hold": ["sneak"], "ticks": 60},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 60}
+    "site": "farm",
+    "view": "field",
+    "shot": "both",
+    "set": "herbalism-compost",
+    "level": 6,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      14
     ],
-    "expect": {"sound": "minecraft:block.composter.fill", "particle": "spore_blossom_air"}, "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.compost-cascade.items-composted"], "op": "delta>=", "value": 8, "text": "one sneak use on the composter consumes the nearby dropped seeds"}]
-  },
-  "adapt:herbalism/drop_to_inventory": {
-    "set": "herbalism-wheat", "level": 1,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe"],
-    "prelude": [{"verb": "lookAt", "offset": [-1.5, 0.5, -1.5]}],
-    "beats": [
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [-0.5, 0.5, -1.5]},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [0.5, 0.5, -1.5]},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [1.5, 0.5, -1.5]},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [2.5, 0.5, -1.5]},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [2.5, 0.5, -2.5]},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [1.5, 0.5, -2.5]},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [0.5, 0.5, -2.5]},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [-0.5, 0.5, -2.5]},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [-1.5, 0.5, -2.5]},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 36}
-    ],
-    "expect": {"sound": "minecraft:block.note_block.chime", "particle": "happy_villager"}, "maxTicks": 250,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.drop-to-inv.items-caught"], "op": "delta>=", "value": 4, "text": "harvested wheat drops go straight into the inventory"}]
-  },
-  "adapt:herbalism/growth_aura": {
-    "set": "herbalism-seedlings", "level": 7,
-    "pre": ["execute at {actor} run gamerule random_tick_speed 0", "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 30}, {"verb": "command", "text": "execute at {actor} run fill ~-7 ~ ~-11 ~6 ~ ~-1 minecraft:wheat[age=0] replace minecraft:wheat"}],
-    "beats": [
-      {"verb": "wait", "ticks": 200}
-    ],
-    "expect": {"sound": "minecraft:item.crop.plant", "particle": "happy_villager"}, "maxTicks": 300,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.growth-aura.blocks-grown"], "op": "delta>=", "value": 3, "text": "the aura ripens seedlings around the player"}]
-  },
-  "adapt:herbalism/hippo": {
-    "set": "arena", "level": 7,
-    "pre": ["effect give {actor} minecraft:hunger 5 255 true", "item replace entity {actor} weapon.mainhand with minecraft:apple 4"],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 60}, {"verb": "wait", "ticks": 60}],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "keys", "hold": ["use"], "ticks": 40},
-      {"verb": "wait", "ticks": 30}
-    ],
-    "expect": {"sound": "minecraft:block.pointed_dripstone.land", "particle": "composter"}, "maxTicks": 150,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.hungry-hippo.bonus-saturation"], "op": "delta>=", "value": 3, "text": "eating an apple restores bonus saturation"}]
-  },
-  "adapt:herbalism/hungry_shield": {
-    "set": "sparring", "level": 5,
-    "pre": ["execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:1b}"],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 10}],
-    "beats": [
-      {"verb": "command", "text": "execute at {actor} run data merge entity @e[type=minecraft:zombie,distance=..8,limit=1,sort=nearest] {NoAI:0b}"},
-      {"verb": "hit", "amount": 4},
-      {"verb": "wait", "ticks": 140}
-    ],
-    "expect": {"sound": "minecraft:item.shield.block", "particle": "dust"}, "maxTicks": 240,
-    "camera": {"x": 5.0, "y": 1.0, "z": -1.5, "yaw": -92.9, "pitch": 10.2, "follow": true},
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.hungry-shield.damage-absorbed"], "op": "delta>=", "value": 1, "text": "the zombie hit is paid for with food instead of health"}]
-  },
-  "adapt:herbalism/luck": {
-    "set": "herbalism-meadow", "level": 7,
-    "prelude": [{"verb": "lookAt", "offset": [-1.5, 0.3, -1.5]}],
-    "beats": [
-      {"verb": "wait", "ticks": 4},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [-0.5, 0.3, -1.5], "ticks": 6},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [0.5, 0.3, -1.5], "ticks": 6},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [1.5, 0.3, -1.5], "ticks": 6},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [2.5, 0.3, -1.5], "ticks": 6},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [2.5, 0.3, -2.5], "ticks": 6},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [1.5, 0.3, -2.5], "ticks": 6},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [0.5, 0.3, -2.5], "ticks": 6},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [-0.5, 0.3, -2.5], "ticks": 6},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 6},
-      {"verb": "lookAt", "offset": [-1.5, 0.3, -2.5], "ticks": 6},
-      {"verb": "wait", "ticks": 2},
-      {"verb": "click", "key": "attack"},
-      {"verb": "wait", "ticks": 36}
-    ],
-    "expect": {"sound": "minecraft:entity.experience_orb.pickup", "particle": "wax_on"}, "maxTicks": 354,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.luck.lucky-drops"], "op": "delta>=", "value": 1, "text": "breaking flowers drops a lucky food item"}]
-  },
-  "adapt:herbalism/mushroom_blocks": {
-    "set": "herbalism-workbench",
-    "level": 1,
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:red_mushroom 4"
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 24",
+      "item replace entity {actor} hotbar.2 with minecraft:beetroot_seeds 12",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.4 with minecraft:torch 10"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        0.6,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          -3.0,
+          0.4,
+          -5.5
+        ]
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 5,
+      "angle": -55
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "slot",
-        "index": 0
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 200,
+        "pitch": 14
+      },
+      {
+        "verb": "glance",
+        "at": [
+          -3.0,
+          0.4,
+          -5.5
+        ],
+        "hold": 8
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.35,
-          -0.05
-        ]
-      }
-    ],
-    "beats": [
+          0.9,
+          -2.5
+        ],
+        "aimError": 1
+      },
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
         "ticks": 5
       },
       {
-        "verb": "window",
-        "action": "list"
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 205,
+        "pitch": 16
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -5 0 -8 5 0 -1 minecraft:wheat[age=2]",
+        "op": "became",
+        "pattern": "count=(?:[0-9]|[12][0-9]|30) ",
+        "at": "result",
+        "control": true,
+        "text": "one sneak use on the composter spends its compost ripening the young rows of the field"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -5 0 -8 5 0 -1 minecraft:wheat[age=7]",
+        "op": "changed",
+        "at": "result",
+        "text": "the ripe rows are cut into the bin and replanted"
+      }
+    ],
+    "expect": {
+      "visual": "In the field the actor crouches at the composter and uses it once: the ripe rows are cut and replanted, the seeds in the hotbar fly into the bin, the young rows shoot up ripe and a green stalk grows out of the full composter."
+    }
+  },
+  "adapt:herbalism/drop_to_inventory": {
+    "site": "farm",
+    "view": "field",
+    "set": "herbalism-wheat",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      20
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:bone_meal 9",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 14"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.4,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 167,
+        "pitch": 18,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.29,
+          0.4,
+          -2.5
+        ],
+        "aimError": 1,
+        "style": "pursuit",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.4,
+          -2.5
+        ],
+        "aimError": 1,
+        "style": "pursuit",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.29,
+          0.4,
+          -2.5
+        ],
+        "aimError": 1,
+        "style": "pursuit",
+        "ticks": 5
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 17,
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:wheat 0",
+        "op": "became",
+        "pattern": "Found [1-9]",
+        "at": "result",
+        "control": true,
+        "text": "the harvested wheat lands in the inventory instead of dropping on the farmland"
+      }
+    ],
+    "expect": {
+      "visual": "In the wheat field the actor cuts three ripe stalks with a hoe; the wheat and seeds fly from each stalk into the hotbar and nothing is left lying on the farmland."
+    }
+  },
+  "adapt:herbalism/growth_aura": {
+    "site": "farm",
+    "view": "field",
+    "shot": "both",
+    "set": "herbalism-seedlings",
+    "level": 7,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      12
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 20",
+      "item replace entity {actor} hotbar.3 with minecraft:bone_meal 6",
+      "execute as {actor} at @s run fill ~-8 ~ ~-12 ~8 ~ ~0 minecraft:wheat[age=0] replace minecraft:wheat",
+      "adaptqa proof durability {actor} food 10 0 fd"
+    ],
+    "subject": {
+      "target": "actor"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "panFrom": [
+        -7.75,
+        3.4,
+        -3.7
+      ],
+      "fit": 5
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 202,
+        "pitch": 13,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 34
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 21,
+        "ticks": 12,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.burp",
+        "timeout": 45
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "look",
+        "yaw": 179,
+        "pitch": 16,
+        "ticks": 11,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 191,
+        "pitch": 12,
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -6 0 -10 6 0 -1 minecraft:wheat[age=0]",
+        "op": "became",
+        "pattern": "count=(?:[0-9]|[1-9][0-9]|1[01][0-9]|120) ",
+        "at": "settled",
+        "control": true,
+        "text": "once the player has eaten, the seedlings around them start shooting up within a second or two"
+      }
+    ],
+    "expect": {
+      "visual": "Standing at a freshly sown field with too little food for the aura, the actor eats a bread; within a few seconds the seedlings around them shoot up and turn to ripe wheat."
+    },
+    "povSubject": {
+      "point": [
+        0.5,
+        0.3,
+        -4.5
+      ]
+    }
+  },
+  "adapt:herbalism/hippo": {
+    "site": "farm",
+    "view": "home",
+    "set": "herbalism-meadow",
+    "level": 7,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 16",
+      "item replace entity {actor} hotbar.3 with minecraft:carrot 9",
+      "adaptqa proof durability {actor} food 6 0 fd"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.4,
+        -2.5
+      ]
+    },
+    "interest": [
+      "hud",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 34
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 15,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 10,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.burp",
+        "timeout": 45
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 18
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 17,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "food"
+        ],
+        "op": "delta>=",
+        "value": 9,
+        "at": "result",
+        "control": true,
+        "text": "one bread fills the bar from three shanks to full, where plain bread gives two and a half"
+      }
+    ],
+    "expect": {
+      "visual": "By the cottage flowers the actor, down to three shanks, eats one bread and the hunger bar fills all the way to full."
+    }
+  },
+  "adapt:herbalism/hungry_shield": {
+    "site": "farm",
+    "view": "home",
+    "shot": "both",
+    "set": "herbalism-meadow",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "hurt": "the zombie's hit on the actor is what the shield pays for",
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 16",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "adaptqa proof durability {actor} food 20 0 fd",
+      "adaptqa demo walkin shieldZombie 0.5 0 -5.0 minecraft:zombie"
+    ],
+    "subject": {
+      "target": "tag:shieldZombie"
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 3,
+      "angle": -70
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 7,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "forward",
+          "sprint"
+        ],
+        "ticks": 7
+      },
+      {
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:shieldZombie",
+          "within": 5
+        },
+        "timeout": 60
+      },
+      {
+        "verb": "spar",
+        "target": "tag:shieldZombie",
+        "swings": 1,
+        "range": [
+          2.32,
+          3.05
+        ],
+        "gap": [
+          11,
+          13
+        ],
+        "trigger": 0,
+        "timeout": 80
+      },
+      {
+        "verb": "track",
+        "target": "tag:shieldZombie",
+        "wait": false,
+        "ticks": 26,
+        "lag": 2
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.hurt",
+        "timeout": 50
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "back"
+        ],
+        "ticks": 31
+      },
+      {
+        "verb": "idle",
+        "ticks": 1
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "track",
+        "target": "tag:shieldZombie",
+        "ticks": 12,
+        "lag": 1,
+        "offset": [
+          0,
+          -0.17,
+          0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": -1,
+        "at": "result",
+        "control": true,
+        "text": "the zombie's hit takes almost no health"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "food"
+        ],
+        "op": "delta<=",
+        "value": -2,
+        "at": "result",
+        "control": true,
+        "text": "the hit is paid from the hunger bar instead"
+      }
+    ],
+    "expect": {
+      "visual": "A zombie wanders onto the yard; the actor whacks it with the hoe and takes a hit back, the hearts stay full while crumbs fall off the body and the hunger bar drops a shank and a half."
+    }
+  },
+  "adapt:herbalism/luck": {
+    "site": "farm",
+    "view": "home",
+    "set": "herbalism-meadow",
+    "level": 7,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      14
+    ],
+    "rig": "the drop is a 49 percent roll at level 7; the chance is set to 100 so the first flower shows it",
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 16",
+      "item replace entity {actor} hotbar.3 with minecraft:bone_meal 8",
+      "adaptqa demo config {actor} adapt:herbalism/luck lowChance 100",
+      "adaptqa demo config {actor} adapt:herbalism/luck highChance 100"
+    ],
+    "subject": {
+      "point": [
+        0.0,
+        0.3,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 168,
+        "pitch": 20,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          0.3,
+          -2.5
+        ],
+        "aimError": 1,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.3,
+          -2.5
+        ],
+        "aimError": 1,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 14
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 17,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at {actor} if entity @e[type=minecraft:item,distance=..6,nbt=!{Item:{id:\"minecraft:red_tulip\"}},nbt=!{Item:{id:\"minecraft:blue_orchid\"}}]",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "a picked flower also drops a potato, carrot, beetroot or apple, where vanilla drops only the flower"
+      }
+    ],
+    "expect": {
+      "visual": "By the cottage the actor picks a red tulip and a blue orchid; each pops with a green glint and a carrot, potato, beetroot or apple lands next to the flower."
+    }
+  },
+  "adapt:herbalism/mushroom_blocks": {
+    "site": "workshop",
+    "view": "home",
+    "set": "herbalism-workbench",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      12
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:red_mushroom 4",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.2 with minecraft:torch 16",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_planks 12"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.9,
+          -0.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "window",
@@ -366,17 +1238,9 @@
         "button": 1
       },
       {
-        "verb": "wait",
-        "ticks": 5
-      },
-      {
         "verb": "window",
         "action": "hover",
         "slot": 0
-      },
-      {
-        "verb": "wait",
-        "ticks": 35
       },
       {
         "verb": "window",
@@ -384,76 +1248,116 @@
         "slot": 0
       },
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "wait",
-        "ticks": 35
-      },
-      {
-        "verb": "window",
-        "action": "close"
-      },
-      {
-        "verb": "wait",
+        "verb": "idle",
         "ticks": 4
       },
       {
-        "verb": "slot",
-        "index": 8
+        "verb": "mark",
+        "name": "result"
       },
       {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 560,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:red_mushroom_block 0",
+        "op": "became",
+        "pattern": "Found [1-9]",
+        "at": "result",
+        "control": true,
+        "text": "four red mushrooms in a square craft a red mushroom block, which vanilla has no recipe for"
       }
     ],
     "expect": {
-      "sound": "minecraft:block.fungus.place",
-      "particle": "end_rod"
+      "visual": "At the porch crafting table the actor sets four red mushrooms in a square and a red mushroom block appears in the result slot; a shift click takes it into the hotbar."
     },
-    "maxTicks": 414,
-    "povCapture": true,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.mushroom-blocks.crafted"], "op": "delta>=", "value": 1, "text": "mushrooms craft into a mushroom block"}]
+    "length": "the recipe is laid by hand one cell at a time, since the hidden client has no recipe book; the result shows as the last cell fills"
   },
   "adapt:herbalism/myconid": {
+    "site": "workshop",
+    "view": "home",
     "set": "herbalism-workbench",
     "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      12
+    ],
     "pre": [
       "item replace entity {actor} hotbar.0 with minecraft:dirt 1",
       "item replace entity {actor} hotbar.1 with minecraft:red_mushroom 1",
-      "item replace entity {actor} hotbar.2 with minecraft:brown_mushroom 1"
+      "item replace entity {actor} hotbar.2 with minecraft:brown_mushroom 1",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "slot",
-        "index": 0
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.6
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.35,
-          -0.05
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
+          0.9,
+          -0.5
+        ],
+        "aimError": 1
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 5
-      },
-      {
-        "verb": "window",
-        "action": "list"
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "window",
@@ -463,8 +1367,7 @@
       {
         "verb": "window",
         "action": "click",
-        "slot": 1,
-        "button": 1
+        "slot": 4
       },
       {
         "verb": "window",
@@ -474,8 +1377,7 @@
       {
         "verb": "window",
         "action": "click",
-        "slot": 2,
-        "button": 1
+        "slot": 5
       },
       {
         "verb": "window",
@@ -485,12 +1387,7 @@
       {
         "verb": "window",
         "action": "click",
-        "slot": 3,
-        "button": 1
-      },
-      {
-        "verb": "wait",
-        "ticks": 5
+        "slot": 6
       },
       {
         "verb": "window",
@@ -498,139 +1395,639 @@
         "slot": 0
       },
       {
-        "verb": "wait",
-        "ticks": 35
-      },
-      {
         "verb": "window",
         "action": "shift",
         "slot": 0
       },
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "wait",
-        "ticks": 35
-      },
-      {
-        "verb": "window",
-        "action": "close"
-      },
-      {
-        "verb": "wait",
+        "verb": "idle",
         "ticks": 4
       },
       {
-        "verb": "slot",
-        "index": 8
+        "verb": "mark",
+        "name": "result"
       },
       {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 560,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:mycelium 0",
+        "op": "became",
+        "pattern": "Found [1-9]",
+        "at": "result",
+        "control": true,
+        "text": "dirt with a red and a brown mushroom crafts mycelium, which vanilla has no recipe for"
       }
     ],
     "expect": {
-      "sound": "minecraft:block.fungus.place",
-      "particle": "end_rod"
+      "visual": "At the porch crafting table the actor lays a dirt block, a red mushroom and a brown mushroom in a row and a mycelium block appears in the result slot; a shift click takes it."
     },
-    "maxTicks": 423,
-    "povCapture": true,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.myconid.mycelium-crafted"], "op": "delta>=", "value": 1, "text": "dirt and both mushrooms craft into mycelium"}]
+    "length": "the recipe is laid by hand one cell at a time, since the hidden client has no recipe book; the result shows as the last cell fills"
   },
   "adapt:herbalism/replant": {
-    "set": "herbalism-wheat", "level": 3,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe"],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 0.5, -1.5]}],
-    "beats": [
-      {"verb": "wait", "ticks": 10},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 50}
+    "set": "herbalism-wheat",
+    "level": 3,
+    "start": [
+      0.5,
+      0,
+      2.3,
+      177,
+      12
     ],
-    "expect": {"sound": "minecraft:item.shovel.flatten", "particle": "composter"}, "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.replant.crops-replanted"], "op": "delta>=", "value": 1, "text": "harvesting wheat with the hoe replants the crop"}]
-  },
-  "adapt:herbalism/rooted_footing": {
-    "set": "herbalism-ledge", "level": 1,
-    "pre": ["execute at {actor} run gamerule fall_damage true", "execute at {actor} run gamerule random_tick_speed 0", "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"],
-    "prelude": [{"verb": "look", "yaw": 180, "pitch": 40}],
-    "beats": [
-      {"verb": "keys", "hold": ["forward"], "ticks": 8},
-      {"verb": "wait", "ticks": 50}
-    ],
-    "expect": {"sound": "minecraft:block.grass.break", "particle": "dust"}, "maxTicks": 150,
-    "camera": {"x": 10.0, "y": 4.8, "z": -0.5, "yaw": 90, "pitch": 0},
-    "assert": [{"probe": "snapshot", "path": ["food"], "op": "delta<", "value": 0, "text": "the fall onto farmland is paid for with food"},
-               {"probe": "snapshot", "path": ["stats", "herbalism.rooted-footing.farmland-saved"], "op": "delta>=", "value": 1, "text": "the landing does not trample the farmland"}]
-  },
-  "adapt:herbalism/seed_sower": {
-    "set": "herbalism-farmland", "level": 5,
-    "pre": ["execute at {actor} run gamerule random_tick_speed 0", "item replace entity {actor} weapon.mainhand with minecraft:wheat_seeds 64"],
-    "prelude": [{"verb": "lookAt", "offset": [-0.5, 0.29, -2.5]}],
-    "beats": [
-      {"verb": "press", "hold": ["sneak"], "ticks": 90},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 26},
-      {"verb": "lookAt", "offset": [2.5, 0.29, -2.5]},
-      {"verb": "wait", "ticks": 3},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 30}
-    ],
-    "expect": {"sound": "minecraft:item.crop.plant", "particle": "dust"}, "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.seed-sower.seeds-planted"], "op": "delta>=", "value": 3, "text": "one seed use plants several crops"}]
-  },
-  "adapt:herbalism/spore_bloom": {
-    "set": "herbalism-mycelium", "level": 5,
-    "pre": ["item replace entity {actor} weapon.mainhand with minecraft:red_mushroom 16"],
-    "prelude": [{"verb": "lookAt", "offset": [0.5, 0.25, -2.5]}],
-    "beats": [
-      {"verb": "press", "hold": ["sneak"], "ticks": 60},
-      {"verb": "wait", "ticks": 8},
-      {"verb": "click", "key": "use"},
-      {"verb": "wait", "ticks": 60}
-    ],
-    "expect": {"sound": "minecraft:block.fungus.place", "particle": "spore_blossom_air"}, "maxTicks": 200,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.spore-bloom.blocks-spread"], "op": "delta>=", "value": 3, "text": "the placed mushroom spreads mycelium over the surrounding dirt"}]
-  },
-  "adapt:herbalism/terralid": {
-    "set": "herbalism-workbench",
-    "level": 1,
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 3",
-      "item replace entity {actor} hotbar.1 with minecraft:dirt 3"
+      "execute at {actor} run gamerule random_tick_speed 0",
+      "item replace entity {actor} hotbar.0 with minecraft:diamond_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 14",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 7",
+      "item replace entity {actor} hotbar.3 with minecraft:bone_meal 9"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -3.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "slot",
-        "index": 0
+        "verb": "look",
+        "yaw": 177,
+        "pitch": 12,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": 18,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.4
+        ],
+        "stop": 0.3,
+        "face": false
       },
       {
         "verb": "lookAt",
         "offset": [
           0.5,
-          0.35,
-          -0.05
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
+          0.5,
+          -3.5
+        ],
+        "aimError": 0.3,
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 170,
+        "pitch": 22,
+        "ticks": 9,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -3 0 -6 3 0 -2 minecraft:wheat[age=7]",
+        "op": "became",
+        "pattern": "count=(?:[0-9]|1[0-5]) ",
+        "control": true,
+        "text": "one right-click with the hoe harvests the ripe wheat around the clicked crop"
+      },
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -3 0 -6 3 0 -2 minecraft:wheat[age=0]",
+        "op": "became",
+        "pattern": "count=(?:1[5-9]|2[0-9]|3[0-5]) ",
+        "control": true,
+        "text": "the harvested crops are replanted as seedlings"
+      }
+    ]
+  },
+  "adapt:herbalism/rooted_footing": {
+    "site": "cliff",
+    "view": "bluff",
+    "shot": "both",
+    "set": "herbalism-ledge",
+    "level": 1,
+    "start": [
+      0.5,
+      8,
+      0.5,
+      180,
+      20
+    ],
+    "hurt": "the fall onto the field is the damage the roots soften",
+    "pre": [
+      "gamerule fall_damage true",
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 20",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bone_meal 8",
+      "adaptqa proof durability {actor} food 20 0 fd"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.0,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "x": 11.5,
+      "y": 12.5,
+      "z": -9.5,
+      "yaw": 48,
+      "pitch": 13
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 32
+      },
+      {
+        "verb": "glance",
+        "at": [
+          -1.5,
+          0.0,
+          -2.5
+        ],
+        "hold": 6
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "forward"
+        ],
+        "ticks": 8
+      },
+      {
+        "verb": "waitFor",
+        "state": "airborne",
+        "timeout": 20
+      },
+      {
+        "verb": "waitFor",
+        "state": "onGround",
+        "timeout": 40
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
         "ticks": 5
       },
       {
-        "verb": "window",
-        "action": "list"
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "health"
+        ],
+        "op": "delta>=",
+        "value": -3.5,
+        "at": "result",
+        "control": true,
+        "text": "the eight block drop costs a heart and a half, not the two and a half a plain fall costs"
+      },
+      {
+        "probe": "snapshot",
+        "path": [
+          "food"
+        ],
+        "op": "delta<=",
+        "value": -3,
+        "at": "result",
+        "control": true,
+        "text": "the softened part of the fall is paid from the hunger bar"
+      }
+    ],
+    "expect": {
+      "visual": "From the bluff the actor looks down at the farmland below and steps off; roots grip the ground where they land, the farmland stays tilled, the hearts lose less than a plain fall and the hunger bar drops two shanks."
+    }
+  },
+  "adapt:herbalism/seed_sower": {
+    "site": "farm",
+    "view": "field",
+    "set": "herbalism-farmland",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      4.5,
+      180,
+      14
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:wheat_seeds 40",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bone_meal 8"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.0,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          0.5
+        ],
+        "stop": 0.4
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          -0.1,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.3,
+          0.0,
+          -3.2
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -2 0 -5 2 0 -1 minecraft:wheat",
+        "op": "became",
+        "pattern": "count=(?:[89]|1[0-9]|2[0-5]) ",
+        "at": "result",
+        "control": true,
+        "text": "one crouching click plants a whole patch of the empty bed, where vanilla plants one seed"
+      }
+    ],
+    "expect": {
+      "visual": "At an empty tilled bed the actor crouches and clicks the soil once with seeds; a whole patch of sprouts appears around the clicked block at once."
+    }
+  },
+  "adapt:herbalism/spore_bloom": {
+    "site": "farm",
+    "view": "grove",
+    "shot": "both",
+    "set": "herbalism-mycelium",
+    "level": 5,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      14
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:red_mushroom 16",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:brown_mushroom 9"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.0,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          -3.0,
+          0.2,
+          -5.0
+        ]
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 6,
+      "angle": -50
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 14,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 194,
+        "pitch": 16
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.0,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 11
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -6 -2 -9 6 0 3 minecraft:mycelium",
+        "op": "became",
+        "pattern": "count=(?:1[5-9]|[2-9][0-9]|[1-9][0-9][0-9]) ",
+        "at": "settled",
+        "control": true,
+        "text": "one mushroom set on the mycelium spreads it over the grass around, where vanilla just places a mushroom"
+      }
+    ],
+    "expect": {
+      "visual": "In the grove the actor crouches and sets a red mushroom on a patch of mycelium; grey mycelium creeps out over the grass in spokes and the nearby flowers turn into mushrooms."
+    }
+  },
+  "adapt:herbalism/terralid": {
+    "site": "workshop",
+    "view": "home",
+    "set": "herbalism-workbench",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      12
+    ],
+    "pre": [
+      "item replace entity {actor} hotbar.0 with minecraft:wheat_seeds 3",
+      "item replace entity {actor} hotbar.1 with minecraft:dirt 3",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 5",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 16"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.0,
+        -0.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 12,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -0.5
+        ],
+        "stop": 1.6
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.9,
+          -0.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
       },
       {
         "verb": "window",
@@ -679,17 +2076,9 @@
         "button": 1
       },
       {
-        "verb": "wait",
-        "ticks": 5
-      },
-      {
         "verb": "window",
         "action": "hover",
         "slot": 0
-      },
-      {
-        "verb": "wait",
-        "ticks": 35
       },
       {
         "verb": "window",
@@ -697,36 +2086,49 @@
         "slot": 0
       },
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "wait",
-        "ticks": 35
-      },
-      {
-        "verb": "window",
-        "action": "close"
-      },
-      {
-        "verb": "wait",
+        "verb": "idle",
         "ticks": 4
       },
       {
-        "verb": "slot",
-        "index": 8
+        "verb": "mark",
+        "name": "result"
       },
       {
-        "verb": "wait",
-        "ticks": 50
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "screenKey",
+        "key": "escape"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 560,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:grass_block 0",
+        "op": "became",
+        "pattern": "Found [1-9]",
+        "at": "result",
+        "control": true,
+        "text": "a row of seeds over a row of dirt crafts three grass blocks, which vanilla has no recipe for"
       }
     ],
     "expect": {
-      "sound": "minecraft:block.grass.break",
-      "particle": "end_rod"
+      "visual": "At the porch crafting table the actor lays three seeds over three dirt and three grass blocks appear in the result slot; a shift click takes them into the hotbar."
     },
-    "maxTicks": 441,
-    "povCapture": true,
-    "assert": [{"probe": "snapshot", "path": ["stats", "herbalism.terralid.grass-crafted"], "op": "delta>=", "value": 1, "text": "seeds and dirt craft into a grass block"}]
+    "length": "the recipe is laid by hand one cell at a time, since the hidden client has no recipe book; the result shows as the last cell fills"
   }
 }

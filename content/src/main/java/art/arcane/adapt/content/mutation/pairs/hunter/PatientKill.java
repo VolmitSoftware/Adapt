@@ -93,7 +93,7 @@ public final class PatientKill extends PairAbility<PatientKill.Config> {
   @ConfigDescription("Apex Predator stacks on a target raise a sword finishing threshold.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Finishing threshold added per stack at levels 1, 2 and 3. 0.02 is 2% of its health.", impact = "Higher values finish targets earlier in a long fight.")
-    double[] perStackByLevel = {0.02D, 0.035D, 0.05D};
+    double[] perStackByLevel = {0.03D, 0.045D, 0.06D};
     @ConfigDoc(value = "Highest finishing threshold at levels 1, 2 and 3.", impact = "Higher values let stacks finish healthier targets.")
     double[] capByLevel = {0.2D, 0.3D, 0.4D};
     @ConfigDoc(value = "Ticks the finish line stays on the target's health bar after a hit where clients draw marks.", impact = "Higher values keep it up longer between hits.")

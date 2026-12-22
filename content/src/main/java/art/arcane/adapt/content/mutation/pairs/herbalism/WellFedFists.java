@@ -1,9 +1,14 @@
 package art.arcane.adapt.content.mutation.pairs.herbalism;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -15,6 +20,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHungryHippo;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
@@ -24,6 +30,7 @@ import art.arcane.adapt.platform.event.player.PlayerItemConsumeEvent;
 import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 
 import java.util.Map;
 import java.util.UUID;
@@ -87,15 +94,34 @@ public final class WellFedFists extends PairAbility<WellFedFists.Config> {
       return;
     }
     if (System.currentTimeMillis() > charge.until()) {
-      charges.remove(player.uuid(), charge);
+      release(player, charge);
       return;
     }
     e.setDamage(e.damage() + charge.bonus());
+    knuckleFx(player, e.entity());
+  }
+
+  /** The knuckles land warm: a soft linen-wrapped thump where the blow meets the body. */
+  private void knuckleFx(PlayerRef player, EntityRef victim) {
+    Loc contact = FxAnchors.contact(victim, player.location());
+    HerbalismFidelity.cue(this, contact, "warm_knuckle", FxArgs.builder().vector("direction", player.location()
+            .direction()).build(), FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
+        .particle(Particles.CRIT, 3, 0D, 0D, 0D, 0.15D, 0.1D)
+        .particle(Particles.WHITE_ASH, 2, 0D, 0D, 0D, 0.15D, 0D));
+  }
+
+  private void release(PlayerRef player, Charge charge) {
+    if (charges.remove(player.uuid(), charge)) {
+      charge.glow().end();
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerQuitEvent e) {
-    charges.remove(e.player().uuid());
+    Charge charge = charges.remove(e.player().uuid());
+    if (charge != null) {
+      charge.glow().end();
+    }
   }
 
   @Override
@@ -106,19 +132,26 @@ public final class WellFedFists extends PairAbility<WellFedFists.Config> {
     }
     PlayerRef player = use.player();
     int points = Math.min(byLevel(getConfig().maxPointsByLevel, use.level()), overflow.points());
-    charges.put(player.uuid(), new Charge(points * byLevel(getConfig().damagePerPointByLevel, use.level()),
-        System.currentTimeMillis() + getConfig().durationMillis));
-    HerbalismFidelity.layer(player, "warm_flush", null, (int) (getConfig().durationMillis / 50L));
+    int ticks = (int) (getConfig().durationMillis / 50L);
+    FxAttach glow = Fx.attach(this, player, new FxCue(HerbalismFidelity.cueId("warm_flush"),
+        FxArgs.builder().integer("ticks", ticks).build()), FxKind.AESTHETIC, player);
+    Charge charge = new Charge(points * byLevel(getConfig().damagePerPointByLevel, use.level()),
+        System.currentTimeMillis() + getConfig().durationMillis, glow);
+    Charge previous = charges.put(player.uuid(), charge);
+    if (previous != null) {
+      previous.glow().end();
+    }
+    AdaptApi.scheduler().runEntity(player, () -> release(player, charge), ticks);
     HerbalismFidelity.cue(this, player.location().add(0D, 1D, 0D), "warm_fists", FxArgs.builder().vector("direction", player.location().direction()).build(), FxPriority.TRANSITION, FxKind.AESTHETIC, player,
         (FxEmitter fx) -> fx
             .particle(Particles.CRIT, 6, 0, 0.3D, 0, 0.3D, 0.05D));
-    return Outcome.INSTANT;
+    return Outcome.lasting(player, ticks);
   }
 
   private record Overflow(int points) {
   }
 
-  private record Charge(double bonus, long until) {
+  private record Charge(double bonus, long until, FxAttach glow) {
   }
 
   @ConfigDescription("Food eaten past full adds bare hand damage for a while, per point over full.")
@@ -126,7 +159,7 @@ public final class WellFedFists extends PairAbility<WellFedFists.Config> {
     @ConfigDoc(value = "Bare hand damage added per point eaten past full at levels 1, 2 and 3.", impact = "Higher values make overeating hit harder.")
     double[] damagePerPointByLevel = {0.25D, 0.35D, 0.5D};
     @ConfigDoc(value = "Most points past full that count at levels 1, 2 and 3.", impact = "Higher values raise the damage cap.")
-    int[] maxPointsByLevel = {3, 4, 4};
+    int[] maxPointsByLevel = {4, 5, 6};
     @ConfigDoc(value = "How long the bonus lasts after the meal, in milliseconds.", impact = "Higher values keep the strength longer.")
     long durationMillis = 20_000L;
   }

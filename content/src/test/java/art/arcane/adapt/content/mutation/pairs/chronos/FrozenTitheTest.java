@@ -38,23 +38,23 @@ class FrozenTitheTest {
   void pinnedMobsAreDrainedEverySecondUpToTheCap() {
     learn(1);
     StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
-    List<FakeLiving> zombies = zombies(4, 2.5D);
+    List<FakeLiving> zombies = zombies(5, 2.5D);
 
     bench.advance(20);
 
-    assertThat(zombies.stream().filter((FakeLiving zombie) -> zombie.damageTaken() > 0D).count()).isEqualTo(3L);
-    assertThat(zombies.stream().mapToDouble(FakeLiving::damageTaken).sum()).isEqualTo(3D);
+    assertThat(zombies.stream().filter((FakeLiving zombie) -> zombie.damageTaken() > 0D).count()).isEqualTo(4L);
+    assertThat(zombies.stream().mapToDouble(FakeLiving::damageTaken).sum()).isEqualTo(4D);
   }
 
   @Test
   void theTopLevelDrainsHarderAndWider() {
     learn(3);
     StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
-    List<FakeLiving> zombies = zombies(6, 2.5D);
+    List<FakeLiving> zombies = zombies(9, 2.5D);
 
     bench.advance(20);
 
-    assertThat(zombies.stream().mapToDouble(FakeLiving::damageTaken).sum()).isEqualTo(10D);
+    assertThat(zombies.stream().mapToDouble(FakeLiving::damageTaken).sum()).isEqualTo(16D);
   }
 
   @Test

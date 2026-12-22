@@ -70,9 +70,26 @@ public final class BlockFling {
                               int flightTicks) {
     Fx.cue(owner, spawn, new FxCue(AxesDeclarations.CUE_FLING_LAUNCH, FxArgs.builder().id("block", block.type()).id("sound", block.breakSound())
         .vector("direction", cause == null ? Vec3.ZERO : cause.eyeLocation().direction()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause,
-        (FxEmitter fallback) -> fallback
-            .burst(Particles.blockCrack(block), 4, 0.15D)
-            .chord(Sounds.ENTITY_SNOWBALL_THROW, 0.7F, 0.6F, block.breakSound(), 0.5F, 1.3F));
+        (FxEmitter fallback) -> launchBurst(fallback, block));
+    trail(owner, cause, ball, block, flightTicks);
+  }
+
+  /**
+   * {@link #launchFx} for another cue's fallback: the burst goes through {@code fallback} and the trail, started inside
+   * the fallback, skips the clients that drew that cue. It sends no cue of its own.
+   */
+  public static void launchFallback(FxEmitter fallback, Adaptation<?> owner, PlayerRef cause, EntityRef ball,
+                                    BlockStateRef block, int flightTicks) {
+    launchBurst(fallback, block);
+    trail(owner, cause, ball, block, flightTicks);
+  }
+
+  private static void launchBurst(FxEmitter fallback, BlockStateRef block) {
+    fallback.burst(Particles.blockCrack(block), 4, 0.15D)
+        .chord(Sounds.ENTITY_SNOWBALL_THROW, 0.7F, 0.6F, block.breakSound(), 0.5F, 1.3F);
+  }
+
+  private static void trail(Adaptation<?> owner, PlayerRef cause, EntityRef ball, BlockStateRef block, int flightTicks) {
     FxTimeline.follow(owner, ball, FxKind.AESTHETIC, cause)
         .duration(flightTicks)
         .priority(FxPriority.TRAIL)

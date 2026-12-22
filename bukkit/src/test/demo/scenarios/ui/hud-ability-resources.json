@@ -1,34 +1,42 @@
 {
-  "set": "swords-grindstone",
-  "level": 0,
-  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill swords 0 player={actor}", "adapt set skill swords 30 player={actor}", "adaptqa demo learn {actor} adapt:sword/whetstone_ritual 5"],
-  "pre": ["item replace entity {actor} weapon.mainhand with minecraft:iron_sword", "xp add {actor} 5 levels", "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..48] ~ -200 ~"],
-  "prelude": [{"verb": "lookAt", "offset": [0.5, 0.5, -0.5]}],
-  "expect": {"visual": "The Resources widget is switched on in the HUD editor and shows power, master level and knowledge in the corner; the Whetstone Ritual then starts a cooldown glyph in the ability widget."},
-  "maxTicks": 700,
-  "beats": [
-    {"verb": "wait", "ticks": 15},
-    {"verb": "keybind", "name": "key.adapt.open_hud_editor"},
-    {"verb": "wait", "ticks": 35},
-    {"verb": "point", "x": 600, "y": 240, "ticks": 12},
-    {"verb": "wait", "ticks": 10},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "x": 586, "y": 326, "ticks": 12},
-    {"verb": "wait", "ticks": 15},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "wait", "ticks": 15},
-    {"verb": "screenKey", "key": "h"},
-    {"verb": "wait", "ticks": 45},
-    {"verb": "screenKey", "key": "escape"},
-    {"verb": "wait", "ticks": 60},
-    {"verb": "press", "hold": ["sneak"], "ticks": 40},
-    {"verb": "wait", "ticks": 8},
-    {"verb": "click", "key": "use"},
-    {"verb": "wait", "ticks": 120}
+  "site": "workshop", "view": "home",
+  "set": "swords-grindstone", "level": 0,
+  "start": [0.5, 0, 2.5, 180, 10],
+  "grants": [
+    "adapt unmutate all player={actor}",
+    "adapt clear knowledge player={actor}",
+    "adapt set skill swords 0 player={actor}",
+    "adapt set skill swords 30 player={actor}",
+    "adaptqa demo learn {actor} adapt:sword/whetstone_ritual 5"
   ],
+  "pre": [
+    "item replace entity {actor} weapon.mainhand with minecraft:iron_sword",
+    "item replace entity {actor} hotbar.1 with minecraft:shield",
+    "item replace entity {actor} hotbar.2 with minecraft:cooked_beef 6",
+    "item replace entity {actor} hotbar.3 with minecraft:torch 15",
+    "xp add {actor} 5 levels"
+  ],
+  "subject": {"point": [0.5, 0.6, -0.5]},
+  "interest": ["subject", "hud"],
+  "prelude": [{"verb": "slot", "index": 0}, {"verb": "look", "yaw": 180, "pitch": 10, "style": "instant"}],
+  "beats": [
+    {"verb": "approach", "to": [0.5, 0, -0.5], "stop": 2.2, "face": [0.5, 0.6, -0.5]},
+    {"verb": "press", "hold": ["sneak"], "ticks": 30},
+    {"verb": "lookAt", "offset": [0.5, 0.6, -0.5], "aimError": 1},
+    {"verb": "idle", "ticks": 6},
+    {"verb": "mark", "name": "trigger"},
+    {"verb": "click", "key": "use"},
+    {"verb": "idle", "ticks": 15},
+    {"verb": "mark", "name": "result"},
+    {"verb": "idle", "ticks": 4},
+    {"verb": "lookAt", "offset": [0.9, 0.9, -0.2]},
+    {"verb": "idle", "ticks": 6},
+    {"verb": "mark", "name": "settled"}
+  ],
+  "maxTicks": 300,
   "assert": [
-    {"probe": "ui", "path": ["hud", "widgets", 1, "drawn"], "op": "after==", "value": true, "text": "the Resources widget is drawn on the HUD"},
-    {"probe": "ui", "path": ["hud", "widgets", 2, "drawn"], "op": "after==", "value": true, "text": "the ability widget draws the Whetstone Ritual cooldown glyph"}
-  ]
+    {"probe": "ui", "path": ["hud", "widgets", 2, "drawn"], "op": "after==", "value": true, "at": "result", "text": "the ability bar is visible during the ritual"},
+    {"probe": "ui", "path": ["hud", "model", "statuses"], "op": "became", "pattern": "(?i)whetstone[-_ ]?ritual[.]duration", "at": "result", "text": "the HUD gains the Whetstone Ritual duration glyph"}
+  ],
+  "expect": {"visual": "At the workshop the actor crouches at a grindstone and sneak-right-clicks it with a sword: sparks fly off the wheel and the Whetstone Ritual duration glyph appears above the hotbar and starts to drain."}
 }

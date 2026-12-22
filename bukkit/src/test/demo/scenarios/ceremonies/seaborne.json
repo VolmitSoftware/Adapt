@@ -1,0 +1,276 @@
+{
+  "level_up": {
+    "site": "shore",
+    "view": "home",
+    "shot": "observer",
+    "set": "seaborne-pool",
+    "start": [
+      0.5,
+      3,
+      0.5,
+      180,
+      10
+    ],
+    "grants": [],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:fishing_rod",
+      "item replace entity {actor} hotbar.1 with minecraft:cod 3",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_boat",
+      "adaptqa demo bite 7"
+    ],
+    "rig": "a real bite takes up to half a minute; the take forces a two second bite",
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 10,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 13,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 24,
+        "style": "pursuit",
+        "ticks": 16
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.fishing_bobber.splash",
+        "timeout": 60
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "look",
+        "yaw": 184,
+        "pitch": 8,
+        "style": "pursuit",
+        "ticks": 12
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 172,
+        "pitch": -4
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "target": "actor"
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": -60
+    },
+    "levelUp": {
+      "skill": "adapt:seaborne",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "snapshot",
+        "path": [
+          "committedXp",
+          "seaborne"
+        ],
+        "op": "became",
+        "pattern": "^(40[5-9]\\d\\d|4[1-9]\\d{3}|[5-9]\\d{4})(\\.\\d+)?$",
+        "at": "result",
+        "text": "the XP for that catch carries Seaborne from under the rank 15 line to over it"
+      }
+    ],
+    "expect": {
+      "visual": "Fishing off the jetty, the actor reels in a catch; it carries them into Seaborne rank 15 and the level-up plays round them while they glance up at it."
+    }
+  },
+  "masterwork": {
+    "site": "shore",
+    "view": "home",
+    "set": "seaborne-pool",
+    "start": [
+      0.5,
+      3,
+      0.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill seaborne 20 player={actor}",
+      "adaptqa proof masterwork {actor} seaborne off mw"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:fishing_rod",
+      "item replace entity {actor} hotbar.1 with minecraft:cod 3",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:oak_boat"
+    ],
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 176,
+        "pitch": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 183,
+        "pitch": 12
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:seaborne",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "subject": {
+      "point": [
+        0.5,
+        4.62,
+        -1.5
+      ]
+    },
+    "settle": 110,
+    "length": "the Masterwork sits three pages deep in the menu (skills, Seaborne, Masterwork) and is armed then confirmed",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "☠ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks Seaborne"
+      }
+    ],
+    "expect": {
+      "visual": "Standing on the jetty with a rod, the actor opens the skills menu, picks Seaborne, arms Masterwork and confirms it; the page turns to Masterworked under the Masterworked Seaborne toast and the pointer moves up to the squall perk it grants."
+    }
+  }
+}

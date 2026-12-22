@@ -160,7 +160,7 @@ tasks.register('languageIndex', JavaExec) {
 
 tasks.register('vanillaItems', JavaExec) {
     group = 'build'
-    description = 'Writes the vanilla item art item looks fall back to from client jars, oldest first: -PlegacyJars=<1.20.1 jar>,<1.21.1 jar> -PmodernJars=<26.1.2 jar>,<26.2 jar>,<26.3 jar>,<26.4 jar>'
+    description = 'Writes the vanilla item art item looks fall back to from client jars, oldest first: -PlegacyJars=<1.20.1 jar>,<1.21.1 jar> -PmodernJars=<26.1.2 jar>,<26.2 jar>,<26.3 jar>,<26.4.1 jar>'
     classpath = sourceSets.test.runtimeClasspath
     mainClass.set('art.arcane.adapt.pack.bake.VanillaItemIndex')
     List<String> legacyJars = (providers.gradleProperty('legacyJars').orNull ?: '').tokenize(',')

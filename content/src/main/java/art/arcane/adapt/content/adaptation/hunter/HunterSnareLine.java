@@ -75,7 +75,7 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
     if (masterworked(owner)) {
       bleed(owner, snared);
     }
-  });
+  }, new HunterSnares.Levels(this::getCharges, this::getRootDurationTicks));
 
   public HunterSnareLine() {
     super(ID);
@@ -187,6 +187,16 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
     }
   }
 
+  /** The snares the player has placed, with where each is and its catches left. */
+  public List<HunterSnares.Snare> liveSnares(PlayerRef owner) {
+    HunterSnares placing = HunterSnares.of(owner);
+    return placing == null ? List.of() : placing.owned(owner.uuid());
+  }
+
+  HunterSnares snares() {
+    return snares;
+  }
+
   @Handle
   public void on(PlayerQuitEvent e) {
     snares.forget(e.player().uuid());
@@ -195,7 +205,7 @@ public class HunterSnareLine extends SimpleAdaptation<HunterSnareLine.Config> {
   @ReceiveCancelledEvents
   @Handle(priority = EventPriority.HIGHEST)
   public void on(PlayerInteractEvent e) {
-    snares.place(e, settings(), this::getCharges, this::getRootDurationTicks);
+    snares.place(e, settings());
   }
 
   @Override

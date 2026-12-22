@@ -2,19 +2,23 @@
 
 [mutated.signature.rift.excavation.third]
 name = "Earthbound Pearl"
-description = "Ender pearl landings on dirt, sand, gravel or other soft ground hurt you less."
-lore1 = "Less pearl damage"
+description = "Take less damage from every pearl jump. Soft ground doubles the protection and gives you Haste II to dig in."
+lore1 = "Pearl damage prevented on soft ground"
 
 [mutated.signature.rift.blocking.second]
-name = "Shield Locker"
-description = "When your shield breaks, the next shield in your ender chest moves straight to your off hand."
-lore1 = "Shield moved from your ender chest per break"
+name = "Rift Wall"
+description = "Your Living Wall becomes a rift. Projectiles that hit its front fly back at their shooter, and hostile mobs that touch it are thrown back from it and slowed."
+usage = "Plant Living Wall as usual: sneak with the shield raised for a second, then let go."
+lore1 = "Damage sent back"
+lore2 = "Distance mobs are thrown"
 
 [mutated.signature.rift.blocking.third]
-name = "Arrow Hoard"
-description = "Arrows and tridents your shield stops are pulled into your ender chest instead of dropping."
-lore1 = "Pull range in blocks"
-lore2 = "Level from which tridents are pulled too"
+name = "Stepping Between"
+description = "Raise your shield just after an ally is struck and you blink in front of them, facing the attacker. For a few seconds their hits from in front of you land on your shield instead."
+usage = "Raise a shield within a second of a teammate, pet or golem being hit."
+lore1 = "Reach in blocks"
+lore2 = "Cover time"
+lore3 = "Cooldown"
 
 [mutated.signature.rift.crafting.first]
 name = "Void Compactor"
@@ -38,9 +42,46 @@ usage = "Right-click a banked globe to take its buff"
 lore1 = "Before a globe goes to your ender chest"
 
 [mutated.signature.rift.brewing.second]
-name = "Void Refill"
-description = "When a potion effect runs out, a potion with the same effect is drunk from your ender chest if one is there."
-lore1 = "Potion drunk from your ender chest per refill"
+name = "Slow Drip"
+description = "Beneficial potions in your ender chest are drunk one by one as their effects run out, and each lasts longer."
+lore1 = "Effects at once"
+lore2 = "Duration of each bottle"
+
+[mutated.signature.rift.brewing.second.preference.speed]
+name = "Speed"
+
+[mutated.signature.rift.brewing.second.preference.strength]
+name = "Strength"
+
+[mutated.signature.rift.brewing.second.preference.haste]
+name = "Haste"
+
+[mutated.signature.rift.brewing.second.preference.night-vision]
+name = "Night Vision"
+
+[mutated.signature.rift.brewing.second.preference.water-breathing]
+name = "Water Breathing"
+
+[mutated.signature.rift.brewing.second.preference.fire-resistance]
+name = "Fire Resistance"
+
+[mutated.signature.rift.brewing.second.preference.resistance]
+name = "Resistance"
+
+[mutated.signature.rift.brewing.second.preference.regeneration]
+name = "Regeneration"
+
+[mutated.signature.rift.brewing.second.preference.jump-boost]
+name = "Jump Boost"
+
+[mutated.signature.rift.brewing.second.preference.health-boost]
+name = "Health Boost"
+
+[mutated.signature.rift.brewing.second.preference.slow-falling]
+name = "Slow Falling"
+
+[mutated.signature.rift.brewing.second.preference.invisibility]
+name = "Invisibility"
 
 [mutated.signature.rift.enchanting.third]
 name = "Void Grind"
@@ -53,7 +94,7 @@ lore1 = "Most extra blink blocks"
 
 [mutated.signature.rift.ranged.second]
 name = "Blink Draw"
-description = "A blink while you draw a bow keeps the draw, and the arrow you loose within a second of landing locks on as a Heartseeker shot."
+description = "Blink while drawing or sprinting with a bow, or land a pearl with your bow ready. Your next shot homes in on the creature in your sights."
 lore1 = "Lock range in blocks"
 
 [mutated.signature.rift.unarmed.first]
@@ -80,8 +121,9 @@ lore1 = "Most blocks up"
 
 [mutated.signature.rift.agility.first]
 name = "Running Blink"
-description = "A blink keeps your running speed instead of stopping you, and you arrive with your Skyrunner mid-air charges for wall jumps and air dashes refilled."
-lore1 = "Speed kept"
+description = "Blink, pearl or step through an anchor while sprinting and you land sprinting at Slipstream's full speed."
+lore1 = "Full speed held for at least"
+lore2 = "Run speed kept along the blink"
 
 [mutated.signature.rift.excavation.second]
 name = "Blink Burrow"
@@ -96,13 +138,15 @@ lore2 = "Time to land the hit"
 
 [mutated.signature.rift.stealth.first]
 name = "Ghost Wake"
-description = "A Phase Step blink leaves a Phantom Decoy where you stood, with no Smoke Pellet, and the mobs hunting you turn on it while you land somewhere else."
+description = "Phase Step or throw an ender pearl to leave a decoy at your departure point. It draws pursuit without spending a Smoke Pellet."
 lore1 = "Decoy lasts"
 
 [mutated.signature.rift.axes.second]
-name = "Axe Anchor"
-description = "A blink while your thrown axe is still in flight within range takes you to it and brings it back to your hand."
-lore1 = "Axe reach in blocks"
+name = "Next in Line"
+description = "A full axe swing that kills blinks you to the next enemy nearby, swing recharged, armor shred carried over."
+usage = "Kill a creature with a fully charged axe swing while another enemy is in sight."
+lore1 = "Reach to the next enemy"
+lore2 = "Most links in a chain"
 
 [mutated.signature.rift.swords.first]
 name = "Through Cut"
@@ -133,16 +177,16 @@ lore1 = "Servants brought"
 lore2 = "Servant reach in blocks"
 
 [mutated.signature.rift.architect.first]
-name = "Landing Pad"
-description = "An ender pearl that sets you down over a drop lays a tinted glass floor under your feet, so pearls off cliffs or over lava become safe crossings."
+name = "Sky Footing"
+description = "Blink into open air and you land on a glass floor that holds you for a while. Build from it."
 lore1 = "Floor size"
 lore2 = "Floor lasts"
 
 [mutated.signature.rift.brewing.first]
-name = "Arrival Splash"
-description = "With a potion in your off hand, an ender pearl landing breaks it over the arrival. Helpful effects land on you and your allies, harmful ones on mobs around you."
-usage = "Hold a potion in your off hand and throw a pearl."
-lore1 = "Splash radius in blocks"
+name = "True Pour"
+description = "Sneak-throw a splash or lingering potion and it breaks right where you aim. Harmful effects spare friends, helpful ones spare foes."
+usage = "Sneak and throw a splash or lingering potion at something in sight."
+lore1 = "Reach"
 
 [mutated.signature.rift.chronos.first]
 name = "Blink Wake"
@@ -162,7 +206,7 @@ lore1 = "Orb reach in blocks"
 
 [mutated.signature.rift.kinetics.first]
 name = "Arrival Shock"
-description = "Landing from an ender pearl throws the mobs around you as Windburst does and braces you as Quake Guard does for a few seconds."
+description = "Blink at a sprint or land an ender pearl to throw nearby mobs back and brace yourself against knockback and falls."
 lore1 = "Burst radius in blocks"
 lore2 = "Brace lasts"
 
@@ -186,30 +230,46 @@ lore2 = "Golem reach in blocks"
 
 [mutated.signature.rift.pickaxe.second]
 name = "Ore Taglock"
-description = "Tag an ore with a plain ender pearl, then throw it to mine the ore from afar and pull its drops to you, smelted when Autosmelt works for you."
-usage = "Sneak-hit an ore with an ender pearl, then throw."
-lore1 = "Farthest tagged ore (blocks)"
+description = "With a pickaxe in your main hand, a pearl thrown from your off hand mines the ore it strikes and its vein instead of moving you, and pulls the drops to you, smelted when Autosmelt works for you."
+lore1 = "Farthest ore (blocks)"
+lore2 = "Ore blocks per pearl"
 
 [mutated.signature.rift.chronos.third]
-name = "Frozen Arrival"
-description = "A mob you send away with Ender Taglock arrives held in time, pinned in place and unable to attack for a moment."
-lore1 = "Hold on arrival"
+name = "Second Hand"
+description = "Blink out of a melee and a shade stays behind, repeating your blows on whatever stands next to it."
+usage = "Phase Step within 4 seconds of landing a melee hit."
+lore1 = "Shade lasts"
+lore2 = "Echo damage"
+lore3 = "Cooldown"
 
 [mutated.signature.rift.kinetics.third]
 name = "Anchor Rift"
-description = "When Voidborn drops you out of levitation with a mace in hand, the fall becomes a Meteor Cadence dive, and landing smashes the ground around you harder the farther you fell."
+description = "Press Rift Descent with a mace in hand while levitating or during a wind-charge or Kinetics launch: your climb stops dead and you dive, and landing smashes the ground around you harder the farther you fell."
 lore1 = "Most blocks of fall counted"
 
 [mutated.signature.rift.axes.third]
-name = "Tree Taglock"
-description = "Tag a log with a plain ender pearl, then throw it to fell the whole tree as Timberfall does, logs sent to your inventory."
-usage = "Sneak-hit a log with an ender pearl, then throw."
-lore1 = "Most logs felled"
+name = "Hatchet Door"
+description = "Throw your axe and follow it: the moment it hits, you blink to where it struck and land mid-cleave."
+usage = "Press swap-hands within 2 seconds after a thrown axe hits, then swing."
+lore1 = "Extra damage on the arrival cleave"
+lore2 = "Cooldown"
+
+[mutated.signature.rift.discovery.first]
+name = "Waystones"
+description = "Make a structure in your Atlas a waystone and travel to it from the Rift Eye: a 2 second channel and one ender pearl, in your world at levels 1 and 2 and from any dimension at level 3. Waystones never use up Rift Anchor slots."
+lore1 = "Waystones you can keep"
 
 [mutated.signature.rift.discovery.second]
-name = "Tagged Study"
-description = "A creature you tag with Ender Taglock shows you its Insight readout and stays outlined for you through walls."
-lore1 = "Outline time"
+name = "Horizon Leap"
+description = "Leap far along your heading and land on the surface. Sneaking first shows the landing's biome and the nearest structure there. Costs 3 ender pearls after you land, and has a cooldown of its own."
+usage = "Sneak, look level and press Phase Step's blink."
+lore1 = "Leap distance"
+lore2 = "Cooldown"
+biome = "{biome}"
+structure = "{name}, {distance} blocks away"
+known = "in your Atlas"
+unknown = "not yet found"
+failed = "The leap found no landing."
 
 [mutated.signature.rift.golemancy.second]
 name = "Taglock Swap"
@@ -218,26 +278,29 @@ usage = "Sneak-hit a golem with an ender pearl, then throw."
 lore1 = "Farthest golem (blocks)"
 
 [mutated.signature.rift.chronos.second]
-name = "Quick Gate"
-description = "Your Rift Gate channels finish sooner, as if Accelerate were running on them, so you spend less time standing exposed."
-lore1 = "Shorter channel"
+name = "Taken Back"
+description = "A blink restores the health you had a few seconds before. Damage players dealt counts at half and doubles the cooldown."
+usage = "Phase Step or land an ender pearl."
+lore1 = "Looks back"
+lore2 = "Most health restored"
+lore3 = "Cooldown"
 
 [mutated.signature.rift.agility.second]
-name = "Gate Sprint"
-description = "Start a Rift Gate channel at full Wind Up, after an unbroken sprint, and the channel and its Blindness end sooner."
-lore1 = "Shorter channel"
-lore2 = "Sprint needed first"
+name = "Slip Through"
+description = "While you sprint, a melee hit passes through you and you flicker a step ahead. It recharges between phases."
+lore1 = "Between phases against mobs"
+lore2 = "Between phases against players"
 
 [mutated.signature.rift.nether.first]
 name = "Shortcut Through Hell"
-description = "A Rift Gate channel takes less time, and at the top level leaves no Blindness when you arrive."
+description = "A Rift Gate channel takes less time."
 lore1 = "Of the usual channel time"
-lore2 = "Blindness after arrival"
 
 [mutated.signature.rift.architect.second]
-name = "Conduit Supply"
-description = "The Rift Conduit container you last closed feeds your Supply Line from anywhere in its world. When your last block runs out and nothing on you can refill it, the stack comes from that chest."
-lore1 = "Home refills vs Supply Line budget"
+name = "Mortar Mark"
+description = "Brickbat hits tag the creature for Phase Step, so your next blink swaps with it from farther away."
+lore1 = "Extra swap range"
+lore2 = "Slowness after a swap"
 
 [mutated.signature.rift.crafting.second]
 name = "Conduit Crafter"
@@ -247,9 +310,9 @@ lore2 = "Crafters that work"
 
 [mutated.signature.rift.seaborne.second]
 name = "Salvage Portkey"
-description = "Bind a sunken chest or barrel with a Reliquary Portkey and open it from the surface."
-usage = "Sneak + left-click the water with a Portkey, looking at the chest."
-lore1 = "Bind reach in blocks"
+description = "Aim a Reliquary Portkey through the water at a sunken chest or barrel and open it right where you float, without diving or binding it."
+usage = "Right-click with a Portkey, looking at the chest."
+lore1 = "Reach in blocks"
 
 [mutated.signature.rift.golemancy.third]
 name = "Remote Cargo"
@@ -275,13 +338,16 @@ description = "While Pocket Realm's magnet is armed, a silent pulse reaching a l
 lore1 = "Extra pull radius"
 
 [mutated.signature.rift.discovery.third]
-name = "Ruin Magnet"
-description = "Pocket Realm's magnet reaches farther inside the kinds of structures you have found."
-lore1 = "Extra pull radius"
+name = "Far Glance"
+description = "Throw a pearl while sneaking to scout instead of travel: the creatures and containers around where it lands are outlined for you through walls, studied for Field Notes, and take extra damage from you for 15 seconds."
+usage = "Sneak and throw an ender pearl."
+lore1 = "Scouting radius"
+lore2 = "Outline time"
+lore3 = "Extra damage to outlined creatures"
 
 [mutated.signature.rift.herbalism.second]
 name = "Seed Supply"
-description = "When Seed Sower runs out of seeds in a hotbar slot, Pocket Realm refills it from your ender chest and the sowing keeps going."
+description = "When Wildgrowth empties a hotbar seed stack, refill it from your ender chest. Named and special seeds stay put."
 lore1 = "Seeds per refill"
 
 [mutated.signature.rift.nether.second]
@@ -301,24 +367,29 @@ lore1 = "Pet range in blocks"
 
 [mutated.signature.rift.pickaxe.first]
 name = "Burrowing Pearl"
-description = "An ender pearl that lands on stone bores a plug into it and you arrive inside. The stone goes to your inventory."
+description = "Pearl into stone to cut a room and collect its drops. The bore checks claims before digging and rechecks the opening before you arrive."
 lore1 = "Hole width x depth x height"
 
 [mutated.signature.rift.pickaxe.third]
 name = "Petrified Escape"
-description = "When Voidborn saves you, you also gain Stone Skin stacks for a short while."
-lore1 = "Resistance level"
-lore2 = "Resistance duration"
+description = "Blink with a pickaxe to gain brief Resistance up to level II. A Voidborn escape grants the full Stone Skin guard."
+lore1 = "Save resistance level"
+lore2 = "Save duration"
 
 [mutated.signature.rift.architect.third]
-name = "Panic Room"
-description = "When Voidborn blinks you away from a killing hit, tinted glass walls you in where you land, giving you a few seconds to drink or eat."
-lore1 = "Box duration"
+name = "Beat the Bounds"
+description = "Raise a chalk guide as a ward: hostile mobs that cross it are moved back outside."
+usage = "Sneak and swap hands holding a chalk wand with a finished guide"
+lore1 = "Largest radius"
+lore2 = "Lasts"
+lore3 = "Mobs moved per second"
 
 [mutated.signature.rift.brewing.third]
-name = "Rebound Splash"
-description = "A splash potion you throw rebounds off walls, as Pearl Rebound does, and breaks on the next impact. Bank a splash around a corner."
-lore1 = "Wall rebounds"
+name = "Left Behind"
+description = "A Phase Step blink or pearl landing strips your harmful effects and leaves them on the creatures where you stood."
+usage = "Blink with Phase Step or land a thrown pearl while an effect afflicts you."
+lore1 = "Creatures that take your effects"
+lore2 = "Cooldown"
 
 [mutated.signature.rift.ranged.third]
 name = "Banked Pearl"
@@ -326,10 +397,9 @@ description = "With Trueflight learned, thrown pearls rebound more times, and ea
 lore1 = "Extra rebounds"
 
 [mutated.signature.rift.agility.third]
-name = "Void Kip"
-description = "Escaping a killing hit through Voidborn turns your next jump into a stronger Kip-Up launch, so you can get clear of where you landed."
-lore1 = "Launch strength"
-lore2 = "Time to jump after a save"
+name = "Skywalk"
+description = "In mid-air, Phase Step recharges at once after each blink, a few times before you must land, and every blink refills your air charges."
+lore1 = "Extra blinks before you land"
 
 [mutated.signature.rift.hunter.second]
 name = "Trail Pearl"
@@ -338,17 +408,17 @@ lore1 = "Prey range in blocks"
 
 [mutated.signature.rift.hunter.third]
 name = "Cornered Void"
-description = "A Voidborn save sets off all of your Hunter hit reactions at once."
+description = "Blink out of a pack to trigger all your learned Hunter hit reactions together. A Voidborn save always triggers them."
 lore1 = "Of the usual effect time"
 
 [mutated.signature.rift.stealth.third]
 name = "Void Fade"
-description = "When Voidborn blinks you away from a killing hit, you land in Shadowmeld, invisible and untargeted. Striking ends it."
+description = "Blink from a crouch or escape with Voidborn to vanish from sight and evade mob targeting. Strike to break the veil."
 lore1 = "Invisibility duration"
 
 [mutated.signature.rift.herbalism.third]
 name = "Chorus Escape"
-description = "Voidborn can spend chorus fruit in place of an ender pearl when you have none."
+description = "Void Skin and Voidborn use ordinary chorus fruit before pearls. A failed escape returns the same fruit, even if every slot was occupied."
 lore1 = "Chorus fruit per save"
 
 [mutated.signature.rift.nether.third]
@@ -358,5 +428,5 @@ lore1 = "Lava bounces per pearl"
 
 [mutated.signature.rift.swords.second]
 name = "Parting Cut"
-description = "Voidborn's escape blink leaves an after image where you stood, and it cuts the attacker once with your sword."
+description = "Blink with a sword and your afterimage cuts the nearest hostile mob you leave behind. On a Voidborn save it strikes the attacker instead."
 lore1 = "Of your attack damage per cut"

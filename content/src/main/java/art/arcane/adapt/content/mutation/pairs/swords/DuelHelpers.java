@@ -1,5 +1,6 @@
 package art.arcane.adapt.content.mutation.pairs.swords;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.content.adaptation.sword.SwordsDuelistsFocus;
 import art.arcane.adapt.content.adaptation.sword.upgraded.DuelistsVerdict;
@@ -22,8 +23,14 @@ import java.util.function.Predicate;
 /** Duel reads for the Swords abilities built on Duelist's Focus: who is engaged, who the duel is with, and armor. */
 final class DuelHelpers {
   private static final int MOST_ENGAGED = 8;
+  private static final long TICK_MILLIS = 50L;
 
   private DuelHelpers() {
+  }
+
+  /** Server time in milliseconds counted from the server tick, so it moves with ticks. */
+  static long now() {
+    return AdaptApi.clock().tick() * TICK_MILLIS;
   }
 
   /** Monsters and other players within Duelist's Verdict's duel radius, counted as it counts them, at most 8. */

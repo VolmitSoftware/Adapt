@@ -4,6 +4,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.DoubleJump;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
@@ -53,12 +54,20 @@ import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleBiFunction;
+import java.util.function.ToDoubleFunction;
+import java.util.function.ToLongFunction;
 
 /**
  * Rift Blink, Pearl Rebound and Rift Resistance fused: a double jump blinks farther and always through walls, landing
@@ -71,10 +80,21 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
 
   private static final Set<Predicate<PlayerRef>> QUIET = ConcurrentHashMap.newKeySet();
   private static final Set<Predicate<PlayerRef>> UNDERWATER = ConcurrentHashMap.newKeySet();
+  private static final Id FREE_CHARGE = Id.adapt("rift/upgrade/phase_step/free_charge");
+  private static final Map<Id, Intercept> INTERCEPTS = new ConcurrentHashMap<>();
+  private static final Set<BiConsumer<PlayerRef, Loc>> BLINK_LISTENERS = ConcurrentHashMap.newKeySet();
+  private static final Set<SwapListener> SWAP_LISTENERS = ConcurrentHashMap.newKeySet();
+  private static final Set<TagListener> TAG_LISTENERS = ConcurrentHashMap.newKeySet();
+  private static final Set<ToLongFunction<PlayerRef>> COOLDOWNS = ConcurrentHashMap.newKeySet();
+  private static final Map<String, Map<Id, ToDoubleFunction<PlayerRef>>> CONTRIBUTIONS = new ConcurrentHashMap<>();
+  private static final List<Cost> COSTS = new CopyOnWriteArrayList<>();
+  private static final Map<Id, Consumer<PlayerRef>> FIZZLES = new ConcurrentHashMap<>();
+  private static final Set<ToDoubleBiFunction<PlayerRef, Id>> SWAP_REACH = ConcurrentHashMap.newKeySet();
   private final Cooldowns blinkCooldowns = cooldowns();
   private final DoubleJump doubleJump = DoubleJump.create();
   private final Map<UUID, Loc> pendingBlinks = new ConcurrentHashMap<>();
   private final Map<UUID, Tag> tags = playerState();
+  private final Map<UUID, Long> pearlSpends = playerState();
   private final KernelGrants predicted = new KernelGrants(RiftBlinkKernel.ID, this::blinked);
   private final RiftPearlBounce bounce = new RiftPearlBounce(
       (int level) -> Math.max(0D, Math.min(RiftPearlRebound.HARD_MAX_AIM_BIAS, getConfig().pearlAimBias)),
@@ -108,6 +128,94 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     UNDERWATER.remove(check);
   }
 
+  /**
+   * Runs before Phase Step resolves a press. While {@link Intercept#claims} holds the predicted blink is withheld so
+   * the client never moves first; the press then goes to {@link Intercept#blink}, whose outcome decides what happens.
+   */
+  public static Subscription intercept(Id source, Intercept intercept) {
+    INTERCEPTS.put(source, intercept);
+    return () -> INTERCEPTS.remove(source, intercept);
+  }
+
+  /** While {@code takesOver} holds, Phase Step withholds the predicted blink and a press does nothing. */
+  public static Subscription interceptBlink(Predicate<PlayerRef> takesOver) {
+    Id source = Id.adapt("rift/upgrade/phase_step/intercept/" + UUID.randomUUID());
+    return intercept(source, new Intercept() {
+      @Override
+      public boolean claims(PlayerRef p) {
+        return takesOver.test(p);
+      }
+
+      @Override
+      public Outcome blink(PlayerRef p, Loc origin, @Nullable Loc aimed) {
+        return Outcome.consumed();
+      }
+    });
+  }
+
+  /** Told with the departure point after every accepted Phase Step, swaps included. */
+  public static Subscription onBlink(BiConsumer<PlayerRef, Loc> listener) {
+    BLINK_LISTENERS.add(listener);
+    return () -> BLINK_LISTENERS.remove(listener);
+  }
+
+  /** Told on the caster's thread once both teleports of a tag swap landed. */
+  public static Subscription onSwap(SwapListener listener) {
+    SWAP_LISTENERS.add(listener);
+    return () -> SWAP_LISTENERS.remove(listener);
+  }
+
+  /** Told after any tag is placed, by a sneak hit or {@link #tag}. */
+  public static Subscription onTag(TagListener listener) {
+    TAG_LISTENERS.add(listener);
+    return () -> TAG_LISTENERS.remove(listener);
+  }
+
+  /** A per-player recharge; the shortest positive answer replaces the configured cooldown, predicted blinks included. */
+  public static Subscription cooldownOverride(ToLongFunction<PlayerRef> cooldownMillis) {
+    COOLDOWNS.add(cooldownMillis);
+    return () -> COOLDOWNS.remove(cooldownMillis);
+  }
+
+  /**
+   * Shapes the blink of the players {@code value} applies to: a value not above zero is none, and the largest of the
+   * base and every contribution wins, on the predicted and the server blink alike.
+   */
+  public static void contribute(Id source, String scalar, ToDoubleFunction<PlayerRef> value) {
+    CONTRIBUTIONS.computeIfAbsent(scalar, (String unused) -> new ConcurrentHashMap<>()).put(source, value);
+  }
+
+  /** Consulted before the plain pearl or half heart; the first cost that answers with a payment pays the blink. */
+  public static Subscription costOverride(Cost cost) {
+    COSTS.add(cost);
+    return () -> COSTS.remove(cost);
+  }
+
+  /** While {@code spend} answers true for a player, a blink spends a banked charge of the caller's instead of a pearl. */
+  public static Subscription freeCharge(Predicate<PlayerRef> spend) {
+    return costOverride(new Cost() {
+      @Override
+      public @Nullable Payment pay(PlayerRef p, @Nullable LivingRef swapTarget) {
+        return spend.test(p) ? new Payment(FREE_CHARGE, 0D) : null;
+      }
+
+      @Override
+      public void refund(PlayerRef p, Payment paid) {
+      }
+    });
+  }
+
+  /** Told when a blink fizzles for want of a safe landing or a price. */
+  public static void onFizzle(Id key, Consumer<PlayerRef> listener) {
+    FIZZLES.put(key, listener);
+  }
+
+  /** Extra swap reach in blocks by tag source; the largest positive answer is added. */
+  public static Subscription swapReach(ToDoubleBiFunction<PlayerRef, Id> extraBlocks) {
+    SWAP_REACH.add(extraBlocks);
+    return () -> SWAP_REACH.remove(extraBlocks);
+  }
+
   private static boolean quiet(PlayerRef p) {
     return accepts(QUIET, p);
   }
@@ -121,6 +229,30 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     return false;
   }
 
+  private static @Nullable Intercept claimant(PlayerRef p) {
+    for (Intercept intercept : INTERCEPTS.values()) {
+      if (intercept.claims(p)) {
+        return intercept;
+      }
+    }
+    return null;
+  }
+
+  private static double scalar(PlayerRef p, String key, double base) {
+    double value = base;
+    Map<Id, ToDoubleFunction<PlayerRef>> contributions = CONTRIBUTIONS.get(key);
+    if (contributions == null) {
+      return value;
+    }
+    for (ToDoubleFunction<PlayerRef> contribution : contributions.values()) {
+      double contributed = contribution.applyAsDouble(p);
+      if (Double.isFinite(contributed) && contributed > value) {
+        value = contributed;
+      }
+    }
+    return value;
+  }
+
   /** Makes the player's blink ready again; false when they do not hold this upgrade. */
   public boolean rearm(PlayerRef p) {
     if (getActiveLevel(p) <= 0) {
@@ -128,6 +260,45 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     }
     blinkCooldowns.clear(p.uuid());
     return true;
+  }
+
+  /** The live swap tag, read without clearing it; null when there is none or it ran out. */
+  public @Nullable Tag tagged(PlayerRef p) {
+    Tag tag = tags.get(p.uuid());
+    return tag != null && tag.expiresAt() >= System.currentTimeMillis() ? tag : null;
+  }
+
+  /**
+   * Tags {@code target} for the next blink to swap with, from another source: never the caster's pets or protected
+   * friendlies, and PvE or PvP and claims must allow it at both ends. Replaces the current tag.
+   */
+  public boolean tag(PlayerRef p, LivingRef target, Id source, long millis) {
+    int level = getActiveLevel(p);
+    if (level <= 0 || millis <= 0L || target.uuid().equals(p.uuid()) || !swappable(p, target, level)) {
+      return false;
+    }
+    placeTag(p, target, source, millis);
+    return true;
+  }
+
+  /** When the player's last blink took a plain ender pearl, in epoch milliseconds; 0 when it did not. */
+  public long lastPearlSpend(PlayerRef p) {
+    Long spent = pearlSpends.get(p.uuid());
+    return spent == null ? 0L : spent;
+  }
+
+  /**
+   * A Phase Step blink to {@code destination}: the arrival checks, the Phase Step price when {@code pay}, then its
+   * cooldown, resistance and arrival. False with nothing spent when refused.
+   */
+  public boolean blinkTo(PlayerRef p, Loc destination, boolean pay) {
+    int level = getActiveLevel(p);
+    if (level <= 0) {
+      return false;
+    }
+    Loc origin = p.location();
+    Loc admitted = RiftBlink.admitPredicted(this, p, origin, destination.withRotation(origin.yaw(), origin.pitch()));
+    return admitted != null && travel(p, origin, admitted, new Vec3(0D, 0D, 0D), level, pay);
   }
 
   @Override
@@ -157,17 +328,18 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
       doubleJump.reset(p.uuid());
       return;
     }
+    Intercept claimant = claimant(p);
     if (KernelGrants.available()) {
-      boolean swapping = hasFreshTag(p);
-      predicted.sync(p, swapping ? null : kernelTuning(getActiveLevel(p)));
-      if (!swapping) {
+      boolean serverSide = claimant != null || hasFreshTag(p);
+      predicted.sync(p, serverSide ? null : kernelTuning(p, getActiveLevel(p)));
+      if (!serverSide) {
         doubleJump.reset(p.uuid());
         return;
       }
     }
     if (doubleJump.update(p, accepts(UNDERWATER, p)) && !pendingBlinks.containsKey(p.uuid())
-        && blinkCooldowns.isReady(p.uuid(), getConfig().cooldownMillis)) {
-      blink(p, getActiveLevel(p));
+        && blinkCooldowns.isReady(p.uuid(), cooldownMillis(p))) {
+      press(p, getActiveLevel(p), claimant);
     }
   }
 
@@ -180,6 +352,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
   public void on(PlayerQuitEvent e) {
     pendingBlinks.remove(e.player().uuid());
     tags.remove(e.player().uuid());
+    pearlSpends.remove(e.player().uuid());
     predicted.forget(e.player().uuid());
     doubleJump.reset(e.player().uuid());
   }
@@ -194,14 +367,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     if (level < getConfig().taglockLevel || !swappable(p, target, level)) {
       return;
     }
-    tags.put(p.uuid(), new Tag(target, System.currentTimeMillis() + getConfig().tagMillis));
-    RiftFidelity.outline(p, "phase-tag", target, RiftFidelity.RIFT, (int) Math.max(1L, getConfig().tagMillis / 50L),
-        true);
-    cue(target.location().add(0D, 1D, 0D), FxCue.of(RiftCues.BLINK), FxPriority.COMBAT, FxKind.FUNCTIONAL, p,
-        (FxEmitter cueFx) -> {
-          cueFx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
-          RiftCues.ringRig(this, target.location().add(0D, 1D, 0D), p, 1.1D, 0.3D);
-        });
+    placeTag(p, target, ID, getConfig().tagMillis);
     addStat(p, "rift.phase-step.tags", 1);
   }
 
@@ -220,20 +386,98 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     bounce.hit(this, e);
   }
 
-  private MotionTuning kernelTuning(int level) {
+  private void placeTag(PlayerRef p, LivingRef target, Id source, long millis) {
+    long expiresAt = System.currentTimeMillis() + millis;
+    tags.put(p.uuid(), new Tag(target, expiresAt, source));
+    RiftFidelity.outline(p, "phase-tag", target, RiftFidelity.RIFT, (int) Math.max(1L, millis / 50L), true);
+    cue(target.location().add(0D, 1D, 0D), FxCue.of(RiftCues.BLINK), FxPriority.COMBAT, FxKind.FUNCTIONAL, p,
+        (FxEmitter cueFx) -> {
+          cueFx.sound(Sounds.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 1.4f);
+          RiftCues.ringRig(this, target.location().add(0D, 1D, 0D), p, 1.1D, 0.3D);
+        });
+    for (TagListener listener : TAG_LISTENERS) {
+      listener.tagged(p, target, source, expiresAt);
+    }
+  }
+
+  private long cooldownMillis(PlayerRef p) {
+    long shortest = Long.MAX_VALUE;
+    for (ToLongFunction<PlayerRef> override : COOLDOWNS) {
+      long millis = override.applyAsLong(p);
+      if (millis > 0L && millis < shortest) {
+        shortest = millis;
+      }
+    }
+    return shortest == Long.MAX_VALUE ? getConfig().cooldownMillis : shortest;
+  }
+
+  private double reach(PlayerRef p, int level) {
+    return Math.min(128D, scalar(p, RiftBlinkKernel.DISTANCE, getDistance(level)));
+  }
+
+  private double carry(PlayerRef p) {
     double momentum = Double.isFinite(getConfig().momentumCarry) ? Math.max(0D, getConfig().momentumCarry) : 0D;
-    return new MotionTuning(level, Map.of(
-        RiftBlinkKernel.DISTANCE, getDistance(level),
-        RiftBlinkKernel.MIN_DISTANCE, getConfig().minDistance,
-        RiftBlinkKernel.CARRY, momentum,
-        RiftBlinkKernel.SNAP, (double) Math.max(0, getConfig().groundSnapDepth),
-        RiftBlinkKernel.COOLDOWN, (double) Math.max(0L, getConfig().cooldownMillis / 50L),
-        RiftBlinkKernel.PHASE, 1D));
+    return scalar(p, RiftBlinkKernel.CARRY, momentum);
+  }
+
+  private int snapDepth(PlayerRef p) {
+    return (int) scalar(p, RiftBlinkKernel.SNAP, Math.max(0, getConfig().groundSnapDepth));
+  }
+
+  private MotionTuning kernelTuning(PlayerRef p, int level) {
+    Map<String, Double> scalars = new HashMap<>();
+    scalars.put(RiftBlinkKernel.DISTANCE, getDistance(level));
+    scalars.put(RiftBlinkKernel.MIN_DISTANCE, getConfig().minDistance);
+    scalars.put(RiftBlinkKernel.CARRY, Double.isFinite(getConfig().momentumCarry) ? Math.max(0D, getConfig().momentumCarry) : 0D);
+    scalars.put(RiftBlinkKernel.SNAP, (double) Math.max(0, getConfig().groundSnapDepth));
+    scalars.put(RiftBlinkKernel.COOLDOWN, (double) Math.max(0L, cooldownMillis(p) / 50L));
+    scalars.put(RiftBlinkKernel.PHASE, 1D);
+    for (Map.Entry<String, Map<Id, ToDoubleFunction<PlayerRef>>> entry : CONTRIBUTIONS.entrySet()) {
+      scalars.put(entry.getKey(), scalar(p, entry.getKey(), scalars.getOrDefault(entry.getKey(), 0D)));
+    }
+    return new MotionTuning(level, Map.copyOf(scalars));
   }
 
   private boolean hasFreshTag(PlayerRef p) {
-    Tag tag = tags.get(p.uuid());
-    return tag != null && tag.expiresAt() >= System.currentTimeMillis();
+    return tagged(p) != null;
+  }
+
+  /** A press of the double jump, handed to the claiming intercept first when there is one. */
+  private void press(PlayerRef p, int level, @Nullable Intercept claimant) {
+    if (claimant == null) {
+      blink(p, level);
+      return;
+    }
+    Outcome outcome = claimant.blink(p, p.location(), trace(p, level));
+    switch (outcome.kind()) {
+      case PASS -> blink(p, level);
+      case REDIRECT -> {
+        if (outcome.destination() == null || !blinkTo(p, outcome.destination(), outcome.pay())) {
+          fizzle(p);
+        }
+      }
+      case MOVED -> {
+        if (outcome.pay()) {
+          payBlink(p, null);
+        }
+        blinkCooldowns.mark(p.uuid(), cooldownMillis(p));
+      }
+      case CONSUMED -> {
+      }
+    }
+  }
+
+  private @Nullable Loc trace(PlayerRef p, int level) {
+    return RiftBlinkPath.find(p, p.eyeLocation().direction(), new RiftBlinkPath.Shape(reach(p, level),
+        getConfig().minDistance, (double verticalAim) -> true, RiftBlink.Targeting.DISTANCE, RiftBlink.Landing.SERVER,
+        snapDepth(p), 0));
+  }
+
+  private void fizzle(PlayerRef p) {
+    RiftBlink.fizzleFx(this, p);
+    for (Consumer<PlayerRef> listener : FIZZLES.values()) {
+      listener.accept(p);
+    }
   }
 
   /**
@@ -252,12 +496,12 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
       int level = getActiveLevel(p);
       Loc origin = RiftBlink.predictedOrigin(p.location(), offset, result);
       Loc arrival = RiftBlink.admitPredicted(this, p, origin, p.location());
-      if (level <= 0 || arrival == null || !payBlink(p)) {
-        RiftBlink.fizzleFx(this, p);
+      if (level <= 0 || arrival == null || payBlink(p, null) == null) {
+        fizzle(p);
         p.teleport(origin, TeleportCause.PLUGIN);
         return;
       }
-      blinkCooldowns.mark(p.uuid(), getConfig().cooldownMillis);
+      blinkCooldowns.mark(p.uuid(), cooldownMillis(p));
       p.setFallDistance(0F);
       RiftTeleports.phased(p, origin, arrival);
       p.teleport(arrival, TeleportCause.PLUGIN);
@@ -267,23 +511,22 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
       addStat(p, "rift.teleports", 1);
       addStat(p, "rift.phase-step.blinks", 1);
       cue(p, MutationCue.BOON);
+      fireBlink(p, origin);
     });
   }
 
   private void blink(PlayerRef p, int level) {
-    LivingRef tagged = tagged(p, level);
-    if (tagged != null) {
-      swap(p, tagged, level);
+    Tag tag = takeTag(p, level);
+    if (tag != null) {
+      swap(p, tag, level);
       return;
     }
     Loc origin = p.location();
     Vec3 direction = p.eyeLocation().direction();
-    double distance = getDistance(level);
-    Loc destination = RiftBlinkPath.find(p, direction, new RiftBlinkPath.Shape(distance, getConfig().minDistance,
-        (double verticalAim) -> true, RiftBlink.Targeting.DISTANCE, RiftBlink.Landing.SERVER,
-        getConfig().groundSnapDepth, 0));
+    double distance = reach(p, level);
+    Loc destination = trace(p, level);
     if (destination == null) {
-      RiftBlink.fizzleFx(this, p);
+      fizzle(p);
       return;
     }
 
@@ -294,15 +537,20 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
         || !canInteract(p, destination) || !checkRegion(p, destination)) {
       return;
     }
+    travel(p, origin, destination, direction.normalize().multiply(carry(p)), level, true);
+  }
 
+  /** Pays, teleports and books a blink to an already admitted {@code destination}; false with nothing spent. */
+  private boolean travel(PlayerRef p, Loc origin, Loc destination, Vec3 carry, int level, boolean pay) {
     UUID id = p.uuid();
     if (pendingBlinks.putIfAbsent(id, origin) != null) {
-      return;
+      return false;
     }
-    if (!payBlink(p)) {
+    Charge charge = pay ? payBlink(p, null) : Charge.NONE;
+    if (charge == null) {
       pendingBlinks.remove(id, origin);
-      RiftBlink.fizzleFx(this, p);
-      return;
+      fizzle(p);
+      return false;
     }
     if (!quiet(p)) {
       RiftBlink.departFx(this, p, origin, destination);
@@ -317,29 +565,31 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     }
     if (teleport == null) {
       pendingBlinks.remove(id, origin);
-      return;
+      charge.refund(p);
+      return false;
     }
-    double momentum = Double.isFinite(getConfig().momentumCarry) ? Math.max(0D, getConfig().momentumCarry) : 0D;
-    Vec3 carry = direction.normalize().multiply(momentum);
     teleport.whenComplete((Boolean success, Throwable failure) -> {
       if (failure != null) {
         AdaptApi.log().error("PhaseStep failed", failure);
       }
-      if (!AdaptApi.scheduler().runEntity(p, () -> arrive(p, origin, carry, level, Boolean.TRUE.equals(success) && failure == null))) {
+      boolean landed = Boolean.TRUE.equals(success) && failure == null;
+      if (!AdaptApi.scheduler().runEntity(p, () -> arrive(p, origin, carry, level, landed, charge))) {
         pendingBlinks.remove(id, origin);
       }
     });
+    return true;
   }
 
-  private record Tag(LivingRef target, long expiresAt) {
-  }
-
-  private void arrive(PlayerRef p, Loc origin, Vec3 carry, int level, boolean landed) {
-    if (!pendingBlinks.remove(p.uuid(), origin) || !landed || !p.isOnline()) {
+  private void arrive(PlayerRef p, Loc origin, Vec3 carry, int level, boolean landed, Charge charge) {
+    if (!pendingBlinks.remove(p.uuid(), origin)) {
+      return;
+    }
+    if (!landed || !p.isOnline()) {
+      charge.refund(p);
       return;
     }
 
-    blinkCooldowns.mark(p.uuid(), getConfig().cooldownMillis);
+    blinkCooldowns.mark(p.uuid(), cooldownMillis(p));
     int resistanceTicks = getResistanceTicks(level);
     RiftResist.riftResistStackAdd(this, p, resistanceTicks,
         RiftVoidSkin.clampResistanceAmplifier(getConfig().resistanceAmplifier));
@@ -353,21 +603,41 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     cue(p, MutationCue.BOON);
     LingeringSound lingering = linger(p);
     AdaptApi.scheduler().runEntity(p, lingering::stop, resistanceTicks);
+    fireBlink(p, origin);
   }
 
-  /** The tagged creature when the tag is fresh, alive, near enough and still allowed; clears a stale tag. */
-  private @Nullable LivingRef tagged(PlayerRef p, int level) {
+  private static void fireBlink(PlayerRef p, Loc origin) {
+    for (BiConsumer<PlayerRef, Loc> listener : BLINK_LISTENERS) {
+      listener.accept(p, origin);
+    }
+  }
+
+  /** The tag when it is fresh, alive, near enough and still allowed; clears it either way. */
+  private @Nullable Tag takeTag(PlayerRef p, int level) {
     Tag tag = tags.remove(p.uuid());
-    if (tag == null || tag.expiresAt() < System.currentTimeMillis() || level < getConfig().taglockLevel) {
+    if (tag == null || tag.expiresAt() < System.currentTimeMillis()
+        || (ID.equals(tag.source()) && level < getConfig().taglockLevel)) {
       return null;
     }
     LivingRef target = tag.target();
     if (!target.isValid() || target.isDead()
         || !AdaptApi.scheduler().owns(target) || !target.location().sameWorld(p.location())
-        || target.location().distance(p.location()) > getDistance(level) || !swappable(p, target, level)) {
+        || target.location().distance(p.location()) > reach(p, level) + extraReach(p, tag.source())
+        || !swappable(p, target, level)) {
       return null;
     }
-    return target;
+    return tag;
+  }
+
+  private static double extraReach(PlayerRef p, Id source) {
+    double extra = 0D;
+    for (ToDoubleBiFunction<PlayerRef, Id> reach : SWAP_REACH) {
+      double blocks = reach.applyAsDouble(p, source);
+      if (Double.isFinite(blocks) && blocks > extra) {
+        extra = blocks;
+      }
+    }
+    return extra;
   }
 
   /** Whether the player may swap with {@code target} at both ends: claims, PvP for players, PvE for creatures. */
@@ -385,10 +655,11 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
   }
 
   /**
-   * Swaps places with {@code target}. A player target must be allowed into the caster's spot and its teleport is
+   * Swaps places with the tagged target. A player target must be allowed into the caster's spot and its teleport is
    * announced too; the target moves only once the caster's own teleport landed.
    */
-  private void swap(PlayerRef p, LivingRef target, int level) {
+  private void swap(PlayerRef p, Tag tag, int level) {
+    LivingRef target = tag.target();
     Loc origin = p.location();
     Loc destination = Integrations.announceTeleport(p, this, origin,
         target.location().withRotation(origin.yaw(), origin.pitch())).orElse(null);
@@ -407,9 +678,10 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     if (pendingBlinks.putIfAbsent(id, origin) != null) {
       return;
     }
-    if (!payBlink(p)) {
+    Charge charge = payBlink(p, target);
+    if (charge == null) {
       pendingBlinks.remove(id, origin);
-      RiftBlink.fizzleFx(this, p);
+      fizzle(p);
       return;
     }
     if (!quiet(p)) {
@@ -428,6 +700,7 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
     }
     if (teleport == null) {
       pendingBlinks.remove(id, origin);
+      charge.refund(p);
       return;
     }
     Loc swapTo = targetDestination;
@@ -437,32 +710,128 @@ public class PhaseStep extends SkillUpgrade<PhaseStep.Config> implements RiftMan
       }
       boolean landed = Boolean.TRUE.equals(success) && failure == null;
       if (landed) {
-        AdaptApi.scheduler().runEntity(target, () -> target.teleport(swapTo, TeleportCause.PLUGIN));
+        AdaptApi.scheduler().runEntity(target, () -> swapTarget(p, target, origin, swapTo, tag.source()));
       }
       if (!AdaptApi.scheduler().runEntity(p, () -> {
         if (landed) {
           addStat(p, "rift.phase-step.swaps", 1);
         }
-        arrive(p, origin, new Vec3(0D, 0D, 0D), level, landed);
+        arrive(p, origin, new Vec3(0D, 0D, 0D), level, landed, charge);
       })) {
         pendingBlinks.remove(id, origin);
       }
     });
   }
 
-  /** A plain ender pearl, or half a heart when the player has none and more than half a heart left. */
-  private boolean payBlink(PlayerRef p) {
+  private void swapTarget(PlayerRef p, LivingRef target, Loc casterFrom, Loc swapTo, Id source) {
+    CompletableFuture<Boolean> moved = target.teleport(swapTo, TeleportCause.PLUGIN);
+    if (moved == null || SWAP_LISTENERS.isEmpty()) {
+      return;
+    }
+    moved.whenComplete((Boolean success, Throwable failure) -> {
+      if (failure == null && Boolean.TRUE.equals(success)) {
+        AdaptApi.scheduler().runEntity(p, () -> {
+          for (SwapListener listener : SWAP_LISTENERS) {
+            listener.swapped(p, target, casterFrom, swapTo, source);
+          }
+        });
+      }
+    });
+  }
+
+  /**
+   * The first cost override's payment, else a plain ender pearl, else half a heart when the player has more than that
+   * left; null when nothing paid.
+   */
+  private @Nullable Charge payBlink(PlayerRef p, @Nullable LivingRef swapTarget) {
+    for (Cost cost : COSTS) {
+      Payment paid = cost.pay(p, swapTarget);
+      if (paid != null) {
+        pearlSpends.remove(p.uuid());
+        return new Charge(cost, paid);
+      }
+    }
     if (RiftPearls.payPlainPearls(this, p, "blink", 1)) {
-      return true;
+      pearlSpends.put(p.uuid(), System.currentTimeMillis());
+      return Charge.NONE;
     }
     double cost = Math.max(0D, getConfig().healthCost);
-    return p.health() > cost && payHealthCost(p, "blink", (int) Math.ceil(cost), () -> {
+    boolean paid = p.health() > cost && payHealthCost(p, "blink", (int) Math.ceil(cost), () -> {
       if (p.health() <= cost) {
         return false;
       }
       p.setHealth(p.health() - cost);
       return true;
     });
+    if (!paid) {
+      return null;
+    }
+    pearlSpends.remove(p.uuid());
+    return Charge.NONE;
+  }
+
+  /** A live swap tag: the target, when it runs out in epoch milliseconds, and who placed it. */
+  public record Tag(LivingRef target, long expiresAt, Id source) {
+  }
+
+  /** What an intercept does with a press. */
+  public record Outcome(Kind kind, @Nullable Loc destination, boolean pay) {
+    public enum Kind { PASS, REDIRECT, MOVED, CONSUMED }
+
+    /** Phase Step blinks as it would have. */
+    public static Outcome pass() {
+      return new Outcome(Kind.PASS, null, false);
+    }
+
+    /** Phase Step blinks to {@code destination} instead, through the arrival checks; {@code pay} charges its price. */
+    public static Outcome redirect(Loc destination, boolean pay) {
+      return new Outcome(Kind.REDIRECT, destination, pay);
+    }
+
+    /** The intercept made its own move; Phase Step starts its cooldown and charges its price when {@code pay}. */
+    public static Outcome moved(boolean pay) {
+      return new Outcome(Kind.MOVED, null, pay);
+    }
+
+    /** The press is used up and nothing moves. */
+    public static Outcome consumed() {
+      return new Outcome(Kind.CONSUMED, null, false);
+    }
+  }
+
+  public interface Intercept {
+    boolean claims(PlayerRef p);
+
+    Outcome blink(PlayerRef p, Loc origin, @Nullable Loc aimed);
+  }
+
+  public interface SwapListener {
+    void swapped(PlayerRef p, LivingRef target, Loc casterFrom, Loc targetTo, Id tagSource);
+  }
+
+  public interface TagListener {
+    void tagged(PlayerRef p, LivingRef target, Id source, long expiresAt);
+  }
+
+  /** Another price for a blink: a non-null payment pays it, and is handed back when the teleport fails. */
+  public interface Cost {
+    @Nullable Payment pay(PlayerRef p, @Nullable LivingRef swapTarget);
+
+    void refund(PlayerRef p, Payment paid);
+  }
+
+  /** What a cost took, as the cost itself describes it. */
+  public record Payment(Id source, double amount) {
+  }
+
+  private record Charge(@Nullable Cost cost, @Nullable Payment payment) {
+    private static final Charge NONE = new Charge(null, null);
+
+    void refund(PlayerRef p) {
+      if (cost != null && payment != null) {
+        cost.refund(p, payment);
+      }
+    }
   }
 
   double getDistance(int level) {

@@ -10,11 +10,13 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.content.Adaptation.AttackContext;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedHands;
+import art.arcane.adapt.content.adaptation.unarmed.UnarmedPreferences;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedStrike;
 import art.arcane.adapt.content.adaptation.unarmed.upgraded.TitanFists;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -44,10 +46,16 @@ public final class LightPlating extends PairAbility<LightPlating.Config> {
   /** Runs after Titan Fists' NORMAL handler, adding what the lighter armor reading gives back. */
   @Handle(priority = EventPriority.HIGH)
   public void on(EntityDamageByEntityEvent e) {
-    if (e.damager() instanceof PlayerRef player && !ItemKinds.isTool(player.inventory().mainHand())
-        && !ItemKinds.isTool(player.inventory().offHand()) && getActiveLevel(player) > 0
-        && AgilityMoves.armorUpArmor(player) > 0D && getArmorValue(player) > 0D) {
-      fire(player, e.entity(), e.entity().location(), false, e);
+    if (e.isCancelled() || e.originalDamage() <= 0D || !(e.finalDamage() > 0D)) {
+      return;
+    }
+    AttackContext attack = resolveAttackContext(e);
+    if (attack == null) {
+      return;
+    }
+    PlayerRef player = attack.attacker();
+    if (UnarmedHands.bare(player) && AgilityMoves.armorUpArmor(player) > 0D && getArmorValue(player) > 0D) {
+      fire(player, attack.target(), attack.target().location(), false, e);
     }
   }
 
@@ -57,14 +65,18 @@ public final class LightPlating extends PairAbility<LightPlating.Config> {
     TitanFists titan = PairAbility.owned(TitanFists.ID, TitanFists.class);
     PlayerRef player = use.player();
     int titanLevel = AgilityMoves.level(titan, player);
-    if (e == null || titanLevel <= 0) {
+    if (e == null || titan == null || titanLevel <= 0 || !titan.preferenceEnabled(player, UnarmedPreferences.COMBAT)) {
       return Outcome.MISSED;
     }
     double fist = UnarmedStrike.fist(e, player);
-    double armor = getArmorValue(player);
-    double lighter = armor * (1D - byLevel(getConfig().ignoredByLevel, use.level()));
+    double armor = titan.armor(player);
+    double ignored = byLevel(getConfig().ignoredByLevel, use.level());
+    if (!Double.isFinite(ignored) || ignored <= 0D) {
+      return Outcome.MISSED;
+    }
+    double lighter = armor * (1D - Math.min(ignored, 1D));
     double gained = titan.damage(fist, lighter, titanLevel) - titan.damage(fist, armor, titanLevel);
-    if (gained <= 0D) {
+    if (!Double.isFinite(gained) || gained <= 0D) {
       return Outcome.MISSED;
     }
     e.setDamage(e.damage() + gained);

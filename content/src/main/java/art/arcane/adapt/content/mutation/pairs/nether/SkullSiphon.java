@@ -136,7 +136,7 @@ Sounds.ENTITY_WITHER_HURT, 0.6F, 0.8F);
   @ConfigDescription("Skull hits heal you and fill your blood reservoir; at the top level skull kills burst.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of skull damage drunk, at levels 1, 2 and 3.", impact = "Higher values heal and store more.")
-    double[] siphonByLevel = {0.2D, 0.35D, 0.5D};
+    double[] siphonByLevel = {0.3D, 0.45D, 0.6D};
     @ConfigDoc(value = "First level at which a skull kill bursts.", impact = "Lower values burst sooner; 4 or more turns it off.")
     int novaFromLevel = 3;
     @ConfigDoc(value = "Radius of the burst in blocks.", impact = "Higher values hit more of a crowd.")

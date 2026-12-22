@@ -10,6 +10,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
@@ -23,12 +24,17 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Vec3;
 
 /**
  * Nether leading Kinetics, third ability: spear hits from a strider's back carry its speed as Mounted Shock does, and
- * add fire damage.
+ * spear hits from a strider or while striding over lava add fire damage. The striding branch adds no speed bonus,
+ * since Charge Lance already scales on-foot spear hits by speed.
  */
 public final class StriderCharge extends PairAbility<StriderCharge.Config> {
+  /** Stands in for entity.breeze.wind_burst, which 1.20.1 does not have. */
+  private static final Id RUSH = Id.minecraft("block.piston.extend");
+
   public StriderCharge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("trident"));
   }
@@ -44,8 +50,8 @@ public final class StriderCharge extends PairAbility<StriderCharge.Config> {
     if (hit == null) {
       return;
     }
-    LivingRef strider = NetherKit.strider(hit.attacker());
-    if (strider != null) {
+    if (NetherKit.strider(hit.attacker()) != null || NetherKit.striding(hit.attacker())
+        || (hit.attacker().isSprinting() && NetherKit.kindled(hit.attacker()))) {
       fire(hit.attacker(), hit.target(), hit.target().location(), false, e);
     }
   }
@@ -54,20 +60,39 @@ public final class StriderCharge extends PairAbility<StriderCharge.Config> {
   public Outcome run(BlockUse use) {
     EntityDamageByEntityEvent e = context(EntityDamageByEntityEvent.class);
     LivingRef target = use.target();
-    LivingRef strider = NetherKit.strider(use.player());
-    if (e == null || target == null || strider == null) {
+    if (e == null || target == null) {
       return Outcome.MISSED;
     }
-    double speed = Math.min(getConfig().maxSpeedShare, strider.velocity().withY(0D).length() / getConfig().fullSpeed);
+    LivingRef strider = NetherKit.strider(use.player());
+    double speed = strider == null ? 0D
+        : Math.min(getConfig().maxSpeedShare, strider.velocity().withY(0D).length() / getConfig().fullSpeed);
     e.setDamage((e.damage() * (1D + (speed * getConfig().speedDamageShare))) + byLevel(getConfig().fireDamageByLevel, use.level()));
     NetherMagmaRetort.burn(target, getConfig().burnTicks);
-    cue(target.location().add(0D, 1D, 0D), new FxCue(NetherDeclarations.Cues.STRIDER_CHARGE, FxArgs.builder()
-            .number("speed", speed).entity("rider", use.player().uuid()).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
-        use.player(), (FxEmitter fx) -> fx.burst(Particles.FLAME, 8, 0.4D));
+    Vec3 direction = chargeDirection(strider == null ? null : strider.velocity(), use.player().eyeLocation().direction());
+    cue(target.location(), new FxCue(NetherDeclarations.Cues.STRIDER_CHARGE, FxArgs.builder()
+            .number("speed", speed).vector("direction", direction).build()), FxPriority.COMBAT, FxKind.AESTHETIC,
+        use.player(), (FxEmitter fx) -> {
+          fx.particle(Particles.FLAME, 8, 0D, 1.0D, 0D, 0.4D, 0.03D)
+              .particle(Particles.SWEEP_ATTACK, 1, 0D, 1.0D, 0D, 0D, 0.0D)
+              .sound(Sounds.ITEM_FIRECHARGE_USE, 0.7F, 0.9F);
+          if (speed > 0D) {
+            fx.sound(RUSH, (float) (0.3D * speed), 1.2F);
+          }
+        });
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Spear hits from a strider's back carry its speed and add fire damage.")
+  /** The flat way the charge runs: the strider's flat velocity, or the rider's flat look when it is still. */
+  static Vec3 chargeDirection(Vec3 striderVelocity, Vec3 look) {
+    Vec3 flat = striderVelocity == null ? Vec3.ZERO : striderVelocity.withY(0D);
+    if (flat.lengthSquared() > 1.0E-6D) {
+      return flat.normalize();
+    }
+    Vec3 gaze = look.withY(0D);
+    return gaze.lengthSquared() > 1.0E-6D ? gaze.normalize() : new Vec3(0D, 0D, 1D);
+  }
+
+  @ConfigDescription("Sprint with a spear in the Nether or under Fire Resistance to ignite your target. Lava strides work at any speed, and a strider adds its momentum.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Fire damage added to each hit, at levels 1, 2 and 3.", impact = "Higher values hit harder.")
     double[] fireDamageByLevel = {1D, 2D, 3D};

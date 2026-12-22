@@ -4,17 +4,24 @@ import art.arcane.adapt.api.mutation.AbilitySlot;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.SkillHerbalism;
 import art.arcane.adapt.content.skill.SkillSwords;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.BlockPos;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.world.BlockRef;
 import art.arcane.adapt.testkit.FakeBlockState;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,6 +41,21 @@ class FedFurrowsTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void oneWildKillAwayFromCropsFundsOneFieldPulse() {
+    learn(2);
+    ground("stone");
+    Kills.kill(bench, Kills.zombie(bench, 2.5D, 0.5D));
+    wheat(1, 1);
+    bench.player.setSneaking(true);
+    BlockRef crop = bench.world.blockAt(1, SignatureBench.Y, 1);
+    for (int i = 0; i < 2; i++) {
+      bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_BLOCK, Hand.MAIN_HAND,
+          bench.player.inventory().mainHand(), crop, BlockFace.UP, null, UseResult.DEFAULT, UseResult.DEFAULT));
+      assertThat(crop.state().age()).isEqualTo(2);
+    }
   }
 
   @Test

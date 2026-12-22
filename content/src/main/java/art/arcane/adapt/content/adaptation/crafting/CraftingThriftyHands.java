@@ -18,6 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.crafting;
 
+import art.arcane.adapt.content.adaptation.crafting.upgraded.GrandArtisan;
+import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -127,7 +129,8 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
     }
 
     ItemRef result = e.currentItem();
-    if (result == null || result.isEmpty() || result.type().isAir() || result.amount() <= 0) {
+    if (result == null || result.isEmpty() || result.type().isAir() || result.amount() <= 0
+        || GrandArtisan.refundRefused(result)) {
       return;
     }
 
@@ -148,7 +151,7 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
 
     SkillCrafting.afterCraft(e, receipt -> {
       if (receipt.claim(refund)) {
-        giveRefund(p, refund);
+        giveRefund(p, AdaptApi.platform().host().items().create(refund, 1));
       }
     });
   }
@@ -165,9 +168,34 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
       }
       Id refund = pickRefund(materials);
       if (refund != null) {
-        giveRefund(p, refund);
+        giveRefund(p, AdaptApi.platform().host().items().create(refund, 1));
       }
     }
+  }
+
+  /** Rolls Thrifty Hands' refund chance once for {@code material}; true when one was handed back. */
+  public boolean rollRefund(PlayerRef player, Id material) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || ThreadLocalRandom.current().nextDouble() > getRefundChance(level)) {
+      return false;
+    }
+    return giveRefund(player, AdaptApi.platform().host().items().create(material, 1));
+  }
+
+  /**
+   * Rolls the crafter's Thrifty Hands refund once for {@code ingredient} and hands back one copy of it, data and all;
+   * false when Thrifty Hands does not run for the crafter or the roll missed.
+   */
+  public static boolean returnOne(PlayerRef crafter, ItemRef ingredient) {
+    CraftingThriftyHands thrifty = PairAbility.owned(ID, CraftingThriftyHands.class);
+    if (thrifty == null || ingredient == null || ingredient.isEmpty()) {
+      return false;
+    }
+    int level = thrifty.getActiveLevel(crafter);
+    if (level <= 0 || ThreadLocalRandom.current().nextDouble() > thrifty.getRefundChance(level)) {
+      return false;
+    }
+    return thrifty.giveRefund(crafter, ingredient.copyWithAmount(1));
   }
 
   private Id pickRefund(Set<Id> materials) {
@@ -175,12 +203,11 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
         ThreadLocalRandom.current());
   }
 
-  private void giveRefund(PlayerRef p, Id refund) {
+  private boolean giveRefund(PlayerRef p, ItemRef give) {
     if (!p.isOnline() || getActiveLevel(p) <= 0) {
-      return;
+      return false;
     }
 
-    ItemRef give = AdaptApi.platform().host().items().create(refund, 1);
     Loc slot = p.eyeLocation().add(p.location().direction().multiply(0.8D));
     FidelityKit.fly(give, slot, p);
     List<ItemRef> leftovers = p.inventory().addItem(give);
@@ -197,6 +224,7 @@ public class CraftingThriftyHands extends SimpleAdaptation<CraftingThriftyHands.
         .build()), FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
         .particle(Particles.CRIT, 3, 0, 0.2D, 0, 0.25D, 0.15D)
         .sound(Sounds.ENTITY_ITEM_PICKUP, 0.4F, 1.6F));
+    return true;
   }
 
   @ConfigDescription("Crafts using at least three different materials have a chance to refund one ingredient unit.")

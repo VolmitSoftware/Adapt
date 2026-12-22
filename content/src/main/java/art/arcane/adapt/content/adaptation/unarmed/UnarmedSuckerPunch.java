@@ -42,6 +42,7 @@ import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.content.skill.UnarmedDeclarations;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LastDamage;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -52,12 +53,21 @@ import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Config> {
   public static final Id ID = Id.adapt("unarmed/sucker_punch");
   private static final Rgb KNOCKOUT_COLOR = new Rgb(255, 255, 255);
   /** The crack shown on a shield a sprint punch knocked down. */
-  public static final Id SHIELD_CRACK = LayerLook.declare(Id.adapt("unarmed/shield_crack"), LayerLook.crack(LayerLook.Anchor.OFF_HAND));
+  public static final Id SHIELD_CRACK = LayerLook.declare(Id.adapt("unarmed/shield_crack"), LayerLook.NONE);
+  private static final Map<UUID, Forced> FORCED = new ConcurrentHashMap<>();
+
+  private record Forced(@Nullable UUID target, long untilMillis) {
+  }
 
   public UnarmedSuckerPunch() {
     super(ID);
@@ -101,7 +111,7 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
     }
 
     PlayerRef p = attack.attacker();
-    if (!isSuckerPunch(p)) {
+    if (!isSuckerPunch(p, e.entity())) {
       return;
     }
     double factor = getLevelPercent(attack.level());
@@ -163,6 +173,33 @@ public class UnarmedSuckerPunch extends SimpleAdaptation<UnarmedSuckerPunch.Conf
   /** A sprinting hit with an empty main hand, the punch Sucker Punch and Titan Fists' sprint punch reward. */
   public static boolean isSuckerPunch(PlayerRef p) {
     return p.isSprinting() && p.inventory().mainHand().type().isAir();
+  }
+
+  /** Whether {@code p} hitting {@code target} now lands a Sucker Punch: the sprinting punch, or one forced on it. */
+  public static boolean isSuckerPunch(PlayerRef p, EntityRef target) {
+    return isSuckerPunch(p) || forced(p, target);
+  }
+
+  /** Bare-hand hits by {@code player} on {@code target} count as Sucker Punches until {@code untilMillis}. */
+  public static void force(PlayerRef player, LivingRef target, long untilMillis) {
+    FORCED.put(player.uuid(), new Forced(target.uuid(), untilMillis));
+  }
+
+  /** The player's bare-hand hits on any creature count as Sucker Punches until {@code untilMillis}. */
+  public static void force(PlayerRef player, long untilMillis) {
+    FORCED.put(player.uuid(), new Forced(null, untilMillis));
+  }
+
+  private static boolean forced(PlayerRef p, EntityRef target) {
+    Forced forced = FORCED.get(p.uuid());
+    if (forced == null) {
+      return false;
+    }
+    if (System.currentTimeMillis() > forced.untilMillis()) {
+      FORCED.remove(p.uuid(), forced);
+      return false;
+    }
+    return p.inventory().mainHand().type().isAir() && (forced.target() == null || forced.target().equals(target.uuid()));
   }
 
   /** The impact star's ray length {@code r}, growing with {@code factor}. */

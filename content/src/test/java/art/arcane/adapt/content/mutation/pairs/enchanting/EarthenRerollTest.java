@@ -33,7 +33,7 @@ class EarthenRerollTest {
     bench.close();
   }
   @Test
-  void fourClayBallsRerollTheTableAtTheFirstLevel() {
+  void threeClayBallsRerollTheTableAtTheFirstLevel() {
     bench.ability("enchanting", "excavation", AbilitySlot.THIRD, 1);
     assertThat(bench.handler("enchanting", "excavation", AbilitySlot.THIRD, EarthenReroll.class)).isNotNull();
     bench.player.inventory().setItem(5, new FakeItem(Id.minecraft("clay_ball"), 6));
@@ -42,23 +42,23 @@ class EarthenRerollTest {
     assertThat(Moves.sneakClickTable(bench).isCancelled()).isTrue();
 
     assertThat(bench.player.enchantmentSeed()).isNotEqualTo(seed);
-    assertThat(bench.count(Id.minecraft("clay_ball"))).isEqualTo(2);
+    assertThat(bench.count(Id.minecraft("clay_ball"))).isEqualTo(3);
   }
 
   @Test
-  void theTopLevelTakesTwoMud() {
+  void theTopLevelTakesOneMud() {
     bench.ability("enchanting", "excavation", AbilitySlot.THIRD, 3);
     bench.player.inventory().setItem(5, new FakeItem(Id.minecraft("mud"), 3));
 
     Moves.sneakClickTable(bench);
 
-    assertThat(bench.count(Id.minecraft("mud"))).isEqualTo(1);
+    assertThat(bench.count(Id.minecraft("mud"))).isEqualTo(2);
   }
 
   @Test
   void tooLittleClayLeavesTheTableAlone() {
     bench.ability("enchanting", "excavation", AbilitySlot.THIRD, 1);
-    bench.player.inventory().setItem(5, new FakeItem(Id.minecraft("clay_ball"), 3));
+    bench.player.inventory().setItem(5, new FakeItem(Id.minecraft("clay_ball"), 2));
     int seed = bench.player.enchantmentSeed();
 
     assertThat(Moves.sneakClickTable(bench).isCancelled()).isFalse();

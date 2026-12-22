@@ -11,6 +11,9 @@ import art.arcane.adapt.api.ability.AbilityScope;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryXpResist;
 import art.arcane.adapt.platform.entity.PlayerRef;
 
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -20,6 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class ResistCost implements AbilityCostProvider {
   private final String id;
   private final Payer payer;
+  private static final Set<UUID> FULL_BLOCKS = ConcurrentHashMap.newKeySet();
   private final AtomicBoolean registered = new AtomicBoolean();
 
   public ResistCost(String id, Payer payer) {
@@ -49,9 +53,19 @@ public final class ResistCost implements AbilityCostProvider {
 
   @Override
   public AbilityReservation reserve(AbilityCostContext context, AbilityQuote quote) {
-    return payer.pay(context.ability().player(), context.defaultAmount())
-        ? AbilityReservation.reserved(AbilityReceipt.of(id))
-        : AbilityReservation.failed("could not pay the save");
+    PlayerRef player = context.ability().player();
+    if (!payer.pay(player, context.defaultAmount())) {
+      return AbilityReservation.failed("could not pay the save");
+    }
+    if (payer.cancelsHit(player, context.defaultAmount())) {
+      FULL_BLOCKS.add(player.uuid());
+    }
+    return AbilityReservation.reserved(AbilityReceipt.of(id));
+  }
+
+  /** Whether the payer of the save just paid asked for the whole hit to be cancelled; clears the request. */
+  public static boolean consumeFullBlock(PlayerRef player) {
+    return FULL_BLOCKS.remove(player.uuid());
   }
 
   @Override
@@ -94,5 +108,13 @@ public final class ResistCost implements AbilityCostProvider {
 
     /** Pays a save priced at {@code levels} levels; false when nothing was taken. */
     boolean pay(PlayerRef player, int levels);
+
+    /**
+     * Asked after this payer paid a save priced at {@code level} levels; true makes Experimental Resistance cancel the
+     * whole hit instead of reducing it. Never honoured for void, kill command or world border damage.
+     */
+    default boolean cancelsHit(PlayerRef player, int level) {
+      return false;
+    }
   }
 }

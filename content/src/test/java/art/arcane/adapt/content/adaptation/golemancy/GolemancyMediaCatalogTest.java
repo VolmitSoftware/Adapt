@@ -118,7 +118,8 @@ class GolemancyMediaCatalogTest extends AdaptTestBase {
 
     assertThat(bases).hasSameSizeAs(GolemRuneType.values());
     for (Map.Entry<String, String> aspect : bases.entrySet()) {
-      for (int tier = GolemRuneType.MIN_TIER; tier <= GolemRuneType.MAX_TIER; tier++) {
+      // Tier IV comes only from a Runeforged boost, so no plinth recipe exports it.
+      for (int tier = GolemRuneType.MIN_TIER; tier < GolemRuneType.MAX_TIER; tier++) {
         String id = "golemancy:rune/" + aspect.getKey() + "/" + tier;
 
         assertThat(items.has(id)).describedAs(id).isTrue();

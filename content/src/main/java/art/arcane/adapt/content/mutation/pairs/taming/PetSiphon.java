@@ -26,8 +26,6 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -47,6 +45,7 @@ public final class PetSiphon extends PairAbility<PetSiphon.Config> {
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().payoutByLevel, level), 0), 1);
     statLore(v, "1 / " + byLevel(getConfig().bookOneInByLevel, level), 2);
+    statLore(v, byLevel(getConfig().guaranteedAtByLevel, level), 3);
   }
 
   @Override
@@ -81,7 +80,9 @@ public final class PetSiphon extends PairAbility<PetSiphon.Config> {
     int level = use.level();
     int orbs = (int) Math.round(enchants.size() * getConfig().experiencePerEnchant * byLevel(getConfig().payoutByLevel, level));
     e.setDroppedExp(e.droppedExp() + orbs);
-    if (ThreadLocalRandom.current().nextInt(Math.max(1, byLevel(getConfig().bookOneInByLevel, level))) == 0) {
+    int needed = Math.max(1, byLevel(getConfig().guaranteedAtByLevel, level));
+    if (enchants.size() >= needed
+        || ThreadLocalRandom.current().nextInt(Math.max(1, byLevel(getConfig().bookOneInByLevel, level))) == 0) {
       e.drops().add(book(enchants));
     }
     Loc corpse = e.entity().location().add(0, 1, 0);
@@ -93,14 +94,14 @@ public final class PetSiphon extends PairAbility<PetSiphon.Config> {
   }
 
   private static ItemRef book(Map<Id, Integer> enchants) {
-    List<Map.Entry<Id, Integer>> entries = new ArrayList<>(enchants.entrySet());
-    Map.Entry<Id, Integer> picked = entries.get(ThreadLocalRandom.current().nextInt(entries.size()));
+    Map.Entry<Id, Integer> picked = enchants.entrySet().stream()
+        .max(Map.Entry.<Id, Integer>comparingByValue().thenComparing(Map.Entry.comparingByKey())).orElseThrow();
     ItemRef book = AdaptApi.platform().host().items().create(ENCHANTED_BOOK);
     book.setStoredEnchantment(picked.getKey(), Math.max(1, picked.getValue()));
     return book;
   }
 
-  @ConfigDescription("Your pets' kills of enchanted creatures drop Arcane Siphon experience and sometimes a book.")
+  @ConfigDescription("Pets recover the strongest enchantment as a book on well-enchanted kills and earn Arcane Siphon experience.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the siphoned experience paid at levels 1, 2 and 3.", impact = "Higher values drop more experience per pet kill.")
     double[] payoutByLevel = {0.5D, 0.75D, 1D};
@@ -108,5 +109,7 @@ public final class PetSiphon extends PairAbility<PetSiphon.Config> {
     double experiencePerEnchant = 3D;
     @ConfigDoc(value = "One kill in this many drops an enchanted book, at levels 1, 2 and 3.", impact = "Lower values drop books more often.")
     int[] bookOneInByLevel = {20, 15, 10};
+    @ConfigDoc(value = "Different enchantments on a victim needed for one guaranteed book.", impact = "Lower values recover the strongest enchantment more often.")
+    int[] guaranteedAtByLevel = {4, 3, 2};
   }
 }

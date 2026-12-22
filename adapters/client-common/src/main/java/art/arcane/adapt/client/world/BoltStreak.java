@@ -6,40 +6,36 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The red streak a homing bolt is drawn as: a curve through its client-flown path, hot and widest at the head, deepening
- * to blood red and fading out within {@link #LENGTH} blocks.
+ * The streak a bolt is drawn as: a curve through its client-flown path, brightest and widest at the head, blending to
+ * the tail colour and fading out within its {@link BoltStyle#length()}.
  */
 public final class BoltStreak {
-    public static final double LENGTH = 7.0D;
     public static final int SUBDIVISIONS = 6;
-    static final int HEAD_COLOR = 0xFF6A4A;
-    static final int TAIL_COLOR = 0xC0081C;
-    static final float HEAD_WIDTH = 6.0F;
-    static final float TAIL_WIDTH = 1.5F;
 
     private BoltStreak() {
     }
 
-    /** Adds the streak from {@code head} back along {@code path} (newest first) as segments. */
-    static void add(List<double[]> lines, Vec3 head, List<Vec3> path) {
+    /** Adds the streak from {@code head} back along {@code path} (newest first) as segments, in {@code style}. */
+    static void add(List<double[]> lines, Vec3 head, List<Vec3> path, BoltStyle style) {
         List<Vec3> curve = curve(head, path);
+        double length = style.length();
         double traveled = 0.0D;
-        for (int index = 0; index + 1 < curve.size() && traveled < LENGTH; index++) {
+        for (int index = 0; index + 1 < curve.size() && traveled < length; index++) {
             Vec3 from = curve.get(index);
             Vec3 to = curve.get(index + 1);
             double step = Math.sqrt(from.distanceSquared(to));
             if (step < 1.0E-6D) {
                 continue;
             }
-            if (traveled + step > LENGTH) {
-                to = from.add(to.subtract(from).multiply((LENGTH - traveled) / step));
-                step = LENGTH - traveled;
+            if (traveled + step > length) {
+                to = from.add(to.subtract(from).multiply((length - traveled) / step));
+                step = length - traveled;
             }
-            double share = 1.0D - (traveled + step * 0.5D) / LENGTH;
-            int alpha = (int) Math.round(255.0D * Math.sqrt(share));
-            float width = TAIL_WIDTH + (HEAD_WIDTH - TAIL_WIDTH) * (float) (share * share);
+            double share = 1.0D - (traveled + step * 0.5D) / length;
+            int alpha = (int) Math.round(style.peakAlpha() * Math.sqrt(share));
+            float width = style.widthTo() + (style.widthFrom() - style.widthTo()) * (float) (share * share);
             lines.add(new double[]{from.x(), from.y(), from.z(), to.x(), to.y(), to.z(),
-                    ((long) alpha << 24) | blend(TAIL_COLOR, HEAD_COLOR, share * share), width});
+                    ((long) alpha << 24) | blend(style.tailColor(), style.headColor(), share * share), width});
             traveled += step;
         }
     }

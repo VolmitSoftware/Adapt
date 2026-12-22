@@ -158,9 +158,9 @@ public final class KennelYard extends PairAbility<KennelYard.Config> {
   @ConfigDescription("Pets sitting by a bed you placed heal while you are away and stand up with Speed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health each resting pet regains per round at levels 1, 2 and 3.", impact = "Higher values heal pets faster.")
-    double[] healByLevel = {1D, 2D, 3D};
+    double[] healByLevel = {2D, 4D, 6D};
     @ConfigDoc(value = "Speed a pet gets on standing up at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep the pet fast longer.")
-    long[] speedMillisByLevel = {10_000L, 20_000L, 30_000L};
+    long[] speedMillisByLevel = {20_000L, 45_000L, 90_000L};
     @ConfigDoc(value = "Time between healing rounds, in milliseconds.", impact = "Lower values heal more often.")
     long healEveryMillis = 5_000L;
     @ConfigDoc(value = "Blocks around the bed a pet may sit.", impact = "Higher values make a wider yard.")

@@ -1,11 +1,27 @@
 package art.arcane.adapt.content.adaptation.agility;
 
+import art.arcane.adapt.platform.value.Vec3;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 class AgilityRollLandingTest {
+  @Test
+  void aStraightDownLandingRollsWhereThePlayerLooks() {
+    Vec3 direction = AgilityRollLanding.rollDirection(new Vec3(0D, -3D, 0D), new Vec3(0.6D, -0.8D, 0D));
+
+    assertThat(direction.x()).isCloseTo(1D, within(1.0E-9D));
+    assertThat(direction.y()).isZero();
+  }
+
+  @Test
+  void aRunningLandingRollsAlongTheRun() {
+    Vec3 direction = AgilityRollLanding.rollDirection(new Vec3(0D, -1D, 0.4D), new Vec3(1D, 0D, 0D));
+
+    assertThat(direction.z()).isCloseTo(1D, within(1.0E-9D));
+  }
+
   @Test
   void absorbedIsClampedToCapWhenHungerRoundingWouldOvershoot() {
     AgilityRollLanding.RollAbsorption absorption = AgilityRollLanding.computeRollAbsorption(10D, 0.65D, 0.65D, 20);

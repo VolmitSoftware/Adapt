@@ -43,18 +43,18 @@ class PulledShaftsTest {
   private static final Id ARROW = Id.minecraft("arrow");
 
   @Test
-  void anExecutionPullsBackOneArrowAtTheFirstLevel() {
+  void anExecutionPullsBackTwoArrowsAtTheFirstLevel() {
     learn(1);
     FakeLiving zombie = Kills.zombie(bench, 2.5D, 0.5D);
     shoot(zombie, 3);
 
     Kills.execute(bench, zombie);
 
-    assertThat(bench.count(ARROW)).isEqualTo(1);
+    assertThat(bench.count(ARROW)).isEqualTo(2);
   }
 
   @Test
-  void theTopLevelPullsBackUpToThree() {
+  void theTopLevelCanPullBackSeveralArrows() {
     learn(3);
     FakeLiving zombie = Kills.zombie(bench, 2.5D, 0.5D);
     shoot(zombie, 2);

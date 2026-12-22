@@ -4,6 +4,8 @@ import art.arcane.adapt.content.skill.KineticsDeclarations;
 import art.arcane.adapt.content.input.BindingRoute;
 import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.content.adaptation.agility.motion.MotionGrant;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
@@ -49,11 +51,15 @@ import art.arcane.adapt.platform.event.player.PlayerSwapHandItemsEvent;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 
 /**
  * Meteor Cadence, Windburst and Breachwright fused: a mace dive pulls you down harder, and the smash it ends in
@@ -67,7 +73,11 @@ public class Comet extends SkillUpgrade<Comet.Config> {
   private static final String FORM_KEY = "form";
   private static final long FORM_RECONCILE_MILLIS = 1000L;
   private static final Map<UUID, Strength> STRENGTHENED = new ConcurrentHashMap<>();
-  private final KineticsDive dive = new KineticsDive(this, playerState(), playerState());
+  private static final List<BiConsumer<PlayerRef, LivingRef>> SMASH_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<ShockwaveModifier> MODIFIERS = new CopyOnWriteArrayList<>();
+  private final Map<UUID, FxAttach> meteors = playerState();
+  private final Map<UUID, Long> heldUntilTick = playerState();
+  private final KineticsDive dive = new KineticsDive(this, playerState(), playerState(), meteors);
   private final KineticsShockwave shockwave = new KineticsShockwave(this);
   private final KineticsShred shred = new KineticsShred(this);
   private final Cooldowns waveCooldowns = cooldowns();
@@ -131,6 +141,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     diveKey.cancel();
     shiftKey = Subscription.NONE;
     diveKey = Subscription.NONE;
+    dive.endMeteors();
     super.unregister();
   }
 
@@ -202,7 +213,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
 
   private void diveKey(PlayerRef p, boolean down) {
     if (!down && preference(p, KineticsMeteorCadence.CONTROL) == KineticsMeteorCadence.Control.SNEAK) {
-      dive.removeModifiers(p);
+      dive.release(p);
       return;
     }
 
@@ -231,17 +242,128 @@ public class Comet extends SkillUpgrade<Comet.Config> {
       return;
     }
 
+    KineticsShockwave.smashed(e, p);
     int level = getActiveLevel(p);
     if (level <= 0) {
       return;
     }
 
-    KineticsShred.Cut cut = new KineticsShred.Cut(getArmorShred(level), getToughnessShred(level), getShredTicks(level));
+    KineticsShred.Cut cut = cut(level);
     boolean struck = shredTarget(p, e.target(), cut);
-    boolean burst = release(p, level, cut, strength(e, p));
+    boolean burst = release(p, level, cut, strength(e, p), e.dispatchId());
     if (struck || burst) {
       cue(p, MutationCue.FIGHT);
     }
+    if (ItemKinds.isMace(e.weapon())) {
+      for (BiConsumer<PlayerRef, LivingRef> listener : SMASH_LISTENERS) {
+        listener.accept(p, e.target());
+      }
+    }
+  }
+
+  /** Changes a pair ability makes to every Comet shockwave, inside its recharge, target cap and hostile setting. */
+  public interface ShockwaveModifier {
+    double radiusBonus(PlayerRef p);
+
+    double damageMultiplier(PlayerRef p, LivingRef target);
+
+    /** The push to use in place of {@code vanilla}, or null to keep it. */
+    @Nullable Vec3 knockback(PlayerRef p, LivingRef target, Vec3 vanilla);
+  }
+
+  public static Subscription shockwaveModifier(ShockwaveModifier modifier) {
+    MODIFIERS.add(modifier);
+    return () -> MODIFIERS.remove(modifier);
+  }
+
+  /** Runs after each landed mace smash on a creature by a player with Comet, on the smasher's thread. */
+  public static Subscription onSmash(BiConsumer<PlayerRef, LivingRef> listener) {
+    SMASH_LISTENERS.add(listener);
+    return () -> SMASH_LISTENERS.remove(listener);
+  }
+
+  /** True while Comet's dive pull holds the player. */
+  public boolean diving(PlayerRef p) {
+    return meteors.containsKey(p.uuid());
+  }
+
+  /** Lifts Comet's dive pull for {@code ticks} so another ability's gravity is not overwritten; the dive resumes after. */
+  public void hold(PlayerRef p, int ticks) {
+    if (ticks <= 0) {
+      return;
+    }
+    heldUntilTick.put(p.uuid(), AdaptApi.clock().tick() + ticks);
+    if (meteors.containsKey(p.uuid())) {
+      dive.release(p);
+      MotionGrant.of(KineticsMotionIds.KERNEL_METEOR).charge(p, 0, 0);
+    }
+  }
+
+  private boolean held(PlayerRef p) {
+    Long until = heldUntilTick.get(p.uuid());
+    if (until == null) {
+      return false;
+    }
+    if (AdaptApi.clock().tick() < until) {
+      return true;
+    }
+    heldUntilTick.remove(p.uuid(), until);
+    return false;
+  }
+
+  /**
+   * Comet's landing shockwave at {@code at} with {@code radius}: its damage plus {@code bonusDamage}, its armor shred
+   * and knockback, sharing the shockwave recharge. Nothing happens without Comet.
+   */
+  public void shockwave(PlayerRef player, Loc at, double radius, double bonusDamage) {
+    int level = getActiveLevel(player);
+    long cooldownMillis = (long) getConfig().waveCooldownMillis;
+    if (level <= 0 || radius <= 0D || !waveCooldowns.isReady(player.uuid(), cooldownMillis)) {
+      return;
+    }
+    waveCooldowns.mark(player.uuid(), cooldownMillis);
+    wave(player, at, radius, getForce(level), getWaveDamage(level) + Math.max(0D, bonusDamage), cut(level), 0L);
+  }
+
+  /** One Comet shred on {@code target} at the player's level; false without Comet or where the player may not harm it. */
+  public boolean shred(PlayerRef p, LivingRef target) {
+    int level = getActiveLevel(p);
+    if (level <= 0 || target == null || !target.isValid() || target.isDead() || !canDamageTarget(p, target)) {
+      return false;
+    }
+    KineticsShred.Cut cut = cut(level);
+    AdaptApi.scheduler().runEntity(target, () -> shred.apply(target, cut));
+    return true;
+  }
+
+  /** Comet's smash side effects on {@code target} for a primed hit, inside its per-target recharge; false without Comet. */
+  public boolean smash(PlayerRef p, LivingRef target) {
+    int level = getActiveLevel(p);
+    return level > 0 && shredTarget(p, target, cut(level));
+  }
+
+  /** The radius a smash by the player releases now, with the Titan bonus; 0 when it would release none. */
+  public double smashRadius(PlayerRef p) {
+    if (!releases(p)) {
+      return 0D;
+    }
+    int level = getActiveLevel(p);
+    return getRadius(level) + (form(p) == KineticsMassShift.FORM_TITAN ? getTitanRadius(level) : 0D) + radiusBonus(p);
+  }
+
+  private static double radiusBonus(PlayerRef p) {
+    double bonus = 0D;
+    for (ShockwaveModifier modifier : MODIFIERS) {
+      double value = modifier.radiusBonus(p);
+      if (Double.isFinite(value) && value > 0D) {
+        bonus += value;
+      }
+    }
+    return bonus;
+  }
+
+  private KineticsShred.Cut cut(int level) {
+    return new KineticsShred.Cut(getArmorShred(level), getToughnessShred(level), getShredTicks(level));
   }
 
   private void refreshDive(PlayerRef p, double deltaY) {
@@ -252,7 +374,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     }
 
     int level = getActiveLevel(p);
-    if (level <= 0 || !PlatformNeed.usable(KineticsDive.NEEDS)) {
+    if (level <= 0 || !PlatformNeed.usable(KineticsDive.NEEDS) || held(p)) {
       return;
     }
 
@@ -295,7 +417,7 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     return strength != null && strength.dispatchId() == e.dispatchId() ? 1D + strength.share() : 1D;
   }
 
-  private boolean release(PlayerRef p, int level, KineticsShred.Cut cut, double strength) {
+  private boolean release(PlayerRef p, int level, KineticsShred.Cut cut, double strength, long smashId) {
     UUID id = p.uuid();
     long cooldownMillis = (long) getConfig().waveCooldownMillis;
     if (!KineticsWindburst.burstReady(p.fallDistance(), getConfig().minFallDistance)
@@ -308,16 +430,53 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     boolean titan = form(p) == KineticsMassShift.FORM_TITAN;
     double weight = (titan ? 1D + getFormSize(level) : 1D) * strength;
     double radius = getRadius(level) + (titan ? getTitanRadius(level) : 0D);
-    shockwave.applyWave(new KineticsShockwave.Wave(p, origin, radius, getForce(level) * weight,
-        getWaveDamage(level) * weight, preferenceEnabled(p, KineticsWindburst.HOSTILES), (LivingRef target) -> {
+    wave(p, origin, radius, getForce(level) * weight, getWaveDamage(level) * weight, cut, smashId);
+    addStat(p, "kinetics.comet.waves", 1);
+    return true;
+  }
+
+  /** Sends one shockwave with every modifier applied. */
+  private void wave(PlayerRef p, Loc origin, double baseRadius, double force, double damage,
+                      KineticsShred.Cut cut, long smashId) {
+    double radius = baseRadius + radiusBonus(p);
+    boolean titan = form(p) == KineticsMassShift.FORM_TITAN;
+    shockwave.applyWave(new KineticsShockwave.Wave(p, origin, radius, force, damage,
+        preferenceEnabled(p, KineticsWindburst.HOSTILES), (LivingRef target) -> {
           shred.apply(target, cut);
           AdaptApi.scheduler().runEntity(p, () -> xpSilentOn(p, target, getConfig().xpPerTargetHit));
-        }));
+        }), new KineticsShockwave.Shaping() {
+          @Override
+          public long smashId() {
+            return smashId;
+          }
+
+          @Override
+          public double damage(LivingRef target, double base) {
+            double scaled = base * KineticsShockwave.damageMultiplier(p, target);
+            for (ShockwaveModifier modifier : MODIFIERS) {
+              double value = modifier.damageMultiplier(p, target);
+              if (Double.isFinite(value) && value >= 0D) {
+                scaled *= value;
+              }
+            }
+            return scaled;
+          }
+
+          @Override
+          public Vec3 push(LivingRef target, Vec3 base) {
+            Vec3 push = base;
+            for (ShockwaveModifier modifier : MODIFIERS) {
+              Vec3 changed = modifier.knockback(p, target, push);
+              if (changed != null) {
+                push = changed;
+              }
+            }
+            return push;
+          }
+        }, null);
     cue(origin, new FxCue(KineticsMotionIds.CUE_COMET, FxArgs.builder().number("radius", radius)
         .integer("form", form(p)).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p, (FxEmitter fx) -> fx
             .chord(Sounds.BLOCK_BASALT_BREAK, .52F, titan ? .52F : .74F, Sounds.BLOCK_ANVIL_LAND, .22F, .53F));
-    addStat(p, "kinetics.comet.waves", 1);
-    return true;
   }
 
   private record Strength(long dispatchId, double share) {
@@ -332,7 +491,8 @@ public class Comet extends SkillUpgrade<Comet.Config> {
     return KineticsMassShift.Selection.LOOK;
   }
 
-  int form(PlayerRef p) {
+  /** The player's Comet form: {@link KineticsMassShift#FORM_NORMAL}, FORM_TITAN or FORM_POCKET. */
+  public int form(PlayerRef p) {
     return getStorageInt(p, FORM_KEY, KineticsMassShift.FORM_NORMAL);
   }
 

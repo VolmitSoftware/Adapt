@@ -78,6 +78,6 @@ public final class ScaldingSkin extends PairAbility<ScaldingSkin.Config> {
     @ConfigDoc(value = "Share of Magma Skin's bonus damage a wet hit deals, at levels 1, 2 and 3.", impact = "Higher values hit harder while wet.")
     double[] bonusShareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "How long a scalded target burns, in ticks, at levels 1, 2 and 3.", impact = "Higher values burn targets longer.")
-    int[] burnTicksByLevel = {20, 40, 60};
+    int[] burnTicksByLevel = {60, 90, 120};
   }
 }

@@ -1,0 +1,260 @@
+{
+  "id": "riverbank",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1828,
+    64,
+    1938
+  ],
+  "biomes": [
+    "minecraft:river",
+    "minecraft:plains",
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:swamp"
+  ],
+  "box": [
+    -52,
+    -8,
+    -56,
+    30,
+    20,
+    12
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -6,
+        -8,
+        7,
+        4
+      ],
+      "y": 0,
+      "clear": 6,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -44,
+        -31,
+        -36,
+        -28
+      ],
+      "y": 1,
+      "clear": 6,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        5,
+        -45,
+        16,
+        -36
+      ],
+      "y": -1,
+      "clear": 6,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            3,
+            3,
+            6,
+            6
+          ],
+          "y": [
+            1,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -1,
+            -9,
+            2,
+            -6
+          ],
+          "y": [
+            0,
+            6
+          ]
+        },
+        {
+          "rect": [
+            -6,
+            -6,
+            -3,
+            -3
+          ],
+          "y": [
+            0,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cutbank",
+      "at": [
+        -40,
+        1,
+        -28
+      ],
+      "hashed": false,
+      "cameraBands": [
+        {
+          "rect": [
+            -36,
+            -22,
+            -30,
+            -16
+          ],
+          "y": [
+            1,
+            7
+          ]
+        },
+        {
+          "rect": [
+            -42,
+            -20,
+            -38,
+            -16
+          ],
+          "y": [
+            1,
+            7
+          ]
+        },
+        {
+          "rect": [
+            -49,
+            -20,
+            -45,
+            -16
+          ],
+          "y": [
+            1,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "far-bank",
+      "at": [
+        10,
+        -1,
+        -38
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            16,
+            -32,
+            22,
+            -26
+          ],
+          "y": [
+            -1,
+            5
+          ]
+        },
+        {
+          "rect": [
+            8,
+            -31,
+            12,
+            -27
+          ],
+          "y": [
+            -1,
+            5
+          ]
+        },
+        {
+          "rect": [
+            2,
+            -40,
+            5,
+            -37
+          ],
+          "y": [
+            -1,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "excavation-bank": "cutbank",
+    "excavation-mound": "cutbank",
+    "excavation-seismic": "cutbank",
+    "excavation-outcrop": "cutbank",
+    "excavation-mudflat": "cutbank",
+    "discovery-cache": "cutbank",
+    "excavation-horde": "home",
+    "excavation-dig-site": "far-bank",
+    "discovery-dig": "far-bank",
+    "seaborne-shaft": "home"
+  },
+  "walls": [
+    "excavation-bank",
+    "excavation-mound",
+    "excavation-seismic",
+    "excavation-outcrop",
+    "excavation-mudflat"
+  ],
+  "views": {
+    "north": {
+      "min": 12,
+      "max": 60
+    },
+    "west": {
+      "min": 30,
+      "max": 190
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": false
+  },
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "excavation-bank",
+    "excavation-mound",
+    "excavation-seismic",
+    "excavation-dig-site",
+    "excavation-mudflat",
+    "excavation-horde",
+    "excavation-outcrop",
+    "discovery-dig",
+    "discovery-cache",
+    "seaborne-shaft"
+  ],
+  "skills": [
+    "excavation"
+  ]
+}

@@ -117,7 +117,7 @@ public final class LiftedEnchant extends PairAbility<LiftedEnchant.Config> {
     int[] levelsLostByLevel = {1, 0, 0};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{20_000L, 15_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{16_000L, 11_000L, 7000L};
     }
   }
 }

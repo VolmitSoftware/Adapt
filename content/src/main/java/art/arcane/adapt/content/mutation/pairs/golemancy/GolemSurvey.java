@@ -86,9 +86,9 @@ public final class GolemSurvey extends PairAbility<GolemSurvey.Config> {
     @ConfigDoc(value = "Blocks around the golem the scan reaches at levels 1, 2 and 3; half of it up and down.", impact = "Higher values find ore farther away.")
     double[] radiusByLevel = {6D, 9D, 12D};
     @ConfigDoc(value = "How long found ore glows at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep the glow up longer.")
-    long[] glowMillisByLevel = {10_000L, 15_000L, 20_000L};
+    long[] glowMillisByLevel = {15_000L, 25_000L, 35_000L};
     @ConfigDoc(value = "Time each golem waits between two scans at levels 1, 2 and 3, in milliseconds.", impact = "Lower values scan more often.")
-    long[] golemCooldownMillisByLevel = {60_000L, 45_000L, 30_000L};
+    long[] golemCooldownMillisByLevel = {35_000L, 25_000L, 18_000L};
     @ConfigDoc(value = "Most blocks one scan looks at.", impact = "Higher values cover the whole radius but cost more.")
     int maxChecked = 8_000;
     @ConfigDoc(value = "Most ore blocks one scan shows.", impact = "Higher values show more ore at once.")

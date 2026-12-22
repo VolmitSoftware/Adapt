@@ -10,11 +10,20 @@ import java.util.Map;
 import static java.util.Map.entry;
 
 /**
- * A private acknowledgement beside the hand, useful when the actual effect happens out of view.
- * The lead begins a movement, its partner finishes it. Each mark is emitted just once.
- * Coordinates are centimetres relative to the hand, positive outwards and upwards.
+ * A private acknowledgement beside the main hand, useful when the actual effect happens out of view.
+ * The lead begins a movement, its partner finishes it. Each mark is emitted just once, all of them by
+ * {@link #LAST_TICK}. Coordinates are centimetres relative to the hand point, positive outwards and upwards.
  */
 record MutationGesture(Vec3 start, Vec3 bend, Vec3 end, int bendTick, int endTick) {
+  /** The tick of the last mark: a gesture is in view for at most four ticks. */
+  static final int LAST_TICK = 3;
+
+  // Authored timings run up to six ticks; they keep their order and fold into the four-tick window.
+  MutationGesture {
+    bendTick = Math.clamp(bendTick, 1, LAST_TICK - 1);
+    endTick = Math.clamp(endTick, bendTick + 1, LAST_TICK);
+  }
+
   private record Stroke(Vec3 start, Vec3 bend, int ticks) {}
   private record Hand(Stroke first, Stroke second, Stroke third, Vec3 finish, int delay) {
     Stroke stroke(AbilitySlot slot) {

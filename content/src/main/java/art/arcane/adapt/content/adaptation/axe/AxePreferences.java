@@ -28,9 +28,6 @@ public final class AxePreferences {
           choice(Trigger.SNEAK, "while_sneaking", Id.minecraft("leather_boots")),
           choice(Trigger.NOT_SNEAKING, "not_sneaking", Id.minecraft("iron_boots")),
           choice(Trigger.ALWAYS, "always", Id.minecraft("diamond_boots")))).labelled(key("trigger"));
-  public static final PlayerPreference<FelledLogs> FELLED_LOGS = PlayerPreference.of("felled-logs", FelledLogs.class, FelledLogs.STRIPPED, List.of(
-          choice(FelledLogs.STRIPPED, "stripped", Id.minecraft("stripped_oak_log")),
-          choice(FelledLogs.PLANKS, "planks", Id.minecraft("oak_planks")))).labelled(key("felled_logs"));
 
   private AxePreferences() {}
 
@@ -57,9 +54,6 @@ public final class AxePreferences {
         case APPLES -> material.equals(Id.minecraft("apple"));
       };
     }
-  }
-  public enum FelledLogs {
-    STRIPPED, PLANKS
   }
   public enum Trigger {
     SNEAK, NOT_SNEAKING, ALWAYS;

@@ -15,6 +15,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryArmor;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryBetterMending;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryPolymath;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryUnity;
 import art.arcane.adapt.content.adaptation.discovery.DiscoveryXpShare;
 import art.arcane.adapt.content.adaptation.discovery.WorldArmor;
 import art.arcane.adapt.content.adaptation.discovery.XpMending;
@@ -117,7 +118,7 @@ public class UnityPrime extends SkillUpgrade<UnityPrime.Config> {
     XpMending.Press press = XpMending.mend(this, player, mending.rates(mending.getMaxLevel()), e);
     if (press.outcome() == XpMending.Outcome.MENDED) {
       addStat(player, "discovery.unity-prime.durability-restored", press.damageBefore() - press.damageAfter());
-      cue(player, MutationCue.WORK);
+      mending.glint(player, press.damageBefore(), press.damageAfter());
     }
   }
 
@@ -140,7 +141,10 @@ public class UnityPrime extends SkillUpgrade<UnityPrime.Config> {
     }
     if (!lowest.isEmpty()) {
       addStat(player, "discovery.unity-prime.skills-fed", lowest.size());
-      cue(player, MutationCue.WORK);
+      DiscoveryUnity unity = original(DiscoveryUnity.class);
+      if (unity != null) {
+        unity.shareGlint(player, lowest.get(0).skill());
+      }
     }
   }
 
@@ -198,7 +202,8 @@ public class UnityPrime extends SkillUpgrade<UnityPrime.Config> {
 
     DiscoveryArmor worldArmor = original(DiscoveryArmor.class);
     if (worldArmor != null) {
-      armor.update(player, worldArmor.getMaxLevel());
+      WorldArmor.Sample shell = armor.sample(player.location(), worldArmor.getMaxLevel());
+      worldArmor.showChange(player, armor.toward(player, shell.armor()).after(), shell.block());
     }
 
     int levelled = DiscoveryXpShare.levelledSkills(data, getConfig().levelledSkillThreshold);

@@ -144,7 +144,7 @@ public final class ReapingCyclone extends PairAbility<ReapingCyclone.Config> {
   @ConfigDescription("Creatures the crimson slash cuts and kills rise as short-lived Skeletal Servants.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long a risen servant lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep servants fighting longer.")
-    long[] servantMillisByLevel = {8_000L, 14_000L, 20_000L};
+    long[] servantMillisByLevel = {15_000L, 22_500L, 30_000L};
     @ConfigDoc(value = "Servants this ability keeps up at once at levels 1, 2 and 3.", impact = "Higher values allow a larger risen pack.")
     int[] servantsByLevel = {1, 2, 2};
     @ConfigDoc(value = "Time after the slash in which a cut creature's death raises it, in milliseconds; the slash bleed runs 5 s.", impact = "Higher values let the bleed finish more of them.")

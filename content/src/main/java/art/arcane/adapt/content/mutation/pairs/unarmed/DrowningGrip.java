@@ -44,7 +44,7 @@ public final class DrowningGrip extends PairAbility<DrowningGrip.Config> {
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(EntityDamageByEntityEvent e) {
-    if (!(e.damager() instanceof PlayerRef player) || !player.isInWater() || getActiveLevel(player) <= 0) {
+    if (e.isCancelled() || !(e.damager() instanceof PlayerRef player) || !player.isInWater() || getActiveLevel(player) <= 0) {
       return;
     }
     LivingRef held = UnarmedKit.held(player);
@@ -56,7 +56,8 @@ public final class DrowningGrip extends PairAbility<DrowningGrip.Config> {
   @Override
   public Outcome run(BlockUse use) {
     LivingRef target = use.target();
-    if (target == null || !target.isInWater()) {
+    PlayerRef player = use.player();
+    if (target == null || !target.isInWater() || !canDamageTarget(player, target)) {
       return Outcome.MISSED;
     }
     int ticks = byLevel(getConfig().holdTicksByLevel, use.level());
@@ -65,7 +66,9 @@ public final class DrowningGrip extends PairAbility<DrowningGrip.Config> {
     AtomicReference<TaskHandle> handle = new AtomicReference<>();
     handle.set(AdaptApi.scheduler().repeatEntity(target, () -> {
       int tick = left.decrementAndGet();
-      if (!target.isValid() || target.isDead() || tick < 0) {
+      if (!target.isValid() || target.isDead() || !target.isInWater() || tick < 0 || !player.isOnline()
+          || !player.isInWater() || !player.location().sameWorld(target.location())
+          || !canDamageTarget(player, target)) {
         TaskHandle running = handle.get();
         if (running != null) {
           running.cancel();
@@ -77,7 +80,15 @@ public final class DrowningGrip extends PairAbility<DrowningGrip.Config> {
         target.setVelocity(new Vec3(velocity.x(), -getConfig().sinkSpeed, velocity.z()));
       }
       if ((ticks - tick) % 20 == 0) {
+        int taken = Math.max(0, Math.min(drain, target.remainingAir()));
         target.setRemainingAir(Math.max(-20, target.remainingAir() - drain));
+        if (taken > 0) {
+          AdaptApi.scheduler().runEntity(player, () -> {
+            if (player.isInWater() && player.remainingAir() < player.maximumAir()) {
+              player.setRemainingAir(Math.min(player.maximumAir(), player.remainingAir() + taken));
+            }
+          });
+        }
       }
     }, 1L, 1L, null));
     UnarmedFx.cue(this, target, UnarmedDeclarations.cue("drowning"),
@@ -86,7 +97,7 @@ public final class DrowningGrip extends PairAbility<DrowningGrip.Config> {
     return Outcome.lasting(target, ticks);
   }
 
-  @ConfigDescription("A Grapple grab in water drags the creature under and drains its air while you hold it.")
+  @ConfigDescription("Grapple a submerged creature to pull it under and take its remaining air for yourself. The drain stops when either of you leaves the water.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks the creature is held under at levels 1, 2 and 3.", impact = "Higher values drown it longer.")
     int[] holdTicksByLevel = {40, 60, 80};

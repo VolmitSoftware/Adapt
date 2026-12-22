@@ -93,12 +93,12 @@ public final class KelpMachete extends PairAbility<KelpMachete.Config> {
   @ConfigDescription("Machete cuts kelp and seagrass underwater at a longer reach; the kelp goes to your inventory.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Machete's reach times this underwater, at levels 1, 2 and 3.", impact = "Higher values cut farther underwater.")
-    double[] reachMultiplierByLevel = {1.5D, 2D, 2.5D};
+    double[] reachMultiplierByLevel = {2D, 2.5D, 3D};
     @ConfigDoc(value = "Most sea plants one swing cuts.", impact = "Higher values cut more per swing.")
     int maxPlantsPerSwing = 24;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{1_500L, 1_250L, 1_000L};
+      cooldownMillisByLevel = new long[]{1200L, 900L, 600L};
     }
   }
 }

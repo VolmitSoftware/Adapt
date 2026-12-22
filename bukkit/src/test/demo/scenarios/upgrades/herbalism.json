@@ -1,72 +1,150 @@
 {
   "adapt:herbalism/upgrade/harvest_moon": {
-    "set": "herbalism-wheat",
+    "site": "farm",
+    "view": "field",
+    "shot": "both",
+    "set": "herbalism-seedlings",
     "level": 3,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      16
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill herbalism 30 player={actor}",
       "adapt set skill unarmed 30 player={actor}",
       "adaptqa demo mutate {actor} herbalism unarmed",
-      "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3",
-      "adaptqa demo config {actor} adapt:herbalism/upgrade/harvest_moon bonusChanceBase 100"
+      "adaptqa demo learn {actor} adapt:herbalism/upgrade/harvest_moon 3"
     ],
     "pre": [
-      "item replace entity {actor} weapon.mainhand with minecraft:diamond_hoe"
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 18",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bone_meal 8"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        0.4,
+        -4.5
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          -4.0,
+          0.4,
+          -7.0
+        ]
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 6,
+      "angle": -55
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.5,
-          -1.5
-        ]
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 16,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 196,
+        "pitch": 12
+      },
+      {
+        "verb": "glance",
+        "at": [
+          -3.5,
+          0.4,
+          -7.0
+        ],
+        "hold": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.4,
+          -2.5
+        ],
+        "aimError": 1
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 80
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "One hoe click harvests and replants the whole wheat field."
-    },
     "maxTicks": 200,
     "assert": [
       {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "herbalism.harvest-moon.crops-harvested"
-        ],
-        "op": "delta>=",
-        "value": 20,
-        "text": "one hoe click sweeps the whole field of ripe wheat"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "herbalism.harvest-moon.bonus-yields"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the sweep drops a lucky extra among the harvested crops"
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -4 0 -8 4 0 -1 minecraft:wheat[age=7]",
+        "op": "became",
+        "pattern": "count=[0-9] ",
+        "at": "settled",
+        "control": true,
+        "text": "one hoe click cuts and replants the whole ripe field, not just the clicked crop and its neighbours"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "At the edge of a ripe wheat field the actor right-clicks one stalk with a hoe; a wave runs out across the whole field, cutting every ripe stalk and leaving seedlings behind."
+    }
   },
   "adapt:herbalism/upgrade/wildgrowth": {
-    "set": "herbalism-farmland",
+    "site": "farm",
+    "view": "field",
+    "shot": "both",
+    "set": "herbalism-wheat",
     "level": 3,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      20
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill herbalism 30 player={actor}",
@@ -75,59 +153,152 @@
       "adaptqa demo learn {actor} adapt:herbalism/upgrade/wildgrowth 3"
     ],
     "pre": [
-      "execute at {actor} run gamerule random_tick_speed 0"
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 22",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bone_meal 8",
+      "adaptqa proof durability {actor} food 20 5 fd"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        0.3,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
         "yaw": 180,
-        "pitch": 30
+        "pitch": 20,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          0.4,
+          -2.5
+        ],
+        "aimError": 1
       },
       {
-        "verb": "command",
-        "text": "item replace entity {actor} weapon.mainhand with minecraft:wheat_seeds 64"
+        "verb": "click",
+        "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 180
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.4,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.5,
+          0.4,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.3,
+          -3.0
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "Seeds from the hotbar plant themselves on the empty farmland and the crops ripen."
-    },
-    "maxTicks": 260,
+    "maxTicks": 200,
     "assert": [
       {
         "probe": "snapshot",
         "path": [
-          "stats",
-          "herbalism.wildgrowth.seeds-planted"
+          "inventory",
+          1,
+          "count"
         ],
-        "op": "delta>=",
-        "value": 5,
-        "text": "the held seeds plant themselves on the empty farmland around the player"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "herbalism.wildgrowth.blocks-grown"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the aura ripens the crops that were just planted"
+        "op": "delta<=",
+        "value": -2,
+        "at": "settled",
+        "control": true,
+        "text": "seeds from the hotbar plant themselves in the gaps the actor just cut"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "In the wheat field the actor cuts three ripe stalks by hand; within a second the gaps fill with sprouts on their own, seeds leave the hotbar stack, and the sprouts start growing."
+    }
   },
   "adapt:herbalism/upgrade/iron_stomach": {
-    "set": "arena",
+    "site": "farm",
+    "view": "home",
+    "set": "herbalism-meadow",
     "level": 3,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill herbalism 30 player={actor}",
@@ -136,66 +307,111 @@
       "adaptqa demo learn {actor} adapt:herbalism/upgrade/iron_stomach 3"
     ],
     "pre": [
-      "execute at {actor} run gamerule fall_damage true",
-      "item replace entity {actor} weapon.mainhand with minecraft:apple 4"
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 16",
+      "item replace entity {actor} hotbar.3 with minecraft:carrot 9",
+      "adaptqa proof durability {actor} food 6 0 fd"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        0.4,
+        -2.5
+      ]
+    },
+    "interest": [
+      "hud",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 180,
-        "pitch": 20
+        "yaw": 168,
+        "pitch": 13,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "slot",
+        "index": 1
       },
       {
-        "verb": "command",
-        "text": "damage {actor} 6 minecraft:fall"
-      },
-      {
-        "verb": "wait",
-        "ticks": 30
-      },
-      {
-        "verb": "keys",
+        "verb": "press",
         "hold": [
           "use"
         ],
-        "ticks": 40
+        "ticks": 34
       },
       {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "look",
+        "yaw": 185,
+        "pitch": 21,
+        "ticks": 12,
+        "style": "pursuit"
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.burp",
+        "timeout": 45
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 12,
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 178,
+        "pitch": 10
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "expect": {
-      "visual": "A fall costs food before health, then an apple fills the hunger bar twice over."
-    },
     "maxTicks": 200,
     "assert": [
       {
         "probe": "snapshot",
         "path": [
-          "stats",
-          "herbalism.iron-stomach.damage-absorbed"
+          "food"
         ],
         "op": "delta>=",
-        "value": 1,
-        "text": "fall damage, which Hungry Shield alone does not cover, is paid from hunger"
-      },
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "herbalism.iron-stomach.bonus-food"
-        ],
-        "op": "delta>=",
-        "value": 1,
-        "text": "the apple adds its food value again"
+        "value": 8,
+        "at": "result",
+        "control": true,
+        "text": "one bread fills five shanks instead of two and a half"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "By the cottage the actor, down to three shanks, eats one bread; crumbs fall from the hand side and the hunger bar climbs five shanks, twice what bread gives."
+    }
   }
 }

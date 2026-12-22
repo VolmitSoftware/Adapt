@@ -103,7 +103,7 @@ public final class MossyFrame extends PairAbility<MossyFrame.Config> {
   @ConfigDescription("Your golems standing on grass or moss slowly heal.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health each rooted golem heals every five seconds at levels 1, 2 and 3.", impact = "Higher values heal rooted golems faster.")
-    double[] healByLevel = {1D, 2D, 3D};
+    double[] healByLevel = {2D, 3D, 5D};
     @ConfigDoc(value = "Blocks from you within which your golems are checked.", impact = "Higher values reach golems farther away.")
     double radius = 48D;
     @ConfigDoc(value = "Most golems healed in one pulse.", impact = "Higher values heal bigger groups at once.")

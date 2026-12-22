@@ -77,7 +77,7 @@ class WorldFacesTest {
     platform.world().set(2, 61, 2, "chest");
     BlockRef chest = platform.world().blockAt(2, 61, 2);
 
-    XpProvenance.recordPlacement(chest);
+    XpProvenance.recordPlacement(chest, null);
     assertThat(XpProvenance.isPlayerPlaced(chest))
         .isEqualTo(art.arcane.adapt.engine.xp.XpProvenance.isPlayerPlaced(chest));
     assertThat(XpProvenance.breakXpMultiplier(skill, chest))

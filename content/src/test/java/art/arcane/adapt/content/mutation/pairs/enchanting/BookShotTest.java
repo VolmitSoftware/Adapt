@@ -44,7 +44,7 @@ class BookShotTest {
     bench.close();
   }
   @Test
-  void theFirstLevelLendsSharpnessAsPowerOne() {
+  void theFirstLevelLendsSharpnessAsPowerTwo() {
     bench.ability("enchanting", "ranged", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("enchanting", "ranged", AbilitySlot.FIRST, BookShot.class)).isNotNull();
     bench.player.inventory().setOffHand(book());
@@ -52,7 +52,7 @@ class BookShotTest {
 
     EntityDamageByEntityEvent hit = hit(shoot(), zombie);
 
-    assertThat(hit.damage()).isCloseTo(6D, within(1.0E-9D));
+    assertThat(hit.damage()).isCloseTo(7D, within(1.0E-9D));
     assertThat(zombie.fireTicks()).isZero();
   }
 

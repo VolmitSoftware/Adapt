@@ -1,6 +1,10 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
+import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.platform.entity.AttributeOperation;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -36,12 +40,13 @@ public final class ChronosFidelity {
   public static final Rgb CHRONO = new Rgb(226, 196, 120);
   public static final Rgb ICE = new Rgb(150, 210, 255);
   public static final String MARKS = "adapt:chronos";
+  private static final String BOOSTS = "adapt:chronos/time_boost";
   public static final Id BARK_LAYER = LayerLook.declare(Id.adapt("chronos/petrified_bark"), LayerLook.tint(Id.minecraft("oak_log"), 0xCC8A6A44));
-  public static final Id CRACK_LAYER = LayerLook.declare(Id.adapt("chronos/crack"), LayerLook.crack(LayerLook.Anchor.CHEST));
-  public static final Id DIM_EYES_LAYER = LayerLook.declare(Id.adapt("chronos/dimmed_eyes"), LayerLook.crack(LayerLook.Anchor.HEAD));
-  public static final Id GLINT_LAYER = LayerLook.declare(Id.adapt("chronos/blade_glint"), LayerLook.aura(0xE8C15A));
-  public static final Id SHIMMER_LAYER = LayerLook.declare(Id.adapt("chronos/sand_shimmer"), LayerLook.aura(0xE8C15A));
-  public static final Id DOUBLE_LAYER = LayerLook.declare(Id.adapt("chronos/double_image"), LayerLook.aura(0xFFFFFF));
+  public static final Id CRACK_LAYER = LayerLook.declare(Id.adapt("chronos/crack"), LayerLook.NONE);
+  public static final Id DIM_EYES_LAYER = LayerLook.declare(Id.adapt("chronos/dimmed_eyes"), LayerLook.NONE);
+  public static final Id GLINT_LAYER = LayerLook.declare(Id.adapt("chronos/blade_glint"), LayerLook.NONE);
+  public static final Id SHIMMER_LAYER = LayerLook.declare(Id.adapt("chronos/sand_shimmer"), LayerLook.NONE);
+  public static final Id DOUBLE_LAYER = LayerLook.declare(Id.adapt("chronos/double_image"), LayerLook.NONE);
   public static final Id STACK_LAYER = LayerLook.declare(Id.adapt("chronos/touch_stacks"), LayerLook.pips(0xE8C15A));
 
   private ChronosFidelity() {
@@ -62,6 +67,33 @@ public final class ChronosFidelity {
   /** Gives an entity extra ticks at {@code factor} for {@code ticks}. */
   public static boolean hasten(EntityRef entity, double factor, int ticks) {
     return TimePort.current().entitiesAvailable() && TimePort.current().scale(entity, factor, Math.max(1, ticks));
+  }
+
+  /**
+   * Runs {@code entity} at {@code factor} for {@code ticks} where entity ticks scale; elsewhere timed movement speed
+   * and attack damage multipliers under {@code slot}, removed when the time runs out. A fallback of 0 is skipped.
+   */
+  public static boolean hastenOrBoost(LivingRef entity, double factor, int ticks, String slot, double fallbackSpeed,
+                                      double fallbackDamage) {
+    if (!entity.isValid() || entity.isDead() || ticks <= 0) {
+      return false;
+    }
+    if (ChronosTime.real()) {
+      return hasten(entity, factor, ticks);
+    }
+    AdaptAttributeService attributes = AdaptAttributeService.get();
+    boolean boosted = false;
+    if (fallbackSpeed != 0D && Double.isFinite(fallbackSpeed)) {
+      attributes.applyTimed(entity, BOOSTS, slot + "_speed", Attributes.MOVEMENT_SPEED, fallbackSpeed,
+          AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
+      boosted = true;
+    }
+    if (fallbackDamage != 0D && Double.isFinite(fallbackDamage)) {
+      attributes.applyTimed(entity, BOOSTS, slot + "_damage", Attributes.ATTACK_DAMAGE, fallbackDamage,
+          AttributeOperation.ADD_MULTIPLIED_TOTAL, ticks);
+      boosted = true;
+    }
+    return boosted;
   }
 
   /** Runs a ticking block at {@code factor} for {@code ticks}, unless it is exempt. */

@@ -34,6 +34,7 @@ public final class GolemBrain {
   private volatile boolean running;
   private volatile OwnerSighting ownerSighting;
   private volatile Command command;
+  private volatile boolean navigationHeld;
   private boolean attached;
   private boolean fighting = true;
   private boolean failureLogged;
@@ -77,6 +78,24 @@ public final class GolemBrain {
 
   public void command(EntityRef target, long untilMillis) {
     command = target instanceof LivingRef living ? new Command(living, untilMillis) : null;
+  }
+
+  /** While held the brain issues no paths, targets or work, so an ability can steer the body; release resumes it. */
+  public void holdNavigation(boolean held) {
+    if (navigationHeld == held) {
+      return;
+    }
+    navigationHeld = held;
+    if (held) {
+      context.platform().runEntity(handle.entity(), () -> {
+        applyTarget(null);
+        controller.stop();
+      }, 0);
+    }
+  }
+
+  public boolean navigationHeld() {
+    return navigationHeld;
   }
 
   public void clearCommand() {
@@ -197,6 +216,9 @@ public final class GolemBrain {
     MobRef golem = handle.entity();
     Loc here = golem.location();
     handle.trackPosition(here);
+    if (navigationHeld) {
+      return;
+    }
     applyCombat(GolemCombat.enabled(handle));
     GolemMode mode = handle.state().mode();
     if (mode != lastMode) {

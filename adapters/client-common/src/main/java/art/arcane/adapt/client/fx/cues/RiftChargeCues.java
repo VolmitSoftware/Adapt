@@ -10,8 +10,9 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * A gate channel on its caster: a loose hem gathers at the feet and lifts into two uneven folds.
- * It runs the channel's {@code ticks} and stops at once when the server ends the channel early.
+ * A gate channel on its caster: a loose hem gathers at the feet and lifts into two uneven folds, over a floor tear at
+ * the spot the caster rises from. Both run the channel's {@code ticks} and stop at once when the server ends the
+ * channel early.
  */
 final class RiftChargeCues {
     static final int IN = 6;
@@ -24,7 +25,17 @@ final class RiftChargeCues {
     }
 
     static void register() {
-        CueRuntime.register(Id.adapt("rift/gate_charge"), (CueInstance cue) -> {
+        channel(Id.adapt("rift/gate_charge"), RiftChargeCues::gateCharge);
+        channel(Id.adapt("rift/gate_floor"), RiftGroundCues::gateFloor);
+        CueRuntime.register(Id.adapt("rift/gate_charge_end"), (CueInstance cue) -> {
+            ENDED.put(cue.entityId(), System.nanoTime());
+            return false;
+        });
+    }
+
+    /** A cue on the caster that runs the channel's {@code ticks} unless the channel on that entity ended after it began. */
+    private static void channel(Id id, CueSet.Drawing drawing) {
+        CueRuntime.register(id, (CueInstance cue) -> {
             int ticks = Math.max(IN + OUT, cue.args().integer("ticks", 80));
             Long ended = ENDED.get(cue.entityId());
             if (ended != null && ended > System.nanoTime() - cue.age() * TICK_NANOS) {
@@ -32,17 +43,17 @@ final class RiftChargeCues {
             }
             CueKit kit = CueKit.of(cue, ticks);
             if (kit != null) {
-                gateCharge(kit);
+                drawing.draw(kit);
             }
             return cue.age() + 1 < ticks;
         });
-        CueRuntime.register(Id.adapt("rift/gate_charge_end"), (CueInstance cue) -> {
-            ENDED.put(cue.entityId(), System.nanoTime());
-            return false;
-        });
     }
 
+    /** The hem folds climbing the caster; skipped through the caster's own eyes, where they would sweep the screen. */
     static void gateCharge(CueKit k) {
+        if (k.firstPersonActor()) {
+            return;
+        }
         int age = k.age();
         int ticks = k.lifetime();
         double progress = Math.min(1.0D, (age + 1.0D) / ticks);

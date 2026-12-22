@@ -10,6 +10,7 @@ import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
@@ -36,13 +37,12 @@ import art.arcane.adapt.platform.world.WorldRef;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Pickaxes leading Golemancy, third ability: when Unbreakable Pact catches your pickaxe at its last point, your
- * nearest copper or Gatherer golem brings you a spare pickaxe from its home chest.
+ * Pickaxes leading Golemancy, third ability: when your pickaxe is about to break, your nearest copper or Gatherer
+ * golem brings you a spare pickaxe from its home chest.
  */
 public final class SparePick extends PairAbility<SparePick.Config> {
   public SparePick(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("copper_block"));
-    requires(PickaxeSignals.UNBREAKABLE_PACT);
   }
 
   @Override
@@ -54,7 +54,9 @@ public final class SparePick extends PairAbility<SparePick.Config> {
   @Handle(priority = EventPriority.MONITOR, ignoreCancelled = false)
   public void on(PlayerItemDamageEvent e) {
     PlayerRef player = e.player();
-    if (getActiveLevel(player) <= 0 || !PickaxeSignals.pactHeld(e)) {
+    ItemRef item = e.item();
+    if (getActiveLevel(player) <= 0 || !ItemKinds.isPickaxe(item) || !item.isSimilar(player.inventory().mainHand())
+        || item.maxDamage() - item.damage() - e.damage() > getConfig().lowDurability) {
       return;
     }
     fire(player, null, player.location(), false);
@@ -100,15 +102,17 @@ public final class SparePick extends PairAbility<SparePick.Config> {
     return anchor == null || !anchor.world().equals(world.uid()) ? null : GolemHomeChest.inventory(golem);
   }
 
-  @ConfigDescription("When Unbreakable Pact catches your pickaxe, a copper or Gatherer golem brings a spare from its home chest.")
+  @ConfigDescription("When your pickaxe is about to break, a copper or Gatherer golem brings a spare from its home chest.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Durability left on your pickaxe at or below which a spare is fetched.", impact = "Higher values fetch the spare earlier.")
+    int lowDurability = 10;
     @ConfigDoc(value = "Blocks to the golem at levels 1, 2 and 3.", impact = "Higher values reach golems farther away.")
     int[] golemRadiusByLevel = {32, 48, 64};
     @ConfigDoc(value = "Durability a spare pickaxe needs left to be brought.", impact = "Higher values skip nearly worn spares.")
     int minimumDurability = 16;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{300_000L, 240_000L, 180_000L};
+      cooldownMillisByLevel = new long[]{180_000L, 120_000L, 60_000L};
     }
   }
 }

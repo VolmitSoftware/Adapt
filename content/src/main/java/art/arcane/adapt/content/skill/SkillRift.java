@@ -88,6 +88,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.content.adaptation.rift.RiftCues;
 
 public class SkillRift extends SimpleSkill<SkillRift.Config> {
@@ -115,7 +116,7 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
   public SkillRift() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xAA00AA));
+    setColor(SkillMaterial.RIFT.primary());
     setInterval(1154);
     setIcon(Id.minecraft("ender_eye"));
     registerAdaptation(RiftResist.ID, RiftResist::new);
@@ -138,8 +139,8 @@ public class SkillRift extends SimpleSkill<SkillRift.Config> {
         .toolUpgrade(PocketRealm.ID, PocketRealm::new,
             List.of(RiftInflatedPocketDimension.ID, RiftVoidMagnet.ID, RiftEnderchest.ID), Set.of())
         .upgrade(Voidborn.ID, Voidborn::new, List.of(RiftVoidSkin.ID, RiftVisage.ID, RiftDescent.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("entity.enderman.hurt"), Id.minecraft("block.ender_chest.close"),
-            Id.minecraft("entity.ender_pearl.throw"), Id.minecraft("entity.endermite.step")))
+        .sounds(SoundPalette.of(Id.minecraft("block.ender_chest.close"), Id.minecraft("entity.ender_pearl.throw"),
+            Id.minecraft("entity.shulker.open"), Id.minecraft("entity.endermite.step")))
         .tint(Rgb.of(0xc89af0))
         // Pocket Realm.
         .build());

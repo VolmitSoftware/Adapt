@@ -78,6 +78,6 @@ public final class BankedPearl extends PairAbility<BankedPearl.Config> {
   @ConfigDescription("With Ricochet Bolt learned, thrown pearls rebound more times and keep their speed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Rebounds added to a thrown pearl at levels 1, 2 and 3.", impact = "Higher values let a pearl bank off more walls.")
-    int[] extraReboundsByLevel = {1, 1, 2};
+    int[] extraReboundsByLevel = {1, 2, 3};
   }
 }

@@ -6,13 +6,15 @@ import art.arcane.adapt.content.skill.SkillEnchanting;
 import art.arcane.adapt.engine.world.PlayerSkillLine;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.testkit.FakeItem;
+
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -31,6 +33,22 @@ class PetSiphonTest {
   @AfterEach
   void stop() {
     pets.close();
+  }
+
+  @Test
+  void aWellEquippedKillReturnsOneBookWithTheStrongestEnchantment() {
+    pets.learn(3);
+    pets.original("enchanting", EnchantingArcaneSiphon.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    PetMob zombie = pets.enemy("zombie", 3.5D, 0.5D);
+    zombie.setEquipment(EquipmentSlot.HEAD, FakeItem.of("iron_helmet").enchant("protection", 4).enchant("unbreaking", 2));
+
+    EntityDeathEvent death = pets.kill(zombie, wolf);
+
+    assertThat(death.drops()).hasSize(1);
+    assertThat(death.drops().getFirst().storedEnchantments()).containsOnlyKeys(Id.minecraft("protection"))
+        .containsEntry(Id.minecraft("protection"), 4);
+    assertThat(death.droppedExp()).isEqualTo(6);
   }
 
   @Test

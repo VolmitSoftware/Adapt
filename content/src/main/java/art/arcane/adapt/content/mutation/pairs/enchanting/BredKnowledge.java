@@ -1,25 +1,33 @@
 package art.arcane.adapt.content.mutation.pairs.enchanting;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.AdaptParticles;
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.enchanting.EnchantingCues;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.EnchantingDeclarations;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityBreedEvent;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
 
 /** Enchanting leading Taming, third ability: experience from breeding your animals charges the book in your hand. */
 public final class BredKnowledge extends PairAbility<BredKnowledge.Config> {
+  private static final Id WHEAT = Id.minecraft("wheat");
+
   public BredKnowledge(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("wheat"));
   }
@@ -56,8 +64,17 @@ public final class BredKnowledge extends PairAbility<BredKnowledge.Config> {
     if (!EnchantingPairKit.charge(player, hand, Math.max(1, gain))) {
       return Outcome.MISSED;
     }
-    EnchantingPairKit.feedBook(this, e.child().location().add(0, 0.5D, 0), player, hand, AdaptParticles.XP_GLINT, AdaptParticles.XP_GLINT, null,
-        (FxEmitter fx) -> fx.particle(Particles.HEART, 2, 0, 0.3D, 0, 0.2D, 0.02D));
+    Loc back = e.child().location().add(0D, e.child().height(), 0D);
+    Vec3 mother = e.mother().location().position().subtract(back.position());
+    Vec3 father = e.father().location().position().subtract(back.position());
+    ParticleSpec wheat = Particles.itemCrack(AdaptApi.platform().host().items().create(WHEAT, 1));
+    EnchantingPairKit.feedBook(this, EnchantingDeclarations.CUE_BRED_FEED, back, player, hand, null, null, null,
+        EnchantingCues.FEED_LIFT, (FxArgs.Builder args) -> args.entity("mother", e.mother().uuid()).entity("father", e.father().uuid()),
+        EnchantingPairKit.feedFallback(back, EnchantingPairKit.bookPoint(player, hand == Hand.MAIN_HAND
+            ? player.inventory().heldSlot() : EnchantingPairKit.OFF_HAND_SLOT), (FxEmitter fx) -> fx
+            .particle(wheat, 2, mother.x(), mother.y() + 0.1D, mother.z(), 0.15D, 0.02D)
+            .particle(wheat, 2, father.x(), father.y() + 0.1D, father.z(), 0.15D, 0.02D)));
+    EnchantingPairKit.packFeed(this, back, player, hand, EnchantingCues.FEED_LIFT);
     return Outcome.INSTANT;
   }
 

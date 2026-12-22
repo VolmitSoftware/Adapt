@@ -46,11 +46,11 @@ class ShortcutThroughHellTest {
     bench.advance(RiftGateTimings.channelTicks(0.75D));
 
     assertThat(RiftGateTrips.arrived(bench)).isTrue();
-    assertThat(bench.player.hasEffect(BLINDNESS)).isTrue();
+    assertThat(bench.player.hasEffect(BLINDNESS)).isFalse();
   }
 
   @Test
-  void theTopLevelHalvesTheChannelAndLeavesNoBlindness() {
+  void theTopLevelHalvesTheChannel() {
     bench.ability("rift", "nether", AbilitySlot.FIRST, 3);
     bench.world.environment(Environment.NETHER, 0L);
 

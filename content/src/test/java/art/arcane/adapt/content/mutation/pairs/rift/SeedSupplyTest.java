@@ -38,7 +38,22 @@ class SeedSupplyTest {
   }
 
   @Test
-  void aSeedSlotThatRunsDryRefillsSixteenFromTheEnderChest() {
+  void onlyOrdinarySeedsLeaveTheEnderChest() {
+    SeedSupply supply = learn(3);
+    bench.upgrade("herbalism", Wildgrowth.class, 1);
+    bench.upgrade("rift", PocketRealm.class, 1);
+    FakeItem special = seeds(20);
+    special.setDisplayName("Heirloom");
+    bench.player.enderChest().setItem(0, special);
+    bench.player.enderChest().setItem(1, seeds(12));
+    runDry(supply);
+    assertThat(bench.player.inventory().item(0).amount()).isEqualTo(12);
+    assertThat(bench.player.inventory().item(0).isSimilar(seeds(1))).isTrue();
+    assertThat(bench.player.enderChest().item(0).amount()).isEqualTo(20);
+  }
+
+  @Test
+  void aSeedSlotThatRunsDryRefillsTwentyFourFromTheEnderChest() {
     SeedSupply supply = learn(1);
     bench.upgrade("herbalism", Wildgrowth.class, 1);
     bench.upgrade("rift", PocketRealm.class, 1);
@@ -47,9 +62,9 @@ class SeedSupplyTest {
     runDry(supply);
 
     assertThat(bench.player.inventory().item(0).type()).isEqualTo(SEEDS);
-    assertThat(bench.player.inventory().item(0).amount()).isEqualTo(16);
-    assertThat(bench.player.enderChest().contains(SEEDS, 24)).isTrue();
-    assertThat(bench.player.enderChest().contains(SEEDS, 25)).isFalse();
+    assertThat(bench.player.inventory().item(0).amount()).isEqualTo(24);
+    assertThat(bench.player.enderChest().contains(SEEDS, 16)).isTrue();
+    assertThat(bench.player.enderChest().contains(SEEDS, 17)).isFalse();
   }
 
   @Test

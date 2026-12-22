@@ -1,6 +1,10 @@
 package art.arcane.adapt.content.adaptation.chronos;
 
+import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.content.fx.GearRigs;
+import art.arcane.adapt.platform.fx.ParticleData;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.api.content.ContentComponent;
 import art.arcane.adapt.api.fx.DisplayRig;
@@ -20,6 +24,7 @@ import art.arcane.adapt.platform.entity.display.DisplayRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -61,10 +66,7 @@ public final class ChronosCues {
   public static final Id DEJAVU = cue("dejavu");
   public static final Id RESTORE = cue("restore");
   public static final Id ECHO_STRIKE = cue("echo_strike");
-  public static final Id LONG_UNDO = cue("long_undo");
-  public static final Id LONG_UNDO_BLOCK = cue("long_undo_block");
   public static final Id OVERCLOCK = cue("overclock");
-  public static final Id PAUSED_POTIONS = cue("paused_potions");
   public static final Id RECALL_BLINK = cue("recall_blink");
   public static final Id REWOUND_COMPANION = cue("rewound_companion");
   public static final Id SEASON_TURN = cue("season_turn");
@@ -82,21 +84,23 @@ public final class ChronosCues {
   public static final Id STASIS_SHELL = cue("stasis_shell");
   public static final Id SLEEP_DAWN = cue("sleep_dawn");
   public static final Id SURVIVAL_MARK = cue("survival_mark");
+  public static final Id TIME_LORD_RESTORED = cue("time_lord_restored");
   public static final List<Id> ALL = List.of(ACCEL, GROWTH, BOTTLE_EMPTY, BOTTLE_FULL, SAND_POUR, SLOWED, ROOT, RECALL,
       TIME_BOMB, TIME_BOMB_FIELD, TIME_BOMB_END, STASIS_CAST, STASIS_END, STASIS_BUBBLE, FREEZE,
       FROZEN_CAST, FROZEN_END, FROZEN_FIELD, FROZEN_EDGE, FROZEN_GRIP, ECHO, REWIND, REWIND_MARK, DEBT, OVERTIME, AURA, HOURGLASS,
-      SLOWFALL, DEJAVU, RESTORE, ECHO_STRIKE, LONG_UNDO, LONG_UNDO_BLOCK, OVERCLOCK, PAUSED_POTIONS, RECALL_BLINK, REWOUND_COMPANION,
+      SLOWFALL, DEJAVU, RESTORE, ECHO_STRIKE, OVERCLOCK, RECALL_BLINK, REWOUND_COMPANION,
       SEASON_TURN, REWIND_TRAIL, REWIND_ARRIVE, REWIND_FIZZLE, REWIND_TRACE, OVERCLOCK_GOLEM, POCKET_DRIFT, OVERTIME_STRETCH,
-      ECHO_TRAIL, RECALL_SHARDS, TREE_FLOURISH, FIELD_LATTICE, STASIS_SHELL, SLEEP_DAWN, SURVIVAL_MARK);
+      ECHO_TRAIL, RECALL_SHARDS, TREE_FLOURISH, FIELD_LATTICE, STASIS_SHELL, SLEEP_DAWN, SURVIVAL_MARK,
+      TIME_LORD_RESTORED);
 
   /** The cues of the pair abilities Chronos leads, named after the ability and, for a second moment, after it. */
-  public static final List<Id> PAIRS = names("arrow_stop", "back_to_the_wound", "borrowed_airtime", "borrowed_breath",
-      "echoed_deaths", "escape_hour", "escape_hour_trail", "frozen_prey", "guarded_debt", "hanging_draw",
-      "held_bleed", "held_bleed_release", "held_combo", "held_fireballs", "hourglass_shelter",
-      "last_second_parry", "lava_hover", "mended_moment", "patina_clock", "pearl_stasis", "petrified_bark",
-      "petrified_bark_sunder", "punch_interest", "recall_grip", "recall_roster", "rewound_stride", "rewound_throw",
-      "second_look", "seen_this_shot", "shattered_stillness", "shield_bubble", "stalled_graves", "stopped_tide",
-      "suspended_smash", "tide_accelerate", "unworn_gear", "unworn_shield");
+  public static final List<Id> PAIRS = names("aged_proof", "arrow_stop", "back_to_the_wound", "banked_blows", "borrowed_airtime", "borrowed_breath", "borrowed_makings", "borrowed_runes",
+      "clockwork_crew", "clockwork_guard", "echo_throw", "echoed_deaths", "erosion", "escape_hour_trail", "foreseen_blow", "foretold_road", "frozen_prey", "golem_hourglass", "golem_hourglass_revive", "hanging_draw", "heirloom",
+      "held_bleed", "held_bleed_release", "held_combo", "held_fireballs",
+      "last_second_parry", "lava_hover", "lent_masonry", "overburden", "pack_in_stasis", "pack_in_stasis_free", "pearl_stasis", "petrified_bark",
+      "petrified_bark_hold", "punch_interest", "recall_grip", "restore_point", "retake", "ripened_venom", "retake_edge", "retrace", "retrace_end", "return_stroke",
+      "seen_this_shot", "shattered_stillness", "shield_bubble", "slow_wake", "slow_wake_mark", "standing_shade", "steeped_bomb", "steeped_bomb_pulse", "stopped_tide",
+      "suspended_smash", "tide_accelerate", "unworked_iron", "unlost", "unwritten", "weathered_rock");
 
   private ChronosCues() {
   }
@@ -111,6 +115,31 @@ public final class ChronosCues {
   private static final Vec3 NEAR_END = new Vec3(0D, 0.5D, 0.5D);
   private static final double GONE = 0.02D;
 
+  /** Sand grains that drift down as they fall, for viewers without cues. */
+  public static ParticleSpec fallingSand() {
+    return new ParticleSpec(Id.minecraft("falling_dust"), new ParticleData.Block(AdaptApi.platform().host().items().blockState(SAND)));
+  }
+
+  /**
+   * For pack viewers without cues: one baked {@code look} of {@code size} blocks at {@code at}, tinted {@code tint} and
+   * turned by {@code tilt}, held {@code ticks} and faded out.
+   */
+  public static void packCard(ContentComponent owner, Loc at, @Nullable PlayerRef cause, PackLook look, @Nullable Rgb tint,
+                              double size, Quat tilt, int ticks) {
+    PackScene scene = PackScene.open(owner, at, 48D, ticks + 12, FxKind.AESTHETIC, cause, 1D);
+    if (scene == null) {
+      return;
+    }
+    scene.part(look, tint, Vec3.ZERO, new Vec3(size, size, size), tilt, 0D);
+    scene.show();
+    scene.later(Math.max(1, ticks), () -> scene.end(4, 1D));
+  }
+
+  /** Crack fragments of {@code block}, for viewers without cues. */
+  public static ParticleSpec crack(Id block) {
+    return Particles.blockCrack(AdaptApi.platform().host().items().blockState(block));
+  }
+
   /** For viewers without cues: a ring of sand thrown out along the ground from radius {@code from} to {@code to}. */
   public static void sandRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double from, double to) {
     GearRigs.stroke(BrushPath.CUT, owner, at, Vec3.UP, from, to, SAND, 10, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
@@ -124,11 +153,6 @@ public final class ChronosCues {
   /** For viewers without cues: a rim of stilled water at {@code radius} that sets and slowly thins. */
   public static void tideRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius) {
     GearRigs.stroke(BrushPath.FOAM, owner, at, Vec3.UP, radius * 0.92D, radius, STILL_WATER, 18, FxKind.AESTHETIC, cause, GearRigs.FALLBACK);
-  }
-
-  /** For viewers without cues: a shell of sand glass that swells to {@code radius} round {@code at} and draws back. */
-  public static void shelterRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius) {
-    SigilRig.dome(owner, at, FxKind.AESTHETIC, cause, SAND_GLASS, radius, 16, false);
   }
 
   /**
@@ -166,6 +190,29 @@ public final class ChronosCues {
       });
     }
     rig.later(6 + (steps * 3), rig::close);
+  }
+
+  /**
+   * For viewers without cues: one brass clock hand {@code radius} long lying over {@code at} that sweeps round once
+   * over {@code ticks} and thins away.
+   */
+  public static void handRig(ContentComponent owner, Loc at, @Nullable PlayerRef cause, double radius, int ticks) {
+    if (!DisplayRig.anyViewer(at, 32D, DisplayRig::fallbackViewer)) {
+      return;
+    }
+    DisplayRig rig = DisplayRig.open(owner, at, 32D, ticks + 6, FxKind.AESTHETIC, cause, DisplayRig::fallbackViewer);
+    if (rig == null) {
+      return;
+    }
+    DisplayRef sweep = rig.block(BRASS, hand(0D, radius, GONE), LIT);
+    rig.reveal();
+    int steps = Math.max(2, ticks / 2);
+    for (int step = 0; step <= steps; step++) {
+      double turn = 360D * step / steps;
+      double width = step == steps ? GONE : 1D;
+      rig.later(1 + (step * 2), () -> rig.pose(sweep, hand(turn, radius, width), 2));
+    }
+    rig.later(4 + (steps * 2), rig::close);
   }
 
   /** The clock's hands for pack viewers: the long one goes round once over {@code ticks}, the short one a twelfth of that. */

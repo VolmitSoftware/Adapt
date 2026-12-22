@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.herbalism.upgraded;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
@@ -11,6 +12,8 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.Signature;
@@ -23,6 +26,7 @@ import art.arcane.adapt.api.text.TextFormat;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismFidelity;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismField;
+import art.arcane.adapt.content.adaptation.herbalism.HerbalismGrowables;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismHarvest;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismLuck;
 import art.arcane.adapt.content.adaptation.herbalism.HerbalismLuckyDrops;
@@ -47,10 +51,16 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.world.BlockRef;
+import art.arcane.adapt.platform.world.BlockStateRef;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 /**
@@ -77,6 +87,11 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     addStat(p, "herbalism.harvest-moon.bonus-yields", 1);
   });
 
+  private static final List<BiConsumer<PlayerRef, List<Pick>>> SWEEP_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<FieldHook> FIELD_HOOKS = new CopyOnWriteArrayList<>();
+  private static final Map<Id, BiConsumer<PlayerRef, BlockRef>> HARVEST_LISTENERS = new ConcurrentHashMap<>();
+
+  private final Cooldowns gestures = cooldowns();
   private final Scarecrow scarecrow;
   private final HerbalismScarecrows scarecrows;
 
@@ -93,8 +108,123 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
         });
   }
 
-  HerbalismScarecrows scarecrows() {
+  public HerbalismScarecrows scarecrows() {
     return scarecrows;
+  }
+
+  /** Runs after every Harvest Moon sweep with the player and the crops it picked; echoes are not reported. */
+  public static Subscription onSweep(BiConsumer<PlayerRef, List<Pick>> listener) {
+    SWEEP_LISTENERS.add(listener);
+    return () -> SWEEP_LISTENERS.remove(listener);
+  }
+
+  /** Runs after a sweep's field scan and before its ripe crops are collected; crops a hook ripens join the sweep. */
+  public static Subscription beforeSweep(FieldHook hook) {
+    FIELD_HOOKS.add(hook);
+    return () -> FIELD_HOOKS.remove(hook);
+  }
+
+  /** Runs on each ripe crop a sweep harvested; a second listener under {@code key} replaces the first. */
+  public static Subscription onHarvest(Id key, BiConsumer<PlayerRef, BlockRef> listener) {
+    HARVEST_LISTENERS.put(key, listener);
+    return () -> HARVEST_LISTENERS.remove(key, listener);
+  }
+
+  /** Whether the shared gesture cooldown of Harvest Moon has run out for the player. */
+  public boolean gestureReady(PlayerRef player) {
+    return gestures.isReady(player.uuid(), getConfig().cooldownTicks * 50L);
+  }
+
+  /** Starts the shared gesture cooldown, putting any hoe in either hand on cooldown with it. */
+  public void markGesture(PlayerRef player) {
+    gestures.mark(player.uuid());
+    for (ItemRef held : List.of(player.inventory().mainHand(), player.inventory().offHand())) {
+      if (ItemKinds.isTool(held) && ItemKinds.isHoe(held)) {
+        player.setCooldown(held.type(), getConfig().cooldownTicks);
+      }
+    }
+  }
+
+  /**
+   * Sweeps the field around {@code center} out to {@code radius} as the player, with Harvest Moon's replant, luck and XP
+   * rules and protection per crop, handing produce to the player as a sweep does. {@code echo} skips every hook and
+   * listener, so an echo cannot echo.
+   */
+  public void sweep(PlayerRef player, BlockRef center, double radius, boolean echo) {
+    if (!sweepable(player, center, radius)) {
+      return;
+    }
+    List<SweepHook> hooks = echo ? List.of() : hooks(SweepHook.class);
+    boolean taking = false;
+    for (SweepHook hook : hooks) {
+      taking |= hook.takesProduce(player);
+    }
+    boolean farmed = Mutations.farmedHarvest(center);
+    List<ItemRef> produce = new ArrayList<>();
+    List<Pick> picks = collect(player, center, radius, player.inventory().mainHand().copy(),
+        getBonusChance(getActiveLevel(player)), taking ? produce::addAll : null, echo);
+    if (picks.isEmpty()) {
+      return;
+    }
+    harvest.release(player, center, echo ? produce : runHooks(player, center, farmed, picks, produce, hooks));
+    xpOnHarvests(player, crops(picks), getConfig().xpPerCrop);
+  }
+
+  /**
+   * As an echo {@link #sweep}, with every produce stack handed to {@code sink} instead of the player; the crops
+   * harvested.
+   */
+  public int reap(PlayerRef player, BlockRef center, double radius, Consumer<ItemRef> sink) {
+    if (!sweepable(player, center, radius)) {
+      return 0;
+    }
+    List<Pick> picks = collect(player, center, radius, player.inventory().mainHand().copy(),
+        getBonusChance(getActiveLevel(player)), (List<ItemRef> items) -> {
+          for (ItemRef item : items) {
+            sink.accept(item);
+          }
+        }, true);
+    xpOnHarvests(player, crops(picks), getConfig().xpPerCrop);
+    return picks.size();
+  }
+
+  private boolean sweepable(PlayerRef player, BlockRef center, double radius) {
+    return getActiveLevel(player) > 0 && radius > 0D
+        && (!AdaptApi.scheduler().isRegionized() || AdaptApi.scheduler().ownsArea(center.location(), radius, radius));
+  }
+
+  /** Runs the field hooks, then harvests every ripe crop in the field into {@code picks}, which it returns. */
+  private List<Pick> collect(PlayerRef p, BlockRef target, double radius, ItemRef tool, double bonusChance,
+                             @Nullable Consumer<List<ItemRef>> sink, boolean echo) {
+    if (!echo) {
+      runFieldHooks(p, target, radius);
+    }
+    List<Pick> picks = new ArrayList<>();
+    HerbalismField.scan(target.world(), target.location(), radius, getConfig().fieldBlockBudget, (BlockRef crop) -> {
+      if (HerbalismHarvest.isMature(crop)) {
+        pick(p, crop, tool, bonusChance, sink, picks, echo);
+      }
+    });
+    return picks;
+  }
+
+  /** Hands the field's unripe crops, nearest first, to every field hook; skipped while none is registered. */
+  private void runFieldHooks(PlayerRef p, BlockRef target, double radius) {
+    if (FIELD_HOOKS.isEmpty()) {
+      return;
+    }
+    List<BlockRef> unripe = new ArrayList<>();
+    HerbalismField.scan(target.world(), target.location(), radius, getConfig().fieldBlockBudget, (BlockRef crop) -> {
+      BlockStateRef state = crop.state();
+      if (state.age() >= 0 && state.age() < state.maxAge() && HerbalismGrowables.ageIsRipeness(crop.type())) {
+        unripe.add(crop);
+      }
+    });
+    unripe.sort(Comparator.comparingDouble((BlockRef crop) -> crop.center().distanceSquared(target.center())));
+    List<BlockRef> field = List.copyOf(unripe);
+    for (FieldHook hook : FIELD_HOOKS) {
+      hook.field(p, target, field);
+    }
   }
 
   @Override
@@ -213,6 +343,7 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     }
     boolean targetFarmed = Mutations.farmedHarvest(target);
     if (!taking && ExcavationFidelity.waves() && sweepAsWave(p, target, targetFarmed, hoe, radius, bonusChance, hooks)) {
+      markGesture(p);
       p.setCooldown(hoe.material(), getConfig().cooldownTicks);
       HudStatus.cooldown(p, this, getConfig().cooldownTicks * 50L);
       cue(p, MutationCue.WORK);
@@ -221,15 +352,11 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     }
     List<ItemRef> produce = new ArrayList<>();
     Consumer<List<ItemRef>> sink = taking ? produce::addAll : null;
-    List<Pick> picks = new ArrayList<>();
-    HerbalismField.scan(target.world(), target.location(), radius, getConfig().fieldBlockBudget, (BlockRef crop) -> {
-      if (HerbalismHarvest.isMature(crop)) {
-        pick(p, crop, hoe, bonusChance, sink, picks);
-      }
-    });
+    List<Pick> picks = collect(p, target, radius, hoe.tool(), bonusChance, sink, false);
     if (picks.isEmpty()) {
       return;
     }
+    markGesture(p);
     harvest.release(p, target, runHooks(p, target, targetFarmed, picks, produce, hooks));
     List<BlockRef> harvested = crops(picks);
 
@@ -260,6 +387,7 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
    */
   private boolean sweepAsWave(PlayerRef p, BlockRef target, boolean targetFarmed, HerbalismHarvest.Hoe hoe, double radius,
                               double bonusChance, List<SweepHook> hooks) {
+    runFieldHooks(p, target, radius);
     List<BlockRef> ripe = new ArrayList<>();
     HerbalismField.scan(target.world(), target.location(), radius, getConfig().fieldBlockBudget, (BlockRef crop) -> {
       if (HerbalismHarvest.isMature(crop)) {
@@ -274,7 +402,7 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     return ExcavationFidelity.breakWave(p, ripe, Math.max(1, ripe.size() / WAVE_STEPS), WAVE_STAGE_TICKS,
         (BlockRef crop) -> {
           if (HerbalismHarvest.isMature(crop)) {
-            pick(p, crop, hoe, bonusChance, (List<ItemRef> produce) -> deliver(p, crop, produce), picks);
+            pick(p, crop, hoe.tool(), bonusChance, (List<ItemRef> produce) -> deliver(p, crop, produce), picks, false);
           }
         }, () -> {
           if (picks.isEmpty() || !p.isOnline()) {
@@ -291,13 +419,21 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
         });
   }
 
-  /** Harvests the mature {@code crop}, rolling luck when it was not farmed, and records it in {@code picks}. */
-  private void pick(PlayerRef p, BlockRef crop, HerbalismHarvest.Hoe hoe, double bonusChance,
-                    Consumer<List<ItemRef>> sink, List<Pick> picks) {
+  /**
+   * Harvests the mature {@code crop}, rolling luck when it was not farmed, and records it in {@code picks}; harvest
+   * listeners hear of it unless {@code echo}.
+   */
+  private void pick(PlayerRef p, BlockRef crop, ItemRef tool, double bonusChance,
+                    @Nullable Consumer<List<ItemRef>> sink, List<Pick> picks, boolean echo) {
     Id type = crop.type();
     boolean farmed = Mutations.farmedHarvest(crop);
-    if (!harvest.harvest(p, crop, hoe.tool(), sink)) {
+    if (!harvest.harvest(p, crop, tool, sink)) {
       return;
+    }
+    if (!echo) {
+      for (BiConsumer<PlayerRef, BlockRef> listener : HARVEST_LISTENERS.values()) {
+        listener.accept(p, crop);
+      }
     }
     picks.add(new Pick(crop, type, farmed, type.equals(crop.type()) && crop.state().age() == 0));
     if (!farmed) {
@@ -318,6 +454,9 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
     List<Pick> picked = List.copyOf(picks);
     for (PickHook hook : hooks(PickHook.class)) {
       hook.picked(p, target, targetFarmed, picked);
+    }
+    for (BiConsumer<PlayerRef, List<Pick>> listener : SWEEP_LISTENERS) {
+      listener.accept(p, picked);
     }
     return left;
   }
@@ -384,6 +523,12 @@ public class HarvestMoon extends SkillUpgrade<HarvestMoon.Config> {
      * {@code farmed} when the clicked crop was.
      */
     void picked(PlayerRef p, BlockRef target, boolean farmed, List<Pick> picks);
+  }
+
+  /** Called after the field scan with the field's unripe crops, nearest first. */
+  @FunctionalInterface
+  public interface FieldHook {
+    void field(PlayerRef player, BlockRef target, List<BlockRef> unripe);
   }
 
   public double getFieldRadius(int level) {

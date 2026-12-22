@@ -2,7 +2,9 @@ package art.arcane.adapt.platform.entity;
 
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.item.PotionContents;
+import art.arcane.adapt.platform.value.Vec3;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 
@@ -83,4 +85,36 @@ public interface ProjectileRef extends EntityRef {
    * safe to carry to another region. Null for projectile kinds that cannot be copied.
    */
   ProjectileSnapshot snapshot();
+
+  /**
+   * Scales the projectile's own gravity: 1 vanilla, 0 none, 0.5 half, 2 double. The scale holds until the projectile
+   * stops or is removed. Ignored by projectiles that have no gravity (fireballs, wind charges).
+   */
+  default void setGravityScale(double scale) {
+  }
+
+  /** Per-tick acceleration of a fireball-like projectile (fireballs, wither skulls, wind charges); zero for others. */
+  default Vec3 acceleration() {
+    return Vec3.ZERO;
+  }
+
+  /** Sets the per-tick acceleration of a fireball-like projectile; ignored by other projectiles. */
+  default void setAcceleration(Vec3 acceleration) {
+  }
+
+  /**
+   * Turns the projectile around as a punch or shield deflection does: it flies along {@code direction} at its current
+   * speed (the length of {@code direction} is ignored) and a fireball's acceleration turns with it. {@code newOwner}
+   * becomes the shooter; null keeps the shooter.
+   */
+  default void deflect(Vec3 direction, @Nullable EntityRef newOwner) {
+  }
+
+  /** Sets the item an arrow or trident gives when picked up; ignored by other projectiles. */
+  default void setPickupItem(ItemRef item) {
+  }
+
+  /** Makes a wither skull the blue, block-breaking kind or the plain kind; ignored by other projectiles. */
+  default void setCharged(boolean charged) {
+  }
 }

@@ -1,6 +1,7 @@
 package art.arcane.adapt.content.adaptation.golemancy;
 
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.api.world.BreakWavePort;
 import art.arcane.adapt.api.world.BreakWaveSpec;
 import art.arcane.adapt.api.xp.XpProvenance;
@@ -22,6 +23,8 @@ import art.arcane.adapt.content.golem.node.NodeItemTags;
 import art.arcane.adapt.content.golem.node.NodeKey;
 import art.arcane.adapt.content.golem.node.NodeRecord;
 import art.arcane.adapt.content.golem.node.ScanBudget;
+import art.arcane.adapt.platform.entity.MobRef;
+import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
@@ -35,15 +38,92 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 
-final class BreakerNodeBehavior implements NodeBehavior {
+public final class BreakerNodeBehavior implements NodeBehavior {
   private static final Id WATER = Id.minecraft("water");
   private static final Id AIR = Id.minecraft("air");
+
+  private static final Map<Id, BiFunction<GolemContext, BlockRef, BreakerRules.ToolBonus>> TOOL_BONUSES = new ConcurrentHashMap<>();
+  private static volatile GolemBreakerCore active;
 
   private final GolemBreakerCore core;
 
   BreakerNodeBehavior(GolemBreakerCore core) {
     this.core = Objects.requireNonNull(core);
+  }
+
+  static void activate(GolemBreakerCore core) {
+    active = core;
+  }
+
+  static void deactivate(GolemBreakerCore core) {
+    if (active == core) {
+      active = null;
+    }
+  }
+
+  /**
+   * Breaks one block with the tool the golem holds, as the owner: the owner's break permission applies and the tool wears
+   * unless the owner has masterworked Breaker Core. The drops go to {@code drops}. False when the golem, its tool or the
+   * block does not qualify.
+   */
+  public static boolean breakAs(GolemHandle golem, BlockRef block, PlayerRef owner, Consumer<List<ItemRef>> drops) {
+    GolemBreakerCore breaker = active;
+    if (breaker == null || golem == null || block == null || owner == null || drops == null || golem.isRetired() || golem.isDormant()
+        || !owner.uuid().equals(golem.owner()) || !golem.state().cores().contains(GolemCoreType.BREAKER)) {
+      return false;
+    }
+    MobRef body = golem.entity();
+    Adaptation<?> policy = GolemancyRuntime.protectionPolicy().orElse(null);
+    ItemRef held = golem.heldTool().orElse(null);
+    int level = breaker.ownerEffectLevel(owner.uuid());
+    if (body == null || !body.isValid() || policy == null || held == null || !BreakerRules.pickaxe(held) || level < 1
+        || !body.location().sameWorld(block.location())) {
+      return false;
+    }
+    Id type = block.type();
+    float hardness = breaker.hardness(type);
+    if (hardness < 0F || hardness > BreakerRules.maxHardness(breaker.config().maxHardnessByLevel, level) || breaker.blacklist().contains(type)
+        || block.isLiquid() || breaker.tileEntity(type) || !block.isPreferredTool(held) || plinth(block) || !policy.canBlockBreak(owner, block.location())) {
+      return false;
+    }
+    BlockStateRef broken = block.state();
+    List<ItemRef> dropped = new ArrayList<>(block.drops(held, null));
+    block.setType("true".equals(broken.property("waterlogged")) ? WATER : AIR, true);
+    if (!breaker.masterworked(owner)) {
+      golem.wearHeldTool(() -> ThreadLocalRandom.current().nextDouble());
+    }
+    drops.accept(dropped);
+    return true;
+  }
+
+  /**
+   * Adds Fortune or Silk Touch levels to the tool Breaker Core mines with. Fortune counts only on natural blocks that are not
+   * crops. A second call under {@code source} replaces the first.
+   */
+  public static Subscription contributeTool(Id source, BiFunction<GolemContext, BlockRef, BreakerRules.ToolBonus> bonus) {
+    Id key = Objects.requireNonNull(source);
+    BiFunction<GolemContext, BlockRef, BreakerRules.ToolBonus> registered = Objects.requireNonNull(bonus);
+    TOOL_BONUSES.put(key, registered);
+    return () -> TOOL_BONUSES.remove(key, registered);
+  }
+
+  private static ItemRef boosted(GolemContext golem, BlockRef block, ItemRef tool) {
+    if (TOOL_BONUSES.isEmpty()) {
+      return tool;
+    }
+    BreakerRules.ToolBonus total = BreakerRules.ToolBonus.NONE;
+    for (BiFunction<GolemContext, BlockRef, BreakerRules.ToolBonus> contribution : TOOL_BONUSES.values()) {
+      BreakerRules.ToolBonus extra = contribution.apply(golem, block);
+      if (extra != null) {
+        total = total.plus(extra);
+      }
+    }
+    return BreakerRules.withBonus(tool, total, BreakerRules.naturalNonCrop(block));
   }
 
   @Override
@@ -105,7 +185,7 @@ final class BreakerNodeBehavior implements NodeBehavior {
     boolean silk = BreakerRules.silk(config, level, record);
     boolean fortune = BreakerRules.fortune(config, level, record);
     ItemRef held = golem.toolInUse().orElse(null);
-    mine(golem, block, BreakerRules.dropsTool(held, silk, fortune, core.tool(BreakerRules.freeTool(core.pickaxe(level))), core::tool));
+    mine(golem, block, boosted(golem, block, BreakerRules.dropsTool(held, silk, fortune, core.tool(BreakerRules.freeTool(core.pickaxe(level))), core::tool)));
     if (held != null && !core.masterworked(golem.owner())) {
       golem.wearTool();
     }

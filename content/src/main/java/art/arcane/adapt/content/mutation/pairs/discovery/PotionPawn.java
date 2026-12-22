@@ -3,6 +3,7 @@ package art.arcane.adapt.content.mutation.pairs.discovery;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
@@ -10,27 +11,36 @@ import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.mutation.MutationSlot;
+import art.arcane.adapt.content.adaptation.discovery.DiscoveryRigs;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.platform.fx.ParticleSpec;
 import art.arcane.adapt.platform.item.PotionContents;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Quat;
+import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 /**
- * Discovery leading Brewing, second ability: Experimental Resistance drinks a healing or regeneration potion from
- * your inventory when it saves you, and takes fewer levels for it.
+ * Discovery leading Brewing, second ability: when Experimental Resistance saves you, your strongest Healing,
+ * Regeneration or Absorption potion is drunk one level stronger and the save takes no levels. At the top level the
+ * healing also reaches allies beside you.
  */
 public final class PotionPawn extends ResistPayingAbility<PotionPawn.Config> {
-  private static final Id POTION = Id.minecraft("potion");
-  private static final Id REGENERATION = Id.minecraft("regeneration");
-  private static final Set<Id> HEALING = Set.of(Id.minecraft("healing"), Id.minecraft("strong_healing"));
-  private static final Set<Id> REGENERATING = Set.of(Id.minecraft("regeneration"), Id.minecraft("long_regeneration"),
-      Id.minecraft("strong_regeneration"));
+  private static final Id HEALING = Brews.INSTANT_HEALTH;
+  private static final Id REGENERATION = Brews.REGENERATION;
+  private static final Id ABSORPTION = Id.minecraft("absorption");
+  private static final Set<Id> HEALS = Set.of(HEALING, REGENERATION, ABSORPTION);
 
   public PotionPawn(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("potion"));
@@ -38,65 +48,85 @@ public final class PotionPawn extends ResistPayingAbility<PotionPawn.Config> {
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, fewerLevels(level), 1);
+    statLore(v, "+" + getConfig().amplifierBonus, 1);
+    statLore(v, onOff(level >= getConfig().splashLevel), 2);
   }
 
   @Override
   protected boolean covers(PlayerRef player, int level, int levels) {
-    return potionSlot(player) >= 0 && player.level() >= Math.max(0, levels - fewerLevels(level));
+    return best(player) != null;
   }
 
   @Override
   protected boolean pay(PlayerRef player, int level, int levels) {
-    int slot = potionSlot(player);
-    if (slot < 0 || !ResistCost.spendLevels(player, Math.max(0, levels - fewerLevels(level)))) {
+    CarriedPotions.Pick pick = best(player);
+    if (pick == null) {
       return false;
     }
-    ItemRef potion = player.inventory().item(slot);
-    Id base = potion.potionContents().map(PotionContents::potion).orElse(null);
-    if (potion.amount() > 1) {
-      potion.setAmount(potion.amount() - 1);
-      player.inventory().setItem(slot, potion);
-      PairFinds.give(player, PairFinds.item("glass_bottle", 1));
-    } else {
-      player.inventory().setItem(slot, PairFinds.item("glass_bottle", 1));
+    List<EffectInstance> stronger = new ArrayList<>(pick.effects().size());
+    for (EffectInstance effect : pick.effects()) {
+      stronger.add(EffectInstance.of(effect.type(), effect.durationTicks(),
+          Math.min(getConfig().maxAmplifier, effect.amplifier() + getConfig().amplifierBonus))
+          .withAmbient(effect.ambient()).withParticles(effect.particles()).withIcon(effect.icon()));
     }
-    if (HEALING.contains(base)) {
-      player.heal(Id.minecraft("strong_healing").equals(base) ? 8D : 4D);
-    } else {
-      player.addEffect(EffectInstance.of(REGENERATION, Id.minecraft("long_regeneration").equals(base) ? 1800 : 900,
-          Id.minecraft("strong_regeneration").equals(base) ? 1 : 0));
+    Rgb tint = tint(stronger);
+    CarriedPotions.drink(player, pick, stronger);
+    boolean splash = level >= getConfig().splashLevel;
+    if (splash) {
+      shareWithAllies(player, stronger);
     }
-    cue(player.location().add(0D, 1D, 0D), new FxCue(Id.adapt("discovery/potion_pawn"), FxArgs.EMPTY), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter
-            .burst(Particles.HEART, 6, 0.4D));
+    cue(player, new FxCue(Id.adapt("discovery/potion_pawn"), FxArgs.builder().color("tint", tint).flag("splash", splash)
+        .number("radius", getConfig().allyRadius).build()),
+        FxPriority.COMBAT, FxKind.AESTHETIC, player, (FxEmitter emitter) -> {
+          Vec3 hand = FxAnchors.handOffset(player, Hand.MAIN_HAND);
+          Vec3 forward = Vec3.fromRotation(player.location().yaw(), 0F);
+          ParticleSpec drops = Particles.dust(tint, 1.0F);
+          emitter.particle(drops, 3, hand.x(), hand.y() + 0.15D, hand.z(), 0.05D, 0D);
+          emitter.particle(drops, 3, 0D, 0.05D, 0D, 0.2D, 0D);
+          if (splash) {
+            emitter.dustRing(tint, getConfig().allyRadius, 20, 1.0F);
+          }
+          DiscoveryRigs.tip(this, player.location(), PairFinds.item("glass_bottle", 1), hand, 0.35D, Quat.IDENTITY,
+              Quat.axisAngle((float) forward.x(), 0F, (float) forward.z(), (float) (Math.PI / 2D)), 6, 10, player);
+        });
     return true;
   }
 
-  /** The inventory slot of the first plain healing or regeneration potion, or -1. */
-  static int potionSlot(PlayerRef player) {
-    List<ItemRef> contents = player.inventory().contents();
-    for (int slot = 0; slot < contents.size(); slot++) {
-      ItemRef item = contents.get(slot);
-      if (item == null || item.isEmpty() || !POTION.equals(item.type())) {
-        continue;
-      }
-      Optional<PotionContents> potion = item.potionContents();
-      Id base = potion.map(PotionContents::potion).orElse(null);
-      if (HEALING.contains(base) || REGENERATING.contains(base)) {
-        return slot;
+  private void shareWithAllies(PlayerRef player, List<EffectInstance> effects) {
+    double radius = getConfig().allyRadius;
+    for (EntityRef near : player.world().nearbyEntities(player.location().position(), radius, radius, radius)) {
+      if (near instanceof LivingRef ally && !ally.uuid().equals(player.uuid()) && ally.isValid() && !ally.isDead()
+          && TargetRules.isAlly(player, ally)
+          && ally.location().distanceSquared(player.location()) <= radius * radius) {
+        Brews.apply(ally, effects, null);
       }
     }
-    return -1;
   }
 
-  int fewerLevels(int level) {
-    return Math.max(0, byLevel(getConfig().fewerLevelsByLevel, level));
+  /** The colour of the drunk potion's strongest effect: healing red, regeneration pink, absorption gold. */
+  static Rgb tint(List<EffectInstance> effects) {
+    if (Brews.carries(effects, Set.of(HEALING))) {
+      return new Rgb(0xF8, 0x24, 0x23);
+    }
+    return Brews.carries(effects, Set.of(ABSORPTION)) ? new Rgb(0xE5, 0xC2, 0x3B) : new Rgb(0xCD, 0x5C, 0xAB);
   }
 
-  @ConfigDescription("Experimental Resistance drinks a healing or regeneration potion when it saves you and takes fewer levels.")
+  /** The strongest carried healing potion: no harmful effect, ranked by level then length. */
+  static CarriedPotions.Pick best(PlayerRef player) {
+    return CarriedPotions.best(player, (List<EffectInstance> effects) -> Brews.carries(effects, HEALS) && !Brews.anyHarmful(effects),
+        (List<EffectInstance> effects) -> CarriedPotions.amplifier(effects, HEALS) * 1_000_000D
+            + CarriedPotions.duration(effects, HEALS));
+  }
+
+  @ConfigDescription("Experimental Resistance drinks your strongest healing potion one level stronger and takes no levels.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Levels taken off the save's price for the potion, at levels 1, 2 and 3.", impact = "Higher values make a potion save cheaper.")
-    int[] fewerLevelsByLevel = {1, 2, 3};
+    @ConfigDoc(value = "Levels added to the potion's strength when it is drunk for a save.", impact = "Higher values drink stronger potions.")
+    int amplifierBonus = 1;
+    @ConfigDoc(value = "Highest strength a drunk potion reaches; 2 is level III.", impact = "Higher values let stronger potions through.")
+    int maxAmplifier = 2;
+    @ConfigDoc(value = "The ability level from which allies beside you get the healing too.", impact = "Lower values share the healing sooner.")
+    int splashLevel = 3;
+    @ConfigDoc(value = "Blocks around you in which allies share the healing.", impact = "Higher values reach farther allies.")
+    double allyRadius = 4D;
   }
 }

@@ -13,6 +13,7 @@ import art.arcane.adapt.client.gravity.GravityClient;
 import art.arcane.adapt.client.input.BindingKeys;
 import art.arcane.adapt.client.protocol.ServerInfo;
 import art.arcane.adapt.client.protocol.fidelity.MotionFrame;
+import art.arcane.adapt.content.motion.MotionKernels;
 import art.arcane.adapt.mod.fidelity.motion.ClimbSlide;
 import art.arcane.adapt.mod.fidelity.motion.MotionBits;
 import art.arcane.adapt.platform.value.Id;
@@ -122,6 +123,40 @@ public final class MotionClient {
         if (player != null) {
             LocalPlayerBody.snap(player, frame.position(), frame.velocity());
         }
+    }
+
+    /**
+     * The speed multiplier the local player keeps while using an item: {@code vanilla} unless a granted, armed
+     * {@link MotionKernels#USE_STRIDE} keeps more.
+     */
+    public static float useSpeed(float vanilla) {
+        float kept = vanilla;
+        for (Run run : RUNS.values()) {
+            if (run.kernel == MotionKernels.USE_STRIDE) {
+                kept = Math.max(kept, MotionKernels.strideMultiplier(vanilla, run.state, run.tuning));
+            }
+        }
+        return kept;
+    }
+
+    /** Whether a granted, armed {@link MotionKernels#USE_STRIDE} keeps the sprint through an item use. */
+    public static boolean keepsSprintOnUse() {
+        for (Run run : RUNS.values()) {
+            if (run.kernel == MotionKernels.USE_STRIDE && MotionKernels.strideKeepsSprint(run.state, run.tuning)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Whether a granted, armed {@link MotionKernels#ATTACK_SPRINT} keeps the sprint and speed through a hit. */
+    public static boolean keepsSprintOnAttack() {
+        for (Run run : RUNS.values()) {
+            if (run.kernel == MotionKernels.ATTACK_SPRINT && MotionKernels.attackSprintArmed(run.state)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

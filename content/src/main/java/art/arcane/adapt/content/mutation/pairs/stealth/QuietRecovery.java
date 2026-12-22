@@ -3,6 +3,9 @@ package art.arcane.adapt.content.mutation.pairs.stealth;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -12,6 +15,7 @@ import art.arcane.adapt.content.adaptation.stealth.StealthFx;
 import art.arcane.adapt.content.adaptation.stealth.StealthVeil;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedSecondWind;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.skill.StealthDeclarations;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
@@ -25,6 +29,8 @@ import art.arcane.adapt.platform.value.Id;
  * stretches any Invisibility you have.
  */
 public final class QuietRecovery extends PairAbility<QuietRecovery.Config> {
+  private static final int RECOVERY_TICKS = 6;
+  private static final Id WOOL_HIT = Id.minecraft("block.wool.hit");
 
   public QuietRecovery(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("rabbit_stew"));
@@ -73,13 +79,16 @@ public final class QuietRecovery extends PairAbility<QuietRecovery.Config> {
     if (!paid) {
       return Outcome.MISSED;
     }
+    StealthFx.ownCue(this, player, FxCue.of(StealthDeclarations.cue("quiet_recovery")), RECOVERY_TICKS,
+        () -> fx(player.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player).only(player)
+            .sound(WOOL_HIT, 0.25F, 1.1F));
     return Outcome.INSTANT;
   }
 
   @ConfigDescription("A crouched bare hand kill pays Second Wind and stretches your Invisibility.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Invisibility added per crouched bare hand kill at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep you hidden longer.")
-    long[] invisibilityMillisByLevel = {2_000L, 3_000L, 4_000L};
+    long[] invisibilityMillisByLevel = {3500L, 5000L, 8000L};
     @ConfigDoc(value = "Longest Invisibility the stretch can reach, in ticks.", impact = "Caps how long a chain of kills keeps you invisible.")
     int maxInvisibilityTicks = 1200;
     @ConfigDoc(value = "Hunger points the Second Wind gives back.", impact = "Higher values feed you more per kill.")

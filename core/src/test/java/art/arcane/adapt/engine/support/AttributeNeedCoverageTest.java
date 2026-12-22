@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Content that changes an attribute 1.20.1 lacks must say so with a need ({@code attribute} when the emulator stands in,
- * {@code partialAttribute} or {@code nativeAttribute} otherwise) or check {@code hasAttribute} itself, so the catalog
+ * {@code partialAttribute} or {@code nativeAttribute} otherwise) or check {@code hasAttribute} or {@code isEmulated} itself, so the catalog
  * never reports it as working unchanged. Attributes 26.1.2 already lacks predate the legacy versions and are left out, an
  * attribute 1.20.1 keeps for mounts only (jump strength) counts as present, adaptations 1.20.1 disables are skipped, and the golem engine checks {@code hasAttribute} through {@code GolemAttribute}.
  */
@@ -59,7 +59,7 @@ class AttributeNeedCoverageTest {
           continue;
         }
         boolean declared = Pattern.compile("(attribute|partialAttribute|nativeAttribute)\\(" + Pattern.quote(constant) + "\\b").matcher(source).find();
-        boolean guarded = source.contains("hasAttribute(" + constant + ")");
+        boolean guarded = source.contains("hasAttribute(" + constant + ")") || source.contains("isEmulated(" + constant + ")");
         if (!declared && !guarded) {
           undeclared.add(CONTENT.relativize(file) + " " + attribute.getValue());
         }

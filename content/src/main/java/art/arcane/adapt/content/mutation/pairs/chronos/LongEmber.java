@@ -77,7 +77,7 @@ public final class LongEmber extends PairAbility<LongEmber.Config> {
   @ConfigDescription("Fire Resistance lasts much longer with Overtime.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra Fire Resistance time beyond Overtime's own at levels 1, 2 and 3, as a share of the effect.", impact = "Higher values keep you fireproof longer.")
-    double[] longerByLevel = {0.5D, 0.75D, 1D};
+    double[] longerByLevel = {0.75D, 1D, 1.5D};
     @ConfigDoc(value = "Most ticks one Fire Resistance is lengthened by.", impact = "Higher values allow longer stretches.")
     int maxBonusTicks = 6000;
   }

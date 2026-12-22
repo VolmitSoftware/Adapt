@@ -9,6 +9,7 @@ import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.content.adaptation.blocking.BashLanded;
 import art.arcane.adapt.content.adaptation.blocking.BlockingBulwarkBash;
 import art.arcane.adapt.content.adaptation.unarmed.UnarmedComboChain;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
@@ -41,7 +42,7 @@ public final class BashCombo extends ShieldAbility<BashCombo.Config> {
   }
 
   @Override
-  protected void onBash(PlayerRef striker, LivingRef target, EntityDamageByEntityEvent hit) {
+  protected void onBash(PlayerRef striker, LivingRef target, BashLanded bash) {
     if (striker.inventory().mainHand().isEmpty()) {
       fire(striker, target, null, false);
     }

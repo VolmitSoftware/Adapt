@@ -21,7 +21,7 @@ def registrations():
         owner = next((s for s in [*SKILLS, 'progress'] if path.stem.lower().startswith(s)), None)
         if path.stem == 'SpelunkerSonar':
             owner = 'excavation'
-        pattern = r'(?:new CueSet\("(\w+)"\)|(\w+))\.(cue|timed|released)\("(\w+)"'
+        pattern = r'(?:new CueSet\("(\w+)"\)|(\w+))\.(cue|timed|hard)\("(\w+)"'
         for match in re.finditer(pattern, code):
             explicit, variable, mode, name = match.groups()
             skill = explicit or (variable if variable in SKILLS else owner)
@@ -51,7 +51,7 @@ def pairs():
         yield from re.findall(r'PairAbility.register\(registrar, "(\w+)", "(\w+)",\s*AbilitySlot.(\w+),\s*(\w+)::new', code)
         for partner, names in re.findall(r'pair\(registrar, "(\w+)", ([^;]+)\);', code):
             for slot, name in zip(SLOTS, re.findall(r'(\w+)::new', names)):
-                yield 'seaborne', partner, slot, name
+                yield path.parent.name, partner, slot, name
 
 
 # These actions never report a landed Outcome. Some tick independently, others deliberately
@@ -59,26 +59,33 @@ def pairs():
 QUIET = {
     'HeldBleed': 'RELEASE_CUE',
     'GhostBoard': 'CUE_GHOST_FILL',
-    'BedrockStance': 'CUE_STONE_FLECKS',
     'GuardedStride': 'GuardFx.grant',
     'BarkedFooting': 'CUE_BARK_KICK',
     'FlowingAxe': 'LAYER_FLOW_PIPS',
     'SpadeHaft': 'Particles.dustTransition',
     'HushedMagnet': 'RiftMagnet.quietPull',
     'PocketHush': 'Particles.dustTransition',
-    'IronSteed': 'LAYER_SADDLE',
+    'IronSteed': 'CUE_STEED_MOUNT',
     'RootedRunes': 'CUE_RUNE_STAGE',
-    'AgedTomes': 'CUE_AGED_TICK',
     'LearnedBleeding': 'Particles.dustTransition',
     'WardShell': 'ring(Particles.dustTransition',
-    'RainDilution': 'HudWidgets.EFFECT_RING',
-    'BreathBank': 'SeaborneKit.flyTo',
+    'RainDilution': 'SeaborneDeclarations.Cues.RAIN_DILUTION',
+    'GolemHourglass': 'Fx.attach',
+    'BorrowedRunes': 'new FxCue(CUE,',
+    'Omen': 'TragOulDeclarations.CUE_OMEN',
+    'TailoredFit': 'new FxCue(CUE,',
+    'FarTravelled': 'HudStatus.show',
+    'DigIn': 'new FxCue(CUE,',
+    'CuttingOnTheFly': 'ArchitectDeclarations.Cues.CUTTING_ON_THE_FLY',
+    'PowderGallery': 'GolemancyDeclarations.CUE_POWDER_GALLERY',
+    'Cataract': 'Fx.attach',
+    'IronStampede': 'new FxCue(CUE,',
+    'Bloodwine': 'TragoulCues.play',
     'DivingBell': 'FieldPort.current().attach',
     'DeepWaterCore': 'Particles.BUBBLE',
     'TideMeditation': 'TIDE_SPIRAL',
     'SkatingBloom': 'HerbalismParts.tick',
-    'StonesetGolems': 'CUE_STONE_DRAW',
-    'RunningFrames': 'vault(body)',
+    'LivingLedge': 'MotionPush.velocity',
     'MagnetGatherers': 'item.setVelocity',
     'SwimmingGatherers': 'item.setVelocity',
     **dict.fromkeys(('BasaltArmor', 'GroundTruth', 'EarthenArmor', 'StoneBound'), 'Rgb moteTint()'),
@@ -102,15 +109,27 @@ STEALTH_ROUTES = {
     'StealthUmbralRecovery': ('StealthVeil.apply(', 'food bar and extended invisibility'),
     'StealthShadowmeld': ('StealthVeil.veil(', 'concealment with smoke on entry and exit'),
     'StealthShadowDecoy': ('new DecoyActor(', 'moving double with the owner’s appearance'),
-    'DeathMark': ('UnarmedFx.layer(', 'mark on the target and smoke on execution'),
+    'DeathMark': ('Fx.attachOwn(', 'owner-only sigil on the target, an exhale and a shatter on execution'),
     'UmbralForm': ('StealthVeil.veil(', 'concealment and a puff of smoke'),
     'PhantomDecoy': ('shadowDecoy.spawnDecoy(', 'double and smoke at departure'),
     'ShieldedDecoy': ('actor.block(', 'raised shield, reflected arrows and counter stacks'),
     'DecoyArcher': ('actor.use(', 'drawn bow and a fired arrow'),
     'RetracingDecoy': ('actor.replay(', 'double replays movement'),
     'MoundDecoy': ('registered.coat(', 'block coating and grit when it crumbles'),
-    'SmokeBlind': ('glass.raise(', 'temporary tinted glass screen'),
+    'SmokeCage': ('terrain.place(', 'temporary tinted glass ring round the cloud'),
 }
+
+
+def local_result(code):
+    """A concrete effect or HUD call to inspect when a landed use omits the shared gesture."""
+    cue = re.search(r'\b(?:new FxCue|FxCue\.of)\(([A-Za-z_$][\w.$]*)', code)
+    if cue:
+        return 'FxCue ' + cue[1]
+    draw = re.search(r'\b(\w+(?:Cues|Fx|Fidelity|Kit)\.(?:play\w*|cue\w*|outline|smoke)|'
+                     r'Fx\.(?:now|attach\w*)|Wraps\.show|[A-Za-z]+\.spawnDecoy)\(', code)
+    if not draw:
+        draw = re.search(r'\b(HudStatus\.\w+)\(', code)
+    return draw[1] if draw else None
 
 
 def feedback(kind, path, code, classes, sources, quiet_pair):
@@ -128,7 +147,7 @@ def feedback(kind, path, code, classes, sources, quiet_pair):
     if name == 'ArchitectGravityShift':
         return 'ModGravityPort / eased camera and body, ArchitectCues.warp'
     if name == 'ChronosStasisField':
-        return 'StoppedTime.STASIS / suspended petals'
+        return 'StoppedTime.STASIS / hanging sand tufts and amethyst plates'
     if name == 'FrozenMoment':
         return 'StoppedTime.FROZEN / branching fractures and frozen_grip'
     if name == 'HerbalismHungryHippo':
@@ -145,6 +164,8 @@ def feedback(kind, path, code, classes, sources, quiet_pair):
         return 'MasteryFlourishes · ' + name
     if name == 'EchoStrike':
         return 'RewindShadows.backhand / delayed sword strike'
+    if name == 'SurveyorsReach' and 'CraftingPairCues.playOwn(' in code:
+        return 'SurveyorsReach.run / owner-only chalk point on the struck face'
     if kind == 'mutation':
         parent = re.search(r'class ' + name + r' extends (\w+)', code)[1]
         action = name
@@ -154,31 +175,42 @@ def feedback(kind, path, code, classes, sources, quiet_pair):
             code += inherited
             action = parent
             parent = re.search(r'class ' + action + r'(?:<.*?>)? extends (\w+)', inherited)[1]
-        if re.search(r'Outcome\.(?:INSTANT|lasting)|new Outcome\(', code):
-            if re.search(r'(?<!\.)\bquote\(', code):
-                if 'spendQuote(' not in code:
+        if name in QUIET and QUIET[name] in code and not re.search(r'Outcome\.(?:INSTANT|lasting)', code):
+            site = QUIET[name].replace('()', '').split('(')[0].removeprefix('Rgb ')
+            if site == 'new FxCue':
+                site = local_result(code)
+            return 'passive via ' + action + ' / ' + site
+        can_voice = re.search(r'Outcome\.(?:INSTANT|lasting)|new Outcome\(', code)
+        if can_voice or 'Outcome.QUIET' in code:
+            muted = quiet_pair or not can_voice or re.search(r'boolean quietVoice\(\)\s*\{\s*return true;', code)
+            quote = re.search(r'(?<!\.)\bquote\(', code)
+            if quote and 'spendQuote(' not in code:
+                # An enchanting preview is discarded when the final click rechecks the shelves.
+                if 'dropQuote(' not in code or not re.search(r'(?<!\.)\bfire\(', code):
                     raise ValueError(('Unspent quote', path))
-                if quiet_pair:
-                    return action + '.spendQuote / local result only'
-                return action + '.spendQuote → private hand gesture'
-            if re.search(r'(?<!\.)\bfire\(', code):
-                if quiet_pair:
-                    return action + '.fire / local result only'
-                return action + '.fire → private hand gesture on success'
-        elif name in QUIET and QUIET[name] in code:
-            return 'passive via ' + action + ' / ' + QUIET[name].replace('()', '').split('(')[0].removeprefix('Rgb ')
+                quote = False
+            if quote or re.search(r'(?<!\.)\bfire\(', code) or (name == 'FalseDoor' and 'door.fire(' in code):
+                method = '.spendQuote' if quote else '.fire'
+                if muted:
+                    site = local_result(code)
+                    if site:
+                        return name + method + ' / ' + site
+                    if quiet_pair:
+                        return action + method + ' / local result only'
+                    raise ValueError(('Missing local feedback', path))
+                return action + method + ' → private hand gesture' + ('' if quote else ' on success')
     if kind == 'upgrade':
         if re.search(r'(?<!\.)\bcue\([^;]*MutationCue\.', code):
             return 'SkillUpgrade.cue → private glint'
         if name in LENT and LENT[name] in code:
             return 'original golem action / ' + LENT[name]
-    if kind == 'adaptation':
+    if kind in ('adaptation', 'upgrade'):
         # A visible result can also come from a world object, the HUD or a helper.
         site = re.search(r'\b(?:cue|[A-Z]\w*(?:Cues|Fx|Rigs?|Looks)\.(?!registered|fire|grant|hide|closeAll)\w+'
                          r'|FxPresets\.(?!failFizzle)\w+|FxTimeline\.\w+|PackScene\.\w+'
                          r'|shred\.apply|ArchitectMarks\.decal|KeenEyeScan\.glimmer|frames\.show|sendBlockState'
                          r'|wounds\.tick|LayerPort\.current\(\)\.show|ServantFrame\.register|NodeBehaviors\.register'
-                         r'|GolemRunes\.register|glow\.show|PackRite\.open)\(|\.(?:particle|dust\w*|burst)\(', code)
+                         r'|GolemRunes\.register|glow\.show|PackRite\.open|dive\.refresh)\(|\.(?:particle|dust\w*|burst)\(', code)
         if site:
             return name + ' / ' + site[0].strip('.(')
     raise ValueError(('Check animation route', kind, path))
@@ -251,15 +283,20 @@ def inventory():
         refs = sorted(names.intersection(refs))
         code = executable(code)
         quiet_pair = kind == 'mutation' and (skill in quiet_skills or slot.split('/')[0] in quiet_skills)
+        route = feedback(kind, path, code, classes, sources, quiet_pair)
         if kind == 'mutation' and (skill, slot) in strokes:
             ability, coordinates = strokes.pop((skill, slot))
             if ability != path.stem:
                 raise ValueError(('Stale hand animation', skill, slot, ability, path.stem))
             first, x, y, bx, by, second, ex, ey = coordinates
-            if not quiet_pair:
+            # A bespoke route such as ChronosBind can also have a voiced activation.
+            voiced = '→ private hand gesture' in route or (
+                not quiet_pair and re.search(r'Outcome\.(?:INSTANT|lasting)', code)
+                and not re.search(r'boolean quietVoice\(\)\s*\{\s*return true;', code)
+                and re.search(r'(?<!\.)\b(?:fire|spendQuote)\(', code))
+            if voiced:
                 designs.append((skill, slot, ability, f'{x}, {y}', str(first), f'{bx}, {by}', str(first + second), f'{ex}, {ey}'))
-        rows.append((skill, kind, slot, path.stem, hooks(code) or 'indirect', ','.join(refs) or '-',
-                     feedback(kind, path, code, classes, sources, quiet_pair)))
+        rows.append((skill, kind, slot, path.stem, hooks(code) or 'indirect', ','.join(refs) or '-', route))
 
     for path, code in sources.items():
         if path.parent.name == 'skill' and path.stem.startswith('Skill') and 'registerAdaptation(' in code:

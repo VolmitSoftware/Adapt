@@ -100,7 +100,7 @@ class EchoStrikeTest {
     assertThat(zombie.damageTaken()).isZero();
     platform.scheduler().advance(15);
 
-    assertThat(zombie.damageTaken()).isCloseTo(4D, within(0.001D));
+    assertThat(zombie.damageTaken()).isCloseTo(8D, within(0.001D));
     assertThat(player.heardSounds()).isNotEmpty();
   }
 
@@ -115,7 +115,7 @@ class EchoStrikeTest {
     platform.scheduler().advance(6);
     assertThat(zombie.damageTaken()).isCloseTo(2.7D, within(0.001D));
     platform.scheduler().advance(15);
-    assertThat(zombie.damageTaken()).isCloseTo(5.7D, within(0.001D));
+    assertThat(zombie.damageTaken()).isCloseTo(8.7D, within(0.001D));
   }
 
   @Test
@@ -129,7 +129,7 @@ class EchoStrikeTest {
     }
     platform.scheduler().advance(25);
 
-    assertThat(zombie.damageTaken()).isCloseTo(3.5D, within(0.001D));
+    assertThat(zombie.damageTaken()).isCloseTo(7D, within(0.001D));
   }
 
   @Test

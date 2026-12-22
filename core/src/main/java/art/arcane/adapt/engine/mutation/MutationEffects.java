@@ -4,6 +4,7 @@ import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.fx.Ease;
 import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxAnchors;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
@@ -12,9 +13,9 @@ import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.ProgressMagic;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.engine.mutation.engine.MutationAdaptation;
+import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.fx.ParticleSpec;
-import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
@@ -51,7 +52,10 @@ public final class MutationEffects {
     return strand.multiply(1 - join).add(0, 2.3 * join, 0);
   }
 
-  /** Private, even for stealth and remote work. Never marks a hidden target or an undiscovered block. */
+  /**
+   * Private, even for stealth and remote work. Never marks a hidden target or an undiscovered block. Drawn beside the
+   * main hand, never at the eye, and over at most four ticks.
+   */
   public static void activate(Adaptation<?> source, PlayerRef player, Rgb lead, Rgb partner, MutationCue cue) {
     ParticleSpec colour = Particles.dustTransition(lead, accent(lead, partner), 0.48F);
     MutationGesture gesture = source instanceof MutationAdaptation mutation
@@ -63,17 +67,14 @@ public final class MutationEffects {
             if (mark == null) {
               return;
             }
-            Loc eye = player.eyeLocation();
-            Vec3 point = eye.position().subtract(player.location().position())
-                .add(hand(eye, 0.32D + mark.x() * 0.01D, -0.32D + mark.y() * 0.01D));
+            Vec3 point = hand(player, mark.x() * 0.01D, mark.y() * 0.01D);
             fx.only(player).particle(colour, 1, point.x(), point.y(), point.z(), 0, 0);
           }).start();
       return;
     }
 
     // Upgrades and external skills without an authored gesture use the cue's slope.
-    Loc eye = player.eyeLocation();
-    FxEmitter fx = Fx.now(source, eye, FxPriority.AMBIENT, FxKind.AESTHETIC, player).only(player);
+    FxEmitter fx = Fx.now(source, player.location(), FxPriority.AMBIENT, FxKind.AESTHETIC, player).only(player);
     double lift = switch (cue) {
       case FIGHT -> -0.09D;
       case WORK -> 0.035D;
@@ -81,15 +82,15 @@ public final class MutationEffects {
       default -> 0D;
     };
     for (int i = -1; i <= 1; i++) {
-      Vec3 point = hand(eye, 0.29D + 0.09D * i, -0.31D + i * lift);
+      Vec3 point = hand(player, 0.09D * i, i * lift);
       fx.particle(colour, 1, point.x(), point.y(), point.z(), 0, 0);
     }
   }
 
-  private static Vec3 hand(Loc eye, double across, double height) {
-    Vec3 forward = eye.direction();
-    Vec3 right = Vec3.fromRotation(eye.yaw(), 0).cross(Vec3.UP);
-    return forward.multiply(0.8D).add(right.multiply(across)).add(right.cross(forward).multiply(height));
+  /** Offset from the feet: the main hand's point, moved {@code outward} toward that hand and {@code up}. */
+  private static Vec3 hand(PlayerRef player, double outward, double up) {
+    return FxAnchors.handOffset(player, Hand.MAIN_HAND).add(FxAnchors.side(player, Hand.MAIN_HAND).multiply(outward))
+        .add(0D, up, 0D);
   }
 
   // Some parent skills share a chat colour. Keep their strands distinct with a shade or tint of that colour.

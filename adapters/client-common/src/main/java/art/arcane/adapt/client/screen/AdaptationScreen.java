@@ -10,6 +10,7 @@ import art.arcane.adapt.client.ui.UiMouseEvent;
 import art.arcane.adapt.client.ui.kit.Button;
 import art.arcane.adapt.client.ui.kit.Label;
 import art.arcane.adapt.client.ui.kit.LegacyText;
+import art.arcane.adapt.client.ui.kit.Snackbar;
 import art.arcane.adapt.client.ui.kit.StatChip;
 import art.arcane.adapt.client.ui.kit.Tag;
 import art.arcane.adapt.client.ui.kit.TextBox;
@@ -69,6 +70,8 @@ import java.util.Objects;
  */
 public final class AdaptationScreen extends AdaptScreen {
     static final String LEARN = "learn";
+    /** How many times the slip's size a learned level is heralded at. */
+    static final int HERALD_SCALE = 2;
     static final String UNLEARN = "unlearn";
     static final String CONFIRM = "confirm";
     static final String CANCEL = "cancel";
@@ -430,6 +433,11 @@ public final class AdaptationScreen extends AdaptScreen {
     @Override
     protected void answered(String done, FeedbackKind kind) {
         pendingLevel = 0;
+    }
+
+    @Override
+    protected Snackbar.Herald herald(String action) {
+        return LEARN.equals(action) ? new Snackbar.Herald(Snackbar.successColor(), false, HERALD_SCALE) : null;
     }
 
     @Override

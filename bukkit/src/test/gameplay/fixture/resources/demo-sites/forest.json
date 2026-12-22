@@ -1,0 +1,182 @@
+{
+  "id": "forest",
+  "world": "minecraft:overworld",
+  "anchor": [
+    930,
+    69,
+    1848
+  ],
+  "biomes": [
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:flower_forest"
+  ],
+  "box": [
+    -40,
+    -6,
+    -30,
+    16,
+    32,
+    12
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -5,
+        -9,
+        5,
+        4
+      ],
+      "y": 0,
+      "clear": 20,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -34,
+        -22,
+        -26,
+        -9
+      ],
+      "y": 0,
+      "clear": 14,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            6,
+            -1,
+            8,
+            1
+          ],
+          "y": [
+            1,
+            5
+          ]
+        },
+        {
+          "rect": [
+            4,
+            4,
+            6,
+            6
+          ],
+          "y": [
+            1,
+            5
+          ]
+        },
+        {
+          "rect": [
+            -1,
+            6,
+            1,
+            8
+          ],
+          "y": [
+            1,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "streamside",
+      "at": [
+        -30,
+        0,
+        -13
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -24,
+            -14,
+            -22,
+            -12
+          ],
+          "y": [
+            1,
+            5
+          ]
+        },
+        {
+          "rect": [
+            -37,
+            -16,
+            -35,
+            -14
+          ],
+          "y": [
+            1,
+            5
+          ]
+        },
+        {
+          "rect": [
+            -27,
+            -8,
+            -25,
+            -6
+          ],
+          "y": [
+            1,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {},
+  "walls": [],
+  "spread": [
+    "axes-tree",
+    "axes-woodpile"
+  ],
+  "views": {
+    "north": {
+      "min": 10,
+      "max": 25
+    },
+    "west": {
+      "min": 12,
+      "max": 40
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": false
+  },
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "axes-tree",
+    "axes-woodpile",
+    "axes-cleave",
+    "axes-smash",
+    "axes-iris-tree"
+  ],
+  "skills": [
+    "axes"
+  ]
+}

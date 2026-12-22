@@ -1,74 +1,113 @@
 {
   "adapt:discovery/insight": {
-    "povCapture": true,
+    "site": "meadow-plains",
+    "view": "home",
     "set": "discovery-pasture",
     "level": 5,
-    "pre": [
-      "execute at {actor} run tp {actor} ~ ~ ~2.5 180 0",
-      "execute at {actor} run data merge entity @e[type=minecraft:cow,distance=..8,limit=1,sort=nearest] {NoAI:1b}",
-      "execute at {actor} run data merge entity @e[type=minecraft:pig,distance=..8,limit=1,sort=nearest] {NoAI:1b}"
+    "claim": false,
+    "start": [
+      0.5,
+      0,
+      2.5,
+      180,
+      8
     ],
+    "grants": [
+      "adapt set skill discovery 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:discovery/insight 5"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:wheat 12",
+      "item replace entity {actor} hotbar.1 with minecraft:lead 2",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_sword",
+      "adaptqa demo walkin lookCow -1.2 0 -1.4 minecraft:cow",
+      "adaptqa demo walkin lookPig 2.1 0 -1.6 minecraft:pig"
+    ],
+    "subject": {
+      "target": "tag:lookCow"
+    },
+    "interest": [
+      "subject",
+      {
+        "target": "tag:lookPig"
+      }
+    ],
+    "control": {
+      "skip": "Insight changes only the client readout; the only reading of it is a ui widget, which cannot serve as a control value"
+    },
     "prelude": [
       {
         "verb": "look",
-        "yaw": 0,
-        "pitch": 5
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 20
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -1.0,
-          0.7,
-          -1.8
-        ],
-        "ticks": 20
-      },
-      {
-        "verb": "wait",
-        "ticks": 215
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          2.0,
-          0.45,
-          -1.8
-        ],
-        "ticks": 20
-      },
-      {
-        "verb": "wait",
-        "ticks": 80
-      },
-      {
         "verb": "look",
-        "yaw": 0,
-        "pitch": 5,
-        "ticks": 20
+        "yaw": 186,
+        "pitch": 10
       },
       {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "waitFor",
+        "near": {
+          "target": "tag:lookCow",
+          "within": 5
+        },
+        "timeout": 50
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "track",
+        "target": "tag:lookCow",
+        "ticks": 14,
+        "lag": 3
+      },
+      {
+        "verb": "track",
+        "target": "tag:lookPig",
+        "ticks": 10,
+        "lag": 4
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "track",
+        "target": "tag:lookPig",
+        "ticks": 22,
+        "lag": 4,
+        "offset": [
+          0,
+          0.3,
+          0
+        ]
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "camera": {
-      "x": 0.5,
-      "y": 4.0,
-      "z": 6.0,
-      "yaw": 180,
-      "pitch": 17
-    },
-    "expect": {
-      "visual": "The inspection switches from the cow to the pig and clears when looking away."
-    },
-    "maxTicks": 520,
+    "maxTicks": 170,
     "assert": [
+      {
+        "probe": "ui",
+        "path": [
+          "insight",
+          "plate",
+          "w"
+        ],
+        "op": "became",
+        "pattern": "^[1-9]",
+        "at": "trigger",
+        "text": "the plate opens over the cow"
+      },
       {
         "probe": "snapshot",
         "path": [
@@ -77,8 +116,12 @@
         ],
         "op": "delta>=",
         "value": 2,
-        "text": "at least two inspections were registered while looking from the cow to the pig"
+        "at": "result",
+        "text": "the plate moves from the cow to the pig"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "In the pasture a cow and a pig wander up; the actor looks at the cow and a plate opens over it with its health, then turns to the pig and the plate moves across with the pig's numbers."
+    }
   }
 }

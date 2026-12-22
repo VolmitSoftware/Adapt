@@ -1,153 +1,295 @@
 package art.arcane.adapt.content.mutation.pairs.agility;
 
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
-import art.arcane.adapt.api.content.PlatformNeed;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.field.Field;
-import art.arcane.adapt.api.field.FieldPort;
-import art.arcane.adapt.api.field.FieldSpec;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
+import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.content.adaptation.agility.upgraded.Untouchable;
-import art.arcane.adapt.content.adaptation.agility.motion.MotionPush;
-import art.arcane.adapt.content.adaptation.stealth.StealthFx;
-import art.arcane.adapt.content.declare.AdaptIds;
+import art.arcane.adapt.content.adaptation.ranged.RangedProjectiles;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneInkVeil;
+import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
+import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Leviathan;
+import art.arcane.adapt.content.adaptation.stealth.LoseTarget;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
+import art.arcane.adapt.content.mutation.pairs.seaborne.SeaborneKit;
 import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.entity.LivingRef;
+import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.EngineFeature;
-import art.arcane.adapt.platform.event.player.PlayerInputEvent;
-import art.arcane.adapt.platform.event.player.PlayerMoveEvent;
+import art.arcane.adapt.platform.event.entity.EntityTargetEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.event.player.PlayerChangedWorldEvent;
+import art.arcane.adapt.platform.event.player.PlayerDeathEvent;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
+import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Agility leading Seaborne, third ability: a recovery jump after a hit taken in water kicks off harder and leaves an
- * ink cloud behind you that blinds whatever was chasing you. Water too deep to jump from takes a jump stroke inside
- * Untouchable's recovery window instead.
+ * Agility leading Seaborne, third ability: a Slipstream slide or an air dash while wet, as Leviathan counts it (in
+ * water, under rain, or inside Rain-Fed's grace after drying off), leaves Ink Veil's cloud where the move started.
+ * Creatures inside are blinded and drop you, and shots fired from inside the cloud are swallowed.
  */
 public final class InkKick extends PairAbility<InkKick.Config> {
-  private static final Id CUE = Id.adapt("agility/ink_kick");
+  public static final Id CUE = Id.adapt("agility/ink_kick");
   private static final Rgb INK = new Rgb(24, 22, 34);
   private static final Id BLINDNESS = Id.minecraft("blindness");
-  private final AgilityMoves.KipSpotter kips = new AgilityMoves.KipSpotter(this, this::watchesKip, this::onKip);
-  private final Map<UUID, Boolean> jumpHeld = playerState();
-
-  /** Marks a kick from a jump stroke in water, which Untouchable's recovery did not push. */
-  private record Stroke() {
-  }
+  private static final double CLOUD_LIFT = 0.8D;
+  private final AgilityMoves.SlideSpotter slides = new AgilityMoves.SlideSpotter(this, this::watches, this::moved);
+  private final AgilityMoves.DashSpotter dashes = new AgilityMoves.DashSpotter(this, this::watches, this::moved);
+  private static final int PLAYER_BLIND_TICKS = 20;
+  private static final int CHECK_TICKS = 5;
+  private static final Id SQUIRT = Id.minecraft("entity.squid.squirt");
+  private static final Set<Id> SHOTS = Set.of(Id.minecraft("fireball"), Id.minecraft("small_fireball"),
+      Id.minecraft("dragon_fireball"), Id.minecraft("shulker_bullet"), Id.minecraft("wither_skull"),
+      Id.minecraft("wind_charge"), Id.minecraft("breeze_wind_charge"), Id.minecraft("firework_rocket"));
+  private final Map<UUID, Cloud> clouds = new ConcurrentHashMap<>();
 
   public InkKick(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("ink_sac"));
-    requires(Untouchable.ID);
-    needs(PlatformNeed.partialFeature(EngineFeature.PLAYER_INPUT, "fires only from water shallow enough to jump from"));
   }
 
   @Override
   public void addSignatureStats(int level, StatLines v) {
-    statLore(v, Format.pc(byLevel(getConfig().launchByLevel, level), 0), 1);
+    statLore(v, Format.f(byLevel(getConfig().radiusByLevel, level), 0), 1);
+    statLore(v, Format.duration(getConfig().cloudTicks * 50L, 0), 2);
+    statLore(v, Format.duration(cooldownMillis(level), 0), 3);
   }
 
   @Handle(priority = EventPriority.LOWEST)
-  public void before(PlayerMoveEvent e) {
-    kips.before(e);
+  public void before(PlayerToggleSneakEvent e) {
+    slides.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
-  public void after(PlayerMoveEvent e) {
-    kips.after(e);
+  public void after(PlayerToggleSneakEvent e) {
+    slides.after(e);
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void before(PlayerInteractEvent e) {
+    dashes.before(e);
   }
 
   @Handle(priority = EventPriority.MONITOR)
-  public void on(PlayerInputEvent e) {
-    PlayerRef player = e.player();
-    boolean jump = e.input().jump();
-    Boolean was = jumpHeld.put(player.uuid(), jump);
-    if (!jump || Boolean.TRUE.equals(was) || !player.isInWater() || getActiveLevel(player) <= 0) {
-      return;
-    }
-    Untouchable untouchable = AgilityMoves.untouchable();
-    int level = AgilityMoves.level(untouchable, player);
-    if (untouchable == null || level <= 0
-        || untouchable.struckAt.remaining(player.uuid(), untouchable.getRecoveryWindowMillis(level)) <= 0L) {
-      return;
-    }
-    untouchable.struckAt.clear(player.uuid());
-    fire(player, null, player.location(), false, new Stroke());
+  public void after(PlayerInteractEvent e) {
+    dashes.after(e);
   }
 
-  private boolean watchesKip(PlayerRef player) {
-    return getActiveLevel(player) > 0 && player.isInWater();
+  @Handle(priority = EventPriority.HIGH)
+  public void on(ProjectileLaunchEvent e) {
+    if (clouds.isEmpty() || !(e.projectile().shooter() instanceof LivingRef shooter)
+        || !RangedProjectiles.isArrowLike(e.projectile()) && !SHOTS.contains(e.projectile().type())) {
+      return;
+    }
+    for (Cloud cloud : clouds.values()) {
+      if (cloud.covers(shooter) && cloud.mayAffect(shooter)) {
+        e.setCancelled(true);
+        return;
+      }
+    }
   }
 
-  private void onKip(PlayerRef player) {
+  @Handle(priority = EventPriority.HIGHEST)
+  public void on(EntityTargetEvent e) {
+    if (clouds.isEmpty() || e.target() == null || !(e.entity() instanceof MobRef mob)) {
+      return;
+    }
+    Cloud cloud = clouds.get(e.target().uuid());
+    if (cloud != null && cloud.covers(mob) && cloud.mayAffect(mob)) {
+      e.setCancelled(true);
+      if (mob.target() != null && mob.target().uuid().equals(cloud.owner.uuid())) {
+        LoseTarget.dropOwned(mob);
+      }
+    }
+  }
+
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0) {
+      end(player);
+    }
+  }
+
+  @Handle(priority = EventPriority.LOWEST)
+  public void on(PlayerQuitEvent e) {
+    end(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerDeathEvent e) {
+    end(e.player());
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void on(PlayerChangedWorldEvent e) {
+    end(e.player());
+  }
+
+  private void end(PlayerRef player) {
+    Cloud cloud = clouds.remove(player.uuid());
+    if (cloud != null) {
+      cloud.close();
+    }
+  }
+
+  @Override
+  public void unregister() {
+    clouds.values().forEach(Cloud::close);
+    clouds.clear();
+    super.unregister();
+  }
+
+  private boolean watches(PlayerRef player) {
+    return getActiveLevel(player) > 0 && wet(player);
+  }
+
+  private void moved(PlayerRef player) {
     fire(player, null, player.location(), false);
+  }
+
+  /** Wet as Leviathan counts it: in water, under rain, or still inside Rain-Fed's grace. */
+  static boolean wet(PlayerRef player) {
+    if (SeaborneWet.isWet(player)) {
+      return true;
+    }
+    Leviathan leviathan = PairAbility.owned(Leviathan.ID, Leviathan.class);
+    return leviathan != null && leviathan.wetUntil(player.uuid()) > System.currentTimeMillis();
   }
 
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    double boost = 1D + byLevel(getConfig().launchByLevel, use.level());
-    Untouchable untouchable = AgilityMoves.untouchable();
-    Vec3 look = player.location().direction().withY(0D);
-    if (context(Stroke.class) != null && untouchable != null && look.lengthSquared() > 1.0E-4D) {
-      Vec3 kick = look.normalize().multiply(untouchable.getRecoverySpeed() * boost);
-      MotionPush.velocity(player, new Vec3(kick.x(), Math.max(player.velocity().y(), getConfig().strokeLift), kick.z()));
-    } else {
-      MotionPush.velocity(player, player.velocity().multiply(boost));
+    Loc start = use.at() == null ? player.location() : use.at();
+    double radius = Math.min(16D, byLevel(getConfig().radiusByLevel, use.level()));
+    int ticks = (int) Math.min(1_200L, getConfig().cloudTicks);
+    if (!Double.isFinite(radius) || radius <= 0D || ticks <= 0 || !wet(player)) {
+      return Outcome.MISSED;
     }
-    double radius = getConfig().inkRadius;
-    for (EntityRef nearby : player.nearbyEntities(radius, radius, radius)) {
-      if (nearby instanceof LivingRef chaser && !(nearby instanceof PlayerRef)) {
-        chaser.addEffect(EffectInstance.of(BLINDNESS, (int) getConfig().blindTicks, 0));
-      }
-    }
-    if (FieldPort.current().available()) {
-      int blind = (int) getConfig().blindTicks;
-      FieldPort.current().open(player.location().add(0D, 0.8D, 0D), FieldSpec.builder(AdaptIds.EntityStyles.SMOKE, radius)
-          .shape(FieldSpec.Shape.SPHERE, radius).lifetimeTicks(blind).owner(player).blocksSight()
-          .args(FxArgs.builder().color("tint", INK).number("alpha", 0D).build())
-          .onEnter((Field field, EntityRef entered) -> {
-            if (entered instanceof LivingRef chaser && !(entered instanceof PlayerRef)) {
-              chaser.addEffect(EffectInstance.of(BLINDNESS, blind, 0));
-            }
-          }).build()).ifPresent((Field opened) -> StealthFx.smokeScreen(this, player.location().add(0D, 0.8D, 0D), radius,
-          blind, FxArgs.builder().color("tint", INK).build(), player));
-    }
-    cue(player.location(), new FxCue(CUE, FxArgs.builder().id("ability", getId()).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player, (FxEmitter fx) -> fx
-        .burst(Particles.SQUID_INK, 20, radius / 2D)
-        .sound(Sounds.ENTITY_PLAYER_SPLASH, 0.7F, 0.8F));
-    return Outcome.INSTANT;
+    Loc center = start.add(0D, CLOUD_LIFT, 0D);
+    end(player);
+    Cloud cloud = new Cloud(player, center, radius, ticks);
+    clouds.put(player.uuid(), cloud);
+    cloud.field = SeaborneInkVeil.openInkField(player, center, radius, ticks,
+        (Field field, EntityRef entered) -> {
+          if (entered instanceof LivingRef living) {
+            cloud.enter(living);
+          }
+        }).orElse(null);
+    cloud.update();
+    HudStatus.cooldown(player, this, cooldownMillis(use.level()));
+    Vec3 heading = AgilityMoves.thrown(player).withY(0D);
+    Vec3 kick = heading.lengthSquared() > 1.0E-4D ? heading.normalize() : player.location().direction().withY(0D);
+    cue(start, new FxCue(CUE, FxArgs.builder().id("ability", getId()).color("tint", INK).number("dx", kick.x())
+        .number("dz", kick.z()).flag("field", cloud.field != null).build()), FxPriority.GAMEPLAY, FxKind.AESTHETIC,
+        player, (FxEmitter fx) -> fx.burst(Particles.SQUID_INK, 12, radius / 3D).sound(SQUIRT, 0.7F, 0.9F));
+    return Outcome.QUIET;
   }
 
-  @ConfigDescription("A recovery jump in water kicks off harder and leaves a blinding ink cloud.")
+  /** One hit per entrant. Walking in and out cannot refresh the one-second PvP cap. */
+  private final class Cloud {
+    private final PlayerRef owner;
+    private final Loc center;
+    private final double radius;
+    private final long endTick;
+    private final Set<UUID> blinded = ConcurrentHashMap.newKeySet();
+    private Field field;
+
+    Cloud(PlayerRef owner, Loc center, double radius, int ticks) {
+      this.owner = owner;
+      this.center = center;
+      this.radius = radius;
+      this.endTick = AgilityMoves.now() + ticks;
+    }
+
+    boolean covers(LivingRef target) {
+      Loc at = target.location();
+      return clouds.get(owner.uuid()) == this && AgilityMoves.now() < endTick
+          && center.sameWorld(at) && center.distanceSquared(at) <= radius * radius;
+    }
+
+    boolean mayAffect(LivingRef living) {
+      return (living instanceof PlayerRef || living instanceof MobRef && living.has(EntityTrait.MONSTER)
+          && !TargetRules.claimed(living)) && !living.isDead() && living.isValid()
+          && TargetRules.harmable(InkKick.this, owner, living) && getActiveDamageLevel(owner, living) > 0;
+    }
+
+    void enter(LivingRef living) {
+      if (blinded.contains(living.uuid()) || !covers(living)) {
+        return;
+      }
+      AdaptApi.scheduler().runEntity(living, () -> {
+        if (!covers(living) || !mayAffect(living) || !blinded.add(living.uuid())) {
+          return;
+        }
+        int ticks = (int) (endTick - AgilityMoves.now());
+        int duration = living instanceof PlayerRef ? Math.min(PLAYER_BLIND_TICKS, ticks) : ticks;
+        if (duration > 0) {
+          living.addEffect(EffectInstance.of(BLINDNESS, duration, 0));
+          if (living instanceof MobRef mob && mob.target() != null && mob.target().uuid().equals(owner.uuid())) {
+            LoseTarget.dropOwned(mob);
+          }
+        }
+      });
+    }
+
+    void update() {
+      if (clouds.get(owner.uuid()) != this) {
+        return;
+      }
+      long left = endTick - AgilityMoves.now();
+      if (left <= 0 || !owner.isOnline() || owner.isDead() || !center.sameWorld(owner.location())
+          || !isRuntimeRegistered() || getActiveLevel(owner) <= 0) {
+        end(owner);
+        return;
+      }
+      if (field == null || !field.active()) {
+        for (LivingRef living : SeaborneKit.around(owner, center, radius)) {
+          enter(living);
+        }
+      }
+      if (!AdaptApi.scheduler().runEntity(owner, this::update, Math.min(CHECK_TICKS, left))) {
+        end(owner);
+      }
+    }
+
+    void close() {
+      if (field != null && field.active()) {
+        field.close();
+      }
+    }
+  }
+
+  @ConfigDescription("Sliding or dashing while wet leaves an ink cloud that blinds creatures and stops their shots.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "Extra launch of the kick at levels 1, 2 and 3, as a share.", impact = "Higher values kick you further away.")
-    double[] launchByLevel = {0.25D, 0.5D, 0.75D};
-    @ConfigDoc(value = "Radius of the ink cloud, in blocks.", impact = "Higher values blind more chasers.")
-    double inkRadius = 4D;
-    @ConfigDoc(value = "Ticks the ink blinds.", impact = "Higher values buy more time.")
-    long blindTicks = 40L;
-    @ConfigDoc(value = "Upward speed of a kick from a jump stroke in deep water, in blocks per tick.", impact = "Higher values lift you further toward the surface.")
-    double strokeLift = 0.3D;
+    @ConfigDoc(value = "Radius of the ink cloud at levels 1, 2 and 3, in blocks.", impact = "Higher values cover more chasers.")
+    double[] radiusByLevel = {3D, 4D, 5D};
+    @ConfigDoc(value = "Ticks the cloud hangs and blinds creatures inside it.", impact = "Higher values buy more time.")
+    long cloudTicks = 60L;
 
     public Config() {
       cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};

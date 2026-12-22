@@ -107,7 +107,7 @@ public final class MarrowJab extends PairAbility<MarrowJab.Config> {
   @ConfigDescription("A hit Marrow Armor absorbs adds damage to your next bare hand punch.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Damage added to the loaded punch at levels 1, 2 and 3.", impact = "Higher values make the punch hit harder.")
-    double[] damageByLevel = {2D, 3D, 4D};
+    double[] damageByLevel = {3D, 4D, 6D};
     @ConfigDoc(value = "How long a loaded punch waits for you, in milliseconds.", impact = "Higher values give you longer to throw it.")
     long loadedMillis = 10_000L;
   }

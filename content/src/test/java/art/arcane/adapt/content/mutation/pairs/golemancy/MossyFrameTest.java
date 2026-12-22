@@ -37,7 +37,7 @@ class MossyFrameTest extends GolemAbilityTest {
     moss.pulse(bench.player);
     bench.advance(2);
 
-    assertThat(golem.mob().health()).isEqualTo(51D);
+    assertThat(golem.mob().health()).isEqualTo(52D);
   }
 
   @Test

@@ -23,13 +23,13 @@ import art.arcane.adapt.content.adaptation.agility.upgraded.Skyrunner;
 import art.arcane.adapt.content.mutation.signature.SignatureBench;
 import art.arcane.adapt.content.skill.AgilityDeclarations;
 import art.arcane.adapt.content.skill.SkillAgility;
-import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.content.skill.SkillPickaxes;
 import art.arcane.adapt.content.skill.SkillTragOul;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.PlayerToggleSneakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.testkit.FakeProjectile;
+import art.arcane.adapt.testkit.FakeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -66,65 +66,53 @@ class AgilityPairRoutingTest {
   }
 
   @Test
-  void theWallJumpBindingHangsAKeyedPlayerFromAPitonWithoutAnySneak() {
-    pitons(true);
-    stuckArrow();
-    bench.player.setOnGround(false);
-    bench.player.setVelocity(new Vec3(0D, -0.5D, 0D));
-
+  void aReboundWallKeyClimbsWithoutSneakAndKicksOnRelease() {
+    climbing(true);
     keys.edge(bench.player, AgilityDeclarations.WALL_JUMP, KeyEdge.PRESS);
     bench.advance(1);
-    assertThat(bench.player.velocity()).isEqualTo(Vec3.ZERO);
+    assertClimbing();
+    assertThat(bench.player.isSneaking()).isFalse();
+
     keys.edge(bench.player, AgilityDeclarations.WALL_JUMP, KeyEdge.RELEASE);
     bench.advance(1);
-
-    assertThat(bench.player.velocity().y()).isEqualTo(0.75D);
+    assertKicked();
   }
 
   @Test
-  void aKeyedPlayerWhoReboundTheLatchAwayFromSneakIsNotHungBySneaking() {
-    pitons(true);
-    stuckArrow();
-    bench.player.setOnGround(false);
-    bench.player.setVelocity(new Vec3(0D, -0.5D, 0D));
-
+  void aSeparateWallKeyIgnoresSneakEvenOnMovement() {
+    climbing(true);
     sneak(true);
-
-    assertThat(bench.player.velocity()).isEqualTo(new Vec3(0D, -0.5D, 0D));
+    AgilityParents.move(bench);
+    assertThat(AgilityMoves.latched(bench.player)).isFalse();
+    assertThat(bench.player.velocity().y()).isEqualTo(-0.5D);
   }
 
   @Test
-  void aKeyedPlayerWhoseLatchStillFollowsSneakHangsBySneakingAndNotTwice() {
-    pitons(true);
-    keys.following = true;
-    FakeProjectile arrow = stuckArrow();
-    bench.player.setOnGround(false);
-    bench.player.setVelocity(new Vec3(0D, -0.5D, 0D));
-
+  void aSharedWallKeyUsesTheSneakGestureOnlyOnce() {
+    keys.following.add(AgilityDeclarations.WALL_JUMP.id());
+    climbing(true);
     sneak(true);
     keys.edge(bench.player, AgilityDeclarations.WALL_JUMP, KeyEdge.PRESS);
     bench.advance(1);
-    assertThat(bench.player.velocity()).isEqualTo(Vec3.ZERO);
+    assertClimbing();
+
     sneak(false);
+    assertKicked();
+    Vec3 kick = bench.player.velocity();
+    int charges = AgilityMoves.airCharges(bench.player);
     keys.edge(bench.player, AgilityDeclarations.WALL_JUMP, KeyEdge.RELEASE);
     bench.advance(1);
-
-    assertThat(bench.player.velocity().y()).isEqualTo(0.75D);
-    assertThat(arrow.isValid()).isTrue();
+    assertThat(bench.player.velocity()).isEqualTo(kick);
+    assertThat(AgilityMoves.airCharges(bench.player)).isEqualTo(charges);
   }
 
   @Test
-  void aPlayerWithoutTheModStillHangsBySneaking() {
-    pitons(false);
-    stuckArrow();
-    bench.player.setOnGround(false);
-    bench.player.setVelocity(new Vec3(0D, -0.5D, 0D));
-
+  void vanillaSneakStillClimbsAndKicks() {
+    climbing(false);
     sneak(true);
-    assertThat(bench.player.velocity()).isEqualTo(Vec3.ZERO);
+    assertClimbing();
     sneak(false);
-
-    assertThat(bench.player.velocity().y()).isEqualTo(0.75D);
+    assertKicked();
   }
 
   @Test
@@ -143,11 +131,12 @@ class AgilityPairRoutingTest {
 
     KERNELS.act(AgilityMotionIds.KERNEL_SKYRUNNER, bench.player, AgilityMotionIds.CUE_DASH);
 
-    assertThat(first.damageTaken() + second.damageTaken()).isEqualTo(2D);
-    assertThat(bench.player.health()).isEqualTo(12D);
+    assertThat(first.damageTaken()).isEqualTo(3D);
+    assertThat(second.damageTaken()).isEqualTo(3D);
+    assertThat(bench.player.health()).isEqualTo(16D);
   }
 
-  private void pitons(boolean modded) {
+  private void climbing(boolean modded) {
     AdaptPorts.install(BindingPort.class, keys);
     AdaptPorts.install(ClientFeatures.class, new ClientFeatures() {
       @Override
@@ -155,19 +144,30 @@ class AgilityPairRoutingTest {
         return feature == ClientFeature.BINDINGS && keyed.contains(viewer.uuid());
       }
     });
-    bench = new SignatureBench(data, List.of(SkillAgility.class, SkillRanged.class));
+    bench = new SignatureBench(data, List.of(SkillAgility.class, SkillPickaxes.class));
     if (modded) {
       keyed.add(bench.player.uuid());
     }
-    bench.ability("agility", "ranged", AbilitySlot.FIRST, 1);
+    bench.ability("agility", "pickaxe", AbilitySlot.SECOND, 1);
+    AgilityParents.learn(bench, "agility", Skyrunner.class, 1);
+    bench.player.holding(FakeItem.tool("iron_pickaxe", 250));
+    for (int y = SignatureBench.Y - 1; y <= SignatureBench.Y + 4; y++) {
+      bench.world.set(1, y, 0, "stone");
+    }
+    AgilityParents.sprintJump(bench);
+    bench.player.setVelocity(new Vec3(0D, -0.5D, 0D));
   }
 
-  private FakeProjectile stuckArrow() {
-    FakeProjectile arrow = bench.world.add(new FakeProjectile(Id.minecraft("arrow"),
-        bench.player.location().add(1D, 1D, 0D)));
-    arrow.setInBlock(true);
-    arrow.setShooter(bench.player);
-    return arrow;
+  private void assertClimbing() {
+    bench.player.moveTo(bench.player.location().withRotation(0F, -45F));
+    AgilityParents.move(bench);
+    assertThat(AgilityMoves.latched(bench.player)).isTrue();
+    assertThat(bench.player.velocity().y()).isEqualTo(0.25D);
+  }
+
+  private void assertKicked() {
+    assertThat(AgilityMoves.latched(bench.player)).isFalse();
+    assertThat(bench.player.velocity().y()).isGreaterThan(0.25D);
   }
 
   private void sneak(boolean sneaking) {
@@ -179,7 +179,7 @@ class AgilityPairRoutingTest {
   private static final class Keys implements BindingPort {
     private final Map<Id, List<KeyListener>> listeners = new ConcurrentHashMap<>();
     private final Set<Id> held = ConcurrentHashMap.newKeySet();
-    private volatile boolean following;
+    private final Set<Id> following = ConcurrentHashMap.newKeySet();
 
     @Override
     public boolean available() {
@@ -188,7 +188,7 @@ class AgilityPairRoutingTest {
 
     @Override
     public boolean following(PlayerRef player, Binding binding) {
-      return following;
+      return following.contains(binding.id());
     }
 
     @Override

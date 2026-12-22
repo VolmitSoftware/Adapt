@@ -1,8 +1,7 @@
 {
   "en_us": {
-    "key.adapt.herbalism.dandelion_drift": "Dandelion Drift",
+    "key.adapt.herbalism.thistledown": "Thistledown",
     "block.adapt.scarecrow": "Scarecrow",
-    "block.adapt.mushroom_wall": "Mushroom Wall",
     "component.adapt.homegrown": "Grown by %s",
     "component.adapt.handmade": "Made by %s",
     "component.adapt.heirloom_bank": "Heirloom bank +%s%%",

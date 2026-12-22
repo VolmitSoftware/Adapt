@@ -4,10 +4,13 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.ability.Minions;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.content.ContentComponent;
+import art.arcane.adapt.api.fx.DisplayRig;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.viewer.LayerPort;
 import art.arcane.adapt.api.viewer.LayerSpec;
 import art.arcane.adapt.api.world.FlyInPort;
+import art.arcane.adapt.api.world.FlyInRig;
 import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.api.world.ShockPort;
 import art.arcane.adapt.api.world.ShockSpec;
@@ -19,6 +22,7 @@ import art.arcane.adapt.content.adaptation.seaborrne.SeaborneTridents;
 import art.arcane.adapt.content.adaptation.seaborrne.SeaborneWet;
 import art.arcane.adapt.content.adaptation.seaborrne.upgraded.Maelstrom;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ItemEntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -103,6 +107,50 @@ public final class SeaborneKit {
   }
 
   /**
+   * Spends {@code charges} jet charges, all or none: from Maelstrom's pool when the player holds it, else from the kept
+   * Hydro Jet's. A predicted client sees the new count.
+   */
+  public static boolean spendJet(PlayerRef player, int charges) {
+    if (charges <= 0) {
+      return true;
+    }
+    Maelstrom maelstrom = Maelstrom.instance();
+    if (maelstrom != null && maelstrom.getActiveLevel(player) > 0) {
+      if (maelstrom.charges(player) < charges) {
+        return false;
+      }
+      for (int i = 0; i < charges; i++) {
+        maelstrom.spendCharge(player);
+      }
+      return true;
+    }
+    SeaborneHydroJet jet = PairAbility.owned(SeaborneHydroJet.ID, SeaborneHydroJet.class);
+    if (jet == null || jet.charges(player) < charges) {
+      return false;
+    }
+    for (int i = 0; i < charges; i++) {
+      jet.spendCharge(player);
+    }
+    return true;
+  }
+
+  /**
+   * Gives back up to {@code charges} jet charges to the pool {@link #spendJet} draws from, capped at its maximum; the
+   * number given.
+   */
+  public static int refundJet(PlayerRef player, int charges) {
+    if (charges <= 0) {
+      return 0;
+    }
+    Maelstrom maelstrom = Maelstrom.instance();
+    if (maelstrom != null && maelstrom.getActiveLevel(player) > 0) {
+      return maelstrom.refundCharges(player, charges);
+    }
+    SeaborneHydroJet jet = PairAbility.owned(SeaborneHydroJet.ID, SeaborneHydroJet.class);
+    return jet == null ? 0 : jet.refundCharges(player, charges);
+  }
+
+  /**
    * Runs {@code step} on the player's thread once a tick for up to {@code ticks} ticks after a jet, with the tick
    * number from 1, until it returns false or the player leaves.
    */
@@ -140,19 +188,27 @@ public final class SeaborneKit {
 
   /**
    * Calls a Storm Strike bolt down on {@code target}: the lightning look at its feet and {@code damage} dealt as the
-   * player's ability damage. The bolt starts no fire and converts nothing, as Storm Strike's own.
+   * player's ability damage. The bolt starts no fire and converts nothing, as Storm Strike's own. False, striking
+   * nothing, on the player, their pet, a minion, a farmed mob, a target protection or PvP rules refuse, or without
+   * Storm Strike registered.
    */
-  public static void bolt(PlayerRef player, LivingRef target, double damage) {
+  public static boolean bolt(PlayerRef player, LivingRef target, double damage) {
+    SeaborneStormStrike storm = storm();
+    if (storm == null || !strikeable(player, target) || Mutations.farmed(player, target)
+        || !TargetRules.harmable(storm, player, target)) {
+      return false;
+    }
     target.world().strikeLightningEffect(target.location().position());
     if (damage > 0D) {
       AdaptApi.scheduler().runEntity(target, () -> AbilityDamage.deal(target, damage, player));
     }
+    return true;
   }
 
-  /** Whether a Storm Strike style bolt may land on {@code target}: not the player, their pet, or a minion. */
+  /** Whether a Storm Strike style bolt may land on {@code target}: not one of the player's allies, or a minion. */
   public static boolean strikeable(PlayerRef player, @Nullable LivingRef target) {
-    return target != null && !target.isDead() && !target.uuid().equals(player.uuid())
-        && !player.uuid().equals(target.tameOwner()) && !Minions.isMinion(target);
+    return target != null && !target.isDead() && !player.uuid().equals(target.tameOwner())
+        && !TargetRules.isAlly(player, target) && !Minions.isMinion(target);
   }
 
   /** The registered Tidal Ward, or null. */
@@ -177,7 +233,7 @@ public final class SeaborneKit {
     }
     SeaborneTidalWard.Ward ward = tidal.wards.computeIfAbsent(player.uuid(), (UUID ignored) -> new SeaborneTidalWard.Ward());
     double before = Math.min(ward.points, Math.max(0D, player.absorption()));
-    double next = Math.min(tidal.getCap(level), before + points);
+    double next = Math.min(tidal.getCap(player.uuid(), level), before + points);
     if (next <= before) {
       return 0D;
     }
@@ -202,6 +258,23 @@ public final class SeaborneKit {
   public static void flyTo(PlayerRef player, ItemRef item, Loc from) {
     if (FlyInPort.current().available()) {
       FlyInPort.current().fly(item, from, player, FlyInSpec.SINGLE);
+    }
+  }
+
+  /**
+   * Draws {@code item} flying from {@code from} to the player on {@code spec}: the mod flight where clients draw it, and
+   * the display rig for every viewer without the mod. The caller still moves the real item.
+   */
+  public static void fly(ContentComponent owner, PlayerRef player, ItemRef item, Loc from, FlyInSpec spec) {
+    boolean drawn = FlyInPort.current().available() && FlyInPort.current().fly(item, from, player, spec);
+    FlyInRig.fly(owner, item, from, player, spec, player, drawn ? DisplayRig::fallbackViewer : (PlayerRef viewer) -> true);
+  }
+
+  /** Flies {@code item} from {@code from} to the player on {@code spec}, then puts it in their inventory, dropping what does not fit. */
+  public static void flyInto(ContentComponent owner, PlayerRef player, ItemRef item, Loc from, FlyInSpec spec) {
+    fly(owner, player, item, from, spec);
+    for (ItemRef left : player.inventory().addItem(item)) {
+      giveCatch(player, left);
     }
   }
 

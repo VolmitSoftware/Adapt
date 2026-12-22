@@ -1,0 +1,321 @@
+{
+  "id": "meadow-birch",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1654,
+    71,
+    2590
+  ],
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:birch_forest",
+    "minecraft:old_growth_birch_forest"
+  ],
+  "box": [
+    -56,
+    -14,
+    -30,
+    48,
+    24,
+    40
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -5,
+        -13,
+        5,
+        9
+      ],
+      "y": 0,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        28,
+        -24,
+        36,
+        -9
+      ],
+      "y": -5,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -54,
+        -12,
+        -46,
+        3
+      ],
+      "y": -5,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -32,
+        18,
+        -24,
+        33
+      ],
+      "y": -9,
+      "clear": 8,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            6,
+            -1,
+            8,
+            1
+          ],
+          "y": [
+            1,
+            5
+          ]
+        },
+        {
+          "rect": [
+            4,
+            4,
+            6,
+            6
+          ],
+          "y": [
+            1,
+            5
+          ]
+        },
+        {
+          "rect": [
+            -6,
+            -6,
+            -4,
+            -4
+          ],
+          "y": [
+            1,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "riverbank",
+      "at": [
+        32,
+        -5,
+        -12
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            28,
+            -7,
+            30,
+            -5
+          ],
+          "y": [
+            -4,
+            0
+          ]
+        },
+        {
+          "rect": [
+            36,
+            -18,
+            38,
+            -16
+          ],
+          "y": [
+            -4,
+            0
+          ]
+        },
+        {
+          "rect": [
+            36,
+            -8,
+            38,
+            -6
+          ],
+          "y": [
+            -4,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dell",
+      "at": [
+        -50,
+        -5,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -44,
+            -1,
+            -42,
+            1
+          ],
+          "y": [
+            -4,
+            0
+          ]
+        },
+        {
+          "rect": [
+            -58,
+            -1,
+            -56,
+            1
+          ],
+          "y": [
+            -4,
+            0
+          ]
+        },
+        {
+          "rect": [
+            -51,
+            6,
+            -49,
+            8
+          ],
+          "y": [
+            -4,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "valley",
+      "at": [
+        -28,
+        -9,
+        30
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -22,
+            32,
+            -20,
+            34
+          ],
+          "y": [
+            -8,
+            -4
+          ]
+        },
+        {
+          "rect": [
+            -34,
+            24,
+            -32,
+            26
+          ],
+          "y": [
+            -8,
+            -4
+          ]
+        },
+        {
+          "rect": [
+            -29,
+            22,
+            -27,
+            24
+          ],
+          "y": [
+            -8,
+            -4
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "blocking-rearguard": "home",
+    "blocking-cactus": "riverbank"
+  },
+  "walls": [],
+  "spread": [
+    "unarmed-dummy",
+    "unarmed-calm",
+    "adapt:tragoul/lance"
+  ],
+  "views": {
+    "north": {
+      "min": 30,
+      "max": 120
+    },
+    "west": {
+      "min": 20,
+      "max": 120
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": true
+  },
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "unarmed-dummy",
+    "unarmed-fists",
+    "unarmed-calm",
+    "unarmed-trio",
+    "blocking-bash",
+    "blocking-rearguard",
+    "blocking-wall",
+    "blocking-cactus",
+    "swords-meadow",
+    "swords-coop",
+    "swords-heirloom",
+    "swords-cluster",
+    "swords-lunge",
+    "swords-cow",
+    "swords-pursuit",
+    "tragoul-nova",
+    "tragoul-plague",
+    "tragoul-sense",
+    "tragoul-harvest",
+    "adapt:tragoul/lance",
+    "adapt:tragoul/globe"
+  ],
+  "skills": [
+    "blocking",
+    "swords",
+    "tragoul",
+    "unarmed"
+  ]
+}

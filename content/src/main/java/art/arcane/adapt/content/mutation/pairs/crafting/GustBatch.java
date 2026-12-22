@@ -143,7 +143,7 @@ public final class GustBatch extends PairAbility<GustBatch.Config> {
   @ConfigDescription("Wind charges you craft come in bigger batches and burst wider when thrown.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra wind charges per craft at levels 1, 2 and 3.", impact = "Higher values make more charges per breeze rod.")
-    int[] extraByLevel = {1, 2, 3};
+    int[] extraByLevel = {2, 4, 6};
     @ConfigDoc(value = "How much wider a crafted charge bursts at levels 1, 2 and 3.", impact = "Higher values reach farther.")
     double[] burstScaleByLevel = {1.1D, 1.2D, 1.3D};
     @ConfigDoc(value = "Blocks a plain wind charge bursts across; only what lies past it gets the extra push.", impact = "Match the server's wind charge radius.")

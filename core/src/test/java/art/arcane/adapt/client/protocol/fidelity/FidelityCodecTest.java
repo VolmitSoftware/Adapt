@@ -3,6 +3,7 @@ package art.arcane.adapt.client.protocol.fidelity;
 import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxShape;
+import art.arcane.adapt.api.world.FlyInSpec;
 import art.arcane.adapt.client.protocol.ClientProtocolException;
 import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.fx.ParticleSpec;
@@ -91,7 +92,14 @@ class FidelityCodecTest {
             Arrays.asList(Id.minecraft("experience_bottle"), null)),
         new FxFrame.FlyIn(Id.minecraft("emerald"), 3, AT, new Vec3(0, 0, 0), FxFrame.NO_ENTITY, 20, 1.5D, null),
         new FxFrame.FlyIn(Id.minecraft("emerald"), 1, AT, AT, 8, 10, 0.0D, Id.minecraft("entity.item.pickup")),
-        new FxFrame.FlyIn(Id.minecraft("air"), 4, AT, AT, 8, 10, 0.5D, null, 25),
+        new FxFrame.FlyIn(Id.minecraft("air"), 4, AT, AT, 8, 10, 0.5D, null, 25, FlyInSpec.FlightEnd.HAND,
+            FlyInSpec.Orientation.SPIN),
+        new FxFrame.FlyIn(Id.minecraft("arrow"), 1, AT, AT, 8, 10, 0.8D, null, 0, FlyInSpec.FlightEnd.OFF_HAND,
+            FlyInSpec.Orientation.NOSE_FIRST),
+        new FxFrame.FlyIn(Id.minecraft("ender_pearl"), 2, AT, AT, FxFrame.NO_ENTITY, 5, 0.0D, null, 0,
+            FlyInSpec.FlightEnd.POINT, FlyInSpec.Orientation.SPIN),
+        new FxFrame.FlyIn(Id.minecraft("wheat"), 1, AT, AT, 8, 10, 0.6D, null, 0, FlyInSpec.FlightEnd.MOUTH,
+            FlyInSpec.Orientation.SPIN),
         new FxFrame.TickScale(11, 2.5D, 40),
         new FxFrame.Hud(Id.adapt("hud/hourglass"), FxArgs.builder().number("value", 0.4D).flag("reverse", true).build()),
         new FxFrame.HudClear(Id.adapt("hud/pips"), "dash"),
@@ -214,6 +222,19 @@ class FidelityCodecTest {
         .isInstanceOf(ClientProtocolException.class);
     assertThatThrownBy(() -> MotionFrameCodec.decodeClient(new byte[FidelityCodec.MAX_MOTION_C2S_BYTES + 1]))
         .isInstanceOf(ClientProtocolException.class);
+  }
+
+  @Test
+  void flyInsRefuseAnUnknownEndOrOrientation() {
+    byte[] valid = FxFrameCodec.encode(new FxFrame.FlyIn(Id.minecraft("arrow"), 1, AT, AT, 8, 10, 0.8D, null, 0,
+        FlyInSpec.FlightEnd.HAND, FlyInSpec.Orientation.NOSE_FIRST));
+    byte[] badEnd = valid.clone();
+    badEnd[badEnd.length - 2] = (byte) FlyInSpec.FlightEnd.values().length;
+    byte[] badOrientation = valid.clone();
+    badOrientation[badOrientation.length - 1] = (byte) FlyInSpec.Orientation.values().length;
+
+    assertThatThrownBy(() -> FxFrameCodec.decode(badEnd)).isInstanceOf(ClientProtocolException.class);
+    assertThatThrownBy(() -> FxFrameCodec.decode(badOrientation)).isInstanceOf(ClientProtocolException.class);
   }
 
   @Test

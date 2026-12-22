@@ -122,7 +122,7 @@ public final class WhirlpoolCyclone extends PairAbility<WhirlpoolCyclone.Config>
   @ConfigDescription("A crimson slash in water or rain drags creatures in and bleeds wet ones longer.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks around you creatures are dragged in from at levels 1, 2 and 3.", impact = "Higher values pull from farther away.")
-    double[] pullRadiusByLevel = {3D, 4D, 6D};
+    double[] pullRadiusByLevel = {4D, 6D, 8D};
     @ConfigDoc(value = "How much longer the slash bleed runs on wet targets at levels 1, 2 and 3, as a multiple.", impact = "Higher values add more bleed time.")
     double[] bleedScaleByLevel = {1.25D, 1.5D, 2D};
     @ConfigDoc(value = "Length of Tempest Flow's slash bleed, in milliseconds; the extra bleed starts when it ends.", impact = "Match this to Tempest Flow's bleedTicks.")

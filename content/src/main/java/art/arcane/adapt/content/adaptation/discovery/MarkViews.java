@@ -19,6 +19,8 @@ import java.util.UUID;
 public final class MarkViews {
   private static final Vec3 UNIT = new Vec3(1.0D, 1.0D, 1.0D);
   private static final double BEAM_HEIGHT = 96.0D;
+  /** Screen pixels wide at any distance, so a beam over a structure a few hundred blocks off still reads at 1080p. */
+  static final float BEAM_PIXELS = 8.0F;
 
   private MarkViews() {
   }
@@ -54,7 +56,8 @@ public final class MarkViews {
   /** A waypoint beam standing on {@code base}; false where the viewer's client does not draw marks. */
   public static boolean beam(String channel, String key, PlayerRef viewer, Loc base, Rgb color, int ticks) {
     Loc top = base.add(0.0D, BEAM_HEIGHT, 0.0D);
-    return MarkPort.current().line(channel, key, viewer, base, top, new MarkStyle(color, 0.7F, 6.0F, false, true), ticks);
+    return MarkPort.current().line(channel, key, viewer, base, top, new MarkStyle(color, 0.85F, BEAM_PIXELS, false, true),
+        ticks);
   }
 
   /** A thin line such as a tether or command ping; false where the viewer's client does not draw marks. */

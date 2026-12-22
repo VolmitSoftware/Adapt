@@ -32,7 +32,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Brewing leading Stealth, third ability: a stand of yours in darkness gets a larger Lingering Brew bonus. The extra
+ * Brewing leading Stealth, third ability: a stand of yours that no sky light reaches gets a larger Lingering Brew bonus. The extra
  * length Lingering Brew gave each potion grows by a share; a potion Lingering Brew did not touch is left as it is.
  */
 public final class ShadedBrew extends PairAbility<ShadedBrew.Config> {
@@ -43,12 +43,12 @@ public final class ShadedBrew extends PairAbility<ShadedBrew.Config> {
   @Override
   public void addSignatureStats(int level, StatLines v) {
     statLore(v, Format.pc(byLevel(getConfig().bonusByLevel, level), 0), 1);
-    statLore(v, Format.f(getConfig().darkLight), 2);
+    statLore(v, Format.f(getConfig().darkSkyLight), 2);
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(BrewEvent e) {
-    UUID owner = e.isCancelled() || e.block().lightLevel() > getConfig().darkLight ? null
+    UUID owner = e.isCancelled() || e.block().skyLight() > getConfig().darkSkyLight ? null
         : BlockOwners.owner(e.block()).orElse(null);
     PlayerRef brewer = owner == null ? null : AdaptApi.platform().host().player(owner);
     if (brewer != null && getActiveLevel(brewer) > 0) {
@@ -99,11 +99,11 @@ public final class ShadedBrew extends PairAbility<ShadedBrew.Config> {
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Your stands in the dark give a larger Lingering Brew bonus.")
+  @ConfigDescription("Your stands where no sky light reaches give a larger Lingering Brew bonus.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra share of Lingering Brew's added length at levels 1, 2 and 3.", impact = "Higher values brew longer potions in the dark.")
-    double[] bonusByLevel = {0.2D, 0.35D, 0.5D};
-    @ConfigDoc(value = "Highest light level that counts as darkness.", impact = "Higher values accept brighter cellars.")
-    int darkLight = 4;
+    double[] bonusByLevel = {0.5D, 0.75D, 1D};
+    @ConfigDoc(value = "Highest sky light at the stand that counts as shaded; torches and lanterns are ignored.", impact = "Higher values accept stands nearer an opening to the sky.")
+    int darkSkyLight = 0;
   }
 }

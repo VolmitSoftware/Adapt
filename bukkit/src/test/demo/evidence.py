@@ -1,11 +1,14 @@
 from dataclasses import dataclass
 
+import assertions
+
 
 @dataclass(frozen=True)
 class EvidenceResult:
     ok: bool
     sound_found: bool
     particle_found: bool
+    outcome_found: bool
     detail: str
 
 
@@ -17,13 +20,12 @@ def named(event: dict, kind: str, expected: str) -> bool:
     return event.get('type') == kind and resource_id(str(event.get('name', ''))) == resource_id(expected)
 
 
-def visual_detail(text: str) -> str:
-    return 'visual-only: ' + text
-
-
-def check(events: list[dict], start_tick: int, stop_tick: int, sound: str | None, particle: str | None, visual: str | None = None) -> EvidenceResult:
+def check(events: list[dict], start_tick: int, stop_tick: int, sound: str | None, particle: str | None, visual: str | None, checks: tuple[dict, ...]) -> EvidenceResult:
+    """Sound and particle evidence inside the window, plus at least one outcome assertion; `visual` text alone proves nothing."""
+    outcome_found: bool = any(assertions.outcome(assertion) for assertion in checks)
+    missing: str = '' if outcome_found else ' no outcome assertion'
     if visual and sound is None and particle is None:
-        return EvidenceResult(ok=True, sound_found=True, particle_found=True, detail=visual_detail(visual))
+        return EvidenceResult(ok=outcome_found, sound_found=True, particle_found=True, outcome_found=outcome_found, detail='visual-only: ' + visual + missing)
     sound_found: bool = sound is None
     particle_found: bool = particle is None
     for event in events:
@@ -34,8 +36,9 @@ def check(events: list[dict], start_tick: int, stop_tick: int, sound: str | None
             sound_found = True
         if particle is not None and named(event, 'particle', particle) and bool(event.get('rendered')):
             particle_found = True
-    detail: str = 'sound=' + side(sound, sound_found) + ' particle=' + side(particle, particle_found)
-    return EvidenceResult(ok=sound_found and particle_found, sound_found=sound_found, particle_found=particle_found, detail=detail)
+    detail: str = 'sound=' + side(sound, sound_found) + ' particle=' + side(particle, particle_found) + missing
+    return EvidenceResult(ok=sound_found and particle_found and outcome_found, sound_found=sound_found, particle_found=particle_found,
+                          outcome_found=outcome_found, detail=detail)
 
 
 def side(expected: str | None, found: bool) -> str:

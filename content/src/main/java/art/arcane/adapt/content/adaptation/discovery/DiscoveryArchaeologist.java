@@ -42,6 +42,8 @@ import art.arcane.adapt.content.skill.DiscoveryDeclarations;
 import art.arcane.adapt.platform.PlatformHost;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.Hand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -75,6 +77,7 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
   private static final long BRUSH_FALLBACK_WINDOW_MILLIS = 25000L;
   private static final long FALLBACK_CHECK_INTERVAL_MILLIS = 2300L;
   private static final int PENDING_CHECKS_PER_TICK = 16;
+  private static final DataKey<Boolean> COMPANION_FIND = DataKey.adapt("discovery_companion_find", DataCodecs.BOOLEAN);
   private final Cooldowns cooldowns = cooldowns();
   private final Map<UUID, PendingBrush> pendingBrushes = playerState();
   private final Queue<UUID> pendingQueue = new ConcurrentLinkedQueue<>();
@@ -271,6 +274,16 @@ public class DiscoveryArchaeologist extends SimpleAdaptation<DiscoveryArchaeolog
 
   private static ItemRef item(String type, int amount) {
     return AdaptApi.platform().host().items().create(Id.minecraft(type), amount);
+  }
+
+  /** True when a companion, a Relic Hound wolf or a Dig Site Golem, has already brought a find from this relic. */
+  public static boolean companionFound(BlockRef relic) {
+    return relic.hasData() && relic.data().has(COMPANION_FIND);
+  }
+
+  /** Records that a companion brought a find from this relic, so no companion brings another. */
+  public static void markCompanionFound(BlockRef relic) {
+    relic.data().set(COMPANION_FIND, true);
   }
 
   static Id brushedResult(Id suspicious) {

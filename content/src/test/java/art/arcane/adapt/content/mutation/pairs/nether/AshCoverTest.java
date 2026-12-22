@@ -32,6 +32,16 @@ class AshCoverTest {
   }
 
   @Test
+  void crouchingStopsTheFirstFireballBeforeItIsFired() {
+    nether.learn(AbilitySlot.THIRD, 3, AshCover.class);
+    nether.bench.player.setSneaking(true);
+    assertThat(target("zombie").isCancelled()).isFalse();
+    assertThat(target("ghast").isCancelled()).isTrue();
+    nether.bench.player.setSneaking(false);
+    assertThat(target("blaze").isCancelled()).isTrue();
+  }
+
+  @Test
   void survivingAFireballHidesYouFromGhasts() {
     nether.learn(AbilitySlot.THIRD, 1, AshCover.class);
     nether.blast(nether.fireball(new Loc(nether.bench.world, 1D, 62D, 1D)), nether.bench.player, 2D);

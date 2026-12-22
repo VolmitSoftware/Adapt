@@ -88,7 +88,7 @@ public final class JetLance extends PairAbility<JetLance.Config> {
     @ConfigDoc(value = "Damage of a Charge Lance hit at full running speed.", impact = "Higher values make jet lances hit harder.")
     double chargeDamage = 8D;
     @ConfigDoc(value = "Share of full running speed a jet counts as at levels 1, 2 and 3.", impact = "Higher values make jet lances hit harder.")
-    double[] speedShareByLevel = {0.6D, 0.8D, 1D};
+    double[] speedShareByLevel = {0.75D, 1D, 1.25D};
     @ConfigDoc(value = "Distance in blocks at which the jet reaches a mob.", impact = "Higher values land lances from farther.")
     double reach = 1.8D;
     @ConfigDoc(value = "Ticks after the jet that a creature can still be reached.", impact = "Higher values let longer jets land.")

@@ -123,7 +123,7 @@ public final class SmokeArrow extends PairAbility<SmokeArrow.Config> {
     List<String> projectiles = new ArrayList<>(ShotFilter.ANY);
 
     public Config() {
-      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};
+      cooldownMillisByLevel = new long[]{9000L, 7000L, 5000L};
     }
   }
 }

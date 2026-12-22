@@ -58,17 +58,17 @@ class PlagueClodsTest {
     bench.adapt.post(new art.arcane.adapt.platform.event.entity.EntityDeathEvent(zombie, bench.player, bench.player,
         bench.player, art.arcane.adapt.platform.event.entity.DamageCause.ENTITY_ATTACK, new java.util.ArrayList<>(), 0));
 
-    assertThat(zombie.effect(Id.minecraft("poison")).durationTicks()).isEqualTo(40);
-    assertThat(next.effect(Id.minecraft("poison")).durationTicks()).isEqualTo(40);
+    assertThat(zombie.effect(Id.minecraft("poison")).durationTicks()).isEqualTo(60);
+    assertThat(next.effect(Id.minecraft("poison")).durationTicks()).isEqualTo(60);
   }
 
   @Test
-  void theTopLevelPoisonsForFourSeconds() {
+  void theTopLevelPoisonsForSixSeconds() {
     FakeLiving zombie = learn(3);
 
     Ground.clodAt(bench, zombie, "dirt");
 
-    assertThat(zombie.effect(Id.minecraft("poison")).durationTicks()).isEqualTo(80);
+    assertThat(zombie.effect(Id.minecraft("poison")).durationTicks()).isEqualTo(120);
   }
 
   @Test

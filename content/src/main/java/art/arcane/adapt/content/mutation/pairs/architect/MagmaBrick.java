@@ -89,6 +89,6 @@ public final class MagmaBrick extends PairAbility<MagmaBrick.Config> {
   @ConfigDescription("Thrown magma sets its target alight and thrown netherrack lights a fire where it lands.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long a magma hit burns at levels 1, 2 and 3, in milliseconds.", impact = "Higher values burn targets longer.")
-    long[] burnMillisByLevel = {2_000L, 3_000L, 4_000L};
+    long[] burnMillisByLevel = {3500L, 5000L, 7000L};
   }
 }

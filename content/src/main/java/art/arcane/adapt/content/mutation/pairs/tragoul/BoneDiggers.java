@@ -178,7 +178,7 @@ public final class BoneDiggers extends PairAbility<BoneDiggers.Config> {
   @ConfigDescription("Servants near you each break a rock block beside the one you mine; ore they break drops to you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Time each servant rests between two blocks, in milliseconds, at levels 1, 2 and 3.", impact = "Lower values make servants dig faster.")
-    long[] restMillisByLevel = {4_000L, 3_000L, 2_000L};
+    long[] restMillisByLevel = {3000L, 2000L, 1000L};
     @ConfigDoc(value = "Blocks from the mined block a servant may be to help.", impact = "Higher values let servants help from further off.")
     double servantReach = 8D;
     @ConfigDoc(value = "Most servants that dig beside one block you mine.", impact = "Lower values cap the extra blocks per break.")

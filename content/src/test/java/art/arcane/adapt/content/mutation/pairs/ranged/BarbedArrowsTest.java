@@ -6,13 +6,14 @@ import art.arcane.adapt.content.skill.SkillRanged;
 import art.arcane.adapt.content.skill.SkillSwords;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.MutationKit;
+
+import java.nio.file.Path;
+import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
-import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
@@ -36,6 +37,16 @@ class BarbedArrowsTest {
   @AfterEach
   void stop() {
     bench.close();
+  }
+
+  @Test
+  void finishingAMonsterSpreadsTheBleedToItsPack() {
+    bench.ability("ranged", "swords", AbilitySlot.FIRST, 3);
+    FakeLiving second = MutationKit.zombie(bench.world, 1.5D, SignatureBench.Y, 8.5D);
+    zombie.setHealth(zombie.maxHealth() * 0.2D);
+    archery.hit(archery.loose(), zombie, 2D);
+    bench.advance(25);
+    assertThat(second.damageTaken()).isPositive();
   }
 
   @Test

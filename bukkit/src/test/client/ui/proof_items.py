@@ -230,12 +230,12 @@ def backpack_deposit(ctx: CaseContext, entry: dict, mode: str) -> dict:
     ctx.session.op('click', x=cobble['x'], y=cobble['y'], button='left', mods=['shift'], count=1)
     time.sleep(0.6)
     steps['shiftClick'] = menu_items(screen(ctx))
-    ctx.session.op('mouse-move', x=slot_at(found, 2)['x'], y=slot_at(found, 2)['y'])
+    ctx.session.op('mouse-move', ticks=0, x=slot_at(found, 2)['x'], y=slot_at(found, 2)['y'])
     time.sleep(0.2)
     ctx.session.op('key', name='4', mods=[], action='tap')
     time.sleep(0.6)
     steps['numberKey'] = menu_items(screen(ctx))
-    ctx.session.op('mouse-move', x=slot_at(found, 3)['x'], y=slot_at(found, 3)['y'])
+    ctx.session.op('mouse-move', ticks=0, x=slot_at(found, 3)['x'], y=slot_at(found, 3)['y'])
     time.sleep(0.2)
     ctx.session.op('key', name='f', mods=[], action='tap')
     time.sleep(0.6)
@@ -295,13 +295,13 @@ def backpack_guard(ctx: CaseContext, entry: dict, mode: str) -> dict:
     check('shiftClick')
     if screen(ctx).get('class') is None:
         found = open_backpack(ctx)
-    ctx.session.op('mouse-move', x=slot_at(found, 0)['x'], y=slot_at(found, 0)['y'])
+    ctx.session.op('mouse-move', ticks=0, x=slot_at(found, 0)['x'], y=slot_at(found, 0)['y'])
     time.sleep(0.2)
     ctx.session.op('key', name='1', mods=[], action='tap')
     check('numberKey')
     if screen(ctx).get('class') is None:
         found = open_backpack(ctx)
-    ctx.session.op('mouse-move', x=own['x'], y=own['y'])
+    ctx.session.op('mouse-move', ticks=0, x=own['x'], y=own['y'])
     time.sleep(0.2)
     ctx.session.op('key', name='f', mods=[], action='tap')
     check('offhandSwap')
@@ -424,7 +424,7 @@ def bandolier_scroll(ctx: CaseContext, sneak: bool) -> dict:
     selected hotbar slot after it. Hotbar slot 1 is selected again afterwards."""
     if sneak:
         sneaking(ctx, True)
-    ctx.session.op('scroll', dy=-1.0)
+    ctx.session.op('scroll', amount=-1.0)
     time.sleep(0.8)
     if sneak:
         sneaking(ctx, False)

@@ -22,7 +22,8 @@ public final class SwordsSets implements DemoSetProvider {
     private static final int MEADOW_SOUTH_Z = -1;
     private static final int MEADOW_NORTH_Z = -4;
     private static final int HEDGE_Z = -5;
-    private static final int HEDGE_HEIGHT = 2;
+    private static final int[] BUSH_HEIGHTS = {1, 2, 2, 1, 0, 2, 1};
+    private static final int[] BUSH_DEPTHS = {0, 1, 1, 0, 0, 1, 0};
     private static final int ANVIL_Z = 2;
     private static final int GRINDSTONE_Z = -1;
     private static final List<DemoSet> SETS = List.of(
@@ -67,6 +68,9 @@ public final class SwordsSets implements DemoSetProvider {
     private static void buildMeadow(World world, int x, int y, int z) {
         for (int dx = -MEADOW_HALF_WIDTH; dx <= MEADOW_HALF_WIDTH; dx++) {
             for (int dz = MEADOW_NORTH_Z; dz <= MEADOW_SOUTH_Z; dz++) {
+                if (Math.abs(dx) == MEADOW_HALF_WIDTH && (dz == MEADOW_NORTH_Z || dz == MEADOW_SOUTH_Z)) {
+                    continue;
+                }
                 Material plant = MEADOW.get(Math.floorMod(dx * 3 + dz * 5, MEADOW.size()));
                 world.getBlockAt(x + dx, y, z + dz).setType(plant, false);
             }
@@ -74,8 +78,12 @@ public final class SwordsSets implements DemoSetProvider {
         Leaves leaves = (Leaves) Material.OAK_LEAVES.createBlockData();
         leaves.setPersistent(true);
         for (int dx = -MEADOW_HALF_WIDTH; dx <= MEADOW_HALF_WIDTH; dx++) {
-            for (int dy = 0; dy < HEDGE_HEIGHT; dy++) {
+            int column = dx + MEADOW_HALF_WIDTH;
+            for (int dy = 0; dy < BUSH_HEIGHTS[column]; dy++) {
                 world.getBlockAt(x + dx, y + dy, z + HEDGE_Z).setBlockData(leaves, false);
+            }
+            for (int back = 1; back <= BUSH_DEPTHS[column]; back++) {
+                world.getBlockAt(x + dx, y, z + HEDGE_Z - back).setBlockData(leaves, false);
             }
         }
     }

@@ -3,19 +3,22 @@ package art.arcane.adapt.content.adaptation.excavation.upgraded;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.mutation.MutationCue;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.text.Format;
+import art.arcane.adapt.api.world.BonusBreaks;
+import art.arcane.adapt.api.xp.XpProvenance;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationFinds;
 import art.arcane.adapt.content.adaptation.excavation.ExcavationLoot;
+import art.arcane.adapt.content.adaptation.excavation.ShovelInHand;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.block.BlockBreakEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,10 +50,7 @@ public class Gravekeeper extends SkillUpgrade<Gravekeeper.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockBreakEvent e) {
     PlayerRef p = e.player();
-    Id type = e.block().type();
-    if (!ItemKinds.isShovel(p.inventory().mainHand())
-        || !(ExcavationFinds.isTreasureBlock(type) || ExcavationFinds.isGraveSoil(type)
-        || ExcavationFinds.isMudlarkBlock(type))) {
+    if (BonusBreaks.isActive(p) || ShovelInHand.resolve(p) == null || !findable(e.block().type())) {
       return;
     }
 
@@ -58,10 +58,30 @@ public class Gravekeeper extends SkillUpgrade<Gravekeeper.Config> {
     if (context == null || Mutations.farmed(e.block())) {
       return;
     }
+    roll(p, e.block(), e.block().center(), context.level());
+  }
 
-    int level = context.level();
+  /**
+   * Gravekeeper's find roll for {@code dug} as if dug by shovel, finds dropped at {@code drop}. False, rolling
+   * nothing, for a placed or farmed block, a block that holds no finds, or a player without Gravekeeper.
+   */
+  public boolean rollFind(PlayerRef player, BlockRef dug, Loc drop) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || !findable(dug.type()) || XpProvenance.isPlayerPlaced(dug) || Mutations.farmed(dug)
+        || !canBlockBreak(player, dug.location())) {
+      return false;
+    }
+    roll(player, dug, drop, level);
+    return true;
+  }
+
+  private static boolean findable(Id type) {
+    return ExcavationFinds.isTreasureBlock(type) || ExcavationFinds.isGraveSoil(type) || ExcavationFinds.isMudlarkBlock(type);
+  }
+
+  private void roll(PlayerRef p, BlockRef block, Loc center, int level) {
+    Id type = block.type();
     ThreadLocalRandom random = ThreadLocalRandom.current();
-    Loc center = e.block().center();
     int finds = 0;
     if (ExcavationFinds.isTreasureBlock(type) && random.nextDouble() < getTreasureChance(level)) {
       ExcavationLoot.Roll roll = treasure.roll(getConfig().treasureTable, random);
@@ -84,7 +104,7 @@ public class Gravekeeper extends SkillUpgrade<Gravekeeper.Config> {
 
     if (finds > 0) {
       addStat(p, "excavation.gravekeeper.finds", finds);
-      xpOn(p, e.block(), finds * getConfig().xpPerFind);
+      xpOn(p, block, finds * getConfig().xpPerFind);
       cue(p, MutationCue.WORK);
     }
   }

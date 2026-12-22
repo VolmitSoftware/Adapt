@@ -48,6 +48,17 @@ class RecoilHopTest {
   }
 
   @Test
+  void aForwardStrideDrivesTheShotButBackingAwayDoesNot() {
+    bench.ability("ranged", "kinetics", AbilitySlot.SECOND, 3);
+    bench.player.setOnGround(true);
+    bench.player.setMovement(new Vec3(0D, 0D, -0.28D));
+    double plain = archery.loose().velocity().z();
+    bench.player.setMovement(new Vec3(0D, 0D, 0.28D));
+    assertThat(archery.loose().velocity().z()).isGreaterThan(plain * 1.7D);
+    assertThat(archery.loose().velocity().z()).isEqualTo(plain);
+  }
+
+  @Test
   void whereTheClientPredictsTheHopItsKernelWaitsOutTheAbilityCooldown() {
     Map<Id, Integer> cooldowns = new HashMap<>();
     AdaptPorts.install(MotionPort.class, new MotionPort() {

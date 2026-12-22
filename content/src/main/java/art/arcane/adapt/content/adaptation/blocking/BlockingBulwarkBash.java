@@ -22,6 +22,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.AdaptationDamageTargets;
 import art.arcane.adapt.api.content.Cooldowns;
@@ -53,6 +54,7 @@ import art.arcane.adapt.platform.event.player.PlayerToggleSprintEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,6 +63,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.ToDoubleFunction;
 
 public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Config> {
   public static final Id ID = Id.adapt("blocking/bulwark_bash");
@@ -70,6 +73,11 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
   private static final int HARD_MAX_TARGET_FX_PER_ACTIVATION = 12;
   /** The dispatch id of each player's last hit that landed a bash. */
   private static final Map<UUID, Long> LANDED = new ConcurrentHashMap<>();
+  private static final Map<Id, ToDoubleFunction<PlayerRef>> COOLDOWN_SCALES = new ConcurrentHashMap<>();
+  /** Blocks a creature slides on the ground per unit of horizontal speed, from vanilla ground friction. */
+  private static final double BLOCKS_PER_SPEED = 2.2D;
+  private static final double SHOVE_LIFT = 0.2D;
+  private static final int SHOVE_SLOW_AMPLIFIER = 1;
   private final Cooldowns sprintTimestamps = cooldowns();
   private final Cooldowns bashCooldowns = cooldowns();
 
@@ -109,6 +117,31 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
   public static boolean landed(PlayerRef striker, EntityDamageByEntityEvent hit) {
     Long dispatch = LANDED.get(striker.uuid());
     return dispatch != null && dispatch == hit.dispatchId();
+  }
+
+  /**
+   * Has Bulwark Bash's cooldown for a player multiplied by {@code scale}; every registered scale multiplies in. A null
+   * {@code scale} ends it.
+   */
+  public static void scaleCooldown(Id owner, @Nullable ToDoubleFunction<PlayerRef> scale) {
+    if (scale == null) {
+      COOLDOWN_SCALES.remove(owner);
+    } else {
+      COOLDOWN_SCALES.put(owner, scale);
+    }
+  }
+
+  /**
+   * Bulwark Bash's shove on its own: pushes {@code target} about {@code blocks} away from the striker and slows it for
+   * {@code slowTicks}, velocity only. Nothing happens when {@code owner} may not harm the target.
+   */
+  public static void shove(Adaptation<?> owner, PlayerRef striker, LivingRef target, double blocks, int slowTicks) {
+    if (!owner.canDamageTarget(striker, target) || !target.isValid() || target.isDead()) {
+      return;
+    }
+    Loc origin = striker.location();
+    BlockingBash.impact(target, origin, origin.direction().withY(0), Math.max(0D, blocks) / BLOCKS_PER_SPEED, SHOVE_LIFT,
+        Math.max(0, slowTicks), SHOVE_SLOW_AMPLIFIER);
   }
 
   /** The Shieldsmith joint effect's values. */
@@ -156,7 +189,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     }
 
     int level = combat.level();
-    long cooldownMillis = getCooldownTicks(level) * 50L;
+    long cooldownMillis = Math.round(getCooldownTicks(level) * 50L * cooldownScale(p));
     if (!bashCooldowns.isReady(p.uuid(), cooldownMillis)) {
       return;
     }
@@ -190,6 +223,21 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
       }
     }
     AdaptApi.scheduler().runEntity(p, batch::finishTimedOut, 3);
+  }
+
+  @Handle(priority = EventPriority.MONITOR)
+  public void landedAt(EntityDamageByEntityEvent e) {
+    if (e.damager() instanceof PlayerRef striker && e.entity() instanceof LivingRef target && landed(striker, e)) {
+      BashLanded.post(striker, target, BashLanded.Source.BULWARK_BASH);
+    }
+  }
+
+  private static double cooldownScale(PlayerRef p) {
+    double scale = 1D;
+    for (ToDoubleFunction<PlayerRef> each : COOLDOWN_SCALES.values()) {
+      scale *= Math.max(0D, each.applyAsDouble(p));
+    }
+    return scale;
   }
 
   private List<LivingRef> collectCandidates(PlayerRef player, LivingRef primaryTarget, Loc center, double radius) {
@@ -333,7 +381,7 @@ public class BlockingBulwarkBash extends SimpleAdaptation<BlockingBulwarkBash.Co
     return getConfig().baseDamage + getDamageBonus(level);
   }
 
-  private double getKnockback(int level) {
+  public double getKnockback(int level) {
     return getConfig().knockbackBase + (getLevelPercent(level) * getConfig().knockbackFactor);
   }
 

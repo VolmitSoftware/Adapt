@@ -133,13 +133,18 @@ final class GearMeshes {
 
     /** A rope sagging {@code sag} blocks between its ends, drawn as four strands in slots {@code slot} to {@code slot + 3}. */
     static void rope(CueKit k, int slot, Vec3 from, Vec3 to, double sag, double thickness, double alpha) {
+        rope(k, slot, from, to, sag, thickness, alpha, WHITE);
+    }
+
+    /** {@link #rope(CueKit, int, Vec3, Vec3, double, double, double)} in {@code tint}. */
+    static void rope(CueKit k, int slot, Vec3 from, Vec3 to, double sag, double thickness, double alpha, int tint) {
         int pieces = 4;
         Vec3 previous = from;
         double run = 0.0D;
         for (int piece = 1; piece <= pieces; piece++) {
             double t = (double) piece / pieces;
             Vec3 next = from.add(to.subtract(from).multiply(t)).add(0.0D, -sag * 4.0D * t * (1.0D - t), 0.0D);
-            strand(k, slot + piece - 1, ROPE, WHITE, previous, next, thickness, alpha, run);
+            strand(k, slot + piece - 1, ROPE, tint, previous, next, thickness, alpha, run);
             run += previous.subtract(next).length() / Math.max(0.25D, thickness * 4.0D);
             previous = next;
         }

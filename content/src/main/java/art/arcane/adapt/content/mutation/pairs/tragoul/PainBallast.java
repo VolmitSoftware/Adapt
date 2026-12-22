@@ -21,6 +21,7 @@ import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulCues;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulMarrowArmor;
 import art.arcane.adapt.content.fx.Looks;
+import art.arcane.adapt.content.mutation.pairs.MaceSmash;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TragOulDeclarations;
 import art.arcane.adapt.platform.entity.LivingRef;
@@ -131,7 +132,7 @@ public final class PainBallast extends PairAbility<PainBallast.Config> {
       return Outcome.MISSED;
     }
     double fall = player.fallDistance();
-    double extra = smashDamage(fall + held.blocks()) - smashDamage(fall);
+    double extra = MaceSmash.bonus(fall + held.blocks(), 0) - MaceSmash.bonus(fall, 0);
     if (extra <= 0D) {
       return Outcome.MISSED;
     }
@@ -155,15 +156,6 @@ Sounds.BLOCK_ANVIL_LAND, 0.6F, 0.7F);
     gauges.values().forEach(FxAttach::end);
     gauges.clear();
     super.unregister();
-  }
-
-  /** The bonus damage a mace smash deals for a fall: 4 per block for 3 blocks, 2 per block for 5 more, then 1. */
-  static double smashDamage(double fall) {
-    double blocks = Math.max(0D, fall);
-    double first = Math.min(3D, blocks);
-    double second = Math.min(5D, Math.max(0D, blocks - 3D));
-    double rest = Math.max(0D, blocks - 8D);
-    return (first * 4D) + (second * 2D) + rest;
   }
 
   private static boolean holdingMace(PlayerRef player) {

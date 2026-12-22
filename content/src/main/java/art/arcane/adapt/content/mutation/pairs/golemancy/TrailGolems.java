@@ -93,7 +93,7 @@ public final class TrailGolems extends PairAbility<TrailGolems.Config> {
     @ConfigDoc(value = "Blocks from you within which Guardians join the chase at levels 1, 2 and 3.", impact = "Higher values send farther Guardians.")
     double[] radiusByLevel = {12D, 18D, 24D};
     @ConfigDoc(value = "Most Guardians sent after one wounded mob at levels 1, 2 and 3.", impact = "Higher values send more of them.")
-    int[] golemsByLevel = {1, 2, 64};
+    int[] golemsByLevel = {2, 4, 64};
     @ConfigDoc(value = "Share of its health left at which a mob counts as wounded into a trail.", impact = "Higher values start chases sooner.")
     double woundShare = 0.5D;
     @ConfigDoc(value = "How long Guardians follow the trail before they return, in milliseconds.", impact = "Higher values chase longer.")

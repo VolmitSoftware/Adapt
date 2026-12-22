@@ -3,6 +3,7 @@ package art.arcane.adapt.content.adaptation.seaborrne;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.ability.AbilityDamage;
 import art.arcane.adapt.api.content.Adaptation;
+import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxKind;
@@ -20,14 +21,19 @@ import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Trident Mastery's trident handling for one owning adaptation: thrown tridents carry the owner's level, hits with
@@ -38,6 +44,11 @@ public final class SeaborneTridents {
   private static final int MAX_RECALL_TICKS = 120;
   private static final double PICKUP_DISTANCE = 1.6;
   private static final DataKey<Byte> RELEASED_KEY = DataKey.adapt("seaborne_trident_released", DataCodecs.BYTE);
+  private static final DataKey<Byte> TURNED_KEY = DataKey.adapt("seaborne_trident_turned", DataCodecs.BYTE);
+  private static final DataKey<Byte> RETURNED_KEY = DataKey.adapt("seaborne_trident_returned", DataCodecs.BYTE);
+  private static final double OWNER_RETURN_SPEED = 1.6D;
+  /** Each owner's last thrown trident that stuck in a block, by owner. */
+  private static final Map<UUID, Stuck> STUCK = new ConcurrentHashMap<>();
 
   private final Adaptation<?> owner;
   private final DataKey<Integer> levelKey;
@@ -89,6 +100,111 @@ public final class SeaborneTridents {
     trident.data().set(RELEASED_KEY, (byte) 1);
   }
 
+  /**
+   * Turns {@code trident} back to {@code thrower} at once through this owner's recall: a trident this owner already
+   * tracks is released, any other trident the thrower owns starts its recall now. False when it is not the thrower's.
+   */
+  public boolean recallNow(ProjectileRef trident, PlayerRef thrower, int level) {
+    if (level <= 0 || !trident.isValid() || trident.isDead() || !TRIDENT.equals(trident.type())
+        || !thrower.uuid().equals(trident.shooterId()) || trident.data().has(RETURNED_KEY)) {
+      return false;
+    }
+    boolean tracked = trident.data().has(levelKey);
+    release(trident);
+    if (!tracked) {
+      trident.data().set(levelKey, level);
+      AdaptApi.scheduler().runEntity(trident, () -> recallTick(trident, thrower, level, 0), 1);
+    }
+    return true;
+  }
+
+  /** Marks the trident as turned back; true the first time only, so a return is told once. */
+  public static boolean markTurned(ProjectileRef trident) {
+    if (trident.data().has(TURNED_KEY)) {
+      return false;
+    }
+    trident.data().set(TURNED_KEY, (byte) 1);
+    return true;
+  }
+
+  /**
+   * Returns a thrown trident to its owner's inventory, flying home where Adapt draws thrown items; exactly once per
+   * trident. False when it is not the owner's thrown trident or was already returned.
+   */
+  public static boolean returnToOwner(ProjectileRef trident, PlayerRef owner) {
+    if (!trident.isValid() || trident.isDead() || !TRIDENT.equals(trident.type())
+        || !owner.uuid().equals(trident.shooterId()) || trident.data().has(RETURNED_KEY)) {
+      return false;
+    }
+    ItemRef item = trident.item();
+    if (item == null || item.isEmpty()) {
+      return false;
+    }
+    trident.data().set(RETURNED_KEY, (byte) 1);
+    Loc from = trident.location();
+    STUCK.remove(owner.uuid());
+    if (ThrownPort.current().available() && from.sameWorld(owner.location())) {
+      Vec3 toOwner = owner.location().add(0D, 1.0D, 0D).position().subtract(from.position());
+      ThrownSpec spec = ThrownSpec.builder(AdaptIds.EntityStyles.THROWN_ITEM)
+          .spin(0D)
+          .gravity(0D)
+          .drag(0D)
+          .returns(ThrownSpec.Return.AFTER_TICKS, 0)
+          .lifetimeTicks(MAX_RECALL_TICKS)
+          .onReturn((Thrown thrown) -> AdaptApi.scheduler().runEntity(owner, () -> catchReturned(owner, item)))
+          .keeps(item)
+          .build();
+      Vec3 heading = toOwner.lengthSquared() <= 0.000001D ? Vec3.ZERO : toOwner.normalize().multiply(OWNER_RETURN_SPEED);
+      if (ThrownPort.current().throwItem(owner, item.copy(), from, heading, spec).isPresent()) {
+        trident.remove();
+        return true;
+      }
+    }
+    trident.remove();
+    AdaptApi.scheduler().runEntity(owner, () -> catchReturned(owner, item));
+    return true;
+  }
+
+  /** Records a player's thrown trident sticking in a block, for {@link #stuck}. */
+  public static void recordHit(ProjectileHitEvent e) {
+    ProjectileRef trident = e.projectile();
+    if (e.hitBlock() != null && TRIDENT.equals(trident.type()) && trident.shooter() instanceof PlayerRef owner) {
+      STUCK.put(owner.uuid(), new Stuck(trident, e.hitBlock()));
+    }
+  }
+
+  /** The owner's thrown trident still stuck in a block, with that block; null when none is. */
+  public static @Nullable Stuck stuck(PlayerRef owner) {
+    Stuck stuck = STUCK.get(owner.uuid());
+    if (stuck == null) {
+      return null;
+    }
+    ProjectileRef trident = stuck.trident();
+    if (trident.isValid() && !trident.isDead() && trident.isInBlock()) {
+      return stuck;
+    }
+    STUCK.remove(owner.uuid(), stuck);
+    return null;
+  }
+
+  public static void forget(UUID owner) {
+    STUCK.remove(owner);
+  }
+
+  /** Trident Mastery's damage bonus fraction at the player's working level; 0 without it. */
+  public static double masteryBonus(@Nullable SeaborneTridentMastery mastery, PlayerRef player) {
+    int level = Mutations.workingLevel(mastery, player);
+    return level <= 0 ? 0D : damageBonus(mastery.getConfig().damageBonusBase, mastery.getConfig().damageBonusFactor,
+        mastery.getLevelPercent(level));
+  }
+
+  /** Trident Mastery's recall speed at the player's working level; 0 without it. */
+  public static double masteryRecallSpeed(@Nullable SeaborneTridentMastery mastery, PlayerRef player) {
+    int level = Mutations.workingLevel(mastery, player);
+    return level <= 0 ? 0D : recallSpeed(mastery.getConfig().recallSpeedBase, mastery.getConfig().recallSpeedFactor,
+        mastery.getLevelPercent(level));
+  }
+
   private void recallTick(ProjectileRef trident, PlayerRef p, int level, int ticksLived) {
     if (!trident.isValid() || trident.isDead() || ticksLived > MAX_RECALL_TICKS) {
       return;
@@ -131,6 +247,9 @@ public final class SeaborneTridents {
       return;
     }
 
+    if (markTurned(trident)) {
+      recall.turned(p, trident);
+    }
     Vec3 toPlayer = playerLocation.position().subtract(tridentLocation.position());
     double distance = toPlayer.length();
     if (distance <= PICKUP_DISTANCE) {
@@ -248,6 +367,14 @@ public final class SeaborneTridents {
     int graceTicks(int level);
 
     void returning(PlayerRef thrower, Loc tridentLocation);
+
+    /** Once per trident, when its recall first turns it back without a hit having turned it already. */
+    default void turned(PlayerRef thrower, ProjectileRef trident) {
+    }
+  }
+
+  /** A thrown trident stuck in {@code block}. */
+  public record Stuck(ProjectileRef trident, BlockRef block) {
   }
 
   /** {@code trident} is null for a melee hit. */

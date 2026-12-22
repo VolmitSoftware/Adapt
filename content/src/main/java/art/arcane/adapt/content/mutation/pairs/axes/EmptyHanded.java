@@ -136,6 +136,6 @@ public final class EmptyHanded extends PairAbility<EmptyHanded.Config> {
   @ConfigDescription("Bare hand hits add Sunder stacks for a few seconds after you throw your axe, which comes back into the inventory meanwhile.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long after a throw bare hand hits Sunder, at levels 1, 2 and 3, in milliseconds.", impact = "Higher values give more time to punch.")
-    long[] windowMillisByLevel = {3_000L, 4_000L, 5_000L};
+    long[] windowMillisByLevel = {6000L, 9000L, 12_000L};
   }
 }

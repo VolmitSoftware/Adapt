@@ -24,7 +24,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Enchanting leading Discovery, third ability: Seeking Tome points a compass at a treasure book's structure. */
+/** Enchanting leading Discovery, third ability: Seeking Tome points a compass at treasure that fits the book. */
 class SeekingTomeTest {
   @TempDir
   Path data;
@@ -41,17 +41,115 @@ class SeekingTomeTest {
     bench.close();
   }
   @Test
-  void aMendingBookPointsTheCompassAtTheStrongholdOnce() {
-    bench.ability("enchanting", "discovery", AbilitySlot.THIRD, 1);
+  void aSharpnessBookPointsAtADesertPyramid() {
+    learn(1);
     assertThat(bench.handler("enchanting", "discovery", AbilitySlot.THIRD, SeekingTome.class)).isNotNull();
-    Loc stronghold = new Loc(bench.world, 400D, 30D, 0D, 0F, 0F);
-    bench.world.nearestStructure(Id.minecraft("stronghold"), stronghold);
+    Loc pyramid = place("desert_pyramid", 400D);
+    place("jungle_temple", 200D);
 
-    InventoryClickEvent click = Moves.bookClick(bench, FakeItem.of("compass"), Moves.book("mending", 1));
+    InventoryClickEvent click = Moves.bookClick(bench, FakeItem.of("compass"), Moves.book("sharpness", 2));
     assertThat(click.cursor().isEmpty()).isTrue();
     bench.player.holding(click.currentItem());
     use();
-    assertThat(bench.player.compassTarget()).isEqualTo(stronghold);
+
+    assertThat(bench.player.compassTarget()).isEqualTo(pyramid);
+  }
+
+  @Test
+  void whenNoPyramidIsInRangeItFallsBackToAJungleTemple() {
+    learn(1);
+    Loc temple = place("jungle_temple", 200D);
+    charge(Moves.book("sharpness", 2));
+
+    use();
+
+    assertThat(bench.player.compassTarget()).isEqualTo(temple);
+  }
+
+  @Test
+  void aRespirationBookPointsAtAShipwreck() {
+    learn(1);
+    Loc wreck = place("shipwreck", 300D);
+    place("buried_treasure", 100D);
+    charge(Moves.book("respiration", 1));
+
+    use();
+
+    assertThat(bench.player.compassTarget()).isEqualTo(wreck);
+  }
+
+  @Test
+  void aFrostWalkerBookPointsAtAnIgloo() {
+    learn(1);
+    Loc igloo = place("igloo", 300D);
+    charge(Moves.book("frost_walker", 1));
+
+    use();
+
+    assertThat(bench.player.compassTarget()).isEqualTo(igloo);
+  }
+
+  @Test
+  void aMendingBookPointsAtBuriedTreasure() {
+    learn(1);
+    Loc treasure = place("buried_treasure", 300D);
+    place("stronghold", 100D);
+    charge(Moves.book("mending", 1));
+
+    use();
+
+    assertThat(bench.player.compassTarget()).isEqualTo(treasure);
+  }
+
+  @Test
+  void theFrostFamilyWinsOverTheOthersOnOneBook() {
+    learn(1);
+    Loc igloo = place("igloo", 300D);
+    place("desert_pyramid", 100D);
+    FakeItem book = Moves.book("sharpness", 2);
+    book.setStoredEnchantment(Id.minecraft("frost_walker"), 1);
+    charge(book);
+
+    use();
+
+    assertThat(bench.player.compassTarget()).isEqualTo(igloo);
+  }
+
+  @Test
+  void anEmptyChainFallsBackToARuinedPortal() {
+    learn(1);
+    Loc portal = place("ruined_portal", 150D);
+    charge(Moves.book("sharpness", 2));
+
+    use();
+
+    assertThat(bench.player.compassTarget()).isEqualTo(portal);
+  }
+
+  @Test
+  void aFullMissKeepsThePulse() {
+    learn(1);
+    ItemRef charged = charge(Moves.book("sharpness", 2));
+
+    use();
+
+    assertThat(bench.player.compassTarget()).isNull();
+    assertThat(bench.player.inventory().mainHand().isSimilar(charged)).isTrue();
+    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("No blade treasure nearby"));
+  }
+
+  @Test
+  void theTopLevelChargesTenPulses() {
+    learn(3).getConfig().pulseCooldownMillis = 0L;
+    Loc pyramid = place("desert_pyramid", 400D);
+    charge(Moves.book("sharpness", 2));
+
+    for (int pulse = 0; pulse < 9; pulse++) {
+      use();
+    }
+    bench.player.setCompassTarget(null);
+    use();
+    assertThat(bench.player.compassTarget()).isEqualTo(pyramid);
     bench.player.setCompassTarget(null);
     use();
 
@@ -59,35 +157,30 @@ class SeekingTomeTest {
   }
 
   @Test
-  void theTopLevelChargesThreePulses() {
-    bench.ability("enchanting", "discovery", AbilitySlot.THIRD, 3);
-    Loc stronghold = new Loc(bench.world, 400D, 30D, 0D, 0F, 0F);
-    bench.world.nearestStructure(Id.minecraft("stronghold"), stronghold);
-    bench.player.holding(Moves.bookClick(bench, FakeItem.of("compass"), Moves.book("mending", 1)).currentItem());
+  void aSecondPulseInsideTheCooldownDoesNothing() {
+    learn(3);
+    place("desert_pyramid", 400D);
+    charge(Moves.book("sharpness", 2));
+    use();
+    bench.player.setCompassTarget(null);
 
-    use();
-    use();
-    bench.player.setCompassTarget(null);
-    use();
-    assertThat(bench.player.compassTarget()).isEqualTo(stronghold);
-    bench.player.setCompassTarget(null);
     use();
 
     assertThat(bench.player.compassTarget()).isNull();
   }
 
   @Test
-  void anOrdinaryBookStaysOnTheCursor() {
-    bench.ability("enchanting", "discovery", AbilitySlot.THIRD, 3);
+  void aCurseOnlyBookStaysOnTheCursor() {
+    learn(3);
 
-    InventoryClickEvent click = Moves.bookClick(bench, FakeItem.of("compass"), Moves.book("sharpness", 3));
+    InventoryClickEvent click = Moves.bookClick(bench, FakeItem.of("compass"), Moves.book("binding_curse", 1));
 
     assertThat(click.cursor().isEmpty()).isFalse();
   }
 
   @Test
   void aStackOfCompassesIsRefusedWithAReasonAndKeepsTheBook() {
-    bench.ability("enchanting", "discovery", AbilitySlot.THIRD, 1);
+    learn(1);
     FakeItem compasses = FakeItem.of("compass");
     compasses.setAmount(2);
 
@@ -98,17 +191,21 @@ class SeekingTomeTest {
     assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("One compass at a time"));
   }
 
-  @Test
-  void aChargedCompassWithNoStructureInReachSaysSoAndKeepsItsCharge() {
-    bench.ability("enchanting", "discovery", AbilitySlot.THIRD, 1);
-    ItemRef charged = Moves.bookClick(bench, FakeItem.of("compass"), Moves.book("mending", 1)).currentItem();
+  private SeekingTome learn(int level) {
+    bench.ability("enchanting", "discovery", AbilitySlot.THIRD, level);
+    return bench.handler("enchanting", "discovery", AbilitySlot.THIRD, SeekingTome.class);
+  }
+
+  private Loc place(String structure, double x) {
+    Loc at = new Loc(bench.world, x, 60D, 0D, 0F, 0F);
+    bench.world.nearestStructure(Id.minecraft(structure), at);
+    return at;
+  }
+
+  private ItemRef charge(ItemRef book) {
+    ItemRef charged = Moves.bookClick(bench, FakeItem.of("compass"), book).currentItem();
     bench.player.holding(charged);
-
-    use();
-
-    assertThat(bench.player.compassTarget()).isNull();
-    assertThat(bench.player.inventory().mainHand().isSimilar(charged)).isTrue();
-    assertThat(bench.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("No stronghold nearby"));
+    return charged;
   }
 
   private void use() {

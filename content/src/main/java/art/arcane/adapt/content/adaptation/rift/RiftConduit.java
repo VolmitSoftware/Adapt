@@ -108,6 +108,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
   private static final int LOOK_THREAD_TICKS = 14;
   private static final Pattern WORLD_NAMESPACE = Pattern.compile("[a-z0-9._-]+");
   private static final Pattern WORLD_PATH = Pattern.compile("[a-z0-9/._-]+");
+  private static final int MAX_REMEMBERED_ENDPOINTS = 64;
 
   public final DataKey<String> ownerKey;
   private final DataKey<String> partnerKey;
@@ -115,6 +116,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
   private final DataKey<String> taglockLocKey;
   private final DataKey<String> taglockIdKey;
   private final DataKey<byte[]> reservationKey;
+  private final DataKey<List<String>> boundKey;
   private final Map<UUID, BindOperation> pendingBinds = new ConcurrentHashMap<>();
   private final Set<EndpointKey> bindingEndpoints = ConcurrentHashMap.newKeySet();
   private final Set<EndpointKey> pendingHopperFlows = ConcurrentHashMap.newKeySet();
@@ -130,6 +132,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
     taglockLocKey = DataKey.adapt(TAGLOCK_LOC_KEY_NAME, DataCodecs.STRING);
     taglockIdKey = DataKey.adapt(TAGLOCK_ID_KEY_NAME, DataCodecs.STRING);
     reservationKey = DataKey.adapt("rift_conduit_taglock_reservation", DataCodecs.BYTE_ARRAY);
+    boundKey = DataKey.adapt("rift_conduit_bound", DataCodecs.STRING_LIST);
     registerAdvancement(AdaptAdvancement.builder()
         .icon(Id.minecraft("ender_pearl"))
         .key("challenge_rift_conduit_10")
@@ -577,6 +580,7 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
       return;
     }
     releaseEndpoints(operation.source(), operation.partner());
+    remember(p, operation.source(), operation.partner(), operation.linkId());
 
     addStat(p, "rift.conduit.links-formed", 1);
     xp(p, getConfig().xpOnLink, "rift:conduit:link");
@@ -1224,6 +1228,43 @@ public class RiftConduit extends SimpleAdaptation<RiftConduit.Config> {
       return null;
     }
     return new LinkRef(new Loc(world, decoded.x(), decoded.y(), decoded.z()), linkId);
+  }
+
+  /**
+   * Both containers of every link the owner formed, each with its own location, newest last; empty when the owner is
+   * offline. Read from the owner's saved list, not the blocks, so an entry can name a container that has since been
+   * broken or relinked: check the block before using it.
+   */
+  public List<LinkRef> links(UUID owner) {
+    PlayerRef player = AdaptApi.platform().host().player(owner);
+    List<LinkRef> links = new ArrayList<>();
+    List<String> saved = player == null || !player.isOnline() ? null : player.data().get(boundKey);
+    if (saved == null) {
+      return links;
+    }
+    for (String entry : saved) {
+      int split = entry.indexOf('#');
+      ConduitLocation decoded = split <= 0 ? null : decodeLocation(entry.substring(split + 1));
+      WorldRef world = decoded == null ? null : resolveWorld(decoded.worldKey());
+      if (world != null) {
+        links.add(new LinkRef(new Loc(world, decoded.x(), decoded.y(), decoded.z()), entry.substring(0, split)));
+      }
+    }
+    return links;
+  }
+
+  private void remember(PlayerRef p, Loc source, Loc partner, String linkId) {
+    List<String> saved = p.data().get(boundKey);
+    List<String> entries = new ArrayList<>(saved == null ? List.of() : saved);
+    for (Loc end : List.of(source, partner)) {
+      String place = encodeLocation(end.world().key().toString(), end.blockX(), end.blockY(), end.blockZ());
+      entries.removeIf((String entry) -> entry.endsWith("#" + place));
+      entries.add(linkId + "#" + place);
+    }
+    while (entries.size() > MAX_REMEMBERED_ENDPOINTS) {
+      entries.remove(0);
+    }
+    p.data().set(boundKey, entries);
   }
 
   private boolean writeLink(BlockRef container, Loc partner, String linkId, UUID owner) {

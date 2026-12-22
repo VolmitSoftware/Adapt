@@ -46,6 +46,8 @@ import art.arcane.adapt.platform.fx.ParticleData;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
 import java.util.UUID;
@@ -114,16 +116,26 @@ public class TragoulHealing extends SimpleAdaptation<TragoulHealing.Config> {
     super.unregister();
   }
 
+  /** The health Will of Pain drains from an attacker at the owner's level; 0 without it. */
+  public double amount(PlayerRef owner) {
+    int level = getActiveLevel(owner);
+    return level <= 0 ? 0D : getDrainDamage(level);
+  }
+
   public double getDrainDamage(int level) {
     return TragoulDrain.drainDamage(getConfig().drainDamageStart, getConfig().drainDamageEnd, level, getMaxLevel());
   }
 
-  static void drainFx(Adaptation<?> owner, Loc drainOrigin, PlayerRef defender, double amount) {
-    FxArgs args = TragoulCues.toward(defender.location(), drainOrigin.add(0, 1.0D, 0))
+  /** With {@code stop} the drawn blood ends there, as on a wall face, instead of at the defender. */
+  static void drainFx(Adaptation<?> owner, Loc drainOrigin, PlayerRef defender, double amount, @Nullable Vec3 stop) {
+    FxArgs.Builder builder = TragoulCues.toward(defender.location(), drainOrigin.add(0, 1.0D, 0))
         .vector("from", drainOrigin.add(0, 1.0D, 0).position())
         .entity("to", defender.uuid())
-        .number("amount", amount)
-        .build();
+        .number("amount", amount);
+    if (stop != null) {
+      builder.vector("stop", stop);
+    }
+    FxArgs args = builder.build();
     TragoulCues.play(owner, defender, TragOulDeclarations.CUE_DRAIN, args, FxPriority.TRAIL, defender,
         (FxEmitter ignored) -> {
           if (!TragoulCues.registered()) {

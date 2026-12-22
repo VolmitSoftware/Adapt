@@ -24,6 +24,7 @@ import art.arcane.adapt.content.item.ToolItems;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EquipmentSlot;
+import art.arcane.adapt.content.mutation.pairs.CritMarks;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -33,6 +34,8 @@ import art.arcane.adapt.platform.recipe.RecipeSpec;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -53,14 +56,13 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
   static final Id ID = Id.adapt("swords/tool/whetstone");
   public static final CustomItem.Definition<Data> ITEM =
       ToolItems.builder(ID, Id.minecraft("flint"), Data.class, new Data()).build();
-  private static final DataKey<String> GRIND_KEY = DataKey.adapt("whetstone_grind", DataCodecs.STRING);
-  private static final DataKey<Long> LEFT_KEY = DataKey.adapt("whetstone_left", DataCodecs.LONG);
+  private static final Map<Grind, DataKey<Long>> LEFT_KEYS = leftKeys();
   private static final DataKey<String> LORE_KEY = DataKey.adapt("whetstone_lore", DataCodecs.STRING);
 
   private final TempestFlow flow;
   private static final int TARGET_MEMORY = 512;
   private final Map<UUID, Long> lastHit;
-  private final Map<UUID, Long> bleedingUntil = new ConcurrentHashMap<>();
+  private final Map<UUID, Serration> serrations = new ConcurrentHashMap<>();
   private final Map<UUID, Long> staggerReadyAt = new ConcurrentHashMap<>();
 
   Whetstone(TempestFlow flow, Map<UUID, Long> lastHit) {
@@ -181,9 +183,19 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
     }
 
     ItemRef ground = p.inventory().offHand();
-    ground.data().set(GRIND_KEY, grind.name());
-    ground.data().set(LEFT_KEY, (long) flow.getConfig().whetstoneCombatMillis);
-    SwordBladeLore.replace(ground, LORE_KEY, null, TextFormat.AQUA + grind.label().resolve());
+    Map<Grind, Long> held = remaining(ground);
+    held.put(grind, flow.grindMillis(p));
+    int most = flow.maxGrinds(p);
+    while (held.size() > most) {
+      Grind shortest = null;
+      for (Map.Entry<Grind, Long> entry : held.entrySet()) {
+        if (entry.getKey() != grind && (shortest == null || entry.getValue() < held.get(shortest))) {
+          shortest = entry.getKey();
+        }
+      }
+      held.remove(shortest);
+    }
+    setGrinds(ground, held);
     p.inventory().setOffHand(ground);
 
     ItemRef stone = use.item();
@@ -196,12 +208,57 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
             .chord(Sounds.BLOCK_GRINDSTONE_USE, 0.8F, 1.3F, Sounds.ITEM_AXE_STRIP, 0.5F, 1.5F));
   }
 
-  /** Applies the grind of the attacking sword to a melee hit, spending its combat time. */
+  /** The grinds on {@code sword} with combat time left, in grind order. */
+  public static List<Grind> grinds(ItemRef sword) {
+    return List.copyOf(remaining(sword).keySet());
+  }
+
+  /**
+   * Replaces the grinds on {@code sword} with {@code remainingMillis}, each grind with its own combat time left; a
+   * grind missing from the map or at 0 is removed. Rewrites the blade's grind lore line.
+   */
+  public static void setGrinds(ItemRef sword, Map<Grind, Long> remainingMillis) {
+    List<String> labels = new ArrayList<>();
+    for (Grind grind : Grind.values()) {
+      long left = remainingMillis.getOrDefault(grind, 0L);
+      if (left > 0L) {
+        sword.data().set(LEFT_KEYS.get(grind), left);
+        labels.add(grind.label().resolve());
+      } else {
+        sword.data().remove(LEFT_KEYS.get(grind));
+      }
+    }
+    SwordBladeLore.replace(sword, LORE_KEY, null, labels.isEmpty() ? null : TextFormat.AQUA + String.join(", ", labels));
+  }
+
+  private static Map<Grind, Long> remaining(ItemRef sword) {
+    Map<Grind, Long> held = new EnumMap<>(Grind.class);
+    for (Grind grind : Grind.values()) {
+      long left = sword.data().getOrDefault(LEFT_KEYS.get(grind), 0L);
+      if (left > 0L) {
+        held.put(grind, left);
+      }
+    }
+    return held;
+  }
+
+  private static Map<Grind, DataKey<Long>> leftKeys() {
+    Map<Grind, DataKey<Long>> keys = new EnumMap<>(Grind.class);
+    for (Grind grind : Grind.values()) {
+      keys.put(grind, DataKey.adapt("whetstone_" + grind.name().toLowerCase(Locale.ROOT), DataCodecs.LONG));
+    }
+    return keys;
+  }
+
+  /** Applies every grind of the attacking sword to a melee hit, spending their combat time. */
   void strike(EntityDamageByEntityEvent e, Adaptation.MeleeContext combat) {
     PlayerRef p = combat.attacker();
     ItemRef sword = combat.mainHand();
-    Grind grind = Grind.of(sword.data().get(GRIND_KEY));
-    if (grind == null || level(p) <= 0 || sharpened(p)) {
+    if (sword == null || sword.isEmpty()) {
+      return;
+    }
+    Map<Grind, Long> held = remaining(sword);
+    if (held.isEmpty() || level(p) <= 0 || sharpened(p)) {
       return;
     }
 
@@ -209,35 +266,66 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
     Long previous = lastHit.put(p.uuid(), now);
     long gap = (long) flow.getConfig().whetstoneMillisPerHit;
     long spent = previous == null ? gap : Math.min(gap, Math.max(0L, now - previous));
-    long left = sword.data().getOrDefault(LEFT_KEY, 0L) - spent;
-    if (left <= 0L) {
-      sword.data().remove(GRIND_KEY);
-      sword.data().remove(LEFT_KEY);
-      SwordBladeLore.replace(sword, LORE_KEY, null, null);
-    } else {
-      sword.data().set(LEFT_KEY, left);
+    Map<Grind, Long> left = new EnumMap<>(Grind.class);
+    for (Map.Entry<Grind, Long> entry : held.entrySet()) {
+      left.put(entry.getKey(), entry.getValue() - spent);
     }
+    setGrinds(sword, left);
     p.inventory().setMainHand(sword);
 
     LivingRef target = combat.target();
-    switch (grind) {
-      case SERRATED -> serrate(p, target, now);
-      case WEIGHTED -> weigh(p, target, now);
-      case KEEN -> {
-        if (e.isCritical()) {
-          e.setDamage(e.damage() * (1D + flow.keenBonus(scalingLevel(p, DuelistsVerdict.class))));
+    for (Grind grind : held.keySet()) {
+      switch (grind) {
+        case SERRATED -> serrate(p, target, now);
+        case WEIGHTED -> weigh(p, target, now);
+        case KEEN -> {
+          if (CritMarks.isCritical(e)) {
+            e.setDamage(e.damage() * (1D + flow.keenBonus(scalingLevel(p, DuelistsVerdict.class))));
+          }
         }
       }
     }
   }
 
-  private void serrate(PlayerRef p, LivingRef target, long now) {
-    long duration = (long) flow.getConfig().serratedBleedMillis;
-    if (!claim(bleedingUntil, target.uuid(), now, duration)) {
+  /**
+   * Applies Serrated and Weighted from {@code sword} to a hit that was not a melee swing; Keen needs a critical swing.
+   * Spends no combat time and never writes the sword.
+   */
+  void strike(PlayerRef p, LivingRef target, ItemRef sword) {
+    if (level(p) <= 0 || sharpened(p) || !flow.canDamageTarget(p, target)) {
       return;
     }
+    long now = System.currentTimeMillis();
+    for (Grind grind : remaining(sword).keySet()) {
+      if (grind == Grind.SERRATED) {
+        serrate(p, target, now);
+      } else if (grind == Grind.WEIGHTED) {
+        weigh(p, target, now);
+      }
+    }
+  }
+
+  /** Whether {@code target} still bleeds from a Serrated grind of {@code owner}. */
+  boolean serratedFrom(LivingRef target, PlayerRef owner) {
+    Serration serration = serrations.get(target.uuid());
+    return serration != null && serration.owner().equals(owner.uuid()) && serration.until() > System.currentTimeMillis();
+  }
+
+  private void serrate(PlayerRef p, LivingRef target, long now) {
+    long duration = (long) flow.getConfig().serratedBleedMillis;
+    Serration live = serrations.get(target.uuid());
+    if (live != null && live.until() > now) {
+      return;
+    }
+    if (serrations.size() >= TARGET_MEMORY) {
+      serrations.values().removeIf((Serration serration) -> serration.until() <= now);
+    }
+    serrations.put(target.uuid(), new Serration(p.uuid(), now + duration));
     new SwordBleed(flow, (PlayerRef source, double dealt) -> {
     }).start(target, p, flow.serratedBleed(scalingLevel(p, Witherblade.class)), SwordBleed.procCount(duration));
+  }
+
+  private record Serration(UUID owner, long until) {
   }
 
   private void weigh(PlayerRef p, LivingRef target, long now) {
@@ -269,7 +357,9 @@ public final class Whetstone extends MutationTool<Whetstone.Data> {
     }
     for (Adaptation<?> candidate : flow.getSkill().getUpgrades()) {
       if (upgrade.isInstance(candidate)) {
-        return Math.max(1, candidate.getActiveLevel(p));
+        int level = Math.max(1, candidate.getActiveLevel(p));
+        int bonus = flow.grindLevelBonus(p);
+        return bonus > 0 ? Math.min(candidate.getMaxLevel(), level + bonus) : level;
       }
     }
     return 1;

@@ -1,48 +1,71 @@
 # Abilities of the mutations chronos leads: [mutated.signature.chronos.<partner>.<first|second|third>]
 
 [mutated.signature.chronos.blocking.first]
-name = "Guarded Debt"
-description = "While Borrowed Time holds damage over you, each hit you block with a shield erases some of that debt. A long guarded fight can leave you owing nothing."
-lore1 = "Delayed damage cleared per block"
+name = "Banked Blows"
+description = "Blows your shield stops are stored in it. A perfect guard or a shield bash releases them all at once."
+usage = "Block with a raised shield, then perfect guard or bash."
+lore1 = "Share of each block stored"
+lore2 = "Most stored"
+
+[mutated.signature.chronos.architect.first]
+name = "Restore Point"
+description = "Mark a build site, then put every block in it back as it was. Blocks you added return to you; blocks that went missing are paid from your inventory."
+usage = "Sneak and press swap hands with a clock: once to mark, again inside the site to restore."
+lore1 = "Site size"
+lore2 = "Mark lasts"
+restored = "{placed} blocks rebuilt, {returned} returned, {skipped} skipped"
 
 [mutated.signature.chronos.architect.second]
-name = "Hourglass Shelter"
-description = "When Second Chance saves you, the last blocks you placed are pulled back through time into a ring around you. The ring holds for a few seconds, then the blocks return to where they were."
-lore1 = "Most blocks pulled"
-lore2 = "Ring duration"
+name = "Lent Masonry"
+description = "With a Time in a Bottle in your off hand, your Architect placements lay blocks lent from the future. They cost stored time instead of items, drop nothing, and are gone after a few minutes."
+usage = "Hold a Time in a Bottle in your off hand while you place with the wand or chalk."
+lore1 = "Stored seconds per block"
+lore2 = "Blocks stand for"
 
 [mutated.signature.chronos.crafting.third]
-name = "Mended Moment"
-description = "When Second Chance saves you from a killing blow, it also rewinds the wear your armor took in the moments before."
-lore1 = "How far back armor wear is rewound"
+name = "Borrowed Makings"
+description = "Craft gear with ingredients you do not have yet. The item stays bound to you until the ingredients you pick up repay the debt."
+usage = "Shift-click a tool, weapon or armor recipe in the recipe book while a few ingredients are missing."
+lore1 = "Items you may borrow (items / kinds)"
+lore2 = "Time to repay"
+owed = "Borrowed: repay {items}"
 
 [mutated.signature.chronos.agility.third]
-name = "Escape Hour"
-description = "When Second Chance saves you, Wind Up jumps toward its top speed and Armor-Up gives you sprint armor at once. The slowed enemies around you get a clear look at your back."
-lore1 = "Movement speed bonus"
-lore2 = "Bonus armor points"
+name = "Slow Wake"
+description = "When you stop sprinting your Slipstream speed is held for a few seconds. Mobs you run past are caught in your wake; your first hit on each one stops it and lands harder the faster you were."
+lore1 = "Speed held for"
+lore2 = "Most bonus damage"
 
 [mutated.signature.chronos.discovery.third]
-name = "Second Look"
-description = "A Second Chance save makes every mob nearby glow through walls, and the one that hit you takes your Field Notes bonus twice while it glows."
-lore1 = "Glow radius in blocks"
-lore2 = "Glow lasts"
+name = "Foretold Road"
+description = "A ghost of you walks toward the nearest kind of structure you have not discovered yet."
+usage = "Sneak and right-click the air with a compass."
+lore1 = "Search range"
+lore2 = "Cooldown"
+none = "Nothing undiscovered in range"
+no_time = "Not enough stored time"
+heading = "{kind}: {distance} blocks"
 
 [mutated.signature.chronos.axes.third]
 name = "Petrified Bark"
-description = "When Second Chance saves you, your Bark Hide hardens at once and the enemies around you each take one Sunder stack."
-lore1 = "Absorption layers, two hearts each"
+description = "A cleave that hits three or more creatures hardens your bark into absorption hearts, and delays their next blows."
+lore1 = "Hearts per cleave"
+lore2 = "Most hearts"
 
 [mutated.signature.chronos.swords.third]
 name = "Last Second Parry"
-description = "When Second Chance saves you, a riposte arms at once, and your next sword hit carries both Riposte Window's and Executioner's Edge's bonus."
+description = "An Hourglass Guard save or a shield block against a monster arms your next sword hit with Riposte and Executioner damage. Shield counters recover in eight seconds."
 lore1 = "Riposte stays armed"
 lore2 = "Riposte bonus damage"
 
 [mutated.signature.chronos.golemancy.third]
 name = "Golem Hourglass"
-description = "A hit that would shatter one of your golems near you leaves it at low health instead and slows its attacker, as Second Chance does for you. Each golem can be saved once per cooldown."
-lore1 = "Per golem cooldown"
+description = "A golem that dies leaves an hourglass. Use a Time in a Bottle on it in time and the golem returns whole, runes and all."
+usage = "Use a Time in a Bottle on a fallen golem's hourglass."
+lore1 = "Time to revive"
+lore2 = "Stored seconds per revival"
+no_time = "Needs {seconds} s stored in a Time in a Bottle"
+blocked = "The golem cannot return here"
 
 [mutated.signature.chronos.herbalism.third]
 name = "Borrowed Harvest"
@@ -56,7 +79,7 @@ lore1 = "Delayed damage cleared per punch"
 
 [mutated.signature.chronos.seaborne.third]
 name = "Borrowed Breath"
-description = "Borrowed Time also defers part of your drowning damage. Whatever of it you still owe when you reach air is forgiven, so a long dive costs less."
+description = "Crouch underwater at half air or less to borrow another breath. Borrowed Time also delays drowning damage and forgives the remaining water debt when you surface."
 lore1 = "Drowning damage delayed"
 
 [mutated.signature.chronos.stealth.second]
@@ -66,20 +89,20 @@ lore1 = "Delayed damage fading each second"
 
 [mutated.signature.chronos.ranged.second]
 name = "Hanging Draw"
-description = "While Pocket Watch slows your fall, your bow draws faster, so you can loose a full shot on the way down."
+description = "Draw your bow faster as you fall or drift with Pocket Watch. A quick shot can reach full strength, with the same speed limit as a full draw."
 lore1 = "Faster draw"
 
 [mutated.signature.chronos.rift.third]
 name = "Void Watch"
-description = "Fall below the world during a Pocket Watch drift and it blinks you back to the last solid block you stood on."
-usage = "Hold sneak as you fall below the world."
+description = "Pocket Watch spends a pearl to pull you back to recent safe ground when you hit lava or fall into the void. Sneak over the void to save the pearl."
+usage = "Keep a pearl on hand. Fire Resistance lets you swim in lava without spending it."
 lore1 = "Time between blinks"
 
 [mutated.signature.chronos.agility.first]
 name = "Borrowed Airtime"
-description = "A Pocket Watch pulse that slows your fall rearms a spent Air Dash charge. A dash taken while the slow holds travels farther."
-lore1 = "Charges refilled per jump"
-lore2 = "Farther dashes"
+description = "Each Air Dash or mid-air jump you spend winds itself back a second later, and dashes in that airtime reach farther."
+lore1 = "Charges returned per airtime"
+lore2 = "Extra dash distance"
 
 [mutated.signature.chronos.kinetics.first]
 name = "Suspended Smash"
@@ -90,7 +113,7 @@ lore3 = "Most extra blocks from hovering"
 
 [mutated.signature.chronos.nether.second]
 name = "Lava Hover"
-description = "Pocket Watch over lava lets you hang in place instead of only slowing your fall, long enough to throw a block or turn back."
+description = "Pocket Watch holds you above lava, magma and open flames for up to five seconds, keeping your sideways motion so you can reach the bank."
 lore1 = "Hover time"
 
 [mutated.signature.chronos.ranged.third]
@@ -106,15 +129,23 @@ lore1 = "Less of that damage"
 lore2 = "Remembered for"
 
 [mutated.signature.chronos.brewing.third]
-name = "Learned Antidote"
-description = "A harmful effect that already hit you in the last minute is shorter the next time, as Deja Vu dulls a repeated hurt. A second witch potion bothers you less than the first."
-lore1 = "Shorter repeated effects"
+name = "Ripened Venom"
+description = "Poison you put on mobs that cannot be poisoned becomes Wither, and your Poison and Wither deal their whole course in moments and can kill."
+lore1 = "Burst time"
+lore2 = "Bonus damage"
+
+[mutated.signature.chronos.brewing.first]
+name = "Aged Proof"
+description = "Spend stored time to age a potion one strength above what a brewing stand can make. Each potion ages once."
+usage = "Use a Time in a Bottle with a potion in your off hand."
+lore1 = "Stored seconds per potion"
+lore2 = "Extra duration"
 
 [mutated.signature.chronos.discovery.first]
-name = "Remembered Foe"
-description = "Deja Vu remembers the species in your Field Notes: their first hit on you is already dulled as if you had felt it before, and dulled harder."
-lore1 = "Kills of that kind needed"
-lore2 = "Stronger than Deja Vu"
+name = "Foreseen Blow"
+description = "Species you have studied show their attacks a moment early. Step out of reach and the blow misses."
+lore1 = "Field Notes kills needed"
+lore2 = "Warning time"
 
 [mutated.signature.chronos.hunter.third]
 name = "Overtime Instinct"
@@ -128,29 +159,42 @@ lore1 = "Longer Fire Resistance"
 
 [mutated.signature.chronos.pickaxe.third]
 name = "Ore Furnace"
-description = "Time Lord's aura works harder on furnaces and blast furnaces that are smelting ore."
+description = "Your aura speeds ore smelting. Wind a whole bank of lit ore furnaces to the last tick of their recipes with a pickaxe."
 lore1 = "Ore smelting boost multiplier"
+usage = "Sneak and right-click a smelting furnace with a pickaxe."
+lore2 = "Connected furnaces"
+lore3 = "Time between pulses"
 
 [mutated.signature.chronos.architect.third]
-name = "Patina Clock"
-description = "Time Lord's aura ages copper blocks around you one oxidation stage at a time, and a Time in a Bottle used on copper ages it a stage at once. Weathered roofs no longer take weeks."
-lore1 = "Chance per pulse per block"
-lore2 = "Stored seconds per bottle use"
+name = "Clockwork Crew"
+description = "Wind a chalk guide with a Time in a Bottle and it fills itself from your supplies while you stay nearby, with no fill cap."
+usage = "Right-click your chalk guide with a Time in a Bottle, the building block in your off hand."
+lore1 = "Blocks per second"
+lore2 = "Blocks per winding"
 
 [mutated.signature.chronos.crafting.second]
-name = "Pocket Hours"
-description = "Furnaces and smokers you opened lately keep cooking faster while you stay near them, carried along by Time Lord's aura."
-lore1 = "Cooking boost multiplier"
+name = "Unlost"
+description = "Gear you crafted that is destroyed by lava, fire, the void, explosions or despawning can be recalled to your hand."
+usage = "Sneak and right-click the air with a clock to see what you lost."
+lore1 = "Items remembered"
+lore2 = "Recall cooldown"
+lost = "Lost gear"
+recall = "Click to recall for stored time"
 
 [mutated.signature.chronos.seaborne.second]
 name = "Tide Accelerate"
-description = "Time Lord's aura also works on the sea: kelp, seagrass and sea pickles grow near you, and from level 2 turtle eggs hatch sooner."
+description = "Your aura grows sea plants and ages turtle eggs. Use a nautilus shell to grow a whole reef at once or bring a clutch of eggs to its last hatching stage from rank two."
 lore1 = "Growth chance per pulse"
+usage = "Sneak and right-click sea plants or turtle eggs with a nautilus shell."
+lore2 = "Connected plants or eggs"
+lore3 = "Time between pulses"
 
 [mutated.signature.chronos.discovery.second]
-name = "Patient Brush"
-description = "A suspicious block you finish brushing inside Time Lord's aura may give up a second find. At level 3 it always does."
-lore1 = "Second find chance"
+name = "Retrace"
+description = "Rewind along the path you walked, several times faster than sprinting, until you sneak again, get hurt or reach the end of your recorded path."
+usage = "Sneak and right-click the air with a clock. Sneak again to stop."
+lore1 = "Path remembered"
+lore2 = "Retrace speed"
 
 [mutated.signature.chronos.taming.third]
 name = "Bottled Recovery"
@@ -164,37 +208,42 @@ description = "A Time in a Bottle spends stored time on composters, which fill, 
 lore1 = "Stored seconds per use"
 
 [mutated.signature.chronos.crafting.first]
-name = "Unworn Edge"
-description = "Rewind a worn tool or armor piece's wear with stored time."
-usage = "Use a Time in a Bottle with the item in your off hand."
-lore1 = "Durability per stored second"
-lore2 = "Most durability per use"
+name = "Heirloom"
+description = "Gear you crafted grows stronger with every hour of real use and rewinds instead of breaking."
+lore1 = "Most stages"
+lore2 = "Stored seconds per save"
 
 [mutated.signature.chronos.enchanting.second]
 name = "Unworked Iron"
-description = "Spend time from a Time in a Bottle on an anvil, and for a minute anvil work costs as if the item had never been worked."
-usage = "Use a Time in a Bottle at an anvil."
-lore1 = "Stored seconds it costs"
+description = "Spend stored time on an anvil: for a minute, jobs there cost at most five levels, and your stored time pays for the rest."
+usage = "Use a Time in a Bottle on an anvil."
+lore1 = "Stored seconds per level saved"
 
 [mutated.signature.chronos.excavation.first]
-name = "Echo Clod"
-description = "Temporal Echo replays Clod Hurler: a clod that hits a mob hits it again a second later, if the mob still stands."
-lore1 = "Echo damage"
+name = "Erosion"
+description = "With a Time in a Bottle in your off hand, each shovel dig erodes the soft ground behind it, a few blocks deep."
+usage = "Dig natural soft ground with a shovel while a Time in a Bottle with stored time is in your off hand. Each eroded block costs 0.2 stored seconds and 1 durability."
+lore1 = "Erosion depth"
 
 [mutated.signature.chronos.axes.second]
 name = "Echo Throw"
-description = "Temporal Echo replays your axe throws: an after image strikes the same mob a second later for part of the damage."
-lore1 = "Echo damage"
+description = "A moment after your thrown axe hits, its afterimage strikes again where its victims now stand, with a second ground smash."
+lore1 = "Echo strength"
 
 [mutated.signature.chronos.excavation.second]
-name = "Rewound Earth"
-description = "A Second Chance rewind also puts back the soft ground you dug just before, and each block leaves your inventory as it returns."
-lore1 = "Most blocks put back"
+name = "Overburden"
+description = "Earth Mover cast at your stasis field hangs a clod of ground over every mob it holds. When the field ends, the clods fall on them."
+usage = "Cast Earth Mover while standing in or near one of your own Frozen Moment fields. Once per field."
+lore1 = "Clods"
+lore2 = "Clod damage"
+lore3 = "Slowness"
 
 [mutated.signature.chronos.enchanting.third]
-name = "Second Thoughts"
-description = "A Second Chance rewind soon after you enchant undoes the enchant: the item comes back plain and your levels and lapis return."
-lore1 = "Window after enchanting"
+name = "Unwritten"
+description = "Spend stored time to lift enchantments off an item onto books, at their full levels. Curses stay."
+usage = "Use a Time in a Bottle with an enchanted item in your off hand."
+lore1 = "Enchantments lifted"
+lore2 = "Stored seconds each"
 
 [mutated.signature.chronos.hunter.second]
 name = "Rooted Prey"
@@ -206,15 +255,17 @@ name = "Long Touch"
 description = "Spear hits add extra Frozen Moment stacks, so a spear can root a target before it reaches you."
 lore1 = "Extra stacks per spear hit"
 [mutated.signature.chronos.blocking.second]
-name = "Unworn Shield"
-description = "A Second Chance rewind also undoes the wear your shield took in the rewound window and clears a shield cooldown an axe put on it."
-lore1 = "Shield wear undone"
+name = "Standing Shade"
+description = "While you hold your shield up, a shade of your last swing keeps striking the enemy in front of you."
+usage = "Land a melee hit, then raise your shield facing an enemy."
+lore1 = "Shade swing interval"
+lore2 = "Shade damage"
 
 [mutated.signature.chronos.golemancy.second]
-name = "Recall Roster"
-description = "A Second Chance rewind takes your nearby golems back with you in time: they return to where they stood and get back health they lost."
-lore1 = "Golem reach in blocks"
-lore2 = "Lost golem health back"
+name = "Clockwork Guard"
+description = "Mobs your golems hit are stopped in time for a moment and take more damage from you and your golems."
+lore1 = "Stop length"
+lore2 = "Damage bonus"
 
 [mutated.signature.chronos.tragoul.first]
 name = "Echoed Deaths"
@@ -225,19 +276,21 @@ lore3 = "Most bursts"
 
 [mutated.signature.chronos.unarmed.second]
 name = "Recall Grip"
-description = "A Second Chance rewind while you hold a mob in Seismic Throw's grab takes the mob back with you. Drag a creeper to where you were a few seconds ago, then throw it."
+description = "Rewind with Second Chance and the mob you hold, or the last enemy you punched, comes back with you and lands in front of you at your mark. Your death save only brings a mob you are holding."
 lore1 = "Largest mob, times your size"
 
 [mutated.signature.chronos.hunter.first]
 name = "Back to the Wound"
-description = "Pull a mob on a live Stalker's Trail back to where you first struck it, once per trail. Its health stays as it is."
+description = "Use a clock to pull a fleeing creature on a live blood trail back to the site of its first wound. Each trail can be rewound once. At rank three the clock reaches 48 blocks."
 usage = "Click with a clock while a blood trail is live."
 lore1 = "Reach in blocks"
 
 [mutated.signature.chronos.agility.second]
-name = "Rewound Stride"
-description = "A Second Chance rewind puts back the Slipstream speed you had built at your mark, so you sprint off at speed, and refills your Skyrunner charges."
-lore1 = "Slipstream speed restored"
+name = "Retake"
+description = "Tap swap hands in mid-air to return to the edge you jumped from, keeping your speed."
+usage = "Press swap hands while airborne."
+lore1 = "Window after takeoff"
+lore2 = "Cooldown"
 
 [mutated.signature.chronos.stealth.first]
 name = "Recall Decoy"
@@ -245,10 +298,10 @@ description = "A Second Chance rewind leaves a Shadow Decoy where you stood. You
 lore1 = "Decoy and invisibility last"
 
 [mutated.signature.chronos.enchanting.first]
-name = "Unworn Gear"
-description = "A Second Chance rewind turns back your enchanted gear: durability lost since the mark comes back, and at the top level an enchanted item that broke in that time returns."
-lore1 = "Enchanted wear undone"
-lore2 = "Broken enchanted items returned"
+name = "Borrowed Runes"
+description = "While you carry stored time, your enchantments act one level past their maximum, and stored time drains as you use them."
+lore1 = "Levels added"
+lore2 = "Use per stored second"
 
 [mutated.signature.chronos.unarmed.first]
 name = "Held Combo"
@@ -257,22 +310,21 @@ usage = "Sneak + left-click, or sneak + right-click air, with a clock."
 lore1 = "Combo held for"
 
 [mutated.signature.chronos.axes.first]
-name = "Rewound Throw"
-description = "Rewind your last thrown axe: its cooldown clears and an axe lying where it fell returns to your hand."
-usage = "Sneak + left-click, or sneak + right-click air, with a clock."
-lore1 = "Reach to where the axe landed"
+name = "Return Stroke"
+description = "When your thrown axe flies home, it drags the creatures it struck back to your feet, slowed."
+lore1 = "Creatures dragged"
+lore2 = "Slow lasts"
 
 [mutated.signature.chronos.ranged.first]
 name = "Arrow Stop"
-description = "Freeze enemy arrows, tridents and fireballs near you. When they resume they fly back at their shooters as your own shots, with your Stormshot pierce and Hunter's Web snare."
-usage = "Sneak + right-click air with a clock."
+description = "A shot that hits you while you draw a bow or crossbow stops short, and so does every enemy shot near you. When they resume they fly back at their shooters as your own, with your Stormshot pierce and Hunter's Web snare."
 lore1 = "Freeze radius in blocks"
 lore2 = "Frozen for"
 [mutated.signature.chronos.excavation.third]
-name = "Stalled Graves"
-description = "Shovel digs in grave soil can disturb a grave, and whatever rises comes up held in time, so your first hits land before it can fight back."
-lore1 = "Grave chance per dig"
-lore2 = "Risen mobs held for"
+name = "Weathered Rock"
+description = "Your shovel digs natural stone at the speed of gravel and it crumbles to gravel. Landshaper and Erosion work on it too. Ores are left standing."
+usage = "Dig natural stone with a shovel."
+lore1 = "Rock counts as soft ground"
 
 [mutated.signature.chronos.pickaxe.first]
 name = "Fast Hours"
@@ -295,10 +347,10 @@ lore1 = "Extra pet damage on held mobs"
 
 [mutated.signature.chronos.blocking.third]
 name = "Shield Bubble"
-description = "A Frozen Moment field also raises a small bubble on your shield that walks with you, carrying the shots it stopped."
+description = "Throwing your stasis shard with a shield ready makes a bubble that follows you. Shots that enter it hang, and allies inside take less damage. With Mirror Guard the shots fly back when it ends."
 usage = "Throw Frozen Moment with a shield in your off hand."
-lore1 = "Follows you for"
-lore2 = "Shield bubble radius"
+lore1 = "Bubble radius"
+lore2 = "Bubble lasts"
 
 [mutated.signature.chronos.tragoul.second]
 name = "Frozen Tithe"
@@ -308,9 +360,10 @@ lore2 = "Mobs drained at once"
 
 [mutated.signature.chronos.brewing.second]
 name = "Steeped Bomb"
-description = "Steep your Frozen Moment field in a potion: harmful effects hold on the mobs it pins, helpful ones on you inside."
-usage = "Throw Frozen Moment with a brewed potion in your off hand."
-lore1 = "Potion strength"
+description = "Throw splash or lingering potions into your stasis field: every two seconds it doses every mob it pins with each of them, one strength higher, and Harming or Healing hits them again each pulse."
+usage = "Throw a splash or lingering potion into your own Frozen Moment field."
+lore1 = "Potions per field"
+lore2 = "Instant pulses per field"
 
 [mutated.signature.chronos.rift.second]
 name = "Pearl Stasis"

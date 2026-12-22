@@ -54,12 +54,13 @@ class CuttingSplashTest {
   }
 
   @Test
-  void theTopLevelMarksTwoHits() {
+  void theTopLevelMarksThreeHits() {
     bench.ability("brewing", "swords", AbilitySlot.FIRST, 3);
     FakeLiving zombie = MutationKit.zombie(bench.world, 2.5D, SignatureBench.Y, 0.5D);
     BrewTestKit.splash(bench, BrewTestKit.brewed(bench.player, Potions.Type.SPLASH, "poison"), zombie.location(), zombie);
     bench.player.holding(FakeItem.of("iron_sword"));
 
+    assertThat(bench.kit.hit(bench.player, zombie, 4D, false).damage()).isGreaterThan(4D);
     assertThat(bench.kit.hit(bench.player, zombie, 4D, false).damage()).isGreaterThan(4D);
     assertThat(bench.kit.hit(bench.player, zombie, 4D, false).damage()).isGreaterThan(4D);
     assertThat(bench.kit.hit(bench.player, zombie, 4D, false).damage()).isEqualTo(4D);

@@ -119,7 +119,7 @@ public final class TideEmpathy extends PairAbility<TideEmpathy.Config> {
   @ConfigDescription("Tropical fish bond axolotls and seagrass bonds turtles; they follow you in water.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance one feeding bonds the creature at levels 1, 2 and 3.", impact = "Higher values bond sooner.")
-    double[] chanceByLevel = {0.3D, 0.5D, 0.7D};
+    double[] chanceByLevel = {0.45D, 0.7D, 1D};
     @ConfigDoc(value = "Radius around you in which bonded creatures follow, in blocks.", impact = "Higher values keep farther creatures following.")
     double followRadius = 32D;
     @ConfigDoc(value = "Distance from you past which a bonded creature walks back, in blocks.", impact = "Lower values keep them closer.")

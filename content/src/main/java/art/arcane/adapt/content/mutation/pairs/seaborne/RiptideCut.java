@@ -100,7 +100,7 @@ public final class RiptideCut extends PairAbility<RiptideCut.Config> {
     @ConfigDoc(value = "Share of your sword's hit each cut deals at levels 1, 2 and 3.", impact = "Higher values make cuts hit harder.")
     double[] shareByLevel = {0.5D, 0.75D, 1D};
     @ConfigDoc(value = "Most mobs one jet cuts at levels 1, 2 and 3.", impact = "Higher values cut through more of a crowd.")
-    int[] mobsByLevel = {1, 2, 3};
+    int[] mobsByLevel = {2, 4, 6};
     @ConfigDoc(value = "Distance in blocks at which the jet cuts a mob, Lunge Strike's reach.", impact = "Higher values cut mobs farther from your path.")
     double reach = 2.5D;
     @ConfigDoc(value = "Ticks after the jet that mobs can still be cut.", impact = "Higher values cover longer jets.")

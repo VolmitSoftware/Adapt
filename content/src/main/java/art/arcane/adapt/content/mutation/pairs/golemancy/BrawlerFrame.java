@@ -145,7 +145,7 @@ public final class BrawlerFrame extends PairAbility<BrawlerFrame.Config> {
   @ConfigDescription("Your iron golems build combos of their own punches and hurl the target on the last one.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Golem punches in a run before the last one hurls the target, at levels 1, 2 and 3.", impact = "Lower values hurl more often.")
-    int[] punchesByLevel = {6, 5, 4};
+    int[] punchesByLevel = {5, 4, 3};
     @ConfigDoc(value = "Longest pause between two punches that keeps the run going, in milliseconds.", impact = "Higher values keep combos alive through slower fights.")
     long comboWindowMillis = 4_000L;
     @ConfigDoc(value = "Sideways speed of the hurl.", impact = "Higher values throw targets farther.")

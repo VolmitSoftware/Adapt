@@ -126,7 +126,7 @@ public final class CutpurseHound extends PairAbility<CutpurseHound.Config> {
   @ConfigDescription("Your pet's first bite on a raider or piglin can steal from it and bring you the loot.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance the first bite steals, at levels 1, 2 and 3.", impact = "Higher values steal more often.")
-    double[] chanceByLevel = {0.5D, 0.75D, 1D};
+    double[] chanceByLevel = {0.75D, 0.9D, 1D};
     @ConfigDoc(value = "Loot quality of the steal, as Cutpurse rolls it.", impact = "Higher values steal better loot.")
     double lootQuality = 1D;
     @ConfigDoc(value = "Walking speed of a fetching wolf.", impact = "Higher values bring things back faster.")

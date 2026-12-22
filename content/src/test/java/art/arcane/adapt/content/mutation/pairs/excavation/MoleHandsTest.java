@@ -74,7 +74,7 @@ class MoleHandsTest {
         bench.player.inventory().mainHand(), false));
 
     assertThat(bench.player.modifier(art.arcane.adapt.api.attribute.Attributes.BLOCK_BREAK_SPEED,
-        Id.adapt("excavation-mole-hands")).amount()).isCloseTo(2.6D, within(1.0E-9D));
+        Id.adapt("excavation-mole-hands")).amount()).isCloseTo(3.8D, within(1.0E-9D));
   }
 
   @Test

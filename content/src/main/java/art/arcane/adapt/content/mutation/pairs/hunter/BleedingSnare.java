@@ -99,7 +99,7 @@ public final class BleedingSnare extends PairAbility<BleedingSnare.Config> {
   @ConfigDescription("A snared mob bleeds each second while held, and you heal for what it loses.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Health drained each second at levels 1, 2 and 3.", impact = "Higher values bleed snared mobs faster.")
-    double[] drainByLevel = {1D, 1.5D, 2D};
+    double[] drainByLevel = {1.5D, 2.5D, 3.5D};
     @ConfigDoc(value = "Seconds the snared mob bleeds, about as long as a snare holds it.", impact = "Higher values drain longer.")
     int drains = 4;
   }

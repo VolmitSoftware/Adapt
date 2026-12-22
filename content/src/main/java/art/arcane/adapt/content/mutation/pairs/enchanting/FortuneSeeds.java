@@ -227,6 +227,6 @@ public final class FortuneSeeds extends PairAbility<FortuneSeeds.Config> {
     @ConfigDoc(value = "Highest Fortune the seeds carry at levels 1, 2 and 3.", impact = "Higher values give bigger harvests.")
     int[] fortuneByLevel = {1, 2, 3};
     @ConfigDoc(value = "Most seeds one book covers at levels 1, 2 and 3.", impact = "Higher values cover bigger stacks.")
-    int[] seedsPerBookByLevel = {16, 32, 64};
+    int[] seedsPerBookByLevel = {32, 48, 64};
   }
 }

@@ -34,23 +34,32 @@ class TippingBatchTest {
   }
 
   @Test
-  void onePotionTipsSixteenAtTheFirstLevel() {
+  void aShortStackConsumesOnlyAsManyArrowsAsItTips() {
+    craft.ability(AbilitySlot.SECOND, 3, TippingBatch.class);
+    CraftItemEvent e = craft.complete(tip());
+    assertThat(e.currentItem().amount() + craft.bench.count(TIPPED)).isEqualTo(48);
+    assertThat(craft.bench.count(Id.minecraft("arrow"))).isZero();
+  }
+
+  @Test
+  void onePotionTipsTwentyFourAtTheFirstLevel() {
     craft.ability(AbilitySlot.SECOND, 1, TippingBatch.class);
 
     CraftItemEvent e = craft.complete(tip());
 
     assertThat(e.currentItem().amount()).isEqualTo(8);
-    assertThat(e.currentItem().amount() + craft.bench.count(TIPPED)).isEqualTo(16);
-    assertThat(craft.bench.count(Id.minecraft("arrow"))).isEqualTo(32);
+    assertThat(e.currentItem().amount() + craft.bench.count(TIPPED)).isEqualTo(24);
+    assertThat(craft.bench.count(Id.minecraft("arrow"))).isEqualTo(24);
   }
 
   @Test
-  void theTopLevelTipsThirtyTwo() {
+  void theTopLevelTipsSixtyFour() {
     craft.ability(AbilitySlot.SECOND, 3, TippingBatch.class);
 
+    craft.bench.player.inventory().addItem(CraftingBench.item("arrow", 16));
     CraftItemEvent e = craft.complete(tip());
-    assertThat(e.currentItem().amount() + craft.bench.count(TIPPED)).isEqualTo(32);
-    assertThat(craft.bench.count(Id.minecraft("arrow"))).isEqualTo(16);
+    assertThat(e.currentItem().amount() + craft.bench.count(TIPPED)).isEqualTo(64);
+    assertThat(craft.bench.count(Id.minecraft("arrow"))).isZero();
   }
 
   @Test

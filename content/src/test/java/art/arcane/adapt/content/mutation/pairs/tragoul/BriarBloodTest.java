@@ -36,6 +36,16 @@ class BriarBloodTest {
 
 
   @Test
+  void aPlayerDefendingTheFieldFromItsBorderStillReflects() {
+    hits.learn(AbilitySlot.THIRD, 1);
+    hits.tide(1);
+    hits.bench.world.set(new BlockPos(0, SignatureBench.Y, 2), FakeBlockState.of("wheat"));
+    FakeLiving attacker = hits.zombie(2.5D);
+    hits.struck(attacker, 6D);
+    assertThat(attacker.damageTaken()).isCloseTo(5.5D, within(1.0E-9D));
+  }
+
+  @Test
   void inWheatThornsHitsHalfAgainAsHard() {
     hits.learn(AbilitySlot.THIRD, 1);
     hits.tide(1);

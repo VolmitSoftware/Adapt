@@ -80,11 +80,14 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
 
 /**
  * Shield Wall, Interpose and Bastion Stance fused into a planted barricade. Sneak still with the shield raised for a
@@ -106,13 +109,32 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
   private static final int TICK_INTERVAL = 10;
   private static final int TIMER_MARGIN_TICKS = 40;
   private static final double STILL_TOLERANCE_SQUARED = 0.04D;
+  private static final Map<Id, PlantHandler> PLANT_HANDLERS = new ConcurrentHashMap<>();
+  private static final List<WallListener> WALL_LISTENERS = new CopyOnWriteArrayList<>();
+  private static final List<PlantShaper> SHAPERS = new CopyOnWriteArrayList<>();
+  private static final Map<String, Function<PlayerRef, Shape>> SHAPE_PROVIDERS = new ConcurrentHashMap<>();
+  /**
+   * The blocks a shaped wall may be built of. Recovery after a crash clears journaled cells holding any of these, so the
+   * list stays fixed; a cell asking for anything else is left open. No falling blocks.
+   */
+  public static final List<Id> SHAPE_MATERIALS = List.of(Id.minecraft("tinted_glass"), Id.minecraft("stone"), Id.minecraft("cobblestone"),
+      Id.minecraft("deepslate"), Id.minecraft("cobbled_deepslate"), Id.minecraft("andesite"), Id.minecraft("diorite"),
+      Id.minecraft("granite"), Id.minecraft("tuff"), Id.minecraft("calcite"), Id.minecraft("dripstone_block"),
+      Id.minecraft("netherrack"), Id.minecraft("blackstone"), Id.minecraft("basalt"), Id.minecraft("end_stone"),
+      Id.minecraft("sandstone"), Id.minecraft("red_sandstone"), Id.minecraft("terracotta"), Id.minecraft("dirt"),
+      Id.minecraft("coarse_dirt"), Id.minecraft("rooted_dirt"), Id.minecraft("grass_block"), Id.minecraft("podzol"),
+      Id.minecraft("mycelium"), Id.minecraft("mud"), Id.minecraft("packed_mud"), Id.minecraft("clay"),
+      Id.minecraft("moss_block"), Id.minecraft("snow_block"), Id.minecraft("soul_soil"));
   private final Map<UUID, LingeringSound> lingering = playerState();
+  /** Cooldown each player's current wall has had cut by {@link #reduceCooldown}, in milliseconds. */
+  private final Map<UUID, Long> cooldownCuts = new ConcurrentHashMap<>();
   private final Map<UUID, Stance> stances = new ConcurrentHashMap<>();
   private Subscription plantKey = Subscription.NONE;
   private final Map<UUID, Planted> planted = new ConcurrentHashMap<>();
   private final Map<Spot, Long> takenDown = new ConcurrentHashMap<>();
   private final Cooldowns plantCooldowns = cooldowns();
   private final ArchitectTemporaryBlocks wallBlocks;
+  private final ArchitectTemporaryBlocks shapedBlocks;
   private final Map<UUID, Field> shelters = new ConcurrentHashMap<>();
   private final BlockingBrace brace = new BlockingBrace(this, playerState(), Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, new BlockingBrace.Stance() {
     @Override
@@ -146,6 +168,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     registerConfiguration(Config.class);
     setIcon(Id.minecraft("iron_block"));
     wallBlocks = new ArchitectTemporaryBlocks(this, "blocking-planted-bulwark", (BlockRef block) -> { });
+    shapedBlocks = new ArchitectTemporaryBlocks(this, "blocking-shaped-bulwark", SHAPE_MATERIALS, (BlockRef block) -> { });
   }
 
   @Override
@@ -164,6 +187,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
   @Override
   protected void onRuntimeActivated() {
     wallBlocks.recoverLoadedChunks();
+    shapedBlocks.recoverLoadedChunks();
     plantKey = BindingRoute.on(this, BlockingDeclarations.PLANT, (PlayerRef p) -> {
       if (p.isBlocking()) {
         plant(p);
@@ -232,7 +256,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     Planted wall = planted.get(e.player().uuid());
     if (wall != null && wall.contains(clicked)) {
       e.setCancelled(true);
-      pickUp(e.player());
+      pickUp(e.player(), true);
     }
   }
 
@@ -253,26 +277,31 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
   @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockPistonEvent e) {
     wallBlocks.on(e);
+    shapedBlocks.on(e);
   }
 
   @Handle(priority = EventPriority.LOWEST)
   public void on(BlockBreakEvent e) {
     wallBlocks.on(e);
+    shapedBlocks.on(e);
   }
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(BlockExplodeEvent e) {
     wallBlocks.spare(e.blocks());
+    shapedBlocks.spare(e.blocks());
   }
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityExplodeEvent e) {
     wallBlocks.spare(e.blocks());
+    shapedBlocks.spare(e.blocks());
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(ChunkEvent e) {
     wallBlocks.on(e);
+    shapedBlocks.on(e);
   }
 
   @Handle
@@ -284,6 +313,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
   @Handle
   public void on(PlayerQuitEvent e) {
     stances.remove(e.player().uuid());
+    cooldownCuts.remove(e.player().uuid());
     pickUp(e.player());
   }
 
@@ -291,7 +321,7 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
   public void on(PlayerDeathEvent e) {
     Planted wall = planted.remove(e.player().uuid());
     if (wall != null) {
-      takeDown(wall);
+      takeDown(wall, false);
     }
   }
 
@@ -358,8 +388,10 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
       pickUp(wall.owner);
     }
     planted.clear();
+    cooldownCuts.clear();
     takenDown.clear();
     wallBlocks.clear();
+    shapedBlocks.clear();
     shelters.values().forEach(Field::close);
     shelters.clear();
     lingering.values().forEach(LingeringSound::stop);
@@ -412,49 +444,70 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
 
     Loc origin = p.location();
     Vec3 facing = facing(origin.direction());
+    if (replaced(p, origin, facing, level, cost)) {
+      return;
+    }
     Vec3 lateral = new Vec3(-facing.z(), 0, facing.x());
-    BlockPos base = Loc.of(origin.world(), origin.position().add(facing.multiply(1.5D))).blockPos();
-    int width = getWidth(level);
-    int timerTicks = getDurationTicks(level) + TIMER_MARGIN_TICKS;
+    Plan plan = shape(p, level);
+    boolean shaped = plan != null;
+    int durationTicks = shaped && plan.durationTicks() > 0 ? plan.durationTicks() : getDurationTicks(level);
+    int timerTicks = durationTicks + TIMER_MARGIN_TICKS;
     List<BlockRef> raised = new ArrayList<>();
-    for (int offset = -(width / 2); offset <= width / 2; offset++) {
-      for (int up = 0; up < WALL_HEIGHT; up++) {
-        BlockRef block = origin.world().blockAt(base.offset((int) lateral.x() * offset, up, (int) lateral.z() * offset));
-        if (raiseWall(p, block, timerTicks)) {
-          raised.add(block);
+    Vec3 center;
+    int width;
+    if (shaped) {
+      raised.addAll(raiseShape(p, plan, timerTicks));
+      center = shapeCenter(raised);
+      width = shapeWidth(raised, center, lateral);
+    } else {
+      BlockPos base = Loc.of(origin.world(), origin.position().add(facing.multiply(1.5D))).blockPos();
+      width = getWidth(level);
+      for (int offset = -(width / 2); offset <= width / 2; offset++) {
+        for (int up = 0; up < WALL_HEIGHT; up++) {
+          BlockRef block = origin.world().blockAt(base.offset((int) lateral.x() * offset, up, (int) lateral.z() * offset));
+          if (raiseWall(p, block, timerTicks)) {
+            raised.add(block);
+          }
         }
       }
+      center = new Vec3(base.x() + 0.5D, base.y(), base.z() + 0.5D);
     }
     if (raised.isEmpty()) {
       refuse(p, "no_room");
       return;
     }
 
-    ItemRef stored = shield.copy();
-    if (!stored.isUnbreakable()) {
-      stored.setDamage(Math.min(stored.maxDamage() - 1, stored.damage() + cost));
-    }
-    byte[] encoded;
-    try {
-      encoded = items().serialize(stored);
-    } catch (Throwable error) {
-      AdaptApi.log().error("Failed to store a planted shield for " + p.name() + ".", null);
-      AdaptApi.log().error("LivingWall failed", error);
-      raised.forEach(this::lowerWall);
-      return;
-    }
-    p.data().set(PLANTED_SHIELD, encoded);
-    if (offHand) {
-      inventory.setOffHand(items().empty());
+    if (shaped && plan.returnShield()) {
+      BlockingShields.wear(this, p, cost);
     } else {
-      inventory.setMainHand(items().empty());
+      ItemRef stored = shield.copy();
+      if (!stored.isUnbreakable()) {
+        stored.setDamage(Math.min(stored.maxDamage() - 1, stored.damage() + cost));
+      }
+      byte[] encoded;
+      try {
+        encoded = items().serialize(stored);
+      } catch (Throwable error) {
+        AdaptApi.log().error("Failed to store a planted shield for " + p.name() + ".", null);
+        AdaptApi.log().error("LivingWall failed", error);
+        for (BlockRef block : raised) {
+          lowerWall(block, shaped);
+        }
+        return;
+      }
+      p.data().set(PLANTED_SHIELD, encoded);
+      if (offHand) {
+        inventory.setOffHand(items().empty());
+      } else {
+        inventory.setMainHand(items().empty());
+      }
     }
 
-    Vec3 center = new Vec3(base.x() + 0.5D, base.y(), base.z() + 0.5D);
     Planted wall = new Planted(p, Loc.of(origin.world(), center), facing, lateral, width, raised, level,
-        getDurationTicks(level), System.currentTimeMillis() + (timerTicks * 50L));
+        durationTicks, System.currentTimeMillis() + (timerTicks * 50L), shaped);
     planted.put(id, wall);
     plantCooldowns.mark(id, getCooldownMillis(level));
+    cooldownCuts.remove(id);
     addStat(p, "blocking.living-wall.walls-planted", 1);
     cue(p, MutationCue.WORK);
     lingering.put(id, linger(p));
@@ -465,6 +518,215 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
             .chord(Sounds.ITEM_SHIELD_BLOCK, 1.0F, 0.7F, Sounds.BLOCK_ANVIL_PLACE, 0.4F, 1.4F));
     shelter(p, wall, timerTicks);
     AdaptApi.scheduler().runEntity(p, () -> tick(p, wall), TICK_INTERVAL);
+    for (WallListener listener : WALL_LISTENERS) {
+      listener.planted(p, wall.blocks);
+    }
+  }
+
+  /** The first shape a shaper or provider gives for this plant, or null for the straight glass wall. */
+  private static @Nullable Plan shape(PlayerRef p, int level) {
+    for (PlantShaper shaper : SHAPERS) {
+      Plan plan = shaper.plan(p, level);
+      if (plan != null && !plan.cells().isEmpty()) {
+        return plan;
+      }
+    }
+    for (Function<PlayerRef, Shape> provider : SHAPE_PROVIDERS.values()) {
+      Shape shape = provider.apply(p);
+      if (shape != null && !shape.cells().isEmpty()) {
+        Map<BlockRef, Id> materials = new HashMap<>();
+        for (BlockRef cell : shape.cells()) {
+          materials.put(cell, shape.block());
+        }
+        return new Plan(shape.cells(), materials, 0, false);
+      }
+    }
+    return null;
+  }
+
+  private List<BlockRef> raiseShape(PlayerRef p, Plan plan, int timerTicks) {
+    Map<BlockPos, Id> materials = new HashMap<>();
+    for (Map.Entry<BlockRef, Id> entry : plan.materials().entrySet()) {
+      materials.put(entry.getKey().pos(), entry.getValue());
+    }
+    List<BlockRef> raised = new ArrayList<>();
+    for (BlockRef cell : plan.cells()) {
+      Id material = materials.getOrDefault(cell.pos(), TINTED_GLASS);
+      if (SHAPE_MATERIALS.contains(material) && shapedBlocks.raise(p, cell, timerTicks, material)) {
+        raised.add(cell);
+      }
+    }
+    return raised;
+  }
+
+  private static Vec3 shapeCenter(List<BlockRef> cells) {
+    if (cells.isEmpty()) {
+      return Vec3.ZERO;
+    }
+    double x = 0D;
+    double z = 0D;
+    int y = Integer.MAX_VALUE;
+    for (BlockRef cell : cells) {
+      x += cell.x() + 0.5D;
+      z += cell.z() + 0.5D;
+      y = Math.min(y, cell.y());
+    }
+    return new Vec3(x / cells.size(), y, z / cells.size());
+  }
+
+  private static int shapeWidth(List<BlockRef> cells, Vec3 center, Vec3 lateral) {
+    double reach = 0D;
+    for (BlockRef cell : cells) {
+      Vec3 offset = new Vec3(cell.x() + 0.5D, center.y(), cell.z() + 0.5D).subtract(center);
+      reach = Math.max(reach, Math.abs(offset.dot(lateral)));
+    }
+    return Math.max(1, (int) Math.round(reach * 2D) + 1);
+  }
+
+  /** Lets the first plant handler that accepts build its own wall; Living Wall's cooldown and shield cost still apply. */
+  private boolean replaced(PlayerRef p, Loc origin, Vec3 facing, int level, int cost) {
+    for (PlantHandler handler : PLANT_HANDLERS.values()) {
+      if (handler.replace(p, origin, facing, level)) {
+        plantCooldowns.mark(p.uuid(), getCooldownMillis(level));
+        cooldownCuts.remove(p.uuid());
+        BlockingShields.wear(this, p, cost);
+        addStat(p, "blocking.living-wall.walls-planted", 1);
+        cue(p, MutationCue.WORK);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Builds a wall in place of the tinted glass one at plant time. */
+  @FunctionalInterface
+  public interface PlantHandler {
+    /** True when this handler built the wall, so no glass wall is raised. */
+    boolean replace(PlayerRef player, Loc origin, Vec3 facing, int level);
+  }
+
+  /** Hears glass walls go up and come down. */
+  public interface WallListener {
+    void planted(PlayerRef owner, List<BlockRef> glass);
+
+    /** {@code pickedUp} is true when the owner picked the wall up by hand, false when it expired or fell otherwise. */
+    void lifted(PlayerRef owner, boolean pickedUp);
+  }
+
+  /** Gives a wall of its own cells and materials for one plant, or null to leave the plant alone. */
+  @FunctionalInterface
+  public interface PlantShaper {
+    @Nullable LivingWall.Plan plan(PlayerRef player, int level);
+  }
+
+  /**
+   * A shaped wall. {@code materials} is read by each cell's position; a cell with no entry is tinted glass. A
+   * {@code durationTicks} of 0 or less keeps Living Wall's own duration. With {@code returnShield} the shield is worn by
+   * the plant cost and stays in hand instead of going into the wall.
+   */
+  public record Plan(List<BlockRef> cells, Map<BlockRef, Id> materials, int durationTicks, boolean returnShield) {
+    public Plan {
+      cells = List.copyOf(cells);
+      materials = Map.copyOf(materials);
+    }
+  }
+
+  /** A wall of one block over the given cells, kept for Living Wall's own duration. */
+  public record Shape(List<BlockRef> cells, Id block) {
+    public Shape {
+      cells = List.copyOf(cells);
+    }
+  }
+
+  /** A standing wall: its blocks, the center of its base, the way it faces and its width. */
+  public record Span(List<BlockRef> blocks, Loc center, Vec3 facing, int width) {
+  }
+
+  /** Lets {@code handler} replace the glass wall at plant time; a null {@code handler} ends it. */
+  public static void onPlant(Id key, @Nullable LivingWall.PlantHandler handler) {
+    if (handler == null) {
+      PLANT_HANDLERS.remove(key);
+    } else {
+      PLANT_HANDLERS.put(key, handler);
+    }
+  }
+
+  /**
+   * Lets {@code shaper} replace the straight wall for one plant with its own cells; cooldown, shield cost, pickup,
+   * expiry and damage reduction stay Living Wall's. Cells rise only into air, through the same protection checks, in
+   * {@link #SHAPE_MATERIALS}. Shapers run before shape providers.
+   */
+  public static Subscription shapePlant(LivingWall.PlantShaper shaper) {
+    SHAPERS.add(shaper);
+    return () -> SHAPERS.remove(shaper);
+  }
+
+  /**
+   * As {@link #shapePlant}, one block over the provider's cells; the provider returns null to leave the plant alone. A
+   * later provider under the same key replaces it.
+   */
+  public static Subscription shapeProvider(String key, Function<PlayerRef, LivingWall.Shape> provider) {
+    SHAPE_PROVIDERS.put(key, provider);
+    return () -> SHAPE_PROVIDERS.remove(key, provider);
+  }
+
+  /**
+   * Takes one cell out of the owner's standing shaped wall without ending it, as for a firing slit; false when the cell
+   * is not part of such a wall.
+   */
+  public boolean openCell(UUID owner, BlockRef cell) {
+    Planted wall = planted.get(owner);
+    if (wall == null || !wall.shaped || !wall.open(cell)) {
+      return false;
+    }
+    shapedBlocks.remove(cell, false);
+    return true;
+  }
+
+  /** Hears each glass wall planted and lifted. */
+  public static Subscription onWall(LivingWall.WallListener listener) {
+    WALL_LISTENERS.add(listener);
+    return () -> WALL_LISTENERS.remove(listener);
+  }
+
+  /** The owner's standing wall, or null when none stands. */
+  public @Nullable LivingWall.Span span(UUID owner) {
+    Planted wall = planted.get(owner);
+    return wall == null ? null : new Span(wall.standing(), wall.center, wall.facing, wall.width);
+  }
+
+  /**
+   * Cuts {@code millis} off the owner's running plant cooldown, never more than {@code maxShare} of that cooldown in
+   * all for one wall.
+   */
+  public void reduceCooldown(PlayerRef owner, long millis, double maxShare) {
+    int level = getActiveLevel(owner);
+    if (level <= 0 || millis <= 0L) {
+      return;
+    }
+    long cooldown = getCooldownMillis(level);
+    long cap = Math.round(cooldown * Math.max(0D, Math.min(1D, maxShare)));
+    long already = cooldownCuts.getOrDefault(owner.uuid(), 0L);
+    long cut = Math.min(millis, cap - already);
+    if (cut <= 0L) {
+      return;
+    }
+    cooldownCuts.put(owner.uuid(), already + cut);
+    plantCooldowns.shorten(owner.uuid(), cooldown, cut);
+  }
+
+  /**
+   * The share of a blow, shot or blast Living Wall takes off a player or pet standing at {@code at} for {@code owner}:
+   * behind the owner's wall, or the owner itself blocking with a shield; 0 otherwise.
+   */
+  public double reduction(PlayerRef owner, Loc at) {
+    Planted wall = planted.get(owner.uuid());
+    if (wall != null && wall.shelters(at, getRange(wall.level))) {
+      return getDamageReduction(wall.level);
+    }
+    int level = getActiveLevel(owner);
+    boolean self = at.sameWorld(owner.location()) && at.distanceSquared(owner.location()) < 1D;
+    return level > 0 && self && owner.isBlocking() && BlockingShields.held(this, owner) ? getDamageReduction(level) : 0D;
   }
 
   private void refuse(PlayerRef p, String reason) {
@@ -483,8 +745,10 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
         && BlockingDeclarations.WARD_WALL.place(block, ticks);
   }
 
-  private void lowerWall(BlockRef block) {
-    if (!BlockingDeclarations.WARD_WALL.remove(block)) {
+  private void lowerWall(BlockRef block, boolean shaped) {
+    if (shaped) {
+      shapedBlocks.remove(block, false);
+    } else if (!BlockingDeclarations.WARD_WALL.remove(block)) {
       wallBlocks.remove(block, false);
     }
   }
@@ -532,21 +796,28 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
 
   /** Takes the player's wall down, if any, and gives the shield back. Safe to call any number of times. */
   private void pickUp(PlayerRef p) {
+    pickUp(p, false);
+  }
+
+  private void pickUp(PlayerRef p, boolean byHand) {
     Planted wall = planted.remove(p.uuid());
     if (wall != null) {
-      takeDown(wall);
+      takeDown(wall, byHand);
     }
     returnShield(p);
   }
 
-  private void takeDown(Planted wall) {
+  private void takeDown(Planted wall, boolean byHand) {
+    for (WallListener listener : WALL_LISTENERS) {
+      listener.lifted(wall.owner, byHand);
+    }
     LingeringSound sound = lingering.remove(wall.owner.uuid());
     if (sound != null) {
       sound.stop();
     }
-    for (BlockRef block : wall.blocks) {
+    for (BlockRef block : wall.standing()) {
       takenDown.put(Spot.of(block), wall.timerEndsAt);
-      AdaptApi.scheduler().runAt(block.location(), () -> lowerWall(block));
+      AdaptApi.scheduler().runAt(block.location(), () -> lowerWall(block, wall.shaped));
     }
     Field shelter = shelters.remove(wall.owner.uuid());
     if (shelter != null) {
@@ -691,10 +962,11 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
     private final Set<Spot> spots = ConcurrentHashMap.newKeySet();
     private final int level;
     private final long timerEndsAt;
+    private final boolean shaped;
     private volatile int ticksLeft;
 
     private Planted(PlayerRef owner, Loc center, Vec3 facing, Vec3 lateral, int width, List<BlockRef> blocks, int level,
-                    int ticksLeft, long timerEndsAt) {
+                    int ticksLeft, long timerEndsAt, boolean shaped) {
       this.owner = owner;
       this.center = center;
       this.facing = facing;
@@ -704,11 +976,26 @@ public class LivingWall extends SkillUpgrade<LivingWall.Config> {
       this.level = level;
       this.ticksLeft = ticksLeft;
       this.timerEndsAt = timerEndsAt;
+      this.shaped = shaped;
       blocks.forEach((BlockRef block) -> spots.add(Spot.of(block)));
     }
 
     private boolean contains(BlockRef block) {
       return spots.contains(Spot.of(block));
+    }
+
+    private boolean open(BlockRef block) {
+      return spots.remove(Spot.of(block));
+    }
+
+    private List<BlockRef> standing() {
+      List<BlockRef> standing = new ArrayList<>();
+      for (BlockRef block : blocks) {
+        if (spots.contains(Spot.of(block))) {
+          standing.add(block);
+        }
+      }
+      return standing;
     }
 
     /** Behind the wall, within {@code depth} blocks of it and no farther to the side than its ends plus one. */

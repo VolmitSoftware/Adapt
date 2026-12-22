@@ -37,6 +37,12 @@ import java.util.Objects;
  */
 @ApiStatus.Experimental
 public abstract class Signature<C extends Signature.Config> extends SimpleAdaptation<C> {
+  /**
+   * The most targets of one use that get an accent of their own, played with the light sound; the activation cue and
+   * sound play once per use whatever the number of targets.
+   */
+  public static final int ACCENT_CAP = 3;
+
   private final MutationSlot slot;
   private final List<MutationTool<?>> tools = new ArrayList<>(1);
   private final List<Id> required = new ArrayList<>(1);
@@ -66,6 +72,14 @@ public abstract class Signature<C extends Signature.Config> extends SimpleAdapta
     return false;
   }
 
+  /**
+   * Whether this ability never plays the pair's activation sounds, hand gesture or lingering tick, because its own
+   * effect is the whole of its feedback or it fires too often to voice each time.
+   */
+  public boolean quietVoice() {
+    return false;
+  }
+
   /** How long after a landed run at {@code level} it waits, in milliseconds; 0 for none. */
   public abstract long cooldownMillis(int level);
 
@@ -82,8 +96,9 @@ public abstract class Signature<C extends Signature.Config> extends SimpleAdapta
    * The action happened: the engine runs the effect for the player if they hold the pair's mutation and this slot's
    * adaptation at an active level, every {@linkplain #requires required} adaptation works for them, it is ready, and
    * (for an effect that {@linkplain #paysOut pays out}) neither {@code farmed} nor a farmed target. Nothing runs while
-   * another mutation effect of the player is running. A landed run starts the cooldown, plays the pair's cue, and for
-   * a lasting outcome the lingering tick.
+   * another mutation effect of the player is running. A landed run starts the cooldown and, unless the outcome is not
+   * {@linkplain Outcome#voiced voiced} or this signature has a {@linkplain #quietVoice quiet voice}, plays the pair's
+   * cue and for a lasting outcome the lingering tick.
    *
    * @return true when the effect ran and landed
    */

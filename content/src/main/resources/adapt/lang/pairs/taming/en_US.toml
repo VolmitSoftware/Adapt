@@ -2,9 +2,10 @@
 
 [mutated.signature.taming.enchanting.first]
 name = "Pet Siphon"
-description = "Creatures in enchanted gear your pets kill drop part of Arcane Siphon's experience as orbs and can drop one of their enchantments as a book."
+description = "Your pets recover Arcane Siphon experience and the strongest enchantment as a book. Enough different enchantments guarantee the book."
 lore1 = "Experience payout"
-lore2 = "Book chance"
+lore2 = "Base book chance"
+lore3 = "Enchantments for a guaranteed book"
 
 [mutated.signature.taming.ranged.third]
 name = "Pack Volley"
@@ -12,15 +13,20 @@ description = "Each kill your pets land makes your next arrows pierce one more m
 lore1 = "Piercing arrows"
 
 [mutated.signature.taming.agility.third]
-name = "Kill Rush"
-description = "When one of your pets lands a kill, you dash forward with a burst of speed to chase the next target behind the pack."
-lore1 = "Speed tier"
-lore2 = "Speed time"
+name = "Pack Line"
+description = "Your Grappling Line carries the pack. Pets near you are thrown after you, land beside where you land and pounce on the nearest hostile, their first bite landing harder on mobs. Hook one of your own pets to reel yourself to it and sprint off."
+usage = "Use your Grappling Line, or hook one of your pets with it"
+lore1 = "Pet pull radius"
+lore2 = "First bite bonus"
+lore3 = "Most pets carried"
 
 [mutated.signature.taming.axes.second]
-name = "Pack Edge"
-description = "When one of your pets lands a kill, your next axe hit cleaves one more creature beside the one you strike."
-lore1 = "Time to strike"
+name = "Bloodied Axe"
+description = "Axe hits on a creature your pets are biting heal those pets and keep its armor shredded. Your Sundering Cleave arc refreshes Battle Bond on every pet within 8 blocks."
+usage = "Hit what your pack is biting with an axe"
+lore1 = "Swing damage healed into the pack"
+lore2 = "Bite window"
+lore3 = "Battle Bond reach"
 
 [mutated.signature.taming.nether.third]
 name = "Pack Harvest"
@@ -35,7 +41,7 @@ lore2 = "Damage returned as pet healing"
 
 [mutated.signature.taming.crafting.second]
 name = "Hunting Spoils"
-description = "Animals your pets kill drop cooked meat, and hide animals now and then drop extra leather, with Craftable Leather."
+description = "When your pets hunt, cooked meat heals every nearby pet once per kill. At full level all raw meat drops cook. Hide animals can drop extra leather."
 lore1 = "Chance meat drops cooked"
 lore2 = "Leather chance"
 
@@ -46,7 +52,7 @@ lore1 = "Most stacks"
 
 [mutated.signature.taming.seaborne.third]
 name = "Drowned Glory"
-description = "When one of your pets lands a kill in water, you gain Dolphin's Grace and Conduit Power."
+description = "A pet kill in water gives you Dolphin's Grace and Conduit Power. Your nearby pets gain Water Breathing and Speed II."
 lore1 = "Effect time"
 
 [mutated.signature.taming.hunter.first]
@@ -57,7 +63,7 @@ lore2 = "Trophy roll chance"
 
 [mutated.signature.taming.ranged.first]
 name = "Llama Artillery"
-description = "Your llamas spit at whatever you shoot or whatever hurts you. The spit carries your Pinning Shot, plus Floaters at level 3."
+description = "Your llamas within 32 blocks come to your side when you fight and spit at whatever you shoot or whatever hurts you. The spit slows, harder with Pinning Shot, and floats with Floaters at level 3."
 lore1 = "Time between spits per llama"
 
 [mutated.signature.taming.swords.first]
@@ -66,14 +72,16 @@ description = "Your pets' bites carry Hamstring and Executioner's Edge: fleeing 
 lore1 = "Slow and bonus damage strength"
 
 [mutated.signature.taming.axes.first]
-name = "Sundering Bite"
-description = "Your pets' bites strip armor as Sundering Cleave stacks, up to part of its cap. A bite on a player holding up a shield knocks the shield out for a few seconds."
-lore1 = "Share of Sundering Cleave's cap"
-lore2 = "Shield knocked out"
+name = "Outrider"
+description = "While you ride a mount you own, axe swings cleave both of its flanks, harder the faster it runs."
+usage = "Swing an axe at a creature while riding your mount"
+lore1 = "Flank length"
+lore2 = "Flank damage share"
+lore3 = "Top speed bonus"
 
 [mutated.signature.taming.tragoul.third]
 name = "Frailty Bite"
-description = "Your pets' bites carry Curse of Frailty, so what they bite is weakened just as an attacker of yours would be. At level 3 it is slowed too."
+description = "Your pets weaken what they bite. Biting a weakened hostile mob heals the pet. At level 3 bites also slow the target."
 lore1 = "Weakness time"
 
 [mutated.signature.taming.unarmed.first]
@@ -101,17 +109,21 @@ lore2 = "Helpful potion time"
 
 [mutated.signature.taming.swords.third]
 name = "Whetted Fangs"
-description = "Sharpen your pets for ten minutes, as Whetstone Ritual sharpens a sword, paid in levels."
-usage = "Sneak + right-click a grindstone with a bone."
+description = "Sharpen the bites of nearby pets for ten minutes with a placed or carried grindstone. Higher ranks cost fewer levels."
+usage = "Sneak and use a bone on a grindstone or in the air with a grindstone in your pack."
 lore1 = "Bite damage"
 lore2 = "Experience level cost"
 no_pet = "No pet nearby"
 levels = "Need {levels} levels"
 
 [mutated.signature.taming.herbalism.third]
-name = "Pet Rations"
-description = "A pet of yours that gets hurt eats a crop from your inventory, and Alpha's regeneration heals it twice as much from that hit."
-lore1 = "Per-pet cooldown"
+name = "Fed for War"
+description = "Food you eat heals the pets near you by twice its hunger value and gives them Strength and Speed. A new meal refreshes the effects, and each pet can be fed again after a short wait."
+usage = "Eat near your pets"
+lore1 = "Heal per hunger point"
+lore2 = "Strength tier"
+lore3 = "Effect length"
+lore4 = "Wait before the same pet is fed again"
 
 [mutated.signature.taming.pickaxe.first]
 name = "Stonebacked Pets"
@@ -125,10 +137,10 @@ description = "While you mine, your nearest wolf growls when a creeper comes clo
 lore1 = "Creeper range"
 
 [mutated.signature.taming.brewing.third]
-name = "Splash Guard Pet"
-description = "A pet near you leaps into a harmful splash potion thrown at you and takes it in your place, as Guardian Instinct takes shots, with the effect cut short on the pet."
-lore1 = "Leaping pet range"
-lore2 = "Effect time cut on the pet"
+name = "Carrier Fangs"
+description = "Your pets' bites spread your harmful potion effects from the bitten creature to the hostile creatures around it, at the same level and the time they have left."
+usage = "Throw a harmful potion, then let the pack fight"
+lore1 = "Creatures infected per bite"
 
 [mutated.signature.taming.enchanting.third]
 name = "Warded Guardian"
@@ -141,9 +153,9 @@ description = "Your pets intercept shots with Guardian Instinct from farther awa
 lore1 = "Extra reach"
 
 [mutated.signature.taming.agility.first]
-name = "Light Footed Pack"
-description = "An arrow aimed at a running pet of yours can miss and nudge it aside, as Cat Reflexes does for you. Guardian Instinct leaps reach you from farther away."
-lore1 = "Miss chance"
+name = "Quickstep Pack"
+description = "Passive: your running pets sidestep arrows at your Untouchable dodge rate and never take falls Untouchable would roll for you. Blood Bond takes a shot for you from farther away, still once a second, and every save or nearby dodge sends you sprinting."
+lore1 = "Share of your dodge chance"
 lore2 = "Intercept reach"
 
 [mutated.signature.taming.excavation.third]
@@ -158,9 +170,10 @@ lore1 = "Invisibility time"
 
 [mutated.signature.taming.blocking.first]
 name = "Living Shields"
-description = "A pet that takes a projectile for you sends it back at the shooter, as Mirror Guard returns a shot, and each save puts durability back on your shield."
-lore1 = "Return speed"
+description = "When a pet takes a shot for you, the shot flies back at the shooter harder than it came and your shield regains durability. A shooter hit twice in 5 seconds is pinned with Slowness III for 1 second."
+lore1 = "Returned shot damage"
 lore2 = "Shield durability restored"
+lore3 = "Pin time"
 
 [mutated.signature.taming.crafting.third]
 name = "Armored Interception"
@@ -168,15 +181,23 @@ description = "A wolf in Masterwork wolf armor that takes a shot for you through
 lore1 = "Armor durability per shot"
 
 [mutated.signature.taming.blocking.second]
-name = "Shield Hound"
-description = "Wolves wearing wolf armor hold their ground like Bastion Stance: hits from the front hurt them less and do not knock them back."
-lore1 = "Less frontal damage"
+name = "Phalanx"
+description = "While your shield is up, pets near you take much less damage and no knockback. Planting your wall pulls the pack behind it."
+usage = "Hold up your shield near your pets"
+lore1 = "Less damage for pets"
+lore2 = "Pet cover radius, in blocks"
+lore3 = "Wall pull radius, in blocks"
 
 [mutated.signature.taming.architect.first]
-name = "Safe Footing"
-description = "When your pet would fall far or step into lava, a tinted glass block forms under it for 10 seconds. Wolves following you along a cliff stop dying at the edge."
-lore1 = "Fall height caught, in blocks"
-lore2 = "Per-pet cooldown"
+name = "Hoofed Road"
+description = "With Road mode on, your bonded mount lays temporary glass under its hooves over gaps, water and lava, and climbs a glass ramp when you look up, up to a height above the ground."
+usage = "Swap hands while riding your bonded mount to turn Road mode on or off"
+lore1 = "Road width, in blocks"
+lore2 = "Glass lasts"
+lore3 = "Road blocks before you need ground"
+lore4 = "Highest above the ground, in blocks"
+road_on = "Road mode on"
+road_off = "Road mode off"
 
 [mutated.signature.taming.kinetics.first]
 name = "Bouncing Pack"
@@ -200,9 +221,11 @@ description = "When Last Breath saves one of your pets, Adrenaline fires for you
 lore1 = "Damage boost time"
 
 [mutated.signature.taming.golemancy.third]
-name = "Last Breath Home"
-description = "When Last Breath saves one of your pets, it is sent to your nearest golem's home instead of beside you, and Golem Mending heals it there."
-lore1 = "Pet healing per second"
+name = "Iron Ward"
+description = "Creatures that hit your pets near one of your golems turn on the golem instead, and hurt pets heal beside your golems."
+usage = "Passive"
+lore1 = "Taunt time"
+lore2 = "Pet healing per second"
 
 [mutated.signature.taming.tragoul.second]
 name = "Bone Collar"
@@ -215,14 +238,19 @@ description = "When Last Breath saves one of your pets, your next bare hand hit 
 lore1 = "Punch damage multiplier"
 
 [mutated.signature.taming.blocking.third]
-name = "Behind the Line"
-description = "Last Breath sets your pet down behind your shield instead of beside you. If you are blocking when it lands, it heals at once."
-lore1 = "Healing while you block"
+name = "Answering Pack"
+description = "Every hit you cancel with Mirror Guard sends your pack leaping at the attacker, biting harder for a few seconds."
+usage = "Parry a hit with your shield"
+lore1 = "Pack radius, in blocks"
+lore2 = "Extra bite damage"
+lore3 = "Pack focus lasts"
 
 [mutated.signature.taming.brewing.second]
-name = "Pain Draught"
-description = "Shared Pain hurts a pet less while it carries a helpful effect."
-lore1 = "Less shared damage"
+name = "Second Pour"
+description = "A helpful splash or lingering potion that touches your pets stays on them. Each kill they make bursts the potion again from the corpse on you and your pets."
+lore1 = "Burst radius"
+lore2 = "Burst length"
+lore3 = "Bursts per throw"
 
 [mutated.signature.taming.chronos.first]
 name = "Pack Debt"
@@ -230,9 +258,12 @@ description = "The share of your damage that Shared Pain puts on your pets is ta
 lore1 = "Most debt per pet (health)"
 
 [mutated.signature.taming.axes.third]
-name = "Bark Shared Pain"
-description = "Damage that Shared Pain would pass to your pets is soaked up by your Bark Hide stacks first, so a stocked woodsman spares his dogs."
-lore1 = "Pet damage soaked per stack"
+name = "Hurled Hound"
+description = "Sneak and throw with an axe while a wolf, cat or fox is beside you: the pet flies instead of the axe, lands with a ground smash and bites hard."
+usage = "Sneak + left-click the air with an axe beside your pet"
+lore1 = "Throw range"
+lore2 = "Smash damage share"
+lore3 = "Cooldown"
 
 [mutated.signature.taming.kinetics.second]
 name = "Catapult Recall"
@@ -252,28 +283,33 @@ description = "While you meditate, your pets nearby gain absorption with you."
 lore1 = "Absorption shared"
 
 [mutated.signature.taming.architect.third]
-name = "Tidy Hounds"
-description = "Your idle wolves fetch the Scaffolder refunds and Mason's Eraser overflow that fall while you build and bring them back to you."
-lore1 = "Fetch reach"
+name = "Pack Pen"
+description = "With Pen on send turned on, a whistle send at a mob raises a glass pen around it and the pets you sent, keeping the rest out. Penned pets take less damage from it."
+usage = "Turn on Pen on send in the whistle's menu, then send your pack at a mob"
+lore1 = "Pen lasts"
+lore2 = "Less damage to penned pets"
+lore3 = "Cooldown"
+pen_on = "Pen on send: on"
+pen_off = "Pen on send: off"
 
 [mutated.signature.taming.enchanting.second]
 name = "Orb Fetch"
-description = "Experience orbs out of your reach are picked up by your idle wolves and carried back to you."
+description = "Idle wolves carry distant experience orbs to you. Stand a wolf up empty-handed to send it for an orb immediately."
 lore1 = "Fetch reach"
 
 [mutated.signature.taming.ranged.second]
 name = "Arrow Hounds"
-description = "Idle wolves fetch your arrows that missed and bring them back."
+description = "Idle wolves retrieve missed arrows. Stand a wolf up empty-handed to send it for your arrow immediately."
 lore1 = "Fetch reach"
 
 [mutated.signature.taming.rift.second]
 name = "Void Fetch"
-description = "Drops near you that your wolves fetch go straight into your ender chest instead of being carried back."
+description = "Wolves carry nearby drops into your ender chest. Stand a wolf up empty-handed to send it out immediately."
 lore1 = "Items a minute"
 
 [mutated.signature.taming.excavation.first]
 name = "Truffle Hound"
-description = "Now and then an idle wolf near you paws up a dirt, sand or gravel block, rolls your Treasure Hunter loot and fetches it to you."
+description = "Stand a wolf up empty-handed to dig for treasure in nearby soft ground. Idle wolves also dig on their own."
 lore1 = "Time between digs"
 
 [mutated.signature.taming.hunter.second]
@@ -283,13 +319,13 @@ lore1 = "Farthest kill fetched, in blocks"
 
 [mutated.signature.taming.discovery.second]
 name = "Relic Hound"
-description = "An idle wolf of yours sniffs out suspicious sand and gravel nearby, digs it up, and brings you what Archaeologist would have found."
+description = "Stand a wolf up empty-handed to search for buried relics immediately. Idle wolves also search on their own and leave the relic for your brush."
 lore1 = "Sniff radius"
 lore2 = "Time between digs"
 
 [mutated.signature.taming.nether.second]
 name = "Lava Fetch"
-description = "Your idle wolves wade into lava for a dropped item and bring it back, safe from the heat while they do. An item they go for does not burn."
+description = "Wolves can cross lava to rescue burning drops. Stand a wolf up empty-handed to search immediately. Fire protection on a drop lasts only during the rescue."
 lore1 = "Fetch reach"
 
 [mutated.signature.taming.stealth.second]
@@ -311,9 +347,12 @@ usage = "Sneak-click it with an empty hand to take it all."
 lore1 = "Pack animal reach, in blocks"
 
 [mutated.signature.taming.architect.second]
-name = "Pen Breeding"
-description = "Animals you tame or breed inside a fenced pen you built get a stronger Stable Hand bias."
-lore1 = "Stable Hand bonus multiplier"
+name = "Home Guard"
+description = "Your guard pets watch a much wider ground and keep your aura while you are away. Near a guard, containers and signs you placed survive explosions and other blocks you placed are rebuilt."
+usage = "Set a pet to guard a spot with the Beastmaster's Whistle"
+lore1 = "Guard radius, in blocks"
+lore2 = "Guard spots"
+lore3 = "Blocks rebuilt per spot every 10 minutes"
 
 [mutated.signature.taming.discovery.first]
 name = "Pedigree Breeding"
@@ -321,10 +360,12 @@ description = "When you breed animals, the young take after the best speed, jump
 lore1 = "Gap to better parent closed"
 
 [mutated.signature.taming.agility.second]
-name = "Sure Hooves"
-description = "Mounts you own use Vault and Featherfoot: a fence in their path is cleared in a hop, and they never trample crops or slow in berry bushes or powder snow."
-lore1 = "Tallest wall hopped, in blocks"
-lore2 = "Surfaces crossed"
+name = "Ankle Biters"
+description = "A Slipstream slide trips the hostile creatures it passes. Your pets leap at the nearest tripped creature and their next bite lands much harder."
+usage = "Slide through creatures with your pets nearby"
+lore1 = "Trip time"
+lore2 = "Next bite bonus"
+lore3 = "Creatures tripped per slide"
 
 [mutated.signature.taming.discovery.third]
 name = "Scout Mount"
@@ -333,20 +374,26 @@ lore1 = "Mount Speed level cap"
 
 [mutated.signature.taming.golemancy.second]
 name = "Iron Steed"
-description = "Ride your iron golems. They walk where you look, slower than a horse, Mounted Tactics' damage applies from its back, and it fights what you hit."
-usage = "Click an iron golem you own with a saddle."
+description = "Ride a saddled iron golem you own. Steer it directly at horse speed, and it throws creatures it runs into."
+usage = "Right-click your iron golem with a saddle"
 lore1 = "Speed as a share of a horse's"
+lore2 = "Trample time per creature"
 
 [mutated.signature.taming.herbalism.first]
-name = "Pasture Watch"
-description = "Each of your sitting pets runs a small Wildgrowth pulse of its own around it, and no pet of yours tramples farmland. Sit a wolf in each field to keep it growing."
-lore1 = "Growth radius around each pet"
-lore2 = "Sitting pets that grow crops"
+name = "Full Bellies"
+description = "Part of the damage your pets take within reach comes out of your food and saturation instead, using Iron Stomach's absorb. It stops when your food would fall below the floor, so you can still sprint."
+usage = "Passive"
+lore1 = "Share of a pet's hit paid from your food"
+lore2 = "Reach around you in blocks"
+lore3 = "Food you keep"
 
 [mutated.signature.taming.herbalism.second]
-name = "Reaping Ride"
-description = "Riding one of your mounts across ripe crops harvests and replants them as you pass, with Harvest & Replant doing the work from the saddle. From level 2 the harvest goes into your inventory with Hoe Drop to Inventory."
-lore1 = "Row width"
+name = "Grazing Herd"
+description = "Each Wildgrowth pulse ages baby animals in its reach and shortens the breeding wait of adults. Animals bred inside your Wildgrowth aura can come with a twin. Other players' tamed animals are skipped, and nothing happens in a crowded herd."
+usage = "Passive"
+lore1 = "Seconds each pulse ages animals"
+lore2 = "Chance of twins"
+lore3 = "Animals that stop it"
 
 [mutated.signature.taming.nether.first]
 name = "Hoglin Tamer"

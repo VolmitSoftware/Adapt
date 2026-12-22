@@ -1,16 +1,20 @@
 package art.arcane.adapt.content.mutation.pairs.taming;
 
-import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
+import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxAttach;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
+import art.arcane.adapt.api.fx.FxKind;
+import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Outcome;
-import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
-import art.arcane.adapt.api.viewer.LayerSpec;
-import art.arcane.adapt.content.adaptation.blocking.GuardFx;
 import art.arcane.adapt.content.adaptation.taming.TamingFetch;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.content.skill.TamingDeclarations;
@@ -18,18 +22,13 @@ import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.ExperienceOrbRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
-import art.arcane.adapt.platform.event.EventPriority;
-import art.arcane.adapt.platform.event.Handle;
-import art.arcane.adapt.platform.event.player.PlayerQuitEvent;
-import art.arcane.adapt.platform.event.world.ChunkEntitiesEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import java.util.UUID;
 
 /** Taming leading Enchanting, second ability: experience orbs out of your reach are carried back to you by idle wolves. */
-public final class OrbFetch extends PairAbility<OrbFetch.Config> {
-  private final WolfErrands errands = new WolfErrands();
+public final class OrbFetch extends WolfErrandAbility<OrbFetch.Config> {
 
   public OrbFetch(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("experience_bottle"));
@@ -45,37 +44,6 @@ public final class OrbFetch extends PairAbility<OrbFetch.Config> {
   @Override
   public boolean paysOut() {
     return true;
-  }
-
-  @Override
-  protected boolean usesLearnerBoundTicking() {
-    return true;
-  }
-
-  @Override
-  public void unregister() {
-    errands.clear();
-    super.unregister();
-  }
-
-  @Override
-  public void onTick() {
-    for (PlayerProfile data : learnedCandidates(System.currentTimeMillis())) {
-      PlayerRef player = data.player();
-      if (player != null) {
-        AdaptApi.scheduler().runEntity(player, () -> fire(player, null, player.location(), false));
-      }
-    }
-  }
-
-  @Handle(priority = EventPriority.MONITOR)
-  public void on(ChunkEntitiesEvent e) {
-    errands.on(e);
-  }
-
-  @Handle
-  public void on(PlayerQuitEvent e) {
-    errands.abort(e.player().uuid());
   }
 
   @Override
@@ -95,7 +63,7 @@ public final class OrbFetch extends PairAbility<OrbFetch.Config> {
           || orb.location().distanceSquared(player.location()) <= floor) {
         continue;
       }
-      MobRef wolf = errands.idleWolf(player, reach, orb.location(), (MobRef candidate) -> true);
+      MobRef wolf = availableWolf(player, reach, orb.location(), (MobRef candidate) -> true);
       if (wolf != null && errands.send(player, wolf, orb.location(), orb.uuid(), getConfig().walkSpeed, getConfig().tripMillis,
           (MobRef carrier) -> take(orb))) {
         sent++;
@@ -104,31 +72,39 @@ public final class OrbFetch extends PairAbility<OrbFetch.Config> {
     return sent > 0 ? Outcome.INSTANT : Outcome.MISSED;
   }
 
-  private static WolfErrands.Load take(ExperienceOrbRef orb) {
+  private WolfErrands.Load take(ExperienceOrbRef orb) {
     if (!orb.isValid() || orb.isDead() || orb.experience() <= 0) {
       return null;
     }
     int points = orb.experience() * Math.max(1, orb.count());
     orb.remove();
     return new WolfErrands.Load() {
+      private FxAttach carried = FxAttach.NONE;
+
       @Override
       public void deliver(PlayerRef owner, MobRef wolf) {
+        carried.end();
         owner.giveExp(points);
+        cue(DosedBite.mouth(wolf), new FxCue(TamingDeclarations.CUE_ORB_DELIVER, FxArgs.builder().entity("to", owner.uuid())
+                .vector("direction", wolf.location().direction()).build()), FxPriority.AMBIENT, FxKind.AESTHETIC, owner,
+            (FxEmitter fallback) -> fallback.only(owner).sound(Sounds.ENTITY_EXPERIENCE_ORB_PICKUP, 0.5F, 1F));
       }
 
       @Override
       public void drop(Loc at, UUID ownerId) {
+        carried.end();
         at.world().spawnExperience(at.position(), points);
       }
 
       @Override
       public void show(MobRef wolf) {
-        GuardFx.layer(wolf, LayerSpec.of(TamingDeclarations.LAYER_ORBS).value(Math.min(points, 64)));
+        carried = Fx.attach(OrbFetch.this, wolf, new FxCue(TamingDeclarations.CUE_ORB_CARRY,
+            FxArgs.builder().integer("points", points).build()), FxKind.AESTHETIC, null);
       }
     };
   }
 
-  @ConfigDescription("Idle wolves carry experience orbs out of your reach back to you.")
+  @ConfigDescription("Idle wolves carry distant experience orbs to you. Stand a wolf up empty-handed to send it for an orb immediately.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Reach of the fetch at levels 1, 2 and 3, in blocks.", impact = "Higher values fetch orbs from farther.")
     double[] reachByLevel = {8D, 12D, 16D};

@@ -40,6 +40,28 @@ class LapisSeamTest {
   private static final Id LAPIS = Id.minecraft("lapis_lazuli");
 
   @Test
+  void aPlayerPlacedLapisBlockCannotMintEnchantmentCredit() {
+    bench.ability("enchanting", "pickaxe", AbilitySlot.THIRD, 3);
+    bench.world.set(0, SignatureBench.Y - 1, 2, "lapis_block");
+    ItemEntityRef drop = bench.world.createItemEntity(new Vec3(0.5D, SignatureBench.Y, 2.5D), new FakeItem(LAPIS, 9));
+    bench.adapt.post(new BlockDropItemEvent(bench.player, bench.world.blockAt(0, SignatureBench.Y - 1, 2),
+        bench.world.blockAt(0, SignatureBench.Y - 1, 2).state(), List.of(drop)));
+    Moves.enchant(bench, FakeItem.tool("iron_pickaxe", 250), 2, 3, Map.of(Id.minecraft("efficiency"), 3));
+    assertThat(inventoryLapis()).isZero();
+  }
+
+  @Test
+  void usingTheLastMinedStonePaysExperienceOnlyOnce() {
+    bench.ability("enchanting", "pickaxe", AbilitySlot.THIRD, 3);
+    mineLapis(1);
+    int before = bench.player.totalExperience();
+    Moves.enchant(bench, FakeItem.tool("iron_pickaxe", 250), 2, 3, Map.of(Id.minecraft("efficiency"), 3));
+    Moves.enchant(bench, FakeItem.tool("iron_pickaxe", 250), 2, 3, Map.of(Id.minecraft("efficiency"), 3));
+    assertThat(bench.player.totalExperience()).isEqualTo(before + 6);
+    assertThat(inventoryLapis()).isOne();
+  }
+
+  @Test
   void anEnchantHandsBackOneMinedLapisAtTheFirstLevel() {
     bench.ability("enchanting", "pickaxe", AbilitySlot.THIRD, 1);
     assertThat(bench.handler("enchanting", "pickaxe", AbilitySlot.THIRD, LapisSeam.class)).isNotNull();

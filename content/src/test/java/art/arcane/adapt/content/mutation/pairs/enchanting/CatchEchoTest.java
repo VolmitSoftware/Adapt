@@ -37,12 +37,12 @@ class CatchEchoTest {
   private static final Id SHARPNESS = Id.minecraft("sharpness");
 
   @Test
-  void sevenCatchesRaiseTheBookAtTheFirstLevel() {
+  void fiveCatchesRaiseTheBookAtTheFirstLevel() {
     bench.ability("enchanting", "seaborne", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("enchanting", "seaborne", AbilitySlot.SECOND, CatchEcho.class)).isNotNull();
     bench.player.holding(Moves.book("sharpness", 1));
 
-    fish(PlayerFishEvent.State.CAUGHT_FISH, 6);
+    fish(PlayerFishEvent.State.CAUGHT_FISH, 4);
     assertThat(level()).isEqualTo(1);
     fish(PlayerFishEvent.State.CAUGHT_FISH, 1);
 
@@ -50,11 +50,11 @@ class CatchEchoTest {
   }
 
   @Test
-  void theTopLevelNeedsFourCatches() {
+  void theTopLevelNeedsThreeCatches() {
     bench.ability("enchanting", "seaborne", AbilitySlot.SECOND, 3);
     bench.player.holding(Moves.book("sharpness", 1));
 
-    fish(PlayerFishEvent.State.CAUGHT_FISH, 4);
+    fish(PlayerFishEvent.State.CAUGHT_FISH, 3);
 
     assertThat(level()).isEqualTo(2);
   }

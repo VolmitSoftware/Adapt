@@ -1,0 +1,39 @@
+package art.arcane.adapt.content.mutation.pairs.nether;
+
+import art.arcane.adapt.content.adaptation.chronos.upgraded.FrozenMoment;
+import art.arcane.adapt.content.mutation.signature.SignatureBench;
+import art.arcane.adapt.platform.entity.Hand;
+import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
+import art.arcane.adapt.platform.event.player.InteractAction;
+import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.event.player.UseResult;
+import art.arcane.adapt.platform.value.BlockFace;
+import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.testkit.FakeItem;
+import art.arcane.adapt.testkit.FakeProjectile;
+
+/** Opens a Frozen Moment field for the bench player, the way a thrown amethyst shard does. */
+final class ChronosFieldBench {
+  private static final Id AMETHYST_SHARD = Id.minecraft("amethyst_shard");
+
+  private ChronosFieldBench() {
+  }
+
+  /** Throws a shard that lands at {@code x, y, z} and opens a field there. */
+  static void cast(SignatureBench bench, double x, double y, double z) {
+    bench.upgrade("chronos", FrozenMoment.class, 1);
+    boolean sneaking = bench.player.isSneaking();
+    bench.player.setSneaking(true);
+    bench.player.holding(new FakeItem(AMETHYST_SHARD, 4));
+    bench.adapt.post(new PlayerInteractEvent(bench.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        bench.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+    FakeProjectile shard = bench.player.launched().getLast();
+    shard.teleport(new Loc(bench.world, x, y, z), TeleportCause.PLUGIN);
+    bench.world.set((int) Math.floor(x), (int) Math.floor(y) - 1, (int) Math.floor(z), "stone");
+    bench.adapt.post(new ProjectileHitEvent(shard, null,
+        bench.world.blockAt((int) Math.floor(x), (int) Math.floor(y) - 1, (int) Math.floor(z)), BlockFace.UP));
+    bench.player.setSneaking(sneaking);
+  }
+}

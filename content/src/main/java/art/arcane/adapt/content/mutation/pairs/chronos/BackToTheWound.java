@@ -17,11 +17,12 @@ import art.arcane.adapt.content.adaptation.chronos.ChronosCues;
 import art.arcane.adapt.content.adaptation.chronos.ChronosFidelity;
 import art.arcane.adapt.content.adaptation.hunter.upgraded.StalkersTrail;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
+import art.arcane.adapt.content.mutation.pairs.SafeTeleport;
+import art.arcane.adapt.content.mutation.pairs.TargetRules;
 import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
-import art.arcane.adapt.platform.entity.TeleportCause;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
@@ -63,7 +64,9 @@ public final class BackToTheWound extends PairAbility<BackToTheWound.Config> {
   public void on(EntityDamageByEntityEvent e) {
     PlayerRef hunter = e.damager() instanceof PlayerRef direct ? direct
         : e.damager() instanceof ProjectileRef shot && shot.shooter() instanceof PlayerRef archer ? archer : null;
-    if (hunter == null || !(e.entity() instanceof LivingRef prey) || prey instanceof PlayerRef || getActiveLevel(hunter) <= 0) {
+    if (e.isCancelled() || e.finalDamage() <= 0D || hunter == null || !(e.entity() instanceof LivingRef prey)
+        || prey instanceof PlayerRef || getActiveLevel(hunter) <= 0 || TargetRules.claimed(prey)
+        || TargetRules.isBoss(prey)) {
       return;
     }
     long now = System.currentTimeMillis();
@@ -112,34 +115,32 @@ public final class BackToTheWound extends PairAbility<BackToTheWound.Config> {
     PlayerRef player = use.player();
     Wound wound = prey == null ? null : wounds.get(prey.uuid());
     double range = byLevel(getConfig().rangeByLevel, use.level());
-    if (wound == null || wound.pulled() || !wound.hunter().equals(player.uuid())
+    if (wound == null || !AdaptApi.scheduler().owns(prey) || wound.pulled() || !wound.hunter().equals(player.uuid())
         || System.currentTimeMillis() - wound.when() > KEEP_MILLIS || !prey.location().sameWorld(player.location())
         || prey.location().distanceSquared(player.location()) > range * range || !wound.at().sameWorld(prey.location())) {
       return Outcome.MISSED;
     }
-    wounds.put(prey.uuid(), new Wound(wound.hunter(), wound.at(), wound.when(), true));
     Loc from = prey.location().add(0D, prey.height() * 0.5D, 0D);
+    if (!canInteract(player, wound.at()) || !SafeTeleport.moveEntity(this, player, prey, wound.at())) {
+      return Outcome.MISSED;
+    }
+    wounds.put(prey.uuid(), new Wound(wound.hunter(), wound.at(), wound.when(), true));
     Loc to = wound.at().add(0D, prey.height() * 0.5D, 0D);
     MarkPort.current().clearViewerKey(ChronosFidelity.MARKS, "wound-" + prey.uuid(), player.uuid());
     cue(from, new FxCue(CUE, ChronosCues.path(from, to)), FxPriority.TRANSITION, FxKind.AESTHETIC, player, (FxEmitter cueFx) -> {
       ChronosCues.threadRig(this, from, to, player);
       ChronosCues.marksRig(this, wound.at(), FxKind.AESTHETIC, player, 0.9D, 0.5D);
     });
-    AdaptApi.scheduler().runEntity(prey, () -> {
-      if (prey.isValid() && !prey.isDead()) {
-        prey.teleport(wound.at(), TeleportCause.PLUGIN);
-      }
-    });
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("A clock click pulls a mob with a live Stalker's Trail blood trail back to where you wounded it.")
+  @ConfigDescription("Use a clock to pull a fleeing creature on a live blood trail back to the site of its first wound. Each trail can be rewound once. At rank three the clock reaches 48 blocks.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How far the trailed mob may be from you, in blocks, at levels 1, 2 and 3.", impact = "Higher values reach mobs that fled farther.")
-    double[] rangeByLevel = {16D, 24D, 32D};
+    double[] rangeByLevel = {16D, 32D, 48D};
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 25_000L, 20_000L};
+      cooldownMillisByLevel = new long[]{15_000L, 10_000L, 6_000L};
     }
   }
 }

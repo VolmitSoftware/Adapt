@@ -52,9 +52,13 @@ public final class FixtureVersion {
         world.setGameRule(GameRules.KEEP_INVENTORY, true);
         world.setGameRule(GameRules.FALL_DAMAGE, false);
         world.setGameRule(GameRules.SEND_COMMAND_FEEDBACK, false);
+        world.setGameRule(GameRules.SPAWN_PATROLS, false);
+        world.setGameRule(GameRules.SPAWN_WANDERING_TRADERS, false);
+        world.setGameRule(GameRules.SPAWN_PHANTOMS, false);
+        world.setGameRule(GameRules.SPAWN_WARDENS, false);
     }
 
-    public static void resetPlateRules(World world, int randomTickSpeed) {
+    public static void resetDemoRules(World world, int randomTickSpeed) {
         if (!GAME_RULES) {
             world.setGameRule(PaperFallback.gameRule("FALL_DAMAGE"), false);
             world.setGameRule(PaperFallback.gameRule("RANDOM_TICK_SPEED"), randomTickSpeed);

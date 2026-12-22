@@ -74,7 +74,7 @@ public final class GroundRiposte extends PairAbility<GroundRiposte.Config> {
     @ConfigDoc(value = "Upward lift of the throw.", impact = "Higher values toss the attacker higher.")
     double lift = 0.35D;
     @ConfigDoc(value = "How long the attacker is slowed at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep it slow longer.")
-    long[] slowMillisByLevel = {1_000L, 2_000L, 3_000L};
+    long[] slowMillisByLevel = {1800L, 2600L, 4000L};
     @ConfigDoc(value = "Slowness amplifier; 0 is Slowness I.", impact = "Higher values slow it more.")
     int slowAmplifier = 1;
   }

@@ -339,6 +339,54 @@ class GolemStasisTest extends AdaptTestBase {
   }
 
   @Test
+  void packNowSkipsTheChannelAndRefusesAnotherOwnersGolem() {
+    Packable packable = packable();
+    GolemStasis channeling = learned(1);
+
+    assertThat(channeling.packNow(player, packable.handle)).isTrue();
+    verify(channeling, never()).channel(any(), any(), anyInt());
+    verify(registry).deliverPacked(player, packable.packing.packed(), dormantStack);
+
+    when(packable.handle.owner()).thenReturn(UUID.randomUUID());
+    assertThat(channeling.packNow(player, packable.handle)).isFalse();
+    verify(registry, times(1)).pack(any(), any(), anyLong());
+  }
+
+  @Test
+  void packNowRefusesASummonedGolem() {
+    Packable packable = packable();
+    GolemStasis channeling = learned(1);
+    when(packable.handle.summoned()).thenReturn(true);
+
+    assertThat(channeling.packNow(player, packable.handle)).isFalse();
+    verify(registry, never()).pack(any(), any(), anyLong());
+  }
+
+  @Test
+  void awakenAtAwakensInTheCellAndConsumesTheItemOnlyWhenReady() {
+    Awakening awakening = awakening(1, GolemRoster.Status.PACKED);
+    BlockRef cell = mock(BlockRef.class);
+    BlockStateRef open = mock(BlockStateRef.class);
+    when(open.type()).thenReturn(Id.minecraft("air"));
+    when(cell.state()).thenReturn(open);
+    when(world.blockAt(4, 70, -3)).thenReturn(cell);
+    doReturn(false).when(awakening.adaptation).placeAllowed(any(PlayerRef.class), any(Loc.class));
+
+    assertThat(awakening.adaptation.awakenAt(player, awakening.held, new Loc(world, 4.2D, 70D, -2.7D))).isEqualTo(AwakenVerdict.PROTECTED);
+    verify(registry, never()).awaken(any(), any(), any(), any());
+    verify(inventory, never()).setHand(any(), any());
+
+    doReturn(true).when(awakening.adaptation).placeAllowed(any(PlayerRef.class), any(Loc.class));
+
+    assertThat(awakening.adaptation.awakenAt(player, awakening.held, new Loc(world, 4.2D, 70D, -2.7D))).isEqualTo(AwakenVerdict.READY);
+    ArgumentCaptor<Loc> spot = ArgumentCaptor.forClass(Loc.class);
+    verify(registry).awaken(eq(player), spot.capture(), any(), any());
+    assertThat(spot.getValue().x()).isEqualTo(4.5D);
+    assertThat(spot.getValue().z()).isEqualTo(-2.5D);
+    verify(inventory).setHand(Hand.MAIN_HAND, EMPTY);
+  }
+
+  @Test
   void theLevelOneChannelPacksAfterItsDuration() {
     Packable packable = packable();
     GolemStasis learned = learned(1);

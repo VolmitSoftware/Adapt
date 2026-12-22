@@ -142,7 +142,7 @@ class SiftingFistsTest {
   }
 
   @Test
-  void theTopLevelChanceIsFourPercent() {
-    assertThat(learn(3).getConfig().chanceByLevel[2]).isEqualTo(0.04D);
+  void theTopLevelChanceIsThirtyPercent() {
+    assertThat(learn(3).getConfig().chanceByLevel[2]).isEqualTo(0.30D);
   }
 }

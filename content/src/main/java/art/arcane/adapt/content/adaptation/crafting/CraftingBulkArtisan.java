@@ -18,6 +18,9 @@
 
 package art.arcane.adapt.content.adaptation.crafting;
 
+import art.arcane.adapt.api.input.Subscription;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
@@ -70,6 +73,8 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
   public static final PlayerPreference<CommonPreferences.Scale> BATCH = CommonPreferences.scale("batch-limit", Text.key("adapt.crafting.preferences.craftingbulkartisan.batch-limit"));
   public static final PlayerPreference<CraftingPreferences.Reserve> RESERVE = CraftingPreferences.reserve("ingredient-reserve", Text.key("adapt.crafting.preferences.craftingbulkartisan.ingredient-reserve"));
 
+  private static final List<BiConsumer<PlayerRef, ItemRef>> BONUS_LISTENERS = new CopyOnWriteArrayList<>();
+
   private final Map<UUID, PendingBatch> pendingBatches = playerState();
   private final Cooldowns throttle = cooldowns();
   static final int STORAGE_SLOTS = 36;
@@ -114,6 +119,21 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     return batchCap(getConfig().batchCapBase, getConfig().batchCapFactor, getLevelPercent(level));
   }
 
+
+  /**
+   * Called with each stack Bulk Artisan adds to a batch and each stack a Field Workshop Ledger craft makes; the
+   * stack's amount is the items made.
+   */
+  public static Subscription onBonusCraft(BiConsumer<PlayerRef, ItemRef> listener) {
+    BONUS_LISTENERS.add(listener);
+    return () -> BONUS_LISTENERS.remove(listener);
+  }
+
+  static void bonusCrafted(PlayerRef player, ItemRef made) {
+    for (BiConsumer<PlayerRef, ItemRef> listener : BONUS_LISTENERS) {
+      listener.accept(player, made.copy());
+    }
+  }
 
   /** Extra crafts a shift-craft of {@code resultAmount} items may add for the player, as at a crafting table. */
   public int bonusCrafts(PlayerRef p, int resultAmount) {
@@ -222,9 +242,11 @@ public class CraftingBulkArtisan extends SimpleAdaptation<CraftingBulkArtisan.Co
     }
 
     int produced = plan.crafts() * resultAmount;
-    ItemRef give = template.copy();
-    give.setAmount(produced);
+    ItemRef made = template.copy();
+    made.setAmount(produced);
+    ItemRef give = CraftingStations.stamp(p, made);
     handed.addFirst(give);
+    bonusCrafted(p, give);
     for (ItemRef item : handed) {
       for (ItemRef leftover : p.inventory().addItem(item)) {
         if (leftover != null && !leftover.isEmpty() && !leftover.type().isAir() && leftover.amount() > 0) {

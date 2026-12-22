@@ -53,14 +53,14 @@ class BrawlersDraughtTest {
   }
 
   @Test
-  void theTopLevelBrewsStrengthThreeForTwoMinutes() {
+  void theTopLevelBrewsStrengthThreeForThreeMinutes() {
     bench.ability("brewing", "unarmed", AbilitySlot.SECOND, 3);
     BrawlersDraught ability = bench.handler("brewing", "unarmed", AbilitySlot.SECOND, BrawlersDraught.class);
 
     ItemRef draught = finish(ability);
 
     assertThat(draught.data().get(BrawlersDraught.BRAWL_LEVEL)).isEqualTo(3);
-    assertThat(draught.data().get(BrawlersDraught.BRAWL_TICKS)).isEqualTo(2400);
+    assertThat(draught.data().get(BrawlersDraught.BRAWL_TICKS)).isEqualTo(3600);
   }
 
   @Test

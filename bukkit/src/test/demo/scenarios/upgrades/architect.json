@@ -1,20 +1,52 @@
 {
   "adapt:architect/upgrade/master_builder": {
+    "site": "lot",
+    "view": "home",
+    "shot": "pov",
     "set": "architect-lawn",
-    "level": 3,
+    "level": 1,
+    "start": [
+      -3.5,
+      0,
+      0.5,
+      180,
+      20
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill architect 30 player={actor}",
       "adapt set skill brewing 30 player={actor}",
       "adaptqa demo mutate {actor} architect brewing",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3"
+      "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 1"
     ],
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
-      "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 64",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
+      "adapt give architect/chalk/wand amount=1 player={actor}",
+      "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 32",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "execute as {actor} at @s run summon minecraft:marker ~8 ~ ~-3 {Tags:[\"fillEnd\"]}"
     ],
+    "subject": {
+      "point": [
+        0.55,
+        0.97,
+        -1.91
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20,
+        "style": "instant"
+      },
       {
         "verb": "slot",
         "index": 0
@@ -22,448 +54,235 @@
       {
         "verb": "lookAt",
         "offset": [
-          -1.5,
-          -0.02,
-          -1.5
+          -3.5,
+          0.0,
+          -2.5
         ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          2.5,
-          -0.02,
-          -1.5
+        "verb": "approach",
+        "to": [
+          3.5,
+          0,
+          0.5
         ],
-        "ticks": 14
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "use"
+        "stop": 0.1
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.5,
+          4.5,
           0.0,
           -2.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 100
-      },
-      {
-        "verb": "wait",
-        "ticks": 8
+        ]
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 70
-      }
-    ],
-    "maxTicks": 300,
-    "expect": {
-      "visual": "A chalk line is drawn across the lawn, then a sneaking right-click lays stone bricks along it from the off hand."
-    },
-    "assert": [
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:stone_bricks 0",
-        "op": "match",
-        "value": "Found ([0-9]|[1-5][0-9]|6[0-3]) matching",
-        "text": "the chalk fill is paid from the stack of 64 bricks in the off hand"
-      },
-      {
-        "probe": "command",
-        "command": "execute at {actor} if block ~ ~ ~-2 minecraft:stone_bricks",
-        "op": "match",
-        "value": "Test passed",
-        "text": "a brick stands on the drawn guide two blocks ahead"
-      }
-    ]
-  },
-  "adapt:architect/upgrade/skyhook": {
-    "set": "architect-yard",
-    "level": 3,
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill architect 30 player={actor}",
-      "adapt set skill brewing 30 player={actor}",
-      "adaptqa demo mutate {actor} architect brewing",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3"
-    ],
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:paper[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect/tool/masons_template\":\"{}\"}},minecraft:custom_name={text:\"Mason's Template\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true]",
-      "item replace entity {actor} hotbar.1 with minecraft:stone_bricks 8",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
-    ],
-    "prelude": [
-      {
-        "verb": "command",
-        "text": "execute at {actor} run fill ~1 ~ ~-2 ~2 ~1 ~-2 minecraft:stone_bricks"
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "slot",
-        "index": 0
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.5,
-          0.5,
-          -1.01
-        ]
+        "verb": "look",
+        "yaw": 138,
+        "pitch": 14,
+        "style": "instant"
       }
     ],
     "beats": [
       {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
         "verb": "lookAt",
         "offset": [
-          2.5,
-          1.5,
-          -1.01
-        ],
-        "ticks": 10
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -1.5,
-          -0.02,
+          -0.42,
+          0.12,
           -2.5
         ],
-        "ticks": 14
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 14
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 50
-      }
-    ],
-    "maxTicks": 260,
-    "expect": {
-      "visual": "The template copies a two by two patch of bricks between two corner clicks, previews it on the ground, and a second click stamps it."
-    },
-    "assert": [
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:stone_bricks 0",
-        "op": "match",
-        "value": "Found 4 matching",
-        "text": "the stamp copies the four-brick patch and pays four of the eight bricks in the pack"
-      },
-      {
-        "probe": "command",
-        "op": "match",
-        "value": "Test passed",
-        "text": "the stamped wall contains its brick at -2, ~, -3",
-        "command": "execute at {actor} if block ~-2 ~ ~-3 minecraft:stone_bricks"
-      },
-      {
-        "probe": "command",
-        "op": "match",
-        "value": "Test passed",
-        "text": "the stamped wall contains its brick at -2, ~1, -3",
-        "command": "execute at {actor} if block ~-2 ~1 ~-3 minecraft:stone_bricks"
-      },
-      {
-        "probe": "command",
-        "op": "match",
-        "value": "Test passed",
-        "text": "the stamped wall contains its brick at -3, ~, -3",
-        "command": "execute at {actor} if block ~-3 ~ ~-3 minecraft:stone_bricks"
-      },
-      {
-        "probe": "command",
-        "op": "match",
-        "value": "Test passed",
-        "text": "the stamped wall contains its brick at -3, ~1, -3",
-        "command": "execute at {actor} if block ~-3 ~1 ~-3 minecraft:stone_bricks"
-      }
-    ]
-  },
-  "adapt:architect/upgrade/wrecking_hand": {
-    "set": "architect-window",
-    "level": 3,
-    "camera": {
-      "x": 2.5,
-      "y": 2.6,
-      "z": 3.0,
-      "yaw": 156.0,
-      "pitch": 18.0
-    },
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill architect 30 player={actor}",
-      "adapt set skill brewing 30 player={actor}",
-      "adaptqa demo mutate {actor} architect brewing",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 3"
-    ],
-    "pre": [
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-      "execute at {actor} run fill ~-4 ~-1 ~-5 ~4 ~-1 ~3 minecraft:stone",
-      "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~3 ~1 minecraft:air replace minecraft:water",
-      "execute at {actor} run fill ~-3 ~ ~-4 ~3 ~3 ~1 minecraft:air replace minecraft:lava",
-      "execute at {actor} run fill ~-1 ~1 ~-2 ~1 ~1 ~-2 minecraft:air replace minecraft:glass",
-      "execute at {actor} run setblock ~-1 ~ ~-2 minecraft:air"
-    ],
-    "prelude": [
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.5,
-          -1.5
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 24
-      },
-      {
-        "verb": "wait",
-        "ticks": 15
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} as @e[type=minecraft:item,distance=..6,nbt={Item:{id:\"minecraft:glass\"}}] run data get entity @s Pos"
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "forward"
-        ],
-        "ticks": 17
-      },
-      {
-        "verb": "wait",
-        "ticks": 12
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          1.5,
-          0.5,
-          -1.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "attack"
-        ],
-        "ticks": 24
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} as @e[type=minecraft:item,distance=..6,nbt={Item:{id:\"minecraft:glass\"}}] run data get entity @s Pos"
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "forward"
-        ],
+        "aimError": 0.45,
+        "style": "pursuit",
         "ticks": 9
       },
       {
-        "verb": "wait",
-        "ticks": 40
-      }
-    ],
-    "maxTicks": 250,
-    "expect": {
-      "visual": "Two panes of the glass window are broken by hand and drop as glass blocks."
-    },
-    "assert": [
-      {
-        "probe": "snapshot",
-        "path": [
-          "stats",
-          "architect.glass.blocks-recovered"
-        ],
-        "op": "delta>=",
-        "value": 2,
-        "text": "both bare-hand glass breaks recover the glass block"
-      },
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:glass 0",
-        "op": "match",
-        "value": "Found [2-9] matching",
-        "text": "the recovered glass blocks sit in the inventory"
-      }
-    ]
-  },
-  "adapt:architect/upgrade/master_builder#overcharge": {
-    "set": "architect-lawn",
-    "level": 3,
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill architect 30 player={actor}",
-      "adapt set skill ranged 30 player={actor}",
-      "adaptqa demo mutate {actor} architect ranged",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
-      "adaptqa demo config {actor} adapt:architect/upgrade/master_builder fillBlocksLevel3 2"
-    ],
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
-      "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 64",
-      "give {actor} minecraft:arrow 5",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
-    ],
-    "prelude": [
-      {
-        "verb": "slot",
-        "index": 0
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          -1.5,
-          -0.02,
-          -1.5
-        ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "click",
-        "key": "attack"
-      },
-      {
-        "verb": "wait",
-        "ticks": 8
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          2.5,
-          -0.02,
-          -1.5
-        ],
-        "ticks": 14
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "lookAt",
-        "offset": [
-          0.5,
-          0.0,
-          -2.5
-        ],
-        "ticks": 12
-      },
-      {
-        "verb": "wait",
-        "ticks": 40
+        "verb": "idle",
+        "ticks": 5
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 100
+        "ticks": 42
       },
       {
-        "verb": "wait",
+        "verb": "lookAt",
+        "offset": [
+          1.52,
+          0,
+          -2.5
+        ],
+        "aimError": 0.4,
+        "style": "pursuit",
+        "ticks": 8
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 13
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 147,
+        "pitch": 18,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=fillEnd,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "one sneaking click lays a brick on every cell of the chalk line, out to the end at the actor's feet; without Master Builder the click only moves the chalk end"
+      }
+    ],
+    "expect": {
+      "visual": "A nine-block chalk line is already marked across the lot for a garden wall; the actor glances down it, sneaks and clicks once with the wand, and stone bricks run along the whole line from the chalk start out to the end at their feet."
+    }
+  },
+  "adapt:architect/upgrade/skyhook": {
+    "site": "lot",
+    "view": "home",
+    "shot": "pov",
+    "set": "architect-yard",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      147,
+      15
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} architect brewing",
+      "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 1"
+    ],
+    "pre": [
+      "adapt give architect/tool/masons_template amount=1 player={actor}",
+      "item replace entity {actor} hotbar.1 with minecraft:oak_fence 6",
+      "item replace entity {actor} hotbar.2 with minecraft:lantern 3",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5",
+      "execute as {actor} at @s run setblock ~-2 ~ ~-3 minecraft:oak_fence",
+      "execute as {actor} at @s run setblock ~-2 ~1 ~-3 minecraft:oak_fence",
+      "execute as {actor} at @s run setblock ~-2 ~2 ~-3 minecraft:lantern",
+      "execute as {actor} at @s run summon minecraft:marker ~2 ~2.5 ~-3 {Tags:[\"stampLamp\"]}"
+    ],
+    "subject": {
+      "point": [
+        2.5,
+        1.5,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          -1.5,
+          1.5,
+          -2.5
+        ]
+      }
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 147,
+        "pitch": 15,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -1.5,
+          2.4,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          2.5,
+          0.0,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
         "ticks": 8
       },
       {
@@ -471,56 +290,247 @@
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 70
+        "verb": "mark",
+        "name": "trigger"
       },
       {
-        "verb": "command",
-        "text": "adaptqa demo config {actor} adapt:architect/upgrade/master_builder fillBlocksLevel3 320"
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          2.5,
+          1.8,
+          -2.5
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "maxTicks": 320,
-    "expect": {
-      "visual": "A sneaking right-click on the chalk line spends an arrow and lays half again as many stone bricks as the fill allows."
-    },
+    "maxTicks": 200,
     "assert": [
       {
         "probe": "command",
-        "command": "clear {actor} minecraft:arrow 0",
-        "op": "match",
-        "value": "Found 4 ",
-        "text": "the overcharge spends one arrow, the Ranged Fuel"
+        "command": "execute at @e[type=minecraft:marker,tag=stampLamp,limit=1] if block ~ ~ ~ minecraft:lantern",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the template copies the lamp post from two corner clicks and stamps a whole second post where the actor points"
+      }
+    ],
+    "expect": {
+      "visual": "Beside the track across the lot the actor taps the foot and the lantern of a fence lamp post with the Mason's Template, points at the turf on the other side of the track, a ghost post appears there, and a second click builds the matching lamp post."
+    }
+  },
+  "adapt:architect/upgrade/wrecking_hand": {
+    "site": "lot",
+    "view": "frame-east",
+    "shot": "pov",
+    "set": "architect-planks",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      1.8,
+      171,
+      4
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adapt set skill brewing 30 player={actor}",
+      "adaptqa demo mutate {actor} architect brewing",
+      "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 1",
+      "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 1"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:oak_planks 32",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_axe",
+      "item replace entity {actor} hotbar.2 with minecraft:glass 6",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 5"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        2.28,
+        -1.1
+      ]
+    },
+    "interest": [
+      "subject",
+      "hud"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 171,
+        "pitch": 4,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 80
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          1.5,
+          -2.4
+        ],
+        "aimError": 0.6
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 12
+      },
+      {
+        "verb": "look",
+        "yaw": 181,
+        "pitch": -37,
+        "aimError": 0.35
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "idle",
+        "ticks": 15
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 177,
+        "pitch": -7,
+        "aimError": 0.4
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:oak_planks 0",
+        "op": "became",
+        "pattern": "Found 23 matching",
+        "at": "trigger",
+        "text": "the first click placed all nine planks of the new face before the undo"
       },
       {
         "probe": "command",
-        "command": "clear {actor} minecraft:stone_bricks 0",
-        "op": "match",
-        "value": "Found 61 matching",
-        "text": "the fill lays 3 bricks from the off hand, 1.5 times the 2 the fill allows without the overcharge"
+        "command": "clear {actor} minecraft:oak_planks 0",
+        "op": "became",
+        "pattern": "Found 31 matching",
+        "at": "result",
+        "control": true,
+        "text": "the sneaking right-click into the air takes the wand's layer back and returns its eight planks"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "A crouched builder places a full layer of oak planks. They look above the wall and undo the extra planks, leaving the one block they placed by hand."
+    }
   },
-  "adapt:architect/upgrade/skyhook#overcharge": {
-    "set": "architect-yard",
-    "level": 3,
+  "adapt:architect/upgrade/master_builder#overcharge": {
+    "site": "lot",
+    "view": "home",
+    "shot": "pov",
+    "set": "architect-lawn",
+    "level": 1,
+    "start": [
+      -3.5,
+      0,
+      0.5,
+      180,
+      20
+    ],
     "grants": [
       "adapt unmutate all player={actor}",
       "adapt set skill architect 30 player={actor}",
       "adapt set skill ranged 30 player={actor}",
       "adaptqa demo mutate {actor} architect ranged",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
-      "adaptqa demo config {actor} adapt:architect/upgrade/skyhook repeatsAtFirstLevel 0"
+      "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 1",
+      "adaptqa demo config {actor} adapt:architect/upgrade/master_builder fillBlocksLevel1 6"
     ],
     "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
-      "item replace entity {actor} hotbar.1 with minecraft:paper[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect/tool/masons_template\":\"{}\"}}]",
-      "item replace entity {actor} hotbar.2 with minecraft:stone_bricks 8",
-      "give {actor} minecraft:arrow 5",
-      "execute at {actor} run setblock ~2 ~ ~-3 minecraft:stone_bricks",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~"
+      "adapt give architect/chalk/wand amount=1 player={actor}",
+      "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 32",
+      "item replace entity {actor} hotbar.1 with minecraft:bow",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 12",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 5",
+      "execute as {actor} at @s run summon minecraft:marker ~8 ~ ~-3 {Tags:[\"fillEnd\"]}"
     ],
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -2.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
     "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 20,
+        "style": "instant"
+      },
       {
         "verb": "slot",
         "index": 0
@@ -528,45 +538,186 @@
       {
         "verb": "lookAt",
         "offset": [
-          -1.5,
-          -0.02,
-          -1.5
+          -3.5,
+          0.0,
+          -2.5
         ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 8
+        "verb": "approach",
+        "to": [
+          3.5,
+          0,
+          0.5
+        ],
+        "stop": 0.1
       },
       {
         "verb": "lookAt",
         "offset": [
-          2.5,
-          -0.02,
-          -1.5
-        ],
-        "ticks": 14
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
+          4.5,
+          0.0,
+          -2.5
+        ]
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 10
+        "verb": "look",
+        "yaw": 215,
+        "pitch": 14,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -3.5,
+          0.4,
+          -2.5
+        ]
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 30
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          1.5,
+          0.0,
+          -2.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -3.0,
+          0.5,
+          -2.5
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "rig": "a level 1 fill lays 64 blocks, more than the nine-block line; the take caps it at 6 so the overcharge's 9 shows as the line filling to its far end",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=fillEnd,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "the fill reaches the ninth block at the line's far end, half again the six it lays without the overcharge"
+      },
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:arrow 0",
+        "op": "became",
+        "pattern": "Found 4 matching",
+        "at": "result",
+        "control": true,
+        "text": "the overcharge burns one arrow, the Ranged fuel"
+      }
+    ],
+    "expect": {
+      "visual": "A nine-block chalk line runs across the lot; one sneaking click with the wand lays stone bricks along all of it, from the chalk start out to the far end, and an arrow leaves the pack."
+    }
+  },
+  "adapt:architect/upgrade/skyhook#overcharge": {
+    "site": "lot",
+    "view": "home",
+    "shot": "pov",
+    "set": "architect-yard",
+    "level": 1,
+    "start": [
+      -4.5,
+      0,
+      0.5,
+      180,
+      14
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} architect ranged",
+      "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 1"
+    ],
+    "pre": [
+      "adapt give architect/chalk/wand amount=1 player={actor}",
+      "adapt give architect/tool/masons_template amount=1 player={actor}",
+      "item replace entity {actor} hotbar.2 with minecraft:oak_fence 16",
+      "item replace entity {actor} hotbar.3 with minecraft:lantern 8",
+      "item replace entity {actor} hotbar.4 with minecraft:bow",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 5",
+      "execute as {actor} at @s run setblock ~-1.5 ~ ~-1.5 minecraft:oak_fence",
+      "execute as {actor} at @s run setblock ~-1.5 ~1 ~-1.5 minecraft:oak_fence",
+      "execute as {actor} at @s run setblock ~-1.5 ~2 ~-1.5 minecraft:lantern",
+      "execute as {actor} at @s run summon minecraft:marker ~9.5 ~2.5 ~-2.5 {Tags:[\"rowEnd\"]}"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        1.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 200,
+        "pitch": 14,
+        "style": "instant"
       },
       {
         "verb": "slot",
@@ -575,118 +726,27 @@
       {
         "verb": "lookAt",
         "offset": [
-          2.5,
-          0.98,
-          -2.5
-        ],
-        "ticks": 10
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
+          -5.5,
+          0.5,
+          -0.5
+        ]
       },
       {
         "verb": "click",
         "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "click",
-        "key": "use"
-      },
-      {
-        "verb": "wait",
-        "ticks": 10
       },
       {
         "verb": "lookAt",
         "offset": [
-          0.5,
-          -0.02,
-          1.5
-        ],
-        "ticks": 10
-      },
-      {
-        "verb": "press",
-        "hold": [
-          "sneak"
-        ],
-        "ticks": 30
-      },
-      {
-        "verb": "wait",
-        "ticks": 4
+          -5.5,
+          2.4,
+          -0.5
+        ]
       },
       {
         "verb": "click",
         "key": "use"
       },
-      {
-        "verb": "wait",
-        "ticks": 40
-      },
-      {
-        "verb": "command",
-        "text": "adaptqa demo config {actor} adapt:architect/upgrade/skyhook repeatsAtFirstLevel 4"
-      }
-    ],
-    "maxTicks": 260,
-    "expect": {
-      "visual": "The template copies one brick, and a sneaking right-click repeats it along the chalk line twice instead of once, spending an arrow."
-    },
-    "assert": [
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:arrow 0",
-        "op": "match",
-        "value": "Found 4 ",
-        "text": "the overcharge spends one arrow, the Ranged Fuel"
-      },
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:stone_bricks 0",
-        "op": "match",
-        "value": "Found 6 matching",
-        "text": "the repeat stamps 2 bricks from the pack of 8, where 1 stamp is all it allows without the overcharge"
-      },
-      {
-        "probe": "command",
-        "command": "execute at {actor} if block ~ ~ ~-2 minecraft:stone_bricks",
-        "op": "match",
-        "value": "Test passed",
-        "text": "the second stamp, two blocks along the guide, stands on the line"
-      }
-    ]
-  },
-  "adapt:architect/upgrade/wrecking_hand#overcharge": {
-    "set": "architect-yard",
-    "level": 3,
-    "grants": [
-      "adapt unmutate all player={actor}",
-      "adapt set skill architect 30 player={actor}",
-      "adapt set skill ranged 30 player={actor}",
-      "adaptqa demo mutate {actor} architect ranged",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/master_builder 3",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 3",
-      "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 3",
-      "adaptqa demo config {actor} adapt:architect/upgrade/wrecking_hand replaceBlocksLevel3 2"
-    ],
-    "pre": [
-      "item replace entity {actor} hotbar.0 with minecraft:stick[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect_chalk_tool\":\"straightedge\"}},minecraft:custom_name={text:\"Chalk Straightedge\",color:\"aqua\",italic:false},minecraft:enchantment_glint_override=true,minecraft:max_stack_size=1]",
-      "item replace entity {actor} hotbar.1 with minecraft:paper[minecraft:custom_data={PublicBukkitValues:{\"adapt:architect/tool/masons_template\":'{\"replace\":true}'}}]",
-      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
-      "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 64",
-      "give {actor} minecraft:arrow 5",
-      "execute at {actor} run tp @e[type=!minecraft:player,type=!minecraft:item,distance=..96] ~ -200 ~",
-      "execute at {actor} run fill ~-3 ~-1 ~-3 ~3 ~-1 ~-1 minecraft:stone",
-      "execute at {actor} run fill ~-3 ~ ~-3 ~3 ~2 ~-1 minecraft:air",
-      "scoreboard objectives add wreckProof dummy"
-    ],
-    "prelude": [
       {
         "verb": "slot",
         "index": 0
@@ -694,149 +754,342 @@
       {
         "verb": "lookAt",
         "offset": [
-          -1.5,
-          -0.1,
+          -4.5,
+          0.0,
           -1.5
         ]
-      }
-    ],
-    "beats": [
-      {
-        "verb": "wait",
-        "ticks": 10
       },
       {
         "verb": "click",
         "key": "attack"
       },
       {
-        "verb": "wait",
-        "ticks": 8
+        "verb": "approach",
+        "to": [
+          4.5,
+          0,
+          0.5
+        ],
+        "stop": 0.1
       },
       {
         "verb": "lookAt",
         "offset": [
-          2.5,
-          -0.1,
+          5.5,
+          0.0,
           -1.5
-        ],
-        "ticks": 14
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
+        ]
       },
       {
         "verb": "click",
         "key": "use"
       },
       {
-        "verb": "wait",
-        "ticks": 10
-      },
-      {
-        "verb": "command",
-        "text": "data get entity {actor} Inventory[{Slot:0b}].components"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} run fill ~-2 ~ ~-2 ~2 ~ ~-2 minecraft:stone"
-      },
-      {
-        "verb": "wait",
-        "ticks": 6
-      },
-      {
         "verb": "slot",
-        "index": 2
+        "index": 1
       },
+      {
+        "verb": "look",
+        "yaw": 220,
+        "pitch": 12,
+        "style": "instant"
+      }
+    ],
+    "beats": [
       {
         "verb": "lookAt",
         "offset": [
-          0.5,
-          0.5,
+          -4.5,
+          0.6,
           -1.5
         ],
-        "ticks": 10
+        "ticks": 8,
+        "style": "pursuit"
       },
       {
         "verb": "press",
         "hold": [
           "sneak"
         ],
-        "ticks": 30
+        "ticks": 46
       },
       {
-        "verb": "wait",
-        "ticks": 4
-      },
-      {
-        "verb": "keys",
-        "hold": [
-          "sneak",
-          "attack"
+        "verb": "lookAt",
+        "offset": [
+          3.5,
+          0.0,
+          -0.5
         ],
+        "aimError": 1,
+        "ticks": 11,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -2.5,
+          1.5,
+          -1.5
+        ],
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
         "ticks": 3
       },
       {
-        "verb": "wait",
-        "ticks": 40
-      },
-      {
-        "verb": "command",
-        "text": "adaptqa demo config {actor} adapt:architect/upgrade/wrecking_hand replaceBlocksLevel3 320"
-      },
-      {
-        "verb": "command",
-        "text": "scoreboard players set #bricks wreckProof 0"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} if block ~-2 ~ ~-2 minecraft:stone_bricks run scoreboard players add #bricks wreckProof 1"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} if block ~-1 ~ ~-2 minecraft:stone_bricks run scoreboard players add #bricks wreckProof 1"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} if block ~0 ~ ~-2 minecraft:stone_bricks run scoreboard players add #bricks wreckProof 1"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} if block ~1 ~ ~-2 minecraft:stone_bricks run scoreboard players add #bricks wreckProof 1"
-      },
-      {
-        "verb": "command",
-        "text": "execute at {actor} if block ~2 ~ ~-2 minecraft:stone_bricks run scoreboard players add #bricks wreckProof 1"
+        "verb": "mark",
+        "name": "settled"
       }
     ],
-    "maxTicks": 240,
-    "expect": {
-      "visual": "A sneaking pickaxe tap on a stone row that lies on the chalk line swaps three of its blocks for stone bricks, spending an arrow."
-    },
+    "maxTicks": 200,
     "assert": [
       {
         "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=rowEnd,limit=1] if block ~ ~ ~ minecraft:lantern",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "one sneaking click repeats the copied lamp post six times along the chalk line, the sixth at its far end; a repeat lays four without the overcharge"
+      },
+      {
+        "probe": "command",
         "command": "clear {actor} minecraft:arrow 0",
-        "op": "match",
-        "value": "Found 4 ",
-        "text": "the overcharge spends one arrow, the Ranged Fuel"
-      },
-      {
-        "probe": "command",
-        "command": "clear {actor} minecraft:stone_bricks 0",
-        "op": "match",
-        "value": "Found 61 matching",
-        "text": "the replace swaps 3 stones for bricks from the off hand, 1.5 times the 2 it allows without the overcharge"
-      },
-      {
-        "probe": "command",
-        "command": "execute if score #bricks wreckProof matches 3",
-        "op": "match",
-        "value": "Test passed",
-        "text": "three stones on the drawn guide became stone bricks"
+        "op": "became",
+        "pattern": "Found 4 matching",
+        "at": "result",
+        "control": true,
+        "text": "the overcharge burns one arrow, the Ranged fuel"
       }
-    ]
+    ],
+    "expect": {
+      "visual": "With a lamp post copied into the template and an eleven-block chalk line along the track, one sneaking click raises a row of six matching lamp posts two blocks apart down the line, and an arrow leaves the pack."
+    }
+  },
+  "adapt:architect/upgrade/wrecking_hand#overcharge": {
+    "site": "lot",
+    "view": "home",
+    "shot": "pov",
+    "set": "architect-lawn",
+    "level": 1,
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      20
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill architect 30 player={actor}",
+      "adapt set skill ranged 30 player={actor}",
+      "adaptqa demo mutate {actor} architect ranged",
+      "adaptqa demo learn {actor} adapt:architect/upgrade/skyhook 1",
+      "adaptqa demo learn {actor} adapt:architect/upgrade/wrecking_hand 1",
+      "adaptqa demo config {actor} adapt:architect/upgrade/wrecking_hand replaceBlocksLevel1 4"
+    ],
+    "rig": "a level 1 replace swaps 64 blocks, more than the seven-block row; the take caps it at 4 so the overcharge's 6 shows on the row",
+    "pre": [
+      "adapt give architect/chalk/wand amount=1 player={actor}",
+      "adapt give architect/tool/masons_template amount=1 player={actor}",
+      "item replace entity {actor} hotbar.2 with minecraft:iron_pickaxe",
+      "item replace entity {actor} hotbar.3 with minecraft:bow",
+      "item replace entity {actor} weapon.offhand with minecraft:stone_bricks 32",
+      "item replace entity {actor} inventory.0 with minecraft:arrow 5",
+      "execute as {actor} at @s run summon minecraft:marker ~1.5 ~ ~-2.5 {Tags:[\"swapSix\"]}"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.5,
+        -1.5
+      ]
+    },
+    "interest": [
+      "subject"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 25,
+        "style": "instant"
+      },
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -2.5,
+          0.0,
+          -1.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          3.5,
+          0.0,
+          -1.5
+        ]
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "command",
+        "text": "execute as {actor} at @s run fill ~-3.5 ~ ~-2.5 ~2.5 ~ ~-2.5 minecraft:cobblestone"
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "tap",
+        "key": "swapHands"
+      },
+      {
+        "verb": "slot",
+        "index": 2
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 18,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "lookAt",
+        "offset": [
+          -2.5,
+          0.5,
+          -1.5
+        ],
+        "ticks": 8,
+        "style": "pursuit"
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 64
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.5,
+          -1.4
+        ],
+        "aimError": 1,
+        "ticks": 11,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 2
+      },
+      {
+        "verb": "click",
+        "key": "attack"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          2.5,
+          0.6,
+          -1.6
+        ],
+        "ticks": 10,
+        "style": "pursuit"
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=swapSix,limit=1] if block ~ ~ ~ minecraft:stone_bricks",
+        "op": "became",
+        "pattern": "Test passed",
+        "at": "result",
+        "control": true,
+        "text": "one sneaking tap swaps the sixth cobblestone along the chalk line for brick; without the overcharge the swap stops at four"
+      },
+      {
+        "probe": "command",
+        "command": "clear {actor} minecraft:arrow 0",
+        "op": "became",
+        "pattern": "Found 4 matching",
+        "at": "result",
+        "control": true,
+        "text": "the overcharge burns one arrow, the Ranged fuel"
+      }
+    ],
+    "expect": {
+      "visual": "A cobblestone footing lies along a chalk line on the lot; the actor sneak-taps it with a pickaxe and six of its seven blocks turn to stone brick down the row while an arrow leaves the pack."
+    }
   }
 }

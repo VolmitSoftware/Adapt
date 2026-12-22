@@ -117,17 +117,19 @@ The comparison uses separate runs of the same route. The plain and locally loade
 ## Finding an effect
 
 - [Abilities](abilities.tsv) lists 335 adaptations, 72 upgrades, the 1,656 ordered mutation slots, 70 mastery groups and 24 Masterworks. Each row names the implementing class. The order of the parent skills matters.
-- [Cues](cues.tsv) maps 1,952 coded cues and 53 data definitions to the client implementation. Omit the `adapt:` namespace when searching. A coded renderer takes precedence over a resource definition. The table marks sound-only cues as `sound` and deliberately empty ones as `quiet`.
+- [Cues](cues.tsv) maps 2,379 coded cues and 43 data definitions to the client implementation. Two cues have both versions, for 2,420 distinct entries. Omit the `adapt:` namespace when searching. A coded renderer takes precedence over a resource definition. The table marks sound-only cues as `sound` and deliberately empty ones as `quiet`. A `cue` fades its last surfaces out when it stops, a `hard` cue stops on its last tick, and a `timed` cue runs for the `ticks` the server sends.
 - [Helpers](helpers.tsv) locates additional presentation code in the content module, including skill-specific fallback effects.
 
 Run `python3 adapters/tools/animation-index.py` after changing registrations. Use `--check` to compare with the checked-in tables. The generator checks all three slots of every ordered pair. It excludes comments, imports and strings when looking for calls, and records matching literal cue IDs separately. The feedback column gives one place to start reading. An indirect row can use a parent class or another gameplay object. The check fails if it cannot identify an adaptation, mutation or upgrade route. It uses source patterns and does not establish runtime reachability.
 
 | Route | Count | When to look for feedback |
 | --- | ---: | --- |
-| Mutation action | 1,616 | When the action lands, including actions fired by a parent class |
-| Mutation quote | 12 | When the player accepts an offer, even if the offer refreshed many times |
-| Passive mutation | 28 | At the local result, such as a crop growing, an item moving or an armour bonus changing |
-| Upgrade with a private glint | 66 | When the upgrade plays its cue |
+| Mutation action | 1,608 | When the action lands, including actions fired by a parent class |
+| Mutation quote | 11 | When the player accepts an offer, even if the offer refreshed many times |
+| Bespoke mutation effect | 8 | In the world, including a time bind, a returning strike, a chalk mark or a decoy action |
+| Passive mutation | 29 | At the local result, such as a crop growing, an item moving or an armour bonus changing |
+| Upgrade with a private glint | 60 | When the upgrade plays its cue |
+| Upgrade with its own effect | 6 | At the effect the upgrade draws, such as Hellwalker's soul steps or Stormshot's hit |
 | Stealth upgrade | 3 | Look for Death Mark on the target, Umbral Form concealing the player or Phantom Decoy leaving a double |
 | Golem upgrade | 3 | On the original frame, rune or command action |
 
@@ -135,19 +137,21 @@ Run `python3 adapters/tools/animation-index.py` after changing registrations. Us
 
 **An action with a target** should show where it started, what it touched and when it ended. Leave a clear centre for aiming. A sword hit uses a brief nick in the direction of the cut. A blink opens a dark, tapered slit, pulls violet edges apart and shuts behind the player. A failed blink stays at the caster. Passing through a gate has its own arrival.
 
-**An active field** should hold a steady boundary. Keep highlights and surface relief separate from the gameplay radius. Time Bomb scatters broken brass teeth and sand. The pieces stop on tick 8 while the grains still have upward velocity. They resume their paths on release, then fall and shrink over 10 ticks. Stasis suspends petals while Frozen Moment holds open fractures. The player can still see other entities through either field.
+**An active field** should hold a steady boundary. Keep highlights and surface relief separate from the gameplay radius. Time Bomb scatters broken brass teeth and sand. The pieces stop on tick 8 while the grains still have upward velocity. They resume their paths on release, then fall and shrink over 10 ticks. Stasis hangs tufts of sand and amethyst plates that settle on the floor under the field when it releases, while Frozen Moment holds open fractures. Every held field shows its volume: a faint shell, a soft disc on the ground and slow drift inside, fading in over 6 ticks and out over 10. A player inside sees only the floor and the far half of the shell, so the player can still see other entities through any field.
 
 **A passive or private result** can use an existing object, HUD mark, light or motion. Glow Miner already changes light, Keen Eye marks a find, and a golem carrying an item shows its work. Avoid repeated bursts on stat refreshes. Marathoner's Masterwork gives one heel scuff on gaining speed. Anvil Savant draws saved levels back to the smith on collection.
 
+**Every effect** follows the same rules. Geometry carries it and particles stay near vanilla size: sprites are capped at 0.2 or 0.3 blocks, afterimages excepted. Nothing sits at the eye or in the centre third of a first-person view for more than four ticks. Screen effects that last fade in, hold and fade out over at least three ticks each way, and nothing strobes. Caught items fly to the hand side as real item models. Potion swirls show only for real potions. A private mark is drawn for its owner alone, and an ability with a cooldown shows it on the HUD.
+
 **A successful merge** draws two climbing strands for 32 ticks. Each parent supplies a colour. If both have the same colour the second strand uses a lighter or darker shade.
 
-**A shared activation cue** draws three small marks beside the actor's hand, visible only to that player. For [213 individually drawn responses](gestures.tsv), each ability sets all three positions and both delays. Unworn Edge retraces the cut to its starting point, while Long Ember rises quickly and drifts to one side. The table gives centimetres across and up from the hand and ticks since activation. Other gestures use the lead skill’s opening motion for the slot and the partner’s finish. The last mark arrives within six ticks. The marks follow eye height and aim, even when looking straight down. The cue cooldown limits repeats. Missed actions and unspent quotes give no success accent.
+**A shared activation cue** draws three small marks beside the actor's hand, visible only to that player. The [107 custom gestures](gestures.tsv) specify all three positions and both delays. Signal Arrow sweeps diagonally from left to right. Long Ember rises quickly and drifts to one side. Abilities that suppress the shared gesture use their own feedback. The ability table names the cue or action to check. The table gives centimetres across and up from the hand and ticks since activation. Other gestures use the lead skill’s opening motion for the slot and the partner’s finish. The marks are folded into the first four ticks and linger briefly as dust. They sit on the player's real main-hand side, follow the body's turn and ignore pitch, so they stay out of the centre of the view. The cue cooldown limits repeats. Missed actions and unspent quotes give no success accent.
 
 **Stealth** skips the shared hand gesture and activation sound across all 138 mutation abilities that involve it, in either order. Look for the result on the double, the target or the inventory. Shielded Decoy raises its shield and can reflect an arrow. Decoy Archer draws and fires. Retracing Decoy follows its owner's earlier steps. Shadowmeld leaves a little smoke on entry and exit. Movement while concealed leaves no trail.
 
 **Withering Hour** counts down through twelve crooked roots. Each hook withers in order until the last one fades with the field. Plain and pack clients see segmented stems with pale tips. The mod draws tapered strands that curl in as they expire.
 
-**Quiet mutations** can skip the shared cue. Pocket Hush shows a private violet wisp at most once every three seconds without pointing at the mob. Ward Shell outlines each new absorption heart with a ripple. Learned Bleeding flashes red to gold on a heal. Deep Water Core raises bubbles near the rock and Spade Haft throws soil chips. Hushed Magnet already moves drops for the owner alone.
+**Quiet mutations** can skip the shared cue: a refresh inside a running window returns a quiet outcome, and abilities whose own effect is the whole feedback never voice. Pocket Hush shows a private violet wisp at most once every three seconds without pointing at the mob. Ward Shell outlines each new absorption heart with a ripple. Learned Bleeding flashes red to gold on a heal. Deep Water Core raises bubbles near the rock and Spade Haft throws soil chips. Hushed Magnet already moves drops for the owner alone.
 
 **Progression** gives every skill a brief two-stroke gesture. Each skill bends the path differently between five-rank milestones. A new rank changes the reach and timing of the stroke. On merged lines the partner answers in gold. The tips of the strokes carry a tiny motif from the skill. Plain clients see thin coloured glass with lit tips, the pack uses crossed strands and the mod draws tapered ribbons. The paths and their timing are shared across all three.
 

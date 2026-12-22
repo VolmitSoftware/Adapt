@@ -1,10 +1,12 @@
 package art.arcane.adapt.platform.event.entity;
 
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.event.CancellableEvent;
 import art.arcane.adapt.platform.value.Id;
 import org.jetbrains.annotations.ApiStatus;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
@@ -20,6 +22,7 @@ public class EntityPotionEffectEvent extends CancellableEvent {
   private final EffectInstance newEffect;
   private final Action action;
   private final Cause cause;
+  private EntityRef source;
 
   public EntityPotionEffectEvent(LivingRef entity, Id modifiedType, EffectInstance oldEffect, EffectInstance newEffect,
                                  Action action, Cause cause) {
@@ -59,6 +62,20 @@ public class EntityPotionEffectEvent extends CancellableEvent {
   /** What triggered the change; {@link Cause#UNKNOWN} when the platform cannot tell. */
   public Cause cause() {
     return cause;
+  }
+
+  /**
+   * The entity that applied the effect: the thrower of a splash potion, the owner of a cloud, the attacker of a hit,
+   * the entity itself for a drink. Null when the platform cannot tell.
+   */
+  public @Nullable EntityRef source() {
+    return source;
+  }
+
+  /** Set by the platform bridge. Handlers do not call it. */
+  @ApiStatus.Internal
+  public void setSource(@Nullable EntityRef source) {
+    this.source = source;
   }
 
   /**

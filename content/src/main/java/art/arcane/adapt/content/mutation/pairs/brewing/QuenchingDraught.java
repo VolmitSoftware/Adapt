@@ -48,7 +48,7 @@ public final class QuenchingDraught extends PairAbility<QuenchingDraught.Config>
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerItemConsumeEvent e) {
     PlayerRef player = e.player();
-    if (e.isCancelled() || player.fireTicks() <= 0 || getActiveLevel(player) <= 0
+    if (e.isCancelled() || getActiveLevel(player) <= 0
         || !Brews.brewedBy(e.item(), player)) {
       return;
     }
@@ -58,15 +58,23 @@ public final class QuenchingDraught extends PairAbility<QuenchingDraught.Config>
   @Override
   public Outcome run(BlockUse use) {
     PlayerRef player = use.player();
-    int burn = player.fireTicks();
-    if (burn <= 0) {
+    int burn = Math.max(0, player.fireTicks());
+    Id ward = Id.minecraft("fire_resistance");
+    int ticks = byLevel(getConfig().wardTicksByLevel, use.level());
+    EffectInstance active = player.effect(ward);
+    if (ticks > 0 && (active == null || (!active.isInfinite() && active.durationTicks() < ticks))) {
+      Brews.give(player, EffectInstance.of(ward, ticks, 0));
+      Potions.recordApplied(player, ward);
+    } else if (burn == 0) {
       return Outcome.MISSED;
     }
     int regen = Math.min(getConfig().maxRegenerationTicks,
         (int) Math.round(burn / byLevel(getConfig().burnSecondsPerRegenSecondByLevel, use.level())));
-    player.setFireTicks(0);
+    if (burn > 0) {
+      player.setFireTicks(0);
+    }
     ScreenPort screen = ScreenPort.current();
-    if (screen.renders(player)) {
+    if (burn > 0 && screen.renders(player)) {
       screen.play(player, new ScreenFx(AdaptIds.ScreenEffects.SCREEN_EDGE_TINT, 0.6F, 3, 3, 12, Rgb.of(0xE8E8E8)));
     }
     if (regen > 0) {
@@ -79,8 +87,10 @@ public final class QuenchingDraught extends PairAbility<QuenchingDraught.Config>
     return Outcome.INSTANT;
   }
 
-  @ConfigDescription("Drinking your own brew while burning puts the fire out and turns the burn left into Regeneration.")
+  @ConfigDescription("Every potion you brew and drink guards you against fire. If you are already burning, it also puts out the flames and turns the burn time into Regeneration.")
   public static class Config extends PairAbility.Config {
+    @ConfigDoc(value = "Fire Resistance granted by drinking your own brew at each rank, in ticks.", impact = "Longer wards cover more of the trip over lava.")
+    int[] wardTicksByLevel = {200, 400, 600};
     @ConfigDoc(value = "Seconds of burn that make one second of Regeneration, at levels 1, 2 and 3.", impact = "Lower values give more Regeneration for the same burn.")
     double[] burnSecondsPerRegenSecondByLevel = {2D, 1.5D, 1D};
     @ConfigDoc(value = "Longest Regeneration one drink gives, in ticks.", impact = "Higher values let long burns heal for longer.")

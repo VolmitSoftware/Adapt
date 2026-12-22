@@ -37,6 +37,28 @@ class LavaHoverTest {
   }
 
   @Test
+  void heatUnderASolidFloorDoesNotCatchThePlayer() {
+    bench.ability("chronos", "nether", AbilitySlot.SECOND, 3);
+    WatchBench.drift(bench);
+    bench.world.set(0, SignatureBench.Y - 2, 0, "stone");
+    bench.world.set(0, SignatureBench.Y - 3, 0, "lava");
+    bench.player.setVelocity(new Vec3(0D, -0.4D, 0D));
+    move();
+    assertThat(bench.player.velocity().y()).isEqualTo(-0.4D);
+  }
+
+  @Test
+  void theClockCarriesHorizontalMomentumAcrossMagma() {
+    bench.ability("chronos", "nether", AbilitySlot.SECOND, 2);
+    WatchBench.drift(bench);
+    bench.world.set(0, SignatureBench.Y - 2, 0, "magma_block");
+    bench.player.setVelocity(new Vec3(0.32D, -0.4D, 0D));
+    move();
+    assertThat(bench.player.velocity().y()).isZero();
+    assertThat(bench.player.velocity().x()).isEqualTo(0.32D);
+  }
+
+  @Test
   void driftingOverLavaStopsTheFall() {
     bench.ability("chronos", "nether", AbilitySlot.SECOND, 1);
     WatchBench.drift(bench);

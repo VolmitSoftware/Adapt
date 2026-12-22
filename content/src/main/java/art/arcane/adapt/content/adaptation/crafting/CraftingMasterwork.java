@@ -22,6 +22,7 @@ import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.config.ConfigDescription;
+import art.arcane.adapt.api.content.Adaptation;
 import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.PlatformNeed;
@@ -57,8 +58,10 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.inventory.CraftItemEvent;
 import art.arcane.adapt.platform.event.inventory.InventoryAction;
+import art.arcane.adapt.platform.event.inventory.InventoryKind;
 import art.arcane.adapt.platform.event.inventory.ItemCraftedEvent;
 import art.arcane.adapt.platform.event.inventory.PrepareItemCraftEvent;
+import art.arcane.adapt.platform.event.inventory.PrepareResultEvent;
 import art.arcane.adapt.platform.item.ItemOps;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.menu.ClickKind;
@@ -77,6 +80,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.DoubleSupplier;
 import art.arcane.adapt.content.skill.CraftingDeclarations;
+import art.arcane.adapt.content.mutation.pairs.crafting.Forging;
 
 
 public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Config> {
@@ -115,6 +119,8 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
   public static final DataKey<Byte> MASTERWORK_KEY = DataKey.adapt("masterwork_roll", DataCodecs.BYTE);
   private static final DataKey<Integer> REFORGES_KEY = DataKey.adapt("masterwork_reforges", DataCodecs.INT);
   private static final DataKey<Integer> BONUS_KEY = DataKey.adapt("masterwork_durability", DataCodecs.INT);
+  private static final DataKey<UUID> MAKER_KEY = DataKey.adapt("masterwork_maker", DataCodecs.UUID_STRING);
+  private static final DataKey<Integer> RESERVE_KEY = DataKey.adapt("masterwork_reserve", DataCodecs.INT);
   private final Map<UUID, ShiftBatch> shiftBatches = new ConcurrentHashMap<>();
   private final Set<UUID> pendingSingleMasterworks = ConcurrentHashMap.newKeySet();
   private final Set<UUID> pendingSingleMisses = ConcurrentHashMap.newKeySet();
@@ -337,17 +343,128 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     }
   }
 
-  private ItemRef forge(PlayerRef player, ItemRef result, int level, boolean tool) {
-    if (result.data().get(MASTERWORK_KEY) != null) {
-      return result;
+  /** Marks a tool, weapon or armor result with its crafter before it is taken; a piece already marked keeps its mark. */
+  @Handle(priority = EventPriority.HIGH)
+  public void stampCrafter(PrepareItemCraftEvent e) {
+    ItemRef result = e.result();
+    if (stampable(e.player(), result)) {
+      ItemRef stamped = result.copy();
+      Forging.stamp(stamped, e.player());
+      e.setResult(stamped);
     }
-    double strength = Mutations.strength(this, player);
-    if (ThreadLocalRandom.current().nextDouble() >= clampChance(getRollChance(level) * strength)
-        && !(masterworked(player) && pityDue(missStreaks.getOrDefault(player.uuid(), 0), getConfig().masterworkPityEvery))) {
-      return result;
-    }
+  }
 
+  /** Marks a smithing table result made by a crafter, as a crafted result is. */
+  @Handle(priority = EventPriority.HIGHEST)
+  public void stampCrafter(PrepareResultEvent e) {
+    ItemRef result = e.result();
+    if (e.kind() == InventoryKind.SMITHING && stampable(e.player(), result)) {
+      ItemRef stamped = result.copy();
+      Forging.stamp(stamped, e.player());
+      e.setResult(stamped);
+    }
+  }
+
+  private boolean stampable(PlayerRef player, @Nullable ItemRef result) {
+    return result != null && !result.isEmpty() && !result.type().isAir() && isGear(result)
+        && Forging.crafter(result) == null && hasCrafting(player);
+  }
+
+  private boolean hasCrafting(PlayerRef player) {
+    if (getSkill() == null) {
+      return false;
+    }
+    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+      if (adaptation.getActiveLevel(player) > 0) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Who crafted {@code item}, from the mark a crafted tool, weapon or armor result carries; null without one. */
+  public static @Nullable UUID crafter(ItemRef item) {
+    return Forging.crafter(item);
+  }
+
+  /** Who made {@code item} a masterwork, by craft or reforge; null when it never became one. */
+  public static @Nullable UUID maker(ItemRef item) {
+    return item == null || item.isEmpty() ? null : item.data().get(MAKER_KEY);
+  }
+
+  /** The masterwork durability reserve left on {@code item}; 0 without one. */
+  public static int reserve(ItemRef item) {
+    Integer reserve = item == null || item.isEmpty() ? null : item.data().get(RESERVE_KEY);
+    return reserve == null ? 0 : Math.max(0, reserve);
+  }
+
+  /** Lowers the reserve by {@code amount}, in place; false and unchanged when less than that is left. */
+  public static boolean spendReserve(ItemRef item, int amount) {
+    int reserve = reserve(item);
+    if (amount <= 0 || reserve < amount) {
+      return false;
+    }
+    updateReserve(item, reserve - amount);
+    return true;
+  }
+
+  /** Reserve is consumable, unlike the rolled durability bonus. Keep its line visible on both item backends. */
+  private static void updateReserve(ItemRef item, int amount) {
+    List<String> lore = new ArrayList<>(item.lore());
+    Integer previous = item.data().get(RESERVE_KEY);
+    if (previous != null) {
+      lore.remove(reserveLine(previous));
+    }
+    lore.add(reserveLine(amount));
+    item.setLore(lore);
+    item.data().set(RESERVE_KEY, amount);
+  }
+
+  private static String reserveLine(int amount) {
+    return TextFormat.GOLD + Text.key("adapt.crafting.masterwork.reserve")
+        .withMarkup("amount", TextFormat.GRAY + String.valueOf(amount)).resolve();
+  }
+
+  /** The bonus durability Masterwork put on {@code item}; 0 without a masterwork roll. */
+  public static int bonusDurability(ItemRef item) {
+    return item == null || item.isEmpty() ? 0 : bonusDurabilityOf(item);
+  }
+
+  /**
+   * Runs the player's Masterwork roll once on {@code result}, in place, for results Masterwork's own craft handler
+   * does not see. True when it became a masterwork; false when the roll missed, Masterwork does not run for the
+   * player, the item does not wear or it was already rolled.
+   */
+  public boolean rollCraft(PlayerRef player, ItemRef result) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || result == null || result.isEmpty() || items().maxDurability(result.type()) <= 0) {
+      return false;
+    }
+    boolean rolls = result.data().get(MASTERWORK_KEY) == null;
+    boolean landed = rolls && rolled(player, level) && forgeInto(player, result, level, isTool(result.type()), isGear(result));
+    if (rolls && masterworked(player)) {
+      missStreaks.put(player.uuid(), nextMisses(missStreaks.getOrDefault(player.uuid(), 0), landed));
+    }
+    return landed;
+  }
+
+  private boolean rolled(PlayerRef player, int level) {
+    double strength = Mutations.strength(this, player);
+    return ThreadLocalRandom.current().nextDouble() < clampChance(getRollChance(level) * strength)
+        || masterworked(player) && pityDue(missStreaks.getOrDefault(player.uuid(), 0), getConfig().masterworkPityEvery);
+  }
+
+  private ItemRef forge(PlayerRef player, ItemRef result, int level, boolean tool) {
+    if (result.data().get(MASTERWORK_KEY) != null || !rolled(player, level)) {
+      return result;
+    }
     ItemRef forged = result.copy();
+    forgeInto(player, forged, level, tool, true);
+    return forged;
+  }
+
+  private boolean forgeInto(PlayerRef player, ItemRef forged, int level, boolean tool, boolean gear) {
+    double strength = Mutations.strength(this, player);
     int baseMax = Math.max(1, items().maxDurability(forged.type()));
     double rolledPercent = rolledBonusPercent(
         getBonusPercent(level) * strength,
@@ -357,7 +474,7 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     int bonus = preferenceEnabled(player, DURABILITY) ? bonusDurability(baseMax, rolledPercent) : 0;
     MaxDurability.set(forged, baseMax + bonus);
 
-    boolean gotAttribute = level >= getMaxLevel()
+    boolean gotAttribute = gear && level >= getMaxLevel()
         && ThreadLocalRandom.current().nextDouble() < clampChance(getConfig().attributeChance * strength)
         && preferenceEnabled(player, ATTRIBUTES) && applyAttribute(forged, tool);
     boolean gotEnchant = ThreadLocalRandom.current().nextDouble() < clampChance(getConfig().enchantmentChance * strength)
@@ -380,7 +497,9 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     }
     forged.data().set(MASTERWORK_KEY, flags);
     forged.data().set(BONUS_KEY, bonus);
-    return forged;
+    forged.data().set(MAKER_KEY, player.uuid());
+    updateReserve(forged, bonus);
+    return true;
   }
 
   /** Which part of a masterwork piece a reforge keeps. */
@@ -395,6 +514,24 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
    * the item is not gear or it was plain gear already reforged.
    */
   public ItemRef reforge(PlayerRef player, ItemRef gear, ReforgeLock lock, DoubleSupplier random) {
+    return reforge(player, gear, lock, random, Bias.NONE);
+  }
+
+  /**
+   * How a reforge leans: {@code floor} lifts the durability roll to at least that point of its range (1 is the top),
+   * and {@code edge} makes the Masterwork Edge roll land where the Edge may be rolled at all.
+   */
+  public record Bias(double floor, boolean edge) {
+    public static final Bias NONE = new Bias(0D, false);
+
+    /** The stronger lean of the two. */
+    public Bias and(Bias other) {
+      return new Bias(Math.max(floor, other.floor), edge || other.edge);
+    }
+  }
+
+  /** {@link #reforge(PlayerRef, ItemRef, ReforgeLock, DoubleSupplier)} leaning by {@code bias}. */
+  public ItemRef reforge(PlayerRef player, ItemRef gear, ReforgeLock lock, DoubleSupplier random, Bias bias) {
     int level = getActiveLevel(player);
     boolean tool = isTool(gear.type());
     if (level <= 0 || !isGear(gear) || items().maxDurability(gear.type()) <= 0
@@ -411,10 +548,10 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     boolean hadEdge = (flags & ATTRIBUTE_FLAG) != 0;
 
     double rolledPercent = rolledBonusPercent(getBonusPercent(level) * strength, getConfig().bonusRollMinimumFraction,
-        random.getAsDouble());
+        Math.max(clampChance(bias.floor()), random.getAsDouble()));
     int bonus = lock == ReforgeLock.DURABILITY && masterwork ? oldBonus
         : preferenceEnabled(player, DURABILITY) ? bonusDurability(baseMax, rolledPercent) : 0;
-    boolean edgeRoll = random.getAsDouble() < clampChance(getConfig().attributeChance * strength);
+    boolean edgeRoll = random.getAsDouble() < clampChance(getConfig().attributeChance * strength) || bias.edge();
     boolean edge = lock == ReforgeLock.EDGE ? hadEdge
         : level >= getMaxLevel() && edgeRoll && preferenceEnabled(player, ATTRIBUTES);
 
@@ -450,6 +587,8 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
     reforged.data().set(MASTERWORK_KEY, reforgedFlags);
     reforged.data().set(BONUS_KEY, bonus);
     reforged.data().set(REFORGES_KEY, reforges(gear) + 1);
+    reforged.data().set(MAKER_KEY, player.uuid());
+    updateReserve(reforged, lock == ReforgeLock.DURABILITY && masterwork ? reserve(gear) : bonus);
     return reforged;
   }
 
@@ -493,7 +632,13 @@ public class CraftingMasterwork extends SimpleAdaptation<CraftingMasterwork.Conf
       stripped.removeAttributeModifier(isTool(stripped.type()) ? Attributes.ATTACK_DAMAGE : Attributes.ARMOR, ATTRIBUTE_KEY);
       lore.remove(edgeLine());
     }
-    if (!CraftingDeclarations.MASTERWORK.remove(stripped)) {
+    boolean component = CraftingDeclarations.MASTERWORK.remove(stripped);
+    Integer remainingReserve = stripped.data().get(RESERVE_KEY);
+    if (remainingReserve != null) {
+      lore.remove(reserveLine(remainingReserve));
+      stripped.data().remove(RESERVE_KEY);
+    }
+    if (!component || remainingReserve != null) {
       stripped.setLore(lore);
     }
     stripped.data().set(MASTERWORK_KEY, (byte) ((flags & ENCHANT_FLAG) | CONVERTED_FLAG));

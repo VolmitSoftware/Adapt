@@ -40,11 +40,11 @@ class ThunderKnuckleTest {
   }
 
   @Test
-  void aDryComboCallsNothing() {
+  void aDryComboStillCallsItsOwnLightning() {
     sea.ability(AbilitySlot.SECOND, 3, ThunderKnuckle.class);
     sea.bench.upgrade("seaborne", Maelstrom.class, 1);
 
-    assertThat(combo()).isZero();
+    assertThat(combo()).isOne();
   }
 
   private int combo() {

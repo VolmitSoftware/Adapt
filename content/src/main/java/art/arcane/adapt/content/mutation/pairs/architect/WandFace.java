@@ -13,7 +13,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 /**
  * The face Builder's Wand works on, found the way the wand finds it: the solid block the player looks at within five
@@ -23,6 +26,7 @@ import java.util.function.Predicate;
 public final class WandFace {
   private static final int LOOK_DISTANCE = 5;
   private static final int MAX_REACH = 3;
+  private static final Map<Id, ToDoubleFunction<PlayerRef>> FACTORS = new ConcurrentHashMap<>();
 
   private WandFace() {
   }
@@ -54,10 +58,27 @@ public final class WandFace {
         || wand.preference(player, ArchitectPlacement.CONTROL) == ArchitectPlacement.Control.ARMED);
   }
 
-  /** How far the wand reaches across a face from the aimed block for this player, 1 to 3. */
+  /** How far the wand reaches across a face from the aimed block for this player: 1 to 3, then any scale. */
   public static int reach(PlayerRef player) {
     ArchitectPlacement wand = wand();
-    return wand == null ? 1 : Math.min(MAX_REACH, Math.max(1, (int) Mutations.strength(wand, player)));
+    return scaled(player, wand == null ? 1 : Math.min(MAX_REACH, Math.max(1, (int) Mutations.strength(wand, player))));
+  }
+
+  /**
+   * Multiplies a player's Builder's Wand face reach, and so its width, by the factor {@code source} returns while it is
+   * above 1; {@code source} replaces its earlier factor.
+   */
+  public static void scale(Id source, ToDoubleFunction<PlayerRef> factor) {
+    FACTORS.put(source, factor);
+  }
+
+  /** {@code reach} times the largest factor above 1 any source gives the player, rounded. */
+  public static int scaled(PlayerRef player, int reach) {
+    double best = 1D;
+    for (ToDoubleFunction<PlayerRef> factor : FACTORS.values()) {
+      best = Math.max(best, factor.applyAsDouble(player));
+    }
+    return best > 1D ? Math.max(reach, (int) Math.round(reach * best)) : reach;
   }
 
   /**

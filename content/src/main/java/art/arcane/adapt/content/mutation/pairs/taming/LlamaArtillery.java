@@ -37,8 +37,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Taming leading Ranged, first ability: your llamas spit at whatever you shoot or whatever hurts you, and their spit
- * carries your Pinning Shot, plus Floaters at the top level.
+ * Taming leading Ranged, first ability: your llamas come to your side when you fight and spit at whatever you shoot or
+ * whatever hurts you. The spit slows, harder with your Pinning Shot, and carries Floaters at the top level. Leashed
+ * llamas never walk over: on your lead they are already with you, and hitched to a fence they stay put.
  */
 public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
   private static final Set<Id> LLAMAS = Set.of(Id.minecraft("llama"), Id.minecraft("trader_llama"));
@@ -46,6 +47,7 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
   private static final Id SLOWNESS = Id.minecraft("slowness");
   private static final Id LEVITATION = Id.minecraft("levitation");
   private final Map<UUID, Long> spatAt = new ConcurrentHashMap<>();
+  private final Map<UUID, Long> rallyAt = new ConcurrentHashMap<>();
 
   public LlamaArtillery(MutationSlot slot) {
     super(slot, Config.class, Id.minecraft("llama_spawn_egg"));
@@ -59,6 +61,7 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
   @Override
   public void unregister() {
     spatAt.clear();
+    rallyAt.clear();
     super.unregister();
   }
 
@@ -95,11 +98,18 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
     }
     long now = System.currentTimeMillis();
     long gap = byLevel(getConfig().spitMillisByLevel, use.level());
-    double radius = getConfig().radius;
+    double rally = getConfig().rallyRadius;
+    double spitSquared = getConfig().spitRange * getConfig().spitRange;
     int spat = 0;
-    for (EntityRef entity : player.nearbyEntities(radius, radius, radius)) {
-      if (!(entity instanceof MobRef llama) || !LLAMAS.contains(entity.type()) || !PetEvents.ownedBy(entity, player)
-          || now - spatAt.getOrDefault(entity.uuid(), 0L) < gap) {
+    for (EntityRef entity : player.nearbyEntities(rally, rally, rally)) {
+      if (!(entity instanceof MobRef llama) || !LLAMAS.contains(entity.type()) || !PetEvents.ownedBy(entity, player)) {
+        continue;
+      }
+      double distanceSquared = llama.location().distanceSquared(player.location());
+      if (distanceSquared > getConfig().rallyStartDistance * getConfig().rallyStartDistance) {
+        rally(llama, player, now);
+      }
+      if (distanceSquared > spitSquared || now - spatAt.getOrDefault(entity.uuid(), 0L) < gap) {
         continue;
       }
       spatAt.put(entity.uuid(), now);
@@ -107,6 +117,17 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
       spat++;
     }
     return spat > 0 ? Outcome.INSTANT : Outcome.MISSED;
+  }
+
+  /** An unleashed, unridden llama walks over to its owner, at most once per rally gap; a llama with no path stays. */
+  private void rally(MobRef llama, PlayerRef owner, long now) {
+    if (AdaptApi.platform().host().animals().isLeashed(llama) || llama.vehicle() != null || !llama.passengers().isEmpty()
+        || now - rallyAt.getOrDefault(llama.uuid(), 0L) < getConfig().rallyMillis) {
+      return;
+    }
+    rallyAt.put(llama.uuid(), now);
+    Loc to = owner.location();
+    AdaptApi.scheduler().runEntity(llama, () -> llama.pathTo(to, getConfig().rallySpeed));
   }
 
   /**
@@ -143,7 +164,7 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
   }
 
   private void landed(@Nullable PlayerRef owner, LivingRef victim) {
-    if (owner == null || victim == owner || PetEvents.ownedBy(victim, owner)) {
+    if (owner == null || victim == owner || PetEvents.ownedBy(victim, owner) || !canDamageTarget(owner, victim)) {
       return;
     }
     int level = getActiveLevel(owner);
@@ -153,6 +174,8 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
     if (PetEvents.level(RangedPinningShot.ID, owner) > 0) {
       victim.addEffect(EffectInstance.of(SLOWNESS, getConfig().pinTicks, getConfig().pinAmplifier));
       GuardFx.accent(this, victim, TamingDeclarations.CUE_SPLAT, GuardFx.args("ticks", getConfig().pinTicks), owner);
+    } else {
+      victim.addEffect(EffectInstance.of(SLOWNESS, getConfig().baseSlowTicks, getConfig().baseSlowAmplifier));
     }
     if (level >= getConfig().floatersLevel && PetEvents.level(RangedFloaters.ID, owner) > 0) {
       victim.addEffect(EffectInstance.of(LEVITATION, getConfig().floatTicks, 0));
@@ -164,12 +187,24 @@ public final class LlamaArtillery extends PairAbility<LlamaArtillery.Config> {
     return source instanceof LivingRef living && !(source instanceof PlayerRef) ? living : null;
   }
 
-  @ConfigDescription("Your llamas spit at what you shoot or what hurts you; the spit pins and, at the top level, floats.")
+  @ConfigDescription("Your llamas come to your fights and spit at what you shoot or what hurts you; the spit slows, pins with Pinning Shot and floats at the top level.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Time between two spits of one llama at levels 1, 2 and 3, in milliseconds.", impact = "Lower values make llamas spit more often.")
-    long[] spitMillisByLevel = {4_000L, 3_000L, 2_000L};
-    @ConfigDoc(value = "Radius around you in which your llamas spit, in blocks.", impact = "Higher values let farther llamas join in.")
-    double radius = 16D;
+    long[] spitMillisByLevel = {3000L, 2000L, 1250L};
+    @ConfigDoc(value = "Radius around you in which your llamas spit, in blocks.", impact = "Higher values let farther llamas spit.")
+    double spitRange = 16D;
+    @ConfigDoc(value = "Radius around you from which your unleashed llamas walk over when you fight, in blocks.", impact = "Higher values bring llamas from farther away.")
+    double rallyRadius = 32D;
+    @ConfigDoc(value = "How far from you a llama must be before it walks over, in blocks.", impact = "Lower values pull in llamas that are already close.")
+    double rallyStartDistance = 6D;
+    @ConfigDoc(value = "Shortest time between two walks of one llama, in milliseconds.", impact = "Lower values let llamas answer each fight sooner.")
+    long rallyMillis = 10_000L;
+    @ConfigDoc(value = "Walking speed of a llama coming to you.", impact = "Higher values bring llamas in faster.")
+    double rallySpeed = 1.2D;
+    @ConfigDoc(value = "Ticks of Slowness the spit gives without Pinning Shot.", impact = "Higher values slow longer.")
+    int baseSlowTicks = 20;
+    @ConfigDoc(value = "Amplifier of the spit's Slowness without Pinning Shot, 0 for Slowness I.", impact = "Higher values slow harder.")
+    int baseSlowAmplifier = 0;
     @ConfigDoc(value = "Ticks of Slowness the spit's Pinning Shot gives.", impact = "Higher values pin longer.")
     int pinTicks = 40;
     @ConfigDoc(value = "Amplifier of the spit's Slowness, 0 for Slowness I.", impact = "Higher values slow harder.")

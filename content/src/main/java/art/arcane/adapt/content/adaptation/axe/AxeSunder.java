@@ -18,13 +18,8 @@
 
 package art.arcane.adapt.content.adaptation.axe;
 
-import art.arcane.adapt.api.fx.BrushPath;
-import art.arcane.adapt.platform.value.Vec3;
-import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.skill.AxesDeclarations;
-import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxEmitter;
-import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.AdaptApi;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -33,10 +28,6 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.Skill;
 import art.arcane.adapt.api.content.StatLines;
-import art.arcane.adapt.api.fx.FxKind;
-import art.arcane.adapt.api.fx.FxPriority;
-import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.TextFormat;
@@ -48,7 +39,6 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.value.Id;
-import art.arcane.adapt.platform.value.Rgb;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -56,8 +46,7 @@ import java.util.UUID;
 
 public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
   public static final Id ID = Id.adapt("axe/sunder");
-  private static final Rgb SUNDER_ORANGE = new Rgb(200, 120, 40);
-  private final AxeSunderMarks marks = new AxeSunderMarks(this, Id.of("adapt", "axe-sunder"), this::shredFx,
+  private final AxeSunderMarks marks = new AxeSunderMarks(this, Id.of("adapt", "axe-sunder"), (LivingRef target) -> { },
       this::rewardApplication);
   private final Map<UUID, Long> armorBreak = playerState();
 
@@ -102,8 +91,9 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
     int level = combat.level();
     int maxStacks = getMaxStacks(level);
     int added = e.isCritical() && masterworked(combat.attacker()) ? maxStacks : 1;
-    marks.apply(combat.attacker(), combat.target(), maxStacks, getShredPerStack(level),
+    int gained = marks.apply(combat.attacker(), combat.target(), maxStacks, getShredPerStack(level),
         getConfig().toughnessShredPerStackRatio, getConfig().durationTicks, added);
+    AxeShred.cue(this, AxesDeclarations.CUE_SUNDER_SHRED, combat.attacker(), combat.target(), gained, true);
     ArmorBreaker.shredded(this, armorBreak, combat.attacker(), marks.stacks(combat.target()), maxStacks);
   }
 
@@ -112,7 +102,11 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
   public void onArmorBreak(EntityDamageByEntityEvent e) {
     Adaptation.MeleeContext combat = resolveMeleeContext(e, ItemKinds::isAxe);
     if (combat != null) {
-      e.setDamage(e.damage() * ArmorBreaker.multiplier(this, armorBreak, combat.attacker()));
+      double multiplier = ArmorBreaker.multiplier(this, armorBreak, combat.attacker());
+      e.setDamage(e.damage() * multiplier);
+      if (multiplier > 1D) {
+        ArmorBreaker.bite(this, combat.attacker(), combat.target());
+      }
     }
   }
 
@@ -120,8 +114,9 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
   void shred(PlayerRef attacker, LivingRef target) {
     int level = getActiveLevel(attacker);
     if (level > 0) {
-      marks.apply(attacker, target, getMaxStacks(level), getShredPerStack(level), getConfig().toughnessShredPerStackRatio,
-          getConfig().durationTicks);
+      int gained = marks.apply(attacker, target, getMaxStacks(level), getShredPerStack(level),
+          getConfig().toughnessShredPerStackRatio, getConfig().durationTicks);
+      AxeShred.cue(this, AxesDeclarations.CUE_SUNDER_SHRED, attacker, target, gained, true);
       ArmorBreaker.shredded(this, armorBreak, attacker, marks.stacks(target), getMaxStacks(level));
     }
   }
@@ -134,9 +129,37 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
     }
     int level = Math.max(1, sunder.getActiveLevel(attacker));
     int maxStacks = sunder.getMaxStacks(level);
-    sunder.marks.apply(attacker, target, maxStacks, sunder.getShredPerStack(level), sunder.getConfig().toughnessShredPerStackRatio,
-        sunder.getConfig().durationTicks, maxStacks);
+    int gained = sunder.marks.apply(attacker, target, maxStacks, sunder.getShredPerStack(level),
+        sunder.getConfig().toughnessShredPerStackRatio, sunder.getConfig().durationTicks, maxStacks);
+    AxeShred.cue(sunder, AxesDeclarations.CUE_SUNDER_SHRED, attacker, target, gained, true);
     ArmorBreaker.shredded(sunder, sunder.armorBreak, attacker, sunder.marks.stacks(target), maxStacks);
+  }
+
+  /**
+   * Adds one Sunder stack on {@code target} as if the attacker's axe hit landed, at their Sunder level and at least
+   * level 1, when they may damage it; the stacks the target holds afterwards, 0 when Sunder is not registered.
+   */
+  public static int stack(PlayerRef attacker, LivingRef target) {
+    AxeSunder sunder = registered();
+    if (sunder == null) {
+      return 0;
+    }
+    int level = Math.max(1, sunder.getActiveLevel(attacker));
+    int gained = sunder.marks.apply(attacker, target, sunder.getMaxStacks(level), sunder.getShredPerStack(level),
+        sunder.getConfig().toughnessShredPerStackRatio, sunder.getConfig().durationTicks);
+    AxeShred.cue(sunder, AxesDeclarations.CUE_SUNDER_SHRED, attacker, target, gained, true);
+    ArmorBreaker.shredded(sunder, sunder.armorBreak, attacker, sunder.marks.stacks(target), sunder.getMaxStacks(level));
+    return sunder.marks.stacks(target);
+  }
+
+  /** Sunder stacks {@code target} carries right now; 0 when it carries none or Sunder is not registered. */
+  public static int stacks(LivingRef target) {
+    AxeSunder sunder = registered();
+    return sunder == null ? 0 : sunder.marks.stacks(target);
+  }
+
+  private static @Nullable AxeSunder registered() {
+    return AdaptApi.content().adaptation(ID).filter(AxeSunder.class::isInstance).map(AxeSunder.class::cast).orElse(null);
   }
 
   /** The Armor Breaker amounts its joint-effect text names. */
@@ -153,25 +176,13 @@ public class AxeSunder extends SimpleAdaptation<AxeSunder.Config> {
   }
 
   /** The Sunder adaptation registered under {@code skill}, or null when it has none. */
-  static @Nullable AxeSunder of(Skill<?> skill) {
+  public static @Nullable AxeSunder of(Skill<?> skill) {
     for (Adaptation<?> adaptation : skill.getAdaptations()) {
       if (adaptation instanceof AxeSunder sunder) {
         return sunder;
       }
     }
     return null;
-  }
-
-  private void shredFx(LivingRef target) {
-    cue(target.location().add(0D, target.height() * 0.6D, 0D), new FxCue(AxesDeclarations.CUE_SUNDER_SHRED, FxArgs.builder().color("color", SUNDER_ORANGE).number("radius", 0.7D)
-        .flag("sound", true).build()), FxPriority.COMBAT, FxKind.FUNCTIONAL, null,
-        (FxEmitter fallback) -> {
-          GearRigs.stroke(BrushPath.CUT, this, target.location().add(0D, target.height() * 0.6D, 0D), Vec3.UP, 0.8D, 0.3D, GearRigs.glass(SUNDER_ORANGE), 8,
-              FxKind.FUNCTIONAL, null, GearRigs.FALLBACK);
-          fallback
-            .particle(Particles.CRIT, 4, 0D, 0D, 0D, 0.25D, 0.05D)
-            .sound(Sounds.ITEM_SHIELD_BREAK, 0.5F, 1.2F);
-        });
   }
 
   private void rewardApplication(PlayerRef attacker) {

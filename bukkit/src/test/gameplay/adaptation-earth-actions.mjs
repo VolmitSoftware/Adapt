@@ -229,7 +229,7 @@ for (const [name, stage, stat, material, probability] of [
     stage, negativeWindowTicks: 1, prepare: input => input.equip('diamond_shovel'),
     ...(stage === 'earth-graves' ? { sound: 'minecraft:block.bone_block.break', soundVolume: 0.6, soundPitch: 1, particle: 'ash', particleCount: 8 }
         : stage === 'earth-treasure' ? { sound: 'minecraft:item.brush.brushing.sand.complete', soundVolume: 0.8, soundPitch: 1.2, particle: 'wax_on' }
-            : { sound: 'minecraft:block.amethyst_block.chime', soundVolume: 0.9, soundPitchRange: [0.45, 1.95] }),
+            : { sound: 'minecraft:block.amethyst_block.chime', soundVolume: 0.9, soundPitchRange: [0.45, 1.95], particle: 'block' }),
     async trigger({ actor, opponent, snapshot, context }) {
         const initial = await snapshot()
         const held = () => new Map(actor.bot.inventory.items().map(item => [item.name, count(actor, item.name)]))

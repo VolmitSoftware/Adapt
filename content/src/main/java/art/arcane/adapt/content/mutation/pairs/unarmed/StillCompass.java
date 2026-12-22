@@ -100,7 +100,7 @@ public final class StillCompass extends MeditationAbility<StillCompass.Config> {
   @ConfigDescription("While you Meditate, Sixth Sense lists every structure in reach with the way to each.")
   public static class Config extends MeditationAbility.Config {
     @ConfigDoc(value = "Blocks around you the listing reaches at levels 1, 2 and 3.", impact = "Higher values list farther structures.")
-    double[] rangeByLevel = {64D, 96D, 128D};
+    double[] rangeByLevel = {96D, 144D, 192D};
     @ConfigDoc(value = "Search steps run each second.", impact = "Higher values list faster but do more work.")
     int searchStepsPerSecond = 10;
   }

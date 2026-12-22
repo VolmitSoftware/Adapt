@@ -148,17 +148,16 @@ class HudRendererTest {
     }
 
     @Test
-    void theGlyphRowSitsJustUnderTheProtectedZone() {
+    void theGlyphRowSitsOnTheHotbarFarBelowWhatThePlayerAimsAt() {
         HudRenderer renderer = sampleRenderer();
         HudFakes.Draw draw = new HudFakes.Draw(640, 360, 2.0, false);
         renderer.render(draw, HudDefaults.layout());
         HudRect glyphs = renderer.placed("abilities").box().rect();
         HudBox zone = renderer.zone();
-        assertEquals(96.0, zone.width(), 1e-6);
-        assertEquals(54.0, zone.height(), 1e-6);
         assertEquals(320.0, glyphs.centerX(), 0.51);
-        assertEquals(zone.y() + zone.height(), glyphs.y(), 1e-6);
-        assertEquals(20.0, glyphs.height(), 1e-6);
+        assertTrue(glyphs.y() >= zone.y() + zone.height() + 40.0,
+                "glyphs at y " + glyphs.y() + " sit just under the aim point, zone ends at " + (zone.y() + zone.height()));
+        assertTrue(glyphs.bottom() <= 360.0 - 72.0, "glyphs at bottom " + glyphs.bottom() + " cover the hotbar or its status rows");
     }
 
     /**

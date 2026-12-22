@@ -96,14 +96,14 @@ public final class InkShroud extends PairAbility<InkShroud.Config> {
   @ConfigDescription("Ink Veil's cloud works like a Smoke Pellet: you turn invisible inside it and mobs in it drop their target.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Ticks you stay invisible at levels 1, 2 and 3.", impact = "Higher values hide you longer.")
-    int[] ticksByLevel = {40, 60, 80};
+    int[] ticksByLevel = {60, 90, 120};
     @ConfigDoc(value = "Radius of the cloud in which mobs lose you, in blocks.", impact = "Higher values shake off more mobs.")
     double radius = 6D;
     @ConfigDoc(value = "Radius of the ink that hides you, in blocks, where the cloud blocks sight.", impact = "Higher values hide you in a larger cloud.")
     double shroudRadius = 2.5D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{30_000L, 25_000L, 20_000L};
+      cooldownMillisByLevel = new long[]{22_000L, 16_000L, 10_000L};
     }
   }
 }

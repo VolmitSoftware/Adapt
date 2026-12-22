@@ -121,7 +121,7 @@ public final class RockBreaker extends PairAbility<RockBreaker.Config> {
   @ConfigDescription("Bare fists break netherrack, soul sand and soul soil at a stone tool's speed.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of a stone tool's speed your fists reach at levels 1, 2 and 3.", impact = "Higher values dig nether stone faster.")
-    double[] speedShareByLevel = {0.5D, 0.75D, 1D};
+    double[] speedShareByLevel = {0.75D, 1D, 1.5D};
     @ConfigDoc(value = "How many times faster a stone pickaxe breaks netherrack than a bare hand.", impact = "Match it to the game's pickaxe speed and wrong-tool penalty.")
     double netherrackToolSpeed = 13.3D;
     @ConfigDoc(value = "How many times faster a stone shovel breaks soul sand and soul soil than a bare hand.", impact = "Match it to the game's shovel speed.")

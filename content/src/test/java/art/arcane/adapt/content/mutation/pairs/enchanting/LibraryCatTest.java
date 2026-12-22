@@ -43,15 +43,15 @@ class LibraryCatTest {
     assertThat(bench.handler("enchanting", "taming", AbilitySlot.SECOND, LibraryCat.class)).isNotNull();
     cat(true);
 
-    assertThat(offerCost()).isEqualTo(6);
+    assertThat(offerCost()).isEqualTo(8);
   }
 
   @Test
-  void theTopLevelAddsThreePower() {
+  void theTopLevelAddsEightPower() {
     bench.ability("enchanting", "taming", AbilitySlot.SECOND, 3);
     cat(true);
 
-    assertThat(offerCost()).isEqualTo(8);
+    assertThat(offerCost()).isEqualTo(13);
   }
 
   @Test
@@ -69,8 +69,8 @@ class LibraryCatTest {
     PairCooldowns.set(library, 60_000L);
     cat(true);
 
-    assertThat(offerCost()).isEqualTo(6);
-    assertThat(offerCost()).isEqualTo(6);
+    assertThat(offerCost()).isEqualTo(8);
+    assertThat(offerCost()).isEqualTo(8);
     assertThat(bench.ready(library)).isTrue();
     enchant();
     assertThat(bench.ready(library)).isFalse();

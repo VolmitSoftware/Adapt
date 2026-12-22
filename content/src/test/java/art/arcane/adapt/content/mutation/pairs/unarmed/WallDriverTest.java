@@ -66,7 +66,7 @@ class WallDriverTest {
 
     assertThat(bench.world.blockAt(0, SignatureBench.Y, 3).isAir()).isTrue();
     assertThat(bench.world.blockAt(0, SignatureBench.Y, 4).isAir()).isFalse();
-    assertThat(zombie.damageTaken() - before).isCloseTo(2D, within(1.0E-9D));
+    assertThat(zombie.damageTaken() - before).isCloseTo(3D, within(1.0E-9D));
   }
 
   @Test

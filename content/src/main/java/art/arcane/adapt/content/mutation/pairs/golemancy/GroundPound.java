@@ -109,7 +109,7 @@ public final class GroundPound extends PairAbility<GroundPound.Config> {
     @ConfigDoc(value = "About how far a punched mob is thrown at levels 1, 2 and 3, in blocks.", impact = "Higher values scatter packs farther.")
     double[] blocksByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Time each golem waits between two throwing punches at levels 1, 2 and 3, in milliseconds.", impact = "Lower values let golems throw more often.")
-    long[] golemCooldownMillisByLevel = {6_000L, 5_000L, 4_000L};
+    long[] golemCooldownMillisByLevel = {5000L, 3500L, 2500L};
     @ConfigDoc(value = "Sideways speed given per block of throw.", impact = "Higher values throw farther for the same block count.")
     double speedPerBlock = 0.16D;
     @ConfigDoc(value = "Upward speed given to each thrown mob.", impact = "Higher values toss mobs higher.")

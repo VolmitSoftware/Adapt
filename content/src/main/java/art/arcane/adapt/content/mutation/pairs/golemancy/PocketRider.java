@@ -125,7 +125,7 @@ public final class PocketRider extends PairAbility<PocketRider.Config> {
   @ConfigDescription("In Mass Shift's Pocket form you can ride your copper golem, which moves faster with you aboard.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra speed share your copper golem gets with you aboard at levels 1, 2 and 3.", impact = "Higher values carry you faster.")
-    double[] speedByLevel = {0.1D, 0.2D, 0.3D};
+    double[] speedByLevel = {0.2D, 0.35D, 0.5D};
     @ConfigDoc(value = "Largest size at which you count as in Pocket form, as your scale.", impact = "Higher values let larger forms ride.")
     double pocketScale = 0.75D;
     @ConfigDoc(value = "Walking speed of the golem you steer, in blocks per tick before its speed share.", impact = "Higher values steer faster.")

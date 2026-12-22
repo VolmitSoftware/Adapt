@@ -32,6 +32,7 @@ import art.arcane.adapt.testkit.FakeItem;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakePlayer;
 import art.arcane.adapt.testkit.FakeWorld;
+import art.arcane.adapt.testkit.RecordingFx;
 import art.arcane.adapt.testkit.TestAdapt;
 import art.arcane.adapt.testkit.TestPlatform;
 import org.junit.jupiter.api.AfterEach;
@@ -122,6 +123,27 @@ class TamingMasteriesTest {
   }
 
   @Test
+  void packStrengthRunsALeadToThePetItPassesTheAuraTo() {
+    buy(PackStrength.ID);
+    TamingPackLeaderAura aura = aura();
+    wolf(3.5D, 0.5D);
+    wolf(10.5D, 0.5D);
+    platform.fx().clear();
+
+    pulse(aura);
+
+    assertThat(collarGlints(10.5D)).isPositive();
+    assertThat(collarGlints(3.5D)).isZero();
+  }
+
+  @Test
+  void aRelayStartsOnceAndAgainOnlyAfterTheAuraRanOut() {
+    assertThat(PackStrength.freshRelay(null, 1000L, 4000L)).isTrue();
+    assertThat(PackStrength.freshRelay(0L, 3000L, 4000L)).isFalse();
+    assertThat(PackStrength.freshRelay(0L, 4001L, 4000L)).isTrue();
+  }
+
+  @Test
   void theAuraStopsAtItsRadiusWithoutPackStrength() {
     TamingPackLeaderAura aura = aura();
     PackWolf inside = wolf(3.5D, 0.5D);
@@ -171,6 +193,30 @@ class TamingMasteriesTest {
     assertThat(sharer.effect(RESISTANCE)).isNotNull();
     assertThat(sharer.effect(RESISTANCE).amplifier()).isZero();
     assertThat(sharer.effect(RESISTANCE).durationTicks()).isEqualTo(60);
+  }
+
+  @Test
+  void oathboundClosesAGoldCollarOnThePetThatTookTheShare() {
+    buy(Oathbound.ID);
+    sharedPain();
+    wolf(2.5D, 0.5D);
+    platform.fx().clear();
+
+    struck(10D);
+
+    assertThat(collarGlints(2.5D)).isPositive();
+    assertThat(player.heardSounds()).contains(Id.minecraft("block.tripwire.attach"));
+  }
+
+  @Test
+  void aPetThatTakesTheShareWearsNoCollarWithoutOathbound() {
+    sharedPain();
+    wolf(2.5D, 0.5D);
+    platform.fx().clear();
+
+    struck(10D);
+
+    assertThat(collarGlints(2.5D)).isZero();
   }
 
   @Test
@@ -273,6 +319,12 @@ class TamingMasteriesTest {
 
   private List<PackWolf> beside(List<PackWolf> pack) {
     return pack.stream().filter((PackWolf wolf) -> wolf.location().distanceSquared(player.location()) <= 9D).toList();
+  }
+
+  /** Gold glints drawn for viewers without cues round the pet standing at {@code x}. */
+  private long collarGlints(double x) {
+    return platform.fx().particles().stream().filter((RecordingFx.Particle particle) ->
+        particle.spec().type().equals(Id.minecraft("wax_on")) && Math.abs(particle.x() - x) < 1.0D).count();
   }
 
   private void sharedPain() {

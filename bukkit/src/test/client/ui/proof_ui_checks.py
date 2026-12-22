@@ -101,7 +101,7 @@ def fresh(ctx: CaseContext, *commands: str) -> None:
 # Client side ----------------------------------------------------------------------------------------------------------
 
 def look(ctx: CaseContext, yaw: float, pitch: float) -> None:
-    ctx.session.op('look', yaw=yaw, pitch=pitch)
+    ctx.session.op('look', style='instant', yaw=yaw, pitch=pitch)
     time.sleep(0.4)
 
 

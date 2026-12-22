@@ -104,7 +104,7 @@ public final class LastLesson extends PairAbility<LastLesson.Config> {
   @ConfigDescription("After Experimental Resistance saves you, your next sword hit heals you for part of its damage.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of the hit's damage healed at levels 1, 2 and 3.", impact = "Higher values heal more.")
-    double[] healByLevel = {0.3D, 0.4D, 0.5D};
+    double[] healByLevel = {0.4D, 0.55D, 0.7D};
     @ConfigDoc(value = "How long after the save the healing hit may land, in milliseconds.", impact = "Higher values give more time to strike back.")
     long windowMillis = 4000L;
   }

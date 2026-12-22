@@ -37,14 +37,14 @@ class SteadyRiftTest {
   }
 
   @Test
-  void riftResistanceLastsTwiceAsLong() {
+  void riftResistanceLastsThreeTimesAsLong() {
     bench.ability("brewing", "rift", AbilitySlot.THIRD, 1);
     bench.handler("brewing", "rift", AbilitySlot.THIRD, SteadyRift.class);
 
     grant(rift(60));
     bench.advance(2);
 
-    assertThat(bench.player.effect(BrewTestKit.RESISTANCE).durationTicks()).isEqualTo(120);
+    assertThat(bench.player.effect(BrewTestKit.RESISTANCE).durationTicks()).isEqualTo(180);
   }
 
   @Test

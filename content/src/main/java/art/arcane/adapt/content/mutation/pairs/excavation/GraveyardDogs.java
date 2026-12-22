@@ -145,7 +145,7 @@ public final class GraveyardDogs extends PairAbility<GraveyardDogs.Config> {
     @ConfigDoc(value = "Milliseconds between graves for one player.", impact = "Higher values space graves out.")
     long graveCooldownMillis = 20_000L;
     @ConfigDoc(value = "Pets sent at the grave mob at levels 1, 2 and 3.", impact = "Higher values send more of your pack.")
-    int[] petsByLevel = {1, 2, 3};
+    int[] petsByLevel = {2, 3, 5};
     @ConfigDoc(value = "Blocks around you to look for pets.", impact = "Higher values call pets from farther away.")
     double petRadius = 24D;
     @ConfigDoc(value = "Weighted bone loot formatted as MATERIAL:weight:min:max.", impact = "Changes what a pet's grave kill pays.")

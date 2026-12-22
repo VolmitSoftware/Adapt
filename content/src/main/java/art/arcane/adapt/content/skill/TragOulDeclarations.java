@@ -1,6 +1,5 @@
 package art.arcane.adapt.content.skill;
 
-import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.api.attribute.Attributes;
 import art.arcane.adapt.api.declare.CueSource;
 import art.arcane.adapt.api.declare.CustomBlock;
@@ -10,16 +9,8 @@ import art.arcane.adapt.api.declare.EntityKind;
 import art.arcane.adapt.api.declare.EntityStyle;
 import art.arcane.adapt.api.declare.SkillPalette;
 import art.arcane.adapt.api.declare.SoundDefinition;
-import art.arcane.adapt.api.input.VanillaAction;
 import art.arcane.adapt.api.item.CustomItem;
-import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.api.motion.MotionAbility;
-import art.arcane.adapt.api.motion.MotionBody;
-import art.arcane.adapt.api.motion.MotionInput;
-import art.arcane.adapt.api.motion.MotionKernels;
-import art.arcane.adapt.api.motion.MotionResult;
-import art.arcane.adapt.api.motion.MotionState;
-import art.arcane.adapt.api.motion.MotionTuning;
+import art.arcane.adapt.api.viewer.LayerLook;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulShift;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.content.item.RegisteredItems;
@@ -28,7 +19,6 @@ import art.arcane.adapt.platform.entity.EffectCategory;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
-import art.arcane.adapt.platform.value.Vec3;
 
 import java.util.List;
 
@@ -50,14 +40,18 @@ public final class TragOulDeclarations {
   public static final Id CUE_PLAGUE_JUMP = cue("plague_jump");
   public static final Id CUE_CURSE = cue("curse");
   public static final Id CUE_SPIRIT_SAVE = cue("spirit_save");
-  public static final Id CUE_RESERVOIR = cue("reservoir");
   public static final Id CUE_BLOOD_KNUCKLES = cue("blood_knuckles");
   public static final Id CUE_WITHER_BLOOD = cue("wither_blood");
   public static final Id CUE_BLOOD_TRAIL = cue("blood_trail");
+  public static final Id CUE_TRAIL_STEP = cue("trail_step");
+  public static final Id CUE_LANCE_BODY = cue("lance_body");
+  public static final Id CUE_NOVA_PLAGUE_JUMP = cue("nova_plague_jump");
+  public static final Id CUE_RIFT_TIE = cue("rift_tie");
   public static final Id CUE_BLOOD_MORTAR = cue("blood_mortar");
-  public static final Id CUE_BONE_WALL = cue("bone_wall");
-  public static final Id CUE_DEATH_SWING = cue("death_swing");
-  public static final Id CUE_FLIGHT_RESPONSE = cue("flight_response");
+  public static final Id CUE_OSSUARY_WALL = cue("ossuary_wall");
+  public static final Id CUE_BLOOD_MASONRY = cue("blood_masonry");
+  public static final Id CUE_REAPERS_ARC = cue("reapers_arc");
+  public static final Id CUE_RUN_THEM_DRY = cue("run_them_dry");
   public static final Id CUE_PEARL_GRAVE = cue("pearl_grave");
   public static final Id CUE_GRAVE = cue("shallow_grave");
   public static final Id CUE_REASSEMBLE = cue("reassemble");
@@ -68,7 +62,7 @@ public final class TragOulDeclarations {
   public static final Id CUE_SENTINEL_POST = cue("sentinel_post");
   public static final Id CUE_BRIAR_THORNS = cue("briar_thorns");
   public static final Id CUE_STONE_THORNS = cue("stone_thorns");
-  public static final Id CUE_SICKNESS_THORNS = cue("sickness_thorns");
+  public static final Id CUE_WITCHS_BLOOD = cue("witchs_blood");
   public static final Id CUE_CURSE_GLYPHS = cue("curse_glyphs");
   public static final Id CUE_FED_FLAMES = cue("fed_flames");
   public static final Id CUE_GROWTH_WAVE = cue("growth_wave");
@@ -81,18 +75,18 @@ public final class TragOulDeclarations {
   public static final Id CUE_TRACKING_LANCE = cue("tracking_lance");
   public static final Id CUE_GOLEM_NOVA = cue("golem_nova");
   public static final Id CUE_INSCRIBE = cue("inscribe");
-  public static final Id CUE_PACT_SHIELD = cue("pact_shield");
-  public static final Id CUE_PAIN_PLATING = cue("pain_plating");
+  public static final Id CUE_BONE_RIPOSTE = cue("bone_riposte");
+  public static final Id CUE_BONE_REBUKE = cue("bone_rebuke");
   public static final Id CUE_PET_LINK = cue("pet_link");
-  public static final Id CUE_COUNTER_LASH = cue("counter_lash");
+  public static final Id CUE_CHARNEL_WALL = cue("charnel_wall");
   public static final Id CUE_PLAGUE_VINTNER = cue("plague_vintner");
   public static final Id CUE_DARK_SLASH = cue("dark_slash");
   public static final Id CUE_RIFT_DRAIN = cue("rift_drain");
-  public static final Id CUE_SEEP_STAIN = cue("seep_stain");
   public static final Id CUE_OWNER_TRAIL = cue("owner_trail");
   public static final Id CUE_SIPHON_LINK = cue("siphon_link");
   public static final Id CUE_SOUL_SOIL = cue("soul_soil");
-  public static final Id CUE_SPLINTERS = cue("splinters");
+  public static final Id CUE_SPLINTERED_BONES = cue("splintered_bones");
+  public static final Id CUE_RED_RETURN = cue("red_return");
   public static final Id CUE_WHIFF = cue("whiff");
   public static final Id CUE_PACT_ALL_IN = cue("pact_all_in");
   public static final Id CUE_GLOBE_CROWD = cue("globe_crowd");
@@ -108,15 +102,15 @@ public final class TragOulDeclarations {
   public static final Id CUE_WITHER_FLASH = cue("wither_flash");
   public static final Id CUE_BLEED_DRIPS = cue("bleed_drips");
   public static final Id CUE_FRAILTY_DRIPS = cue("frailty_drips");
-  public static final Id CUE_STOLEN_SECONDS = cue("stolen_seconds");
-  public static final Id CUE_GRAVE_PAGE = cue("grave_page");
-  public static final Id CUE_FOSSIL = cue("fossil");
-  public static final Id CUE_BOTTLING = cue("bottling");
+  public static final Id CUE_RECKONING = cue("reckoning");
+  public static final Id CUE_KILLING_JAR = cue("killing_jar");
+  public static final Id CUE_OMEN = cue("omen");
+  public static final Id CUE_STUDIED_LANCE = cue("studied_lance");
+  public static final Id CUE_LIVED_EXPERIENCE = cue("lived_experience");
+  public static final Id CUE_BLOODWINE = cue("bloodwine");
   public static final Id CUE_MARROW_LAPIS = cue("marrow_lapis");
   public static final Id CUE_LANCE_LAUNCH = cue("lance_launch");
   public static final Id CUE_PEARL_LANDING = cue("pearl_landing");
-  public static final Id CUE_BONE_SCATTER = cue("bone_scatter");
-  public static final Id CUE_BONE_REGATHER = cue("bone_regather");
   public static final Id CUE_SPIRIT_EXIT = cue("spirit_exit");
   public static final Id CUE_BARB_RETURN = cue("barb_return");
   public static final Id CUE_RIM_SPIKES = cue("rim_spikes");
@@ -140,27 +134,23 @@ public final class TragOulDeclarations {
   public static final Id CUE_SKULL_CROWN = cue("skull_crown");
   public static final Id CUE_TIDE_WARD = cue("tide_ward");
 
-  public static final Id LAYER_STUCK_LANCE = LayerLook.declare(layer("stuck_lance"), LayerLook.crack(LayerLook.Anchor.CHEST));
+  public static final Id LAYER_STUCK_LANCE = LayerLook.declare(layer("stuck_lance"), LayerLook.NONE);
   public static final Id LAYER_SERVANT = LayerLook.declare(layer("servant"), LayerLook.tint(Id.minecraft("bone_block_side"), 0x50A0182A));
   public static final Id LAYER_MARROW = LayerLook.declare(layer("marrow"), LayerLook.pips(0xE8E0C8));
   public static final Id LAYER_FRAILTY = LayerLook.declare(layer("frailty"), LayerLook.tint(Id.minecraft("soul_sand"), 0xB0302830));
-  public static final Id LAYER_SPIRIT = LayerLook.declare(layer("spirit"), LayerLook.aura(0x7FFFD4));
+  public static final Id LAYER_SPIRIT = LayerLook.declare(layer("spirit"), LayerLook.NONE);
   public static final Id LAYER_BLOOD_KNUCKLES = LayerLook.declare(layer("blood_knuckles"), LayerLook.pips(0xB01818));
-  public static final Id LAYER_SEA_SERVANT = LayerLook.declare(layer("sea_servant"), LayerLook.aura(0x3F76E4));
-  public static final Id LAYER_MARROW_JAB = LayerLook.declare(layer("marrow_jab"), LayerLook.aura(0xE8E0C8));
+  public static final Id LAYER_SEA_SERVANT = LayerLook.declare(layer("sea_servant"), LayerLook.NONE);
+  public static final Id LAYER_MARROW_JAB = LayerLook.declare(layer("marrow_jab"), LayerLook.NONE);
   public static final Id LAYER_SPIKED_RIM = LayerLook.declare(layer("spiked_rim"), LayerLook.item(LayerLook.Anchor.OFF_HAND));
   public static final Id LAYER_TIDE_WARD = LayerLook.declare(layer("tide_ward"), LayerLook.tint(Id.minecraft("water_still"), 0x993F76E4));
-  public static final Id LAYER_SPLINTERS = LayerLook.declare(layer("splinters"), LayerLook.crack(LayerLook.Anchor.CHEST));
   public static final Id LAYER_BONE_BLOCK_MARROW = LayerLook.declare(layer("bone_block_marrow"), LayerLook.pips(0xE8E0C8));
-  public static final Id LAYER_PAIN_PLATING = LayerLook.declare(layer("pain_plating"), LayerLook.tint(Id.minecraft("iron_block"), 0xCCE0E0E0));
   public static final Id ANCHOR_SENTINEL = Id.adapt("tragoul/sentinel");
 
   public static final String MARK_CHANNEL_DEATH_SENSE = "tragoul-death-sense";
   public static final String MARK_CHANNEL_HOUNDS = "tragoul-bone-hounds";
-  public static final String MARK_CHANNEL_STUDIED = "tragoul-studied-lance";
   public static final String MARK_CHANNEL_IRON_POST = "tragoul-raised-by-iron";
 
-  public static final Id KERNEL_FLIGHT_RESPONSE = Id.adapt("tragoul/flight_response");
   public static final Id KERNEL_SHIFT = Id.adapt("tragoul/shift");
 
   public static final CustomItem.Definition<CustomItem.Plain> BLOOD_GLOBE =
@@ -199,30 +189,29 @@ public final class TragOulDeclarations {
 
   public static void declare(Declarations declarations) {
     for (Id id : List.of(CUE_THORNS, CUE_BLOOD_WAVE, CUE_DRAIN, CUE_LANCE_HIT, CUE_PACT, CUE_NOVA, CUE_HIT_FLASH,
-        CUE_SIPHON, CUE_RISE, CUE_ROLE_SWITCH, CUE_MARROW_CRACK, CUE_PLAGUE_JUMP, CUE_CURSE, CUE_SPIRIT_SAVE, CUE_RESERVOIR,
-        CUE_BLOOD_KNUCKLES, CUE_WITHER_BLOOD, CUE_BLOOD_TRAIL, CUE_BLOOD_MORTAR, CUE_DEATH_SWING,
-        CUE_FLIGHT_RESPONSE, CUE_PEARL_GRAVE, CUE_REASSEMBLE, CUE_VOID_RITES, CUE_BALLAST, CUE_BURIAL)) {
+        CUE_SIPHON, CUE_RISE, CUE_ROLE_SWITCH, CUE_MARROW_CRACK, CUE_PLAGUE_JUMP, CUE_CURSE, CUE_SPIRIT_SAVE,
+        CUE_BLOOD_KNUCKLES, CUE_WITHER_BLOOD, CUE_BLOOD_TRAIL, CUE_TRAIL_STEP, CUE_LANCE_BODY, CUE_NOVA_PLAGUE_JUMP, CUE_RIFT_TIE, CUE_BLOOD_MORTAR, CUE_REAPERS_ARC,
+        CUE_RUN_THEM_DRY, CUE_PEARL_GRAVE, CUE_REASSEMBLE, CUE_VOID_RITES, CUE_BALLAST, CUE_BURIAL)) {
       declarations.cue(id, CueSource.renderer());
     }
-    for (Id id : List.of(CUE_ARMED, CUE_SENTINEL_POST, CUE_BRIAR_THORNS, CUE_STONE_THORNS, CUE_SICKNESS_THORNS,
+    for (Id id : List.of(CUE_ARMED, CUE_SENTINEL_POST, CUE_BRIAR_THORNS, CUE_STONE_THORNS, CUE_WITCHS_BLOOD,
         CUE_CURSE_GLYPHS, CUE_FED_FLAMES, CUE_GROWTH_WAVE, CUE_FISH_SCALES, CUE_BONE_BLOCK_CRACK, CUE_GHOST_BOW,
         CUE_SOUL_ARROW, CUE_BLOOD_LANCE, CUE_FIST_LANCE, CUE_TRACKING_LANCE, CUE_GOLEM_NOVA, CUE_INSCRIBE,
-        CUE_PACT_SHIELD, CUE_PAIN_PLATING, CUE_PET_LINK, CUE_COUNTER_LASH, CUE_PLAGUE_VINTNER, CUE_DARK_SLASH,
-        CUE_RIFT_DRAIN, CUE_SEEP_STAIN, CUE_OWNER_TRAIL, CUE_SIPHON_LINK, CUE_SOUL_SOIL, CUE_SPLINTERS, CUE_WHIFF,
-        CUE_SKULL_EMBER, CUE_WITHER_SMOKE, CUE_WITHER_FLASH, CUE_BLEED_DRIPS, CUE_FRAILTY_DRIPS, CUE_STOLEN_SECONDS,
-        CUE_GRAVE_PAGE, CUE_FOSSIL, CUE_BOTTLING, CUE_MARROW_LAPIS, CUE_PACT_ALL_IN, CUE_GLOBE_CROWD,
+        CUE_BONE_RIPOSTE, CUE_BONE_REBUKE, CUE_PET_LINK, CUE_CHARNEL_WALL, CUE_PLAGUE_VINTNER, CUE_DARK_SLASH,
+        CUE_RIFT_DRAIN, CUE_OWNER_TRAIL, CUE_SIPHON_LINK, CUE_SOUL_SOIL, CUE_SPLINTERED_BONES, CUE_RED_RETURN, CUE_WHIFF,
+        CUE_SKULL_EMBER, CUE_WITHER_SMOKE, CUE_WITHER_FLASH, CUE_BLEED_DRIPS, CUE_FRAILTY_DRIPS, CUE_RECKONING, CUE_KILLING_JAR,
+        CUE_OMEN, CUE_STUDIED_LANCE, CUE_LIVED_EXPERIENCE, CUE_BLOODWINE, CUE_MARROW_LAPIS, CUE_PACT_ALL_IN, CUE_GLOBE_CROWD,
         CUE_BLOOD_PICKUP, CUE_HURT_SOUL, CUE_SECOND_WIND, CUE_DEATH_DRAIN, CUE_BONE_TREAT, CUE_DRAG_CURSE,
-        CUE_FIELD_PLUCK)) {
+        CUE_FIELD_PLUCK, CUE_OSSUARY_WALL, CUE_BLOOD_MASONRY)) {
       declarations.cue(id, CueSource.renderer());
     }
-    for (Id id : List.of(CUE_LANCE_LAUNCH, CUE_PEARL_LANDING, CUE_BONE_SCATTER, CUE_BONE_REGATHER, CUE_SPIRIT_EXIT,
+    for (Id id : List.of(CUE_LANCE_LAUNCH, CUE_PEARL_LANDING, CUE_SPIRIT_EXIT,
         CUE_BARB_RETURN, CUE_RIM_SPIKES, CUE_MARROW_JAB, CUE_BONE_DIG, CUE_SENSE_PULSE, CUE_HEAL_PULSE,
         CUE_MARROW_EMPTY, CUE_GLOBE_DROP, CUE_GLOBE_FADE, CUE_BONE_BOON, CUE_PACT_BOON, CUE_PLAGUE_MARK,
         CUE_PLAGUE_SPENT, CUE_SERVANT_WARD, CUE_SERVANT_BLIGHT, CUE_SERVANT_MEND, CUE_SERVANT_THREAT,
         CUE_SERVANT_CRUMBLE, CUE_SEA_RISE, CUE_SKULL_CROWN, CUE_TIDE_WARD)) {
       declarations.cue(id, CueSource.renderer());
     }
-    declarations.cue(CUE_BONE_WALL, CueSource.renderer().registered());
     declarations.cue(CUE_GRAVE, CueSource.renderer().registered());
     declarations.sound(new SoundDefinition(AdaptIds.Sounds.TRAGOUL_THORNS, Id.minecraft("block.bone_block.break")));
     declarations.sound(new SoundDefinition(AdaptIds.Sounds.TRAGOUL_DRAIN, Id.minecraft("block.sculk.spread")));
@@ -237,7 +226,6 @@ public final class TragOulDeclarations {
     declarations.block(SHALLOW_GRAVE);
     declarations.entityStyle(new EntityStyle(AdaptIds.EntityStyles.CORPSE_LANCE, EntityKind.BOLT,
         Id.minecraft("arrow")));
-    declarations.motion(KERNEL_FLIGHT_RESPONSE, flightResponse());
     declarations.motion(KERNEL_SHIFT, new TragoulShift());
     declarations.palette(new SkillPalette(SKILL, List.of(
         swap("crit", "bone_shard"),
@@ -253,21 +241,6 @@ public final class TragOulDeclarations {
         swap("witch", "plague"),
         swap("end_rod", "bone_shard"),
         swap("totem_of_undying", "blood_mote"))));
-  }
-
-  /** Flight Response's Kip-Up push: each jump off the ground pushes along the look; tuning sets the speed. */
-  public static MotionAbility flightResponse() {
-    return (MotionBody body, MotionInput input, MotionState state, MotionTuning tuning) -> {
-      MotionState aged = state.aged();
-      if (!input.pressed(VanillaAction.JUMP) || aged.cooldownTicks() > 0 || MotionKernels.takeoffRise(body) < 0.0D) {
-        return MotionResult.pass(aged);
-      }
-      Vec3 look = input.look();
-      double speed = tuning.scalar("speed", 0.6D);
-      double lift = tuning.scalar("lift", 0.0D);
-      return MotionResult.act(aged.withCooldown(4), new Vec3(look.x() * speed, look.y() * speed + lift, look.z() * speed))
-          .withCue(FxCue.of(CUE_FLIGHT_RESPONSE));
-    };
   }
 
   private static SkillPalette.Swap swap(String vanilla, String particle) {

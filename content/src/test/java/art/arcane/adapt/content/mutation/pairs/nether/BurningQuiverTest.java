@@ -1,22 +1,25 @@
 package art.arcane.adapt.content.mutation.pairs.nether;
 
+import art.arcane.adapt.api.mutation.AbilitySlot;
+import art.arcane.adapt.content.skill.SkillRanged;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.EntityTrait;
 import art.arcane.adapt.platform.event.entity.DamageCause;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.FinalDamage;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.world.Environment;
 import art.arcane.adapt.testkit.FakeLiving;
 import art.arcane.adapt.testkit.FakeProjectile;
-import art.arcane.adapt.api.mutation.AbilitySlot;
-import art.arcane.adapt.content.skill.SkillRanged;
-import art.arcane.adapt.platform.value.Id;
+
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-
-import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,11 +32,20 @@ class BurningQuiverTest {
   @BeforeEach
   void start() {
     nether = new NetherBench(data, SkillRanged.class, "ranged");
+    nether.bench.world.environment(Environment.NORMAL, 0L);
   }
 
   @AfterEach
   void stop() {
     nether.close();
+  }
+
+  @Test
+  void aFireWardLightsTheArrowWithoutSettingTheArcherOnFire() {
+    nether.learn(AbilitySlot.FIRST, 3, BurningQuiver.class);
+    nether.bench.player.addEffect(EffectInstance.of(Id.minecraft("fire_resistance"), 200, 0));
+    assertThat(loose().fireTicks()).isPositive();
+    assertThat(nether.bench.player.fireTicks()).isNotPositive();
   }
 
   @Test

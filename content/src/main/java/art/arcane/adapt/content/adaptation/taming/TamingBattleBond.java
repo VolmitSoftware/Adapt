@@ -172,6 +172,16 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
     }
   }
 
+  /**
+   * Runs Battle Bond as if {@code pet} had scored a kill: the owner and the nearby pack gain the bond, with no XP.
+   * Call on the owner's thread; nothing unless the pet is theirs and they have learned Battle Bond.
+   */
+  public void creditKill(PlayerRef owner, LivingRef pet) {
+    if (isOwnedBy(pet, owner.uuid()) && AdaptApi.platform().host().animals().isTamed(pet)) {
+      beginBondFromOwner(owner, false);
+    }
+  }
+
   /** Whistle Call: Battle Bond's buffs on one pet of {@code owner} for {@code ticks}, on the pet's thread; nothing unless learned. */
   void bondPet(PlayerRef owner, LivingRef pet, int ticks) {
     int level = getActiveLevel(owner);
@@ -225,7 +235,8 @@ public class TamingBattleBond extends SimpleAdaptation<TamingBattleBond.Config> 
     return damageCause.damager();
   }
 
-  static void applyBuffs(LivingRef entity, int amplifier, int duration, boolean speed, boolean visuals) {
+  /** Battle Bond's speed, regeneration and strength on {@code entity}; call on its thread. */
+  public static void applyBuffs(LivingRef entity, int amplifier, int duration, boolean speed, boolean visuals) {
     if (!entity.isValid() || entity.isDead()) {
       return;
     }

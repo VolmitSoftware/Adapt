@@ -22,7 +22,6 @@ import art.arcane.adapt.api.fx.BrushPath;
 import art.arcane.adapt.platform.value.Vec3;
 import art.arcane.adapt.content.fx.GearRigs;
 import art.arcane.adapt.content.adaptation.blocking.BlockingShields;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -116,7 +115,7 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
       return;
     }
 
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSword);
+    MeleeContext combat = SwordsHits.melee(this, e);
     if (combat == null) {
       return;
     }
@@ -188,6 +187,20 @@ public class SwordsRiposteWindow extends SimpleAdaptation<SwordsRiposteWindow.Co
       return false;
     }
     arm(defender, level);
+    return true;
+  }
+
+  /**
+   * Opens the counter for the player's next sword hit, as a block would, without the ring or the screen tint; the
+   * window belongs to the player, so the counter is not bound to {@code target}. False without Riposte Window or when
+   * the player may not harm the target.
+   */
+  public boolean counter(PlayerRef player, LivingRef target) {
+    int level = getActiveLevel(player);
+    if (level <= 0 || !canDamageTarget(player, target)) {
+      return false;
+    }
+    riposteUntil.merge(player.uuid(), System.currentTimeMillis() + getWindowMillis(level), Math::max);
     return true;
   }
 

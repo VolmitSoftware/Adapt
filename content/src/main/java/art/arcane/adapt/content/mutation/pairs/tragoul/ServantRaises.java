@@ -5,9 +5,11 @@ import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.content.adaptation.tragoul.TragoulSkeletalServant;
 import art.arcane.adapt.content.mutation.pairs.PairAbility;
 import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.MobRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.player.PlayerInteractEvent;
+import art.arcane.adapt.platform.value.Loc;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -22,9 +24,29 @@ import java.util.concurrent.ConcurrentHashMap;
  * Spots the servants a right-click with a bone raised, whether Skeletal Servant or Deathless raised them: the
  * pack is read before the click is handled and again after it, and the servants that joined are the new ones.
  */
-final class ServantRaises {
+public final class ServantRaises {
 
   private final Map<UUID, Snapshot> before = new ConcurrentHashMap<>();
+
+  ServantRaises() {
+  }
+
+  /**
+   * Raises one skeletal servant for {@code owner} at {@code at} for {@code lifeTicks}, counted against Skeletal
+   * Servant's cap; it drops nothing and pays no XP. A {@code target} is set on it at once. Null when it did not rise.
+   * Call on the owner's thread.
+   */
+  public static @Nullable MobRef raise(PlayerRef owner, Loc at, int lifeTicks, @Nullable LivingRef target) {
+    TragoulSkeletalServant pack = pack();
+    if (pack == null || lifeTicks <= 0) {
+      return null;
+    }
+    MobRef servant = pack.raise(owner, at, servantLevel(owner), lifeTicks);
+    if (servant != null && target != null) {
+      servant.setTarget(target);
+    }
+    return servant;
+  }
 
   static @Nullable TragoulSkeletalServant pack() {
     TragoulSkeletalServant pack = PairAbility.owned(TragoulSkeletalServant.ID, TragoulSkeletalServant.class);

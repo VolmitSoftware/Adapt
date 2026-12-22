@@ -184,6 +184,38 @@ class FxModesTest {
     assertThat(attached[0].active()).isFalse();
   }
 
+  @Test
+  void aCueOnAnInvisibleSourceReachesOnlyTheSourceItself() throws Exception {
+    when(cause.isInvisible()).thenReturn(true);
+    when(cause.world()).thenReturn(world);
+    when(cause.location()).thenReturn(at);
+    when(cause.entityId()).thenReturn(41);
+
+    try (MockedStatic<FidelityChannels> channels = capableClients()) {
+      channels.when(() -> FidelityChannels.has(eq(bystander.uuid()), anyInt())).thenReturn(false);
+      run("FULL", () -> new FxBridge().cue(owner, cause, FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause,
+          this::draw));
+      channels.verify(() -> FidelityChannels.send(eq(cause.uuid()), any(FxFrame.Cue.class), any(FxPriority.class)));
+      channels.verify(() -> FidelityChannels.send(eq(bystander.uuid()), any(FxFrame.class), any(FxPriority.class)), never());
+    }
+
+    verifyNoParticles(bystander);
+    verify(bystander, never()).playSound(any(Loc.class), any(Id.class), any(SoundCategory.class), anyFloat(), anyFloat());
+  }
+
+  @Test
+  void aCueOnAVisibleSourceReachesEveryone() throws Exception {
+    when(cause.world()).thenReturn(world);
+    when(cause.location()).thenReturn(at);
+    when(cause.entityId()).thenReturn(41);
+
+    try (MockedStatic<FidelityChannels> channels = capableClients()) {
+      run("FULL", () -> new FxBridge().cue(owner, cause, FxCue.of(CUE), FxPriority.GAMEPLAY, FxKind.AESTHETIC, cause,
+          this::draw));
+      channels.verify(() -> FidelityChannels.send(eq(bystander.uuid()), any(FxFrame.Cue.class), any(FxPriority.class)));
+    }
+  }
+
   private void draw(FxEmitter emitter) {
     emitter.particle(Particles.FLAME, 1, 0D, 0D, 0D, 0D, 0D).sound(Sounds.UI_BUTTON_CLICK, 0.5F, 1F);
   }

@@ -20,11 +20,14 @@ import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Rgb;
 
 import java.util.List;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Stealth leading Trag'oul, third ability: Poison or Wither spreads through a Smoke Pellet cloud. The first mob found
- * inside carrying either passes it to every other mob in the cloud, once per pellet.
+ * Stealth leading Trag'oul, third ability: a Smoke Pellet cloud carries a plague. Every mob in or entering the cloud
+ * catches Wither I, once per pellet, or Poison I when the first mob found inside already carries Poison.
  */
 public final class PlagueSmoke extends SmokeAbility<PlagueSmoke.Config> {
   private static final Id WITHER = Id.minecraft("wither");
@@ -49,31 +52,44 @@ public final class PlagueSmoke extends SmokeAbility<PlagueSmoke.Config> {
     }
     PlayerRef player = use.player();
     int ticks = (int) (byLevel(getConfig().spreadMillisByLevel, use.level()) / 50L);
-    AtomicBoolean spread = new AtomicBoolean();
+    Set<UUID> dosed = ConcurrentHashMap.newKeySet();
+    AtomicReference<Id> plague = new AtomicReference<>();
     cloud.each((int left) -> {
-      if (spread.get()) {
-        return;
-      }
       List<LivingRef> inside = cloud.occupants(getConfig().maxTargets);
-      for (LivingRef carrier : inside) {
-        EffectInstance plague = plague(carrier);
-        if (plague == null || carrier instanceof PlayerRef) {
+      if (plague.get() == null) {
+        plague.set(carried(inside));
+        cloud.look(StealthFx.smokeTint(tint(plague.get())));
+      }
+      Id type = plague.get();
+      boolean caught = false;
+      for (LivingRef other : inside) {
+        if (other instanceof PlayerRef || !canDamageTarget(player, other) || !dosed.add(other.uuid()) || other.hasEffect(type)) {
           continue;
         }
-        spread.set(true);
-        cloud.look(StealthFx.smokeTint(WITHER.equals(plague.type()) ? WITHER_TINT : POISON_TINT));
-        for (LivingRef other : inside) {
-          if (other != carrier && !(other instanceof PlayerRef) && canDamageTarget(player, other)) {
-            other.addEffect(EffectInstance.of(plague.type(), ticks, plague.amplifier()));
-          }
-        }
-        cue(cloud.center(), StealthFx.smokeLace(cloud.radius(), WITHER.equals(plague.type()) ? WITHER_TINT : POISON_TINT),
-            FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
+        other.addEffect(EffectInstance.of(type, ticks, 0));
+        caught = true;
+      }
+      if (caught) {
+        cue(cloud.center(), StealthFx.smokeLace(cloud.radius(), tint(type)), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player,
             (FxEmitter fx) -> fx.burst(Particles.SMOKE, 1, cloud.radius() * 0.18D));
-        return;
       }
     });
     return Outcome.INSTANT;
+  }
+
+  /** The Poison or Wither the first mob inside already carries, else Wither. */
+  private static Id carried(List<LivingRef> inside) {
+    for (LivingRef carrier : inside) {
+      EffectInstance effect = carrier instanceof PlayerRef ? null : plague(carrier);
+      if (effect != null) {
+        return effect.type();
+      }
+    }
+    return WITHER;
+  }
+
+  private static Rgb tint(Id plague) {
+    return WITHER.equals(plague) ? WITHER_TINT : POISON_TINT;
   }
 
   private static EffectInstance plague(LivingRef carrier) {
@@ -86,11 +102,15 @@ public final class PlagueSmoke extends SmokeAbility<PlagueSmoke.Config> {
     return null;
   }
 
-  @ConfigDescription("Poison or Wither on one mob in your Smoke Pellet cloud spreads to every other mob in it.")
+  @ConfigDescription("Every mob in your Smoke Pellet cloud catches Wither, or the Poison a mob in it already carries.")
   public static class Config extends PairAbility.Config {
-    @ConfigDoc(value = "How long the spread effect lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep the plague on longer.")
-    long[] spreadMillisByLevel = {3_000L, 5_000L, 7_000L};
+    @ConfigDoc(value = "How long the plague lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep the plague on longer.")
+    long[] spreadMillisByLevel = {4000L, 6000L, 8000L};
     @ConfigDoc(value = "Most creatures checked on each pulse.", impact = "Bounds work in crowded clouds.")
     int maxTargets = 32;
+
+    public Config() {
+      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8000L};
+    }
   }
 }

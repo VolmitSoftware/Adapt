@@ -53,6 +53,8 @@ import art.arcane.adapt.localization.catalog.RuntimeMessages;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.util.common.format.C;
+import art.arcane.adapt.engine.preference.HudLines;
+import art.arcane.adapt.api.preference.CommonPreferences;
 import art.arcane.volmlib.util.collection.KList;
 import art.arcane.volmlib.util.collection.KMap;
 import art.arcane.volmlib.util.localization.LanguageAudience;
@@ -313,7 +315,7 @@ public class PlayerSkillLine {
       }
     } else {
       this.xp += credited;
-      if (p != null && AdaptConfig.get().isActionbarNotifyXp()) {
+      if (p != null) {
         p.notifyXP(line, credited);
       }
     }
@@ -356,7 +358,7 @@ public class PlayerSkillLine {
 
     double display = pooledNotifyXp;
     pooledNotifyXp = 0;
-    if (display != 0 && AdaptConfig.get().isActionbarNotifyXp()) {
+    if (display != 0) {
       p.notifyXP(line, display);
     }
   }
@@ -607,7 +609,7 @@ public class PlayerSkillLine {
   private void notifyLevel(AdaptPlayer p, Skill<?> skill, int level, long knowledge) {
     try (LanguageAudience.Scope audience = LanguageAudience.open(p.getPlayer() == null ? null : p.getPlayer().uuid())) {
       AdaptConfig config = AdaptConfig.get();
-      boolean showPopup = config.isActionbarNotifyLevel();
+      boolean showPopup = HudLines.Line.LEVEL.setting().resolve(p.getData()) == CommonPreferences.Toggle.ON;
       boolean playSounds = config.isProgressionSoundsEnabled();
       if (!showPopup && !playSounds) {
         return;

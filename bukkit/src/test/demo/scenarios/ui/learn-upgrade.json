@@ -1,37 +1,152 @@
 {
+  "site": "forest",
+  "view": "home",
   "set": "arena",
   "level": 0,
-  "grants": ["adapt unmutate all player={actor}", "adapt clear knowledge player={actor}", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}", "adapt set skill swords 0 player={actor}", "adapt set skill swords 30 player={actor}", "adaptqa demo mutate {actor} axes swords", "adapt set skill axes 0 player={actor}", "adapt set skill axes 30 player={actor}"],
-  "prelude": [{"verb": "look", "yaw": 180, "pitch": 0}],
-  "expect": {"visual": "On the Bladed Reaver page the Timberfall upgrade is opened and learned at level I, and the knowledge chip drops by its cost."},
-  "maxTicks": 700,
-  "beats": [
-    {"verb": "wait", "ticks": 15},
-    {"verb": "keybind", "name": "key.adapt.open_skills"},
-    {"verb": "waitUi", "screen": "adapt-skills", "timeout": 60},
-    {"verb": "wait", "ticks": 20},
-    {"verb": "point", "widget": "skill:adapt:axes", "ticks": 12},
-    {"verb": "wait", "ticks": 8},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "screen": "adapt-skill", "timeout": 60},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "point", "widget": "adaptation:adapt:axes/upgrade/timberfall", "ticks": 12},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "screen": "adapt-adaptation", "timeout": 60},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "point", "widget": "stat:cost", "ticks": 10},
-    {"verb": "wait", "ticks": 30},
-    {"verb": "point", "widget": "learn", "ticks": 10},
-    {"verb": "wait", "ticks": 25},
-    {"verb": "mouse", "action": "click"},
-    {"verb": "waitUi", "widget": "unlearn", "timeout": 60},
-    {"verb": "wait", "ticks": 35},
-    {"verb": "point", "widget": "stat:knowledge", "ticks": 10},
-    {"verb": "wait", "ticks": 50}
+  "start": [
+    0.5,
+    0,
+    0.5,
+    180,
+    8
   ],
+  "grants": [
+    "adapt unmutate all player={actor}",
+    "adapt clear knowledge player={actor}",
+    "adapt set skill axes 0 player={actor}",
+    "adapt set skill axes 30 player={actor}",
+    "adapt set skill swords 0 player={actor}",
+    "adapt set skill swords 30 player={actor}",
+    "adaptqa demo mutate {actor} axes swords",
+    "adapt set skill axes 0 player={actor}",
+    "adapt set skill axes 30 player={actor}"
+  ],
+  "pre": [
+    "item replace entity {actor} hotbar.0 with minecraft:iron_axe",
+    "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+    "item replace entity {actor} hotbar.2 with minecraft:oak_log 18",
+    "item replace entity {actor} hotbar.3 with minecraft:bread 6"
+  ],
+  "prelude": [
+    {
+      "verb": "slot",
+      "index": 0
+    },
+    {
+      "verb": "look",
+      "yaw": 180,
+      "pitch": 8,
+      "style": "instant"
+    }
+  ],
+  "beats": [
+    {
+      "verb": "look",
+      "yaw": 171,
+      "pitch": 11
+    },
+    {
+      "verb": "keybind",
+      "name": "key.adapt.open_skills"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-skills",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "skill:adapt:axes",
+      "ticks": 12
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-skill",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "adaptation:adapt:axes/upgrade/timberfall",
+      "ticks": 12
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "screen": "adapt-adaptation",
+      "timeout": 60
+    },
+    {
+      "verb": "point",
+      "widget": "stat:cost",
+      "ticks": 10
+    },
+    {
+      "verb": "point",
+      "widget": "learn",
+      "ticks": 10
+    },
+    {
+      "verb": "mark",
+      "name": "trigger"
+    },
+    {
+      "verb": "mouse",
+      "action": "click"
+    },
+    {
+      "verb": "waitUi",
+      "widget": "unlearn",
+      "timeout": 40
+    },
+    {
+      "verb": "mark",
+      "name": "result"
+    },
+    {
+      "verb": "idle",
+      "ticks": 3
+    },
+    {
+      "verb": "point",
+      "widget": "stat:knowledge",
+      "ticks": 12
+    },
+    {
+      "verb": "idle",
+      "ticks": 6
+    },
+    {
+      "verb": "mark",
+      "name": "settled"
+    }
+  ],
+  "maxTicks": 400,
   "assert": [
-    {"probe": "ui", "widget": "unlearn", "text": "the Unlearn button only exists once Timberfall is learned"},
-    {"probe": "ui", "path": ["state", "level"], "op": "after==", "value": "1", "text": "the Timberfall page shows level 1"}
-  ]
+    {
+      "probe": "ui",
+      "path": [
+        "state",
+        "level"
+      ],
+      "op": "became",
+      "value": "1",
+      "at": "result",
+      "text": "the Timberfall page reads level 1 after the click"
+    },
+    {
+      "probe": "ui",
+      "widget": "unlearn",
+      "text": "the Unlearn button only exists once Timberfall is learned"
+    }
+  ],
+  "expect": {
+    "visual": "In the forest the actor opens the skills book on Bladed Reaver, picks the Timberfall upgrade, reads its cost and clicks Learn: the first level pip fills and the knowledge chip drops by the cost."
+  }
 }

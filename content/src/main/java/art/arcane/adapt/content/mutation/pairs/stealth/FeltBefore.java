@@ -125,7 +125,7 @@ public final class FeltBefore extends PairAbility<FeltBefore.Config> {
   @ConfigDescription("When your Ghost's Armor breaks, the next hits of that kind are reduced.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Hits of the same kind reduced after the break at levels 1, 2 and 3.", impact = "Higher values cover longer fights.")
-    int[] hitsByLevel = {2, 3, 4};
+    int[] hitsByLevel = {3, 4, 6};
     @ConfigDoc(value = "Share of each felt hit taken away, as Deja Vu reduces.", impact = "Higher values make felt hits hurt less.")
     double reduction = 0.3D;
   }

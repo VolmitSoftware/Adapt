@@ -29,6 +29,7 @@ import art.arcane.adapt.api.content.XpSource;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.MutationKit;
 import art.arcane.adapt.api.mutation.SoundPalette;
@@ -106,7 +107,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
     super(ID);
     registerConfiguration(Config.class);
     setInterval(7425);
-    setColor(Rgb.of(0x555555));
+    setColor(SkillMaterial.NETHER.primary());
     setIcon(Id.minecraft("nether_star"));
     registerAdaptation(NetherWitherResist.ID, NetherWitherResist::new);
     registerAdaptation(NetherSkullYeet.ID, NetherSkullYeet::new);
@@ -130,7 +131,7 @@ public class SkillNether extends SimpleSkill<SkillNether.Config> {
         .upgrade(WitherKing.ID, WitherKing::new,
             List.of(NetherSkullYeet.ID, NetherWitherResist.ID, NetherWitherHarvest.ID), Set.of())
         .upgrade(Brimstone.ID, Brimstone::new, List.of(NetherMagmaSkin.ID, NetherBlazeLeech.ID, NetherGhastWard.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("entity.blaze.hurt"), Id.minecraft("block.nether_wart.break"),
+        .sounds(SoundPalette.of(Id.minecraft("block.nether_bricks.break"), Id.minecraft("block.basalt.break"),
             Id.minecraft("item.flintandsteel.use"), Id.minecraft("block.lava.pop")))
         .tint(Rgb.of(0xf08a30))
         .build());

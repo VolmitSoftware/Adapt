@@ -49,6 +49,8 @@ public class FakeEntity implements EntityRef {
   private String customNameJson;
   private EntityRef responsibleEntity;
   private UUID tameOwner;
+  private boolean fireImmune;
+  private int keptRotationTeleports;
 
   public FakeEntity(Id type, Loc location) {
     this(type, location, UUID.randomUUID());
@@ -363,6 +365,27 @@ public class FakeEntity implements EntityRef {
 
   public void setResponsibleEntity(EntityRef entity) {
     responsibleEntity = entity;
+  }
+
+  @Override
+  public boolean fireImmune() {
+    return fireImmune;
+  }
+
+  /** Makes this entity's type fire immune, as blazes and striders are. */
+  public void setFireImmune(boolean immune) {
+    fireImmune = immune;
+  }
+
+  @Override
+  public CompletableFuture<Boolean> teleportKeepingRotation(Loc destination, TeleportCause cause) {
+    keptRotationTeleports++;
+    return teleport(destination.withRotation(location.yaw(), location.pitch()), cause);
+  }
+
+  /** How many times {@link #teleportKeepingRotation} was called. */
+  public int keptRotationTeleports() {
+    return keptRotationTeleports;
   }
 
   @Override

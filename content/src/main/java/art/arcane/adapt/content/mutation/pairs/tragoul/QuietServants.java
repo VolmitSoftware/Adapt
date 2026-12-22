@@ -8,6 +8,8 @@ import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxPriority;
+import art.arcane.adapt.api.fx.Particles;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.api.mutation.BlockUse;
 import art.arcane.adapt.api.mutation.MutationSlot;
 import art.arcane.adapt.api.mutation.Mutations;
@@ -101,9 +103,12 @@ public final class QuietServants extends ServantRaiseAbility<QuietServants.Confi
     double bonus = Math.max(0D, multiplier - 1D) * byLevel(getConfig().shareByLevel, level);
     hit.setDamage(hit.damage() * (1D + bonus));
     if (bonus > 0D) {
+      double body = hit.entity().height() * 0.6D;
       TragoulCues.play(this, hit.entity(), TragOulDeclarations.CUE_DARK_SLASH, FxArgs.EMPTY, FxPriority.COMBAT, owner,
-          (FxEmitter ignored) -> {
-          });
+          (FxEmitter fx) -> fx
+              .particle(Particles.SWEEP_ATTACK, 1, 0D, body, 0D, 0D, 0D)
+              .particle(Particles.SMOKE, 4, 0D, 0.1D, 0D, 0.25D, 0.01D)
+              .particle(Particles.dust(SkillMaterial.TRAGOUL_BLOOD, 1F), 2, 0D, body, 0D, 0.15D, 0D));
     }
   }
 
@@ -120,7 +125,7 @@ public final class QuietServants extends ServantRaiseAbility<QuietServants.Confi
   @ConfigDescription("Servants are silent and their first hit on an unaware mob carries part of Assassinate's multiplier.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Share of Assassinate's bonus a first hit carries at levels 1, 2 and 3.", impact = "Higher values make ambushes hit harder.")
-    double[] shareByLevel = {0.3D, 0.45D, 0.6D};
+    double[] shareByLevel = {0.5D, 0.65D, 0.8D};
     @ConfigDoc(value = "Ticks the ability stays active after it fires before its cue may play again.", impact = "Higher values play the cue less often.")
     int windowTicks = 100;
   }

@@ -1,0 +1,262 @@
+{
+  "id": "workshop",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1288,
+    65,
+    2238
+  ],
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow"
+  ],
+  "box": [
+    -11,
+    -4,
+    -38,
+    62,
+    16,
+    22
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -3,
+        -4,
+        4,
+        2
+      ],
+      "y": 0,
+      "clear": 4,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -9,
+        -28,
+        -3,
+        -23
+      ],
+      "y": 3,
+      "clear": 6,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        4,
+        11,
+        11,
+        15
+      ],
+      "y": 1,
+      "clear": 6,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        38,
+        6,
+        46,
+        12
+      ],
+      "y": 5,
+      "clear": 6,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -1,
+            6,
+            2,
+            9
+          ],
+          "y": [
+            0,
+            2
+          ]
+        },
+        {
+          "rect": [
+            -7,
+            3,
+            -4,
+            6
+          ],
+          "y": [
+            0,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "square",
+      "at": [
+        -6,
+        3,
+        -26
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -15,
+            -21,
+            -12,
+            -19
+          ],
+          "y": [
+            3,
+            5
+          ]
+        },
+        {
+          "rect": [
+            -7,
+            -20,
+            -4,
+            -18
+          ],
+          "y": [
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lane",
+      "at": [
+        7,
+        1,
+        13
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            12,
+            6,
+            15,
+            9
+          ],
+          "y": [
+            1,
+            3
+          ]
+        },
+        {
+          "rect": [
+            12,
+            17,
+            15,
+            20
+          ],
+          "y": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rise",
+      "at": [
+        42,
+        5,
+        9
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            40,
+            15,
+            44,
+            17
+          ],
+          "y": [
+            5,
+            7
+          ]
+        },
+        {
+          "rect": [
+            47,
+            12,
+            50,
+            15
+          ],
+          "y": [
+            5,
+            7
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "brewing-stand": "square",
+    "enchanting-table": "square",
+    "enchanting-chest": "square",
+    "enchanting-library": "rise",
+    "excavation-workbench": "rise"
+  },
+  "walls": [
+    "excavation-workbench"
+  ],
+  "views": {
+    "north": {
+      "min": 4,
+      "max": 8
+    },
+    "west": {
+      "min": 20,
+      "max": 190
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": false
+  },
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "crafting-bench",
+    "crafting-campfire",
+    "crafting-salvage",
+    "crafting-open",
+    "brewing-stand",
+    "brewing-heated",
+    "enchanting-table",
+    "enchanting-library",
+    "enchanting-anvil",
+    "enchanting-chest",
+    "enchanting-siphon",
+    "swords-grindstone",
+    "herbalism-workbench",
+    "excavation-workbench",
+    "architect-cutter"
+  ],
+  "skills": []
+}

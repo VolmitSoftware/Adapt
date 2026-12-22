@@ -60,12 +60,12 @@ public class XpProvenanceListener {
     if (e.protectionProbe()) {
       return;
     }
-    XpProvenance.recordPlacement(e.block());
+    XpProvenance.recordPlacement(e.block(), e.player());
   }
 
   @Handle(priority = EventPriority.MONITOR)
   public void on(PlayerBucketEmptyEvent e) {
-    XpProvenance.recordPlacement(e.block());
+    XpProvenance.recordPlacement(e.block(), e.player());
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -79,7 +79,7 @@ public class XpProvenanceListener {
   @Handle(priority = EventPriority.MONITOR)
   public void on(BlockFormEvent e) {
     if (FLUID_FORMED.contains(e.newState().type())) {
-      XpProvenance.recordPlacement(e.block());
+      XpProvenance.recordPlacement(e.block(), null);
     }
   }
 
@@ -150,7 +150,7 @@ public class XpProvenanceListener {
       return;
     }
     if (data.has(PLAYER_MODIFIED_FALLING_BLOCK_KEY)) {
-      XpProvenance.recordPlacement(e.block());
+      XpProvenance.recordPlacement(e.block(), null);
     } else {
       XpProvenance.clearPlacementRecord(e.block());
     }

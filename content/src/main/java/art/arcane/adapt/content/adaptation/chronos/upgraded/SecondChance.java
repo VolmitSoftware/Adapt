@@ -54,6 +54,9 @@ import art.arcane.adapt.platform.event.player.PlayerTeleportEvent;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Deque;
 import java.util.List;
 import java.util.UUID;
 
@@ -66,7 +69,8 @@ import java.util.UUID;
 public class SecondChance extends SkillUpgrade<SecondChance.Config> implements DeathSave {
   /** Abilities that answer a triggered rewind in place of the history rewind, such as a Hunted Mark recall. */
   public static final PressChain REWINDS = new PressChain();
-  public record Return(Loc departure, Loc mark, long castAt, long markAt) {
+  /** One rewind; {@code deathSave} is true when a killing blow spent it rather than the player. */
+  public record Return(Loc departure, Loc mark, long castAt, long markAt, boolean deathSave) {
     public boolean rewound(long at) {
       return at >= markAt && at <= castAt;
     }
@@ -99,7 +103,8 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     if (jump.pending(p.uuid()) || !destination.sameWorld(p.location()) || !canInteract(p, destination)) {
       return;
     }
-    Return path = new Return(p.location(), destination, System.currentTimeMillis(), snapshot.timestamp());
+    Return path = new Return(p.location(), destination, System.currentTimeMillis(), snapshot.timestamp(),
+        savedHealth > 0D);
     notifyObservers(p, path, false);
     jump.start(p, snapshot, savedHealth, (player, from, to) -> {
       landed(player, from, to);
@@ -120,7 +125,9 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
   public final ChronosDebt debt = new ChronosDebt(DEBT_STAMP, playerState(), playerState(), new ChronosDebt.Hooks() {
     @Override
     public void pay(PlayerRef player, double damage) {
-      applyPlayerDamage(player, damage);
+      if (!ChronosDebt.redirected(player, damage)) {
+        applyPlayerDamage(player, damage);
+      }
     }
 
     @Override
@@ -350,6 +357,76 @@ public class SecondChance extends SkillUpgrade<SecondChance.Config> implements D
     history.reset(p, p.location());
     addStat(p, "chronos.second-chance.rewinds", 1);
     cue(p, MutationCue.BOON);
+  }
+
+  /**
+   * Takes up to {@code millis} off the running rewind and death-save charge and returns the time taken; the caller
+   * enforces any per-rewind cap.
+   */
+  public long reduceCooldown(PlayerRef player, long millis) {
+    return reduceCooldown(player, millis, 0L);
+  }
+
+  /** As {@link #reduceCooldown(PlayerRef, long)}, never leaving less than {@code floorMillis} of the charge. */
+  public long reduceCooldown(PlayerRef player, long millis, long floorMillis) {
+    long now = System.currentTimeMillis();
+    long left = ChronosHourglassGuard.DEATH_SAVE.remaining(player, now);
+    if (millis <= 0L || left <= 0L || left == Long.MAX_VALUE) {
+      return 0L;
+    }
+    long taken = Math.min(millis, left - Math.max(0L, floorMillis));
+    if (taken <= 0L) {
+      return 0L;
+    }
+    long until = now + left - taken;
+    player.data().set(ChronosHourglassGuard.DEATH_SAVE.deadlineKey(), until);
+    ChronosHourglassGuard guard = hourglassGuard();
+    if (guard != null) {
+      guard.deadlineMoved(player.uuid(), until);
+    } else {
+      ChronosHourglass.retime(player.uuid(), until);
+    }
+    return taken;
+  }
+
+  private @Nullable ChronosHourglassGuard hourglassGuard() {
+    for (Adaptation<?> adaptation : getSkill().getAdaptations()) {
+      if (adaptation instanceof ChronosHourglassGuard guard) {
+        return guard;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * The lowest health share the player held between {@code fromMillis} and {@code toMillis} in the rewind history;
+   * their health share now when no sample falls in that window.
+   */
+  public double lowestHealth(PlayerRef player, long fromMillis, long toMillis) {
+    double maxHealth = Math.max(1.0E-6D, player.maxHealth());
+    double lowest = Double.MAX_VALUE;
+    Deque<ChronosRecallHistory.Snapshot> trail = history.trail(player.uuid());
+    if (trail != null) {
+      for (ChronosRecallHistory.Snapshot snapshot : trail) {
+        if (snapshot.timestamp() >= fromMillis && snapshot.timestamp() <= toMillis) {
+          lowest = Math.min(lowest, snapshot.health() / maxHealth);
+        }
+      }
+    }
+    double share = lowest == Double.MAX_VALUE ? player.health() / maxHealth : lowest;
+    return Math.max(0D, Math.min(1D, share));
+  }
+
+  /**
+   * Sends the player back to {@code snapshot} as the rewind does: position, then health, hunger and fire once landed.
+   * Nothing happens across worlds, where they may not interact, or while a rewind is in flight.
+   */
+  public void restore(PlayerRef player, ChronosRecallHistory.Snapshot snapshot) {
+    Loc destination = ChronosRecallHistory.toLocation(snapshot, player.world());
+    if (jump.pending(player.uuid()) || !destination.sameWorld(player.location()) || !canInteract(player, destination)) {
+      return;
+    }
+    jump.start(player, snapshot, 0D, (PlayerRef landed, Loc from, Loc to) -> history.reset(landed, landed.location()));
   }
 
   private double borrowedTimeShare(PlayerRef p) {

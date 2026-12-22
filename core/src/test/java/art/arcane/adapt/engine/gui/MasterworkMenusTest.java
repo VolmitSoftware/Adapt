@@ -248,6 +248,7 @@ class MasterworkMenusTest {
 
     assertThat(profile.getData().isMasterworked(Id.adapt("swords"))).isTrue();
     assertThat(player.messages()).isEmpty();
+    assertThat(menus.session == null || !menus.session.isOpen()).as("no menu hides the masterwork's title and ceremony").isTrue();
   }
 
   @Test
@@ -283,6 +284,9 @@ class MasterworkMenusTest {
 
     assertThat(player.messages()).isEmpty();
     assertThat(player.actionBars()).map(C::stripColor).anySatisfy((String line) -> assertThat(line).contains("already"));
+    assertThat(menus.session.isOpen()).isTrue();
+    assertThat(C.stripColor(menus.menu.title())).as("the skill's page is back")
+        .isNotEqualTo(C.stripColor(SkillHost.of(skill("swords")).masterworkDisplayName(0)));
   }
 
   @Test

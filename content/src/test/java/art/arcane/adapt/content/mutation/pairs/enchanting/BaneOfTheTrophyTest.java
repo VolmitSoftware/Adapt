@@ -37,7 +37,7 @@ class BaneOfTheTrophyTest {
     bench.close();
   }
   @Test
-  void aZombieHeadGivesTheSwordATenthMoreAgainstZombieKind() {
+  void aZombieHeadGivesTheSwordAFifthMoreAgainstZombieKind() {
     bench.ability("enchanting", "hunter", AbilitySlot.FIRST, 1);
     assertThat(bench.handler("enchanting", "hunter", AbilitySlot.FIRST, BaneOfTheTrophy.class)).isNotNull();
     bench.player.inventory().setOffHand(FakeItem.of("zombie_head"));
@@ -45,19 +45,19 @@ class BaneOfTheTrophyTest {
     bench.player.holding(enchantAtTable(FakeItem.tool("iron_sword", 250)));
 
     assertThat(bench.player.inventory().offHand().isEmpty()).isTrue();
-    assertThat(Moves.hit(bench, bench.player, TestMob.spawn(bench.platform, "husk", 1.5D, 0D), 10D).damage()).isCloseTo(11D, within(1.0E-9D));
-    assertThat(Moves.hit(bench, bench.player, TestMob.spawn(bench.platform, "frostbite", 1.5D, 0D), 10D).damage()).isCloseTo(11D, within(1.0E-9D));
+    assertThat(Moves.hit(bench, bench.player, TestMob.spawn(bench.platform, "husk", 1.5D, 0D), 10D).damage()).isCloseTo(12D, within(1.0E-9D));
+    assertThat(Moves.hit(bench, bench.player, TestMob.spawn(bench.platform, "frostbite", 1.5D, 0D), 10D).damage()).isCloseTo(12D, within(1.0E-9D));
     assertThat(Moves.hit(bench, bench.player, TestMob.spawn(bench.platform, "skeleton", 1.5D, 0D), 10D).damage()).isCloseTo(10D, within(1.0E-9D));
   }
 
   @Test
-  void theTopLevelBaneAddsThreeTenths() {
+  void theTopLevelBaneAddsHalf() {
     bench.ability("enchanting", "hunter", AbilitySlot.FIRST, 3);
     bench.player.inventory().setOffHand(FakeItem.of("creeper_head"));
 
     bench.player.holding(enchantAtTable(FakeItem.tool("iron_sword", 250)));
 
-    assertThat(Moves.hit(bench, bench.player, TestMob.spawn(bench.platform, "creeper", 1.5D, 0D), 10D).damage()).isCloseTo(13D, within(1.0E-9D));
+    assertThat(Moves.hit(bench, bench.player, TestMob.spawn(bench.platform, "creeper", 1.5D, 0D), 10D).damage()).isCloseTo(15D, within(1.0E-9D));
   }
 
   @Test

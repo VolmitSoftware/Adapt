@@ -73,7 +73,7 @@ public final class TrailCloser extends PairAbility<TrailCloser.Config> {
   @ConfigDescription("A Lunge Strike at a creature on your blood trail lunges further.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Extra lunge at levels 1, 2 and 3, in blocks.", impact = "Higher values close more of the gap.")
-    double[] extraBlocksByLevel = {1D, 2D, 3D};
+    double[] extraBlocksByLevel = {2D, 3D, 5D};
     @ConfigDoc(value = "Push given per block of extra lunge.", impact = "Higher values throw you further per block.")
     double surgePerBlock = 0.3D;
 

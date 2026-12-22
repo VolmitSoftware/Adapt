@@ -1,5 +1,7 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.viewer.LayerLook;
+import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityAttemptSmashAttackEvent;
@@ -65,6 +67,11 @@ class KineticsBreachwrightTest {
     Handle policy = handler.getAnnotation(Handle.class);
     assertThat(policy).isNotNull();
     assertThat(policy.priority()).isEqualTo(EventPriority.MONITOR);
+  }
+
+  @Test
+  void theShredLayerWearsTheBrokenArmorPlate() {
+    assertThat(LayerLook.of(KineticsMotionIds.LAYER_SHRED)).isEqualTo(LayerLook.ARMOR_CRACK);
   }
 
   private static double levelPercent(int level, int maxLevel) {

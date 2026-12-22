@@ -103,7 +103,7 @@ public final class MasonryBolt extends PairAbility<MasonryBolt.Config> {
         && (spot.isAir() || spot.isReplaceable()) && canBlockPlace(player, spot.location())
         && ProtectionProbes.attemptBlockPlaceProbe(player, spot)) {
       spot.setState(state, true);
-      XpProvenance.recordPlacement(spot);
+      XpProvenance.recordPlacement(spot, null);
       fx(spot.center(), FxPriority.GAMEPLAY, FxKind.AESTHETIC, player).sound(Sounds.BLOCK_STONE_PLACE, 0.8F, 0.9F);
     } else if (block != null && !block.isEmpty()) {
       spot.world().dropItemNaturally(spot.center().position(), block);
@@ -170,7 +170,7 @@ public final class MasonryBolt extends PairAbility<MasonryBolt.Config> {
   @ConfigDescription("A fully drawn bow fires the block in your off hand, placed where it lands.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Farthest a fired block can be placed at levels 1, 2 and 3, in blocks.", impact = "Higher values build farther away.")
-    int[] rangeByLevel = {20, 30, 40};
+    int[] rangeByLevel = {32, 48, 64};
     @ConfigDoc(value = "Least bow draw, 0 to 1, that fires a block.", impact = "Lower values fire blocks from shorter draws.")
     double fullDraw = 0.95D;
     @ConfigDoc(value = ShotFilter.LAUNCHERS_DOC, impact = ShotFilter.LAUNCHERS_IMPACT)

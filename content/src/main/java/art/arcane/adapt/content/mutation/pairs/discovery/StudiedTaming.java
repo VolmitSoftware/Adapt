@@ -133,9 +133,9 @@ public final class StudiedTaming extends PairAbility<StudiedTaming.Config> {
   @ConfigDescription("Study a wild animal before you feed it and Wild Empathy's instant tame is likelier.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long you study the animal at levels 1, 2 and 3, in milliseconds.", impact = "Lower values ready the bonus faster.")
-    long[] studyMillisByLevel = {2000L, 1500L, 1000L};
+    long[] studyMillisByLevel = {1250L, 900L, 550L};
     @ConfigDoc(value = "Tame chance added at levels 1, 2 and 3, in points of chance.", impact = "Higher values tame studied animals more often.")
-    double[] bonusByLevel = {0.15D, 0.25D, 0.35D};
+    double[] bonusByLevel = {0.3D, 0.5D, 0.8D};
     @ConfigDoc(value = "Farthest an animal can be studied from, in blocks.", impact = "Higher values study from farther away.")
     double gazeRange = 16D;
   }

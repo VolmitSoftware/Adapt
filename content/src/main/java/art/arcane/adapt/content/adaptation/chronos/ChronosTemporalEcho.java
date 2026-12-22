@@ -67,11 +67,14 @@ import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.ProjectileHitEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
+import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
 import art.arcane.adapt.platform.value.Vec3;
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -131,7 +134,7 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     if (event.isCancelled() || event.cause() != DamageCause.ENTITY_ATTACK || event.finalDamage() <= 0) {
       return;
     }
-    var hit = resolveMeleeContext(event, item -> true);
+    MeleeContext hit = resolveMeleeContext(event, item -> true);
     if (hit == null || !preferenceEnabled(hit.attacker(), MELEE)) {
       return;
     }
@@ -142,7 +145,7 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
       return;
     }
     Loc from = p.location();
-    var offhand = p.inventory().offHand();
+    ItemRef offhand = p.inventory().offHand();
     if (p.isSneaking() && offhand != null && CLOCK.equals(offhand.type())) {
       Loc mark = target.location();
       if (!canReturn(p, target, mark)) {
@@ -349,6 +352,19 @@ public class ChronosTemporalEcho extends SimpleAdaptation<ChronosTemporalEcho.Co
     }
 
     xp(p, getConfig().xpPerEcho);
+  }
+
+  /**
+   * Temporal Echo's after-image of {@code player} standing at {@code at} for {@code ticks}, wearing their gear; null
+   * where no client draws decoys.
+   */
+  public static @Nullable EntityRef shade(PlayerRef player, Loc at, int ticks) {
+    if (!DecoyPort.current().available() || ticks <= 0) {
+      return null;
+    }
+    return DecoyPort.current().spawn(player, at, DecoySpec.builder(AdaptIds.EntityStyles.SHADOW_DOUBLE)
+            .lifetimeTicks(ticks).mimicEquipment().hitsToBreak(1).pose(DecoySpec.Pose.STANDING).build())
+        .map(Decoy::entity).orElse(null);
   }
 
   int resolveDelayedEchoLevel(PlayerRef player) {

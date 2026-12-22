@@ -53,7 +53,7 @@ class PetAnchorTest {
   @Test
   void aFarPetNeedsAHigherLevel() {
     bench.ability("rift", "taming", AbilitySlot.THIRD, 1);
-    FakeLiving wolf = pet(-20.5D, bench.player.uuid());
+    FakeLiving wolf = pet(-28.5D, bench.player.uuid());
     Loc landed = VoidSaveBench.save(bench).to();
     assertThat(landed.distance(wolf.location())).isGreaterThan(3D);
   }
@@ -61,7 +61,7 @@ class PetAnchorTest {
   @Test
   void theTopLevelReachesAFarPet() {
     bench.ability("rift", "taming", AbilitySlot.THIRD, 3);
-    FakeLiving wolf = pet(-20.5D, bench.player.uuid());
+    FakeLiving wolf = pet(-28.5D, bench.player.uuid());
 
     assertThat(VoidSaveBench.save(bench).to().distance(wolf.location())).isLessThanOrEqualTo(3D);
   }

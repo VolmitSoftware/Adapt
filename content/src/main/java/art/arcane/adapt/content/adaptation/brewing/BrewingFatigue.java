@@ -20,10 +20,13 @@ package art.arcane.adapt.content.adaptation.brewing;
 
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxCue;
-import art.arcane.adapt.content.mutation.pairs.brewing.HobblingSplash;
+import art.arcane.adapt.content.adaptation.agility.AgilityArmorUp;
+import art.arcane.adapt.content.adaptation.agility.AgilityWindUp;
+import art.arcane.adapt.content.mutation.pairs.brewing.Brews;
 import art.arcane.adapt.content.skill.BrewingDeclarations;
 import art.arcane.adapt.content.declare.AdaptIds;
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.api.attribute.AdaptAttributeService;
 import art.arcane.adapt.api.advancement.AdaptAdvancement;
 import art.arcane.adapt.api.config.ConfigDescription;
 import art.arcane.adapt.api.config.ConfigDoc;
@@ -40,6 +43,7 @@ import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.item.Potions;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
+import art.arcane.adapt.platform.entity.EffectInstance;
 import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
@@ -57,6 +61,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class BrewingFatigue extends SimpleAdaptation<BrewingFatigue.Config> {
   public static final Id ID = Id.adapt("brewing/fatigue");
   private static final Id MINING_FATIGUE = Id.minecraft("mining_fatigue");
+  private static final Id JUMP_BOOST = Id.minecraft("jump_boost");
+  private static final int NO_JUMP = 250;
   private final Map<UUID, Long> hobbledUntil = new ConcurrentHashMap<>();
   public BrewingFatigue() {
     super(ID);
@@ -116,7 +122,20 @@ public class BrewingFatigue extends SimpleAdaptation<BrewingFatigue.Config> {
         continue;
       }
       hobbledUntil.put(living.uuid(), now + getConfig().masterworkPerTargetMillis);
-      AdaptApi.scheduler().runEntity(living, () -> HobblingSplash.hobble(living, ticks));
+      AdaptApi.scheduler().runEntity(living, () -> hobble(living, ticks));
+    }
+  }
+
+  /** Stops {@code living} jumping for {@code ticks} and strips a player's sprint buildup. */
+  private static void hobble(LivingRef living, int ticks) {
+    if (BrewingDeclarations.registered()) {
+      Brews.mark(living, AdaptIds.Effects.HOBBLED, ticks, 1);
+    } else {
+      living.addEffect(EffectInstance.of(JUMP_BOOST, ticks, NO_JUMP).withParticles(false).withIcon(false));
+    }
+    if (living instanceof PlayerRef target) {
+      AdaptAttributeService.get().removeAll(target, AgilityWindUp.ID.toString());
+      AdaptAttributeService.get().removeAll(target, AgilityArmorUp.ID.toString());
     }
   }
 

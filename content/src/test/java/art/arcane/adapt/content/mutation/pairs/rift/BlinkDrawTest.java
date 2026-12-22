@@ -48,6 +48,19 @@ class BlinkDrawTest {
   }
 
   @Test
+  void aRunningBlinkLetsYouDrawAfterLanding() {
+    bench.ability("rift", "ranged", AbilitySlot.SECOND, 3);
+    bench.player.setHandRaised(false);
+    bench.player.setSprinting(true);
+    blink();
+    bench.player.setHandRaised(true);
+    FakeProjectile arrow = shoot();
+    zombie.moveTo(new Loc(bench.world, 4.5D, SignatureBench.Y, 8.5D));
+    bench.advance(1);
+    assertThat(arrow.velocity().x()).isPositive();
+  }
+
+  @Test
   void theArrowLoosedAfterADrawingBlinkTurnsTowardTheLockedCreature() {
     bench.ability("rift", "ranged", AbilitySlot.SECOND, 1);
     assertThat(bench.handler("rift", "ranged", AbilitySlot.SECOND, BlinkDraw.class)).isNotNull();

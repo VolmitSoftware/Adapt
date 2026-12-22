@@ -84,14 +84,14 @@ public final class PairedLunge extends PairAbility<PairedLunge.Config> {
   @ConfigDescription("A Lunge Strike at a creature your golem fights has the golem strike it too.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks from the target your golems can be at levels 1, 2 and 3.", impact = "Higher values reach golems farther off.")
-    double[] golemRadiusByLevel = {4D, 6D, 8D};
+    double[] golemRadiusByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Most golems that strike with one lunge.", impact = "Higher values let a group of golems pile in.")
     int maxGolems = 3;
     @ConfigDoc(value = "Attack damage for a golem with no attack attribute.", impact = "Higher values make such golems hit harder.")
     double fallbackAttack = 7D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{12_000L, 10_000L, 8_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4000L};
     }
   }
 }

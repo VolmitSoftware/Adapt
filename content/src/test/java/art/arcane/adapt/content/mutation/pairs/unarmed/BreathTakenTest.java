@@ -47,7 +47,7 @@ class BreathTakenTest {
   }
 
   @Test
-  void aKillInWaterRefillsAirAndGivesThreeSecondsOfGraceAtTheFirstLevel() {
+  void aKillInWaterRefillsAirAndGivesSixSecondsOfGraceAtTheFirstLevel() {
     learn(1);
     bench.player.setInWater(true);
     bench.player.setRemainingAir(40);
@@ -55,17 +55,17 @@ class BreathTakenTest {
     moves.kill(zombie);
 
     assertThat(bench.player.remainingAir()).isEqualTo(bench.player.maximumAir());
-    assertThat(bench.player.effect(Id.minecraft("dolphins_grace")).durationTicks()).isEqualTo(60);
+    assertThat(bench.player.effect(Id.minecraft("dolphins_grace")).durationTicks()).isEqualTo(120);
   }
 
   @Test
-  void theTopLevelGivesEightSeconds() {
+  void theTopLevelGivesTwentySeconds() {
     learn(3);
     bench.player.setInWater(true);
 
     moves.kill(zombie);
 
-    assertThat(bench.player.effect(Id.minecraft("dolphins_grace")).durationTicks()).isEqualTo(160);
+    assertThat(bench.player.effect(Id.minecraft("dolphins_grace")).durationTicks()).isEqualTo(400);
   }
 
   @Test

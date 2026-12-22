@@ -547,8 +547,6 @@ async function proveOvercharge(entry, ctx, info, found) {
 
 const SETUP_MARGIN_MS = 60_000
 const PAIR_TIMEOUT_MS = 240_000
-/** The first case of a server in the nether waits for the cold plate search (ensureStage allows it 300 s); later cases reuse the site. */
-const SITE_SEARCH_MS = 300_000
 const TICK_MS = 50
 const LOAD_FACTOR = 2
 
@@ -561,8 +559,7 @@ export function timeoutMs(entry) {
   if (found.missing) return 0
   const runs = { ability: 2, upgrade: 4, overcharge: 2 }[info.type]
   const ticks = (found.scenario.maxTicks ?? 400) + PRE_SETTLE_TICKS + NUDGE_TICKS + 2 * SETTLE_TICKS
-  const search = found.scenario.world === 'minecraft:the_nether' ? SITE_SEARCH_MS : 0
-  return search + runs * (SETUP_MARGIN_MS + ticks * TICK_MS * LOAD_FACTOR)
+  return runs * (SETUP_MARGIN_MS + ticks * TICK_MS * LOAD_FACTOR)
 }
 
 export async function prove(entry, ctx) {

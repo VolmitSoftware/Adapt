@@ -74,7 +74,7 @@ class PitSnareTest {
     zombie.teleport(new Loc(bench.world, 0.5D, 60D, 3.5D), art.arcane.adapt.platform.entity.TeleportCause.PLUGIN);
     bench.advance(10);
 
-    assertThat(zombie.effect(Id.minecraft("slowness")).durationTicks()).isEqualTo(30);
+    assertThat(zombie.effect(Id.minecraft("slowness")).durationTicks()).isEqualTo(50);
     assertThat(zombie.effect(Id.minecraft("glowing")).durationTicks()).isEqualTo(200);
   }
 

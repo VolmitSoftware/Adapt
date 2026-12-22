@@ -42,7 +42,7 @@ class AcidFlaskTest {
     BrewTestKit.Owners.uninstall();
   }
   @Test
-  void aHarmfulSplashOnOreBreaksTwoBlocksAndDropsTheOre() {
+  void aHarmfulSplashOnOreBreaksFourBlocksAndDropsTheOre() {
     bench.ability("brewing", "pickaxe", AbilitySlot.SECOND, 1);
     bench.handler("brewing", "pickaxe", AbilitySlot.SECOND, AcidFlask.class);
     bench.player.inventory().setItem(3, FakeItem.tool("iron_pickaxe", 250));
@@ -50,19 +50,19 @@ class AcidFlaskTest {
 
     hit(bench.world.blockAt(4, 60, 4), BrewTestKit.brewed(bench.player, Potions.Type.SPLASH, "poison"));
 
-    assertThat(eaten()).isEqualTo(2);
+    assertThat(eaten()).isEqualTo(4);
     assertThat(bench.count(Id.minecraft("iron_ore"))).isEqualTo(1);
   }
 
   @Test
-  void theTopLevelEatsEightBlocks() {
+  void theTopLevelEatsSixteenBlocks() {
     bench.ability("brewing", "pickaxe", AbilitySlot.SECOND, 3);
     bench.player.inventory().setItem(3, FakeItem.tool("iron_pickaxe", 250));
     rock();
 
     hit(bench.world.blockAt(4, 60, 4), BrewTestKit.brewed(bench.player, Potions.Type.SPLASH, "poison"));
 
-    assertThat(eaten()).isEqualTo(8);
+    assertThat(eaten()).isEqualTo(16);
   }
 
   @Test

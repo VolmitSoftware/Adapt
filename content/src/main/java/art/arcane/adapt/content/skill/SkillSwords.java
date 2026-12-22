@@ -82,6 +82,7 @@ import java.util.Set;
 import java.util.UUID;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.platform.value.Vec3;
 
 public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
@@ -98,7 +99,7 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
   public SkillSwords() {
     super(ID);
     registerConfiguration(Config.class);
-    setColor(Rgb.of(0xFFFF55));
+    setColor(SkillMaterial.SWORDS.primary());
     setInterval(2150);
     setIcon(Id.minecraft("diamond_sword"));
     registerAdaptation(SwordsMachete.ID, SwordsMachete::new);
@@ -121,8 +122,8 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
         .upgrade(Witherblade.ID, Witherblade::new, List.of(SwordsPoisonedBlade.ID, SwordsBloodyBlade.ID), Set.of())
         .toolUpgrade(TempestFlow.ID, TempestFlow::new, List.of(SwordsBladeFlow.ID, SwordsCrimsonCyclone.ID), Set.of())
         .upgrade(DuelistsVerdict.ID, DuelistsVerdict::new, List.of(SwordsDuelistsFocus.ID, SwordsExecutionersEdge.ID), Set.of())
-        .sounds(SoundPalette.of(Id.minecraft("entity.player.attack.sweep"), Id.minecraft("block.grass.break"),
-            Id.minecraft("entity.player.attack.crit"), Id.minecraft("block.pointed_dripstone.drip_water")))
+        .sounds(SoundPalette.of(Id.minecraft("entity.player.attack.crit"), Id.minecraft("entity.player.attack.sweep"),
+            Id.minecraft("item.armor.equip_gold"), Id.minecraft("entity.player.attack.nodamage")))
         .tint(Rgb.of(0xeef2f4))
         .build());
     registerAdvancement(AdaptAdvancement.builder()
@@ -297,6 +298,9 @@ public class SkillSwords extends SimpleSkill<SkillSwords.Config> {
       }
       setCooldown(p);
       combat.award(p, e.entity().location(), getConfig().damageXPMultiplier * creditedDamage);
+      if (SwordsBloodyBlade.openedThisTick(e.entity().uuid())) {
+        return;
+      }
       cue(e.entity().location().add(0, 1, 0), new FxCue(SwordsDeclarations.CUE_HIT_PULSE, FxArgs.builder()
               .vector("direction", p.location().direction()).integer("weight", heavy ? 2 : (crit ? 1 : 0)).build()),
           FxPriority.AMBIENT, FxKind.AESTHETIC, p, (FxEmitter pulse) -> {

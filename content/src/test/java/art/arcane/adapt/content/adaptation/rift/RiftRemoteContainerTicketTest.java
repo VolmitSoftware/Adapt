@@ -21,6 +21,7 @@ class RiftRemoteContainerTicketTest {
   void aSecondHolderLettingGoKeepsTheTicketForTheFirst() throws Exception {
     WorldRef world = mock(WorldRef.class);
     when(world.uid()).thenReturn(UUID.randomUUID());
+    when(world.addChunkTicket(2, 1)).thenReturn(true);
     Loc target = new Loc(world, 33D, 64D, 17D);
     RiftAccessViewRegistry.ChunkKey chunk = new RiftAccessViewRegistry.ChunkKey(world.uid(), 2, 1);
     RiftRemoteContainers access = registry();

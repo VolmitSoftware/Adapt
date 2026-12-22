@@ -6,11 +6,15 @@ import art.arcane.adapt.api.ability.AbilityRefundReason;
 import art.arcane.adapt.api.content.DeathSaveSlot;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.hud.HudStatus;
+import art.arcane.adapt.api.input.Subscription;
 import art.arcane.adapt.platform.data.DataCodecs;
 import art.arcane.adapt.platform.data.DataKey;
 import art.arcane.adapt.platform.entity.EffectInstance;
+import art.arcane.adapt.platform.entity.EntityRef;
+import art.arcane.adapt.platform.entity.PlayerInventoryRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.TeleportCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.BlockFace;
@@ -24,18 +28,37 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
+import java.util.function.Function;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Void Skin's escape: lethal damage is cancelled and the player is teleported to a nearby safe spot, or the world
- * spawn, for one plain ender pearl that is held in reserve until the teleport lands and refunded when it fails.
+ * spawn, for a plain ender pearl or an offered chorus fruit payment. Failed moves return the original payment.
  */
 public final class RiftVoidEscape {
   public static final DeathSaveSlot DEATH_SAVE = DeathSaveSlot.of(Id.adapt("rift_void_skin"));
   private static final double HARD_MAX_SEARCH_RADIUS = 16D;
   private static final int SAFE_SAMPLES = 32;
+  private static final Id CHORUS_FRUIT = Id.minecraft("chorus_fruit");
+  private static final String FRUIT_PREFIX = "chorus:";
+  private static final List<Function<PlayerRef, @Nullable FruitPayment>> FRUIT_OFFERS = new CopyOnWriteArrayList<>();
+
+  /** A learned alternative to the pearl cost. The callback runs only after a paid escape lands. */
+  public record FruitPayment(int count, Consumer<PlayerRef> onPaid) {
+  }
+
+  public static Subscription offerFruit(Function<PlayerRef, @Nullable FruitPayment> offer) {
+    FRUIT_OFFERS.add(offer);
+    return () -> FRUIT_OFFERS.remove(offer);
+  }
+  private static final List<BiFunction<PlayerRef, @Nullable EntityRef, @Nullable Loc>> DESTINATIONS =
+      new CopyOnWriteArrayList<>();
 
   private final SimpleAdaptation<?> owner;
   private final Consumer<PlayerRef> onEscape;
@@ -55,6 +78,33 @@ public final class RiftVoidEscape {
   public RiftVoidEscape(SimpleAdaptation<?> owner, Consumer<PlayerRef> onEscape) {
     this.owner = owner;
     this.onEscape = onEscape;
+  }
+
+  /**
+   * Consulted when an escape saves the player, with whoever dealt the hit: the first spot that passes the arrival
+   * checks replaces the random one; with none the usual spot is used.
+   */
+  public static Subscription destination(BiFunction<PlayerRef, @Nullable EntityRef, @Nullable Loc> override) {
+    DESTINATIONS.add(override);
+    return () -> DESTINATIONS.remove(override);
+  }
+
+  private @Nullable Loc overridden(PlayerRef p, EntityDamageEvent e) {
+    if (DESTINATIONS.isEmpty()) {
+      return null;
+    }
+    EntityRef killer = null;
+    if (e instanceof EntityDamageByEntityEvent byEntity) {
+      killer = byEntity.causingEntity() != null ? byEntity.causingEntity() : byEntity.damager();
+    }
+    for (BiFunction<PlayerRef, @Nullable EntityRef, @Nullable Loc> override : DESTINATIONS) {
+      Loc spot = override.apply(p, killer);
+      Loc admitted = spot == null ? null : RiftBlink.admitPredicted(owner, p, p.location(), spot);
+      if (admitted != null) {
+        return admitted;
+      }
+    }
+    return null;
   }
 
   /** Whether the player is mid-escape, so lethal hits must not land. */
@@ -105,12 +155,16 @@ public final class RiftVoidEscape {
       return;
     }
 
-    if (!hasPlainPearl(p, plan.reserve())) {
-      AdaptApi.log().verbose("Void Skin skipped " + id + ": no plain ender pearl in inventory.");
+    FruitPayment fruit = offeredFruit(p);
+    if (fruit == null && !hasPlainPearl(p, plan.reserve())) {
+      AdaptApi.log().verbose("Void Skin skipped " + id + ": no eligible escape payment.");
       return;
     }
 
-    Loc destination = findSafeSpot(p, plan);
+    Loc destination = overridden(p, e);
+    if (destination == null) {
+      destination = findSafeSpot(p, plan);
+    }
     if (destination == null) {
       AdaptApi.log().verbose("Void Skin skipped " + id + ": no safe spot and no usable world spawn.");
       return;
@@ -118,9 +172,9 @@ public final class RiftVoidEscape {
 
     Loc origin = p.location();
     destination = destination.withRotation(origin.yaw(), origin.pitch());
-    PearlReservation reservation = reservePlainPearl(p, plan.reserve());
+    EscapeReservation reservation = reservePayment(p, plan.reserve(), fruit);
     if (reservation == null) {
-      AdaptApi.log().verbose("Void Skin skipped " + id + ": pearl cost was refused.");
+      AdaptApi.log().verbose("Void Skin skipped " + id + ": escape cost was refused.");
       return;
     }
 
@@ -171,10 +225,10 @@ public final class RiftVoidEscape {
       return;
     }
     try {
-      returnPearl(player);
+      returnPayment(player, token);
       clearReservation(player, token);
     } catch (Throwable error) {
-      AdaptApi.log().error("Void Skin could not recover a reserved ender pearl for " + player.uuid() + ".", null);
+      AdaptApi.log().error("Void Skin could not recover a reserved payment for " + player.uuid() + ".", null);
       AdaptApi.log().error("RiftVoidEscape failed", error);
     }
   }
@@ -202,12 +256,16 @@ public final class RiftVoidEscape {
       Loc actualDestination = p.location();
       RiftVoidSkin.escapeFx(owner, p, operation.origin(), actualDestination);
       onEscape.accept(p);
+      EscapeReservation paid = operation.reservation();
+      if (paid.defaultConsumed() && paid.fruit() != null) {
+        paid.fruit().onPaid().accept(p);
+      }
     })) {
       if (pendingEscapes.remove(operation.playerId(), operation)
           && operation.reservation().resolved().compareAndSet(false, true)) {
         owner.refundCost(operation.reservation().charge().activationId(), AbilityRefundReason.ACTIVATION_FAILED);
         AdaptApi.log().error("Void Skin stranded an escape for " + operation.playerId()
-            + "; the reserved pearl returns on rejoin.", null);
+            + "; the reserved payment returns on rejoin.", null);
       }
     }
   }
@@ -269,16 +327,57 @@ public final class RiftVoidEscape {
     return RiftPearls.plainPearls(p) > reserve;
   }
 
-  private PearlReservation reservePlainPearl(PlayerRef p, int reserve) {
-    if (!hasPlainPearl(p, reserve)) {
+  private static @Nullable FruitPayment offeredFruit(PlayerRef player) {
+    for (Function<PlayerRef, @Nullable FruitPayment> offer : FRUIT_OFFERS) {
+      FruitPayment fruit = offer.apply(player);
+      if (fruit != null && fruit.count() > 0 && fruit.count() <= 64 && plainFruit(player, fruit.count(), false)) {
+        return fruit;
+      }
+    }
+    return null;
+  }
+
+  private static boolean plainFruit(PlayerRef player, int amount, boolean take) {
+    PlayerInventoryRef inventory = player.inventory();
+    ItemRef unit = AdaptApi.platform().host().items().create(CHORUS_FRUIT, 1);
+    List<ItemRef> contents = inventory.contents();
+    int count = 0;
+    for (ItemRef item : contents) {
+      if (item != null && CHORUS_FRUIT.equals(item.type()) && item.isSimilar(unit)) {
+        count += item.amount();
+      }
+    }
+    if (!take || count < amount) {
+      return count >= amount;
+    }
+    for (int slot = 0; slot < contents.size() && amount > 0; slot++) {
+      ItemRef stack = contents.get(slot);
+      if (stack == null || !CHORUS_FRUIT.equals(stack.type()) || !stack.isSimilar(unit)) {
+        continue;
+      }
+      int used = Math.min(stack.amount(), amount);
+      if (used == stack.amount()) {
+        inventory.clear(slot);
+      } else {
+        inventory.setItem(slot, stack.copyWithAmount(stack.amount() - used));
+      }
+      amount -= used;
+    }
+    return amount == 0;
+  }
+
+  private @Nullable EscapeReservation reservePayment(PlayerRef p, int reserve, @Nullable FruitPayment fruit) {
+    if (fruit == null && !hasPlainPearl(p, reserve)) {
       return null;
     }
-
-    String token = UUID.randomUUID().toString();
+    int count = fruit == null ? 1 : fruit.count();
+    String token = (fruit == null ? "" : FRUIT_PREFIX + count + ":") + UUID.randomUUID();
     AtomicBoolean defaultConsumed = new AtomicBoolean();
-    ItemRef unit = AdaptApi.platform().host().items().create(RiftVoidSkin.ENDER_PEARL, 1);
-    AbilityCharge charge = owner.payItemCostDeferred(p, "pearl", unit, 1, () -> {
-      if (!RiftPearls.takePlainPearl(p)) {
+    Id type = fruit == null ? RiftVoidSkin.ENDER_PEARL : CHORUS_FRUIT;
+    ItemRef unit = AdaptApi.platform().host().items().create(type, 1);
+    AbilityCharge charge = owner.payItemCostDeferred(p, fruit == null ? "pearl" : "chorus", unit, count, () -> {
+      boolean taken = fruit == null ? RiftPearls.takePlainPearl(p) : plainFruit(p, count, true);
+      if (!taken) {
         return false;
       }
       p.data().set(pearlReservationKey, token);
@@ -286,11 +385,11 @@ public final class RiftVoidEscape {
       return true;
     });
     return charge.allowed()
-        ? new PearlReservation(charge, token, defaultConsumed.get(), new AtomicBoolean())
+        ? new EscapeReservation(charge, token, defaultConsumed.get(), new AtomicBoolean(), fruit)
         : null;
   }
 
-  private void refundReservation(PlayerRef p, PearlReservation reservation, AbilityRefundReason reason) {
+  private void refundReservation(PlayerRef p, EscapeReservation reservation, AbilityRefundReason reason) {
     if (!reservation.resolved().compareAndSet(false, true)) {
       return;
     }
@@ -300,7 +399,7 @@ public final class RiftVoidEscape {
     }
 
     try {
-      returnPearl(p);
+      returnPayment(p, reservation.token());
       clearReservation(p, reservation.token());
     } catch (Throwable error) {
       AdaptApi.log().error("Void Skin could not return a reserved ender pearl to " + p.uuid() + ".", null);
@@ -308,7 +407,7 @@ public final class RiftVoidEscape {
     }
   }
 
-  private boolean settleReservation(PlayerRef player, PearlReservation reservation) {
+  private boolean settleReservation(PlayerRef player, EscapeReservation reservation) {
     if (!reservation.resolved().compareAndSet(false, true)) {
       return false;
     }
@@ -331,8 +430,18 @@ public final class RiftVoidEscape {
     return true;
   }
 
-  private static void returnPearl(PlayerRef player) {
-    for (ItemRef leftover : player.inventory().addItem(AdaptApi.platform().host().items().create(RiftVoidSkin.ENDER_PEARL, 1))) {
+  /** Unprefixed reservation tokens from earlier releases always represent a single pearl. */
+  private static void returnPayment(PlayerRef player, String token) {
+    int count = 1;
+    Id type = RiftVoidSkin.ENDER_PEARL;
+    if (token.startsWith(FRUIT_PREFIX)) {
+      count = Integer.parseInt(token.substring(FRUIT_PREFIX.length(), token.indexOf(':', FRUIT_PREFIX.length())));
+      if (count < 1 || count > 64) {
+        throw new IllegalArgumentException("Invalid reserved chorus fruit count");
+      }
+      type = CHORUS_FRUIT;
+    }
+    for (ItemRef leftover : player.inventory().addItem(AdaptApi.platform().host().items().create(type, count))) {
       player.world().dropItemNaturally(player.location().position(), leftover);
     }
   }
@@ -347,9 +456,10 @@ public final class RiftVoidEscape {
     }
   }
 
-  private record PearlReservation(AbilityCharge charge, String token, boolean defaultConsumed, AtomicBoolean resolved) {
+  private record EscapeReservation(AbilityCharge charge, String token, boolean defaultConsumed, AtomicBoolean resolved,
+                                   @Nullable FruitPayment fruit) {
   }
 
-  private record VoidEscape(UUID playerId, Loc origin, Plan plan, PearlReservation reservation) {
+  private record VoidEscape(UUID playerId, Loc origin, Plan plan, EscapeReservation reservation) {
   }
 }

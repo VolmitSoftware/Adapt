@@ -40,6 +40,7 @@ import art.arcane.adapt.api.preference.PlayerPreference;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.api.text.Text;
 import art.arcane.adapt.api.text.TextFormat;
+import art.arcane.adapt.api.hud.HudGlyph;
 import art.arcane.adapt.api.hud.HudStatus;
 import art.arcane.adapt.platform.advancement.AdvancementFrame;
 import art.arcane.adapt.platform.advancement.AdvancementVisibility;
@@ -96,7 +97,21 @@ public class SwordsWhetstoneRitual extends SimpleAdaptation<SwordsWhetstoneRitua
   @Override
   public void onPlayerPreferencesChanged(PlayerProfile player) {
     if (getActiveLevel(player.player()) <= 0) {
-      sharpness.remove(player.player().uuid());
+      endRitual(player.player().uuid());
+    }
+  }
+
+  @Override
+  public void onLevelChanged(PlayerRef player, int level) {
+    if (level <= 0) {
+      endRitual(player.uuid());
+    }
+  }
+
+  private void endRitual(UUID player) {
+    sharpness.remove(player);
+    if (sharpUntil.remove(player) != null) {
+      HudStatus.clear(player, this, HudGlyph.DURATION);
     }
   }
 

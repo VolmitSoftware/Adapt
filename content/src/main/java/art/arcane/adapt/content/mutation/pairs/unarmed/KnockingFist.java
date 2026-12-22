@@ -113,14 +113,14 @@ public final class KnockingFist extends PairAbility<KnockingFist.Config> {
   @ConfigDescription("Punching stone sounds out the rock behind it, and chests, spawners and caves there glow for you.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Blocks behind the punched face the knock reaches at levels 1, 2 and 3.", impact = "Higher values sound deeper.")
-    double[] depthByLevel = {6D, 9D, 12D};
+    double[] depthByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Seconds a find glows.", impact = "Higher values keep the outline longer.")
     int glowPulses = 3;
     @ConfigDoc(value = "Most finds one knock shows.", impact = "Higher values show more at once.")
     int maxFinds = 8;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{6_000L, 5_000L, 4_000L};
+      cooldownMillisByLevel = new long[]{5000L, 4000L, 3000L};
     }
   }
 }

@@ -6,7 +6,9 @@ import art.arcane.adapt.client.fx.CueRuntime;
 import art.arcane.adapt.client.fx.FieldLooks;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Quat;
 import art.arcane.adapt.platform.value.Rgb;
+import art.arcane.adapt.platform.value.Transform;
 import art.arcane.adapt.platform.value.Vec3;
 
 /**
@@ -21,7 +23,6 @@ final class FieldLookCues {
     private static final Rgb STEAM = new Rgb(232, 234, 238);
     private static final Rgb FROST = new Rgb(200, 235, 255);
     private static final Rgb BREW = new Rgb(130, 90, 200);
-    private static final Rgb SHIELD = new Rgb(170, 200, 230);
     private static final Id VEIL = Shells.texture("veil");
     private static final Id RIPPLE = Shells.texture("ripple");
     private static final Id EDGE_RING = Shells.texture("edge_ring");
@@ -43,6 +44,13 @@ final class FieldLookCues {
             }
             return true;
         });
+        CueRuntime.register(FieldLooks.VOLUME, (CueInstance cue) -> {
+            CueKit k = CueKit.of(cue, 1);
+            if (k != null) {
+                volumeLook(k);
+            }
+            return true;
+        });
         CueSet blocking = new CueSet("blocking");
         blocking.cue("ward_shelter", 1, FieldLookCues::wardShelter);
         CueSet chronos = new CueSet("chronos");
@@ -59,9 +67,6 @@ final class FieldLookCues {
         new CueSet("golemancy").cue("kennel_shell", 1, FieldLookCues::kennelShell);
         CueSet brewing = new CueSet("brewing");
         brewing.cue("brew_cloud", 1, FieldLookCues::brewCloud);
-        brewing.cue("updraft_pad", 1, FieldLookCues::updraftPad);
-        new CueSet("axes").cue("leaf_curtain", 1, FieldLookCues::leafCurtain);
-        new CueSet("excavation").cue("foxhole_dome", 1, FieldLookCues::foxholeDome);
         new CueSet("ranged").cue("dose_pool", 1, FieldLookCues::dosePool);
     }
 
@@ -199,13 +204,39 @@ final class FieldLookCues {
     }
 
     /** Diving Bell's air pocket: a skin of rippling light like the inside of a bubble, a bead of air rising off it now and then. */
-    private static void airDome(CueKit k) {
+    static void airDome(CueKit k) {
         double radius = radius(k);
         boolean dome = !sphere(k);
+        Vec3 viewer = viewer(k);
+        if (k.followsSelf() || viewer != null && viewer.distance(k.anchor()) < radius) {
+            airDomeInside(k, radius, dome);
+            return;
+        }
         WorldMeshes.Mesh skin = dome ? Shells.dome(RIPPLE, k.anchor(), radius) : Shells.sphere(RIPPLE, k.anchor(), radius);
         k.mesh(0, skin.scroll(k.age() * 0.0015D, -k.age() * 0.0025D).tint(AIR_SKIN).alpha(0.7D * rise(k)));
         if (k.every(9)) {
             k.point(k.brush("adapt:bubble_stream", "minecraft:bubble"), shell(k, k.anchor(), radius, dome), Vec3.ZERO);
+        }
+    }
+
+    /**
+     * The air pocket seen from inside: no skin across the view, only a thin rim high overhead, a ring low by the floor and
+     * now and then a bead of air on the lower half.
+     */
+    private static void airDomeInside(CueKit k, double radius, boolean dome) {
+        double rise = rise(k);
+        k.mesh(0, WorldMeshes.band(RIPPLE, k.at(0.0D, radius * 0.87D, 0.0D), radius * 0.5D, -0.02D, 0.02D).segments(32)
+                .tint(AIR_SKIN).alpha(0.3D * rise));
+        double floor = dome ? 0.05D : -radius * 0.9D;
+        double reach = dome ? radius * 0.95D : radius * 0.45D;
+        k.mesh(1, WorldMeshes.band(RIPPLE, k.at(0.0D, floor, 0.0D), reach, -0.02D, 0.02D).segments(32).tint(AIR_SKIN)
+                .alpha(0.3D * rise));
+        if (k.every(9)) {
+            double angle = k.random().nextDouble() * Math.PI * 2.0D;
+            double vertical = dome ? k.random().nextDouble() * 0.4D : -k.random().nextDouble();
+            double across = Math.sqrt(Math.max(0.0D, 1.0D - vertical * vertical));
+            k.point(k.brush("adapt:bubble_stream", "minecraft:bubble"),
+                    k.at(Math.cos(angle) * across * radius, vertical * radius, Math.sin(angle) * across * radius), Vec3.ZERO);
         }
     }
 
@@ -251,8 +282,8 @@ final class FieldLookCues {
 
     /** A field with zero alpha already has a separate smoke screen. */
     static void smokeField(CueKit k) {
-        if (k.number("alpha", 1D) > 0D && k.every(8)) {
-            StealthCues.haze(k, k.anchor(), radius(k), 0.9D, 2);
+        if (k.number("alpha", 1D) > 0D) {
+            StealthCues.smokeBody(k);
         }
     }
 
@@ -266,46 +297,13 @@ final class FieldLookCues {
         }
     }
 
-    /** A brew cloud: mist in the brew's colour rolls low across it and bubbles break at its floor. */
-    private static void brewCloud(CueKit k) {
-        double radius = radius(k);
+    /** A brew cloud: its held volume in the brew's colour at the shell alpha it was opened with, bubbles breaking inside. */
+    static void brewCloud(CueKit k) {
         Rgb color = k.color("color", BREW);
-        k.mesh(0, Shells.dome(VEIL, k.anchor(), radius).tint(color.packed()).turn(k.age() * 0.01D).alpha(0.7D * rise(k)));
-        GearMeshes.swirl(k, 1, GearMeshes.SWIRL, color.packed(), k.anchor(), Vec3.UP, radius * 0.7D, Math.min(1.2D, radius * 0.6D), k.age() * 0.03D,
-                0.6D * rise(k));
-        if (k.every(10)) {
-            k.point(k.brush("adapt:brewing/bubble_pop", "minecraft:bubble_pop").tint(color), inside(k, radius * 0.9D, 0.05D), Vec3.ZERO);
+        FieldVolume.Drawn drawn = FieldVolume.of(k).tint(color.packed()).drift(FieldVolume.Drift.CLOUD).draw();
+        if (drawn.strength() > 0.0D && k.every(10)) {
+            k.point(k.brush("adapt:brewing/bubble_pop", "minecraft:bubble_pop").tint(color), inside(k, radius(k) * 0.9D, 0.05D), Vec3.ZERO);
         }
-    }
-
-    /** Updraft Cloud's launch pad: brew motes spiral up from its rim and a gust column lifts from its middle. */
-    private static void updraftPad(CueKit k) {
-        double radius = radius(k);
-        Rgb color = k.color("color", BREW);
-        GearMeshes.swirl(k, 0, GearMeshes.SWIRL, color.packed(), k.anchor(), Vec3.UP, radius * 0.8D, 1.8D, k.age() * 0.25D, 0.85D * rise(k));
-        GearMeshes.swirl(k, 1, GearMeshes.SWIRL, GearMeshes.WHITE, k.at(0.0D, 0.2D, 0.0D), Vec3.UP, radius * 0.5D, 1.4D, k.age() * 0.35D, 0.6D * rise(k));
-        k.mesh(2, Shells.ring(EDGE_RING, k.at(0.0D, 0.04D, 0.0D), radius).tint(color.packed()).alpha(0.8D * rise(k)));
-        if (k.every(8)) {
-            k.point(k.brush("adapt:gust", "minecraft:cloud"), inside(k, radius * 0.4D, 0.2D), new Vec3(0.0D, 0.15D, 0.0D));
-        }
-    }
-
-    /** A few leaves shaken loose at the break, then an occasional stray in the field. */
-    private static void leafCurtain(CueKit k) {
-        if (!k.at(0) && !k.every(14)) {
-            return;
-        }
-        Id leaf = k.id("particle", Id.adapt("leaf_fall"));
-        CueKit.Brush brush = k.brush(leaf, Id.minecraft("cherry_leaves"));
-        for (int i = 0; i < k.count(k.at(0) ? 3 : 1); i++) {
-            double y = height(k) * (0.58D + k.random().nextDouble() * 0.39D);
-            k.point(brush, inside(k, radius(k) * 0.72D, y), new Vec3(k.gauss(0.016D), -0.03D, k.gauss(0.012D)));
-        }
-    }
-
-    /** Shield Foxhole's dome: a glassy cap in the shield's colour over the shaft mouth. */
-    private static void foxholeDome(CueKit k) {
-        k.mesh(0, Shells.dome(VEIL, k.anchor(), radius(k)).tint(k.color("tint", SHIELD).packed()).alpha(0.75D * rise(k)));
     }
 
     /** Potion Doses' pool: ripples spread on its surface and fumes of the dose lift from it. */
@@ -318,6 +316,351 @@ final class FieldLookCues {
                 .tint(color.packed()).alpha(0.5D * rise(k)));
         if (k.every(8)) {
             k.point(k.brush("adapt:ranged/splash_ring", "minecraft:splash").tint(color), inside(k, radius * 0.9D, 0.05D), Vec3.ZERO);
+        }
+    }
+
+    /**
+     * The shared held-area look: a {@link FieldVolume} drawn from the field's own {@code tint} (or {@code color}),
+     * {@code alpha} for the shell and {@code drift} ({@code smoke}, {@code cloud}, {@code dust} or {@code none}).
+     */
+    static void volumeLook(CueKit k) {
+        volumeLook(k, viewer(k));
+    }
+
+    static void volumeLook(CueKit k, Vec3 viewer) {
+        FieldVolume.of(k).draw(viewer);
+    }
+
+    /** Where this client's camera is, or null outside a world. */
+    static Vec3 viewer(CueKit k) {
+        CueKit.Camera camera = k.camera();
+        return camera == null ? null : camera.position();
+    }
+
+    /**
+     * The held space of a field: a low-alpha shell, a soft disc on the ground under it and slow drift inside, fading in
+     * over {@link #FADE_IN} ticks and out over the last {@link #FADE_OUT}. A viewer inside the shell, or within
+     * {@link #CLEARANCE} of it, sees only the floor and the half of the shell beyond the field's middle, so nothing sits
+     * at the eye. Surfaces use this cue's slots from {@link #FIRST_SLOT} up; a look built on it keeps its own below.
+     */
+    static final class FieldVolume {
+        /** How the inside of a field moves: smoke tongues, cloud lumps, stone dust, or nothing. */
+        enum Drift {
+            NONE, SMOKE, CLOUD, DUST
+        }
+
+        static final int FADE_IN = 6;
+        static final int FADE_OUT = 10;
+        static final int FIRST_SLOT = 200;
+        static final double CLEARANCE = 1.0D;
+        /** The soft, cloudy texture the shell, floor and lumps use unless a look picks its own. */
+        static final Id SOFT = VEIL;
+        private static final double GOLDEN = Math.PI * (3.0D - Math.sqrt(5.0D));
+        private static final double[] CYLINDER_REACH = {0.0D, 0.72D, 0.95D, 1.0D, 1.0D};
+        private static final double[] CYLINDER_RISE = {1.0D, 0.96D, 0.78D, 0.3D, 0.0D};
+        private static final double[] CYLINDER_FADES = {0.15D, 0.55D, 1.0D, 1.0D, 0.7D};
+
+        private final CueKit k;
+        private Hull shape;
+        private double radius;
+        private double height;
+        private int tint;
+        private Id shellTexture = SOFT;
+        private double shellAlpha;
+        private Id floorTexture = SOFT;
+        private Integer floorTint;
+        private double floorAlpha;
+        private double floorReach = 1.0D;
+        private Drift drift;
+        private int driftCount = -1;
+        private double strength = 1.0D;
+
+        private FieldVolume(CueKit k) {
+            this.k = k;
+            this.shape = Hull.of(k.args().text("shape", ""));
+            this.radius = FieldLookCues.radius(k);
+            this.height = FieldLookCues.height(k);
+            this.tint = k.color("tint", k.color("color", EDGE)).packed();
+            this.shellAlpha = Math.max(0.0D, Math.min(1.0D, k.number("alpha", 0.35D)));
+            this.floorAlpha = shellAlpha * 0.85D;
+            this.drift = drift(k.args().text("drift", ""));
+        }
+
+        /** A volume of the field this cue runs on, sized and shaped by its {@code radius}, {@code height} and {@code shape}. */
+        static FieldVolume of(CueKit k) {
+            return new FieldVolume(k);
+        }
+
+        /** Colour of the shell, the drift and, unless {@link #floor} sets its own, the floor. */
+        FieldVolume tint(int rgb) {
+            this.tint = rgb & 0xFFFFFF;
+            return this;
+        }
+
+        FieldVolume shell(Id texture, double alpha) {
+            this.shellTexture = texture;
+            this.shellAlpha = alpha;
+            return this;
+        }
+
+        FieldVolume floor(Id texture, double alpha) {
+            this.floorTexture = texture;
+            this.floorAlpha = alpha;
+            return this;
+        }
+
+        FieldVolume floor(Id texture, int rgb, double alpha) {
+            this.floorTint = rgb & 0xFFFFFF;
+            return floor(texture, alpha);
+        }
+
+        /** How far the floor disc reaches, as a share of the radius the ground leaves it. */
+        FieldVolume floorReach(double share) {
+            this.floorReach = Math.max(0.0D, share);
+            return this;
+        }
+
+        /** A dome standing on the anchor when {@code dome}, else a full sphere centred on it, whatever shape the field sent. */
+        FieldVolume dome(boolean dome) {
+            this.shape = dome ? Hull.DOME : Hull.SPHERE;
+            return this;
+        }
+
+        /** Scales the radius the field sent by {@code share}, for a volume that swells into its full size. */
+        FieldVolume grow(double share) {
+            this.radius = Math.max(0.05D, radius * Math.max(0.0D, share));
+            return this;
+        }
+
+        /** An upright cylinder {@code blocks} tall, whatever shape and height the field sent. */
+        FieldVolume cylinder(double blocks) {
+            this.shape = Hull.CYLINDER;
+            this.height = Math.max(0.1D, blocks);
+            return this;
+        }
+
+        FieldVolume drift(Drift kind) {
+            this.drift = kind;
+            this.driftCount = -1;
+            return this;
+        }
+
+        /** {@code count} drifting shapes of {@code kind} in place of the number the radius gives. */
+        FieldVolume drift(Drift kind, int count) {
+            this.drift = kind;
+            this.driftCount = Math.max(0, count);
+            return this;
+        }
+
+        /** A further strength on every surface, for a field that thins as it ages. */
+        FieldVolume fade(double share) {
+            this.strength = Math.max(0.0D, Math.min(1.0D, share));
+            return this;
+        }
+
+        /** Draws this tick as seen from this client's camera. */
+        Drawn draw() {
+            return draw(viewer(k));
+        }
+
+        /** Draws this tick as seen from {@code viewer}, the camera or null without one. */
+        Drawn draw(Vec3 viewer) {
+            Vec3 center = k.anchor();
+            Vec3 floor = floor();
+            boolean inside = inside(viewer);
+            double fade = envelope() * strength;
+            Drawn drawn = new Drawn(fade, inside, floor, center);
+            if (fade <= 0.0D) {
+                return drawn;
+            }
+            int slot = FIRST_SLOT;
+            if (floor != null) {
+                double reach = floorRadius(floor) * floorReach;
+                if (reach > 0.05D) {
+                    k.mesh(slot, WorldMeshes.disc(floorTexture, floor, 0.0D, reach).segments(32).repeat(Shells.tiles(reach))
+                            .fades(1.0D, 0.0D).tint(floorTint == null ? tint : floorTint).alpha(floorAlpha * fade));
+                }
+            }
+            slot++;
+            WorldMeshes.Mesh skin = skin(center);
+            if (inside) {
+                skin = far(skin, center, viewer);
+            }
+            k.mesh(slot++, skin.tint(tint).alpha(shellAlpha * fade));
+            if (!inside) {
+                drift(slot, center, fade);
+            }
+            return drawn;
+        }
+
+        /** What a look built on the volume needs this tick: its strength, whether the viewer is inside, its floor and centre. */
+        record Drawn(double strength, boolean inside, Vec3 floor, Vec3 center) {
+        }
+
+        /**
+         * Where the floor disc lies: the ground under the field, or for a dome or cylinder over open air its own foot. A
+         * sphere looks near its middle, then near its bottom, and shows no floor when no ground is in reach.
+         */
+        private Vec3 floor() {
+            Vec3 ground = k.groundAt(k.anchor());
+            if (shape != Hull.SPHERE) {
+                return ground == null ? k.anchor().add(0.0D, CueKit.GROUND_LIFT, 0.0D) : ground;
+            }
+            return ground != null ? ground : k.groundAt(k.anchor().add(0.0D, -radius, 0.0D));
+        }
+
+        private double envelope() {
+            double rise = Shells.ease((k.age() + 1.0D) / FADE_IN);
+            int end = k.attached() ? k.integer("ticks", 0) : k.lifetime() > 1 ? k.lifetime() : 0;
+            if (end <= 0) {
+                return rise;
+            }
+            return Math.min(rise, Shells.ease((double) (end - k.age()) / FADE_OUT));
+        }
+
+        /**
+         * Whether {@code viewer} (the local eye, or null) is inside the shell or within {@link #CLEARANCE} of it; always
+         * true when the field follows this client's own player.
+         */
+        boolean inside(Vec3 viewer) {
+            if (k.followsSelf()) {
+                return true;
+            }
+            if (viewer == null) {
+                return false;
+            }
+            double reach = radius + CLEARANCE;
+            Vec3 offset = viewer.subtract(k.anchor());
+            if (shape == Hull.SPHERE) {
+                return offset.lengthSquared() < reach * reach;
+            }
+            if (offset.y() < -CLEARANCE) {
+                return false;
+            }
+            if (shape == Hull.DOME) {
+                return offset.lengthSquared() < reach * reach;
+            }
+            return offset.x() * offset.x() + offset.z() * offset.z() < reach * reach && offset.y() < height + CLEARANCE;
+        }
+
+        /** Radius of the floor disc: the field's footprint, or where a sphere meets the ground. */
+        private double floorRadius(Vec3 floor) {
+            if (shape != Hull.SPHERE) {
+                return radius;
+            }
+            double below = Math.abs(k.anchor().y() - floor.y());
+            return below >= radius ? 0.0D : Math.sqrt(radius * radius - below * below);
+        }
+
+        private WorldMeshes.Mesh skin(Vec3 center) {
+            return switch (shape) {
+                case SPHERE -> Shells.sphere(shellTexture, center, radius);
+                case DOME -> Shells.dome(shellTexture, center, radius);
+                case CYLINDER -> cylinder(center);
+            };
+        }
+
+        /** A squat lathe standing on the ground whose crown rounds in and thins, like a held cloud's top. */
+        private WorldMeshes.Mesh cylinder(Vec3 base) {
+            double[] radii = new double[CYLINDER_REACH.length];
+            double[] heights = new double[CYLINDER_RISE.length];
+            for (int index = 0; index < radii.length; index++) {
+                radii[index] = CYLINDER_REACH[index] * radius;
+                heights[index] = CYLINDER_RISE[index] * height;
+            }
+            int tiles = Shells.tiles(radius);
+            return WorldMeshes.lathe(shellTexture, base, radii, heights).segments(Math.max(24, Math.min(64, tiles * 6))).repeat(tiles)
+                    .fades(CYLINDER_FADES);
+        }
+
+        /** The half of {@code skin} beyond the field's middle as seen from {@code viewer}, soft at its cut edges. */
+        private WorldMeshes.Mesh far(WorldMeshes.Mesh skin, Vec3 center, Vec3 viewer) {
+            Vec3 away = viewer == null ? Vec3.ZERO : CueKit.flat(center.subtract(viewer));
+            if (away.lengthSquared() < 0.09D) {
+                away = CueKit.flat(k.look());
+            }
+            double facing = Math.atan2(-away.z(), away.x());
+            return skin.sweep(facing - Math.PI * 0.5D, facing + Math.PI * 0.5D).repeat(Math.max(1, Shells.tiles(radius) / 2))
+                    .ends(0.2D, 0.2D);
+        }
+
+        private void drift(int slot, Vec3 center, double fade) {
+            if (drift == Drift.NONE) {
+                return;
+            }
+            Vec3 base = shape == Hull.SPHERE ? center.add(0.0D, -radius * 0.5D, 0.0D) : center;
+            double tall = shape == Hull.CYLINDER ? height : radius;
+            int count = driftCount >= 0 ? driftCount : switch (drift) {
+                case SMOKE -> Math.max(3, Math.min(5, (int) Math.round(radius * 1.2D)));
+                case CLOUD -> Math.max(3, Math.min(6, (int) Math.round(radius * 1.5D)));
+                case DUST -> Math.max(6, Math.min(10, (int) Math.round(radius * 2.5D)));
+                case NONE -> 0;
+            };
+            for (int index = 0; index < count; index++) {
+                double angle = index * GOLDEN + k.age() * 0.008D * (1.0D + (index % 3) * 0.3D);
+                double reach = radius * (0.25D + 0.5D * fraction(index * 0.618D));
+                double rise = tall * (0.2D + 0.45D * fraction(index * 0.377D + 0.2D)) + Math.sin(k.age() * 0.03D + index) * 0.08D;
+                Vec3 at = base.add(Math.cos(angle) * reach, rise, Math.sin(angle) * reach);
+                switch (drift) {
+                    case SMOKE -> k.mesh(slot + index, tongue(at, index).tint(tint).alpha(shellAlpha * 1.1D * fade));
+                    case CLOUD -> k.mesh(slot + index, Shells.sphere(SOFT, at, lump(index), radius * 0.3D).tint(tint)
+                            .alpha(shellAlpha * fade));
+                    case DUST -> k.mesh(slot + index, mote(at, index).tint(tint).alpha(Math.min(1.0D, shellAlpha * 2.0D) * fade));
+                    case NONE -> {
+                    }
+                }
+            }
+        }
+
+        /** A smoke tongue: a soft strip that rises and leans as it slowly turns. */
+        private WorldMeshes.Mesh tongue(Vec3 at, int index) {
+            double size = Math.min(1.2D, radius * 0.3D);
+            double sway = k.age() * 0.02D + index * 1.7D;
+            Vec3[] points = new Vec3[4];
+            for (int step = 0; step < points.length; step++) {
+                double share = step / 3.0D;
+                points[step] = new Vec3(Math.cos(sway + share * 1.4D) * size * share, share * size * 1.2D,
+                        Math.sin(sway + share * 1.4D) * size * share);
+            }
+            return WorldMeshes.ribbon(SOFT, at, points, new double[]{size * 0.2D, size * 0.55D, size * 0.5D, size * 0.15D});
+        }
+
+        private double lump(int index) {
+            return radius * (0.2D + 0.08D * fraction(index * 0.43D)) * (1.0D + 0.06D * Math.sin(k.age() * 0.04D + index));
+        }
+
+        /** A grain of stone dust: a small block that hangs and turns slowly. */
+        private WorldMeshes.Mesh mote(Vec3 at, int index) {
+            double edge = 0.05D + 0.03D * fraction(index * 0.29D);
+            float turn = (float) (k.age() * 0.03D + index);
+            return WorldMeshes.box(at, new Transform(Vec3.ZERO, Quat.axisAngle(0.3F, 1.0F, 0.2F, turn), new Vec3(edge, edge, edge),
+                    Quat.IDENTITY));
+        }
+
+        private static double fraction(double value) {
+            return value - Math.floor(value);
+        }
+
+        private static Drift drift(String name) {
+            for (Drift kind : Drift.values()) {
+                if (kind.name().equalsIgnoreCase(name)) {
+                    return kind;
+                }
+            }
+            return Drift.NONE;
+        }
+    }
+
+    /** The three shells a field can hold: a ball, a dome on the ground, or an upright cylinder (boxes draw as one). */
+    private enum Hull {
+        SPHERE, DOME, CYLINDER;
+
+        static Hull of(String name) {
+            return switch (name) {
+                case "SPHERE" -> SPHERE;
+                case "CYLINDER", "BOX" -> CYLINDER;
+                default -> DOME;
+            };
         }
     }
 

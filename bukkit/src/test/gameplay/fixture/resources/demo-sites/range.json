@@ -1,0 +1,176 @@
+{
+  "id": "range",
+  "world": "minecraft:overworld",
+  "anchor": [
+    1132,
+    68,
+    2160
+  ],
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:forest"
+  ],
+  "box": [
+    -34,
+    -4,
+    -48,
+    12,
+    16,
+    10
+  ],
+  "margin": 12,
+  "pads": [
+    {
+      "rect": [
+        -4,
+        -17,
+        4,
+        6
+      ],
+      "y": 0,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -3,
+        -44,
+        3,
+        -20
+      ],
+      "y": -2,
+      "clear": 8,
+      "medium": "air"
+    },
+    {
+      "rect": [
+        -29,
+        -16,
+        -21,
+        6
+      ],
+      "y": 5,
+      "clear": 8,
+      "medium": "air"
+    }
+  ],
+  "viewpoints": [
+    {
+      "id": "home",
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            9,
+            3,
+            15,
+            9
+          ],
+          "y": [
+            1,
+            7
+          ]
+        },
+        {
+          "rect": [8, -6, 13, -1],
+          "y": [
+            1,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hill",
+      "at": [
+        -25,
+        5,
+        -1
+      ],
+      "hashed": true,
+      "cameraBands": [
+        {
+          "rect": [
+            -17,
+            -6,
+            -13,
+            2
+          ],
+          "y": [
+            5,
+            11
+          ]
+        },
+        {
+          "rect": [
+            -27,
+            3,
+            -22,
+            7
+          ],
+          "y": [
+            5,
+            11
+          ]
+        }
+      ]
+    }
+  ],
+  "assign": {
+    "ranged-lane": "home",
+    "ranged-range": "home",
+    "ranged-corridor": "home",
+    "ranged-column": "home",
+    "ranged-charge": "home",
+    "archery": "hill",
+    "blocking-volley": "hill",
+    "ranged-fetch": "hill",
+    "unarmed-lane": "hill",
+    "unarmed-throw": "hill"
+  },
+  "walls": [],
+  "views": {
+    "north": {
+      "min": 48,
+      "max": 80
+    },
+    "west": {
+      "min": 30,
+      "max": 190
+    }
+  },
+  "time": 6000,
+  "weathers": [
+    "clear",
+    "rain",
+    "thunder"
+  ],
+  "night": {
+    "time": 18000,
+    "lights": true
+  },
+  "pens": [],
+  "backdrop": [],
+  "features": [],
+  "sets": [
+    "ranged-lane",
+    "ranged-range",
+    "ranged-column",
+    "ranged-charge",
+    "ranged-fetch",
+    "ranged-corridor",
+    "archery",
+    "unarmed-lane",
+    "unarmed-throw",
+    "blocking-volley"
+  ],
+  "skills": [
+    "ranged"
+  ]
+}

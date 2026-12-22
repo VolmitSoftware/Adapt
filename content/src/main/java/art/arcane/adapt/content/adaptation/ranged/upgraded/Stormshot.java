@@ -8,13 +8,13 @@ import art.arcane.adapt.api.config.ConfigDoc;
 import art.arcane.adapt.api.content.StatLines;
 import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
-import art.arcane.adapt.api.fx.FxAttach;
 import art.arcane.adapt.api.fx.FxCue;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.mutation.MutationCue;
+import art.arcane.adapt.api.fx.SkillMaterial;
+import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.mutation.Mutations;
 import art.arcane.adapt.api.mutation.SkillUpgrade;
 import art.arcane.adapt.api.preference.CommonPreferences;
@@ -38,6 +38,7 @@ import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityShootBowEvent;
 import art.arcane.adapt.platform.event.entity.ProjectileLaunchEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Vec3;
 
 import org.jetbrains.annotations.Nullable;
@@ -54,8 +55,14 @@ import java.util.UUID;
 public class Stormshot extends SkillUpgrade<Stormshot.Config> {
   public static final Id ID = Id.adapt("ranged/upgrade/stormshot");
 
+  static final long WAKE_DELAY_TICKS = 2L;
+  static final double WAKE_EYE_CLEARANCE = 2D;
+  static final double WAKE_MAX_LENGTH = 2D;
+  static final double WAKE_MIN_LENGTH = 0.3D;
+
   public static final ProjectileMemo<Integer> STORM_LEVEL = ProjectileMemo.create();
   private static final ProjectileMemo<Integer> STORM_HITS = ProjectileMemo.create();
+  private static final ProjectileMemo<UUID> FIRST_STRUCK = ProjectileMemo.create();
   private static final ProjectileMemo<Quiver.Kind> RETURNS = ProjectileMemo.create();
   private static final Id INFINITY = Id.minecraft("infinity");
   private final Map<UUID, Double> returnCredit = playerState();
@@ -96,14 +103,13 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
       return;
     }
 
-    Vec3 velocity = RangedShots.quicken(arrow, getSpeedBonus(level));
-    FxAttach crackle = Fx.attach(this, arrow, new FxCue(RangedFidelity.CUE_STORMSHOT, FxArgs.builder()
+    RangedShots.quicken(arrow, getSpeedBonus(level));
+    Fx.attachForClients(this, arrow, new FxCue(RangedFidelity.CUE_STORMSHOT, FxArgs.builder()
         .integer("level", level)
         .build()), FxKind.AESTHETIC, player);
-    if (!crackle.active()) {
-      GearRigs.streak(this, arrow.location(), arrow.location().position().subtract(velocity.normalize().multiply(2.0D)), GearRigs.WARD, 0.06D, 6,
-          FxKind.AESTHETIC, player, GearRigs.EVERYONE);
-    }
+    RangedFidelity.plain(this, arrow.location(), FxPriority.TRAIL, FxKind.AESTHETIC, player,
+        (FxEmitter plain) -> plain.sound(Sounds.ENTITY_ARROW_SHOOT, 0.5F, 0.75F));
+    AdaptApi.scheduler().runEntity(arrow, () -> plainWake(arrow, player), WAKE_DELAY_TICKS);
     RangedShots.pierce(arrow, getPierce(level));
     STORM_LEVEL.set(arrow, level);
   }
@@ -123,11 +129,19 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
       return;
     }
 
+    if (!FIRST_STRUCK.has(arrow)) {
+      FIRST_STRUCK.set(arrow, target.uuid());
+    }
     RangedShots.strikeHeavy(e, 1D + getDamageBonus(level));
     int hits = STORM_HITS.getOrDefault(arrow, 0) + 1;
     STORM_HITS.set(arrow, hits);
-    cue(target.location().add(0, target.height() * 0.5D, 0), new FxCue(RangedFidelity.CUE_STORMSHOT_HIT, FxArgs.builder().integer("hits", hits).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
-        (FxEmitter emitter) -> emitter.burst(Particles.ELECTRIC_SPARK, Math.min(16, 6 + (hits * 2)), 0.3D));
+    Vec3 direction = flight(arrow, target, player);
+    Loc exit = exit(target, direction);
+    float pitch = hitPitch(hits);
+    cue(exit, new FxCue(RangedFidelity.CUE_STORMSHOT_HIT, FxArgs.builder().integer("hits", hits).vector("direction", direction)
+            .vector("exit", exit.position()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, player,
+        (FxEmitter emitter) -> emitter.trail(Particles.CLOUD, direction.x(), direction.y(), direction.z(), 0.6D, 4)
+            .burst(Particles.CRIT, 2, 0.15D).sound(Sounds.ITEM_TRIDENT_HIT, 0.5F, pitch));
     AdaptApi.scheduler().runEntity(player, () -> rewardHit(player, target));
   }
 
@@ -173,6 +187,49 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     returnCredit.put(player.uuid(), Math.min(credit, 1D));
   }
 
+  /** The player's Stormshot level and what it adds to an arrow, or null without Stormshot. */
+  public static @Nullable Stats arrowStats(PlayerRef player) {
+    Stormshot storm = AdaptApi.content().adaptation(ID).filter(Stormshot.class::isInstance).map(Stormshot.class::cast)
+        .orElse(null);
+    int level = storm == null || !storm.isEnabled() ? 0 : storm.getActiveLevel(player);
+    return level <= 0 ? null
+        : new Stats(level, storm.getSpeedBonus(level), storm.getDamageBonus(level), storm.getPierce(level));
+  }
+
+  /** Speed and damage multipliers and the extra pierce at the player's Stormshot level, or null without it. */
+  public @Nullable Multipliers multipliers(PlayerRef player) {
+    int level = getActiveLevel(player);
+    return level <= 0 ? null : new Multipliers(1D + getSpeedBonus(level), 1D + getDamageBonus(level), getPierce(level));
+  }
+
+  /** True when {@code e} is a Stormshot arrow piercing on into a target after the first one it struck. */
+  public static boolean pierceHit(EntityDamageByEntityEvent e) {
+    if (!(e.damager() instanceof ProjectileRef arrow) || STORM_LEVEL.getOrDefault(arrow, 0) <= 0) {
+      return false;
+    }
+    UUID first = FIRST_STRUCK.get(arrow);
+    return first != null && !first.equals(e.entity().uuid());
+  }
+
+  /** A Stormshot level and the speed, damage and pierce it gives an arrow. */
+  public record Stats(int level, double speedBonus, double damageBonus, int pierce) {
+    /**
+     * Gives an arrow the plugin spawned this speed and pierce and marks it a Stormshot arrow, so its hits take the damage
+     * bonus; an arrow that already is one is left alone.
+     */
+    public void apply(ProjectileRef arrow) {
+      if (STORM_LEVEL.has(arrow)) {
+        return;
+      }
+      RangedShots.quicken(arrow, speedBonus);
+      RangedShots.pierce(arrow, pierce);
+      STORM_LEVEL.set(arrow, level);
+    }
+  }
+
+  public record Multipliers(double speed, double damage, int pierce) {
+  }
+
   /** Gives a relaunched copy of a Stormshot arrow the original's level, hit count, Quiver return and pierce. */
   public static void carryOver(ProjectileRef from, ProjectileRef to) {
     Carry carry = Carry.of(from);
@@ -209,7 +266,47 @@ public class Stormshot extends SkillUpgrade<Stormshot.Config> {
     }
     xpOn(player, target, getConfig().xpPerHit);
     addStat(player, "ranged.stormshot.hits", 1);
-    cue(player, MutationCue.FIGHT);
+  }
+
+  /**
+   * The plain viewers' wake: a short pale glass streak behind the arrow once it has flown two ticks, ending at least
+   * {@link #WAKE_EYE_CLEARANCE} blocks from the shooter's eye; none for a draw too weak to clear the archer.
+   */
+  private void plainWake(ProjectileRef arrow, PlayerRef player) {
+    if (!arrow.isValid() || arrow.isInBlock() || !player.isOnline()) {
+      return;
+    }
+    Vec3 velocity = arrow.velocity();
+    double length = wakeLength(arrow.location().position(), player.eyeLocation().position());
+    if (length < WAKE_MIN_LENGTH || velocity.lengthSquared() < 1.0E-6D) {
+      return;
+    }
+    GearRigs.streak(this, arrow.location(), arrow.location().position().subtract(velocity.normalize().multiply(length)),
+        GearRigs.glass(SkillMaterial.RANGED_FLETCHING), 0.06D, 6, FxKind.AESTHETIC, player, GearRigs.FALLBACK);
+  }
+
+  /** Length of the plain wake behind an arrow at {@code arrow}, kept clear of the shooter's {@code eye}. */
+  static double wakeLength(Vec3 arrow, Vec3 eye) {
+    return Math.min(WAKE_MAX_LENGTH, Math.sqrt(arrow.distanceSquared(eye)) - WAKE_EYE_CLEARANCE);
+  }
+
+  /** The arrow's heading as it strikes, else from the shooter to the target. */
+  static Vec3 flight(ProjectileRef arrow, LivingRef target, PlayerRef player) {
+    Vec3 velocity = arrow.velocity();
+    if (velocity.lengthSquared() > 1.0E-6D) {
+      return velocity.normalize();
+    }
+    Vec3 toward = target.location().position().subtract(player.location().position());
+    return toward.lengthSquared() > 1.0E-6D ? toward.normalize() : new Vec3(0D, 0D, 1D);
+  }
+
+  /** The far side of {@code target} at mid-height along {@code direction}: where the punched air leaves the body. */
+  static Loc exit(LivingRef target, Vec3 direction) {
+    return target.location().add(0D, target.height() * 0.5D, 0D).add(direction.multiply(target.width() * 0.5D + 0.1D));
+  }
+
+  static float hitPitch(int hits) {
+    return (float) Math.min(1.6D, 1.0D + 0.1D * hits);
   }
 
   double getSpeedBonus(int level) {

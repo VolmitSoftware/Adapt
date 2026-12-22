@@ -1,0 +1,398 @@
+{
+  "tended_ground": {
+    "site": "farm",
+    "view": "field",
+    "shot": "both",
+    "set": "herbalism-seedlings",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      18
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill herbalism 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:herbalism/growth_aura 1",
+      "adaptqa proof mastery {actor} herbalism/tended_ground reset rs",
+      "adaptqa proof masterwork {actor} herbalism on mw",
+      "adaptqa proof mastery {actor} herbalism/tended_ground grant ms"
+    ],
+    "rig": "Growth Aura is held at level 1 so its own reach stops short of the far rows; its strength is raised so one pulse ripens what it touches",
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:dandelion 4",
+      "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 18",
+      "item replace entity {actor} hotbar.3 with minecraft:bread 6",
+      "execute as {actor} at @s run fill ~-8 ~ ~-12 ~8 ~ ~0 minecraft:wheat[age=0] replace minecraft:wheat",
+      "adaptqa proof durability {actor} food 20 5 fd",
+      "adaptqa demo config {actor} adapt:herbalism/growth_aura strengthFactor 9"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.3,
+        -4.5
+      ]
+    },
+    "interest": [
+      "subject",
+      "hand"
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 4,
+      "angle": -60
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 18,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 16
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          0.3,
+          -3.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "idle",
+        "ticks": 18,
+        "drift": 1
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          -0.5,
+          0.3,
+          -4.5
+        ]
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -3 0 -6 3 0 -4 minecraft:wheat[age=7]",
+        "op": "became",
+        "pattern": "count=(?:[2-9]|1[0-9]|2[01]) ",
+        "at": "settled",
+        "control": true,
+        "text": "with a flower in hand the aura ripens the rows the actor looks at, beyond its own reach"
+      }
+    ],
+    "expect": {
+      "visual": "At a freshly sown field the actor looks out at the seedlings four blocks away and takes a dandelion in hand; the aura moves to where they look and those far seedlings ripen while the ones at their feet keep their slow pace."
+    }
+  },
+  "field_hand": {
+    "site": "farm",
+    "view": "field",
+    "shot": "both",
+    "set": "herbalism-wheat",
+    "start": [
+      1.5,
+      0,
+      1.5,
+      198,
+      14
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill herbalism 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:herbalism/compost_cascade 1",
+      "adaptqa proof mastery {actor} herbalism/field_hand reset rs",
+      "adaptqa proof masterwork {actor} herbalism on mw",
+      "adaptqa proof mastery {actor} herbalism/field_hand grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:wheat_seeds 24",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:torch 10",
+      "execute as {actor} at @s run setblock ~2 ~ ~-2 minecraft:composter"
+    ],
+    "subject": {
+      "point": [
+        -1.0,
+        0.4,
+        -4.5
+      ]
+    },
+    "interest": [
+      "subject",
+      {
+        "point": [
+          3.5,
+          0.6,
+          -0.5
+        ]
+      }
+    ],
+    "camera": {
+      "mode": "pan",
+      "fit": 5,
+      "angle": -50
+    },
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 198,
+        "pitch": 14,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "glance",
+        "at": [
+          -2.5,
+          0.4,
+          -5.5
+        ],
+        "hold": 10
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          3.5,
+          0.8,
+          -0.5
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "sneak"
+        ],
+        "ticks": 14
+      },
+      {
+        "verb": "idle",
+        "ticks": 3
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 5
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 9
+      },
+      {
+        "verb": "look",
+        "yaw": 192,
+        "pitch": 12
+      },
+      {
+        "verb": "idle",
+        "ticks": 7
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo count-blocks {actor} -3 0 -6 -3 0 -5 minecraft:wheat[age=7]",
+        "op": "became",
+        "pattern": "count=0 ",
+        "at": "result",
+        "control": true,
+        "text": "the cascade cuts and replants the far corner of the field, eight blocks out, past the seven its level reaches alone"
+      }
+    ],
+    "expect": {
+      "visual": "At the corner of a ripe wheat field the actor crouches at a composter and uses it once; the ripe wheat is cut and replanted all the way to the far corner of the field and the seeds in the hotbar fly into the bin."
+    }
+  },
+  "foragers_table": {
+    "site": "farm",
+    "view": "home",
+    "set": "herbalism-meadow",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill herbalism 30 player={actor}",
+      "adaptqa demo learn {actor} adapt:herbalism/hippo 7",
+      "adaptqa proof mastery {actor} herbalism/foragers_table reset rs",
+      "adaptqa proof masterwork {actor} herbalism on mw",
+      "adaptqa proof mastery {actor} herbalism/foragers_table grant ms"
+    ],
+    "pre": [
+      "item replace entity {actor} weapon.mainhand with minecraft:iron_hoe",
+      "item replace entity {actor} hotbar.1 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.2 with minecraft:wheat_seeds 16",
+      "item replace entity {actor} hotbar.3 with minecraft:carrot 9",
+      "adaptqa proof durability {actor} food 14 0 fd"
+    ],
+    "subject": {
+      "point": [
+        0.5,
+        0.4,
+        -2.5
+      ]
+    },
+    "interest": [
+      "hud",
+      "hand"
+    ],
+    "control": {
+      "expect": "absent"
+    },
+    "prelude": [
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "slot",
+        "index": 1
+      },
+      {
+        "verb": "press",
+        "hold": [
+          "use"
+        ],
+        "ticks": 34
+      },
+      {
+        "verb": "look",
+        "yaw": 188,
+        "pitch": 15,
+        "ticks": 7,
+        "style": "pursuit"
+      },
+      {
+        "verb": "look",
+        "yaw": 190,
+        "pitch": 10,
+        "style": "pursuit",
+        "ticks": 7
+      },
+      {
+        "verb": "waitFor",
+        "sound": "minecraft:entity.player.burp",
+        "timeout": 45
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 15
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 10
+      },
+      {
+        "verb": "look",
+        "yaw": 182,
+        "pitch": 17,
+        "ticks": 6
+      },
+      {
+        "verb": "idle",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adaptqa demo entity {actor} effects",
+        "op": "became",
+        "pattern": "resistance",
+        "at": "result",
+        "control": true,
+        "text": "a meal that runs past a full bar gives a few seconds of Resistance"
+      }
+    ],
+    "expect": {
+      "visual": "By the cottage the actor, three shanks short of full, eats a bread; the bar fills to the top and the Resistance icon appears with its timer."
+    }
+  }
+}

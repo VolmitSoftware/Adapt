@@ -1,0 +1,288 @@
+{
+  "level_up": {
+    "site": "meadow-plains",
+    "view": "home",
+    "shot": "both",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "grants": [],
+    "pre": [
+      "gamerule locator_bar false",
+      "gamerule show_advancement_messages false",
+      "kill @e[type=minecraft:marker,tag=ceremonyMark]",
+      "execute at {actor} run setblock ~ ~ ~-4.5 minecraft:iron_block",
+      "execute at {actor} run fill ~-1 ~1 ~-4.5 ~1 ~1 ~-4.5 minecraft:iron_block",
+      "execute at {actor} run summon minecraft:marker ~ ~ ~-4.5 {Tags:[\"ceremonyMark\"]}",
+      "item replace entity {actor} hotbar.0 with minecraft:carved_pumpkin 1",
+      "adaptqa demo give {actor} 1 crook 1",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_ingot 4"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "approach",
+        "to": [
+          0.5,
+          0,
+          -4.5
+        ],
+        "stop": 2.4,
+        "face": [
+          0.5,
+          2.0,
+          -4.5
+        ]
+      },
+      {
+        "verb": "lookAt",
+        "offset": [
+          0.5,
+          2.0,
+          -4.1
+        ],
+        "aimError": 1
+      },
+      {
+        "verb": "click",
+        "key": "use"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "idle",
+        "ticks": 8
+      },
+      {
+        "verb": "look",
+        "yaw": 186,
+        "pitch": -4
+      },
+      {
+        "verb": "idle",
+        "ticks": 6
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 160,
+    "subject": {
+      "point": [
+        0.5,
+        1.6,
+        -3.92
+      ]
+    },
+    "camera": {
+      "mode": "pan",
+      "fit": 2,
+      "angle": 80
+    },
+    "levelUp": {
+      "skill": "adapt:golemancy",
+      "level": 15,
+      "short": 1.0
+    },
+    "assert": [
+      {
+        "probe": "command",
+        "command": "execute at @e[type=minecraft:marker,tag=ceremonyMark,limit=1] if entity @e[type=minecraft:iron_golem,distance=..3]",
+        "op": "became",
+        "pattern": "Test passed",
+        "text": "the pumpkin completes the iron body and an iron golem stands up"
+      }
+    ],
+    "expect": {
+      "visual": "The actor walks up to an iron body in the meadow and sets the carved pumpkin on top; the golem stands up, that build carries Golemancy to rank 15 and the level-up bursts round the actor, who glances up at it."
+    }
+  },
+  "masterwork": {
+    "site": "meadow-plains",
+    "view": "home",
+    "set": "arena",
+    "start": [
+      0.5,
+      0,
+      0.5,
+      180,
+      8
+    ],
+    "grants": [
+      "adapt unmutate all player={actor}",
+      "adapt set skill golemancy 20 player={actor}",
+      "adaptqa proof masterwork {actor} golemancy off mw"
+    ],
+    "pre": [
+      "gamerule locator_bar false",
+      "gamerule show_advancement_messages false",
+      "adaptqa demo give {actor} 0 crook 1",
+      "item replace entity {actor} hotbar.1 with minecraft:iron_sword",
+      "item replace entity {actor} hotbar.2 with minecraft:bread 6",
+      "item replace entity {actor} hotbar.3 with minecraft:iron_ingot 4"
+    ],
+    "prelude": [
+      {
+        "verb": "slot",
+        "index": 0
+      },
+      {
+        "verb": "look",
+        "yaw": 180,
+        "pitch": 8,
+        "style": "instant"
+      }
+    ],
+    "beats": [
+      {
+        "verb": "look",
+        "yaw": 174,
+        "pitch": 10
+      },
+      {
+        "verb": "track",
+        "point": [
+          -1.5,
+          0.3,
+          -3.5
+        ],
+        "ticks": 12,
+        "wait": false
+      },
+      {
+        "verb": "keybind",
+        "name": "key.adapt.open_skills"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skills",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "skill:adapt:golemancy",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-skill",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "waitUi",
+        "screen": "adapt-masterwork",
+        "timeout": 40
+      },
+      {
+        "verb": "point",
+        "widget": "action:masterwork",
+        "ticks": 10
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "wait",
+        "ticks": 6
+      },
+      {
+        "verb": "mouse",
+        "action": "click"
+      },
+      {
+        "verb": "mark",
+        "name": "trigger"
+      },
+      {
+        "verb": "wait",
+        "ticks": 3
+      },
+      {
+        "verb": "mark",
+        "name": "result"
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "point",
+        "x": 150,
+        "y": 121,
+        "ticks": 13
+      },
+      {
+        "verb": "wait",
+        "ticks": 4
+      },
+      {
+        "verb": "mark",
+        "name": "settled"
+      }
+    ],
+    "maxTicks": 200,
+    "settle": 110,
+    "subject": {
+      "point": [
+        0.5,
+        1.62,
+        -3.0
+      ]
+    },
+    "length": "the Masterwork sits three pages deep in the menu (skills, Golemancy, Masterwork) and is armed then confirmed",
+    "assert": [
+      {
+        "probe": "command",
+        "command": "adapt masterwork player={actor}",
+        "op": "became",
+        "pattern": "⚙ [^§]*§r §6⚜§r",
+        "text": "confirming in the menu masterworks golemancy"
+      }
+    ],
+    "expect": {
+      "visual": "The actor opens the skills menu, picks Golemancy, arms Masterwork and confirms it; the page turns to Masterworked under the toast and the pointer goes up to the Artificer's Presence perk."
+    }
+  }
+}

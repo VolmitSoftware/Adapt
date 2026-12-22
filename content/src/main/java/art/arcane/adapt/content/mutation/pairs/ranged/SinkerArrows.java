@@ -120,7 +120,7 @@ public final class SinkerArrows extends PairAbility<SinkerArrows.Config> {
     @ConfigDoc(value = "Blocks a hit drags the creature down at levels 1, 2 and 3.", impact = "Higher values sink it deeper.")
     double[] dragBlocksByLevel = {2D, 3D, 4D};
     @ConfigDoc(value = "Ticks the creature cannot swim up at levels 1, 2 and 3.", impact = "Higher values hold it under longer.")
-    int[] noSwimTicksByLevel = {40, 60, 80};
+    int[] noSwimTicksByLevel = {60, 90, 120};
     @ConfigDoc(value = "Downward speed per square root block of drag, in blocks per tick.", impact = "Higher values pull harder.")
     double dragSpeedPerRootBlock = 0.35D;
   }

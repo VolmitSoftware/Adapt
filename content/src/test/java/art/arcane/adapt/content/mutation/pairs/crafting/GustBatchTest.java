@@ -42,7 +42,7 @@ class GustBatchTest {
   void aBreezeRodMakesExtraCharges() {
     craft.ability(AbilitySlot.SECOND, 3, GustBatch.class);
 
-    assertThat(charges().amount()).isEqualTo(7);
+    assertThat(charges().amount()).isEqualTo(10);
   }
 
   @Test

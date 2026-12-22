@@ -1,6 +1,8 @@
 package art.arcane.adapt.content.adaptation.kinetics;
 
+import art.arcane.adapt.api.fx.FxArgs;
 import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.Particles;
 import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.content.adaptation.kinetics.motion.KineticsMotionIds;
 import art.arcane.adapt.api.AdaptApi;
@@ -16,7 +18,6 @@ import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Sounds;
-import art.arcane.adapt.api.item.ItemKinds;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.fx.MotionRigs;
 import art.arcane.adapt.platform.TaskHandle;
@@ -26,19 +27,25 @@ import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
 import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
+import art.arcane.adapt.platform.item.ItemRef;
+import art.arcane.adapt.api.item.ItemKinds;
+import art.arcane.adapt.platform.value.BlockFace;
 import art.arcane.adapt.platform.value.Box;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 import art.arcane.adapt.platform.value.Rgb;
 import art.arcane.adapt.platform.value.Vec3;
+import art.arcane.adapt.platform.world.BlockRef;
 
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.ToIntBiFunction;
 
 public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config> {
   public static final Id ID = Id.adapt("kinetics/impale_pin");
+  private static final Id PISTON_EXTEND = Id.minecraft("block.piston.extend");
   private static final Rgb PIN = Rgb.of(0xB7D4E8);
 
   private final Cooldowns targetCooldowns = cooldowns();
@@ -46,6 +53,7 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
   /** Pikeman: how often a pinned enemy is checked for standing inside the dead zone, in ticks. */
   private static final long GUARD_CHECK_TICKS = 5L;
   private final Map<UUID, TaskHandle> guards = new ConcurrentHashMap<>();
+  private static final Map<Id, ToIntBiFunction<PlayerRef, LivingRef>> TIERS = new ConcurrentHashMap<>();
 
   public KineticsImpalePin() {
     super(ID);
@@ -68,7 +76,9 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
 
   @Handle(priority = EventPriority.HIGHEST)
   public void on(EntityDamageByEntityEvent e) {
-    MeleeContext combat = resolveMeleeContext(e, ItemKinds::isSpear);
+    PlayerRef holder = e.damager() instanceof PlayerRef damager ? damager : null;
+    MeleeContext combat = resolveMeleeContext(e, (ItemRef item) -> holder == null ? ItemKinds.isSpear(item)
+        : KineticsSpears.holds(holder, item));
     if (combat == null) {
       return;
     }
@@ -87,7 +97,7 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
 
     targetCooldowns.mark(target.uuid());
     int duration = getDurationTicks(combat.level());
-    int tier = getSlowTier(combat.level());
+    int tier = getSlowTier(combat.level()) + contributedTier(p, target);
     pin.pin(p, target, duration, tier);
     Pikeman.pinned(this, p, target, duration);
     if (masterworked(p)) {
@@ -142,7 +152,7 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
 
   /** Shoves {@code target} away from {@code p} when it stands inside the dead zone of the spear in hand. */
   private boolean shoveOut(PlayerRef p, LivingRef target) {
-    if (!ItemKinds.isSpear(p.inventory().mainHand())
+    if (!KineticsSpears.holds(p, p.inventory().mainHand())
         || !(AdaptApi.content().adaptation(KineticsDeadZone.ID).orElse(null) instanceof KineticsDeadZone zone)) {
       return false;
     }
@@ -158,7 +168,36 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
     }
     Vec3 shove = KineticsDeadZone.shoveVector(center.position(), at.position(), zone.getShoveForce(level));
     target.setVelocity(target.velocity().multiply(KineticsDeadZone.SHOVE_DAMPING).add(shove));
+    shoveFx(p, target, shove);
     return true;
+  }
+
+  /** Pikeman's push: a thrust down the shaft into the mob at the spear side, and its heels skidding back. */
+  private void shoveFx(PlayerRef p, LivingRef target, Vec3 shove) {
+    Loc at = target.location();
+    double drop = target.height() * 0.5D;
+    Loc contact = contact(at, p.location(), drop);
+    double shaft = contact.position().subtract(p.location().position().add(0D, 1D, 0D)).length();
+    BlockRef feet = at.world().blockAt(at);
+    BlockRef ground = feet.isSolid() ? feet : feet.relative(BlockFace.DOWN);
+    Fx.cue(this, contact, new FxCue(KineticsMotionIds.CUE_PIKEMAN_SHOVE, FxArgs.builder().vector("direction", shove).number("shaft", shaft)
+            .number("drop", drop).id("block", ground.type()).build()), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> {
+          Vec3 along = shove.withY(0D);
+          Vec3 drift = along.lengthSquared() > 1.0E-6D ? along.normalize().multiply(0.2D) : Vec3.ZERO;
+          fx.particle(Particles.blockCrack(ground.state()), 3, drift.x(), -drop, drift.z(), 0.1D, 0D);
+          fx.particle(Particles.CLOUD, 2, drift.x(), -drop + 0.05D, drift.z(), 0.05D, 0.03D);
+          fx.particle(Particles.CRIT, 1, 0D, 0D, 0D, 0D, 0D);
+          fx.sound(Sounds.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.4F, 0.9F);
+          fx.sound(PISTON_EXTEND, 0.25F, 1.2F);
+        });
+  }
+
+  /** Where the spear bites: the mob's mid-height moved 0.3 toward the player. */
+  static Loc contact(Loc mob, Loc player, double drop) {
+    Vec3 toward = player.position().subtract(mob.position()).withY(0D);
+    Vec3 step = toward.lengthSquared() > 1.0E-6D ? toward.normalize().multiply(0.3D) : Vec3.ZERO;
+    return mob.add(step.x(), drop, step.z());
   }
 
   /** Masterwork: the closest other mob beside a pinned target, which the pin catches too; null for none. */
@@ -186,6 +225,33 @@ public class KineticsImpalePin extends SimpleAdaptation<KineticsImpalePin.Config
       }
     }
     return nearest;
+  }
+
+  /**
+   * Impale Pin's slowness on {@code target} at the attacker's level plus {@code tierBonus}, with its own duration and
+   * per-target recharge; no damage. Nothing happens without Impale Pin.
+   */
+  public void pin(PlayerRef attacker, LivingRef target, int tierBonus) {
+    int level = getActiveLevel(attacker);
+    if (level <= 0 || target == null || !target.isValid() || target.isDead() || !canDamageTarget(attacker, target)
+        || !targetCooldowns.isReady(target.uuid(), getConfig().targetCooldownMs)) {
+      return;
+    }
+    targetCooldowns.mark(target.uuid());
+    pin.pin(attacker, target, getDurationTicks(level), getSlowTier(level) + Math.max(0, tierBonus));
+  }
+
+  /** Adds slowness tiers to the pins Impale Pin lands on its own hits; the highest contribution wins. */
+  public static void contributeTier(Id source, ToIntBiFunction<PlayerRef, LivingRef> bonus) {
+    TIERS.put(source, bonus);
+  }
+
+  private static int contributedTier(PlayerRef p, LivingRef target) {
+    int best = 0;
+    for (ToIntBiFunction<PlayerRef, LivingRef> bonus : TIERS.values()) {
+      best = Math.max(best, bonus.applyAsInt(p, target));
+    }
+    return best;
   }
 
   /** Pikeman: the default gap between shoves, which the Mastery text names on servers without spears. */

@@ -17,6 +17,7 @@ import art.arcane.adapt.client.theme.PageTone;
 import art.arcane.adapt.client.ui.UiDraw;
 import art.arcane.adapt.client.ui.UiHost;
 import art.arcane.adapt.client.ui.UiWorld;
+import art.arcane.adapt.client.ui.kit.UiFrameClock;
 import art.arcane.adapt.client.view.PlayerView;
 import art.arcane.adapt.mod.AdaptModIdentity;
 
@@ -139,6 +140,7 @@ public final class AdaptClient {
     }
 
     public void tick() {
+        UiFrameClock.game().tick();
         keys.poll(this::pressed);
         hud.tick();
         net.tick();
@@ -180,6 +182,7 @@ public final class AdaptClient {
     }
 
     public void renderHud(UiDraw draw, float tickDelta) {
+        UiFrameClock.game().frame(tickDelta);
         if (hudVisible) {
             insight.render(draw, tickDelta);
         }

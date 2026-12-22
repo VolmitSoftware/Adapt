@@ -35,7 +35,7 @@ class SharedInstinctTest {
   }
 
   @Test
-  void aFrenziedHitGivesANearbyGolemStrengthForHalfTheTime() {
+  void aFrenziedHitGivesANearbyGolemStrengthForSeventyPercentOfTheTime() {
     hunter.learn(AbilitySlot.FIRST, 1);
     hunter.bench.upgrade("hunter", BloodFrenzy.class, 1);
     HunterMob golem = golems.golem(4.5D, 0.5D, GolemCoreType.GUARDIAN);
@@ -43,7 +43,7 @@ class SharedInstinctTest {
     hunter.struck(DamageCause.ENTITY_ATTACK, "mob_attack", 2D);
     hunter.bench.advance(1);
 
-    assertThat(golem.effect(HunterKit.STRENGTH).durationTicks()).isEqualTo(50);
+    assertThat(golem.effect(HunterKit.STRENGTH).durationTicks()).isEqualTo(70);
   }
 
   @Test

@@ -1,13 +1,11 @@
 {
   "en_us": {
     "block.adapt.snare": "Snare",
-    "item.adapt.blood_vial": "Blooded Vial",
     "subtitles.adapt.hunter.snare_snap": "Snare snaps shut",
     "item.adapt.hunter.tool.trackers_compass": "Tracker's Compass",
     "item.adapt.hunter.tool.trackers_compass.desc": "Points to the nearest of a tracked kind",
     "item.adapt.snare_line": "Snare Line",
     "item.adapt.snare.desc": "Roots mobs that cross it",
-    "item.adapt.blood_vial.desc": "A draught of blood that grants strength",
     "item.adapt.snare_line.desc": "Roots hostile mobs that cross it"
   }
 }

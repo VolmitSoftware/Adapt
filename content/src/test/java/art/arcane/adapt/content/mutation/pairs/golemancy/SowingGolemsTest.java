@@ -52,8 +52,9 @@ class SowingGolemsTest extends GolemAbilityTest {
     for (int x = 0; x < 6; x++) {
       planted += bench.world.blockAt(new BlockPos(x, SignatureBench.Y, 3)).type().equals(Id.minecraft("wheat")) ? 1 : 0;
     }
-    assertThat(planted).isEqualTo(4);
-    assertThat(chest.contains(Id.minecraft("wheat_seeds"), 5)).isFalse();
+    assertThat(planted).isEqualTo(6);
+    assertThat(chest.contains(Id.minecraft("wheat_seeds"), 2)).isTrue();
+    assertThat(chest.contains(Id.minecraft("wheat_seeds"), 3)).isFalse();
   }
 
   @Test

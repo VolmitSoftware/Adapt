@@ -114,7 +114,7 @@ public final class GhastGuard extends PairAbility<GhastGuard.Config> {
     @ConfigDoc(value = "Blocks from you within which a Guardian knocks fireballs back at levels 1, 2 and 3.", impact = "Higher values cover you from farther Guardians.")
     double[] radiusByLevel = {8D, 12D, 16D};
     @ConfigDoc(value = "Time each Guardian waits between two knocks at levels 1, 2 and 3, in milliseconds.", impact = "Lower values let one Guardian return more fireballs.")
-    long[] golemCooldownMillisByLevel = {10_000L, 8_000L, 6_000L};
+    long[] golemCooldownMillisByLevel = {7000L, 5000L, 3000L};
     @ConfigDoc(value = "Speed of a knocked back fireball.", impact = "Higher values send fireballs back faster.")
     double returnSpeed = 1.2D;
   }

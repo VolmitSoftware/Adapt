@@ -99,7 +99,7 @@ def press_slot(ctx: CaseContext, index: int, button: str = 'left', mods: list[st
 def hover_slot(ctx: CaseContext, index: int) -> dict:
     entry: dict = slot(screen(ctx), index)
     if entry:
-        ctx.session.op('mouse-move', x=entry['x'], y=entry['y'])
+        ctx.session.op('mouse-move', ticks=0, x=entry['x'], y=entry['y'])
         time.sleep(0.5)
     return screen(ctx)
 

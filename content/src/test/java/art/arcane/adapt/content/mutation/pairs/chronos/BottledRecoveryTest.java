@@ -41,7 +41,7 @@ class BottledRecoveryTest {
   }
 
   @Test
-  void aBottleHealsYourPetAtFiveSecondsAHealth() {
+  void aBottleHealsYourPetAtFourSecondsAHealth() {
     bench.ability("chronos", "taming", AbilitySlot.THIRD, 1);
     WatchBench.learnTimeLord(bench);
     FakeLiving wolf = pet(bench.player.uuid());
@@ -49,7 +49,7 @@ class BottledRecoveryTest {
 
     click(wolf);
 
-    assertThat(wolf.health()).isEqualTo(wolf.maxHealth() - 6D);
+    assertThat(wolf.health()).isEqualTo(wolf.maxHealth() - 5D);
     assertThat(AuraBench.stored(bench)).isZero();
   }
 

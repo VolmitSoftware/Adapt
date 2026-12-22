@@ -88,11 +88,13 @@ public final class KillingStep extends PairAbility<KillingStep.Config> {
     if (readyUntil.isEmpty() || step.granted(player)) {
       return;
     }
-    Long until = readyUntil.remove(player.uuid());
+    Long until = readyUntil.get(player.uuid());
     if (until == null || until < System.currentTimeMillis() || getActiveLevel(player) <= 0) {
       return;
     }
-    blink(player);
+    if (blink(player)) {
+      readyUntil.remove(player.uuid(), until);
+    }
   }
 
   @Handle(priority = EventPriority.MONITOR)
@@ -123,6 +125,10 @@ public final class KillingStep extends PairAbility<KillingStep.Config> {
       return false;
     }
     Loc origin = player.location();
+    destination = RiftBlink.admitPredicted(this, player, origin, destination);
+    if (destination == null || !RiftBlinkPath.isSafeDestination(destination, player.height())) {
+      return false;
+    }
     RiftTeleports.blinking(player, destination);
     player.teleport(destination, TeleportCause.PLUGIN);
     RiftBlink.departFx(this, player, origin, destination);
@@ -139,14 +145,14 @@ public final class KillingStep extends PairAbility<KillingStep.Config> {
   @ConfigDescription("A sword kill readies a free blink for a few seconds; sneak to blink the way you look.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the free blink stays ready after a kill, in milliseconds, at levels 1, 2 and 3.", impact = "Higher values give more time to pick the next target.")
-    long[] readyMillisByLevel = {3_000L, 4_000L, 5_000L};
+    long[] readyMillisByLevel = {5000L, 7500L, 10_000L};
     @ConfigDoc(value = "Farthest the free blink carries you, in blocks.", impact = "Higher values close bigger gaps.")
     double blinkDistance = 8D;
     @ConfigDoc(value = "Shortest blink worth taking, in blocks.", impact = "Higher values skip short hops.")
     double minDistance = 2D;
 
     public Config() {
-      cooldownMillisByLevel = new long[]{10_000L, 10_000L, 10_000L};
+      cooldownMillisByLevel = new long[]{8000L, 6000L, 4000L};
     }
   }
 }

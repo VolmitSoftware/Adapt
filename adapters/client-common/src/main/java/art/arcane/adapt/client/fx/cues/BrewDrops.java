@@ -1,5 +1,6 @@
 package art.arcane.adapt.client.fx.cues;
 
+import art.arcane.adapt.api.fx.SkillMaterial;
 import art.arcane.adapt.client.fx.CueKit;
 import art.arcane.adapt.client.world.WorldMeshes;
 import art.arcane.adapt.platform.value.Rgb;
@@ -7,7 +8,62 @@ import art.arcane.adapt.platform.value.Vec3;
 
 /** A few drops of brew. Offsets are in blocks from the stand stem or the splash impact. */
 final class BrewDrops {
+    /** Blocks a falling drop gains in downward speed each tick. */
+    static final double GRAVITY = 0.04D;
+
     private BrewDrops() {
+    }
+
+    /**
+     * A bead of {@code colour} thrown from {@code from} at {@code velocity} on tick {@code start}. It falls to
+     * {@code floorY}, lies there as a splat of {@code splat} and dries away over {@code dry} ticks.
+     */
+    static void fling(CueKit k, int slot, int colour, Vec3 from, Vec3 velocity, double radius, double splat, int start,
+                      double floorY, int dry, double alpha) {
+        int t = k.age() - start;
+        if (t < 0 || alpha <= 0.0D) {
+            return;
+        }
+        double drop = from.y() - floorY;
+        double reach = velocity.y() * velocity.y() + 2.0D * GRAVITY * drop;
+        double land = reach < 0.0D ? 0.0D : (velocity.y() + Math.sqrt(reach)) / GRAVITY;
+        if (t < land) {
+            Vec3 at = from.add(velocity.x() * t, velocity.y() * t - 0.5D * GRAVITY * t * t, velocity.z() * t);
+            k.mesh(slot, WorldMeshes.sphere(MeshArt.BAND, at, radius, 6, 0.0D, 1.0D).segments(8).tint(colour).alpha(alpha));
+            return;
+        }
+        double share = (t - land) / Math.max(1, dry);
+        if (share >= 1.0D) {
+            return;
+        }
+        Vec3 rest = new Vec3(from.x() + velocity.x() * land, floorY + 0.02D, from.z() + velocity.z() * land);
+        k.mesh(slot, WorldMeshes.disc(GearMeshes.SPLAT, rest, 0.0D, splat * (1.0D - 0.4D * share)).segments(16)
+                .turn(GearMeshes.lay(rest)).tint(colour).alpha(alpha * (1.0D - share)));
+    }
+
+    /** The height of the ground under {@code point}, or a block below it when none is in reach. */
+    static double floorY(CueKit k, Vec3 point) {
+        Vec3 ground = k.groundAt(point);
+        return ground == null ? point.y() - 1.0D : ground.y();
+    }
+
+    /**
+     * The level unit vector toward one hand, square to {@link CueKit#heading()}: which side a hand is on comes from the
+     * player's arms, the way it points from the sent body direction, so moving backward does not swap it.
+     */
+    static Vec3 hand(CueKit k, boolean main) {
+        Vec3 right = CueKit.side(k.heading());
+        boolean rightHand = k.handSide(main).dot(CueKit.side(CueKit.flat(k.look()))) >= 0.0D;
+        return rightHand ? right : right.multiply(-1.0D);
+    }
+
+    /** {@code from} moved {@code share} of the way to {@code to}, channel by channel. */
+    static int mix(Rgb from, Rgb to, double share) {
+        double keep = 1.0D - share;
+        int red = (int) Math.round(from.red() * keep + to.red() * share);
+        int green = (int) Math.round(from.green() * keep + to.green() * share);
+        int blue = (int) Math.round(from.blue() * keep + to.blue() * share);
+        return (red << 16) | (green << 8) | blue;
     }
 
     /** A tapered tail ending in a heavy bead. Both ends can move as the liquid stretches. */
@@ -60,7 +116,11 @@ final class BrewDrops {
         splash(k, 2, tint, new Vec3(0.11, 0.29, -0.48), radius, 0, 6);
     }
 
-    private static void splash(CueKit k, int slot, int colour, Vec3 shape, double radius, int start, int ticks) {
+    /**
+     * One splash tongue of {@code colour} in surface {@code slot}: it leaves the anchor along {@code shape} (x and z
+     * scaled by {@code radius}, y the height of its arc) from tick {@code start} and is gone {@code ticks} later.
+     */
+    static void splash(CueKit k, int slot, int colour, Vec3 shape, double radius, int start, int ticks) {
         double t = (k.age() - start + 0.5) / ticks;
         if (t < 0 || t >= 1) {
             return;
@@ -113,22 +173,6 @@ final class BrewDrops {
         }
     }
 
-    /** A tonic drains into a golem's joints, then seeps back out through its shoulders. */
-    static void golem(CueKit k) {
-        double t = (k.age() + 1.0) / 10;
-        double split = Math.max(0, t - 0.38);
-        Vec3 joint = new Vec3(0.07, 0.55 - 1.24 * Math.min(t, 0.38), 0.31);
-        if (t < 0.5) {
-            drop(k, 0, 0xCBFF99, new Vec3(-0.11, 0.56, 0.26), joint, 0.058, 0.9);
-        } else {
-            drop(k, 1, 0x86D26D, joint, joint.add(split, -split * split, 0), 0.067, 1 - split);
-            drop(k, 2, 0xD7EC78, joint, joint.add(-1.24 * split, -split * 0.33, 0.08), 0.038, 1 - split);
-        }
-        if (k.at(4)) {
-            k.sound("minecraft:block.copper_bulb.turn_on", 0.22, 1.6);
-        }
-    }
-
     /** The drink draws the two fists in. Knuckle Tonic's impact sparks belong to the hit instead. */
     static void grip(CueKit k) {
         double t = Math.pow((k.age() + 1.0) / 7, 2);
@@ -143,65 +187,11 @@ final class BrewDrops {
         }
     }
 
-    /** A scent catches on the shoulder and drifts backwards in two small bends. */
-    static void scent(CueKit k) {
-        double t = (k.age() + 1.0) / 11;
-        Vec3 tip = new Vec3(0.36 + 0.13 * Math.sin(t * 8), 1.13 + 0.29 * t, -0.6 * t);
-        drop(k, 0, 0xD8C47A, tip.add(-0.09 * Math.cos(t * 8), -0.11, 0.24), tip, 0.032, 0.78 * (1 - t));
-    }
-
     /** A single bead goes back up into the chest, briefly swelling as it reaches the heart. */
     static void vintage(CueKit k) {
         double t = (k.age() + 1.0) / 9;
         Vec3 tip = new Vec3(-0.34 + 0.21 * t, 0.57 + 0.77 * (2 - t) * t, 0.26);
         drop(k, 0, 0xBF244D, tip.add(-0.12, -0.24 + 0.15 * t, 0), tip,
                 0.031 + 0.065 * Math.exp(-100 * (t - 0.74) * (t - 0.74)), 0.92 * Math.min(1, 5 * (1 - t)));
-    }
-
-    /** Two short tugs pin opposite ankles to the ground. */
-    static void hobble(CueKit k) {
-        double t = Math.min(1, (k.age() + 1) / 7.0);
-        double fade = Math.min(1, (10 - k.age()) / 4.0);
-        drop(k, 0, 0x9478B0, new Vec3(-0.48, 0.03, 0.19),
-                new Vec3(-0.13, 0.56 - 0.38 * t * t, 0.18), 0.043, fade);
-        drop(k, 1, 0x7F879E, new Vec3(0.39, 0.04, -0.11),
-                new Vec3(0.11, 0.62 - 0.51 * t, -0.19), 0.064, fade);
-        if (k.at(0) || k.at(6)) {
-            k.sound(k.at(0) ? "minecraft:block.chain.place" : "minecraft:block.chain.hit", 0.33, 0.8);
-        }
-    }
-
-    /** Follow the spill over the lip of each block in the order it was reached. */
-    static void seep(CueKit k) {
-        int since = k.age() - Math.max(0, k.integer("delay", 0));
-        if (since < 0 || since >= 14) {
-            return;
-        }
-        if (since == 0) {
-            k.sound("minecraft:block.pointed_dripstone.drip_water", 0.17, 1.2);
-        }
-        double t = (since + 1.0) / 14;
-        double slide = Math.min(1, t * 2);
-        double down = Math.max(0, t * 2 - 1);
-        Vec3 lip = new Vec3(0.11, 0.524, 0.52);
-        drop(k, 0, 0x9182AE, new Vec3(-0.13, 0.523, -0.18),
-                new Vec3(0.11 * slide, 0.524, 0.52 * slide), 0.06, 0.74 * (1 - down));
-        drop(k, 1, 0xB0ABDB, lip, lip.add(-0.07 * down, -0.65 * down * down, 0),
-                0.037, 0.8 * (1 - down * down));
-    }
-
-    /** A curse pulls loose from the item, chars at its tip and goes out. */
-    static void cleanse(CueKit k) {
-        double t = (k.age() + 1.0) / 13;
-        Vec3 root = new Vec3(0, 0.15 + 0.64 * t * t, 0);
-        Vec3 tip = new Vec3(0.17 * Math.sin(7 * t), 0.18 + 0.76 * t, -0.13 * t);
-        drop(k, 0, k.age() < 8 ? 0x8E2545 : 0xFFAD50, root, tip, 0.067, Math.min(1, (1 - t) * 4));
-        if (k.at(0)) {
-            k.sound("minecraft:block.enchantment_table.use", 0.4, 0.7);
-        }
-        if (k.at(10)) {
-            k.point(k.brush("minecraft:ash"), k.anchor().add(tip), new Vec3(-0.02, 0.04, 0));
-            k.sound("minecraft:block.fire.extinguish", 0.4, 1.6);
-        }
     }
 }

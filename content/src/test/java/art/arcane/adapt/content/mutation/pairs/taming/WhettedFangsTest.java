@@ -21,6 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 /** Taming leading Swords, third ability: a grindstone sharpens your pets. */
 class WhettedFangsTest {
@@ -37,6 +38,70 @@ class WhettedFangsTest {
   @AfterEach
   void stop() {
     pets.close();
+  }
+
+  @Test
+  void aCarriedGrindstoneSharpensThePackWithoutDisplacingAShield() {
+    pets.learn(3);
+    pets.original("swords", SwordsWhetstoneRitual.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    wolf.setAttributeBase(Attributes.ATTACK_DAMAGE, 4D);
+    pets.player.setLevel(1);
+    pets.player.holding(FakeItem.of("bone"));
+    pets.player.inventory().setItem(12, FakeItem.of("grindstone"));
+    pets.player.inventory().setOffHand(FakeItem.of("shield"));
+    pets.player.setSneaking(true);
+    pets.bench.adapt.post(new PlayerInteractEvent(pets.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        pets.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+    assertThat(pets.player.level()).isOne();
+    assertThat(wolf.attributeValue(Attributes.ATTACK_DAMAGE)).isEqualTo(4D);
+    pets.player.inventory().setOffHand(FakeItem.empty());
+    pets.bench.adapt.post(new PlayerInteractEvent(pets.player, InteractAction.RIGHT_CLICK_AIR, Hand.MAIN_HAND,
+        pets.player.inventory().mainHand(), null, null, null, UseResult.DENY, UseResult.DEFAULT));
+    pets.bench.advance(1);
+    assertThat(wolf.attributeValue(Attributes.ATTACK_DAMAGE)).isEqualTo(7D);
+    assertThat(pets.player.level()).isZero();
+  }
+
+  @Test
+  void theSparksFlyFromTheGrindstoneAndAtMostThreeMouthsGlint() {
+    pets.learn(1);
+    pets.original("swords", SwordsWhetstoneRitual.class, 1);
+    for (int pet = 0; pet < 5; pet++) {
+      pets.wolf(1.5D + pet * 0.2D, 0.5D).setAttributeBase(Attributes.ATTACK_DAMAGE, 4D);
+    }
+    pets.player.setLevel(10);
+    try (TamingCueSpy cues = new TamingCueSpy()) {
+      whet();
+      pets.bench.advance(1);
+
+      TamingCueSpy.Sent sparks = cues.named("sharpen").getFirst();
+      assertThat(sparks.at().x()).isEqualTo(2.5D);
+      assertThat(sparks.at().y()).isCloseTo(62.1D, within(1.0E-9D));
+      assertThat(sparks.at().z()).isEqualTo(0.5D);
+      assertThat(cues.named("fang_glint")).hasSize(3);
+    }
+  }
+
+  @Test
+  void onlyASharpenedBiteNicksItsTargetAndAtMostOnceASecond() {
+    pets.learn(1);
+    pets.original("swords", SwordsWhetstoneRitual.class, 1);
+    PetMob wolf = pets.wolf(1.5D, 0.5D);
+    wolf.setAttributeBase(Attributes.ATTACK_DAMAGE, 4D);
+    PetMob zombie = pets.enemy("zombie", 3.5D, 0.5D);
+    pets.player.setLevel(10);
+    try (TamingCueSpy cues = new TamingCueSpy()) {
+      pets.bite(wolf, zombie, 2D);
+      assertThat(cues.named("fang_nick")).isEmpty();
+
+      whet();
+      pets.bench.advance(1);
+      pets.bite(wolf, zombie, 2D);
+      pets.bite(wolf, zombie, 2D);
+
+      assertThat(cues.named("fang_nick")).hasSize(1);
+    }
   }
 
   @Test
@@ -59,13 +124,13 @@ class WhettedFangsTest {
     pets.original("swords", SwordsWhetstoneRitual.class, 1);
     PetMob wolf = pets.wolf(1.5D, 0.5D);
     wolf.setAttributeBase(Attributes.ATTACK_DAMAGE, 4D);
-    pets.player.setLevel(4);
+    pets.player.setLevel(0);
 
     whet();
 
     assertThat(wolf.attributeValue(Attributes.ATTACK_DAMAGE)).isEqualTo(4D);
-    assertThat(pets.player.level()).isEqualTo(4);
-    assertThat(pets.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("5 levels"));
+    assertThat(pets.player.level()).isZero();
+    assertThat(pets.player.actionBars()).anySatisfy((String bar) -> assertThat(bar).contains("1 level"));
   }
 
   @Test

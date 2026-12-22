@@ -54,7 +54,7 @@ public final class ChronosDeclarations {
       Id.minecraft("slowness")).category(EffectCategory.HARMFUL).color(new Rgb(120, 200, 255)).build();
 
   /** A clock face lying on a surface, and its smaller form for a single block or body. */
-  public static final ParticleDefinition DIAL = sprite("chrono_dial", "dial", ParticleDefinition.Motion.FLAT, 24, 0.6F,
+  public static final ParticleDefinition DIAL = sprite("chrono_dial", "dial", ParticleDefinition.Motion.FLAT, 24, 0.3F,
       Particles.ENCHANT);
   public static final ParticleDefinition DIAL_SMALL = sprite("chrono_dial_small", "dial", ParticleDefinition.Motion.FLAT,
       12, 0.3F, Particles.ENCHANT);

@@ -1,6 +1,9 @@
 package art.arcane.adapt.content.adaptation.hunter;
 
 import art.arcane.adapt.api.AdaptApi;
+import art.arcane.adapt.platform.data.DataCodecs;
+import art.arcane.adapt.platform.data.DataKey;
+import art.arcane.adapt.platform.entity.LivingRef;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.entity.ProjectileRef;
 import art.arcane.adapt.platform.event.entity.EntityDeathEvent;
@@ -8,11 +11,40 @@ import art.arcane.adapt.platform.item.ItemRef;
 import art.arcane.adapt.platform.value.Id;
 import art.arcane.adapt.platform.value.Loc;
 
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Precision-kill checks and the trophy and head drops shared by the hunter trophy adaptations. */
 public final class HunterTrophies {
+  private static final DataKey<String> TROPHY_KEY = DataKey.adapt("trophy", DataCodecs.STRING);
+  private static final Map<UUID, Marked> MARKED = new ConcurrentHashMap<>();
+
   private HunterTrophies() {
+  }
+
+  private record Marked(UUID killer, long until) {
+  }
+
+  /**
+   * A kill of {@code victim} by {@code killer} before {@code untilMillis} counts as precise. Callers still skip farmed
+   * kills, and player victims never count.
+   */
+  public static void markPrecise(PlayerRef killer, LivingRef victim, long untilMillis) {
+    if (victim instanceof PlayerRef) {
+      return;
+    }
+    long now = System.currentTimeMillis();
+    MARKED.values().removeIf((Marked marked) -> marked.until() <= now);
+    MARKED.put(victim.uuid(), new Marked(killer.uuid(), untilMillis));
+  }
+
+  private static boolean marked(PlayerRef killer, LivingRef victim) {
+    Marked marked = MARKED.get(victim.uuid());
+    return marked != null && marked.killer().equals(killer.uuid()) && marked.until() > System.currentTimeMillis()
+        && !(victim instanceof PlayerRef);
   }
 
   public record Precision(boolean projectileKill, boolean precise) {
@@ -44,7 +76,7 @@ public final class HunterTrophies {
 
     boolean rangedPrecision = projectileKill && range >= minimumRange;
     boolean stealthPrecision = killer.isSneaking();
-    return new Precision(projectileKill, rangedPrecision || stealthPrecision);
+    return new Precision(projectileKill, rangedPrecision || stealthPrecision || marked(killer, e.entity()));
   }
 
   /** The victim's trophy material, at most 8 of it. */
@@ -63,8 +95,8 @@ public final class HunterTrophies {
     return AdaptApi.platform().host().items().create(Id.minecraft(material), Math.min(8, amount));
   }
 
-  /** The victim's head, or null when it has none. */
-  public static ItemRef headDrop(Id type) {
+  /** The victim's head, or null when it has none. A {@code natural} kill stamps the head with its species. */
+  public static @Nullable ItemRef headDrop(Id type, boolean natural) {
     String material = switch (type.isMinecraft() ? type.path() : "") {
       case "creeper" -> "creeper_head";
       case "skeleton", "stray", "bogged" -> "skeleton_skull";
@@ -73,6 +105,25 @@ public final class HunterTrophies {
       case "piglin", "piglin_brute" -> "piglin_head";
       default -> null;
     };
-    return material == null ? null : AdaptApi.platform().host().items().create(Id.minecraft(material));
+    if (material == null) {
+      return null;
+    }
+    ItemRef head = AdaptApi.platform().host().items().create(Id.minecraft(material));
+    if (natural) {
+      head.data().set(TROPHY_KEY, type.toString());
+    }
+    return head;
+  }
+
+  /** The species a naturally taken head was stamped with, or null. */
+  public static @Nullable Id trophySpecies(ItemRef head) {
+    if (head == null || head.isEmpty() || !head.data().has(TROPHY_KEY)) {
+      return null;
+    }
+    try {
+      return Id.parse(head.data().get(TROPHY_KEY));
+    } catch (IllegalArgumentException invalid) {
+      return null;
+    }
   }
 }

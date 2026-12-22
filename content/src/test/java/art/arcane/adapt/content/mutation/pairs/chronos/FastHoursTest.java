@@ -38,24 +38,24 @@ class FastHoursTest {
   private static final Id HASTE = Id.minecraft("haste");
 
   @Test
-  void miningInsideYourFieldGivesHasteOne() {
+  void miningInsideYourFieldGivesHasteTwo() {
     learn(1);
     StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
 
     dig();
 
     assertThat(haste()).isNotNull();
-    assertThat(haste().amplifier()).isZero();
+    assertThat(haste().amplifier()).isOne();
   }
 
   @Test
-  void theTopLevelGivesHasteThree() {
+  void theTopLevelGivesHasteFour() {
     learn(3);
     StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
 
     dig();
 
-    assertThat(haste().amplifier()).isEqualTo(2);
+    assertThat(haste().amplifier()).isEqualTo(3);
   }
 
   @Test

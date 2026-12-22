@@ -86,6 +86,6 @@ public final class FirstTrophy extends PairAbility<FirstTrophy.Config> {
   @ConfigDescription("The first kill of each species for Field Notes is a clean Trophy Skinner kill with a better head chance.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Times Trophy Skinner's head chance on a first kill at levels 1, 2 and 3.", impact = "Higher values drop more heads from new species.")
-    double[] headMultiplierByLevel = {1.5D, 2D, 3D};
+    double[] headMultiplierByLevel = {2D, 3D, 5D};
   }
 }

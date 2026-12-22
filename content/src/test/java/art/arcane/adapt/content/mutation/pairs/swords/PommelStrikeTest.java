@@ -55,12 +55,12 @@ class PommelStrikeTest {
   }
 
   @Test
-  void theFirstLevelWaitsForTheFourthFlowingHit() {
+  void theFirstLevelWaitsForTheThirdFlowingHit() {
     bench.ability("swords", "unarmed", AbilitySlot.FIRST, 1);
     flowing();
     DuelMob foe = DuelMob.monster(bench.world, 2.5D, 0.5D);
 
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 3; i++) {
       bench.kit.hit(bench.player, foe, 4D, false);
     }
     assertThat(foe.hasEffect(UnarmedPressure.SLOWNESS)).isFalse();

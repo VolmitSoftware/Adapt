@@ -1,14 +1,17 @@
 # Abilities of the mutations blocking leads: [mutated.signature.blocking.<partner>.<first|second|third>]
 
 [mutated.signature.blocking.seaborne.second]
-name = "Ink Parry"
-description = "A Perfect Guard parry while you are wet bursts ink in the attacker's face, blinding it and the monsters near it."
-lore1 = "Blindness"
+name = "Spindrift Parry"
+description = "Parry a hit while a trident sits on your hotbar and you spin through the attacker in a Riptide surge, on land or in water. Everything you pass takes the trident's attack damage and is shoved 2 blocks aside. Impaling adds its bonus on water creatures only. With Channeling, the first creature hit in a thunderstorm is struck by lightning. The trident stays on your hotbar. You stop at walls, ledges and lava."
+usage = "Carry a trident on your hotbar and parry"
+lore1 = "Spin length in blocks"
+lore2 = "Cooldown"
 
 [mutated.signature.blocking.nether.third]
-name = "Withering Bash"
-description = "A Bulwark Bash while you wear netherite gives the target Wither, longer for each piece you wear."
-lore1 = "Wither per netherite piece"
+name = "Withering Parry"
+description = "Each parry withers the attacker and stops it healing for the same time. Players get Wither I and half the time."
+lore1 = "Wither and no healing for"
+lore2 = "Wither level"
 
 [mutated.signature.blocking.unarmed.third]
 name = "Pressure Counter"
@@ -17,14 +20,17 @@ lore1 = "Most Slowness and Weakness levels"
 
 [mutated.signature.blocking.swords.second]
 name = "Interposed Mark"
-description = "When Interpose takes a hit for an ally, you mark the attacker. Your sword hits on it deal more for a few seconds."
+description = "When something hits an ally, pet or villager beside you while your shield is up, it is marked. Your sword hits on it deal more for a few seconds."
 lore1 = "Extra sword damage on the mark"
 lore2 = "Mark lasts"
 
 [mutated.signature.blocking.pickaxe.third]
-name = "Splinter Guard"
-description = "Blocking a melee hit while you stand on natural stone chips the floor and flings the shards at the attacker."
-lore1 = "Shard damage"
+name = "Working Guard"
+description = "For a moment after each swing at stone or ore, your off-hand shield blocks hits from any side as if raised, at a cost in durability."
+usage = "Carry a shield in the off hand and keep mining."
+lore1 = "Damage stopped"
+lore2 = "Time between stopped hits"
+lore3 = "Guard after each swing"
 
 [mutated.signature.blocking.tragoul.third]
 name = "Final Parry"
@@ -33,66 +39,78 @@ lore1 = "Kills at or below this much health"
 
 [mutated.signature.blocking.swords.first]
 name = "Parry Cut"
-description = "A Perfect Guard parry with a sword in your main hand cuts the attacker at once and makes it bleed, without a swing. From level 3 the cut also hamstrings."
+description = "Parry with a sword to cut back immediately. The riposte makes the attacker bleed, reaches critical damage and hamstrings at the top rank."
 lore1 = "Share of a sword hit"
 lore2 = "Level from which the cut slows"
 
 [mutated.signature.blocking.swords.third]
 name = "Steady Flow"
-description = "Hits you block no longer break your Blade Flow, and blocking with a sword in hand builds it."
+description = "Sword strikes and blocks build Blade Flow. Each stack speeds up your swings and strengthens your next cuts while the rhythm lasts."
 lore1 = "Blocked hits per flow stack"
+lore2 = "Sword damage per stack"
 
 [mutated.signature.blocking.nether.first]
 name = "Ember Guard"
-description = "Ghast fireballs, blaze shots and wither skulls you block can go back at their shooter. While you burn, melee hits you block set the attacker on fire."
-lore1 = "Fire shot reflect chance"
-lore2 = "Attacker burns"
+description = "Ghast fireballs, blaze charges and wither skulls your shield blocks fly back as soul fire, which hurts even fire-immune creatures. Creatures that hit your shield burn with soul fire for a few seconds, players for half as much."
+lore1 = "Returned shot damage"
+lore2 = "Soul burn lasts"
+lore3 = "Soul burn damage per second"
 
 [mutated.signature.blocking.nether.second]
-name = "Ash Stance"
-description = "While you hold Bastion Stance, fire and lava hurt you less, and from level 2 you stop burning sooner."
-lore1 = "Less fire damage"
-lore2 = "Level from which burning ends faster"
+name = "Infernal Bash"
+description = "Your shield bash bursts into hellfire, burning and hurting every creature close to the target and throwing the target back further. Fire-immune creatures only feel the shove; players take half the damage and burn for 2 seconds."
+lore1 = "Fire damage"
+lore2 = "Burns for"
+lore3 = "Burst radius"
 
 [mutated.signature.blocking.hunter.second]
 name = "Snare Bash"
-description = "A Bulwark Bash pins the mob it strikes as if it had stepped in your Snare Line. It cannot move for a moment, and the mobs around it are still pushed back."
-lore1 = "Rooted for"
+description = "A landed bash roots the mob in place and starts your Apex Predator stacks on it already high. Players are slowed instead and start with fewer stacks, and bosses take the stacks without being rooted. Without Apex Predator, your next three hits on the target hit harder."
+lore1 = "Mob rooted for"
+lore2 = "Apex stacks on a mob"
+lore3 = "Apex stacks on a player"
 
 [mutated.signature.blocking.kinetics.second]
-name = "Falling Bash"
-description = "Bulwark Bash gains weight from the drop, as a mace smash does. The further you fell before the strike, the harder the bash lands."
-lore1 = "Damage per block fallen"
-lore2 = "Most extra damage"
+name = "Primed Smash"
+description = "After a parry with a mace in hand, your next mace hit within 1.5 seconds lands as a smash from several blocks up, with its area knockback and the mace's enchantments, without falling. Against players it counts as a 2 block smash."
+usage = "Parry with a mace in hand, then swing."
+lore1 = "Smash height, in blocks"
+lore2 = "Smash bonus damage, before Density"
+lore3 = "Time to swing after a parry"
 
 [mutated.signature.blocking.axes.first]
 name = "Splitting Guard"
-description = "A hit you block while holding an axe strips armor from the attacker as a Sunder stack. A Perfect Guard parry with an axe in hand also knocks the attacker's shield out for a few seconds."
-lore1 = "Armor stripped per blocked hit"
+description = "With an axe in hand, each hit your shield blocks adds a Sundering Cleave shred stack to the attacker, and a parry splits its armor fully. Your next axe hit on fully split armor within 3 seconds lands for bonus damage, once. A parry also disables a shield-holding attacker's shield."
+lore1 = "Bonus damage on split armor"
 lore2 = "Attacker's shield disabled"
 
 [mutated.signature.blocking.axes.second]
-name = "Splitting Bash"
-description = "Bulwark Bash with an axe in your main hand carries through in Cleave's cone, so the creatures beside your target take part of the bash too."
-lore1 = "Bash damage share to others"
-lore2 = "Most extra targets"
+name = "Felling Bash"
+description = "A shield bash with an axe in your main hand fells the line behind your target. Each creature in the corridor takes a share of your axe's full hit and gains Sundering Cleave shred, and mobs are knocked back and held flat for a moment."
+lore1 = "Blocks of line felled"
+lore2 = "Share of axe damage"
 
 [mutated.signature.blocking.axes.third]
-name = "Heartwood Stance"
-description = "Hits you take in Bastion Stance with an axe in hand harden into Bark Hide stacks, so holding the line pays you back in absorption when you step out."
-lore1 = "Hits per stack"
-lore2 = "Most stacks"
+name = "Heartwood"
+description = "With an axe in hand, hits your shield blocks grow bark. When you lower the shield, the bark turns into absorption hearts for 10 seconds. Unspent bark fades 8 seconds after your last block."
+lore1 = "Blocked hits per bark stack"
+lore2 = "Most bark stacks"
+lore3 = "Absorption per stack"
 
 [mutated.signature.blocking.excavation.second]
-name = "Sand Bash"
-description = "A Bulwark Bash that lands on sand or gravel throws up a cloud of it, blinding the creatures it struck."
-lore1 = "Blindness"
+name = "Turf Ram"
+description = "Sneak behind a raised shield facing dirt, grass, clay or other soft ground with a shovel on your hotbar and press swap-hands. After a short crack you ram a tunnel through the ground, digging it with your best hotbar shovel into your inventory. Creatures in the line are hurt, knocked aside and slowed, and shots from the front are blocked. It stops at stone, sand, gravel, fluids and gaps of open air wider than two blocks."
+usage = "Sneak, raise the shield, face soft ground, press swap-hands"
+lore1 = "Tunnel length, in blocks"
+lore2 = "Damage to each creature in the line"
+lore3 = "Cooldown"
 
 [mutated.signature.blocking.enchanting.third]
-name = "Rune Bash"
-description = "A Bulwark Bash knocks the enchantments on the struck mob's weapon down a level for a short time."
-lore1 = "Weakened for"
-lore2 = "Enchantments knocked down"
+name = "Unweaving Bash"
+description = "Your bashes switch off the enchantments on the target's armor for a few seconds and interrupt a spell or potion being cast. A bashed vex is unmade."
+lore1 = "Creature armor enchantments dark for"
+lore2 = "Player armor enchantments dark for"
+lore3 = "Spell and drink blocked for"
 
 [mutated.signature.blocking.unarmed.second]
 name = "Bash Combo"
@@ -102,91 +120,115 @@ lore2 = "Damage per stack"
 
 [mutated.signature.blocking.stealth.first]
 name = "Hunkered Down"
-description = "While you hold Bastion Stance, mobs that are not already hitting you lose track of you as with Silent Step, and arrows from behind can miss."
+description = "Crouch behind a shield to lose pursuers and evade arrows from behind. Leave cover to knock nearby enemies that lost your trail off their feet."
 lore1 = "Hidden after"
 lore2 = "Chance shots from behind miss"
+lore3 = "Push speed"
 
 [mutated.signature.blocking.stealth.second]
 name = "Parry Fade"
-description = "A Perfect Guard parry leaves a shadow where you stood and slips you a step aside. The attacker goes for the shadow instead of you."
+description = "Parry to slip aside and leave a double in your place. Your first melee strike against the distracted attacker deals extra damage and knocks it away."
 lore1 = "Blocks you step aside"
 lore2 = "Shadow lasts"
+lore3 = "First strike bonus"
 
 [mutated.signature.blocking.stealth.third]
 name = "Ghost Board"
-description = "A ghostly buffer of absorption, as Ghost's Armor gives, refills while your shield is up. Hits you block never reset it."
+description = "Blocking refills a ghost shield. While it holds, distant enemies lose sight of you. Close enemies can still attack and an unblocked hit pauses the refill."
 lore1 = "Absorption per second"
 lore2 = "Most absorption"
+lore3 = "Visible within blocks"
 
 [mutated.signature.blocking.tragoul.second]
 name = "Marrow Rim"
-description = "When a blocked hit would wear your shield, a bone from your inventory can take the wear instead, as Marrow Armor spends bones."
+description = "When a bone takes the wear of a blocked hit, fragments form a ward that absorbs damage from the next attack."
 lore1 = "Chance a bone takes the wear"
+lore2 = "Absorption per bone"
+lore3 = "Ward limit"
 
 [mutated.signature.blocking.crafting.first]
-name = "Riveted Guard"
-description = "When a blocked hit would cost your shield durability, a plank, iron nugget or ingot from your inventory can be spent instead, like a crafting repair. On a Masterwork shield each spent item also restores some durability. With Grand Artisan, shields you craft can roll Masterwork."
-lore1 = "Chance a material takes the wear"
-lore2 = "Durability mended on a Masterwork shield"
+name = "Shieldwright"
+description = "Unlocks two shield recipes. A Tower Shield guards from almost every side against creatures but slows you while raised. A Buckler gives you a much longer parry window and parries cost it nothing, but untimed blocks let part of the hit through. Both keep the enchantments of the shield you craft them from."
+usage = "Craft a shield with 4 iron ingots or 1 iron ingot."
+lore1 = "Tower arc against creatures / players, in degrees"
+lore2 = "Walking speed lost with a tower raised"
+lore3 = "Buckler parry window"
+lore4 = "Share of an untimed buckler block that gets through"
+lore5 = "Bulwark Bash ready sooner with a buckler"
+tower = "Tower Shield"
+buckler = "Buckler"
 
 [mutated.signature.blocking.herbalism.second]
-name = "Sap Mending"
-description = "Blocked hits can mend your shield from the farm: when the repair rolls, it eats bone meal or seeds from your inventory and repairs more."
-lore1 = "Durability per bone meal"
-lore2 = "Durability per seed"
-lore3 = "Chance a blocked hit rolls the repair"
+name = "Bramble Bash"
+description = "Your shield bash raises a patch of berry brambles around the target for several seconds. Everything caught in it is slowed and cut while it moves. You walk through your own brambles."
+lore1 = "Patch size"
+lore2 = "Patch lasts"
+lore3 = "Damage per cut"
 
 [mutated.signature.blocking.pickaxe.first]
-name = "Cobble Patch"
-description = "Your shield mends itself from the stone you carry. A blocked hit that would cost durability can eat one cobblestone or cobbled deepslate instead, and each stone spent restores durability."
-lore1 = "Chance stone pays the wear"
-lore2 = "Durability per stone"
+name = "Rubble Guard"
+description = "Mining natural stone and ore with a pickaxe fills your shield with rubble. While it holds rubble, your raised shield also blocks creatures from the sides and behind, and blocked hits use rubble instead of durability."
+usage = "Mine, then block."
+lore1 = "Most rubble held"
+lore2 = "Damage stopped per rubble"
+lore3 = "Share of a player's side hit stopped"
 
 [mutated.signature.blocking.seaborne.third]
-name = "Drenched Shield"
-description = "While you are wet, blocked hits that wear your shield get a second repair roll. A shield used at sea wears far slower."
-lore1 = "Wet repair chance"
-lore2 = "Durability per repair"
+name = "Tidal Bash"
+description = "Every landed bash breaks like a wave: creatures in a cone in front of you are shoved back and soaked, players half as far and for half as long. Your melee and trident hits on a soaked creature call Storm Strike as if you were wet, and Impaling counts it as wet. The wave puts out fire on you."
+lore1 = "Blocks swept back"
+lore2 = "Soaked for"
 
 [mutated.signature.blocking.enchanting.second]
-name = "Unbreaking Temper"
-description = "Each Unbreaking level on your shield gives blocked hits a chance to mend it."
-lore1 = "Repair chance per Unbreaking level"
-lore2 = "Durability per repair"
+name = "Runic Riposte"
+description = "Each melee hit your shield blocks triggers your weapon's enchantments on the attacker: damage enchantments deal their bonus, Fire Aspect sets it alight and Knockback throws it back."
+usage = "Block with an enchanted weapon in hand."
+lore1 = "Times the enchantment damage bonus"
+lore2 = "Burn per Fire Aspect level"
+lore3 = "Blocks of shove per Knockback level"
 
 [mutated.signature.blocking.rift.third]
-name = "Pearl Bulwark"
-description = "When a hit would kill you while your shield is raised, the shield takes the blow instead, as Void Skin would save you, and you keep your pearls."
-lore1 = "Of the shield's durability spent"
+name = "Interdiction"
+description = "While your shield is raised, endermen and shulkers near you cannot teleport, and ender pearls and chorus fruit landing near you fail."
+lore1 = "Field radius, in blocks"
 
 [mutated.signature.blocking.crafting.third]
-name = "Chain Fitter"
-description = "Every chain armor piece you wear cuts the durability your shield loses to blocked hits."
-lore1 = "Less shield wear per piece"
+name = "Field Pavise"
+description = "Craft Field Pavises from a shield, planks and iron. Plant one with right-click: it stands as cover and sends arrows and other shots back at whoever fired them. Right-click it to pick it up."
+usage = "Right-click the ground with a Field Pavise to plant it."
+lore1 = "Pavises planted at once"
+lore2 = "Damage a returned shot keeps"
+lore3 = "Range you must stay within, in blocks"
+item = "Field Pavise"
 
 [mutated.signature.blocking.brewing.third]
-name = "Shared Draught"
-description = "Interposing for an ally also shares your helpful potion effects with them for a while."
-usage = "Sneak and block near an ally under 40% health"
-lore1 = "Shared for"
-lore2 = "Wait per player between shares"
+name = "Antidote Rim"
+description = "Harmful effects that hit your raised shield from the front are caught in its rim. Your next bash or parry pours them onto the target, stronger and longer. Harmful effects on you wear off faster while you block."
+usage = "Block brews and poison, then bash or parry."
+lore1 = "Effects the rim holds"
+lore2 = "Poured length on creatures"
+lore3 = "Harmful effects wear off faster while blocking"
 
 [mutated.signature.blocking.herbalism.third]
-name = "Shared Larder"
-description = "Damage you pull onto your shield with Interpose is paid partly from your food, as Hungry Shield pays for your own hits, sparing the shield."
-usage = "Sneak and block near an ally under 40% health"
-lore1 = "Pulled damage paid from food"
+name = "Spider's Parlour"
+description = "A perfect guard spins a web: whatever struck your shield is caught in cobweb at its feet, and blocked archers are webbed where they stand."
+usage = "Perfect guard a melee hit, or block a shot"
+lore1 = "Melee attacker held"
+lore2 = "Archer held"
+lore3 = "Archer reach, in blocks"
 
 [mutated.signature.blocking.rift.second]
-name = "Far Interpose"
-description = "Interpose reaches allies through the rift. You can take a share of a hit for a wounded ally you can see well beyond the normal range."
-lore1 = "Extra cover reach, in blocks"
+name = "Displacer Bash"
+description = "Your shield bash knocks a hostile mob through a rift, landing it several blocks away and confused. Players, bosses, pets, named, leashed or ridden mobs, villagers and golems are only knocked back."
+lore1 = "Farthest throw, in blocks"
+lore2 = "Mob confused for"
 
 [mutated.signature.blocking.golemancy.second]
-name = "Shielded Golems"
-description = "Interpose also covers your bound golems: while you block, part of the damage they take near you lands on your shield instead."
-lore1 = "Golem damage taken on your shield"
-lore2 = "Golem cover range, in blocks"
+name = "Bulwark Golem"
+description = "Call an iron golem bound to you. It fights beside you, and mobs whose hits your shield blocks turn on it instead. It drops nothing and counts as your golem for every Golemancy effect while it stands."
+usage = "Raise the shield and press swap-hands"
+lore1 = "Time the golem stands"
+lore2 = "Cooldown"
 
 [mutated.signature.blocking.taming.second]
 name = "Pet Interpose"
@@ -196,72 +238,99 @@ lore1 = "Pet damage taken on your shield"
 lore2 = "Pet cover range, in blocks"
 
 [mutated.signature.blocking.kinetics.third]
-name = "Catch the Fall"
-description = "Interpose also covers falls: a nearby ally who lands hard while you block has part of the fall taken on your shield."
-lore1 = "Fall taken on your shield"
-lore2 = "Cover range, in blocks"
+name = "Momentum Bash"
+description = "Your shield bashes deal more damage and knockback the faster you are moving. The creature flies off for up to a second, hurting itself on the first wall it meets and knocking down every creature it runs into. Players take at most 4 extra and are only thrown; bosses take the damage but stay put."
+lore1 = "Extra damage per block per second of speed"
+lore2 = "Most extra damage"
 
 [mutated.signature.blocking.agility.third]
-name = "Rush to Cover"
-description = "Dash to the side of an ally in reach to cover them with Interpose. A running start carries you farther."
-usage = "Sneak while blocking and facing an ally"
-lore1 = "Rush reach, in blocks"
+name = "Linebreaker"
+description = "Jump right after your shield blocks a hit to charge at the creatures in front of you. Everything in your path is hit, shoved aside and slowed, and shots from the front are blocked while you charge. The charge stops at walls, ledges and fluids."
+usage = "Block a hit, then jump"
+lore1 = "Charge length, in blocks"
+lore2 = "Damage to each creature in the path"
 
 [mutated.signature.blocking.brewing.second]
-name = "Parry Tonic"
-description = "A Perfect Guard parry gives you a short dose of the last helpful potion you drank."
-lore1 = "Dose lasts"
+name = "Tincture Bash"
+description = "When you bash, a harmful splash or lingering potion from your hotbar bursts on the target as a long lingering cloud. Against creatures its effects go one level past their brewed maximum. Harming is never boosted, and players get the normal strength."
+usage = "Land a shield bash with a harmful splash or lingering potion in your hotbar"
+lore1 = "Cloud length against creatures"
+lore2 = "Cloud radius in blocks"
+potion_slot = "Potion slot"
+first_found = "First harmful potion found"
+slot_1 = "Hotbar slot 1"
+slot_2 = "Hotbar slot 2"
+slot_3 = "Hotbar slot 3"
+slot_4 = "Hotbar slot 4"
+slot_5 = "Hotbar slot 5"
+slot_6 = "Hotbar slot 6"
+slot_7 = "Hotbar slot 7"
+slot_8 = "Hotbar slot 8"
+slot_9 = "Hotbar slot 9"
 
 [mutated.signature.blocking.golemancy.first]
 name = "Iron Counter"
-description = "When a parry spends your Counter Guard stacks, your nearest bound golem punches the attacker too, harder for each stack spent."
-lore1 = "Golem range, in blocks"
-lore2 = "Damage per stack"
+description = "Every parry sends the combat golems you own nearby, and your Bulwark Golem wherever it stands, leaping at the attacker to strike it. Each Counter Guard stack the parry spent adds to every blow. Each golem answers once every four seconds."
+lore1 = "Golems that answer one parry"
+lore2 = "Damage per stack spent"
 
 [mutated.signature.blocking.golemancy.third]
-name = "Hammer and Anvil"
-description = "A Bulwark Bash that knocks a mob toward a golem you bound has the golem throw it into the air with a punch of its own."
-lore1 = "Golem range from the target, in blocks"
-lore2 = "Golem punch damage"
+name = "Anvil Throw"
+description = "A landed bash throws the mob toward your nearest combat golem instead of away from you. The golem catches it and slams it into the ground. Bosses and players are not thrown."
+lore1 = "Throw distance, in blocks"
+lore2 = "Slam damage"
+lore3 = "Cooldown"
 
 [mutated.signature.blocking.ranged.third]
-name = "Read the Arc"
-description = "With your shield up you see the path of shots coming at you, and Perfect Guard's window is wider against them."
-lore1 = "Times the normal parry window for shots"
+name = "Borrowed Quiver"
+description = "Arrows your shield blocks stay caught in it, tipped effects kept. Your next full bow draw looses your arrow and every held arrow together in a fan. Held arrows cannot be picked up and vanish if unused."
+usage = "Block arrows, then draw a bow fully"
+lore1 = "Arrows held"
+lore2 = "Fan width in degrees"
+lore3 = "Time an arrow is held"
 
 [mutated.signature.blocking.tragoul.first]
 name = "Leeching Guard"
-description = "Each hit your shield blocks drains the attacker for part of Will of Pain's amount and heals you for it. Counter Guard's strikes also heal you for a share of what they deal."
+description = "Blocked blows drain health from attackers. Hard hits return more health, and a counter heals you for a share of its damage."
 lore1 = "Drain per blocked hit"
 lore2 = "Counter damage healed"
+lore3 = "Maximum health drained"
 
 [mutated.signature.blocking.chronos.second]
-name = "Slowed Parry"
-description = "A Perfect Guard parry on a melee hit lays Aberrant Touch on the attacker. Parry it often enough and it is rooted where it stands."
-lore1 = "Stacks per parry"
-lore2 = "Stacks that root the attacker"
+name = "Stopped Clock"
+description = "A parried melee attacker freezes in time. Your hits on a frozen mob are held and land together, stronger, when it thaws. Players are slowed and lose their swing instead, bosses only slow, and the same mob can be stopped once every 6 seconds."
+lore1 = "Seconds frozen"
+lore2 = "Extra damage on the held hits"
 
 [mutated.signature.blocking.discovery.first]
-name = "Known Foe"
-description = "Blocking a species you have studied in Field Notes or with Studied Parry grants two Counter Guard stacks a block instead of one. Against a species at its Field Notes cap, Perfect Guard's window is longer."
-lore1 = "Kills before double stacks"
-lore2 = "Longer parry window at the cap"
+name = "Weak Point"
+description = "Parry a species you have studied and, for a few seconds, your hits on it ignore much of its armor and deal bonus damage. Better study means a bigger opening: below the Field Notes cap you get half. Bosses keep their armor; a parried player takes only a small bonus."
+lore1 = "Armor ignored at the Field Notes cap"
+lore2 = "Damage at the Field Notes cap"
+lore3 = "Damage against a player"
+lore4 = "Opening lasts"
 
 [mutated.signature.blocking.discovery.second]
-name = "Studied Parry"
-description = "Each Perfect Guard parry teaches you about the species that swung. It counts toward that species' Field Notes bank as if you had killed one."
-lore1 = "Kills counted per parry"
-lore2 = "Most kills a day per species"
+name = "Foresight"
+description = "Against creatures whose Field Notes you have banked, your parry window is much longer and you can parry their shots, which fly back at the shooter. Your other parry effects fire on these parries too."
+usage = "Raise your shield as a studied creature attacks."
+lore1 = "Parry window at the Field Notes cap"
+lore2 = "Share of the longer window below the cap"
 
 [mutated.signature.blocking.discovery.third]
-name = "Bedrock Stance"
-description = "Bastion Stance draws on World Armor: while you hold it, World Armor's bonus from the stone around you is raised."
-lore1 = "World Armor raised by"
+name = "Spent Lore"
+description = "Raise your shield and press swap-hands to spend experience levels on a ring of cover: shots from outside stop at its edge for several seconds. Shots from inside leave freely, and the ring stays where it rose."
+usage = "Raise the shield, press swap-hands. Costs levels."
+lore1 = "Levels spent"
+lore2 = "Ring radius, in blocks"
+lore3 = "Ring lasts"
+lore4 = "Cooldown"
 
 [mutated.signature.blocking.herbalism.first]
 name = "Hive Guard"
-description = "Melee hits you block send bees from nearby at the attacker. They sting once and fly home without dying."
-lore1 = "Bees sent"
+description = "Each melee hit your shield blocks releases a bee that swarms your attacker, stinging and poisoning it a few times before it flies off."
+lore1 = "Bees alive at once"
+lore2 = "Stings per bee"
 
 [mutated.signature.blocking.rift.first]
 name = "Rift Parry"
@@ -269,10 +338,9 @@ description = "A Perfect Guard parry on a projectile blinks you to the shooter's
 lore1 = "Shooter range, in blocks"
 
 [mutated.signature.blocking.enchanting.first]
-name = "Turned Enchant"
-description = "When Counter Guard strikes back, it uses the attacker's own weapon enchantments: Fire Aspect burns it, Knockback throws it, and Sharpness or Power adds to the counter damage."
-lore1 = "Enchantments turned"
-lore2 = "Of Sharpness or Power damage added"
+name = "Arcane Aegis"
+description = "While your shield faces it, harming magic, evoker fangs, guardian beams, dragon breath and the Warden's sonic boom are blocked by spending experience points for each point of damage stopped."
+lore1 = "Experience points per damage stopped"
 
 [mutated.signature.blocking.taming.third]
 name = "Pack Counter"
@@ -280,31 +348,36 @@ description = "Your Counter Guard stacks also guard your pets. When a pet near y
 lore1 = "Pet guard range, in blocks"
 
 [mutated.signature.blocking.architect.third]
-name = "Rampart Counter"
-description = "Standing within 2 blocks of a wall placed in the last day, you hold more Counter Guard stacks, and a blocked shot gives two stacks instead of one."
-lore1 = "Extra stacks held"
+name = "Warden of Works"
+description = "While you carry a shield, creeper blasts, ghast fireballs and wither skulls near you leave every placed block standing, and endermen cannot lift placed blocks. Your shield wears a little for each blast it takes for your builds."
+lore1 = "Guard radius, in blocks"
+lore2 = "Saved blocks per shield durability"
 
 [mutated.signature.blocking.crafting.second]
-name = "Arrow Catcher"
-description = "Arrows your raised shield stops are kept: they drop into your inventory instead of breaking."
-lore1 = "Chance an arrow is kept"
+name = "Field Salvage"
+description = "A parry against an armed mob tears off its weapon, or its best armor piece, and breaks it down into materials for you. The mob keeps fighting without it. Gear it picked up from the ground drops at its feet instead, unharmed."
+lore1 = "Share of the materials you get"
 
 [mutated.signature.blocking.ranged.first]
-name = "Caught Volley"
-description = "Arrows your shield blocks can go into your inventory with their tipped effects kept. Your next arrow soon after a block flies as a critical hit."
-lore1 = "Chance an arrow is kept"
-lore2 = "Critical shot within"
+name = "Pavise Draw"
+description = "While you draw a bow or charge a crossbow with a shield in your off hand, the shield blocks hits from the front. A shot that strikes it early in the draw goes back at its shooter. Each hit blocked during a draw makes your next arrow a full-power critical shot. An axe hit still disables the shield."
+usage = "Draw a bow or charge a crossbow with a shield in your off hand"
+lore1 = "Shots sent back within"
+lore2 = "Extra damage of the next arrow"
 
 [mutated.signature.blocking.brewing.first]
-name = "Splash Catch"
-description = "A helpful splash or lingering potion that hits your raised shield is taken in at part of its length. From level 2 a harmful one flies back at whoever threw it."
-lore1 = "Length taken in"
-lore2 = "Level that sends harmful ones back"
+name = "Guarded Sip"
+description = "While you drink a potion with a shield in your off hand, the shield blocks hits from the front and you drink much faster. Harmful potions thrown at your raised shield go back to whoever threw them, and helpful ones are taken in whole."
+usage = "Drink a potion with a shield in your off hand"
+lore1 = "Drink time"
 
 [mutated.signature.blocking.ranged.second]
 name = "Ricochet Mirror"
-description = "Shots you parry fly back at their shooter, pin what they hit as Pinning Shot does, and bounce on to nearby enemies as Ricochet Bolt does."
-lore1 = "Bounces"
+description = "Shots your shield sends back fly as Stormshot arrows: faster, harder, piercing, and bouncing on through nearby enemies, rooting every mob they hit. A player who shot you is hit once by the plain return."
+lore1 = "Extra speed"
+lore2 = "Targets pierced"
+lore3 = "Bounces"
+lore4 = "Root time"
 
 [mutated.signature.blocking.chronos.first]
 name = "Held Volley"
@@ -314,34 +387,36 @@ lore2 = "Return speed, share of incoming"
 
 [mutated.signature.blocking.seaborne.first]
 name = "Breakwater"
-description = "While you are wet, your raised shield sends tridents back, Drowned throws included. Hits blocked while wet add Tidal Ward absorption."
-lore1 = "Most extra absorption"
+description = "While you are wet, each hit your raised shield blocks adds 1 absorption up to a cap, and it refills as long as you stay wet. Every few blocked hits call Storm Strike lightning on the attacker; players are struck every 3rd blocked hit at most. Tridents your shield blocks fly back, Drowned throws included."
+lore1 = "Absorption cap"
+lore2 = "Blocked hits per lightning strike"
 
 [mutated.signature.blocking.kinetics.first]
-name = "Spring Shield"
-description = "A melee hit you block bounces the attacker back off your shield with Rubber Soul's spring. A blocked arrow flies back faster."
-lore1 = "Blocks the attacker is pushed"
-lore2 = "Arrow return speed, times incoming"
+name = "Recoil"
+description = "Hits your shield blocks store their force. Your next mace or spear hit within 4 seconds of the last block releases it as extra damage and knockback. Players take half, from at most 12 stored. Blocked arrows still fly back faster, once every 2 seconds."
+lore1 = "Most force stored"
+lore2 = "Stored force added to the hit"
+lore3 = "Arrow return speed, times incoming"
 
 [mutated.signature.blocking.architect.first]
-name = "Field Parapet"
-description = "Hold Bastion Stance with a block stack in your main hand and a wall of that block rises in front of you, stopping shots and mobs. It folds back into your stack when the stance drops."
-usage = "Shield in your off hand, blocks in your main hand; raise the shield aiming at air"
-lore1 = "Wall width"
-lore2 = "Wall height"
-lore3 = "Rests after folding"
+name = "Redoubt"
+description = "Press swap-hands with your shield raised to build a curved parapet with an arrow slit in front of you from blocks you carry. One stands at a time. Press it again, walk away or wait two minutes and the blocks fold back into your inventory. Blocks other players break are lost."
+usage = "Raise the shield and press swap-hands"
+lore1 = "Parapet width, in blocks"
+lore2 = "Cooldown"
+lore3 = "Stands for"
 
 [mutated.signature.blocking.architect.second]
-name = "Wall Slam"
-description = "A Bulwark Bash that drives a mob into a block placed in the last day pins it against the wall, stunned, and deals extra damage."
-lore1 = "Stunned for"
-lore2 = "Extra damage"
+name = "Mortar Bash"
+description = "Your shield bashes slam the target into a wall, laying one from your blocks if none is there, for bonus damage. A mob is bricked in for a few seconds. Players are only slowed. Bulwark Bash bashes about every 10 seconds; Tempered Aegis bashes more often."
+lore1 = "Slam damage"
+lore2 = "Mob bricked in for"
 
 [mutated.signature.blocking.chronos.third]
-name = "Familiar Blows"
-description = "While you hold Bastion Stance, Deja Vu remembers the hits you block as well as the ones you take, so an attacker that breaks through deals less each time."
-lore1 = "Less damage per remembered hit"
-lore2 = "Most damage taken away"
+name = "Hindsight"
+description = "A hit that lands within 1.5 seconds of lowering your shield is rewound. The damage comes back over a second and the attacker is put back where it stood a second ago. Players and creatures that cannot be moved are pushed 3 blocks instead."
+lore1 = "Window after lowering the shield"
+lore2 = "Cooldown"
 
 [mutated.signature.blocking.unarmed.first]
 name = "Catch and Throw"
@@ -351,9 +426,11 @@ lore1 = "Grab held for up to"
 lore2 = "Most counter stacks spent"
 
 [mutated.signature.blocking.agility.first]
-name = "Shield Hop"
-description = "A hit your raised shield stops springs you back, the way Kip-Up does after a hit. Sprint soon after and Wind Up starts at full speed."
-lore1 = "Hop distance, in blocks"
+name = "Overvault"
+description = "Parry a melee hit and jump within a moment to vault over the attacker and land behind it. Your next hit on it within a few seconds is a critical hit with bonus damage, and the vault returns a Skyrunner charge."
+usage = "Parry, then jump"
+lore1 = "Bonus damage of the crit after a vault"
+lore2 = "Time to land the crit"
 
 [mutated.signature.blocking.agility.second]
 name = "Guarded Stride"
@@ -362,28 +439,36 @@ lore1 = "Walking speed kept while blocking"
 
 [mutated.signature.blocking.hunter.first]
 name = "Guarded Instinct"
-description = "Hits your shield stops count as hits taken for Hunter's Regen, Speed, Strength and Resistance, at reduced duration. The attacker also goes on your Blood Trail."
-lore1 = "Effects last"
+description = "Each hit your shield blocks triggers your Hunter struck boons as if it had landed, and makes the attacker glow for you."
+lore1 = "Share of the hit your boons count"
+lore2 = "At most once every"
+lore3 = "Attacker glows for"
 
 [mutated.signature.blocking.hunter.third]
-name = "Hide Stance"
-description = "Hold Bastion Stance for 2 seconds and mobs that are not close lose track of you, as they do when Vanishing Step turns you unseen."
-lore1 = "Blocks within which mobs keep chasing"
+name = "Quarry Mark"
+description = "A shot your shield blocks marks its shooter. You see it through walls, move faster toward it, and your first melee hit on it deals bonus damage. A marked player holds the mark for a shorter time and takes half the bonus."
+lore1 = "Mark lasts"
+lore2 = "Speed toward the quarry"
+lore3 = "First hit bonus"
 
 [mutated.signature.blocking.excavation.first]
-name = "Earthen Rampart"
-description = "Raising your shield while standing on dirt, sand or gravel heaps up a wall of that ground in front of you. It stops shots for a few seconds, then crumbles to nothing."
-lore1 = "Wall width"
-lore2 = "Wall height"
-lore3 = "Stands for"
+name = "Ground Swell"
+description = "Press swap-hands with your shield raised to send a wave through the ground ahead. Creatures on it are thrown up and back and hurt, players for half damage, and shots in its path are stopped. The ground only seems to lift; no block changes."
+usage = "Raise the shield and press swap-hands"
+lore1 = "Wave length, in blocks"
+lore2 = "Damage to each creature"
+lore3 = "Cooldown"
 
 [mutated.signature.blocking.excavation.third]
-name = "Kicked Clod"
-description = "A Perfect Guard parry while you stand on soft ground kicks a clod of it into the attacker, as Clod Hurler throws one."
+name = "Mudslide"
+description = "Every parry while you stand on natural ground flings a clod of it into the attacker's face: damage, blindness, a slog and a shove back. Players are blinded only briefly and not slowed."
 lore1 = "Clod damage"
+lore2 = "Blindness"
+lore3 = "Slowness"
 
 [mutated.signature.blocking.pickaxe.second]
-name = "Breach Bash"
-description = "A Bulwark Bash into a stone wall instead of a creature breaks a face of stone ahead of you as Tunnel Bore does; with a pickaxe in your main hand the stone goes to your inventory."
-lore1 = "Face width, in blocks"
-lore2 = "Face height, in blocks"
+name = "Ceiling Debt"
+description = "A parry underground brings part of the ceiling down on the attacker, hurting it and burying a mob for a moment. The stone goes back up after."
+lore1 = "Slab size"
+lore2 = "Slab damage"
+lore3 = "Mob buried for"

@@ -76,7 +76,7 @@ class HushedMagnetTest {
   @Test
   void theTopLevelReachesFartherThanTheFirst() {
     HushedMagnet magnet = learn(1);
-    FakeItemEntity far = drop(9.5D);
+    FakeItemEntity far = drop(11.5D);
 
     pulse(magnet);
     assertThat(far.isValid()).isTrue();

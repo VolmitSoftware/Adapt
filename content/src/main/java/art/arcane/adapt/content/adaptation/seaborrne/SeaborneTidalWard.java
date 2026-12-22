@@ -36,6 +36,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Absorption that builds while you are in water or rain, up to a cap per level. The ward only ever holds its own
@@ -48,6 +49,9 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
   private static final long TICK_MILLIS = 500L;
 
   public final Map<UUID, Ward> wards = playerState();
+  private final Map<UUID, Map<Id, Double>> capBonuses = playerState();
+  private final Map<UUID, Long> drainHolds = playerState();
+  private final Map<UUID, Exempt> pauseExempts = playerState();
 
   public SeaborneTidalWard() {
     super(ID);
@@ -136,10 +140,14 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
     }
 
     double before = ward.points;
-    double cap = getCap(level);
+    double cap = getCap(player.uuid(), level);
+    Exempt exempt = pauseExempts.get(player.uuid());
+    boolean exempted = exempt != null && now < exempt.until();
     if (wet && (masterworked(player) || now - ward.hitAt >= getPauseMillis(level))) {
       ward.points = Math.min(cap, ward.points + getGainPerSecond(level) * seconds);
-    } else if (!wet && now - ward.wetAt >= getLingerMillis(level)) {
+    } else if (wet && exempted) {
+      ward.points = Math.min(cap, ward.points + getGainPerSecond(level) * exempt.rateFactor() * seconds);
+    } else if (!wet && now - ward.wetAt >= getLingerMillis(level) && !holding(player.uuid(), now)) {
       ward.points = Math.max(0D, ward.points - Math.max(0D, getConfig().drainPerSecond) * seconds);
     }
 
@@ -176,8 +184,70 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
     }
   }
 
+  /** Adds {@code points} to the player's ward cap under {@code source}; 0 removes that source's share. */
+  public void capBonus(UUID player, Id source, double points) {
+    if (points == 0D) {
+      Map<Id, Double> bonuses = capBonuses.get(player);
+      if (bonuses != null) {
+        bonuses.remove(source);
+        if (bonuses.isEmpty()) {
+          capBonuses.remove(player, bonuses);
+        }
+      }
+      return;
+    }
+    capBonuses.computeIfAbsent(player, (UUID ignored) -> new ConcurrentHashMap<>()).put(source, points);
+  }
+
+  /** The ward cap for the player at {@code level}: {@link #getCap(int)} plus every cap bonus, never below 0. */
+  public double getCap(UUID player, int level) {
+    double cap = getCap(level);
+    Map<Id, Double> bonuses = capBonuses.get(player);
+    if (bonuses != null) {
+      for (double bonus : bonuses.values()) {
+        cap += bonus;
+      }
+    }
+    return Math.max(0D, cap);
+  }
+
+  /** Keeps the player's ward from draining until {@code untilMillis}, even when dry; it still never builds dry. */
+  public void holdDrain(UUID player, long untilMillis) {
+    drainHolds.merge(player, untilMillis, Math::max);
+  }
+
+  private boolean holding(UUID player, long now) {
+    Long until = drainHolds.get(player);
+    if (until == null) {
+      return false;
+    }
+    if (now < until) {
+      return true;
+    }
+    drainHolds.remove(player, until);
+    return false;
+  }
+
+  /**
+   * Lets the ward keep building while wet through the post-hit pause until {@code untilMillis}, at {@code rateFactor}
+   * of its rate and under its own cap.
+   */
+  public void pauseExempt(PlayerRef player, long untilMillis, double rateFactor) {
+    pauseExempts.put(player.uuid(), new Exempt(untilMillis, Math.max(0D, rateFactor)));
+  }
+
+  /** Whether the player is inside the ward's post-hit pause right now. */
+  public boolean paused(PlayerRef player) {
+    Ward ward = wards.get(player.uuid());
+    int level = getActiveLevel(player);
+    return ward != null && level > 0 && System.currentTimeMillis() - ward.hitAt < getPauseMillis(level);
+  }
+
   /** Takes the ward's own points away and forgets the player. */
   public void drop(PlayerRef player) {
+    capBonuses.remove(player.uuid());
+    drainHolds.remove(player.uuid());
+    pauseExempts.remove(player.uuid());
     Ward ward = wards.remove(player.uuid());
     if (ward == null) {
       return;
@@ -227,7 +297,7 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
     return Math.max(0D, getConfig().capAtLevelOne + progress(level) * (getConfig().capAtTopLevel - getConfig().capAtLevelOne));
   }
 
-  double getGainPerSecond(int level) {
+  public double getGainPerSecond(int level) {
     return Math.max(0D, getConfig().gainPerSecondAtLevelOne
         + progress(level) * (getConfig().gainPerSecondAtTopLevel - getConfig().gainPerSecondAtLevelOne));
   }
@@ -245,6 +315,9 @@ public class SeaborneTidalWard extends SimpleAdaptation<SeaborneTidalWard.Config
   private double progress(int level) {
     int max = getMaxLevel();
     return max <= 1 ? 1D : Math.max(0D, Math.min(1D, (level - 1D) / (max - 1D)));
+  }
+
+  private record Exempt(long until, double rateFactor) {
   }
 
   public static final class Ward {

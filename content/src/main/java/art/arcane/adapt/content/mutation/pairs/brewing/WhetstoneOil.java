@@ -94,7 +94,7 @@ public final class WhetstoneOil extends PairAbility<WhetstoneOil.Config> {
   @ConfigDescription("Strength and flint brew whetstone oil that sharpens your held sword when you drink it.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "How long the sharpening lasts at levels 1, 2 and 3, in milliseconds.", impact = "Higher values keep the sword sharp longer.")
-    long[] sharpMillisByLevel = {120_000L, 180_000L, 240_000L};
+    long[] sharpMillisByLevel = {240_000L, 360_000L, 480_000L};
     @ConfigDoc(value = "Attack damage the sharpening adds, as one tier of Whetstone Ritual.", impact = "Higher values make sharpened hits stronger.")
     double attackDamage = 3D;
   }

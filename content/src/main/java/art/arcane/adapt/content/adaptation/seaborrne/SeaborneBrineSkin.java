@@ -25,11 +25,13 @@ import art.arcane.adapt.api.content.AdaptationConfig;
 import art.arcane.adapt.api.content.Cooldowns;
 import art.arcane.adapt.api.content.SimpleAdaptation;
 import art.arcane.adapt.api.content.StatLines;
+import art.arcane.adapt.api.fx.Fx;
 import art.arcane.adapt.api.fx.FxArgs;
+import art.arcane.adapt.api.fx.FxCue;
+import art.arcane.adapt.api.fx.FxEmitter;
 import art.arcane.adapt.api.fx.FxKind;
 import art.arcane.adapt.api.fx.FxPriority;
 import art.arcane.adapt.api.fx.Particles;
-import art.arcane.adapt.api.fx.Sounds;
 import art.arcane.adapt.api.player.PlayerProfile;
 import art.arcane.adapt.api.text.Format;
 import art.arcane.adapt.content.adaptation.axe.AxeFidelity;
@@ -40,15 +42,29 @@ import art.arcane.adapt.platform.advancement.AdvancementVisibility;
 import art.arcane.adapt.platform.entity.PlayerRef;
 import art.arcane.adapt.platform.event.EventPriority;
 import art.arcane.adapt.platform.event.Handle;
+import art.arcane.adapt.platform.event.entity.DamageCause;
+import art.arcane.adapt.platform.event.entity.EntityDamageByBlockEvent;
+import art.arcane.adapt.platform.event.entity.EntityDamageByEntityEvent;
 import art.arcane.adapt.platform.event.entity.EntityDamageEvent;
 import art.arcane.adapt.platform.value.Id;
+import art.arcane.adapt.platform.value.Loc;
+import art.arcane.adapt.platform.value.Vec3;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.EnumSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SeaborneBrineSkin extends SimpleAdaptation<SeaborneBrineSkin.Config> {
   public static final Id ID = Id.adapt("seaborne/brine_skin");
   private static final Id POISON = Id.minecraft("poison");
+  private static final Id SPLASH_SOUND = Id.minecraft("entity.generic.splash");
+  /** Blows that show the brine film: something struck the skin. Falls show foam; every other cause shows nothing. */
+  private static final Set<DamageCause> STRUCK = EnumSet.of(DamageCause.ENTITY_ATTACK, DamageCause.ENTITY_SWEEP_ATTACK,
+      DamageCause.PROJECTILE, DamageCause.THORNS, DamageCause.ENTITY_EXPLOSION, DamageCause.BLOCK_EXPLOSION,
+      DamageCause.SONIC_BOOM, DamageCause.CONTACT, DamageCause.FALLING_BLOCK);
   private final Map<UUID, Long> wetUntil = playerState();
   private final Map<UUID, Long> wetAt = playerState();
   private final Cooldowns wetFx = cooldowns();
@@ -144,16 +160,58 @@ public class SeaborneBrineSkin extends SimpleAdaptation<SeaborneBrineSkin.Config
       }
 
       e.setDamage(e.damage() * (1D - getDamageReduction(level)));
-      if (reductionFx.isReady(p.uuid(), 500L)) {
+      FxArgs film = filmArgs(e);
+      if (film != null && reductionFx.isReady(p.uuid(), 500L)) {
         reductionFx.mark(p.uuid());
-        AxeFidelity.cue(this, p, SeaborneDeclarations.Cues.SHELL_THICKEN, FxArgs.EMPTY, FxPriority.COMBAT,
-            FxKind.AESTHETIC, p, () -> {
-              ElementLooks.splashRig(this, p.location(), 0.5D, 0.7D, 10, FxKind.AESTHETIC, p);
-              fx(p.location().add(0D, 1.0D, 0D), FxPriority.COMBAT, FxKind.AESTHETIC, p).sound(Sounds.ITEM_SHIELD_BLOCK, 0.35F, 1.4F);
-            });
-
+        film(p, film, hitSide(e, p));
       }
     });
+  }
+
+  /** The blow's arguments for the brine film, or null for a cause that shows none (drowning, poison, fire and the rest). */
+  static @Nullable FxArgs filmArgs(EntityDamageEvent e) {
+    DamageCause cause = e.cause();
+    if (cause == DamageCause.FALL) {
+      return FxArgs.builder().flag("fall", true).build();
+    }
+    if (!STRUCK.contains(cause)) {
+      return null;
+    }
+    if (e instanceof EntityDamageByEntityEvent byEntity && byEntity.damager() != null) {
+      return FxArgs.builder().entity("source", byEntity.damager().uuid()).build();
+    }
+    if (e instanceof EntityDamageByBlockEvent byBlock && byBlock.damager() != null) {
+      return FxArgs.builder().vector("from", byBlock.damager().center().position()).build();
+    }
+    return null;
+  }
+
+  private static @Nullable Vec3 hitSide(EntityDamageEvent e, PlayerRef p) {
+    Loc from = null;
+    if (e instanceof EntityDamageByEntityEvent byEntity && byEntity.damager() != null) {
+      from = byEntity.damager().location();
+    } else if (e instanceof EntityDamageByBlockEvent byBlock && byBlock.damager() != null) {
+      from = byBlock.damager().center();
+    }
+    if (from == null) {
+      return null;
+    }
+    Vec3 flat = from.position().subtract(p.location().position()).withY(0D);
+    return flat.lengthSquared() < 1.0E-6D ? null : flat.normalize();
+  }
+
+  private void film(PlayerRef p, FxArgs args, @Nullable Vec3 side) {
+    AtomicBoolean rig = new AtomicBoolean();
+    Fx.cue(this, p, new FxCue(SeaborneDeclarations.Cues.BRINE_FILM, args), FxPriority.COMBAT, FxKind.AESTHETIC, p,
+        (FxEmitter fx) -> {
+          if (rig.compareAndSet(false, true)) {
+            ElementLooks.splashRig(this, p.location(), 0.5D, 0.7D, 10, FxKind.AESTHETIC, p);
+          }
+          if (side != null) {
+            fx.particle(Particles.SPLASH, 3, side.x() * 0.3D, 1.0D, side.z() * 0.3D, 0.15D, 0.02D);
+          }
+          fx.sound(SPLASH_SOUND, 0.35F, 1.3F);
+        });
   }
 
   private int getRegenAmplifier(int level) {

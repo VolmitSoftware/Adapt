@@ -118,7 +118,7 @@ public final class QuietSpoils extends PairAbility<QuietSpoils.Config> {
   @ConfigDescription("A kill landed by an unseen hit sends some of its drops into your ender chest.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Drops sent to your ender chest per unseen kill at levels 1, 2 and 3.", impact = "Higher values send more of the loot away.")
-    int[] dropsByLevel = {1, 2, 3};
+    int[] dropsByLevel = {2, 3, 5};
     @ConfigDoc(value = "How recent the unseen hit must be when the mob dies, in milliseconds.", impact = "Higher values count kills that bled out later.")
     long strikeMillis = 1_000L;
     @ConfigDoc(value = "Struck mobs tracked at once before the record is cleared.", impact = "Bounds memory.")

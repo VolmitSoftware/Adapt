@@ -93,6 +93,6 @@ public final class FedQuiver extends PairAbility<FedQuiver.Config> {
   @ConfigDescription("Arrows Hungry Shield takes into your food can drop into your inventory.")
   public static class Config extends PairAbility.Config {
     @ConfigDoc(value = "Chance the arrow is caught at levels 1, 2 and 3, from 0 to 1.", impact = "Higher values refill your quiver from enemy archers more often.")
-    double[] chanceByLevel = {0.3D, 0.5D, 0.7D};
+    double[] chanceByLevel = {0.5D, 0.75D, 1D};
   }
 }

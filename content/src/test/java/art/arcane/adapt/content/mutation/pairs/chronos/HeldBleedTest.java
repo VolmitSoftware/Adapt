@@ -56,11 +56,11 @@ class HeldBleedTest {
 
     bench.advance(StasisBench.FIELD_TICKS + 1);
 
-    assertThat(zombie.damageTaken()).isCloseTo(1D, within(1.0E-6D));
+    assertThat(zombie.damageTaken()).isCloseTo(1.15D, within(1.0E-6D));
   }
 
   @Test
-  void theTopLevelLandsItHalfAgainHarder() {
+  void theTopLevelLandsItSixtyFivePercentHarder() {
     learn(3);
     StasisBench.cast(bench, 2.5D, SignatureBench.Y, 0.5D);
     FakeLiving zombie = MutationKit.zombie(bench.world, 3.5D, SignatureBench.Y, 0.5D);
@@ -69,7 +69,7 @@ class HeldBleedTest {
 
     bench.advance(StasisBench.FIELD_TICKS + 1);
 
-    assertThat(zombie.damageTaken()).isCloseTo(1.5D, within(1.0E-6D));
+    assertThat(zombie.damageTaken()).isCloseTo(1.65D, within(1.0E-6D));
   }
 
   @Test
